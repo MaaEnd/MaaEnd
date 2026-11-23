@@ -23,11 +23,34 @@
             ],
             "option": [
                 "GearAssemblyType",
+                "GearAssemblySpecifyGear",
                 "GearAssemblySortOrder"
             ]
         }
     ],
     "option": {
+        "GearAssemblyGearName": {
+            "type": "input",
+            "label": "$task.GearAssembly.option.GearAssemblyGearName.label",
+            "inputs": [
+                {
+                    "name": "GearName",
+                    "label": "$task.GearAssembly.option.GearAssemblyGearName.inputs.GearName.label",
+                    "default": "",
+                    "pipeline_type": "string",
+                    "verify": "\\S",
+                    "pattern_msg": "$task.GearAssembly.option.GearAssemblyGearName.inputs.GearName.pattern_msg"
+                }
+            ],
+            "pipeline_override": {
+                // 完整匹配：只填「长息护手」时不要命中「长息护手·壹型」
+                "GearAssemblySpecifiedMatched": {
+                    "expected": [
+                        "^{GearName}$"
+                    ]
+                }
+            }
+        },
         "GearAssemblySortOrder": {
             "type": "select",
             "label": "$task.GearAssembly.option.GearAssemblySortOrder.label",
@@ -52,6 +75,52 @@
                 }
             ],
             "default_case": "Lower"
+        },
+        "GearAssemblySpecifyGear": {
+            "type": "switch",
+            // 先只开 Win32-Front，其他控制器实机验证后再加
+            "controller": [
+                "Win32-Front"
+            ],
+            "label": "$task.GearAssembly.option.GearAssemblySpecifyGear.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "GearAssemblyGearName"
+                    ],
+                    // 进入类别后改走按名称查找：逐个点开核对名字，对上就制作一次，翻到底还没找到按失败结束
+                    "pipeline_override": {
+                        "GearAssemblyBasicGear": {
+                            "next": [
+                                "GearAssemblySpecifiedMatched",
+                                "GearAssemblySpecifiedRow1"
+                            ]
+                        },
+                        "GearAssemblySetGear": {
+                            "next": [
+                                "GearAssemblySpecifiedMatched",
+                                "GearAssemblySpecifiedRow1"
+                            ]
+                        },
+                        "GearAssemblyNonsetGear": {
+                            "next": [
+                                "GearAssemblySpecifiedMatched",
+                                "GearAssemblySpecifiedRow1"
+                            ]
+                        },
+                        "GearAssemblyGearListScrollEnd": {
+                            "next": [
+                                "FailedNode"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "No"
+                }
+            ],
+            "default_case": "No"
         },
         "GearAssemblyType": {
             "type": "select",

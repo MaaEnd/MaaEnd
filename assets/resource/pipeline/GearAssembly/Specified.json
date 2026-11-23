@@ -1,0 +1,506 @@
+{
+    // 指定装备（GearAssemblySpecifyGear 开关）用到的节点
+    // 装备卡片上只有等级没有名字，名字只在中间详情里显示，所以逐个点开、用详情里的名字核对
+    // 流程：类别页 → 核对当前选中的 → 逐行逐列点开核对 → 本页点完翻页 → 翻到底还没找到按失败结束
+    "GearAssemblySpecifiedMatched": {
+        "desc": "详情里的装备名就是指定装备",
+        "recognition": "OCR",
+        "roi": [
+            470,
+            118,
+            400,
+            36
+        ],
+        // 由 GearAssemblyGearName 选项覆写为用户输入，默认值不会命中任何文字
+        "expected": [
+            "a^"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GearAssemblyClickProduceBtn",
+            "GearAssemblyCheckFailedAndFinish"
+        ]
+    },
+    "GearAssemblySpecifiedRow1": {
+        "desc": "点开本页第一行第一列的装备",
+        "recognition": "ColorMatch",
+        "roi": [
+            35,
+            100,
+            100,
+            500
+        ],
+        "method": 6,
+        "lower": [
+            20
+        ],
+        "upper": [
+            55
+        ],
+        "connected": true,
+        "count": 2000,
+        "order_by": "Vertical",
+        "index": 0,
+        "pre_delay": 0,
+        "action": "Click",
+        "target_offset": [
+            5,
+            5,
+            -10,
+            -10
+        ],
+        // 锚点记住当前行和下一行：同一行的其他列按当前行定位，点完一行再去下一行
+        "anchor": {
+            "GearAssemblySpecifiedRow": "GearAssemblySpecifiedRow1",
+            "GearAssemblySpecifiedNextRow": "GearAssemblySpecifiedRow2"
+        },
+        // 切换装备没有可识别的完成标志，等详情里的名字和等级静止再核对
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                470,
+                118,
+                200,
+                60
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GearAssemblySpecifiedMatched",
+            "GearAssemblySpecifiedColumn2",
+            "[Anchor]GearAssemblySpecifiedNextRow",
+            "GearAssemblyGearListScrollEnd",
+            "GearAssemblySpecifiedSwipePage"
+        ]
+    },
+    "GearAssemblySpecifiedRow2": {
+        "desc": "点开本页第二行第一列的装备",
+        "recognition": "ColorMatch",
+        "roi": [
+            35,
+            100,
+            100,
+            500
+        ],
+        "method": 6,
+        "lower": [
+            20
+        ],
+        "upper": [
+            55
+        ],
+        "connected": true,
+        "count": 2000,
+        "order_by": "Vertical",
+        "index": 1,
+        "pre_delay": 0,
+        "action": "Click",
+        "target_offset": [
+            5,
+            5,
+            -10,
+            -10
+        ],
+        "anchor": {
+            "GearAssemblySpecifiedRow": "GearAssemblySpecifiedRow2",
+            "GearAssemblySpecifiedNextRow": "GearAssemblySpecifiedRow3"
+        },
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                470,
+                118,
+                200,
+                60
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GearAssemblySpecifiedMatched",
+            "GearAssemblySpecifiedColumn2",
+            "[Anchor]GearAssemblySpecifiedNextRow",
+            "GearAssemblyGearListScrollEnd",
+            "GearAssemblySpecifiedSwipePage"
+        ]
+    },
+    "GearAssemblySpecifiedRow3": {
+        "desc": "点开本页第三行第一列的装备",
+        "recognition": "ColorMatch",
+        "roi": [
+            35,
+            100,
+            100,
+            500
+        ],
+        "method": 6,
+        "lower": [
+            20
+        ],
+        "upper": [
+            55
+        ],
+        "connected": true,
+        "count": 2000,
+        "order_by": "Vertical",
+        "index": 2,
+        "pre_delay": 0,
+        "action": "Click",
+        "target_offset": [
+            5,
+            5,
+            -10,
+            -10
+        ],
+        "anchor": {
+            "GearAssemblySpecifiedRow": "GearAssemblySpecifiedRow3",
+            "GearAssemblySpecifiedNextRow": "GearAssemblySpecifiedRow4"
+        },
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                470,
+                118,
+                200,
+                60
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GearAssemblySpecifiedMatched",
+            "GearAssemblySpecifiedColumn2",
+            "[Anchor]GearAssemblySpecifiedNextRow",
+            "GearAssemblyGearListScrollEnd",
+            "GearAssemblySpecifiedSwipePage"
+        ]
+    },
+    "GearAssemblySpecifiedRow4": {
+        "desc": "点开本页第四行第一列的装备",
+        "recognition": "ColorMatch",
+        "roi": [
+            35,
+            100,
+            100,
+            500
+        ],
+        "method": 6,
+        "lower": [
+            20
+        ],
+        "upper": [
+            55
+        ],
+        "connected": true,
+        "count": 2000,
+        "order_by": "Vertical",
+        "index": 3,
+        "pre_delay": 0,
+        "action": "Click",
+        "target_offset": [
+            5,
+            5,
+            -10,
+            -10
+        ],
+        "anchor": {
+            "GearAssemblySpecifiedRow": "GearAssemblySpecifiedRow4",
+            "GearAssemblySpecifiedNextRow": "GearAssemblySpecifiedRow5"
+        },
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                470,
+                118,
+                200,
+                60
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GearAssemblySpecifiedMatched",
+            "GearAssemblySpecifiedColumn2",
+            "[Anchor]GearAssemblySpecifiedNextRow",
+            "GearAssemblyGearListScrollEnd",
+            "GearAssemblySpecifiedSwipePage"
+        ]
+    },
+    "GearAssemblySpecifiedRow5": {
+        "desc": "点开本页第五行第一列的装备",
+        "recognition": "ColorMatch",
+        "roi": [
+            35,
+            100,
+            100,
+            500
+        ],
+        "method": 6,
+        "lower": [
+            20
+        ],
+        "upper": [
+            55
+        ],
+        "connected": true,
+        "count": 2000,
+        "order_by": "Vertical",
+        "index": 4,
+        "pre_delay": 0,
+        "action": "Click",
+        "target_offset": [
+            5,
+            5,
+            -10,
+            -10
+        ],
+        "anchor": {
+            "GearAssemblySpecifiedRow": "GearAssemblySpecifiedRow5",
+            "GearAssemblySpecifiedNextRow": "GearAssemblySpecifiedRow6"
+        },
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                470,
+                118,
+                200,
+                60
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GearAssemblySpecifiedMatched",
+            "GearAssemblySpecifiedColumn2",
+            "[Anchor]GearAssemblySpecifiedNextRow",
+            "GearAssemblyGearListScrollEnd",
+            "GearAssemblySpecifiedSwipePage"
+        ]
+    },
+    "GearAssemblySpecifiedRow6": {
+        "desc": "点开本页第六行第一列的装备",
+        "recognition": "ColorMatch",
+        "roi": [
+            35,
+            100,
+            100,
+            500
+        ],
+        "method": 6,
+        "lower": [
+            20
+        ],
+        "upper": [
+            55
+        ],
+        "connected": true,
+        "count": 2000,
+        "order_by": "Vertical",
+        "index": 5,
+        "pre_delay": 0,
+        "action": "Click",
+        "target_offset": [
+            5,
+            5,
+            -10,
+            -10
+        ],
+        "anchor": {
+            "GearAssemblySpecifiedRow": "GearAssemblySpecifiedRow6",
+            "GearAssemblySpecifiedNextRow": ""
+        },
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                470,
+                118,
+                200,
+                60
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GearAssemblySpecifiedMatched",
+            "GearAssemblySpecifiedColumn2",
+            "[Anchor]GearAssemblySpecifiedNextRow",
+            "GearAssemblyGearListScrollEnd",
+            "GearAssemblySpecifiedSwipePage"
+        ]
+    },
+    "GearAssemblySpecifiedColumn2": {
+        "desc": "点开当前行第二列的装备",
+        "recognition": "ColorMatch",
+        "roi": "[Anchor]GearAssemblySpecifiedRow",
+        "roi_offset": [
+            103,
+            0,
+            0,
+            0
+        ],
+        "method": 6,
+        "lower": [
+            20
+        ],
+        "upper": [
+            55
+        ],
+        "connected": true,
+        "count": 1500,
+        "pre_delay": 0,
+        "action": "Click",
+        "target_offset": [
+            5,
+            5,
+            -10,
+            -10
+        ],
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                470,
+                118,
+                200,
+                60
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GearAssemblySpecifiedMatched",
+            "GearAssemblySpecifiedColumn3",
+            "[Anchor]GearAssemblySpecifiedNextRow",
+            "GearAssemblyGearListScrollEnd",
+            "GearAssemblySpecifiedSwipePage"
+        ]
+    },
+    "GearAssemblySpecifiedColumn3": {
+        "desc": "点开当前行第三列的装备",
+        "recognition": "ColorMatch",
+        "roi": "[Anchor]GearAssemblySpecifiedRow",
+        "roi_offset": [
+            207,
+            0,
+            0,
+            0
+        ],
+        "method": 6,
+        "lower": [
+            20
+        ],
+        "upper": [
+            55
+        ],
+        "connected": true,
+        "count": 1500,
+        "pre_delay": 0,
+        "action": "Click",
+        "target_offset": [
+            5,
+            5,
+            -10,
+            -10
+        ],
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                470,
+                118,
+                200,
+                60
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GearAssemblySpecifiedMatched",
+            "GearAssemblySpecifiedColumn4",
+            "[Anchor]GearAssemblySpecifiedNextRow",
+            "GearAssemblyGearListScrollEnd",
+            "GearAssemblySpecifiedSwipePage"
+        ]
+    },
+    "GearAssemblySpecifiedColumn4": {
+        "desc": "点开当前行第四列的装备",
+        "recognition": "ColorMatch",
+        "roi": "[Anchor]GearAssemblySpecifiedRow",
+        "roi_offset": [
+            310,
+            0,
+            0,
+            0
+        ],
+        "method": 6,
+        "lower": [
+            20
+        ],
+        "upper": [
+            55
+        ],
+        "connected": true,
+        "count": 1500,
+        "pre_delay": 0,
+        "action": "Click",
+        "target_offset": [
+            5,
+            5,
+            -10,
+            -10
+        ],
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                470,
+                118,
+                200,
+                60
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GearAssemblySpecifiedMatched",
+            "[Anchor]GearAssemblySpecifiedNextRow",
+            "GearAssemblyGearListScrollEnd",
+            "GearAssemblySpecifiedSwipePage"
+        ]
+    },
+    "GearAssemblySpecifiedSwipePage": {
+        "desc": "本页点完，把最后一行拖到列表顶部，露出后面的装备",
+        "recognition": "And",
+        "all_of": [
+            "GearAssemblyGetFirstGearPosition"
+        ],
+        "pre_delay": 0,
+        "action": "Swipe",
+        "begin": "[Anchor]GearAssemblySpecifiedRow",
+        // 停在列表顶部而不是拖出去，留一行重复，滑过头也不会漏；末段横移用来消除惯性
+        "end": [
+            [
+                70,
+                150
+            ],
+            [
+                80,
+                150
+            ]
+        ],
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                35,
+                100,
+                400,
+                520
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GearAssemblySpecifiedRow1"
+        ]
+    }
+}
