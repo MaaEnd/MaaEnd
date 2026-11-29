@@ -116,8 +116,15 @@
                     "name": "AllTrustNotFull",
                     "label": "$task.GiftOperator.select.all_trust_not_full",
                     "pipeline_override": {
-                        "GiftOperatorSendAllMain": {
-                            "enabled": true
+                        "GiftOperatorName": {
+                            "expected": [
+                                ".*"
+                            ]
+                        },
+                        "GiftOperatorLeave": {
+                            "next": [
+                                "GiftOperatorSendALLSuccess"
+                            ]
                         },
                         "GiftOperatorCheckContact": {
                             "next": [
@@ -131,13 +138,16 @@
                                 "GiftOperatorNoOperatorCanSelect"
                             ]
                         },
+                        "GiftOperatorNoOperatorCanSelect": {
+                            "next": [
+                                "GiftOperatorSendALLSearchFail"
+                            ]
+                        },
                         "GiftOperatorSelectSpecifiedOp": {
                             "enabled": true
                         },
-                        "GiftOperatorName": {
-                            "expected": [
-                                ".*"
-                            ]
+                        "GiftOperatorSendAllMain": {
+                            "enabled": true
                         }
                     }
                 },
@@ -156,6 +166,16 @@
                         },
                         "GiftOperatorSelectSpecifiedOp": {
                             "enabled": true
+                        },
+                        "GiftOperatorLeave": {
+                            "next": [
+                                "GiftOperatorSendALLSuccess"
+                            ]
+                        },
+                        "GiftOperatorNoOperatorCanSelect": {
+                            "next": [
+                                "GiftOperatorSendALLSearchFail"
+                            ]
                         },
                         "GiftOperatorSendAllMain": {
                             "enabled": true
