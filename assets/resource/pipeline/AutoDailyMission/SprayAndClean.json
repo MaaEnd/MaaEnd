@@ -120,6 +120,15 @@
             ]
         },
         "action": "Click",
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                -320,
+                -180,
+                320,
+                180
+            ]
+        },
         "next": [
             "AutoDailyMissionSnsTracked",
             "AutoDailyMissionSnsUntracked",
