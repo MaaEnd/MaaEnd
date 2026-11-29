@@ -1,0 +1,49 @@
+{
+    // 云终末地网页版：红点经网页串流后饱和度不再恒为 255（实测 H 13–14、S 220–255、V 230–255），
+    // 主资源把 S 下界写死成 255，导致制造舱/好友助力/会客室入口的红点全部不命中、流程被跳过。
+    // 这里只放宽 S 下界到 215（实测下限 217–220，留余量），H 与 V 窗口沿用主资源。
+    "NeedAssistColor": {
+        "recognition": {
+            "param": {
+                "lower": [
+                    10,
+                    215,
+                    100
+                ]
+            }
+        }
+    },
+    "ReceptionRoomNeedCollectCluesColor": {
+        "recognition": {
+            "param": {
+                "lower": [
+                    10,
+                    215,
+                    100
+                ]
+            }
+        }
+    },
+    "ReceptionRoomNeedReceiveCluesColor": {
+        "recognition": {
+            "param": {
+                "lower": [
+                    10,
+                    215,
+                    100
+                ]
+            }
+        }
+    },
+    "MFGCabinTips": {
+        "recognition": {
+            "param": {
+                "lower": [
+                    10,
+                    215,
+                    100
+                ]
+            }
+        }
+    }
+}
