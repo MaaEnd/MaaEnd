@@ -107,7 +107,7 @@ func (r *BoxRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitionArg) (*
 }
 
 func nextUnvisitedBox(detail *maa.RecognitionDetail, visited []maa.Rect) (maa.Rect, bool) {
-	if detail == nil || !detail.Hit {
+	if detail == nil {
 		return maa.Rect{}, false
 	}
 	if detail.Results != nil {
