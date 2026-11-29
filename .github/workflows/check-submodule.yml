@@ -64,6 +64,12 @@ jobs:
             exit 0
           fi
 
+          # Skip if base is unreachable (e.g. force push dropped the previous head)
+          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "::notice::Base commit unreachable (force push?), skipping submodule check"
+            exit 0
+          fi
+
           echo "Diff range: $BASE .. $HEAD_SHA"
 
           SUBMODULE_PATHS=$(git config --file .gitmodules --get-regexp path | awk '{print $2}')
