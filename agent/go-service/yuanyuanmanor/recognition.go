@@ -2,10 +2,13 @@ package yuanyuanmanor
 
 import (
 	"encoding/json"
+	"errors"
+	"fmt"
 	"image"
 	"strconv"
 	"strings"
 
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/iconrecognition"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/rs/zerolog/log"
 )
@@ -139,6 +142,53 @@ func allOCRText(detail *maa.RecognitionDetail) (string, bool) {
 		hit = true
 	}
 	return b.String(), hit
+}
+
+type observations map[string]*maa.RecognitionDetail
+
+// indexObservations 只索引本次回调的结果，保留先前的深度优先查找顺序。
+func indexObservations(detail *maa.RecognitionDetail) observations {
+	indexed := make(observations)
+	var visit func(*maa.RecognitionDetail)
+	visit = func(current *maa.RecognitionDetail) {
+		if current == nil {
+			return
+		}
+		if _, exists := indexed[current.Name]; !exists {
+			indexed[current.Name] = current
+		}
+		for _, child := range current.CombinedResult {
+			visit(child)
+		}
+	}
+	visit(detail)
+	return indexed
+}
+
+// readIcon 读取图标识别结果中的首个菜品 ID；未命中返回空串。
+func readIcon(observed observations, name string) (string, error) {
+	result := observed[name]
+	if result == nil {
+		return "", fmt.Errorf("missing icon observation %s", name)
+	}
+	parsed, err := iconrecognition.NewRecognitionDetail(result)
+	if err != nil {
+		return "", err
+	}
+	matches, matchErr := parsed.All().Matches()
+	var detailErr *iconrecognition.DetailError
+	errors.As(matchErr, &detailErr)
+	// no_match 表示识别正常完成但没有候选达到阈值，调用方按「当前界面没有该图标」处理。
+	if detailErr != nil && detailErr.Code == iconrecognition.ErrorCodeNoMatch {
+		return "", nil
+	}
+	if matchErr != nil {
+		return "", fmt.Errorf("%s: %w", name, matchErr)
+	}
+	if len(matches) == 0 {
+		return "", nil
+	}
+	return matches[0].ItemID, nil
 }
 
 func parseFirstInt(s string) (int, bool) {

@@ -27,6 +27,7 @@
                 "IconRecognition",
                 "ImageCheckNotPassedRecognition",
                 "InnkeepingMenuRecognition",
+                "InnkeepingOrderRecognition",
                 "IntelArchiveScanDetailRecognition",
                 "IntelArchiveScanItemsRecognition",
                 "ItemDataReady",

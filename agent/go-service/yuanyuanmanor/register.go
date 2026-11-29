@@ -10,7 +10,9 @@ func Register() {
 	maa.AgentServerRegisterCustomRecognition(recognizeMenuName, &MenuRecognition{})
 	maa.AgentServerRegisterCustomAction(decideMenuName, &MenuDecideAction{})
 	maa.AgentServerRegisterCustomAction(checkMenuCardName, &MenuCheckCardAction{})
-	maa.AgentServerRegisterCustomAction("YuanyuanManorInnkeepingDecide", &DecisionAction{})
+	maa.AgentServerRegisterCustomRecognition(recognizeOrderName, &OrderRecognition{})
+	maa.AgentServerRegisterCustomAction(decideOrderName, &OrderDecideAction{})
+	maa.AgentServerRegisterCustomAction(resetOrderName, &OrderResetAction{})
 
 	log.Info().
 		Str("component", component).

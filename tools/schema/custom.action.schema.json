@@ -78,6 +78,8 @@
                 "ImportBluePrintsInitTextAction",
                 "InnkeepingMenuCheckCard",
                 "InnkeepingMenuDecide",
+                "InnkeepingOrderDecide",
+                "InnkeepingReset",
                 "IntelArchiveResetSessionAction",
                 "IntelArchiveResolveTruncAction",
                 "IntelArchiveShowInventoryAction",
@@ -535,58 +537,6 @@
                     }
                 },
                 "required": ["custom_action_param"]
-            }
-        },
-        {
-            "if": {
-                "type": "object",
-                "required": [
-                    "custom_action"
-                ],
-                "properties": {
-                    "custom_action": {
-                        "const": "YuanyuanManorInnkeepingDecide"
-                    }
-                }
-            },
-            "then": {
-                "type": "object",
-                "required": [
-                    "custom_action_param"
-                ],
-                "properties": {
-                    "custom_action_param": {
-                        "type": "object",
-                        "additionalProperties": false,
-                        "required": [
-                            "step"
-                        ],
-                        "properties": {
-                            "step": {
-                                "enum": [
-                                    "menu_page",
-                                    "menu_card",
-                                    "menu_advance",
-                                    "runtime",
-                                    "dispatched"
-                                ]
-                            },
-                            "kind": {
-                                "enum": [
-                                    "dish",
-                                    "drink"
-                                ]
-                            },
-                            "category": {
-                                "enum": [
-                                    "staple",
-                                    "vegetable",
-                                    "dessert"
-                                ]
-                            }
-                        }
-                    }
-                }
             }
         },
         {
