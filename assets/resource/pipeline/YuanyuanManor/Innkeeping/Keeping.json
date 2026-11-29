@@ -222,14 +222,7 @@
         },
         "pre_delay": 0,
         "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "RepeatUntilNotFoundAction",
-                "custom_action_param": {
-                    "wait_node": "InnkeepingEndFinishText",
-                    "action": "Click"
-                }
-            }
+            "type": "Click"
         },
         "post_delay": 0,
         "rate_limit": 100,
