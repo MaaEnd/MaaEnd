@@ -481,6 +481,8 @@ func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 	var lastLockAttempt time.Time
 	var lastAttackReassert time.Time
 	var lockTargetStage lockStage
+	// 上一场可能从中断、暂停超时等出口直接 break，队列里过期的动作会在本场开局被误执行，进场前清空
+	actionQueue = nil
 	lastDodgeAt = time.Now()
 	lastAttackReassert = time.Now()
 	firstNoLockIteration := true
