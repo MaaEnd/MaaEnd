@@ -121,8 +121,16 @@
         },
         "pre_wait_freezes": 300,
         "action": {
-            "type": "Click",
-            "param": {}
+            "type": "Custom",
+            "param": {
+                "custom_action": "RepeatUntilFoundAction",
+                "custom_action_param": {
+                    "action": "Click",
+                    "wait_nodes": [
+                        "InWorld"
+                    ]
+                }
+            }
         }
     },
     "GiftOperatorClearHitCount": {
