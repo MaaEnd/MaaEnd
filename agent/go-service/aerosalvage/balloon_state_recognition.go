@@ -25,6 +25,11 @@ func balloonCountWithinLimit(node string, count int) bool {
 	return !ok || count <= limit
 }
 
+// balloonOnlyRecOverride turns off OCR detection for a single count node.
+func balloonOnlyRecOverride(node string) map[string]any {
+	return map[string]any{node: map[string]any{"only_rec": true}}
+}
+
 // BalloonStateRecognition reads the remaining count of every balloon slot involved in
 // the placement plan. It hits only when all count digits are readable; the observed
 // tuple is cached for ConfigureSwipeAction.
@@ -46,9 +51,7 @@ func (r *BalloonStateRecognition) Run(ctx *maa.Context, arg *maa.CustomRecogniti
 		if err != nil || !found || !balloonCountWithinLimit(node, count) {
 			// 常规 OCR 可能被检测阶段裁切（例如把 1 读成 7），
 			// 对方案内的活跃槽位再尝试一次 only_rec 直接识别。
-			count, found, err = recognizeBalloonNumber(ctx, arg.Img, node, map[string]any{
-				node: map[string]any{"only_rec": true},
-			})
+			count, found, err = recognizeBalloonNumber(ctx, arg.Img, node, balloonOnlyRecOverride(node))
 		}
 		if err != nil {
 			log.Warn().Err(err).Str("component", aeroSalvageBalloonStateRecognitionName).Str("step", "recognize balloon state").Msg("recognition failed")
