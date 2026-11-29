@@ -110,8 +110,7 @@
                         "^[^0-9]*",
                         ""
                     ]
-                ],
-                "color_filter": "CurrentStockBillCapColor"
+                ]
             }
         }
     },
