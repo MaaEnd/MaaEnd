@@ -51,6 +51,10 @@ type ImportBluePrintsFinishAction struct{}
 func (a *ImportBluePrintsFinishAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	if len(blueprintCodes) == 0 {
 		log.Info().Msg("All blueprint codes processed")
+		if ctx == nil || ctx.GetTasker() == nil {
+			log.Error().Msg("nil context or tasker")
+			return false
+		}
 		ctx.GetTasker().PostStop()
 		return true
 	}
@@ -69,6 +73,10 @@ var (
 )
 
 func (a *ImportBluePrintsEnterCodeAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
+	if ctx == nil || ctx.GetTasker() == nil {
+		log.Error().Msg("nil context or tasker")
+		return false
+	}
 	if len(blueprintCodes) == 0 {
 		log.Warn().Msg("No more blueprint codes to process")
 		return false
@@ -79,6 +87,12 @@ func (a *ImportBluePrintsEnterCodeAction) Run(ctx *maa.Context, arg *maa.CustomA
 	blueprintCodes = blueprintCodes[1:]
 
 	log.Info().Str("code", code).Int("remaining", len(blueprintCodes)).Msg("Processing blueprint code")
-	ctx.GetTasker().GetController().PostInputText(code)
+	ctrl := ctx.GetTasker().GetController()
+	if ctrl == nil {
+		log.Error().Msg("controller is nil")
+		return false
+	}
+	// 等待文本投递完成，否则后续的确认点击会与输入竞态
+	ctrl.PostInputText(code).Wait()
 	return true
 }

@@ -91,6 +91,13 @@ func (a *CharacterControllerRelativeMoveAction) Run(ctx *maa.Context, arg *maa.C
 		dy = arg.Box.Y() - params.Begin[1]
 	}
 
+	if ctx == nil || ctx.GetTasker() == nil || ctx.GetTasker().GetController() == nil {
+		log.Error().
+			Str("component", "CharacterController").
+			Str("action", "CharacterControllerRelativeMove").
+			Msg("nil context, tasker or controller")
+		return false
+	}
 	ctx.GetTasker().GetController().PostRelativeMove(int32(dx), int32(dy)).Wait()
 	return true
 }
@@ -99,6 +106,12 @@ func (a *CharacterControllerRelativeMoveAction) Run(ctx *maa.Context, arg *maa.C
 const mobileMinMoveDuration = 600
 
 func moveAxis(ctx *maa.Context, duration int) {
+	if ctx == nil || ctx.GetTasker() == nil || ctx.GetTasker().GetController() == nil {
+		log.Error().
+			Str("component", "CharacterController").
+			Msg("nil context, tasker or controller")
+		return
+	}
 	if pienv.IsAdbLikeControllerType(pienv.ResolveControllerKind(ctx.GetTasker().GetController())) {
 		if duration > 0 {
 			duration = max(duration, mobileMinMoveDuration)
