@@ -10,16 +10,14 @@
                 "custom_action": "SubTask",
                 "custom_action_param": {
                     "sub": [
-                        "YuanyuanManorEnterMenuInnkeeping",
-                        "InnkeepingResetListComplete"
+                        "YuanyuanManorEnterMenuInnkeeping"
                     ]
                 }
             }
         },
         "post_delay": 0,
         "next": [
-            "InnkeepingPatronInsufficient",
-            "InnkeepingThemeScan"
+            "InnkeepingResetListComplete"
         ]
     },
     "InnkeepingResetListComplete": {
@@ -45,7 +43,11 @@
                 }
             }
         },
-        "post_delay": 0
+        "post_delay": 0,
+        "next": [
+            "InnkeepingPatronInsufficient",
+            "InnkeepingThemeScan"
+        ]
     },
     "InnkeepingPatronInsufficient": {
         "desc": "判断客源不足，结束客栈经营",

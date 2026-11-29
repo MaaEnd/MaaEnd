@@ -157,7 +157,8 @@
                 90,
                 680,
                 550
-            ]
+            ],
+            "threshold": 0.95
         },
         "pre_delay": 0,
         "post_delay": 0,
