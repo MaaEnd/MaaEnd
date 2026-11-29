@@ -164,10 +164,11 @@
             "type": "And",
             "param": {
                 "all_of": [
-                    "InnkeepingInMenuDesign"
+                    "InnkeepingInMenuFilter"
                 ]
             }
         },
+        "inverse": true,
         "pre_wait_freezes": {
             "time": 80,
             "target": [
