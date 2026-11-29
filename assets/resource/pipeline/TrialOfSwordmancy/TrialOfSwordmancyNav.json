@@ -3,7 +3,6 @@
         "desc": "进入选剑演武演算界面",
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyEnterTrialMenuSuccess",
             "TrialOfSwordmancyClickTrialTrigger",
@@ -14,7 +13,6 @@
         "desc": "进入选剑演武演算界面，跳过传送以节约时间，要求已在大世界演算台附近",
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyEnterTrialMenuSuccess",
             "TrialOfSwordmancyClickTrialTrigger",
@@ -40,7 +38,7 @@
             "wait_node": "InWorld"
         },
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "TrialOfSwordmancyEnterTrialMenuSuccess"
         ]
@@ -52,8 +50,7 @@
             "TrialOfSwordmancyInTrialMenu"
         ],
         "pre_delay": 0,
-        "post_delay": 0,
-        "rate_limit": 0
+        "post_delay": 0
     },
     // ===========================================================================
     // 已在悬谷台传送点，直接开始导航
@@ -121,7 +118,6 @@
             ]
         },
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyClickTrialTrigger"
         ],
@@ -148,7 +144,6 @@
             ]
         },
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyOverviewViewPosition"
         ]
@@ -169,7 +164,7 @@
             "wait_node": "InRegionalOverviewWuling"
         },
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "TrialOfSwordmancyQuickTeleportSelect"
         ]
@@ -188,7 +183,7 @@
             "wait_node": "QuickTeleportButton"
         },
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "TrialOfSwordmancyQuickTeleport"
         ]
@@ -207,7 +202,7 @@
             "wait_node": "TeleportButton"
         },
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "TrialOfSwordmancyQuickTeleportDone",
             "[JumpBack]SceneWaitLoadingExit"
@@ -221,7 +216,6 @@
         ],
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyGotoTrialArena1"
         ]
