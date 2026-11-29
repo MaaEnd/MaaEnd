@@ -113,6 +113,35 @@
                     }
                 },
                 {
+                    "name": "AllTrustNotFull",
+                    "label": "$task.GiftOperator.select.all_trust_not_full",
+                    "pipeline_override": {
+                        "GiftOperatorSendAllMain": {
+                            "enabled": true
+                        },
+                        "GiftOperatorCheckContact": {
+                            "next": [
+                                "GiftOperatorTrustFilterOpen"
+                            ]
+                        },
+                        "GiftOperatorTrustFilterApplied": {
+                            "next": [
+                                "GiftOperatorSelectSpecifiedOp",
+                                "[JumpBack]GiftOperatorSwipe",
+                                "GiftOperatorNoOperatorCanSelect"
+                            ]
+                        },
+                        "GiftOperatorSelectSpecifiedOp": {
+                            "enabled": true
+                        },
+                        "GiftOperatorName": {
+                            "expected": [
+                                ".*"
+                            ]
+                        }
+                    }
+                },
+                {
                     "name": "ALL",
                     "label": "$task.GiftOperator.select.all",
                     "pipeline_override": {
