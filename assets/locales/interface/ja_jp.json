@@ -1729,6 +1729,7 @@
     "option.DailyClaimDeliveryJobsRewards.label": "外部委託報酬",
     "option.DailyEmailRewards.label": "メール/一時保管報酬",
     "option.DailyEventRewards.label": "イベント報酬",
+    "option.DailyExclusionZoneRebuildingRewards.label": "封鎖区域再建報酬",
     "option.DailyProtocolPassRewards.label": "パス報酬",
     "option.DailyTaskAssemble.label": "装備製造",
     "option.DailyTaskCreation.desc": "活躍度を稼ぐため、道具製作を1回自動で行います。",

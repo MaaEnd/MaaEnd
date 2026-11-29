@@ -1729,6 +1729,7 @@
     "option.DailyClaimDeliveryJobsRewards.label": "轉交委託獎勵",
     "option.DailyEmailRewards.label": "郵件/暫存區獎勵",
     "option.DailyEventRewards.label": "活動獎勵",
+    "option.DailyExclusionZoneRebuildingRewards.label": "重建禁區維護獎勵",
     "option.DailyProtocolPassRewards.label": "通行證獎勵",
     "option.DailyTaskAssemble.label": "裝備製造",
     "option.DailyTaskCreation.desc": "自動進行一次簡易製作以獲取活躍度",

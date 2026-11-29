@@ -1729,6 +1729,7 @@
     "option.DailyClaimDeliveryJobsRewards.label": "위탁 의뢰 보상",
     "option.DailyEmailRewards.label": "우편/임시 보관함 보상",
     "option.DailyEventRewards.label": "이벤트 보상",
+    "option.DailyExclusionZoneRebuildingRewards.label": "금지 구역 재건 보상",
     "option.DailyProtocolPassRewards.label": "패스 보상",
     "option.DailyTaskAssemble.label": "장비 제작",
     "option.DailyTaskCreation.desc": "활동 점수를 얻기 위해 간편 제작을 자동으로 1회 진행합니다.",

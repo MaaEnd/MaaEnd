@@ -1729,6 +1729,7 @@
     "option.DailyClaimDeliveryJobsRewards.label": "转交委托奖励",
     "option.DailyEmailRewards.label": "邮件/暂存区奖励",
     "option.DailyEventRewards.label": "活动奖励",
+    "option.DailyExclusionZoneRebuildingRewards.label": "重建禁区维护奖励",
     "option.DailyProtocolPassRewards.label": "通行证奖励",
     "option.DailyTaskAssemble.label": "制造装备",
     "option.DailyTaskCreation.desc": "自动一次制作来刷活跃度",

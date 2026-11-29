@@ -1729,6 +1729,7 @@
     "option.DailyClaimDeliveryJobsRewards.label": "Transferred Job Rewards",
     "option.DailyEmailRewards.label": "Mail/Temporary Storage Rewards",
     "option.DailyEventRewards.label": "Event Rewards",
+    "option.DailyExclusionZoneRebuildingRewards.label": "Exclusion Zone Rebuilding Rewards",
     "option.DailyProtocolPassRewards.label": "Protocol Pass Rewards",
     "option.DailyTaskAssemble.label": "Assemble Gear",
     "option.DailyTaskCreation.desc": "Automatically perform simple crafting once to earn activity points.",
