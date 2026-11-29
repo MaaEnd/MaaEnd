@@ -198,12 +198,12 @@ func recognizeBalloonConfigs(ctx *maa.Context, img image.Image) (map[int]balloon
 
 	configs := make(map[int]balloonConfig, 4)
 	for slot := 1; slot <= 4; slot++ {
-		rawValue, valueFound, err := recognizeBalloonNumber(ctx, img, fmt.Sprintf("AeroSalvageBalloonText%d", slot))
+		rawValue, valueFound, err := recognizeBalloonNumber(ctx, img, fmt.Sprintf("AeroSalvageBalloonText%d", slot), nil)
 		if err != nil {
 			return nil, err
 		}
 		countNode := fmt.Sprintf("AeroSalvageBalloonCount%d", slot)
-		count, countFound, err := recognizeBalloonNumber(ctx, img, countNode)
+		count, countFound, err := recognizeBalloonNumber(ctx, img, countNode, nil)
 		if err != nil {
 			return nil, err
 		}
@@ -370,8 +370,8 @@ func abs(value int) int {
 	return value
 }
 
-func recognizeBalloonNumber(ctx *maa.Context, img image.Image, nodeName string) (int, bool, error) {
-	detail, err := ctx.RunRecognition(nodeName, img, nil)
+func recognizeBalloonNumber(ctx *maa.Context, img image.Image, nodeName string, override map[string]any) (int, bool, error) {
+	detail, err := ctx.RunRecognition(nodeName, img, override)
 	if err != nil {
 		return 0, false, fmt.Errorf("run %s: %w", nodeName, err)
 	}

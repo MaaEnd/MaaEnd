@@ -9,6 +9,22 @@ const aeroSalvageBalloonStateRecognitionName = "AeroSalvageBalloonStateRecogniti
 
 var _ maa.CustomRecognitionRunner = &BalloonStateRecognition{}
 
+// balloonCountLimit returns the initial count of the given balloon count node.
+func balloonCountLimit(node string) (int, bool) {
+	for _, config := range balloonConfigs {
+		if config.CountNode == node {
+			return config.Count, true
+		}
+	}
+	return 0, false
+}
+
+// balloonCountWithinLimit reports whether the observed count can still be valid.
+func balloonCountWithinLimit(node string, count int) bool {
+	limit, ok := balloonCountLimit(node)
+	return !ok || count <= limit
+}
+
 // BalloonStateRecognition reads the remaining count of every balloon slot involved in
 // the placement plan. It hits only when all count digits are readable; the observed
 // tuple is cached for ConfigureSwipeAction.
@@ -26,7 +42,14 @@ func (r *BalloonStateRecognition) Run(ctx *maa.Context, arg *maa.CustomRecogniti
 	}
 	counts := make([]int, len(balloonPlanSlots))
 	for i, node := range balloonPlanSlots {
-		count, found, err := recognizeBalloonNumber(ctx, arg.Img, node)
+		count, found, err := recognizeBalloonNumber(ctx, arg.Img, node, nil)
+		if err != nil || !found || !balloonCountWithinLimit(node, count) {
+			// 常规 OCR 可能被检测阶段裁切（例如把 1 读成 7），
+			// 对方案内的活跃槽位再尝试一次 only_rec 直接识别。
+			count, found, err = recognizeBalloonNumber(ctx, arg.Img, node, map[string]any{
+				node: map[string]any{"only_rec": true},
+			})
+		}
 		if err != nil {
 			log.Warn().Err(err).Str("component", aeroSalvageBalloonStateRecognitionName).Str("step", "recognize balloon state").Msg("recognition failed")
 			return nil, false
@@ -34,6 +57,16 @@ func (r *BalloonStateRecognition) Run(ctx *maa.Context, arg *maa.CustomRecogniti
 		if !found {
 			// 本识别的失败定义：OCR 读不到数字。
 			log.Warn().Str("component", aeroSalvageBalloonStateRecognitionName).Str("count_node", node).Msg("balloon count digit is unreadable")
+			return nil, false
+		}
+		if !balloonCountWithinLimit(node, count) {
+			limit, _ := balloonCountLimit(node)
+			log.Warn().
+				Str("component", aeroSalvageBalloonStateRecognitionName).
+				Str("count_node", node).
+				Int("count", count).
+				Int("initial_count", limit).
+				Msg("balloon count exceeds initial count")
 			return nil, false
 		}
 		counts[i] = count
