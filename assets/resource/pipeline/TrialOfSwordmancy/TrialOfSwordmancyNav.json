@@ -18,7 +18,7 @@
         "next": [
             "TrialOfSwordmancyEnterTrialMenuSuccess",
             "TrialOfSwordmancyClickTrialTrigger",
-            "TrialOfSwordmancyGotoTrialArena"
+            "TrialOfSwordmancyGotoTrialArena1"
         ]
     },
     // ===========================================================================
@@ -58,13 +58,46 @@
     // ===========================================================================
     // 已在悬谷台传送点，直接开始导航
     // ===========================================================================
-    "TrialOfSwordmancyGotoTrialArena": {
-        "desc": "在悬谷台传送点，使用MapNavigator导航前往目标地点",
+    "TrialOfSwordmancyGotoTrialArena1": {
+        "desc": "在悬谷台传送点，使用MapNavigator导航前往预备地点",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
+            "path": [
+                {
+                    "action": "ZONE",
+                    "zone_id": "Wuling_Base"
+                },
+                {
+                    "action": "NAVMESH",
+                    "target": [
+                        1959.105,
+                        2852.767
+                    ]
+                }
+            ]
+        },
+        "post_delay": 0,
+        "next": [
+            "TrialOfSwordmancyGotoTrialArena2"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "TrialOfSwordmancyGotoTrialArena2": {
+        "desc": "在悬谷台传送点，使用MapNavigator导航前往目标地点",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "MapNavigateAction",
+        "custom_action_param": {
             "path": [
                 {
                     "action": "ZONE",
@@ -190,7 +223,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "TrialOfSwordmancyGotoTrialArena"
+            "TrialOfSwordmancyGotoTrialArena1"
         ]
     }
 }
