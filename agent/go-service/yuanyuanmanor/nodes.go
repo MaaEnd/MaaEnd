@@ -54,6 +54,45 @@ var nodeInnkeepingMenuCardPositions = [8]string{
 	nodeInnkeepingMenuCard8Position,
 }
 
+// ocrDefaultThreshold 是 MaaFramework OCR 节点的默认阈值。
+const ocrDefaultThreshold = 0.3
+
+// ocrNodeParam 是 OCR 节点里识别桌位状态所需的参数。
+type ocrNodeParam struct {
+	ROI       maa.Rect
+	Expected  []string
+	Threshold float64
+}
+
+// nodeOCRParam 读取节点（JSON 中定义）的识别 ROI、expected 与 threshold。
+func nodeOCRParam(ctx *maa.Context, nodeName string) (ocrNodeParam, error) {
+	raw, err := ctx.GetNodeJSON(nodeName)
+	if err != nil {
+		return ocrNodeParam{}, err
+	}
+	var node struct {
+		Recognition struct {
+			Param struct {
+				ROI       maa.Rect `json:"roi"`
+				Expected  []string `json:"expected"`
+				Threshold *float64 `json:"threshold"`
+			} `json:"param"`
+		} `json:"recognition"`
+	}
+	if err := json.Unmarshal([]byte(raw), &node); err != nil {
+		return ocrNodeParam{}, err
+	}
+	param := ocrNodeParam{
+		ROI:       node.Recognition.Param.ROI,
+		Expected:  node.Recognition.Param.Expected,
+		Threshold: ocrDefaultThreshold,
+	}
+	if node.Recognition.Param.Threshold != nil {
+		param.Threshold = *node.Recognition.Param.Threshold
+	}
+	return param, nil
+}
+
 // nodeROI 读取节点（JSON 中定义）的识别 ROI。
 func nodeROI(ctx *maa.Context, nodeName string) (maa.Rect, error) {
 	raw, err := ctx.GetNodeJSON(nodeName)

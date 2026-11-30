@@ -4,7 +4,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"image"
+	"regexp"
+	"sort"
+	"strings"
 	"time"
+	"unicode"
 
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/i18n"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/iconrecognition"
@@ -28,11 +32,14 @@ const (
 	orderTableSideCount   = 2
 )
 
-// orderPhase 是单桌位观察所处的阶段，固定轮转：点餐中 → 图标识别 → 用餐中 → 点餐中。
+// orderPhase 是单桌位观察所处的阶段：命中点餐中进入点餐中，命中用餐中进入用餐中；两者都不命中
+// 说明点餐已结束，此时进入图标识别把桌上菜品计入剩余数量。
 type orderPhase uint8
 
 const (
-	orderPhaseOrdering orderPhase = iota
+	// orderPhaseIdle 是尚未观察到任何状态的初始阶段，空桌位停在这里。
+	orderPhaseIdle orderPhase = iota
+	orderPhaseOrdering
 	orderPhaseIcon
 	orderPhaseDining
 )
@@ -40,6 +47,8 @@ const (
 // String 返回日志用的阶段名称。
 func (p orderPhase) String() string {
 	switch p {
+	case orderPhaseIdle:
+		return "空闲"
 	case orderPhaseOrdering:
 		return "点餐中"
 	case orderPhaseIcon:
@@ -109,8 +118,7 @@ type orderState struct {
 
 // tableWatch 是单个桌位的轮转状态。
 type tableWatch struct {
-	phase    orderPhase
-	ordering bool
+	phase orderPhase
 	// read 记录本次「图标识别」中哪一侧已识别过；命中后不再重复识别该侧。
 	read [orderTableSideCount]bool
 }
@@ -202,35 +210,42 @@ func orderTableNumbers(states [orderTableCount]bool) []int {
 	return numbers
 }
 
-// advance 按 点餐中 → 图标识别 → 用餐中 → 点餐中 推进单个桌位。
+// advance 用整行 OCR 的命中结果推进单个桌位：命中点餐中即进入点餐中，命中用餐中即进入用餐中。
+// 两者都不命中说明点餐已结束，此时进入图标识别把桌上菜品计入剩余数量。
 func (s *orderState) advance(ctx *maa.Context, img image.Image, table int, ordering, dining bool) {
 	watch := &s.tables[table-1]
-	switch watch.phase {
-	case orderPhaseOrdering:
-		if ordering {
-			watch.ordering = true
-			return
-		}
-		// 未观察到过点餐中的空桌位不会触发图标识别。
-		if !watch.ordering {
-			return
-		}
-		watch.ordering = false
-		watch.phase = orderPhaseIcon
-		watch.read = [orderTableSideCount]bool{}
-		log.Info().Str("component", component).Int("table", table).Str("phase", watch.phase.String()).Msg("table ordering finished")
-	case orderPhaseIcon:
-		// 每侧识别到命中一次就不再识别该桌；两侧都命中或已进入用餐中则结束本状态。
-		if s.readTable(ctx, img, table) || dining {
-			watch.phase = orderPhaseDining
-			log.Info().Str("component", component).Int("table", table).Str("phase", watch.phase.String()).Msg("table items read")
-		}
-	case orderPhaseDining:
-		if dining {
+	switch {
+	case ordering:
+		if watch.phase == orderPhaseOrdering {
 			return
 		}
 		watch.phase = orderPhaseOrdering
-		log.Info().Str("component", component).Int("table", table).Str("phase", watch.phase.String()).Msg("table dining finished")
+		watch.read = [orderTableSideCount]bool{}
+		log.Info().Str("component", component).Int("table", table).Str("phase", watch.phase.String()).Msg("table ordering started")
+	case dining:
+		if watch.phase == orderPhaseDining {
+			return
+		}
+		if watch.phase == orderPhaseOrdering {
+			watch.phase = orderPhaseIcon
+			watch.read = [orderTableSideCount]bool{}
+			log.Info().Str("component", component).Int("table", table).Str("phase", watch.phase.String()).Msg("table ordering finished")
+		}
+		if watch.phase == orderPhaseIcon {
+			// 点餐中直接跳到用餐中时，进用餐中之前最后试一次。
+			s.readTable(ctx, img, table)
+		}
+		watch.phase = orderPhaseDining
+		log.Info().Str("component", component).Int("table", table).Str("phase", watch.phase.String()).Msg("table dining started")
+	case watch.phase == orderPhaseOrdering:
+		watch.phase = orderPhaseIcon
+		watch.read = [orderTableSideCount]bool{}
+		log.Info().Str("component", component).Int("table", table).Str("phase", watch.phase.String()).Msg("table ordering finished")
+	case watch.phase == orderPhaseIcon:
+		if s.readTable(ctx, img, table) {
+			watch.phase = orderPhaseDining
+			log.Info().Str("component", component).Int("table", table).Str("phase", watch.phase.String()).Msg("table items read")
+		}
 	}
 }
 
@@ -284,23 +299,104 @@ func readTableItem(ctx *maa.Context, img image.Image, table, side int) string {
 }
 
 // recognizeTableStates 用整行 OCR 节点判断各桌位是否处于该状态：把节点 ROI 在 x 方向均分成
-// 六份，OCR 结果框中心落在哪份就属于哪桌。
+// 六份，OCR 结果框中心落在哪份就属于哪桌。OCR 偶尔把整串文本拆成多个框，此时把同一桌位内
+// 相邻的框拼回整串再匹配 expected。
 func recognizeTableStates(ctx *maa.Context, img image.Image, nodeName string) [orderTableCount]bool {
 	var states [orderTableCount]bool
-	roi, err := nodeROI(ctx, nodeName)
+	param, err := nodeOCRParam(ctx, nodeName)
 	if err != nil {
 		return states
 	}
 	detail, err := ctx.RunRecognition(nodeName, img, nil)
-	if err != nil {
+	if err != nil || detail.Results == nil {
 		return states
+	}
+	mark := func(box maa.Rect) {
+		if index := tableIndexOf(param.ROI, box) - 1; index >= 0 && index < orderTableCount {
+			states[index] = true
+		}
 	}
 	for _, result := range detail.Results.Filtered {
 		if ocr, ok := result.AsOCR(); ok {
-			states[tableIndexOf(roi, ocr.Box)-1] = true
+			mark(ocr.Box)
 		}
 	}
+	texts := tableTexts(ocrResults(detail.Results.All), param.Threshold)
+	for index, hit := range mergedTableStates(texts, param.ROI, param.Expected) {
+		states[index] = states[index] || hit
+	}
 	return states
+}
+
+// ocrResults 取出识别详情里的 OCR 结果。
+func ocrResults(results []*maa.RecognitionResult) []*maa.OCRResult {
+	ocrs := make([]*maa.OCRResult, 0, len(results))
+	for _, result := range results {
+		if ocr, ok := result.AsOCR(); ok {
+			ocrs = append(ocrs, ocr)
+		}
+	}
+	return ocrs
+}
+
+// tableTexts 保留置信度达标且含文字的 OCR 结果；数字与符号不参与拼接。
+func tableTexts(ocrs []*maa.OCRResult, threshold float64) []*maa.OCRResult {
+	kept := make([]*maa.OCRResult, 0, len(ocrs))
+	for _, ocr := range ocrs {
+		if passThreshold(ocr.Score, threshold) && hasLetter(ocr.Text) {
+			kept = append(kept, ocr)
+		}
+	}
+	return kept
+}
+
+// passThreshold 复刻 MaaFramework OCR 的阈值判定：置信度未知（负数）时只在关闭阈值过滤时放行。
+func passThreshold(score, threshold float64) bool {
+	if score < 0 {
+		return threshold <= 0
+	}
+	return score >= threshold
+}
+
+// hasLetter 判断文本是否含文字，用于剔除纯数字与符号的框。
+func hasLetter(text string) bool {
+	for _, r := range text {
+		if unicode.IsLetter(r) {
+			return true
+		}
+	}
+	return false
+}
+
+// mergedTableStates 处理 OCR 把整串文本拆成多个框的情况：把节点 ROI 均分成六份，同一桌位内的
+// OCR 框按 x 顺序拼起来，拼出的文本命中 expected 时该桌位置为真。
+func mergedTableStates(ocrs []*maa.OCRResult, roi maa.Rect, expected []string) [orderTableCount]bool {
+	var states [orderTableCount]bool
+	columns := make([][]*maa.OCRResult, orderTableCount)
+	for _, ocr := range ocrs {
+		if index := tableIndexOf(roi, ocr.Box) - 1; index >= 0 && index < orderTableCount {
+			columns[index] = append(columns[index], ocr)
+		}
+	}
+	for index, boxes := range columns {
+		sort.Slice(boxes, func(i, j int) bool { return boxes[i].Box[0] < boxes[j].Box[0] })
+		var text strings.Builder
+		for _, box := range boxes {
+			text.WriteString(box.Text)
+		}
+		states[index] = matchesExpected(text.String(), expected)
+	}
+	return states
+}
+
+// matchesExpected 判断文本是否命中 expected 中的任一正则；语义与 MaaFramework 的 OCR 匹配一致（子串匹配）。
+func matchesExpected(text string, expected []string) bool {
+	for _, pattern := range expected {
+		if ok, err := regexp.MatchString(pattern, text); err == nil && ok {
+			return true
+		}
+	}
+	return false
 }
 
 // tableIndexOf 把识别框中心归到均分后所属的桌位（从 1 开始）。
