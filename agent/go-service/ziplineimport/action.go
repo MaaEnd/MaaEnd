@@ -3,7 +3,6 @@
 package ziplineimport
 
 import (
-	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -22,20 +21,28 @@ import (
 // 落盘不做类型过滤、全量保留（与 win32 的空过滤语义一致）：供电桩等供电结构必须随滑索架
 // 一并入库，寻路的通电判定依赖它们。完成判据与 win32 参考对齐（见 runCapture）。
 //
+// 区服由任务选项（attach.region）选择：CN 打开森空岛，Global 打开 SKPORT。两边使用同一套
+// mark/list 接口结构，MITM 白名单同时包含 zonai.skland.com 与 zonai.skport.com。
+//
 // 隐私边界：登录凭据当次使用、当次清理——每次运行全新临时 profile（结束即删）；根 CA 一次性
-// 生成、私有 key 不进磁盘；只对白名单主机（zonai.skland.com）解密且只留 mark/list 响应体
-// 在内存用于解析；落盘的只有森空岛地图标记本身。
+// 生成、私有 key 不进磁盘；只对白名单主机解密且只留 mark/list 响应体在内存用于解析；
+// 落盘的只有官方地图标记本身。
 type Action struct{}
 
 func (a *Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
-	p := loadParam(ctx, arg.CurrentTaskName)
-
-	if u, err := url.Parse(p.URL); err == nil && isGlobalRegionHost(u.Hostname()) {
-		log.Error().Str("component", componentName).Str("url", p.URL).
-			Msg("zipline import: global server (SKPORT) is not supported on Linux")
-		maafocus.Print(ctx, i18n.T("ziplineimport.region_unsupported"))
+	nodeName := ""
+	if arg != nil {
+		nodeName = arg.CurrentTaskName
+	}
+	p, err := loadParam(ctx, nodeName)
+	if err != nil {
+		log.Error().Err(err).Str("component", componentName).Str("node", nodeName).
+			Msg("zipline import: invalid region option")
+		maafocus.Print(ctx, i18n.T("ziplineimport.region_invalid"))
 		return false
 	}
+	log.Info().Str("component", componentName).Str("region", p.Region).Str("url", p.URL).
+		Msg("zipline import: starting")
 
 	profileDir, err := newTempProfile()
 	if err != nil {

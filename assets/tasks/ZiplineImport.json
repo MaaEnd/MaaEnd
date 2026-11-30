@@ -18,11 +18,39 @@
                 "PlayCover"
             ],
             "option": [
+                "ZiplineImportRegion",
                 "ZiplineImportClearLogin"
             ]
         }
     ],
     "option": {
+        "ZiplineImportRegion": {
+            "type": "select",
+            "controller": [
+                "Linux-Gamescope",
+                "Linux-ScreenCast",
+                "Linux-Wlroots"
+            ],
+            "label": "$option.ZiplineImportRegion.label",
+            "cases": [
+                {
+                    "name": "CN",
+                    "label": "$option.ZiplineImportRegion.cases.CN.label"
+                },
+                {
+                    "name": "Global",
+                    "label": "$option.ZiplineImportRegion.cases.Global.label",
+                    "pipeline_override": {
+                        "ZiplineImportMain": {
+                            "attach": {
+                                "region": "Global"
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "CN"
+        },
         "ZiplineImportClearLogin": {
             "type": "switch",
             "controller": [
