@@ -198,33 +198,14 @@ func recognizeBalloonConfigs(ctx *maa.Context, img image.Image) (map[int]balloon
 
 	configs := make(map[int]balloonConfig, 4)
 	for slot := 1; slot <= 4; slot++ {
-		rawValue, valueFound, err := recognizeBalloonNumber(ctx, img, fmt.Sprintf("AeroSalvageBalloonText%d", slot), nil)
+		rawValue, valueFound, err := recognizeBalloonNumber(ctx, img, fmt.Sprintf("AeroSalvageBalloonText%d", slot))
 		if err != nil {
 			return nil, err
 		}
 		countNode := fmt.Sprintf("AeroSalvageBalloonCount%d", slot)
-		var count int
-		var countFound bool
-		if valueFound {
-			// 槽位已有等级文本，确定有气球；此时用 only_rec 直接读取数字，
-			// 避免默认 OCR 的检测阶段裁切小字号数字。若 only_rec 失败，
-			// 再回退到原来的检测方式。
-			count, countFound, err = recognizeBalloonNumber(ctx, img, countNode, balloonOnlyRecOverride(countNode))
-			if err != nil {
-				return nil, err
-			}
-			if !countFound {
-				count, countFound, err = recognizeBalloonNumber(ctx, img, countNode, nil)
-				if err != nil {
-					return nil, err
-				}
-			}
-		} else {
-			// 空槽位仍走默认 OCR，保留“是否存在气球”的检测能力。
-			count, countFound, err = recognizeBalloonNumber(ctx, img, countNode, nil)
-			if err != nil {
-				return nil, err
-			}
+		count, countFound, err := recognizeBalloonNumber(ctx, img, countNode)
+		if err != nil {
+			return nil, err
 		}
 		if !valueFound && !countFound {
 			continue
@@ -389,8 +370,8 @@ func abs(value int) int {
 	return value
 }
 
-func recognizeBalloonNumber(ctx *maa.Context, img image.Image, nodeName string, override map[string]any) (int, bool, error) {
-	detail, err := ctx.RunRecognition(nodeName, img, override)
+func recognizeBalloonNumber(ctx *maa.Context, img image.Image, nodeName string) (int, bool, error) {
+	detail, err := ctx.RunRecognition(nodeName, img, nil)
 	if err != nil {
 		return 0, false, fmt.Errorf("run %s: %w", nodeName, err)
 	}
