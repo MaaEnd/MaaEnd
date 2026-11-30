@@ -1288,7 +1288,7 @@ void apply_frame_thresholds(MapLocator* locator, const LocateOptions& options)
     }
 }
 
-// 箭头不可见时，小地图可能被横幅遮挡；在匹配及更新追踪状态前拒帧。
+// 箭头不可见时，小地图中心可能被任务标记等盖住；在匹配及更新追踪状态前拒帧。
 // 超时放行以免长期遮挡处卡死；镜头朝向导航由调用方显式跳过此拦截。
 std::optional<LocateResult>
     gate_occluded_frame(OcclusionGate* gate, const LocateOptions& options, const std::shared_future<double>& angle_future, TimePoint now)

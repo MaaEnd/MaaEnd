@@ -93,7 +93,7 @@ Overriding parameters (e.g., forcing a global search after a long-distance telep
 
 Checks whether the character is currently inside a specified rectangle within a given `zone_id`.
 
-This node performs a **waiting determination**: it resets the tracking state, forces a global search, then polls at 250ms intervals (up to 60 frames, about 15 seconds) until a frame localizes successfully with coordinates falling inside the rectangle. The zone banner shown after a teleport covers the minimap, and this budget exists to wait it out. A call may therefore block for several seconds — it is not instantaneous.
+This node performs a **waiting determination**: it resets the tracking state, forces a global search, then polls at 250ms intervals (up to 60 frames, about 15 seconds) until a frame localizes successfully with coordinates falling inside the rectangle. When the minimap center is covered, e.g. by a quest marker, localization rejects frames for up to 5 seconds, so this budget has to outlast that. A call may therefore block for several seconds — it is not instantaneous.
 
 ### Node Parameters
 
