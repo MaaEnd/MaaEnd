@@ -45,6 +45,7 @@
     },
     "GiftOperatorSendALLSearchFail": {
         "desc": "搜索失败后关闭联络界面，下一名干员重新打开界面查找",
+        "enabled": false,
         "pre_delay": 0,
         "action": {
             "type": "Custom",
@@ -118,6 +119,7 @@
     },
     "GiftOperatorSendALLSuccess": {
         "desc": "确认离开对话后，下一名干员从单人入口开始",
+        "enabled": false,
         "pre_delay": 0,
         "action": {
             "type": "Custom",

@@ -582,6 +582,11 @@
             "timeout": 2000
         },
         "next": [
+            // 只收礼物 + 接受全部礼物：回到任务开头，继续找下一名有礼物的干员
+            "GiftOperatorNextRound",
+            // 只收礼物：领到礼物即结束
+            "GiftOperatorReceiveEnd",
+            // 送礼 + 收礼：继续对话，处理送礼 / 再收礼 / 离开
             "GiftOperatorWaitChat",
             "[JumpBack]GiftOperatorMoveAhead",
             "GiftOperatorSkipDialog",
@@ -590,6 +595,23 @@
             // "GiftOperatorMoveRetry",
             "GiftOperatorMoveFail"
         ]
+    },
+    "GiftOperatorNextRound": {
+        "desc": "接受全部礼物：回到任务开头，继续找下一名有礼物的干员",
+        "enabled": false,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorMain"
+        ]
+    },
+    "GiftOperatorReceiveEnd": {
+        "desc": "只收礼物：领到礼物后结束，不再继续对话",
+        "enabled": false,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
     },
     "GiftOperatorSkipDialog": {
         "desc": "跳过对话，然后判断赠送 / 收礼分支。next 含自身以便未跳转时重试一次点击",

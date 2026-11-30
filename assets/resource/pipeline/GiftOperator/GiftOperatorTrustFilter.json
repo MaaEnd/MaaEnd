@@ -290,7 +290,9 @@
         "rate_limit": 0
     },
     // 仅调整信赖条件。每次点击确认新状态后返回，保留品质、收礼等其它筛选。
+    // 只在「仅信赖未满」「全部信赖未满」打开：它是 CheckContact.next 的第一个候选。
     "GiftOperatorTrustFilterOpen": {
+        "enabled": false,
         "recognition": {
             "type": "And",
             "param": {
@@ -374,10 +376,15 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "[JumpBack]GiftOperatorSelectOp1",
+            // 仅信赖未满：连选三人，各自子链在 CheckSelected 处终止后回到本节点；选完恢复筛选
+            "[JumpBack]GiftOperatorSelectOp1Filter",
             "[JumpBack]GiftOperatorSelectOp2",
             "[JumpBack]GiftOperatorSelectOp3",
-            "GiftOperatorTrustRestoreOpen"
+            "GiftOperatorTrustRestoreOpen",
+            // 全部信赖未满：按名单头像选一人，找不到就滑动，最后转交“无可选干员”
+            "GiftOperatorSelectSpecifiedOp",
+            "[JumpBack]GiftOperatorSwipe",
+            "GiftOperatorNoOperatorCanSelect"
         ]
     },
     // 取消信赖筛选会保留已选名单；恢复后识别当前选中序号，再确认召唤。
