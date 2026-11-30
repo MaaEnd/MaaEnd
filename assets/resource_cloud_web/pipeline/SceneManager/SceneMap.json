@@ -1,0 +1,10 @@
+{
+    // 云终末地右下角延迟角标（信号条与 ms 文本）部分遮挡「地区总览」按钮右下角（实测得分约 0.782~0.809），放宽阈值至 0.72
+    "__ScenePrivateMapOtherAreaEnterMapOverview": {
+        "recognition": {
+            "param": {
+                "threshold": 0.72
+            }
+        }
+    }
+}

@@ -1,0 +1,32 @@
+{
+    // 云终末地右下角延迟角标（信号条与 ms 文本）与串流压缩会部分遮挡白色确认按钮图标底边：
+    // 常态实测得分约 0.818，悬停态受角标黑底对比影响降至约 0.713，分别放宽阈值至 0.78 / 0.68
+    "__WhiteConfirmButtonType1commonSearchAreas1Stable": {
+        "recognition": {
+            "param": {
+                "threshold": 0.78
+            }
+        }
+    },
+    "__WhiteConfirmButtonType1commonSearchAreas1Hover": {
+        "recognition": {
+            "param": {
+                "threshold": 0.68
+            }
+        }
+    },
+    "__WhiteConfirmButtonType1IconStable": {
+        "recognition": {
+            "param": {
+                "threshold": 0.78
+            }
+        }
+    },
+    "__WhiteConfirmButtonType1IconHover": {
+        "recognition": {
+            "param": {
+                "threshold": 0.68
+            }
+        }
+    }
+}

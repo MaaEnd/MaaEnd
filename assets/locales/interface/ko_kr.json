@@ -1845,6 +1845,8 @@
     "option.KeymapGeneral.inputs.KeymapTrackCurrentMission.label": "현재 임무 추적",
     "option.KeymapGeneral.inputs.KeymapUseCurrentQuickTool.label": "현재 편의 도구 사용",
     "option.KeymapGeneral.label": "일반",
+    "option.LaunchCloudWebHideFloatingBall.description": "백그라운드 실행 또는 자동화 작업 중 클라우드 게임 플로팅 버튼과 네트워크 지연 배지를 숨기고 클릭을 통과시켜 인식 가림과 클릭 누락을 방지합니다. 포그라운드에서 창을 직접 클릭하면 자동으로 다시 표시됩니다.",
+    "option.LaunchCloudWebHideFloatingBall.label": "플로팅 버튼 및 지연 배지 숨기기",
     "option.LaunchGamePCAutoHDR.cases.Disable.label": "끄기",
     "option.LaunchGamePCAutoHDR.cases.Enable.label": "켜기",
     "option.LaunchGamePCAutoHDR.cases.Unchanged.label": "변경 안 함",

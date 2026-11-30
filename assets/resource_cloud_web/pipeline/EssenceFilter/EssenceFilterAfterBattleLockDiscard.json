@@ -1,0 +1,40 @@
+{
+    // 云终末地网页版：
+    // 1. 点击 [0, 0] 在 WebView2 画布边缘不会触发关闭基质详情弹窗，导致 EssenceFilterAfterBattleCloseDetailJumpback 死循环；
+    //    改为点击左下空白区域 [120, 580]（避开左上云游戏悬浮球、基质卡片、详情弹窗与底部按钮）。
+    // 2. 云游戏视频压缩下 EssenceFilterCloseDetailFourth / Wuling 模板匹配置信度偏低（实测 ~0.77），适当放宽至 0.7。
+    "EssenceFilterAfterBattleCloseDetail": {
+        "action": {
+            "param": {
+                "target": [
+                    120,
+                    580
+                ]
+            }
+        }
+    },
+    "EssenceFilterAfterBattleCloseDetailJumpback": {
+        "action": {
+            "param": {
+                "target": [
+                    120,
+                    580
+                ]
+            }
+        }
+    },
+    "EssenceFilterCloseDetailFourth": {
+        "recognition": {
+            "param": {
+                "threshold": 0.7
+            }
+        }
+    },
+    "EssenceFilterCloseDetailWuling": {
+        "recognition": {
+            "param": {
+                "threshold": 0.7
+            }
+        }
+    }
+}

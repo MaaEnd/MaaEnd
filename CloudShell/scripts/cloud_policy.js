@@ -1,6 +1,7 @@
 // 云终末地的页面策略，按输入来源区分控制器输入与用户的物理输入。外壳调用：
-//   __maaShellExpect(x, y, dx, dy) 派发控制器的鼠标事件前登记坐标，相对移动另带位移；派发按键前不带参数调用
-//   __maaShellSetForeground(bool)  外壳窗口是否在前台
+//   __maaShellExpect(x, y, dx, dy)      派发控制器的鼠标事件前登记坐标，相对移动另带位移；派发按键前不带参数调用
+//   __maaShellSetForeground(bool)       外壳窗口是否在前台
+//   __maaShellSetHideFloatingBall(bool) 后台或自动化输入期间是否隐藏云游戏悬浮球并让点击穿透
 (() => {
     // 只覆盖真正最小化：Chromium 会把页面标记为隐藏，SDK 随即停发心跳；遮挡由浏览器启动参数处理
     for (const [name, value] of [["hidden", false], ["visibilityState", "visible"]]) {
@@ -16,17 +17,54 @@
     const kExpectTtlMs = 1000;
     const expected = [];
     let foreground = true;
+    let hideFloatingBall = false;
     let lastAutomatedAt = -Infinity;
     let lastPhysicalPressAt = -Infinity;
 
+    // 隐藏云游戏悬浮球与网络延迟角标（精简/详细模式）并让点击穿透到底层游戏画布；
+    // 不改 opacity 以避免触发悬浮球组件自带的渐隐过渡
+    let floatingBallStyleInjected = false;
+    function ensureFloatingBallStyle() {
+        if (floatingBallStyleInjected) return;
+        const container = document.head || document.documentElement;
+        if (!container) return;
+        const style = document.createElement("style");
+        style.textContent =
+            'html[data-maa-hide-floating-ball] div:has(> button[aria-label="游戏菜单"]),' +
+            " html[data-maa-hide-floating-ball] #game-video ~ div:has(svg):not(:has(input, textarea)) {" +
+            " visibility: hidden !important; pointer-events: none !important; }";
+        container.appendChild(style);
+        floatingBallStyleInjected = true;
+    }
+
+    function syncFloatingBallVisibility() {
+        ensureFloatingBallStyle();
+        const shouldHide = hideFloatingBall && (!foreground || lastAutomatedAt >= lastPhysicalPressAt);
+        if (document.documentElement) {
+            document.documentElement.toggleAttribute("data-maa-hide-floating-ball", shouldHide);
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", syncFloatingBallVisibility, {once: true});
+    } else {
+        syncFloatingBallVisibility();
+    }
+
     window.__maaShellExpect = (x, y, dx = 0, dy = 0) => {
         lastAutomatedAt = performance.now();
+        syncFloatingBallVisibility();
         if (x === undefined) return;
         expected.push({x, y, dx, dy, time: lastAutomatedAt});
         if (expected.length > 64) expected.shift();
     };
     window.__maaShellSetForeground = (value) => {
         foreground = !!value;
+        syncFloatingBallVisibility();
+    };
+    window.__maaShellSetHideFloatingBall = (value) => {
+        hideFloatingBall = !!value;
+        syncFloatingBallVisibility();
     };
 
     // 按事件的创建时间判断过期：主线程被长任务占住时，处理时间会比派发晚得多
@@ -48,7 +86,10 @@
                 if (!event.isTrusted) return;
                 const entry = findExpected(event);
                 if (type === "mousedown") {
-                    if (!entry) lastPhysicalPressAt = performance.now();
+                    if (!entry) {
+                        lastPhysicalPressAt = performance.now();
+                        syncFloatingBallVisibility();
+                    }
                     return;
                 }
 

@@ -208,9 +208,23 @@ void InputBridge::SetForeground(bool foreground)
     SyncPageState();
 }
 
+void InputBridge::SetHideFloatingBall(bool hide)
+{
+    if (hide_floating_ball_ == hide) {
+        return;
+    }
+    hide_floating_ball_ = hide;
+    log::Info("hide_floating_ball={}", hide_floating_ball_);
+    SyncPageState();
+}
+
 void InputBridge::SyncPageState()
 {
-    evaluate(std::format("window.__maaShellSetForeground&&window.__maaShellSetForeground({})", foreground_));
+    evaluate(std::format(
+        "window.__maaShellSetForeground&&window.__maaShellSetForeground({});"
+        "window.__maaShellSetHideFloatingBall&&window.__maaShellSetHideFloatingBall({})",
+        foreground_,
+        hide_floating_ball_));
 }
 
 void InputBridge::onMouseButton(int raw_button, bool down, LPARAM lparam)
