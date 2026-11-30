@@ -2185,7 +2185,6 @@
         "recognition": "DirectHit",
         "pre_delay": 0,
         "post_delay": 0,
-        "timeout": 45000, // 倒计时结束后在座食客用餐完毕及转场动画可能超过默认 20s
         "rate_limit": 0,
         "next": [
             "RestaurantGameEnded",
@@ -2456,7 +2455,6 @@
             "step": "runtime"
         },
         "post_delay": 0,
-        "timeout": 45000, // 与 RestaurantRuntimeLoop 对齐，避免派菜节点在结算转场超过默认 20s 时误触发 FailedNode
         "rate_limit": 0,
         "next": [
             "RestaurantGameEnded",
@@ -2499,7 +2497,6 @@
             ]
         },
         "post_delay": 0,
-        "timeout": 45000, // 与 RestaurantRuntimeLoop 对齐，避免切换厨房期间进入结算转场超过默认 20s 时误触发超时
         "rate_limit": 0,
         "next": [
             "RestaurantGameEnded",
@@ -2548,7 +2545,6 @@
             ]
         },
         "post_delay": 0,
-        "timeout": 45000, // 与 RestaurantRuntimeLoop 对齐，避免切换厨房期间进入结算转场超过默认 20s 时误触发超时
         "rate_limit": 0,
         "next": [
             "RestaurantGameEnded",
@@ -2597,7 +2593,6 @@
             ]
         },
         "post_delay": 0,
-        "timeout": 45000, // 与 RestaurantRuntimeLoop 对齐，避免切换厨房期间进入结算转场超过默认 20s 时误触发超时
         "rate_limit": 0,
         "next": [
             "RestaurantGameEnded",
@@ -2748,7 +2743,6 @@
         "action": "ClickKey",
         "key": 69,
         "post_delay": 0,
-        "timeout": 45000, // 与 RestaurantRuntimeLoop 对齐，避免切换厨房期间进入结算转场超过默认 20s 时误触发超时
         "rate_limit": 0,
         "next": [
             "RestaurantGameEnded",

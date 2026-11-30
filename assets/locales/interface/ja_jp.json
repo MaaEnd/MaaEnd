@@ -1845,7 +1845,7 @@
     "option.KeymapGeneral.inputs.KeymapTrackCurrentMission.label": "現在の任務を追跡",
     "option.KeymapGeneral.inputs.KeymapUseCurrentQuickTool.label": "現在の便捷ツールを使用",
     "option.KeymapGeneral.label": "汎用",
-    "option.LaunchCloudWebHideFloatingBall.description": "バックグラウンド実行中または自動操作中にクラウドゲームのフローティングボタンと通信遅延表示を非表示にしてクリックを透過させ、認識の遮蔽やクリック吸収を防ぎます。フォアグラウンドで手動クリックすると自動で再表示されます。",
+    "option.LaunchCloudWebHideFloatingBall.description": "クラウドゲームのフローティングボタンと右下の通信遅延表示を自動で非表示にし、動作の安定性を高めます。",
     "option.LaunchCloudWebHideFloatingBall.label": "フローティングボタンと遅延表示を非表示",
     "option.LaunchGamePCAutoHDR.cases.Disable.label": "オフ",
     "option.LaunchGamePCAutoHDR.cases.Enable.label": "オン",
