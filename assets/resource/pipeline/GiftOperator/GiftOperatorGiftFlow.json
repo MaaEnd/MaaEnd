@@ -162,6 +162,7 @@
         }
     },
     "GiftOperatorClickGiftColorNumber": {
+        "desc": "礼物数量文字（OCR 数字），作为点击礼物格的锚点",
         "recognition": {
             "type": "OCR",
             "param": {
@@ -180,6 +181,7 @@
         }
     },
     "GiftOperatorClickGiftColor": {
+        "desc": "礼物栏可点击项的高亮底色（HSV 黄，取连通域）",
         "recognition": {
             "type": "ColorMatch",
             "param": {
@@ -259,7 +261,7 @@
                 "expected": [
                     "确认赠送",
                     "確定贈送",
-                    "Confirm",
+                    "(?i)Confirm",
                     "贈る"
                 ]
             }
@@ -477,7 +479,7 @@
                 "expected": [
                     // 完整原文：请明天再来吧
                     "明天",
-                    "tomorrow",
+                    "(?i)tomorrow",
                     "明日",
                     "내일"
                 ]

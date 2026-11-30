@@ -70,6 +70,7 @@
         ]
     },
     "GiftOperatorSendALLCloseContact": {
+        "desc": "批量：关闭联络界面",
         "recognition": {
             "type": "And",
             "param": {
@@ -89,6 +90,7 @@
         ]
     },
     "GiftOperatorSendALLContactClosed": {
+        "desc": "批量：确认已回到大世界，清空联络入口与滑动计数后继续名单",
         "recognition": {
             "type": "And",
             "param": {
