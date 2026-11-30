@@ -91,51 +91,67 @@ func (a *CharacterControllerRelativeMoveAction) Run(ctx *maa.Context, arg *maa.C
 		dy = arg.Box.Y() - params.Begin[1]
 	}
 
-	if ctx == nil || ctx.GetTasker() == nil || ctx.GetTasker().GetController() == nil {
+	var controller *maa.Controller
+	if ctx != nil {
+		if tasker := ctx.GetTasker(); tasker != nil {
+			controller = tasker.GetController()
+		}
+	}
+	if controller == nil {
 		log.Error().
 			Str("component", "CharacterController").
 			Str("action", "CharacterControllerRelativeMove").
 			Msg("nil context, tasker or controller")
 		return false
 	}
-	ctx.GetTasker().GetController().PostRelativeMove(int32(dx), int32(dy)).Wait()
+	if job := controller.PostRelativeMove(int32(dx), int32(dy)).Wait(); job == nil || !job.Success() {
+		log.Error().
+			Str("component", "CharacterController").
+			Str("action", "CharacterControllerRelativeMove").
+			Msg("failed to move cursor")
+		return false
+	}
 	return true
 }
 
 // mobileMinMoveDuration 移动端摇杆起步要先加速，长按太短几乎走不动，每步至少按这么久（毫秒）。
 const mobileMinMoveDuration = 600
 
-func moveAxis(ctx *maa.Context, duration int) {
-	if ctx == nil || ctx.GetTasker() == nil || ctx.GetTasker().GetController() == nil {
+func moveAxis(ctx *maa.Context, controller *maa.Controller, duration int) bool {
+	if duration == 0 {
+		return true
+	}
+	if ctx == nil || controller == nil {
 		log.Error().
 			Str("component", "CharacterController").
 			Msg("nil context, tasker or controller")
-		return
+		return false
 	}
-	if pienv.IsAdbLikeControllerType(pienv.ResolveControllerKind(ctx.GetTasker().GetController())) {
+	if pienv.IsAdbLikeControllerType(pienv.ResolveControllerKind(controller)) {
 		if duration > 0 {
 			duration = max(duration, mobileMinMoveDuration)
 		} else if duration < 0 {
 			duration = min(duration, -mobileMinMoveDuration)
 		}
 	}
-	if duration > 0 {
-		override := map[string]any{
-			"__CharacterControllerAxisLongPressForwardAction": map[string]any{
-				"duration": duration,
-			},
-		}
-		ctx.RunAction("__CharacterControllerAxisLongPressForwardAction",
-			maa.Rect{0, 0, 0, 0}, "", override)
-	} else if duration < 0 {
-		override := map[string]any{
-			"__CharacterControllerAxisLongPressBackwardAction": map[string]any{
-				"duration": -duration,
-			},
-		}
-		ctx.RunAction("__CharacterControllerAxisLongPressBackwardAction",
-			maa.Rect{0, 0, 0, 0}, "", override)
+	entry := "__CharacterControllerAxisLongPressForwardAction"
+	if duration < 0 {
+		entry = "__CharacterControllerAxisLongPressBackwardAction"
+		duration = -duration
 	}
+	override := map[string]any{
+		entry: map[string]any{"duration": duration},
+	}
+	detail, err := ctx.RunAction(entry, maa.Rect{0, 0, 0, 0}, "", override)
+	if err != nil || detail == nil || !detail.Success {
+		log.Error().
+			Err(err).
+			Str("component", "CharacterController").
+			Str("action", entry).
+			Msg("failed to move character")
+		return false
+	}
+	return true
 }
 
 // sprintForward taps Shift once to sprint.
@@ -186,8 +202,16 @@ func (a *CharacterControllerForwardAxisAction) Run(ctx *maa.Context, arg *maa.Cu
 		log.Error().Err(err).Msg("Failed to parse CustomActionParam")
 		return false
 	}
-	moveAxis(ctx, 100*params.Axis)
-	return true
+	if params.Axis == 0 {
+		return true
+	}
+	var controller *maa.Controller
+	if ctx != nil {
+		if tasker := ctx.GetTasker(); tasker != nil {
+			controller = tasker.GetController()
+		}
+	}
+	return moveAxis(ctx, controller, 100*params.Axis)
 }
 
 func moveToTarget(ctx *maa.Context, arg *maa.CustomActionArg, alignThreshold int, farTargetWidth *int) bool {
@@ -198,11 +222,19 @@ func moveToTarget(ctx *maa.Context, arg *maa.CustomActionArg, alignThreshold int
 
 	box := arg.Box
 	rememberLastTarget(box, farTargetWidth)
+	var controller *maa.Controller
+	if ctx != nil {
+		if tasker := ctx.GetTasker(); tasker != nil {
+			controller = tasker.GetController()
+		}
+	}
 
 	if farTargetWidth != nil && box.Width() < *farTargetWidth {
 		// Keep original single W press, then Shift-sprint twice.
 		// 两次冲刺间隔 2 秒：间隔太短时部分干员（如明河）会连续冲刺很久。
-		moveAxis(ctx, 200)
+		if !moveAxis(ctx, controller, 200) {
+			return false
+		}
 		time.Sleep(300 * time.Millisecond)
 		sprintForward(ctx)
 		time.Sleep(2 * time.Second)
@@ -237,12 +269,16 @@ func moveToTarget(ctx *maa.Context, arg *maa.CustomActionArg, alignThreshold int
 
 	case targetCenterY > lowerThreshold:
 		// Target is centered but in the lower half — already walked past, step backward.
-		moveAxis(ctx, -200)
+		if !moveAxis(ctx, controller, -200) {
+			return false
+		}
 		log.Debug().Int("targetCenterY", targetCenterY).Msg("target behind — stepping backward")
 
 	default:
 		// Target is centered and in the upper half — step forward.
-		moveAxis(ctx, 200)
+		if !moveAxis(ctx, controller, 200) {
+			return false
+		}
 		log.Debug().Int("offsetX", offsetX).Int("targetCenterY", targetCenterY).Msg("moving forward toward target")
 	}
 

@@ -73,8 +73,13 @@ var (
 )
 
 func (a *ImportBluePrintsEnterCodeAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
-	if ctx == nil || ctx.GetTasker() == nil {
-		log.Error().Msg("nil context or tasker")
+	if ctx == nil {
+		log.Error().Str("component", "ImportBluePrints").Msg("context is nil")
+		return false
+	}
+	tasker := ctx.GetTasker()
+	if tasker == nil {
+		log.Error().Str("component", "ImportBluePrints").Msg("tasker is nil")
 		return false
 	}
 	if len(blueprintCodes) == 0 {
@@ -82,17 +87,21 @@ func (a *ImportBluePrintsEnterCodeAction) Run(ctx *maa.Context, arg *maa.CustomA
 		return false
 	}
 
-	// 取出第一个 code
-	code := blueprintCodes[0]
-	blueprintCodes = blueprintCodes[1:]
-
-	log.Info().Str("code", code).Int("remaining", len(blueprintCodes)).Msg("Processing blueprint code")
-	ctrl := ctx.GetTasker().GetController()
+	ctrl := tasker.GetController()
 	if ctrl == nil {
-		log.Error().Msg("controller is nil")
+		log.Error().Str("component", "ImportBluePrints").Msg("controller is nil")
 		return false
 	}
+	code := blueprintCodes[0]
 	// 等待文本投递完成，否则后续的确认点击会与输入竞态
-	ctrl.PostInputText(code).Wait()
+	if job := ctrl.PostInputText(code).Wait(); job == nil || !job.Success() {
+		log.Error().
+			Str("component", "ImportBluePrints").
+			Str("code", code).
+			Msg("failed to input blueprint code")
+		return false
+	}
+	blueprintCodes = blueprintCodes[1:]
+	log.Info().Str("code", code).Int("remaining", len(blueprintCodes)).Msg("Processing blueprint code")
 	return true
 }
