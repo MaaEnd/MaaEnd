@@ -68,9 +68,14 @@
     };
 
     // 按事件的创建时间判断过期：主线程被长任务占住时，处理时间会比派发晚得多
-    function findExpected(event) {
+    function findExpected(event, forPress = false) {
         while (expected.length && event.timeStamp - expected[0].time > kExpectTtlMs) expected.shift();
-        return expected.findLast((item) => item.x === event.clientX && item.y === event.clientY);
+        return expected.findLast(
+            (item) =>
+                item.x === event.clientX &&
+                item.y === event.clientY &&
+                (!forPress || !item.pressed || item.pressTimeStamp === event.timeStamp),
+        );
     }
 
     // 点击始终放行：在后台窗口上点击属于用户的主动操作。SDK 在游戏元素上同时监听了鼠标与指针事件
@@ -84,9 +89,12 @@
             type,
             (event) => {
                 if (!event.isTrusted) return;
-                const entry = findExpected(event);
+                const entry = findExpected(event, type === "mousedown");
                 if (type === "mousedown") {
-                    if (!entry) {
+                    if (entry) {
+                        entry.pressed = true;
+                        entry.pressTimeStamp = event.timeStamp;
+                    } else {
                         lastPhysicalPressAt = performance.now();
                         syncFloatingBallVisibility();
                     }
