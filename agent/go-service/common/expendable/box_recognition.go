@@ -133,6 +133,15 @@ func resultBox(res *maa.RecognitionResult) (maa.Rect, bool) {
 	if v, ok := res.AsTemplateMatch(); ok && v != nil {
 		return v.Box, true
 	}
+	if v, ok := res.AsFeatureMatch(); ok && v != nil {
+		return v.Box, true
+	}
+	if v, ok := res.AsColorMatch(); ok && v != nil {
+		return v.Box, true
+	}
+	if v, ok := res.AsNeuralNetworkClassify(); ok && v != nil {
+		return v.Box, true
+	}
 	if v, ok := res.AsNeuralNetworkDetect(); ok && v != nil {
 		return v.Box, true
 	}

@@ -252,6 +252,54 @@
             ]
         },
         "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "StashBackpackUsableItemsLimitedDismissTooltip",
+            "EmptyNode"
+        ]
+    },
+    "StashBackpackUsableItemsLimitedDismissTooltip": {
+        "desc": "目标格未移走时移开光标收起悬浮详情框，避免遮挡邻格",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": "StashBackpackUsableItemsLimitedDrag",
+                "roi_offset": [
+                    -26,
+                    -50,
+                    8,
+                    14
+                ],
+                "template": [
+                    "StashBackpack/UsableItems.png"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [
+                    800,
+                    145
+                ],
+                "end": [
+                    800,
+                    145
+                ],
+                "only_hover": true
+            }
+        },
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                761,
+                174,
+                474,
+                356
+            ]
+        },
+        "post_delay": 0,
         "rate_limit": 0
     }
 }
