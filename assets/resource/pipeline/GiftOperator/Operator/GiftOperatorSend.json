@@ -45,6 +45,7 @@
     },
     "GiftOperatorSendALLSearchFail": {
         "desc": "搜索失败后关闭联络界面，下一名干员重新打开界面查找",
+        "enabled": false,
         "pre_delay": 0,
         "action": {
             "type": "Custom",
@@ -69,6 +70,7 @@
         ]
     },
     "GiftOperatorSendALLCloseContact": {
+        "desc": "批量：关闭联络界面",
         "recognition": {
             "type": "And",
             "param": {
@@ -88,6 +90,7 @@
         ]
     },
     "GiftOperatorSendALLContactClosed": {
+        "desc": "批量：确认已回到大世界，清空联络入口与滑动计数后继续名单",
         "recognition": {
             "type": "And",
             "param": {
@@ -118,6 +121,7 @@
     },
     "GiftOperatorSendALLSuccess": {
         "desc": "确认离开对话后，下一名干员从单人入口开始",
+        "enabled": false,
         "pre_delay": 0,
         "action": {
             "type": "Custom",

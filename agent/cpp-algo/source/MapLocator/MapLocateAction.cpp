@@ -251,7 +251,7 @@ bool is_position_inside_target(
     return at->x >= top_left->x && at->x < bottom_right->x && at->y >= top_left->y && at->y < bottom_right->y;
 }
 
-// 传送落地后区域横幅会压住小地图，定位在横幅散掉之前拿不到可用结果，预算要覆盖这段等待。
+// 小地图中心被盖住时定位会拒帧最多 5 秒，轮询预算要比这段长。
 constexpr int kAssertLocateMaxFrames = 60;
 constexpr auto kAssertLocatePollDelay = std::chrono::milliseconds(250);
 
