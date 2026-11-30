@@ -1,7 +1,7 @@
 # 开发手册 - OutpostTrading 据点交易
 
 `OutpostTrading` 按用户配置的地区/据点自动完成据点交易。任务遵循「Pipeline 管流程，Go 管算法」：Pipeline（`assets/resource/pipeline/OutpostTrading*.json`）负责界面识别与点击；Go Service（`agent/go-service/outposttrading/`）负责选品策略、保留规则、干员规划与缓存。  
-该文档更新于 2026 年 11 月 23 日。
+该文档更新于 2026 年 11 月 30 日。
 
 ## 要点速览
 
@@ -45,8 +45,11 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
   ├─ [Anchor]CurrentGoodsReady    当前货品符合当前选品规则 → adopt 沿用 → OutpostTradingAtSell
   └─ OutpostTradingChangeGoods    点「更换货品」→ ResetGoodsSelection → ChangeGoodsRelay
        ├─ [Anchor]SelectPriorityItem → SelectNewGoodConfirm → [Anchor]CommitPriorityItem
-       │    → OutpostTradingAtSell：再查调度券 → 缺货则 [Anchor]MarkOutOfStock 记缺货
-       │      → 提示需选货则重换一次 → [Anchor]BetterSliding 应用保留规则 → 交易/跳过
+       │    → OutpostTradingAtSell：再查调度券 → 提示需选货则重换一次
+       │      → [Anchor]BetterSliding 应用保留规则 → 交易
+       │      → 成交后 OutpostTradingSellCheck → OutpostTradingAtSellAfterTrade 复查剩余库存：
+       │        0～999 则 OutpostTradingLowStockAfterTrade → [Anchor]MarkOutOfStock 记缺货，
+       │        否则继续 [Anchor]BetterSliding 卖同一货品
        └─ [Anchor]PriorityItemsExhausted → CloseGoodsAfterExhausted → SellLoopEnd
 ```
 
@@ -99,7 +102,9 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 
 ### 缺货
 
-换货或沿用后识别到当前物品库存不足（`OutpostTradingCheckLowStockText`：识别到的库存为 0～999 即视为不足）→ `[Anchor]MarkOutOfStock` 按据点当前物品（最后一次 `commit` / `adopt`）的 `item_id` 写入任务级缺货集合，后续据点选品直接跳过；不落盘，下次任务初始化时清空。
+只在**当前货品在本据点已经成交过一轮**之后复查：成交后回到售卖界面，`OutpostTradingCheckLowStockText` 识别到的剩余库存为 0～999 即视为不足 → `[Anchor]MarkOutOfStock` 按据点当前物品（最后一次 `commit` / `adopt`）的 `item_id` 写入任务级缺货集合，后续据点选品直接跳过；不落盘，下次任务初始化时清空。
+
+首次选中或沿用（`OutpostTradingAtSell`）**不判剩余库存**：库存只有个位数的货品也会先成交一次，避免据点因为库存本来就少而一件都卖不出去；成交后复查才套用 0～999 的门槛，用来挡住交易后据点立即生产出来的少量同类货品，不让售卖循环反复处理同一货品。
 
 ## 自动选择干员规则（Go `operator/`）
 
