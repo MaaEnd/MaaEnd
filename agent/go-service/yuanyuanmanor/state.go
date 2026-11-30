@@ -18,8 +18,7 @@ type MenuItem struct {
 	Quantity int
 }
 
-// InnkeepingState 保存客栈经营在 Go 侧维护的菜单与页签状态。
-// 菜品信息在首轮菜单设定时记录，后续轮次直接沿用，无需重置。
+// InnkeepingState 保存客栈经营在 Go 侧维护的菜单与页签状态，每轮菜单设定时重新记录。
 type InnkeepingState struct {
 	currentTab    MenuTab
 	tabStartCount int
@@ -29,6 +28,11 @@ type InnkeepingState struct {
 }
 
 var innkeepingState = &InnkeepingState{}
+
+// reset 清空一轮经营的菜单、页签与选卡进度。
+func (s *InnkeepingState) reset() {
+	*s = InnkeepingState{}
+}
 
 func (s *InnkeepingState) onTabRecognized(tab MenuTab, count int) {
 	if s.currentTab != tab || count < s.tabStartCount {

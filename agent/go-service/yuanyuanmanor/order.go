@@ -506,14 +506,15 @@ func orderIdle(ctx *maa.Context, currentNode string) bool {
 	return true
 }
 
-// OrderResetAction 在一轮经营结束时清空派单状态与停派计时。
+// OrderResetAction 在一轮经营结束时清空派单状态、停派计时与菜单状态。
 type OrderResetAction struct{}
 
 var _ maa.CustomActionRunner = &OrderResetAction{}
 
-// Run 清空派单状态与停派计时，为下一轮经营重新开始。
+// Run 清空全部经营状态，为下一轮经营重新开始。
 func (a *OrderResetAction) Run(_ *maa.Context, _ *maa.CustomActionArg) bool {
 	orderDispatch.reset()
-	log.Info().Str("component", component).Msg("order dispatch state reset")
+	innkeepingState.reset()
+	log.Info().Str("component", component).Msg("innkeeping state reset")
 	return true
 }
