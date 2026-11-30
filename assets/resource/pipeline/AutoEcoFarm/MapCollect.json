@@ -159,15 +159,7 @@
         "desc": "开始处理祀的画 - 牧场",
         "pre_delay": 0,
         "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "SubTask",
-                "custom_action_param": {
-                    "sub": [
-                        "SceneEnterWorldWulingWulingCityFangxingAvenue"
-                    ]
-                }
-            }
+            "type": "DoNothing"
         },
         "anchor": {
             "__AutoEcoFarmFindFacilityAnchor": "__AutoEcoFarmFindRanch",
