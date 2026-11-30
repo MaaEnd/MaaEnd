@@ -42,7 +42,7 @@ var (
 )
 
 // Capture 捕获玩家 UID，并按 outputType 返回格式化结果。
-// Win32 控制器仅从注册表读取；其他控制器使用原有的 OCR 流程。
+// 本地 Win32 控制器从注册表读取；云游戏网页版（CloudWeb）及其他控制器使用 OCR 流程。
 func Capture(ctx *maa.Context, ctrl *maa.Controller, useCache, stayOnCurrentScreen, allowUnknown bool, outputType OutputType) (string, error) {
 	if useCache {
 		if uid := GetCachedUID(outputType); uid != "" {
@@ -56,8 +56,9 @@ func Capture(ctx *maa.Context, ctrl *maa.Controller, useCache, stayOnCurrentScre
 	if typ == "" {
 		return captureErr(allowUnknown, "cannot determine controller type")
 	}
-	if typ != pienv.ControllerKindWin32 {
-		return captureByOCR(ctx, ctrl, stayOnCurrentScreen, allowUnknown, outputType)
+	ctrlName := pienv.ControllerName()
+	if !shouldUseRegistryUID(typ, ctrlName) {
+		return captureByOCR(ctx, ctrl, typ, ctrlName, stayOnCurrentScreen, allowUnknown, outputType)
 	}
 
 	raw, err := gamesetting.GetCachedUID()
@@ -67,6 +68,12 @@ func Capture(ctx *maa.Context, ctrl *maa.Controller, useCache, stayOnCurrentScre
 	return cacheAndFormat(raw, allowUnknown, outputType)
 }
 
+// shouldUseRegistryUID reports whether UID should be read from local Windows game settings
+// instead of OCR. CloudWeb runs in the cloud with no local Endfield.exe, so it must use OCR.
+func shouldUseRegistryUID(ctrlKind, ctrlName string) bool {
+	return ctrlKind == pienv.ControllerKindWin32 && !pienv.IsCloudWebControllerName(ctrlName)
+}
+
 // controllerType 返回归一化后的控制器类别（见 pienv.ControllerKind*）。
 // PI_CONTROLLER 缺失时回退到 controller.GetInfo()：PI 协议允许 Client 省略变量，
 // 少了这层兜底会让 ADB 控制器误走 OCR 流程。ctrl 由调用方传入，本函数不自己取句柄。
@@ -74,8 +81,8 @@ func controllerType(ctrl *maa.Controller) string {
 	return pienv.ResolveControllerKind(ctrl)
 }
 
-func captureByOCR(ctx *maa.Context, ctrl *maa.Controller, stayOnCurrentScreen, allowUnknown bool, outputType OutputType) (string, error) {
-	raw, err := readUIDByOCR(ctx, ctrl, stayOnCurrentScreen, allowUnknown)
+func captureByOCR(ctx *maa.Context, ctrl *maa.Controller, ctrlKind, ctrlName string, stayOnCurrentScreen, allowUnknown bool, outputType OutputType) (string, error) {
+	raw, err := readUIDByOCR(ctx, ctrl, ctrlKind, ctrlName, stayOnCurrentScreen, allowUnknown)
 	if err != nil || !IsValidRawUID(raw) {
 		return raw, err
 	}
@@ -86,10 +93,12 @@ func captureByOCR(ctx *maa.Context, ctrl *maa.Controller, stayOnCurrentScreen, a
 func Observe(ctx *maa.Context, ctrl *maa.Controller, outputType OutputType) (string, error) {
 	var raw string
 	var err error
-	if controllerType(ctrl) == pienv.ControllerKindWin32 {
+	typ := controllerType(ctrl)
+	ctrlName := pienv.ControllerName()
+	if shouldUseRegistryUID(typ, ctrlName) {
 		raw, err = gamesetting.GetCachedUID()
 	} else {
-		raw, err = readUIDByOCR(ctx, ctrl, true, false)
+		raw, err = readUIDByOCR(ctx, ctrl, typ, ctrlName, true, false)
 	}
 	if err != nil {
 		return "", err
@@ -100,7 +109,26 @@ func Observe(ctx *maa.Context, ctrl *maa.Controller, outputType OutputType) (str
 	return formatUID(raw, outputType)
 }
 
-func readUIDByOCR(ctx *maa.Context, ctrl *maa.Controller, stayOnCurrentScreen, allowUnknown bool) (string, error) {
+func uidOCRParam(ctrlKind, ctrlName string) maa.OCRParam {
+	if pienv.IsCloudWebControllerName(ctrlName) || !pienv.IsAdbLikeControllerType(ctrlKind) {
+		// Desktop / CloudWeb 16:9 UI renders "UID: xxxxxxxxxx" near the bottom-left edge
+		// (x≈10..135, y≈695..715 on 1280×720), further left than mobile's safe-area inset.
+		return maa.OCRParam{
+			ROI:      maa.NewTargetRect(maa.Rect{0, 688, 215, 32}),
+			Expected: []string{".*"},
+			OnlyRec:  false,
+			OrderBy:  maa.OCROrderByLength,
+		}
+	}
+	return maa.OCRParam{
+		ROI:      maa.NewTargetRect(maa.Rect{60, 690, 155, 25}),
+		Expected: []string{".*"},
+		OnlyRec:  true,
+		OrderBy:  maa.OCROrderByLength,
+	}
+}
+
+func readUIDByOCR(ctx *maa.Context, ctrl *maa.Controller, ctrlKind, ctrlName string, stayOnCurrentScreen, allowUnknown bool) (string, error) {
 	if ctx == nil || ctrl == nil {
 		return captureErr(allowUnknown, "OCR capture requires context and controller")
 	}
@@ -115,12 +143,7 @@ func readUIDByOCR(ctx *maa.Context, ctrl *maa.Controller, stayOnCurrentScreen, a
 	if err != nil || img == nil {
 		return captureErr(allowUnknown, "screenshot failed: %w", err)
 	}
-	param := maa.OCRParam{
-		ROI:      maa.NewTargetRect(maa.Rect{60, 690, 155, 25}),
-		Expected: []string{".*"},
-		OnlyRec:  true,
-		OrderBy:  maa.OCROrderByLength,
-	}
+	param := uidOCRParam(ctrlKind, ctrlName)
 	detail, err := ctx.RunRecognitionDirect(maa.RecognitionTypeOCR, &param, img)
 	if err != nil || detail == nil || !detail.Hit {
 		return captureErr(allowUnknown, "uid OCR miss")

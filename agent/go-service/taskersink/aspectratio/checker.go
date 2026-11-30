@@ -411,7 +411,7 @@ var sendAltEnterWindowsImpl = func(*maa.Controller) (resolutionReader, error) {
 // stopIfFullscreenIllegal 在 PC 全屏时校验游戏设置里的分辨率。
 // 全屏截图是显示器尺寸，不能代表游戏内分辨率；读不到注册表时交给截图检测。
 func (c *AspectRatioChecker) stopIfFullscreenIllegal(tasker *maa.Tasker, controllerDisplay string, detail maa.TaskerTaskDetail) bool {
-	if runtime.GOOS != "windows" {
+	if runtime.GOOS != "windows" || pienv.IsCloudWebController() {
 		return false
 	}
 
