@@ -49,13 +49,9 @@ jobs:
           if [ "$EVENT_NAME" = "pull_request" ]; then
             BASE="$PR_BASE_SHA"
             HEAD_SHA="$PR_HEAD_SHA"
-            TITLE="$PR_TITLE"
-            SOURCE="PR title"
           else
             BASE="$PUSH_BEFORE"
             HEAD_SHA="$PUSH_AFTER"
-            TITLE=$(git log --format="%s" "$BASE..$HEAD_SHA")
-            SOURCE="commit titles"
           fi
 
           # Skip if base is all zeros (e.g. new branch with no prior commits)
@@ -68,6 +64,14 @@ jobs:
           if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             echo "::notice::Base commit unreachable (force push?), skipping submodule check"
             exit 0
+          fi
+
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            TITLE="$PR_TITLE"
+            SOURCE="PR title"
+          else
+            TITLE=$(git log --format="%s" "$BASE..$HEAD_SHA")
+            SOURCE="commit titles"
           fi
 
           echo "Diff range: $BASE .. $HEAD_SHA"
