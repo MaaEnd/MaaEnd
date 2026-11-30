@@ -1726,9 +1726,10 @@ bool InitializeLocator(MapLocator* locator, const MapLocatorConfig& cfg)
     return true;
 }
 
-LocateResult Locate(MapLocator* locator, const cv::Mat& minimap, const LocateOptions& options)
+LocateResult Locate(MapLocator* locator, const cv::Mat& frame, const LocateOptions& options)
 {
     auto start = std::chrono::high_resolution_clock::now();
+    const cv::Mat minimap = RestoreDimmedMinimap(frame);
     // 角色朝向独立识别，在统一出口汇总，位置识别提前失败时也不丢弃本帧朝向。
     const auto angle_future = std::async(std::launch::async, [&minimap]() { return InferYellowArrowRotation(minimap); }).share();
     LocateResult res = locate_frame(locator, minimap, options, angle_future);
