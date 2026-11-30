@@ -11,6 +11,28 @@
             }
         }
     },
+    "GiftOperatorRevealSpecifiedOp": {
+        "action": {
+            "param": {
+                "begin": [
+                    600,
+                    450
+                ],
+                "end": [
+                    600,
+                    375
+                ]
+            }
+        },
+        "post_wait_freezes": {
+            "target": [
+                520,
+                130,
+                690,
+                390
+            ]
+        }
+    },
     "GiftOperatorSelectGiftOp": {
         "recognition": {
             "param": {

@@ -195,6 +195,45 @@
             }
         },
         "next": [
+            "GiftOperatorSelectSpecifiedOpSuccess",
+            "GiftOperatorRevealSpecifiedOp"
+        ]
+    },
+    "GiftOperatorRevealSpecifiedOp": {
+        "desc": "小幅滚动列表，露出已选干员下方的信赖图标",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "GiftOperatorCheckContact"
+                ]
+            }
+        },
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [
+                    600,
+                    400
+                ],
+                "end": [
+                    600,
+                    340
+                ],
+                "end_hold": 150,
+                "duration": 500
+            }
+        },
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                546,
+                181,
+                550,
+                309
+            ]
+        },
+        "next": [
             "GiftOperatorSelectSpecifiedOpSuccess"
         ]
     },
