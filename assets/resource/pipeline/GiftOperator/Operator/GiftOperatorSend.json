@@ -6,41 +6,146 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "[JumpBack]GiftOperatorSendSelect_Kay",
-            "[JumpBack]GiftOperatorSendSelect_ArgentFlow",
-            "[JumpBack]GiftOperatorSendSelect_Perlica",
-            "[JumpBack]GiftOperatorSendSelect_Yvonne",
-            "[JumpBack]GiftOperatorSendSelect_Ardelia",
-            "[JumpBack]GiftOperatorSendSelect_Gilberta",
-            "[JumpBack]GiftOperatorSendSelect_ChenQianyu",
-            "[JumpBack]GiftOperatorSendSelect_Wulfgard",
-            "[JumpBack]GiftOperatorSendSelect_Antal",
-            "[JumpBack]GiftOperatorSendSelect_Xaihi",
-            "[JumpBack]GiftOperatorSendSelect_Lifeng",
-            "[JumpBack]GiftOperatorSendSelect_Catcher",
-            "[JumpBack]GiftOperatorSendSelect_Arclight",
-            "[JumpBack]GiftOperatorSendSelect_Avywenna",
-            "[JumpBack]GiftOperatorSendSelect_Laevatain",
-            "[JumpBack]GiftOperatorSendSelect_Alesh",
-            "[JumpBack]GiftOperatorSendSelect_Pogranichnik",
-            "[JumpBack]GiftOperatorSendSelect_LastRite",
-            "[JumpBack]GiftOperatorSendSelect_Ember",
-            "[JumpBack]GiftOperatorSendSelect_Snowshine",
-            "[JumpBack]GiftOperatorSendSelect_DaPan",
-            "[JumpBack]GiftOperatorSendSelect_Fluorite",
-            "[JumpBack]GiftOperatorSendSelect_Akekuri",
-            "[JumpBack]GiftOperatorSendSelect_Estella",
-            "[JumpBack]GiftOperatorSendSelect_Rossi",
-            "[JumpBack]GiftOperatorSendSelect_Tangtang",
-            "[JumpBack]GiftOperatorSendSelect_ZhuangFangyi",
-            "[JumpBack]GiftOperatorSendSelect_MiFu",
-            "[JumpBack]GiftOperatorSendSelect_Camille",
-            "[JumpBack]GiftOperatorSendSelect_Arcane",
-            "[JumpBack]GiftOperatorSendSelect_Liino",
-            "[JumpBack]GiftOperatorSendSelect_Typhoeus",
-            "[JumpBack]GiftOperatorSendSelect_Purrchena",
-            "[JumpBack]GiftOperatorSendSelect_Si",
+            "GiftOperatorSendSelect_Kay",
+            "GiftOperatorSendSelect_ArgentFlow",
+            "GiftOperatorSendSelect_Perlica",
+            "GiftOperatorSendSelect_Yvonne",
+            "GiftOperatorSendSelect_Ardelia",
+            "GiftOperatorSendSelect_Gilberta",
+            "GiftOperatorSendSelect_ChenQianyu",
+            "GiftOperatorSendSelect_Wulfgard",
+            "GiftOperatorSendSelect_Antal",
+            "GiftOperatorSendSelect_Xaihi",
+            "GiftOperatorSendSelect_Lifeng",
+            "GiftOperatorSendSelect_Catcher",
+            "GiftOperatorSendSelect_Arclight",
+            "GiftOperatorSendSelect_Avywenna",
+            "GiftOperatorSendSelect_Laevatain",
+            "GiftOperatorSendSelect_Alesh",
+            "GiftOperatorSendSelect_Pogranichnik",
+            "GiftOperatorSendSelect_LastRite",
+            "GiftOperatorSendSelect_Ember",
+            "GiftOperatorSendSelect_Snowshine",
+            "GiftOperatorSendSelect_DaPan",
+            "GiftOperatorSendSelect_Fluorite",
+            "GiftOperatorSendSelect_Akekuri",
+            "GiftOperatorSendSelect_Estella",
+            "GiftOperatorSendSelect_Rossi",
+            "GiftOperatorSendSelect_Tangtang",
+            "GiftOperatorSendSelect_ZhuangFangyi",
+            "GiftOperatorSendSelect_MiFu",
+            "GiftOperatorSendSelect_Camille",
+            "GiftOperatorSendSelect_Arcane",
+            "GiftOperatorSendSelect_Liino",
+            "GiftOperatorSendSelect_Typhoeus",
+            "GiftOperatorSendSelect_Purrchena",
+            "GiftOperatorSendSelect_Si",
             "GiftOperatorSendFinished"
+        ]
+    },
+    "GiftOperatorSendALLSearchFail": {
+        "desc": "搜索失败后关闭联络界面，下一名干员重新打开界面查找",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "allow_next": true,
+                    "patch": {
+                        "GiftOperatorSendALLSelectNext": {
+                            "next": [
+                                "GiftOperatorClickContact"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendALLCloseContact"
+        ]
+    },
+    "GiftOperatorSendALLCloseContact": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "GiftOperatorTrustCloseContact"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendALLContactClosed"
+        ]
+    },
+    "GiftOperatorSendALLContactClosed": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InDijiangWorld"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "GiftOperatorClickContact",
+                        "GiftOperatorClickContact_reply",
+                        "GiftOperatorSwipe"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendAllMain"
+        ]
+    },
+    "GiftOperatorSendALLSuccess": {
+        "desc": "确认离开对话后，下一名干员从单人入口开始",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "allow_next": true,
+                    "patch": {
+                        "GiftOperatorSendALLSelectNext": {
+                            "next": [
+                                "GiftOperatorEntry"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendAllMain"
+        ]
+    },
+    "GiftOperatorSendALLSelectNext": {
+        "desc": "完成覆写后，选择下一个节点。返回干员界面重新选择，或者重新执行主流程",
+        "pre_delay": 0,
+        "next": [
+            "GiftOperatorEntry"
         ]
     },
     "GiftOperatorSendSelect_Perlica": {
@@ -73,7 +178,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Perlica"
@@ -109,7 +214,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Yvonne"
@@ -145,7 +250,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Ardelia"
@@ -181,7 +286,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Gilberta"
@@ -217,7 +322,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.ChenQianyu"
@@ -253,7 +358,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Wulfgard"
@@ -289,7 +394,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Antal"
@@ -325,7 +430,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Xaihi"
@@ -361,7 +466,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Lifeng"
@@ -397,7 +502,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Catcher"
@@ -433,7 +538,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Arclight"
@@ -469,7 +574,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Avywenna"
@@ -505,7 +610,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Laevatain"
@@ -541,7 +646,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Alesh"
@@ -577,7 +682,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Pogranichnik"
@@ -613,7 +718,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.LastRite"
@@ -649,7 +754,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Ember"
@@ -685,7 +790,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Snowshine"
@@ -721,7 +826,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.DaPan"
@@ -757,7 +862,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Fluorite"
@@ -793,7 +898,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Akekuri"
@@ -829,7 +934,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Estella"
@@ -865,7 +970,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Rossi"
@@ -901,7 +1006,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Tangtang"
@@ -937,7 +1042,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.ZhuangFangyi"
@@ -973,7 +1078,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.MiFu"
@@ -1009,7 +1114,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Camille"
@@ -1045,7 +1150,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Arcane"
@@ -1081,7 +1186,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Liino"
@@ -1117,7 +1222,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Typhoeus"
@@ -1153,7 +1258,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Purrchena"
@@ -1189,7 +1294,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Si"
@@ -1231,7 +1336,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.ArgentFlow"
@@ -1267,7 +1372,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GiftOperatorEntry"
+            "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
             "Node.Action.Starting": "$operator.Kay"

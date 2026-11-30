@@ -113,6 +113,45 @@
                     }
                 },
                 {
+                    "name": "AllTrustNotFull",
+                    "label": "$task.GiftOperator.select.all_trust_not_full",
+                    "pipeline_override": {
+                        "GiftOperatorName": {
+                            "expected": [
+                                ".*"
+                            ]
+                        },
+                        "GiftOperatorLeave": {
+                            "next": [
+                                "GiftOperatorSendALLSuccess"
+                            ]
+                        },
+                        "GiftOperatorCheckContact": {
+                            "next": [
+                                "GiftOperatorTrustFilterOpen"
+                            ]
+                        },
+                        "GiftOperatorTrustFilterApplied": {
+                            "next": [
+                                "GiftOperatorSelectSpecifiedOp",
+                                "[JumpBack]GiftOperatorSwipe",
+                                "GiftOperatorNoOperatorCanSelect"
+                            ]
+                        },
+                        "GiftOperatorNoOperatorCanSelect": {
+                            "next": [
+                                "GiftOperatorSendALLSearchFail"
+                            ]
+                        },
+                        "GiftOperatorSelectSpecifiedOp": {
+                            "enabled": true
+                        },
+                        "GiftOperatorSendAllMain": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
                     "name": "ALL",
                     "label": "$task.GiftOperator.select.all",
                     "pipeline_override": {
@@ -127,6 +166,16 @@
                         },
                         "GiftOperatorSelectSpecifiedOp": {
                             "enabled": true
+                        },
+                        "GiftOperatorLeave": {
+                            "next": [
+                                "GiftOperatorSendALLSuccess"
+                            ]
+                        },
+                        "GiftOperatorNoOperatorCanSelect": {
+                            "next": [
+                                "GiftOperatorSendALLSearchFail"
+                            ]
                         },
                         "GiftOperatorSendAllMain": {
                             "enabled": true

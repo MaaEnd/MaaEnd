@@ -2706,6 +2706,7 @@
     "task.GiftOperator.focus.move_retry": "⚠️ 尋路或尋找幹員失敗，嘗試重試...",
     "task.GiftOperator.label": "💝贈送幹員禮物",
     "task.GiftOperator.select.all": "全部幹員",
+    "task.GiftOperator.select.all_trust_not_full": "全部信賴未滿幹員",
     "task.GiftOperator.select.any_three": "任意",
     "task.GiftOperator.select.trust_not_full": "僅信賴未滿",
     "task.ImportBluePrints.description": "一鍵批量導入藍圖，支援智慧解析",

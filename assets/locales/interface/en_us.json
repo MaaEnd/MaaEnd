@@ -2706,6 +2706,7 @@
     "task.GiftOperator.focus.move_retry": "⚠️ Failed to navigate or locate operator, retrying...",
     "task.GiftOperator.label": "💝Gift to Operator",
     "task.GiftOperator.select.all": "All operators",
+    "task.GiftOperator.select.all_trust_not_full": "All Operators Below Max Trust",
     "task.GiftOperator.select.any_three": "Any",
     "task.GiftOperator.select.trust_not_full": "Only Operators Below Max Trust",
     "task.ImportBluePrints.description": "Batch import blueprints with smart parsing.",

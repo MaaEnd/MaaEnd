@@ -1,7 +1,7 @@
 # 开发手册 - 赠送干员礼物维护文档
 
 本文说明 `GiftOperator` 的文件分布与两条执行路线。  
-该文档更新于 2026 年 10 月 29 日。
+该文档更新于 2026 年 11 月 29 日。
 
 ## 文件路径
 
@@ -46,9 +46,17 @@
 
 ### 增量补齐全部干员送礼名单
 
-`pnpm generate:GiftOperator` 在同一生成流程中增量维护 `GiftOperatorSend.json`：沿用匹配到的任务选项中的头像路径与名称白名单，只添加缺失的 `GiftOperatorSendSelect_<Name>` 节点，并将缺失的 `[JumpBack]` 引用逐个插入 `GiftOperatorSendAllMain.next` 的首位。
+`pnpm generate:GiftOperator` 在同一生成流程中增量维护 `GiftOperatorSend.json`：沿用匹配到的任务选项中的头像路径与名称白名单，只添加缺失的 `GiftOperatorSendSelect_<Name>` 节点，并将缺失的普通节点引用逐个插入 `GiftOperatorSendAllMain.next` 的首位。
 
-已有干员节点、名单引用的相对顺序和 `focus` 均保留；新增送礼节点使用任务选项的 `label` 作为 `Node.Action.Starting` 提示，显示干员名称。补齐引用时读取现有 `next`，将新引用放在首位后写回整个数组，因此该数组内部的注释不会保留。`GiftOperatorSendAllMain` 和 `GiftOperatorSendFinished` 作为人工维护的基线保留，缺失时需先从 Git 恢复。新增单人节点直接进入 `GiftOperatorEntry`，由其调用 `GiftOperatorClearHitCount` 统一清空命中计数。
+已有干员节点、名单引用的相对顺序和 `focus` 均保留；新增送礼节点使用任务选项的 `label` 作为 `Node.Action.Starting` 提示，显示干员名称。补齐引用时读取现有 `next`，将新引用放在首位后写回整个数组，因此该数组内部的注释不会保留。`GiftOperatorSendAllMain` 和 `GiftOperatorSendFinished` 作为人工维护的基线保留，缺失时需先从 Git 恢复。新增单人节点进入 `GiftOperatorSendALLSelectNext`，由当前流程决定重新打开联络界面或进入单人入口。生成器按选项名排除 `Any` 和 `ALL`，再将名称白名单与数据中的干员名称作字符串精确比较。`TrustNotFull` 和 `AllTrustNotFull` 使用 `GiftOperatorName.expected: [".*"]` 占位；生成器按普通字符串比较该值，因此不会命中实际干员名称。运行批量送礼时，由名单节点覆写目标名称。
+
+### 批量送礼的续行
+
+「全部干员」与「全部信赖未满干员」在任务入口启用 `GiftOperatorSendAllMain`，先由名单节点设置目标头像与名称，再进入单人流程。其它模式跳过默认禁用的名单入口。后者每次打开联络界面后应用信赖筛选。名单用单人节点的 `max_hit: 1` 记录进度，单人入口不清空这些计数，名单耗尽后进入 `GiftOperatorSendFinished`。
+
+找不到目标时，`GiftOperatorSendALLSearchFail` 通过 `allow_next: true` 将下一名单人节点的后继设为 `GiftOperatorClickContact`。随后关闭联络界面，确认已回到大世界，清空联络入口和下滑计数，再切换名单中的下一名干员并重新打开界面。
+
+正常离开对话后，先确认回到大世界，再由 `GiftOperatorSendALLSuccess` 将后继恢复为 `GiftOperatorEntry` 并切换下一名。
 
 ## 路线一：默认（送礼 + 收礼）
 

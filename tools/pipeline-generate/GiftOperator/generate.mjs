@@ -192,13 +192,13 @@ for (const [
             },
             post_delay: 0,
             rate_limit: 0,
-            next: ["GiftOperatorEntry"],
+            next: ["GiftOperatorSendALLSelectNext"],
             focus: {
                 "Node.Action.Starting": entry.label,
             },
         });
     }
-    const sendReference = `[JumpBack]${sendNodeName}`;
+    const sendReference = sendNodeName;
     const sendNext = send.value.GiftOperatorSendAllMain.next;
     if (!sendNext.includes(sendReference)) {
         insert(

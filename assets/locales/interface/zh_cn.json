@@ -2706,6 +2706,7 @@
     "task.GiftOperator.focus.move_retry": "⚠️ 寻路或寻找干员失败，尝试重试...",
     "task.GiftOperator.label": "💝赠送干员礼物",
     "task.GiftOperator.select.all": "全部干员",
+    "task.GiftOperator.select.all_trust_not_full": "全部信赖未满干员",
     "task.GiftOperator.select.any_three": "任意",
     "task.GiftOperator.select.trust_not_full": "仅信赖未满",
     "task.ImportBluePrints.description": "一键批量导入蓝图，支持智能解析",
