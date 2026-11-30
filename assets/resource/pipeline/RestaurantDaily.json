@@ -2499,6 +2499,7 @@
             ]
         },
         "post_delay": 0,
+        "timeout": 45000, // 与 RestaurantRuntimeLoop 对齐，避免切换厨房期间进入结算转场超过默认 20s 时误触发超时
         "rate_limit": 0,
         "next": [
             "RestaurantGameEnded",
@@ -2547,6 +2548,7 @@
             ]
         },
         "post_delay": 0,
+        "timeout": 45000, // 与 RestaurantRuntimeLoop 对齐，避免切换厨房期间进入结算转场超过默认 20s 时误触发超时
         "rate_limit": 0,
         "next": [
             "RestaurantGameEnded",
@@ -2595,6 +2597,7 @@
             ]
         },
         "post_delay": 0,
+        "timeout": 45000, // 与 RestaurantRuntimeLoop 对齐，避免切换厨房期间进入结算转场超过默认 20s 时误触发超时
         "rate_limit": 0,
         "next": [
             "RestaurantGameEnded",
@@ -2745,6 +2748,7 @@
         "action": "ClickKey",
         "key": 69,
         "post_delay": 0,
+        "timeout": 45000, // 与 RestaurantRuntimeLoop 对齐，避免切换厨房期间进入结算转场超过默认 20s 时误触发超时
         "rate_limit": 0,
         "next": [
             "RestaurantGameEnded",

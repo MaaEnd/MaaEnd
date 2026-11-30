@@ -398,8 +398,10 @@ void InputBridge::dispatchMouse(std::string_view type, std::string_view button, 
         queue_.pop_back();
     }
 
-    // 页面策略按坐标认出控制器的事件
-    const std::string expect = std::format("window.__maaShellExpect&&window.__maaShellExpect({},{})", pointer_.x, pointer_.y);
+    // 页面策略按坐标认出控制器的事件；mousePressed 额外标记 press=true，避免 move/release 登记干扰后续同坐标物理点击判定
+    const std::string expect = type == "mousePressed"
+        ? std::format("window.__maaShellExpect&&window.__maaShellExpect({},{},0,0,true)", pointer_.x, pointer_.y)
+        : std::format("window.__maaShellExpect&&window.__maaShellExpect({},{})", pointer_.x, pointer_.y);
     queue_.push_back(Command { .method = "Runtime.evaluate", .params = std::format(R"({{"expression":"{}"}})", jsonEscape(expect)), .move = move });
     queue_.push_back(Command { .method = "Input.dispatchMouseEvent", .params = std::move(params), .move = move });
     pump();

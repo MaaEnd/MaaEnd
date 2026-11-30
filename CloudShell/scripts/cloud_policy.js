@@ -1,7 +1,7 @@
 // 云终末地的页面策略，按输入来源区分控制器输入与用户的物理输入。外壳调用：
-//   __maaShellExpect(x, y, dx, dy)      派发控制器的鼠标事件前登记坐标，相对移动另带位移；派发按键前不带参数调用
-//   __maaShellSetForeground(bool)       外壳窗口是否在前台
-//   __maaShellSetHideFloatingBall(bool) 后台或自动化输入期间是否隐藏云游戏悬浮球并让点击穿透
+//   __maaShellExpect(x, y, dx, dy, press) 派发控制器的鼠标事件前登记坐标，相对移动另带位移，按下带 press=true；派发按键前不带参数调用
+//   __maaShellSetForeground(bool)         外壳窗口是否在前台
+//   __maaShellSetHideFloatingBall(bool)   后台或自动化输入期间是否隐藏云游戏悬浮球并让点击穿透
 (() => {
     // 只覆盖真正最小化：Chromium 会把页面标记为隐藏，SDK 随即停发心跳；遮挡由浏览器启动参数处理
     for (const [name, value] of [["hidden", false], ["visibilityState", "visible"]]) {
@@ -31,7 +31,7 @@
         const style = document.createElement("style");
         style.textContent =
             'html[data-maa-hide-floating-ball] div:has(> button[aria-label="游戏菜单"]),' +
-            " html[data-maa-hide-floating-ball] #game-video ~ div:has(svg):not(:has(input, textarea)) {" +
+            " html[data-maa-hide-floating-ball] #game-video ~ div:has(svg):not(:has(input, textarea, button)) {" +
             " visibility: hidden !important; pointer-events: none !important; }";
         container.appendChild(style);
         floatingBallStyleInjected = true;
@@ -51,11 +51,11 @@
         syncFloatingBallVisibility();
     }
 
-    window.__maaShellExpect = (x, y, dx = 0, dy = 0) => {
+    window.__maaShellExpect = (x, y, dx = 0, dy = 0, press = false) => {
         lastAutomatedAt = performance.now();
         syncFloatingBallVisibility();
         if (x === undefined) return;
-        expected.push({x, y, dx, dy, time: lastAutomatedAt});
+        expected.push({x, y, dx, dy, press: !!press, time: lastAutomatedAt});
         if (expected.length > 64) expected.shift();
     };
     window.__maaShellSetForeground = (value) => {
@@ -74,7 +74,7 @@
             (item) =>
                 item.x === event.clientX &&
                 item.y === event.clientY &&
-                (!forPress || !item.pressed || item.pressTimeStamp === event.timeStamp),
+                (!forPress || (item.press && (!item.pressed || item.pressTimeStamp === event.timeStamp))),
         );
     }
 
