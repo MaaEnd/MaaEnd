@@ -126,11 +126,6 @@
                                 ".*"
                             ]
                         },
-                        "GiftOperatorCheckContact": {
-                            "next": [
-                                "GiftOperatorTrustFilterOpen"
-                            ]
-                        },
                         // 筛选入口默认关闭，本模式打开
                         "GiftOperatorTrustFilterOpen": {
                             "enabled": true

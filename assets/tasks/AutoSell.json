@@ -21,8 +21,7 @@
             "option": [
                 "AutoSellValleyIV",
                 "AutoSellWuling",
-                "AutoSellPriceType",
-                "AutoSellMaxSellQuantity"
+                "AutoSellPriceType"
             ]
         }
     ],
@@ -105,26 +104,6 @@
                 }
             ],
             "default_case": "AutoSellPriceTypePerCategory"
-        },
-        "AutoSellMaxSellQuantity": {
-            "type": "input",
-            "label": "$option.AutoSellMaxSellQuantity.label",
-            "inputs": [
-                {
-                    "name": "AutoSellMaxSellQuantityValue",
-                    "label": "$option.AutoSellMaxSellQuantity.inputs.AutoSellMaxSellQuantityValue.label",
-                    "default": "320",
-                    "pipeline_type": "int",
-                    "verify": "^[1-9]\\d{0,17}$"
-                }
-            ],
-            "pipeline_override": {
-                "AutoSellFriendsPricesExpectedBuySlide": {
-                    "attach": {
-                        "TargetQuantity": "{AutoSellMaxSellQuantityValue}"
-                    }
-                }
-            }
         },
         "AutoSellPriceGlobal": {
             "type": "input",

@@ -42,6 +42,7 @@
     "autosell.check_item_price_massive": "检查物资 %s 价格，该物资价格变动极大",
     "autosell.check_item_price_moderate": "检查物资 %s 价格，该物资价格变动适中",
     "autosell.check_item_price_unknown": "检查物资 %s 价格，该物资价格变动未知",
+    "autosell.headroom_exhausted": "调度券余量不足一件，本地区不再继续售卖",
     "autosell.scan_item_owned": "拥有弹性需求物资：%s",
     "autosell.ticket_overflow": "调度券已溢出",
     "autostockpile.abort.GoodsOCRUnavailableWarn": "商品识别结果不可用",
@@ -276,6 +277,6 @@
     "ziplineimport.android_unsupported": "Android 端暂不支持导入/更新滑索坐标",
     "ziplineimport.captured_done": "UID %s：滑索导入完成：已捕获 %d 张地图、共 %d 处滑索架",
     "ziplineimport.login_ok": "登录成功，正在导入/更新滑索",
-    "ziplineimport.region_unsupported": "Linux 端滑索导入暂不支持国际服（SKPORT），请把区服切回 CN 后重试",
+    "ziplineimport.region_required": "当前平台不支持自动判断区服，请手动选择",
     "ziplineimport.sign_in_hint": "请在弹出的浏览器窗口中，点击地图页面右上角「登录」，然后登录需要导入/更新滑索的游戏账号。"
 }

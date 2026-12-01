@@ -626,22 +626,7 @@
             "param": {
                 "all_of": [
                     "GiftOperatorCheckContact",
-                    {
-                        "recognition": {
-                            "type": "OCR",
-                            "param": {
-                                "roi": [
-                                    700,
-                                    0,
-                                    580,
-                                    360
-                                ],
-                                "expected": [
-                                    "×"
-                                ]
-                            }
-                        }
-                    }
+                    "CloseButtonType1"
                 ],
                 "box_index": 1
             }

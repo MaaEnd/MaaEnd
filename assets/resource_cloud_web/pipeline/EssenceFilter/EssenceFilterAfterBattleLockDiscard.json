@@ -1,0 +1,17 @@
+{
+    // 云终末地网页版：云游戏视频压缩下 EssenceFilterCloseDetailFourth / Wuling 模板匹配置信度偏低（实测 ~0.77），适当放宽至 0.7。
+    "EssenceFilterCloseDetailFourth": {
+        "recognition": {
+            "param": {
+                "threshold": 0.7
+            }
+        }
+    },
+    "EssenceFilterCloseDetailWuling": {
+        "recognition": {
+            "param": {
+                "threshold": 0.7
+            }
+        }
+    }
+}
