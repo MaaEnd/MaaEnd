@@ -39,8 +39,10 @@ func gridLineConfig(roi image.Rectangle) Config {
 		ThetaStepDegrees:           0.5,
 		GradientAngleTolerance:     10,
 		HorizontalPeakQuantile:     0.995,
-		VerticalPeakQuantile:       0.995,
-		MinPeakVoteRatio:           1.0,
+		// 气球/UI 的弱垂直边会把消失点拟合拉偏；采用更严格的峰值参考，
+		// 只保留真正的网格边界线。
+		VerticalPeakQuantile: 0.999,
+		MinPeakVoteRatio:     1.0,
 	}
 }
 
