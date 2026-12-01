@@ -31,6 +31,7 @@
                 "Linux-ScreenCast",
                 "Linux-Wlroots"
             ],
+            "description": "$option.ZiplineImportRegion.description",
             "label": "$option.ZiplineImportRegion.label",
             "cases": [
                 {

@@ -2116,6 +2116,7 @@
     "option.ZiplineImportClearLogin.label": "匯入另一個帳號",
     "option.ZiplineImportRegion.cases.CN.label": "國服（森空島，含 B 服/TapTap）",
     "option.ZiplineImportRegion.cases.Global.label": "國際服（SKPORT，含亞服/美服/歐服）",
+    "option.ZiplineImportRegion.description": "僅 Linux 端需要選擇：CN 使用森空島，Global 使用 SKPORT；Windows/macOS 會自動辨識區服。",
     "option.ZiplineImportRegion.label": "區服",
     "option.ZiplineRouting.cases.Always.label": "始終啟用",
     "option.ZiplineRouting.cases.Auto.label": "跟隨任務",
