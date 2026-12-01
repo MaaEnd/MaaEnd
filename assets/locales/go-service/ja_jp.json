@@ -276,6 +276,6 @@
     "ziplineimport.android_unsupported": "Android 版はジップライン座標の取込にまだ対応していません。",
     "ziplineimport.captured_done": "UID %s：ジップライン取込完了：%d マップ、%d 本のジップライン架台を取得",
     "ziplineimport.login_ok": "ログインに成功しました。ジップラインをインポート／更新しています",
-    "ziplineimport.region_invalid": "ジップライン取込のリージョンを判定できません。タスクの「リージョン」オプションで CN または Global を選択してください。",
+    "ziplineimport.region_required": "このプラットフォームではサーバーを自動判定できません。手動で選択してください。",
     "ziplineimport.sign_in_hint": "開いたブラウザーウィンドウで、マップページ右上の「ログイン」をクリックし、ジップライン座標をインポート／更新したいゲームアカウントでログインしてください。"
 }

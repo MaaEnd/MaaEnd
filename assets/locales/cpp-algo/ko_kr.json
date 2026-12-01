@@ -4,6 +4,7 @@
     "zipline.account_unknown": "<span style=\"color: red; font-weight: bold;\">이번에는 집라인을 사용하지 않습니다. 초기화 중 현재 게임 계정 UID를 가져오지 못해 해당 계정 데이터를 안전하게 선택할 수 없습니다.</span>다른 계정의 데이터는 사용하지 않고 전 구간을 도보로 이동합니다. 이 알림은 작업을 중단하지 않습니다.",
     "zipline.import_done": "UID %d: 짚라인 좌표를 갱신했습니다. 총 %d개. 총 %d개 계정의 짚라인 좌표를 저장했습니다.",
     "zipline.import_login_ok": "로그인 성공, 짚라인을 가져오는 중/갱신 중",
+    "zipline.import_region_unknown": "서버를 자동으로 판단할 수 없습니다. 직접 선택하세요.",
     "zipline.import_sign_in_hint": "방금 열린 브라우저 창에서 지도 페이지 오른쪽 상단의 「로그인」을 누른 뒤, 짚라인을 가져오거나 갱신할 게임 계정으로 로그인하십시오.",
     "zipline.import_timeout": "<span style=\"color: red; font-weight: bold;\">짚라인 가져오기 시간 초과</span>",
     "zipline.legacy_claimed": "<span style=\"font-weight: bold;\">이전 버전에서 가져온 집라인 좌표를 그대로 사용합니다: 이번에 %d개 맵의 좌표가 현재 계정에 귀속되었습니다.</span> 이후에는 다시 가져오지 않아도 경로 탐색에 사용됩니다. 이 귀속은 현재 계정 명의로 된 집라인 기록이 아직 하나도 없을 때만 이루어집니다. 이미 이 계정으로 좌표를 가져온 경우에는 기존 형식의 기록이 사용되지 않습니다. 좌표를 갱신하려면 「🚡 짚라인 좌표 가져오기/갱신」을 실행하십시오. 이 알림은 작업을 중단하지 않습니다.",

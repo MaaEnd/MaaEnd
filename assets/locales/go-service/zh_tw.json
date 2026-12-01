@@ -276,6 +276,6 @@
     "ziplineimport.android_unsupported": "Android 端暫不支援匯入/更新滑索座標",
     "ziplineimport.captured_done": "UID %s：滑索匯入完成：已擷取 %d 張地圖、共 %d 處滑索架",
     "ziplineimport.login_ok": "登入成功，正在匯入/更新滑索",
-    "ziplineimport.region_invalid": "無法辨識滑索匯入區服，請在任務選項「區服」中選擇 CN 或 Global。",
+    "ziplineimport.region_required": "目前平台不支援自動判斷區服，請手動選擇",
     "ziplineimport.sign_in_hint": "請在彈出的瀏覽器視窗中，點擊地圖頁面右上角「登入」，然後登入需要匯入/更新滑索的遊戲帳號。"
 }

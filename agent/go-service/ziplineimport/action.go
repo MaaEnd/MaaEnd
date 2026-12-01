@@ -21,7 +21,8 @@ import (
 // 落盘不做类型过滤、全量保留（与 win32 的空过滤语义一致）：供电桩等供电结构必须随滑索架
 // 一并入库，寻路的通电判定依赖它们。完成判据与 win32 参考对齐（见 runCapture）。
 //
-// 区服由任务选项（attach.region）选择：CN 打开森空岛，Global 打开 SKPORT。两边使用同一套
+// 区服由任务选项（attach.region）手动选择：CN 打开森空岛，Global 打开 SKPORT；Linux 不支持
+// 自动判断，选项为自动判断时直接失败。两边使用同一套
 // mark/list 接口结构，MITM 白名单同时包含 zonai.skland.com 与 zonai.skport.com。
 //
 // 隐私边界：登录凭据当次使用、当次清理——每次运行全新临时 profile（结束即删）；根 CA 一次性
@@ -37,8 +38,8 @@ func (a *Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	p, err := loadParam(ctx, nodeName)
 	if err != nil {
 		log.Error().Err(err).Str("component", componentName).Str("node", nodeName).
-			Msg("zipline import: invalid region option")
-		maafocus.Print(ctx, i18n.T("ziplineimport.region_invalid"))
+			Msg("zipline import: region must be selected manually")
+		maafocus.Print(ctx, i18n.T("ziplineimport.region_required"))
 		return false
 	}
 	log.Info().Str("component", componentName).Str("region", p.Region).Str("url", p.URL).
