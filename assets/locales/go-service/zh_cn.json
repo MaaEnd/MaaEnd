@@ -42,6 +42,7 @@
     "autosell.check_item_price_massive": "检查物资 %s 价格，该物资价格变动极大",
     "autosell.check_item_price_moderate": "检查物资 %s 价格，该物资价格变动适中",
     "autosell.check_item_price_unknown": "检查物资 %s 价格，该物资价格变动未知",
+    "autosell.headroom_exhausted": "调度券余量不足一件，本地区不再继续售卖",
     "autosell.scan_item_owned": "拥有弹性需求物资：%s",
     "autosell.ticket_overflow": "调度券已溢出",
     "autostockpile.abort.GoodsOCRUnavailableWarn": "商品识别结果不可用",
