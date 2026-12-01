@@ -4,7 +4,6 @@
         "desc": "准备开始演算",
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyFinishOnOverflow",
             "TrialOfSwordmancyStartTrial"
@@ -17,7 +16,6 @@
         "inverse": true, // Decide 动作根据点数溢出情况当场设定 inverse 值
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "focus": {
             "Node.Action.Succeeded": {
                 "content": "$task.TrialOfSwordmancy.focus.overflow_stopped",
@@ -39,7 +37,7 @@
             "wait_node": "TrialOfSwordmancyStartTrialButton"
         },
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "TrialOfSwordmancyPrepareTeam"
         ]
@@ -52,7 +50,6 @@
         ],
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyConfirmTeam"
         ]
@@ -73,7 +70,7 @@
             "wait_node": "InTeam"
         },
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "[JumpBack]SceneWaitBlackScreenLoadingExit",
             "TrialOfSwordmancyLoadingExit"
@@ -87,7 +84,6 @@
         ],
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyChallengeTarget",
             "TrialOfSwordmancyOutOfBounds"
@@ -108,14 +104,13 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1863,
+                        1959,
                         2845
                     ]
                 }
             ]
         },
         "post_delay": 0,
-        "rate_limit": 0,
         "on_error": [
             // 本次寻路必定失败：进入演算区域会强制传送并出现挑战目标弹窗
             "TrialOfSwordmancyChallengeTarget"
@@ -137,7 +132,6 @@
         ],
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyCloseChallengeTarget"
         ]
@@ -160,7 +154,6 @@
             "wait_node": "TrialOfSwordmancyChallengeBackground"
         },
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyFight"
         ]
@@ -174,7 +167,7 @@
         "inverse": true,
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 1000,
         "next": [
             "TrialOfSwordmancyFightFinish",
             "[JumpBack]AutoFight"
@@ -188,7 +181,7 @@
         ],
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "TrialOfSwordmancyFightSuccess",
             "TrialOfSwordmancyFightFail"
@@ -205,7 +198,7 @@
         "pre_delay": 0,
         "action": "Click",
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "TrialOfSwordmancyLeaveSuccess"
         ],
@@ -221,14 +214,14 @@
             "WhiteCancelButton"
         ],
         "pre_wait_freezes": {
-            "time": 300,
+            "time": 100,
             "target": [
                 528,
                 299,
                 222,
                 131
             ],
-            "threshold": 0.97,
+            "threshold": 0.9,
             "timeout": 1500
         },
         "pre_delay": 0,
@@ -240,7 +233,6 @@
             ]
         },
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyFightSuccessContinue",
             "TrialOfSwordmancyFightSuccessLeave",
@@ -257,7 +249,7 @@
         "pre_delay": 0,
         "action": "Click",
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "TrialOfSwordmancyRewardExhaustedPopUp",
             "TrialOfSwordmancyReEnterTrialMenuSuccess"
@@ -272,7 +264,7 @@
         "pre_delay": 0,
         "action": "Click",
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "TrialOfSwordmancyReEnterTrialMenuSuccess"
         ]
@@ -285,7 +277,6 @@
         ],
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyMain"
         ]
@@ -300,7 +291,7 @@
         "pre_delay": 0,
         "action": "Click",
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "TrialOfSwordmancyLeaveSuccess"
         ]
@@ -320,7 +311,6 @@
             ]
         },
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyMain"
         ]

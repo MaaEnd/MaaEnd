@@ -343,7 +343,7 @@
         "custom_recognition_param": {
             "zone_id": "Wuling_Base",
             "target": [
-                2186.33,
+                2282.33,
                 497.78,
                 29.14,
                 32.28
@@ -753,7 +753,6 @@
         ],
         // 完整数值格式为当前客源/客源上限，例如 310/1000。
         "expected": [
-            // @i18n-skip
             "^\\s*[0-9]+\\s*/\\s*[0-9]+\\s*$"
         ],
         "only_rec": true

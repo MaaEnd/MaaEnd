@@ -13,7 +13,6 @@
             "overflowMode": "OverflowTwice"
         },
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyDrawFirstCardSuccess",
             "TrialOfSwordmancyEnsureFirstCard"
@@ -36,7 +35,7 @@
             "wait_node": "TrialOfSwordmancyBattlePts0"
         },
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "TrialOfSwordmancyDrawFirstCardSuccess"
         ]
@@ -49,7 +48,6 @@
         ],
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyProbeAbandon",
             "TrialOfSwordmancyDecide",
@@ -74,7 +72,7 @@
             "wait_node": "TrialOfSwordmancyAbandonButton"
         },
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "TrialOfSwordmancyAbandonPopupRecognize"
         ]
@@ -92,7 +90,6 @@
         ],
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyAbandonPopupCancel"
         ]
@@ -113,7 +110,6 @@
             ]
         },
         "post_delay": 200, // 过渡动画在命中 EnemeyCard1 后仍持续约 6 帧（帧率 60）
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyDecide",
             "TrialOfSwordmancyFreeCalcDecide"
@@ -131,7 +127,6 @@
         "action": "Custom",
         "custom_action": "TrialOfSwordmancy.Decide",
         "post_delay": 0,
-        "rate_limit": 0,
         // next 由 go 运行时 override，按决策分派到：
         //   抽牌 → DrawCard ｜ 翻倍 → DoDoubleReward ｜ 放弃 → Abandon ｜ 开始演算 → PreStartTrial（Fight.json）
         "next": []
@@ -149,7 +144,6 @@
             "upper_bound": 25
         },
         "post_delay": 0,
-        "rate_limit": 0,
         // next 由 go 运行时 override，按决策分派到：
         //   抽牌 → DrawCard ｜ 放弃 → Abandon ｜ 开始演算 → PreStartTrial（Fight.json）
         "next": []
@@ -173,7 +167,7 @@
             "wait_node": "TrialOfSwordmancyBattlePts0" // Decide 动作覆盖为抽牌前的战力点
         },
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "TrialOfSwordmancyDrawCardConfirm",
             "TrialOfSwordmancyDrawCardSuccess"
@@ -195,7 +189,6 @@
             ]
         },
         "post_delay": 600, // 无法识别战力点消失，只能用延迟确保右侧牌库已刷新
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyDrawCardSuccess"
         ]
@@ -208,7 +201,6 @@
         ],
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyDecide",
             "TrialOfSwordmancyFreeCalcDecide"
@@ -233,7 +225,6 @@
             ]
         },
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyDecide"
         ]
@@ -255,7 +246,7 @@
             "wait_node": "TrialOfSwordmancyAbandonButton"
         },
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "TrialOfSwordmancyAbandonPopupConfirm",
             "TrialOfSwordmancyAbandonSuccess"
@@ -270,7 +261,7 @@
         "pre_delay": 0,
         "action": "Click",
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "TrialOfSwordmancyAbandonSuccess"
         ]
@@ -282,8 +273,14 @@
             "InWorld"
         ],
         "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "TrialOfSwordmancyEnterTrialMenuSkipTeleport"
+            ]
+        },
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyMain"
         ]

@@ -11,7 +11,6 @@
         // 完整文本："日常·表象研究" / "日常·表象研究" / "Daily: Æthillu Studies" / "日常・イーサルー研究" / "일상 · 잔영 연구"
         // 中点常被 OCR 认成别的点号或漏掉，去掉「日常」和中点只认后半段；英文的 Æ 容易认错，只认后面
         "expected": [
-            // @i18n-skip
             "表象研究",
             "(?i)thillu\\s*Studies",
             "イーサルー研究",
@@ -65,7 +64,6 @@
         // 完整文本："日常·表象研究" / "日常·表象研究" / "Daily: Æthillu Studies" / "日常・イーサルー研究" / "일상 · 잔영 연구"
         // 中点常被 OCR 认成别的点号或漏掉，去掉「日常」和中点只认后半段；英文的 Æ 容易认错，只认后面
         "expected": [
-            // @i18n-skip
             "表象研究",
             "(?i)thillu\\s*Studies",
             "イーサルー研究",
@@ -81,6 +79,15 @@
         ],
         "box_index": 1,
         "action": "Click",
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                -320,
+                -180,
+                320,
+                180
+            ]
+        },
         "next": [
             "AutoDailyMissionSnsTracked",
             "AutoDailyMissionSnsUntracked",
@@ -286,14 +293,27 @@
                     "zone_id": "IndieDg007Base"
                 },
                 // 从这个传送点走不到异常点那层：平台和异常点之间是深坑，往下跳会掉进坑里被拉回来。
-                // 停在平台上离坑边约 2 像素的位置，隔着坑拍；离坑边太近会冲下去
+                // 先寻路到平台上，再直线走上玻璃桥，转向南边隔着坑拍；玻璃桥在 navmesh 里没有可走面，不能用 NAVMESH
                 {
                     "action": "NAVMESH",
                     "target": [
-                        356.3,
-                        348.4
+                        363.48,
+                        346.42
                     ],
-                    "target_deck_y": 136.7
+                    "target_deck_y": 136.82
+                },
+                {
+                    "action": "RUN",
+                    "target": [
+                        353.52,
+                        345.64
+                    ],
+                    // 终点在玻璃桥上，离坑边近，要严格到达
+                    "strict": true
+                },
+                {
+                    "action": "HEADING",
+                    "angle": 180
                 }
             ]
         },

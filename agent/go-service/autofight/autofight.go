@@ -462,6 +462,10 @@ func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 			timeline = tl
 			log.Info().Str("component", "AutoFight").Msg("endaxis timeline enabled")
 			maafocus.Print(ctx, i18n.T("autofight.endaxis.timeline_enabled"))
+			if !tl.HasUltimateFreeScenario() {
+				log.Warn().Str("component", "AutoFight").Msg("endaxis timeline has no scenario without ultimate")
+				maafocus.Print(ctx, i18n.T("autofight.endaxis.no_ultimate_free_scenario"))
+			}
 		} else {
 			log.Info().Str("component", "AutoFight").Msg("endaxis timeline code invalid, fallback to default skill logic")
 			maafocus.Print(ctx, i18n.T("autofight.endaxis.timeline_invalid_fallback"))
@@ -477,6 +481,8 @@ func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 	var lastLockAttempt time.Time
 	var lastAttackReassert time.Time
 	var lockTargetStage lockStage
+	// 上一场可能从中断、暂停超时等出口直接 break，队列里过期的动作会在本场开局被误执行，进场前清空
+	actionQueue = nil
 	lastDodgeAt = time.Now()
 	lastAttackReassert = time.Now()
 	firstNoLockIteration := true

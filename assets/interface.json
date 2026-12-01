@@ -234,6 +234,7 @@
         "tasks/DeliveryJobs.json",
         "tasks/AutoStockpile.json",
         "tasks/EnvironmentMonitoring.json",
+        "tasks/ExclusionZoneRebuilding.json",
         "tasks/AutoSell.json",
         "tasks/AutoStockStaple.json",
         "tasks/TrialOfSwordmancy.json",
@@ -289,7 +290,6 @@
         "tasks/Crafting.json",
         "tasks/ItemTransfer.json",
         "tasks/ReceiveProdManual.json",
-        "tasks/SimpleProductionBatchStart.json",
         // group: other_menu
         "tasks/DailyRewards.json",
         "tasks/CreditShopping.json",

@@ -108,7 +108,6 @@
                 ],
                 //避免将“首墩内部”视为首墩地图
                 "expected": [
-                    // @i18n-skip
                     "^.*首墩\\s*$",
                     "(?i)^.*Marker\\s*Stone\\s*$",
                     "^.*首礎\\s*$"
@@ -695,6 +694,25 @@
         "all_of": [
             "InRegionalDevelopment",
             "CheckRegionalDevelopmentWulingText"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "InRegionalDevelopmentWulingExclusionZoneRebuilding": {
+        "desc": "在武陵重建禁区界面",
+        "recognition": "OCR",
+        "roi": [
+            0,
+            0,
+            420,
+            60
+        ],
+        "expected": [
+            "重建禁区",
+            "重建禁區",
+            "(?i)Exclusion\\s*Zone\\s*Rebuilding",
+            "封鎖区域再建"
         ],
         "pre_delay": 0,
         "post_delay": 0,

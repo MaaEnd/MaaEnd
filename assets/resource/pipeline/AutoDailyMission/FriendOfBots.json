@@ -11,7 +11,6 @@
         // 完整文本："日常·机械之友" / "日常·機械之友" / "Daily: Friend of Bots" / "日常・機械の友" / "일상 · 로봇 친구"
         // 中点常被 OCR 认成别的点号或漏掉，去掉「日常」和中点只认后半段
         "expected": [
-            // @i18n-skip
             "机械之友",
             "機械之友",
             "(?i)Friend\\s*of\\s*Bots",
@@ -67,7 +66,6 @@
         // 完整文本："日常·机械之友" / "日常·機械之友" / "Daily: Friend of Bots" / "日常・機械の友" / "일상 · 로봇 친구"
         // 中点常被 OCR 认成别的点号或漏掉，去掉「日常」和中点只认后半段
         "expected": [
-            // @i18n-skip
             "机械之友",
             "機械之友",
             "(?i)Friend\\s*of\\s*Bots",
@@ -84,6 +82,15 @@
         ],
         "box_index": 1,
         "action": "Click",
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                -320,
+                -180,
+                320,
+                180
+            ]
+        },
         "next": [
             "AutoDailyMissionSnsTracked",
             "AutoDailyMissionSnsUntracked",
@@ -463,7 +470,7 @@
             ]
         },
         "next": [
-            "AutoDailyMissionRepairRobotPuzzle"
+            "AutoDailyMissionFriendOfBotsRepairPuzzle"
         ]
     },
     "AutoDailyMissionFriendOfBotsRouteWorkerDorms": {
@@ -497,7 +504,7 @@
             ]
         },
         "next": [
-            "AutoDailyMissionRepairRobotPuzzle"
+            "AutoDailyMissionFriendOfBotsRepairPuzzle"
         ]
     },
     "AutoDailyMissionFriendOfBotsRouteCliffsideTrail": {
@@ -531,7 +538,7 @@
             ]
         },
         "next": [
-            "AutoDailyMissionRepairRobotPuzzle"
+            "AutoDailyMissionFriendOfBotsRepairPuzzle"
         ]
     },
     "AutoDailyMissionFriendOfBotsElevatorCallText": {
@@ -562,7 +569,6 @@
         // 完整文本形如："1层" / "1層" / "1F" / "1階" / "1층"
         // 楼层数字 OCR 认不准，只认「层」
         "expected": [
-            // @i18n-skip
             "层$",
             "層$",
             "(?i)^\\w{0,2}\\s*F$",
@@ -733,7 +739,7 @@
             ]
         },
         "next": [
-            "AutoDailyMissionRepairRobotPuzzle"
+            "AutoDailyMissionFriendOfBotsRepairPuzzle"
         ]
     },
     "AutoDailyMissionFriendOfBotsRouteEvacuationZone": {
@@ -804,7 +810,28 @@
             ]
         },
         "next": [
-            "AutoDailyMissionRepairRobotPuzzle"
+            "AutoDailyMissionFriendOfBotsRepairPuzzle"
+        ]
+    },
+    "AutoDailyMissionFriendOfBotsRepairPuzzle": {
+        "desc": "修复故障机器人的电路拼图，有第二盘时再解一次",
+        // 一个机器人最多两盘，解不出时别无限重试
+        "max_hit": 4,
+        "recognition": "Or",
+        "any_of": [
+            "PuzzleSolverOnScenePrepare",
+            "PuzzleSolverOnSceneMain"
+        ],
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "PuzzleSolverMain"
+            ]
+        },
+        "next": [
+            "AutoDailyMissionFriendOfBotsRepairPuzzle",
+            "AutoDailyMissionWaitSnsPopup"
         ]
     }
 }

@@ -28,11 +28,17 @@
             ]
         },
         "next": [
+            // ── 信赖筛选（仅信赖未满 / 全部信赖未满）：先开筛选，由 TrustFilterOpen 接管后面整条链 ──
+            "GiftOperatorTrustFilterOpen",
+            // ── 任意：信赖升序 → 连选三人 ──
             "[JumpBack]GiftOperatorContacSortOrder",
             "[JumpBack]GiftOperatorContacSortBy",
             "GiftOperatorSelectOp1",
+            // ── 指定干员 / 批量：列表里按头像匹配 ──
             "GiftOperatorSelectSpecifiedOp",
+            // ── 只收礼物：先找礼物图标，再由 Operator/Operator.json 二次认头像 ──
             "GiftOperatorSelectGiftOp",
+            // ── 兜底 ──
             "[JumpBack]GiftOperatorSwipe", //滑动四次后会关闭
             "GiftOperatorNoOperatorCanSelect" //落入无可选干员界面
         ]
@@ -51,11 +57,17 @@
                 "expected": [
                     "干员联络",
                     "幹員聯絡",
-                    "Operator Contact",
+                    "(?i)Operator\\s*Contact",
                     "オペレーターの呼び出し"
                 ]
             }
-        }
+        },
+        "next": [
+            // 单轮（任意 / 指定干员 / 只收礼物）：拉到底也没有可选干员，任务到此结束
+            "GiftOperatorTaskEnd",
+            // 批量（全部干员 / 全部信赖未满）：当作本轮找不到，关界面换下一名干员
+            "GiftOperatorSendALLSearchFail"
+        ]
     },
     "GiftOperatorSwipe": {
         "desc": "滑动尝试找到干员",
@@ -72,7 +84,7 @@
                 "expected": [
                     "干员联络",
                     "幹員聯絡",
-                    "Operator Contact",
+                    "(?i)Operator\\s*Contact",
                     "オペレーターの呼び出し"
                 ]
             }
@@ -161,7 +173,8 @@
             "GiftOperatorSelect_Yvonne",
             "GiftOperatorSelect_ZhuangFangyi",
             "GiftOperatorSelect_Si",
-            "GiftOperatorSelect_ArgentFlow"
+            "GiftOperatorSelect_ArgentFlow",
+            "GiftOperatorSelect_Kay"
         ]
     },
     "GiftOperatorSelectSpecifiedOp": {
@@ -192,6 +205,45 @@
                     -51
                 ]
             }
+        },
+        "next": [
+            "GiftOperatorSelectSpecifiedOpSuccess",
+            "GiftOperatorRevealSpecifiedOp"
+        ]
+    },
+    "GiftOperatorRevealSpecifiedOp": {
+        "desc": "小幅滚动列表，露出已选干员下方的信赖图标",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "GiftOperatorCheckContact"
+                ]
+            }
+        },
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [
+                    600,
+                    400
+                ],
+                "end": [
+                    600,
+                    340
+                ],
+                "end_hold": 150,
+                "duration": 500
+            }
+        },
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                546,
+                181,
+                550,
+                309
+            ]
         },
         "next": [
             "GiftOperatorSelectSpecifiedOpSuccess"
@@ -227,7 +279,11 @@
                     78
                 ],
                 "expected": [
-                    "默认"
+                    "默认",
+                    "預設",
+                    "(?i)Default",
+                    "デフォルト",
+                    "기본"
                 ]
             }
         },
@@ -250,7 +306,11 @@
                     88
                 ],
                 "expected": [
-                    "信赖度"
+                    "信赖度",
+                    "信賴值",
+                    "(?i)Trust",
+                    "信頼度",
+                    "신뢰도"
                 ]
             }
         },
@@ -271,7 +331,11 @@
                     72
                 ],
                 "expected": [
-                    "降序"
+                    "降序",
+                    "降序",
+                    "(?i)DESC",
+                    "降順",
+                    "내림"
                 ]
             }
         },
@@ -405,6 +469,9 @@
             }
         },
         "next": [
+            // 仅信赖未满：打开终止符，子链在这里结束并跳回 TrustFilterApplied 选下一人
+            "GiftOperatorSelectChainEnd",
+            // 任意：顺着选人链继续点第二人
             "GiftOperatorSelectOp2"
         ]
     },
@@ -422,6 +489,9 @@
             }
         },
         "next": [
+            // 仅信赖未满：打开终止符，子链在这里结束并跳回 TrustFilterApplied 选下一人
+            "GiftOperatorSelectChainEnd",
+            // 任意：顺着选人链继续点第三人
             "GiftOperatorSelectOp3"
         ]
     },
@@ -439,8 +509,18 @@
             }
         },
         "next": [
+            // 仅信赖未满：打开终止符，子链在这里结束并跳回 TrustFilterApplied 恢复筛选
+            "GiftOperatorSelectChainEnd",
+            // 任意：三人齐备，去点确认呼唤
             "GiftOperatorConfirmSelect"
         ]
+    },
+    "GiftOperatorSelectChainEnd": {
+        "desc": "选人子链终止符：空识别即恒命中、空动作、空 next。仅在「仅信赖未满」打开，把 SelectOp 的子链截断在这里",
+        "enabled": false,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
     },
     "GiftOperatorClickContact": {
         "desc": "点击干员联络台",
@@ -596,7 +676,6 @@
                 ],
                 "expected": [
                     // 信赖度数值，含满信赖 200
-                    // @i18n-skip
                     "\\d+"
                 ],
                 "only_rec": true,
@@ -606,6 +685,31 @@
     },
     "GiftOperatorSelectOp1": {
         "desc": "选择第一个干员",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "GiftOperatorTrustIcon",
+                    "GiftOperatorNotSelect",
+                    "GiftOperatorTrustValue"
+                ],
+                "box_index": 2
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "timeout": 7000,
+        "next": [
+            "GiftOperatorCheckSelected1"
+        ]
+    },
+    // 仅「仅信赖未满」使用。CheckContact 要求它关掉（先开筛选），TrustFilterApplied 要求它开着（筛选后连选三人），
+    // 同一个节点两处要相反的开关，所以拆一份副本，两边各自独立。
+    "GiftOperatorSelectOp1Filter": {
+        "desc": "筛选路线的第一个干员：SelectOp1 副本，供 TrustFilterApplied 使用；只在「仅信赖未满」打开",
+        "enabled": false,
+        "max_hit": 1,
         "recognition": {
             "type": "And",
             "param": {
@@ -696,7 +800,6 @@
                     0
                 ],
                 "expected": [
-                    // @i18n-skip
                     ".*"
                 ]
             }

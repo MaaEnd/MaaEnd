@@ -1,7 +1,7 @@
 # Development Manual - Gift to Operator Maintenance Documentation
 
 This document explains the file distribution and two execution routes of `GiftOperator`.  
-This documentation was last updated on October 29, 2026.
+This documentation was last updated on November 29, 2026.
 
 ## File Paths
 
@@ -46,9 +46,17 @@ Download, decoding, or source dimension failures stop generation before configur
 
 ### Incrementally Update the Gift Roster for All Operators
 
-`pnpm generate:GiftOperator` incrementally maintains `GiftOperatorSend.json` in the same generation flow. It reuses the avatar path and name whitelist from the matched task option, adds only missing `GiftOperatorSendSelect_<Name>` nodes, and inserts each missing `[JumpBack]` reference at the beginning of `GiftOperatorSendAllMain.next`.
+`pnpm generate:GiftOperator` incrementally maintains `GiftOperatorSend.json` in the same generation flow. It reuses the avatar path and name whitelist from the matched task option, adds only missing `GiftOperatorSendSelect_<Name>` nodes, and inserts each missing plain node reference at the beginning of `GiftOperatorSendAllMain.next`.
 
-Existing operator nodes, the relative order of roster references, and `focus` are preserved; new gift nodes use the task option's `label` as the `Node.Action.Starting` hint to display the operator name. When adding a missing reference, the generator reads the existing `next`, prepends the new reference, and writes back the entire array, so comments inside that array are not preserved. `GiftOperatorSendAllMain` and `GiftOperatorSendFinished` remain manually maintained baseline nodes and must be restored from Git if missing. New individual nodes enter `GiftOperatorEntry` directly, which calls `GiftOperatorClearHitCount` to reset the hit counts in one place.
+Existing operator nodes, the relative order of roster references, and `focus` are preserved; new gift nodes use the task option's `label` as the `Node.Action.Starting` hint to display the operator name. When adding a missing reference, the generator reads the existing `next`, prepends the new reference, and writes back the entire array, so comments inside that array are not preserved. `GiftOperatorSendAllMain` and `GiftOperatorSendFinished` remain manually maintained baseline nodes and must be restored from Git if missing. New individual nodes enter `GiftOperatorSendALLSelectNext`, which routes them to reopen the contact screen or enter the individual flow. The generator excludes `Any` and `ALL` by option name, then compares whitelist entries with operator names from the data using exact string equality. `TrustNotFull` and `AllTrustNotFull` use `GiftOperatorName.expected: [".*"]` as a placeholder. The generator compares this value as a literal string, so it does not match actual operator names. During batch gifting, roster nodes override the target name.
+
+### Continuing Batch Gifting
+
+"All Operators" and "All Operators Below Max Trust" enable `GiftOperatorSendAllMain` at task entry. The roster node sets the target avatar and name before entering the individual flow. Other modes skip the roster entry, which is disabled by default. The latter applies the trust filter whenever the contact screen opens. Each individual node uses `max_hit: 1` to track roster progress. The individual entry preserves these counts, and the flow reaches `GiftOperatorSendFinished` after exhausting the roster.
+
+When the target is unavailable, `GiftOperatorSendALLSearchFail` uses `allow_next: true` to set the next individual node's successor to `GiftOperatorClickContact`. The flow then closes the contact screen, verifies the world screen, resets the contact-entry and downward-swipe counts, and selects the next operator in the roster before reopening the screen.
+
+After leaving a conversation normally, the flow verifies the world screen before `GiftOperatorSendALLSuccess` restores the successor to `GiftOperatorEntry` and selects the next operator.
 
 ## Route 1: Default (Give + Receive)
 

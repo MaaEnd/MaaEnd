@@ -22,6 +22,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -56,6 +57,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -90,6 +92,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -124,6 +127,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -158,6 +162,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -192,6 +197,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -226,6 +232,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -260,6 +267,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -294,6 +302,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -328,6 +337,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -362,6 +372,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -396,6 +407,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -430,6 +442,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -464,6 +477,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -498,6 +512,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -532,6 +547,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -566,6 +582,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -600,6 +617,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -634,6 +652,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -668,6 +687,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -702,6 +722,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -736,6 +757,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -770,6 +792,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -804,6 +827,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -838,6 +862,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -872,6 +897,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -906,6 +932,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -940,6 +967,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -959,7 +987,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                814.6,
+                910.6,
                 2138.9
             ]
         },
@@ -974,6 +1002,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -993,7 +1022,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                972.4,
+                1068.4,
                 2197.5
             ]
         },
@@ -1008,6 +1037,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1027,7 +1057,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                791.8,
+                887.8,
                 2324.5
             ]
         },
@@ -1042,6 +1072,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1061,7 +1092,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                984.6,
+                1080.6,
                 2355.7
             ]
         },
@@ -1076,6 +1107,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1095,7 +1127,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                741.9,
+                837.9,
                 2411.8
             ]
         },
@@ -1110,6 +1142,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1129,7 +1162,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                963.9,
+                1059.9,
                 2425
             ]
         },
@@ -1144,6 +1177,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1163,7 +1197,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                976.9,
+                1072.9,
                 2502
             ]
         },
@@ -1178,6 +1212,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1197,7 +1232,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                753.9,
+                849.9,
                 2595.4
             ]
         },
@@ -1212,6 +1247,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1231,7 +1267,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                690.2,
+                786.2,
                 2653.9
             ]
         },
@@ -1246,6 +1282,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1265,7 +1302,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                814.4,
+                910.4,
                 2773
             ]
         },
@@ -1280,6 +1317,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1299,7 +1337,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                603.3,
+                699.3,
                 2828.1
             ]
         },
@@ -1314,6 +1352,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1333,7 +1372,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                921.7,
+                1017.7,
                 1309.7
             ]
         },
@@ -1348,6 +1387,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1367,7 +1407,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                497.4,
+                593.4,
                 1563.7
             ]
         },
@@ -1382,6 +1422,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1401,7 +1442,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                914.3,
+                1010.3,
                 1586.6
             ]
         },
@@ -1416,6 +1457,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1435,7 +1477,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                705.1,
+                801.1,
                 1623
             ]
         },
@@ -1450,6 +1492,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1469,7 +1512,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                529.3,
+                625.3,
                 1743.2
             ]
         },
@@ -1484,6 +1527,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1503,7 +1547,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                942.7,
+                1038.7,
                 1781.2
             ]
         },
@@ -1518,6 +1562,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1537,7 +1582,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                866.1,
+                962.1,
                 1868.8
             ]
         },
@@ -1552,6 +1597,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1571,7 +1617,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                704,
+                800,
                 1892
             ]
         },
@@ -1586,6 +1632,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1605,7 +1652,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                973.2,
+                1069.2,
                 1959.3
             ]
         },
@@ -1620,6 +1667,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1639,7 +1687,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                908.3,
+                1004.3,
                 1182.8
             ]
         },
@@ -1654,6 +1702,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1673,7 +1722,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1050.2,
+                1146.2,
                 1271.1
             ]
         },
@@ -1688,6 +1737,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1707,7 +1757,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                508.9,
+                604.9,
                 1967.1
             ]
         },
@@ -1722,6 +1772,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1741,7 +1792,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                425,
+                521,
                 1375.8
             ]
         },
@@ -1756,6 +1807,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1775,7 +1827,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1134.9,
+                1230.9,
                 2137.3
             ]
         },
@@ -1790,6 +1842,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1809,7 +1862,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1172.1,
+                1268.1,
                 2283.3
             ]
         },
@@ -1824,6 +1877,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1843,7 +1897,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1257.2,
+                1353.2,
                 2359.3
             ]
         },
@@ -1858,6 +1912,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1877,7 +1932,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1363.1,
+                1459.1,
                 2187.1
             ]
         },
@@ -1892,6 +1947,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1911,7 +1967,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1399,
+                1495,
                 2441
             ]
         },
@@ -1926,6 +1982,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1945,7 +2002,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                491.3,
+                587.3,
                 2116.8
             ]
         },
@@ -1960,6 +2017,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1979,7 +2037,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                412.6,
+                508.6,
                 2232.2
             ]
         },
@@ -1994,6 +2052,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2013,7 +2072,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                591.4,
+                687.4,
                 2243.7
             ]
         },
@@ -2028,6 +2087,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2040,14 +2100,14 @@
         }
     },
     "__ScenePrivateMapWulingMarkerStoneEnterWorldWulingMarkerStoneCloudrestGrotto": {
-        "desc": "在地图界面找锚点 (首墩-栖云窟)",
+        "desc": "在地图界面找锚点 (首墩-栖云林地)",
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                504.3,
+                600.3,
                 2582.5
             ]
         },
@@ -2062,6 +2122,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2081,7 +2142,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1291.1,
+                1387.1,
                 1757.7
             ]
         },
@@ -2096,6 +2157,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2115,7 +2177,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1345.6,
+                1441.6,
                 1700.9
             ]
         },
@@ -2130,6 +2192,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2149,7 +2212,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1120.5,
+                1216.5,
                 1564.7
             ]
         },
@@ -2164,6 +2227,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2183,7 +2247,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1344.7,
+                1440.7,
                 1634
             ]
         },
@@ -2198,6 +2262,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2217,7 +2282,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1300.5,
+                1396.5,
                 1517.8
             ]
         },
@@ -2232,6 +2297,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2251,7 +2317,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1817.7,
+                1913.7,
                 2777.3
             ]
         },
@@ -2266,6 +2332,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2285,7 +2352,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1840.4,
+                1936.4,
                 2872
             ]
         },
@@ -2300,6 +2367,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2319,7 +2387,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1598.4,
+                1694.4,
                 2692.7
             ]
         },
@@ -2334,6 +2402,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2353,7 +2422,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1582.3,
+                1678.3,
                 2718.1
             ]
         },
@@ -2368,6 +2437,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2387,7 +2457,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                881.8,
+                977.8,
                 874.5
             ]
         },
@@ -2402,6 +2472,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2421,7 +2492,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1112.6,
+                1208.6,
                 980.1
             ]
         },
@@ -2436,6 +2507,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2455,7 +2527,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1133.3,
+                1229.3,
                 798.8
             ]
         },
@@ -2470,6 +2542,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2489,7 +2562,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1168.1,
+                1264.1,
                 1036.8
             ]
         },
@@ -2504,6 +2577,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2523,7 +2597,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1210.4,
+                1306.4,
                 773.8
             ]
         },
@@ -2538,6 +2612,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2557,7 +2632,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1212.1,
+                1308.1,
                 910.1
             ]
         },
@@ -2572,6 +2647,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2591,7 +2667,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1121.1,
+                1217.1,
                 598
             ]
         },
@@ -2606,6 +2682,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2625,7 +2702,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1167.2,
+                1263.2,
                 316.2
             ]
         },
@@ -2640,6 +2717,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2659,7 +2737,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1202,
+                1298,
                 432.7
             ]
         },
@@ -2674,6 +2752,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2693,7 +2772,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1280.2,
+                1376.2,
                 325.6
             ]
         },
@@ -2708,6 +2787,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2727,7 +2807,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1292.6,
+                1388.6,
                 611.3
             ]
         },
@@ -2742,6 +2822,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2761,7 +2842,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1393,
+                1489,
                 502.5
             ]
         },
@@ -2776,6 +2857,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2795,7 +2877,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1395,
+                1491,
                 320.9
             ]
         },
@@ -2810,6 +2892,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2829,7 +2912,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1454.4,
+                1550.4,
                 529.8
             ]
         },
@@ -2844,6 +2927,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2863,7 +2947,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1545.2,
+                1641.2,
                 323.3
             ]
         },
@@ -2878,6 +2962,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2897,7 +2982,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1582.9,
+                1678.9,
                 443
             ]
         },
@@ -2912,6 +2997,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2931,7 +3017,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1586.9,
+                1682.9,
                 380.6
             ]
         },
@@ -2946,6 +3032,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2965,7 +3052,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1590.3,
+                1686.3,
                 465.3
             ]
         },
@@ -2980,6 +3067,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2999,7 +3087,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1365.5,
+                1461.5,
                 987.7
             ]
         },
@@ -3014,6 +3102,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3033,7 +3122,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1413,
+                1509,
                 993.5
             ]
         },
@@ -3048,6 +3137,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3067,7 +3157,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1509.8,
+                1605.8,
                 990.6
             ]
         },
@@ -3082,6 +3172,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3101,7 +3192,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1593.1,
+                1689.1,
                 934.5
             ]
         },
@@ -3116,6 +3207,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3135,7 +3227,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1595.9,
+                1691.9,
                 1075.5
             ]
         },
@@ -3150,6 +3242,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3169,7 +3262,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1598.5,
+                1694.5,
                 993.8
             ]
         },
@@ -3184,6 +3277,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3203,7 +3297,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1720.5,
+                1816.5,
                 995
             ]
         },
@@ -3218,6 +3312,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3237,7 +3332,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1814.1,
+                1910.1,
                 484.1
             ]
         },
@@ -3252,6 +3347,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3271,7 +3367,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                2201.1,
+                2297.1,
                 513
             ]
         },
@@ -3286,6 +3382,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3305,7 +3402,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                2300.8,
+                2396.8,
                 528
             ]
         },
@@ -3320,6 +3417,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3339,7 +3437,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                2361.5,
+                2457.5,
                 527
             ]
         },
@@ -3354,6 +3452,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3373,7 +3472,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                2384.4,
+                2480.4,
                 760.3
             ]
         },
@@ -3388,6 +3487,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3407,7 +3507,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                2433.6,
+                2529.6,
                 460.2
             ]
         },
@@ -3422,6 +3522,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3441,7 +3542,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                2458.7,
+                2554.7,
                 420.2
             ]
         },
@@ -3456,6 +3557,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3475,7 +3577,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                2385.6,
+                2481.6,
                 267
             ]
         },
@@ -3490,6 +3592,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3509,7 +3612,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                2667.1,
+                2763.1,
                 534.6
             ]
         },
@@ -3524,6 +3627,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3543,7 +3647,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                2321.4,
+                2417.4,
                 717.8
             ]
         },
@@ -3558,6 +3662,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3577,7 +3682,7 @@
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                2395,
+                2491,
                 594.8
             ]
         },
@@ -3592,6 +3697,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
