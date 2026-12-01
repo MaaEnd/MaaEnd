@@ -72,6 +72,7 @@
         "rate_limit": 0,
         "next": [
             "[JumpBack]__SceneCheckOSD",
+            "[JumpBack]__SceneCheckWindowOcclusion",
             "[JumpBack]__SceneImageCheckWindowsActivation",
             "[JumpBack]__SceneImageCheckAICPlanColor",
             "[JumpBack]__SceneImageCheckLanguage",

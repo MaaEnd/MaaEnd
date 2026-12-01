@@ -40,6 +40,7 @@ import (
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/sprayscan"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/subtask"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/textinput"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/windowocclusion"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/deliveryjobs"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/dijiangrewards"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/essencefilter"
@@ -97,6 +98,7 @@ func registerAll() {
 	charactercontroller.Register()
 	falseaction.Register()
 	controllername.Register()
+	windowocclusion.Register()
 	repeataction.Register()
 	poststop.Register()
 	schedule.Register()

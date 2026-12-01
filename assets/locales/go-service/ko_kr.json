@@ -273,6 +273,7 @@
     "visitfriends.growth_chamber_assist": "성장실 지원",
     "visitfriends.mfg_cabin_assist": "제조 캐빈 지원",
     "visitfriends.no_assist_enabled": "최소 하나 이상의 지원 방식을 선택해야 합니다",
+    "windowocclusion.detected": "<span style=\"color: red; font-weight: bold;\">다음 프로그램의 창이 게임 화면을 가리고 있습니다: %s. 화면 인식에 영향을 줍니다. 해당 창을 닫거나 옮긴 후 다시 시도하세요.</span>",
     "ziplineimport.android_unsupported": "Android에서는 아직 짚라인 좌표 가져오기를 지원하지 않습니다.",
     "ziplineimport.captured_done": "UID %s: 짚라인 가져오기 완료: %d개 맵, %d개 짚라인 랙 캡처",
     "ziplineimport.login_ok": "로그인 성공, 짚라인을 가져오는 중/갱신 중",
