@@ -33,9 +33,6 @@
             "cases": [
                 {
                     "name": "Yes",
-                    "option": [
-                        "AutoSellTicketOverflowValleyIV"
-                    ],
                     "pipeline_override": {
                         "AutoSellScanValleyIVMain": {
                             "enabled": true
@@ -65,9 +62,6 @@
             "cases": [
                 {
                     "name": "Yes",
-                    "option": [
-                        "AutoSellTicketOverflowWuling"
-                    ],
                     "pipeline_override": {
                         "AutoSellScanWulingMain": {
                             "enabled": true
@@ -111,48 +105,6 @@
                 }
             ],
             "default_case": "AutoSellPriceTypePerCategory"
-        },
-        "AutoSellTicketOverflowValleyIV": {
-            "type": "input",
-            "label": "$option.AutoSellTicketOverflow.label",
-            "inputs": [
-                {
-                    "name": "AutoSellTicketOverflowValleyIVValue",
-                    "label": "$option.inputs.AutoSellTicketOverflowValue.label",
-                    "default": "30000000",
-                    "pipeline_type": "int",
-                    "verify": "^\\d+$"
-                }
-            ],
-            "pipeline_override": {
-                "AutoSellTicketValleyIVOverflow": {
-                    "custom_recognition_param": {
-                        "expression": "{AutoSellTicketOverflowValleyIVValue} < {AutoSellOwnTicketCountRecognition}",
-                        "focus_matched_resolved_expression": true
-                    }
-                }
-            }
-        },
-        "AutoSellTicketOverflowWuling": {
-            "type": "input",
-            "label": "$option.AutoSellTicketOverflow.label",
-            "inputs": [
-                {
-                    "name": "AutoSellTicketOverflowWulingValue",
-                    "label": "$option.inputs.AutoSellTicketOverflowValue.label",
-                    "default": "30000000",
-                    "pipeline_type": "int",
-                    "verify": "^\\d+$"
-                }
-            ],
-            "pipeline_override": {
-                "AutoSellTicketWulingOverflow": {
-                    "custom_recognition_param": {
-                        "expression": "{AutoSellTicketOverflowWulingValue} < {AutoSellOwnTicketCountRecognition}",
-                        "focus_matched_resolved_expression": true
-                    }
-                }
-            }
         },
         "AutoSellMaxSellQuantity": {
             "type": "input",
