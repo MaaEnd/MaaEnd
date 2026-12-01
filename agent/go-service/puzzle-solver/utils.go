@@ -315,27 +315,37 @@ func NewActionWrapper(ctrl *maa.Controller) *ActionWrapper {
 
 // TouchUpSync releases touch contact and waits
 func (aw *ActionWrapper) TouchUpSync(delayMillis int) {
-	aw.ctrl.PostTouchUp(0).Wait()
+	if job, err := aw.ctrl.PostTouchUp(0); err == nil {
+		job.Wait()
+	}
 	time.Sleep(time.Duration(delayMillis) * time.Millisecond)
 }
 
 // TouchDownSync moves to position then touches down
 func (aw *ActionWrapper) TouchDownSync(contact, x, y int, delayMillis int) {
 	halfDelay := delayMillis / 2
-	aw.ctrl.PostTouchMove(int32(contact), int32(x), int32(y), 1).Wait()
+	if job, err := aw.ctrl.PostTouchMove(int32(contact), int32(x), int32(y), 1); err == nil {
+		job.Wait()
+	}
 	time.Sleep(time.Duration(halfDelay) * time.Millisecond)
-	aw.ctrl.PostTouchDown(int32(contact), int32(x), int32(y), 1).Wait()
+	if job, err := aw.ctrl.PostTouchDown(int32(contact), int32(x), int32(y), 1); err == nil {
+		job.Wait()
+	}
 	time.Sleep(time.Duration(delayMillis-halfDelay) * time.Millisecond)
 }
 
 // TouchMoveSync moves touch contact to position and waits
 func (aw *ActionWrapper) TouchMoveSync(contact, x, y int, delayMillis int) {
-	aw.ctrl.PostTouchMove(int32(contact), int32(x), int32(y), 1).Wait()
+	if job, err := aw.ctrl.PostTouchMove(int32(contact), int32(x), int32(y), 1); err == nil {
+		job.Wait()
+	}
 	time.Sleep(time.Duration(delayMillis) * time.Millisecond)
 }
 
 // TypeKeySync sends a key press and waits
 func (aw *ActionWrapper) TypeKeySync(keyCode int, delayMillis int) {
-	aw.ctrl.PostClickKey(int32(keyCode)).Wait()
+	if job, err := aw.ctrl.PostClickKey(int32(keyCode)); err == nil {
+		job.Wait()
+	}
 	time.Sleep(time.Duration(delayMillis) * time.Millisecond)
 }

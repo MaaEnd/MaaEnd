@@ -41,7 +41,9 @@ func (a *Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	}
 
 	ctrl := ctx.GetTasker().GetController()
-	ctrl.PostScreencap().Wait()
+	if job, err := ctrl.PostScreencap(); err == nil {
+		job.Wait()
+	}
 	img, err := ctrl.CacheImage()
 	if err != nil || img == nil {
 		log.Error().Err(err).Str("component", componentName).Msg("screencap failed")

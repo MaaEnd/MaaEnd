@@ -172,7 +172,9 @@ func runRepeatUntil(
 				return false
 			}
 
-			ctrl.PostScreencap().Wait()
+			if job, err := ctrl.PostScreencap(); err == nil {
+				job.Wait()
+			}
 			img, err := ctrl.CacheImage()
 			if err != nil || img == nil {
 				log.Warn().Err(err).Str("component", component).Msg("cache image failed")

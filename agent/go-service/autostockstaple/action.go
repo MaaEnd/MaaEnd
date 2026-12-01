@@ -346,7 +346,9 @@ func captureCurrentImage(ctx *maa.Context) (image.Image, error) {
 		return nil, fmt.Errorf("controller is nil")
 	}
 
-	controller.PostScreencap().Wait()
+	if job, err := controller.PostScreencap(); err == nil {
+		job.Wait()
+	}
 	img, err := controller.CacheImage()
 	if err != nil {
 		return nil, err
