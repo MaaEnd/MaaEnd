@@ -15,6 +15,29 @@ var (
 	regionItemMap = make(map[string][]string)
 )
 
+// autoSellNoRoomNode 是 AutoSell 分档链的「余量不足一件」出口节点。
+// 它一旦出现在子任务的执行链里，就说明本地区调度券已经贴上限或超过上限，
+// 剩余物资不必再逐个打开售卖面板。
+const autoSellNoRoomNode = "AutoSellSlideNoRoom"
+
+// taskReachedNode 判断这次子任务是否实际执行到了指定节点。
+// TaskDetail.Nodes 按执行顺序给出节点引用，名字需要逐个取详情后比对。
+func taskReachedNode(detail *maa.TaskDetail, nodeName string) bool {
+	if detail == nil {
+		return false
+	}
+	for _, ref := range detail.Nodes {
+		node, err := ref.GetDetail()
+		if err != nil || node == nil {
+			continue
+		}
+		if node.Name == nodeName {
+			return true
+		}
+	}
+	return false
+}
+
 type AutoSellScanItemRecognition struct{}
 
 func (r *AutoSellScanItemRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitionArg) (*maa.CustomRecognitionResult, bool) {
@@ -190,6 +213,19 @@ func (a *AutoSellItemExecuteItemTaskAction) Run(ctx *maa.Context, arg *maa.Custo
 		}
 		if !detail.Status.Success() {
 			hasError = true
+			break
+		}
+		// 本次售卖判定为「调度券余量不足一件」：本地区剩余物资都不再有机会卖出，
+		// 直接结束该地区，避免逐个打开售卖面板空转。
+		if taskReachedNode(detail, autoSellNoRoomNode) {
+			log.Info().
+				Str("component", "autosell").
+				Str("step", "execute_sell").
+				Str("region", param.Region).
+				Str("item_name", name).
+				Str("node", autoSellNoRoomNode).
+				Msg("stock bill headroom exhausted, skip remaining items of this region")
+			maafocus.Print(ctx, i18n.T("autosell.headroom_exhausted"))
 			break
 		}
 	}
