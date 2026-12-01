@@ -1,7 +1,4 @@
 {
-    "BatchUseDetectorFind${LocationId}Item": {
-        "next": "${ItemNextAdb}"
-    },
     "BatchUseDetectorFind${Detector}": {
         "roi": [
             100,
