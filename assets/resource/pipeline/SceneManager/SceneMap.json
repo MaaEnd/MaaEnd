@@ -144,6 +144,28 @@
             "__ScenePrivateMapTeleportSuccess"
         ]
     },
+    "__ScenePrivateMapTeleportAnchorLocked": {
+        "desc": "传送点未解锁，直接失败",
+        "recognition": "OCR",
+        "roi": [
+            -320,
+            -120,
+            320,
+            120
+        ],
+        "expected": [
+            "追踪",
+            "追蹤",
+            "Track",
+            "追跡",
+            "추적하기"
+        ],
+        "action": "Custom",
+        "custom_action": "FalseAction",
+        "focus": {
+            "Node.Recognition.Succeeded": "$task.SceneManager.focus.teleport_failed"
+        }
+    },
     "__ScenePrivateMapTeleportConfirmWithSwipeAnchorClear": {
         "desc": "点击确认传送，并且清除锚点",
         "recognition": {
