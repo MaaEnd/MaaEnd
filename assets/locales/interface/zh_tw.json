@@ -1843,6 +1843,8 @@
     "option.KeymapGeneral.inputs.KeymapTrackCurrentMission.label": "追蹤當前任務",
     "option.KeymapGeneral.inputs.KeymapUseCurrentQuickTool.label": "使用當前便捷工具",
     "option.KeymapGeneral.label": "通用",
+    "option.LaunchCloudWebHideFloatingBall.description": "自動運行時隱藏雲遊戲懸浮球與右下角網路延遲角標，避免遮擋畫面導致辨識出錯",
+    "option.LaunchCloudWebHideFloatingBall.label": "隱藏懸浮球與延遲角標",
     "option.LaunchGamePCAutoHDR.cases.Disable.label": "關閉",
     "option.LaunchGamePCAutoHDR.cases.Enable.label": "開啟",
     "option.LaunchGamePCAutoHDR.cases.Unchanged.label": "不修改",

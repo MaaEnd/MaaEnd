@@ -1843,6 +1843,8 @@
     "option.KeymapGeneral.inputs.KeymapTrackCurrentMission.label": "現在の任務を追跡",
     "option.KeymapGeneral.inputs.KeymapUseCurrentQuickTool.label": "現在の便捷ツールを使用",
     "option.KeymapGeneral.label": "汎用",
+    "option.LaunchCloudWebHideFloatingBall.description": "自動実行中はクラウドゲームのフローティングボタンと右下の通信遅延表示を非表示にし、画面が隠れて認識に失敗するのを防ぎます。",
+    "option.LaunchCloudWebHideFloatingBall.label": "フローティングボタンと遅延表示を非表示",
     "option.LaunchGamePCAutoHDR.cases.Disable.label": "オフ",
     "option.LaunchGamePCAutoHDR.cases.Enable.label": "オン",
     "option.LaunchGamePCAutoHDR.cases.Unchanged.label": "変更しない",

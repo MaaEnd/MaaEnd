@@ -1843,6 +1843,8 @@
     "option.KeymapGeneral.inputs.KeymapTrackCurrentMission.label": "Track Current Mission",
     "option.KeymapGeneral.inputs.KeymapUseCurrentQuickTool.label": "Use Current Quick Tool",
     "option.KeymapGeneral.label": "General",
+    "option.LaunchCloudWebHideFloatingBall.description": "Hides the cloud gaming floating ball and the bottom-right latency badge during automation, so they don't block the screen and break recognition.",
+    "option.LaunchCloudWebHideFloatingBall.label": "Hide Floating Ball & Latency Badge",
     "option.LaunchGamePCAutoHDR.cases.Disable.label": "Disable",
     "option.LaunchGamePCAutoHDR.cases.Enable.label": "Enable",
     "option.LaunchGamePCAutoHDR.cases.Unchanged.label": "Do not change",
