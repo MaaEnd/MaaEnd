@@ -57,10 +57,9 @@
                     "name": "TrustNotFull",
                     "label": "$task.GiftOperator.select.trust_not_full",
                     "pipeline_override": {
-                        "GiftOperatorCheckContact": {
-                            "next": [
-                                "GiftOperatorTrustFilterOpen"
-                            ]
+                        // 筛选入口默认关闭，本模式打开：CheckContact 只命中它，其余选人分支都关掉
+                        "GiftOperatorTrustFilterOpen": {
+                            "enabled": true
                         },
                         "GiftOperatorContacSortOrder": {
                             "enabled": false
@@ -74,9 +73,20 @@
                         "GiftOperatorSelectGiftOp": {
                             "enabled": false
                         },
+                        // 选人完全交给筛选分支：关掉兜底滑动与「无可选干员」，否则它们会抢在筛选之前命中
+                        "GiftOperatorSwipe": {
+                            "enabled": false
+                        },
+                        "GiftOperatorNoOperatorCanSelect": {
+                            "enabled": false
+                        },
+                        // 原 SelectOp1 在 CheckContact 里必须关掉，否则没筛选就点人；
+                        // 筛选后的连选三人改用 GiftOperatorSelectOp1Filter（TrustFilterApplied 里引用）
                         "GiftOperatorSelectOp1": {
-                            "enabled": true,
-                            "max_hit": 1
+                            "enabled": false
+                        },
+                        "GiftOperatorSelectOp1Filter": {
+                            "enabled": true
                         },
                         "GiftOperatorSelectOp2": {
                             "max_hit": 1
@@ -84,11 +94,9 @@
                         "GiftOperatorSelectOp3": {
                             "max_hit": 1
                         },
-                        "GiftOperatorCheckSelected1": {
-                            "next": []
-                        },
-                        "GiftOperatorCheckSelected2": {
-                            "next": []
+                        // 选人子链逐人截断：打开终止符，点完一人即跳回 TrustFilterApplied 选下一人
+                        "GiftOperatorSelectChainEnd": {
+                            "enabled": true
                         },
                         "GiftOperatorTrustIcon": {
                             "recognition": {
@@ -106,9 +114,55 @@
                             "expected": [
                                 ".*"
                             ]
+                        }
+                    }
+                },
+                {
+                    "name": "AllTrustNotFull",
+                    "label": "$task.GiftOperator.select.all_trust_not_full",
+                    "pipeline_override": {
+                        "GiftOperatorName": {
+                            "expected": [
+                                ".*"
+                            ]
                         },
-                        "GiftOperatorCheckSelected3": {
-                            "next": []
+                        "GiftOperatorCheckContact": {
+                            "next": [
+                                "GiftOperatorTrustFilterOpen"
+                            ]
+                        },
+                        // 筛选入口默认关闭，本模式打开
+                        "GiftOperatorTrustFilterOpen": {
+                            "enabled": true
+                        },
+                        // 筛选后按名单头像选人：关掉「仅信赖未满」的连选三人那一段
+                        "GiftOperatorSelectOp1": {
+                            "enabled": false
+                        },
+                        "GiftOperatorSelectOp2": {
+                            "enabled": false
+                        },
+                        "GiftOperatorSelectOp3": {
+                            "enabled": false
+                        },
+                        "GiftOperatorTrustRestoreOpen": {
+                            "enabled": false
+                        },
+                        "GiftOperatorSelectSpecifiedOp": {
+                            "enabled": true
+                        },
+                        "GiftOperatorSendAllMain": {
+                            "enabled": true
+                        },
+                        // 批量续行：离开对话接名单、找不到人换下一名；单轮终点关闭
+                        "GiftOperatorSendALLSuccess": {
+                            "enabled": true
+                        },
+                        "GiftOperatorSendALLSearchFail": {
+                            "enabled": true
+                        },
+                        "GiftOperatorTaskEnd": {
+                            "enabled": false
                         }
                     }
                 },
@@ -130,6 +184,16 @@
                         },
                         "GiftOperatorSendAllMain": {
                             "enabled": true
+                        },
+                        // 批量续行：离开对话接名单、找不到人换下一名；单轮终点关闭
+                        "GiftOperatorSendALLSuccess": {
+                            "enabled": true
+                        },
+                        "GiftOperatorSendALLSearchFail": {
+                            "enabled": true
+                        },
+                        "GiftOperatorTaskEnd": {
+                            "enabled": false
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -1192,9 +1256,11 @@
                                 ".*"
                             ]
                         },
-                        "GiftOperatorReceiveDialog": {
-                            "next": []
+                        // 领到礼物即收工：打开「只收礼物」的结束终点
+                        "GiftOperatorReceiveEnd": {
+                            "enabled": true
                         },
+                        // 只收礼物不送礼：跳过对话后只判断收礼，没有按钮就直接离开（不自环）
                         "GiftOperatorSkipDialog": {
                             "next": [
                                 "GiftOperatorBranchReceive",
@@ -1222,10 +1288,12 @@
                 {
                     "name": "Yes",
                     "pipeline_override": {
-                        "GiftOperatorReceiveDialog": {
-                            "next": [
-                                "GiftOperatorMain"
-                            ]
+                        // 领完一轮回到任务开头继续下一名，替换掉「只收礼物」的结束终点
+                        "GiftOperatorNextRound": {
+                            "enabled": true
+                        },
+                        "GiftOperatorReceiveEnd": {
+                            "enabled": false
                         }
                     }
                 },

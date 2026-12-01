@@ -22,6 +22,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -56,6 +57,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -90,6 +92,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -124,6 +127,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -158,6 +162,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -192,6 +197,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -226,6 +232,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -260,6 +267,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -294,6 +302,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -328,6 +337,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -362,6 +372,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -396,6 +407,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -430,6 +442,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -464,6 +477,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -498,6 +512,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -532,6 +547,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -566,6 +582,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -600,6 +617,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -634,6 +652,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -668,6 +687,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -702,6 +722,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -736,6 +757,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -770,6 +792,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -804,6 +827,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -838,6 +862,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -872,6 +897,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -906,6 +932,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -940,6 +967,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -974,6 +1002,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1008,6 +1037,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1042,6 +1072,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1076,6 +1107,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1110,6 +1142,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1144,6 +1177,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1178,6 +1212,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1212,6 +1247,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1246,6 +1282,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1280,6 +1317,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1314,6 +1352,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1348,6 +1387,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1382,6 +1422,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1416,6 +1457,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1450,6 +1492,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1484,6 +1527,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1518,6 +1562,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1552,6 +1597,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1586,6 +1632,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1620,6 +1667,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1654,6 +1702,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1688,6 +1737,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1722,6 +1772,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1756,6 +1807,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1790,6 +1842,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1824,6 +1877,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1858,6 +1912,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1892,6 +1947,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1926,6 +1982,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1960,6 +2017,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -1994,6 +2052,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2028,6 +2087,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2062,6 +2122,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2096,6 +2157,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2130,6 +2192,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2164,6 +2227,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2198,6 +2262,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2232,6 +2297,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2266,6 +2332,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2300,6 +2367,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2334,6 +2402,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2368,6 +2437,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2402,6 +2472,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2436,6 +2507,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2470,6 +2542,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2504,6 +2577,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2538,6 +2612,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2572,6 +2647,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2606,6 +2682,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2640,6 +2717,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2674,6 +2752,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2708,6 +2787,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2742,6 +2822,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2776,6 +2857,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2810,6 +2892,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2844,6 +2927,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2878,6 +2962,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2912,6 +2997,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2946,6 +3032,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -2980,6 +3067,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3014,6 +3102,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3048,6 +3137,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3082,6 +3172,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3116,6 +3207,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3150,6 +3242,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3184,6 +3277,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3218,6 +3312,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3252,6 +3347,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3286,6 +3382,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3320,6 +3417,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3354,6 +3452,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3388,6 +3487,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3422,6 +3522,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3456,6 +3557,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3490,6 +3592,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3524,6 +3627,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3558,6 +3662,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {
@@ -3592,6 +3697,7 @@
             "[JumpBack]__ScenePrivateMapTeleportChoose",
             "[JumpBack]__ScenePrivateMapMarkerPanelClose",
             "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
         "focus": {

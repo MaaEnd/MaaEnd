@@ -120,9 +120,29 @@
         },
         "pre_wait_freezes": 300,
         "action": {
-            "type": "Click",
-            "param": {}
-        }
+            "type": "Custom",
+            "param": {
+                "custom_action": "RepeatUntilFoundAction",
+                "custom_action_param": {
+                    "action": "Click",
+                    "wait_nodes": [
+                        "InWorld"
+                    ]
+                }
+            }
+        },
+        "next": [
+            // 单轮（任意 / 指定干员 / 只收礼物）：离开对话后任务到此结束
+            "GiftOperatorTaskEnd",
+            // 批量（全部干员 / 全部信赖未满）：接回名单，继续下一名干员
+            "GiftOperatorSendALLSuccess"
+        ]
+    },
+    "GiftOperatorTaskEnd": {
+        "desc": "任务正常结束：单轮模式离开对话后的终点；批量模式关闭本节点，改走名单续行",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
     },
     "GiftOperatorClearHitCount": {
         "desc": "清空节点MaxHit",
