@@ -2685,6 +2685,7 @@
     "task.EssenceFilter.description": "データ同期には時間がかかるため、バージョン更新前後の約1週間は新武器に対応できない場合があります。",
     "task.EssenceFilter.focus.afterbattle_tier_boundary_flawless": "純粋のみ選択中：清浄基質を検出したため、戦闘後フィルタを終了します",
     "task.EssenceFilter.focus.afterbattle_tier_skip_pure_only": "清浄のみ選択中：純粋基質をスキップします",
+    "task.EssenceFilter.focus.capacity_near_limit": "⚠️ 基質の数が上限まで残り200未満です。早めに分解してください",
     "task.EssenceFilter.label": "🔒基質フィルターロック",
     "task.ExclusionZoneRebuilding.description": "武陵の封鎖区域再建を開き、長期運営段階の報酬を受け取ります",
     "task.ExclusionZoneRebuilding.label": "🛠️封鎖区域再建",

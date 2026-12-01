@@ -2685,6 +2685,7 @@
     "task.EssenceFilter.description": "数据同步需要时间，版本更新附近一周可能无法兼容新武器",
     "task.EssenceFilter.focus.afterbattle_tier_boundary_flawless": "仅选择无瑕基质：检测到高纯基质，退出战后筛选",
     "task.EssenceFilter.focus.afterbattle_tier_skip_pure_only": "仅选择高纯基质：跳过无瑕基质",
+    "task.EssenceFilter.focus.capacity_near_limit": "⚠️基质数量距上限不足200，建议及时分解",
     "task.EssenceFilter.label": "🔒基质筛选锁定",
     "task.ExclusionZoneRebuilding.description": "进入武陵的重建禁区，领取持续维护阶段的奖励",
     "task.ExclusionZoneRebuilding.label": "🛠️重建禁区",

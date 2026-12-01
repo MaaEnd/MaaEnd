@@ -2685,6 +2685,7 @@
     "task.EssenceFilter.description": "Data sync takes time. New weapons may not be supported for about a week around version updates.",
     "task.EssenceFilter.focus.afterbattle_tier_boundary_flawless": "Flawless-only: Pure essence detected, exiting post-battle filter",
     "task.EssenceFilter.focus.afterbattle_tier_skip_pure_only": "Pure-only: Skipping flawless essence",
+    "task.EssenceFilter.focus.capacity_near_limit": "⚠️ Essence count is less than 200 below the cap. Consider decomposing soon.",
     "task.EssenceFilter.label": "🔒 Essence Filter Lock",
     "task.ExclusionZoneRebuilding.description": "Open the Exclusion Zone Rebuilding in Wuling and claim its Routine Maintenance rewards",
     "task.ExclusionZoneRebuilding.label": "🛠️Exclusion Zone Rebuilding",
