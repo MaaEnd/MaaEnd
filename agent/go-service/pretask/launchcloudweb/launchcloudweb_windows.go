@@ -32,13 +32,13 @@ var (
 
 func run(hideFloatingBall bool) bool {
 	if hwnd := findShellWindow(); hwnd != 0 {
+		// 同步失败只影响悬浮球显隐，不阻断启动
 		if err := syncHideFloatingBall(hwnd, hideFloatingBall); err != nil {
-			log.Error().
+			log.Warn().
 				Err(err).
 				Str("component", component).
 				Bool("hide_floating_ball", hideFloatingBall).
 				Msg("failed to sync hide floating ball to cloud shell")
-			return false
 		}
 		log.Info().
 			Str("component", component).
@@ -153,12 +153,8 @@ func syncHideFloatingBall(hwnd uintptr, hide bool) error {
 	if hide {
 		wparam = 1
 	}
-	ret, _, err := procPostMessageW.Call(hwnd, wmAppSetHideFloatingBall, wparam, 0)
-	if ret == 0 {
-		if err != nil && !errors.Is(err, windows.ERROR_SUCCESS) {
-			return err
-		}
-		return errors.New("PostMessageW failed")
+	if ret, _, err := procPostMessageW.Call(hwnd, wmAppSetHideFloatingBall, wparam, 0); ret == 0 {
+		return err
 	}
 	return nil
 }

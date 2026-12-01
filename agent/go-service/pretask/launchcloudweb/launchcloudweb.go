@@ -32,9 +32,6 @@ func parseOptions(args []string) launchCloudWebOptions {
 			Str("component", component).
 			Msg("failed to parse options, using defaults")
 	}
-	if opts.HideFloatingBall == "" {
-		opts.HideFloatingBall = "Yes"
-	}
 	return opts
 }
 
