@@ -72,6 +72,7 @@
                 "FailureCollectorRunTask",
                 "FalseAction",
                 "FocusOCRAction",
+                "ForEach",
                 "ImageCheckSetResultAction",
                 "ImportBluePrintsEnterCodeAction",
                 "ImportBluePrintsFinishAction",
@@ -441,6 +442,30 @@
                             "focus": {
                                 "type": "string"
                             }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {"custom_action": {"const": "ForEach"}},
+                "required": ["custom_action"]
+            },
+            "then": {
+                "type": "object",
+                "required": ["custom_action_param"],
+                "properties": {
+                    "custom_action_param": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                            "candidate",
+                            "task"
+                        ],
+                        "properties": {
+                            "candidate": {"type": "string", "minLength": 1},
+                            "task": {"type": "string", "minLength": 1}
                         }
                     }
                 }

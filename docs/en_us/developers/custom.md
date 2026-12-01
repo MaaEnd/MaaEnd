@@ -45,6 +45,15 @@ The `SubTask` implementation is located in `agent/go-service/common/subtask` and
 
 Example file: [`SubTask.json`](../../../assets/resource/pipeline/Interface/Example/SubTask.json)
 
+### ForEach
+
+`ForEach` runs a subtask once per candidate position in a stable layout. It takes a fresh screenshot and runs recognition after handling each item, then picks the first unvisited position in recognition order. The action succeeds when no new candidates remain and fails if a screenshot or subtask fails.
+
+- `candidate` names the recognition node that returns candidate boxes. For `And`, `box_index` selects the child recognition whose candidates are used.
+- `task` names the Pipeline entry for processing one item. Each invocation sets the entry recognition to `DirectHit` with the candidate box as its ROI. Later nodes in the subtask can use the entry name to reference that box.
+
+Candidate positions should remain stable within one invocation. Start a new invocation after scrolling or reordering the candidates.
+
 ### FailureCollector
 
 `FailureCollector` is implemented in `agent/go-service/common/failurecollector`. It collects failures across multiple subtasks and reports overall failure only after all subtasks finish. An individual subtask failure does not interrupt subsequent subtasks.

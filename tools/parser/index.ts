@@ -181,6 +181,8 @@ const customActParser: PropSelector = (name, param, utils) => {
   // 节点引用
   if (name === 'SubTask') {
     tryAddTaskFields(param, utils, result, [], ['sub'])
+  } else if (name === 'ForEach') {
+    tryAddTaskFields(param, utils, result, ['candidate', 'task'])
   } else if (name === 'AttachToExpectedRegexAction') {
     tryAddTaskFields(param, utils, result, ['target'], ['targets'])
   } else if (name === 'AutoStockStapleQuantityControlAction') {

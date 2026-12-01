@@ -45,6 +45,15 @@ Action 节点用于执行自定义动作。常见写法如下：
 
 示例文件：[`SubTask.json`](../../../assets/resource/pipeline/Interface/Example/SubTask.json)
 
+### ForEach
+
+`ForEach` 对固定布局中的每个候选位置执行一次子任务。单次调用会在每项处理后重新截图并识别，按识别结果顺序选取首个未处理的位置。没有新候选时返回成功，截图或子任务失败时返回失败。
+
+- `candidate` 指定返回候选框的识别节点。使用 `And` 时，按 `box_index` 读取对应子识别的候选。
+- `task` 指定单项处理的 Pipeline 入口。每次调用将入口识别设为 `DirectHit`，并把候选框设为它的 ROI。子任务的后续节点可以用入口名引用该框。
+
+候选位置在一次调用期间应保持稳定。需要滚动或重新排序时，在上一轮结束后再启动新一轮。
+
 ### FailureCollector
 
 `FailureCollector` 实现位于 `agent/go-service/common/failurecollector`，用于在多个子任务中收集失败项，全部执行完毕后统一汇报失败。单个子任务失败不会中断后续子任务的执行。
