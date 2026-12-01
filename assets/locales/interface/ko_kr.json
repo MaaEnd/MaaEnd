@@ -1845,7 +1845,7 @@
     "option.KeymapGeneral.inputs.KeymapTrackCurrentMission.label": "현재 임무 추적",
     "option.KeymapGeneral.inputs.KeymapUseCurrentQuickTool.label": "현재 편의 도구 사용",
     "option.KeymapGeneral.label": "일반",
-    "option.LaunchCloudWebHideFloatingBall.description": "클라우드 게임 플로팅 버튼과 우측 하단 네트워크 지연 배지를 자동으로 숨겨 실행 안정성을 높입니다.",
+    "option.LaunchCloudWebHideFloatingBall.description": "자동 실행 중에는 클라우드 게임 플로팅 버튼과 우측 하단 네트워크 지연 배지를 숨겨, 화면을 가려 인식이 실패하는 것을 방지합니다.",
     "option.LaunchCloudWebHideFloatingBall.label": "플로팅 버튼 및 지연 배지 숨기기",
     "option.LaunchGamePCAutoHDR.cases.Disable.label": "끄기",
     "option.LaunchGamePCAutoHDR.cases.Enable.label": "켜기",
