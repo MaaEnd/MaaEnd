@@ -64,7 +64,6 @@ std::string scene_recovery_override(MaaSize esc_used)
         { kSceneRecoveryEntryNode, json::object { { "timeout", kSceneRecoveryEntryTimeoutMs } } },
         { kSceneRecoveryStoryNode, json::object { { "enabled", false } } },
         { kSceneRecoveryDialogNode, json::object { { "enabled", false } } },
-        { kSceneRecoveryStableCheckNode, json::object { { "enabled", false } } },
         { kSceneRecoveryEscNode, json::object { { "max_hit", esc_used + kSceneRecoveryEscBudget } } },
     };
     return json::value(nodes).dumps();

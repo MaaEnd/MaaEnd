@@ -2947,7 +2947,6 @@
     "task.SceneManager.focus.language_not_zh_cn": "<span style=\"color: red; font-weight: bold;\">ゲーム言語が簡体字中国語ではありません。互換性が低く、タスクが失敗する可能性があります。</span>",
     "task.SceneManager.focus.login_agreement_update": "<span style=\"color: red; font-weight: bold;\">ログイン時に規約更新のポップアップが表示されました。内容を確認して手動で同意してから、タスクを再実行してください。</span>",
     "task.SceneManager.focus.osd_check_failed": "<span style=\"color: red; font-weight: bold;\">画面にオーバーレイが検出されました。フレームレート／ハードウェア監視オーバーレイ（FPS、CPU、GPU、Afterburner など）を閉じてから再試行してください</span>",
-    "task.SceneManager.focus.screenshot_stable_abnormal": "<span style=\"color: red; font-weight: bold;\">現在の環境認識に異常があります。D3D11 でゲームを起動するか、ウィンドウモードかつゲーム解像度がデスクトップ解像度より低い状態にして再試行してください。</span>",
     "task.SceneManager.focus.screenshot_stable_white": "<span style=\"color: red; font-weight: bold;\">「前処理プログラム」によるゲーム起動には対応していません。前処理プログラムを削除し、代わりに「🚀 ゲーム起動（PC）」タスクを追加してください。</span>",
     "task.SceneManager.focus.teleport_failed": "<span style=\"color: red; font-weight: bold;\">テレポートに失敗しました。テレポートポイントが解放済みか確認してください</span>",
     "task.SceneManager.focus.windows_activation_watermark": "<span style=\"color: red; font-weight: bold;\">画面右下に「Windows のライセンス認証」の透かしが検出されました。認識の妨げになります。ゲームをウィンドウモードに切り替え、画面右下と重ならない位置に移動するか、Windows のライセンス認証を行って透かしを消してください</span>",

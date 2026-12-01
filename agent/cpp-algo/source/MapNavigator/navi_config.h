@@ -428,8 +428,6 @@ constexpr const char* kSceneRecoveryEntryNode = "SceneAnyEnterWorld";
 // 剧情与 NPC 对话不交给场景管理
 constexpr const char* kSceneRecoveryStoryNode = "__ScenePrivateWorldStorySkip";
 constexpr const char* kSceneRecoveryDialogNode = "__ScenePrivateWorldDialogLeave";
-// 静止的弹窗会被它判成截图卡死
-constexpr const char* kSceneRecoveryStableCheckNode = "__ScenePrivateScreenshotStableAbnormal";
 constexpr const char* kSceneRecoveryEscNode = "__ScenePrivateAnyExit";
 // 命中计数与外层任务共用, 只在已用次数上再放这么多次
 constexpr int32_t kSceneRecoveryEscBudget = 3;
