@@ -50,9 +50,6 @@
             "interval_ms": 500
         },
         "rate_limit": 250,
-        "next": [
-            "StashBackpackUsableItemsLimitedQuickMoveKeyUp"
-        ],
         "on_error": [
             "StashBackpackUsableItemsLimitedQuickMoveKeyUp"
         ]
@@ -62,16 +59,6 @@
         "recognition": "DirectHit",
         "action": "TouchUp",
         "contact": 4,
-        "post_wait_freezes": {
-            "time": 200,
-            "target": "StashBackpackUsableItemsLimitedDrag",
-            "target_offset": [
-                -20,
-                -44,
-                34,
-                44
-            ]
-        },
         "next": []
     }
 }
