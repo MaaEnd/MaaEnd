@@ -114,7 +114,7 @@
     "essencefilter.focus.plan.html_saved": "同じ内容を debug/record の EssencePlan.html に保存しました。",
     "essencefilter.focus.plan.html_title": "プレ刻印プラン",
     "essencefilter.focus.plan.no_feasible_location_plans": "実行可能な地点プランがありません。未卒業武器リストのみ表示します。",
-    "essencefilter.focus.warn.language_detect_failed": "画面からゲーム言語を判定できませんでした。簡体字中国語にフォールバックします。基質インベントリまたは戦利品画面で実行してください。",
+    "essencefilter.focus.unresolved_skip": "スキルを認識できません：%s。このアイテムはロックも廃棄もせずにスキップ",
     "essencefilter.inventory.failed": "基質在庫の更新が完了しませんでした。ログをご確認ください。",
     "essencefilter.inventory.reward_pending": "今回のドロップを処理しきれませんでした。在庫は更新せず、周回を続けます。",
     "essencefilter.inventory.saved": "基質レポートを %s に保存しました。目標に使える純粋基質は %d 個、スキルの組み合わせは %d 種類です。",

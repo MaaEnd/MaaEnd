@@ -114,7 +114,7 @@
     "essencefilter.focus.plan.html_saved": "Also saved the same content to debug/record/EssencePlan.html.",
     "essencefilter.focus.plan.html_title": "Pre-inscription plan",
     "essencefilter.focus.plan.no_feasible_location_plans": "No feasible location plans found. Showing only the ungraduated weapon list.",
-    "essencefilter.focus.warn.language_detect_failed": "Could not detect game language from the UI; falling back to Simplified Chinese. Stay on the essence inventory page or loot screen.",
+    "essencefilter.focus.unresolved_skip": "Unrecognized skill: %s. Skipped this item without locking or discarding it",
     "essencefilter.inventory.failed": "The essence inventory update did not finish. See the log for details.",
     "essencefilter.inventory.reward_pending": "This round's drops were not fully processed. Inventory not updated; farming continues.",
     "essencefilter.inventory.saved": "Essence report saved to %s. %d Flawless Essences count toward targets, in %d skill combinations.",
