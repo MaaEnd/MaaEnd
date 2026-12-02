@@ -96,16 +96,6 @@ size_t ClaimLegacyZiplineRecords(const std::string& account_id)
     return store.claimLegacyRecords(account_id, path);
 }
 
-void NoticeClaimedLegacyZiplineRecords(MaaContext* context, size_t claimed)
-{
-    if (context == nullptr || claimed == 0) {
-        return;
-    }
-
-    LogInfo << "ZiplineAccount: claimed legacy zipline records for the current account" << VAR(claimed);
-    common::notice::Publish(context, common::notice::Text("zipline.legacy_claimed", { static_cast<int64_t>(claimed) }));
-}
-
 void NoticeZiplineOutcome(ZiplineNoticeLatch* latch, MaaContext* context, const ZiplineOutcome& outcome)
 {
     if (context == nullptr) {

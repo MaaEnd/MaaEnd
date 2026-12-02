@@ -27,8 +27,6 @@ std::string ReadOrCaptureZiplineAccountId(MaaContext* context);
 // 把不带账号字段的坐标记录认领给当前账号
 size_t ClaimLegacyZiplineRecords(const std::string& account_id);
 
-void NoticeClaimedLegacyZiplineRecords(MaaContext* context, size_t claimed);
-
 void NoticeZiplineOutcome(ZiplineNoticeLatch* latch, MaaContext* context, const ZiplineOutcome& outcome);
 
 } // namespace mapnavigator
