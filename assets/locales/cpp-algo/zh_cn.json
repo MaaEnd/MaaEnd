@@ -8,5 +8,6 @@
     "zipline.import_sign_in_hint": "请在弹出的浏览器窗口中，点击地图页面右上角「登录」，然后登录需要导入/更新滑索的游戏账号。",
     "zipline.import_timeout": "<span style=\"color: red; font-weight: bold;\">导入滑索超时</span>",
     "zipline.legacy_claimed": "<span style=\"font-weight: bold;\">已沿用旧版本导入的滑索坐标：本次共 %d 张地图的坐标归属到当前账号。</span>之后无需重新导入即可参与寻路。只有当前账号名下还没有任何滑索记录时才会这样归属；当前账号已经导入过坐标时，旧记录不会被沿用。如需更新坐标，请执行「🚡导入/更新滑索坐标」。此提示不会中断任务。",
-    "zipline.no_data": "<span style=\"color: red; font-weight: bold;\">本次寻路未使用滑索。</span>如需使用，请先单独执行一次「🚡导入/更新滑索坐标」任务。"
+    "zipline.no_data": "<span style=\"color: red; font-weight: bold;\">本次寻路未使用滑索。</span>如需使用，请先单独执行一次「🚡导入/更新滑索坐标」任务。",
+    "zipline.outdated_data": "<span style=\"color: red; font-weight: bold;\">当前账号的滑索坐标是 2026-11-26 之前导入的，坐标口径已变化，滑索寻路可能上索失败或绕路。</span>请执行一次「🚡导入/更新滑索坐标」任务重新导入。此提示不会中断任务。"
 }
