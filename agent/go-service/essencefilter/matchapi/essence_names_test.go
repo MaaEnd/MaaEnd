@@ -1,6 +1,7 @@
 package matchapi
 
 import (
+	"errors"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -176,7 +177,14 @@ func TestInventorySkillsSimplifiedChinese(t *testing.T) {
 		t.Fatalf("repeated pool not kept: %v", skills)
 	}
 
-	if _, err := e.InventorySkills(OCRInput{Skills: [3]string{"智识提升", "区疗", "附术"}, Levels: [3]int{1, 1, 1}}); err == nil {
-		t.Fatal("misread affix should not resolve")
+	var unresolved *UnresolvedError
+	_, err = e.InventorySkills(OCRInput{Skills: [3]string{"智识提升", "区疗", "附术"}, Levels: [3]int{1, 1, 1}})
+	if !errors.As(err, &unresolved) || !slices.Equal(unresolved.Texts, []string{"区疗"}) {
+		t.Fatalf("misread affix: got %v, want UnresolvedError for 区疗", err)
+	}
+	// A misread level is not an unknown affix.
+	_, err = e.InventorySkills(OCRInput{Skills: [3]string{"力量提升", "攻击提升", "压制"}, Levels: [3]int{1, 1, 4}})
+	if err == nil || errors.As(err, &unresolved) {
+		t.Fatalf("invalid level: got %v, want a level error", err)
 	}
 }

@@ -138,14 +138,33 @@ type InventorySkill struct {
 	Level int `json:"level"`
 }
 
+// UnresolvedError lists the OCR texts that are not affix names. InventorySkills returns it before
+// checking levels, so a caller can leave such an essence alone instead of failing.
+type UnresolvedError struct {
+	Texts []string
+}
+
+func (e *UnresolvedError) Error() string {
+	return fmt.Sprintf("cannot resolve skills %q", e.Texts)
+}
+
 // InventorySkills resolves every displayed affix, including repeated pools.
 func (e *Engine) InventorySkills(ocr OCRInput) ([3]InventorySkill, error) {
 	var skills [3]InventorySkill
+	var refs [3]essenceRef
+	var unresolved []string
 	for i, text := range ocr.Skills {
 		ref, ok := e.resolveEssenceName(text)
 		if !ok {
-			return skills, fmt.Errorf("cannot resolve skill at position %d: %q", i+1, text)
+			unresolved = append(unresolved, text)
+			continue
 		}
+		refs[i] = ref
+	}
+	if len(unresolved) > 0 {
+		return skills, &UnresolvedError{Texts: unresolved}
+	}
+	for i, ref := range refs {
 		maxLevel := 6
 		if ref.pool == 3 {
 			maxLevel = 3

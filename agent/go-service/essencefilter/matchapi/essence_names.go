@@ -10,7 +10,7 @@ import (
 // from the weapon skill names (see weaponSkillBaseName), plus essenceAliases in matcher_config.json
 // for names that differ on essences or that OCR misreads the same way every time (迸发 read as 进发).
 // A text that is none of these is not guessed: MatchOCR returns MatchUnresolved and
-// InventorySkills returns an error.
+// InventorySkills returns an *UnresolvedError.
 
 // minTruncatedRunes is the shortest OCR text accepted as a right-truncated affix name.
 // The warehouse OCR box cuts 终结技充能效率提升 to 终结技充能效率.

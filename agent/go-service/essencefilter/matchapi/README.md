@@ -38,11 +38,12 @@ if err != nil {
     panic(err)
 }
 
-// res.Kind: MatchExact / MatchFuturePromising / MatchSlot3Level3Practical / MatchNone
+// res.Kind: MatchExact / MatchFuturePromising / MatchSlot3Level3Practical / MatchNone / MatchUnresolved
 // res.ShouldLock / res.ShouldDiscard: 供你决定上锁/废弃策略
 // res.Weapons: exact 命中时返回候选武器列表（可能多把）
 // res.SkillIDs / res.SkillsChinese: 命中的技能ID与中文名
 // res.Ext*: 扩展规则命中时提供 UI/日志所需的附加信息
+// res.Unresolved: MatchUnresolved 时列出读不出的 OCR 原文（此时 err 仍为 nil）
 ```
 
 ## 规则开关怎么对应你描述的需求？
@@ -71,7 +72,7 @@ OCR 文本按基质面板上显示的词条名查表，不做模糊匹配。词�
 
 仓库界面的识别框会截掉长词条的末尾（`终结技充能效率提升` 读成 `终结技充能效率`），所以至少 5 个字、且只是一个词条名开头的文本也按该词条处理。
 
-其他文本一律不猜：`MatchOCR` 返回 `MatchUnresolved`，既不锁定也不废弃；`InventorySkills` 返回错误。三条词条分属三个池时才做武器精确匹配。
+其他文本一律不猜：`MatchOCR` 返回 `MatchUnresolved`，既不锁定也不废弃；`InventorySkills` 在检查等级之前返回 `*UnresolvedError`，`Texts` 列出这些文本。三条词条分属三个池时才做武器精确匹配。
 
 ## 输出结构（MatchResult）
 
