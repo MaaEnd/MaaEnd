@@ -25,6 +25,15 @@
             "__ScenePrivateMapNotDijiangEnterMapDijiang"
         ]
     },
+    "__ScenePrivateMapAnyEnterMapDijiangSuccess": {
+        "desc": "在地图界面，成功进入帝江号地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapDijiang"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0
+    },
     "__ScenePrivateMapNotDijiangEnterMapDijiang": {
         "desc": "在地图非帝江号界面，进入帝江号地图",
         "recognition": {
@@ -56,15 +65,6 @@
         "next": [
             "__ScenePrivateMapAnyEnterMapDijiangSuccess"
         ]
-    },
-    "__ScenePrivateMapAnyEnterMapDijiangSuccess": {
-        "desc": "在地图界面，成功进入帝江号地图",
-        "recognition": "And",
-        "all_of": [
-            "InMapDijiang"
-        ],
-        "pre_delay": 0,
-        "post_delay": 0
     },
     "__ScenePrivateMapDijiangEnterTeleport": {
         "desc": "在帝江号地图界面，随机选择一个传送点进入",

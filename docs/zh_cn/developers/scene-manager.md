@@ -40,7 +40,7 @@ SceneManager 使用 MaaFramework 的 `[JumpBack]` 机制，将场景接口组织
 
 ### 只使用 Interface 中的场景接口
 
-**请仅使用 `assets/resource/pipeline/Interface` 目录下各 `SceneXXX.json` 内定义的场景接口节点。** 这些节点名称**不以 `__ScenePrivate` 开头**。
+**请仅使用 `Interface` 目录下定义的场景接口节点。** 手写接口位于 `assets/resource/pipeline/Interface/`，生成的地图和传送接口位于 `assets/resource/pipeline/SceneManager/Teleport/Interface/`。这些节点名称**不以 `__ScenePrivate` 开头**。
 
 ### 禁止使用 \_\_ScenePrivate 节点
 
@@ -48,7 +48,7 @@ SceneManager 使用 MaaFramework 的 `[JumpBack]` 机制，将场景接口组织
 
 - **不要**在任务 Pipeline 中直接引用 `__ScenePrivate*` 节点
 - 这些节点的结构、名称、逻辑都可能随版本更新而变更
-- 若需某个场景能力，请查看 `Interface` 目录下各 `SceneXXX.json` 是否已有对应接口；若没有，可提出需求
+- 若需某个场景能力，请查看上述两个 `Interface` 目录下的 `SceneXXX.json`。缺少对应接口时，可提出需求
 
 ### 常用接口一览
 
@@ -159,7 +159,7 @@ SceneManager 使用 MaaFramework 的 `[JumpBack]` 机制，将场景接口组织
 
 ## 协议传送点接口
 
-各协议传送点的入口统一命名为 `SceneEnterWorld<大区><子区域><地名>`：地名取该点所在区域的英文名，例如 `SceneEnterWorldWulingYinglungPassYSTFMainCamp` 是武陵-应龙关-应龙主营；同一子区域里地名相同的几个点再加 `North` / `South` / `East` / `West` 区分。完整列表与说明见 `assets/resource/pipeline/Interface/SceneTeleportAnchor.json`，由 `pnpm generate:SceneTeleport` 生成；四号谷地源石研究园、矿脉源区、供能高地的部分入口仍写在 `Interface/SceneValleyIV.json`。
+协议传送点的入口命名为 `SceneEnterWorld<大区><子区域><地名>`，地名取该点所在区域的英文名。例如 `SceneEnterWorldWulingYinglungPassYSTFMainCamp` 是武陵-应龙关-应龙主营。同一子区域内的同名点以 `North` / `South` / `East` / `West` 区分。`pnpm generate:SceneTeleport` 根据 zmdmap 的数据生成协议传送点、基建核心和据点的图标传送入口。自动生成的入口见 `assets/resource/pipeline/SceneManager/Teleport/Interface/SceneTeleportAnchor.json`。 历史核心入口和帝江号入口在各自的场景接口文件中维护。
 
 下表列出进入各子区域地图的入口与核心区等其它传送入口。
 
@@ -194,4 +194,4 @@ SceneManager 使用 MaaFramework 的 `[JumpBack]` 机制，将场景接口组织
 | `SceneEnterWorldWulingWulingCityCore` | 从任意界面进入武陵-武陵城核心区大世界 |
 | `SceneEnterWorldWulingMarkerStoneCore` | 从任意界面进入武陵-首墩核心区大世界 |
 
-完整接口列表及说明请直接查看 `assets/resource/pipeline/Interface` 目录下各 `SceneXXX.json` 中各节点的 `desc` 字段。
+完整接口列表及说明见上述两个 `Interface` 目录下各 `SceneXXX.json` 中节点的 `desc` 字段。
