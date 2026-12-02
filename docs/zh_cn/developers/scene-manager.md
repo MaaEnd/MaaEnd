@@ -189,6 +189,7 @@ SceneManager 使用 MaaFramework 的 `[JumpBack]` 机制，将场景接口组织
 | `SceneEnterMapWulingNorthWulingExclusionZone` | 从任意界面进入武陵-北部禁区地图界面 |
 | `SceneEnterMapWulingSnowyForest` | 从任意界面进入武陵-雪松林地图界面 |
 | `SceneEnterMapWulingSisPainting` | 从任意界面进入武陵-祀的画地图界面 |
+| `SceneEnterMapWulingOldDam` | 从任意界面进入武陵-旧水坝地图界面 |
 | `SceneEnterWorldWulingWulingCityCore` | 从任意界面进入武陵-武陵城核心区大世界 |
 | `SceneEnterWorldWulingMarkerStoneCore` | 从任意界面进入武陵-首墩核心区大世界 |
 

@@ -189,6 +189,7 @@ The tables below list the sub-area map entries and other teleport entries such a
 | `SceneEnterMapWulingNorthWulingExclusionZone` | Enter the Wuling - North Wuling Exclusion Zone map screen from any screen. |
 | `SceneEnterMapWulingSnowyForest` | Enter the Wuling - Snowy Forest map screen from any screen. |
 | `SceneEnterMapWulingSisPainting` | Enter the Wuling - Si's Painting map screen from any screen. |
+| `SceneEnterMapWulingOldDam` | Enter the Wuling - Old Dam map screen from any screen. |
 | `SceneEnterWorldWulingWulingCityCore` | Enter Wuling - Wuling City Core overworld from any screen. |
 | `SceneEnterWorldWulingMarkerStoneCore` | Enter Wuling - Marker Stone Core overworld from any screen. |
 
