@@ -13,6 +13,9 @@ import (
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/fsutil"
 )
 
+// recordFormat 与 cpp-algo ZiplineStore 的 kRecordFormat 一致；缺省字段的旧记录视为 1。
+const recordFormat = 2
+
 // ziplineMark 是 Ziplines.json 里一条滑索记录。字段与 cpp-algo ZiplineStore 完全一致
 // （template_id / level_id / x / y / z；x/z 张成水平面、y 是高度），保证 Go 写出、
 // cpp-algo 的 ZiplineFrames / 滑索寻路能原样读回。这就是两侧共有的数据契约，用注释固定。
@@ -30,6 +33,7 @@ type ziplineMark struct {
 // account_id 是网页 roleId 经 captureuid 同款加盐哈希得到的伪匿名标识；空值表示旧版本遗留记录。
 // 遗留记录不能自动归入当前账号，否则换号后仍会静默使用错误坐标。
 type ziplineMapRecord struct {
+	Format    int           `json:"format,omitempty"`
 	AccountID string        `json:"account_id,omitempty"`
 	MapID     string        `json:"map_id"`
 	FetchedAt string        `json:"fetched_at"`

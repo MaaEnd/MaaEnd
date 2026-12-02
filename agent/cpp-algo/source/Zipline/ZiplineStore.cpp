@@ -82,6 +82,7 @@ bool ZiplineStore::load(const std::filesystem::path& path)
         const auto& obj = entry.as_object();
 
         ZiplineMapRecord record;
+        record.format = obj.get("format", 1);
         record.account_id = obj.get("account_id", std::string {});
         record.map_id = obj.get("map_id", std::string {});
         record.fetched_at = obj.get("fetched_at", std::string {});
@@ -135,6 +136,7 @@ bool ZiplineStore::save(const std::filesystem::path& path) const
         }
 
         json::object map_obj;
+        map_obj["format"] = record.format;
         if (!record.account_id.empty()) {
             map_obj["account_id"] = record.account_id;
         }

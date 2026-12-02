@@ -126,7 +126,7 @@ func (a *Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 				Msg("zipline import: template marks captured")
 		}
 
-		rec.replaceMap(ziplineMapRecord{AccountID: accountID, MapID: mapID, FetchedAt: currentTimestampUTC(), Marks: marks})
+		rec.replaceMap(ziplineMapRecord{Format: recordFormat, AccountID: accountID, MapID: mapID, FetchedAt: currentTimestampUTC(), Marks: marks})
 		okMaps++
 		for _, m := range marks {
 			if towers[m.TemplateID] {

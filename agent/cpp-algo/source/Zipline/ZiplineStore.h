@@ -18,9 +18,13 @@ struct ZiplineMark
     double z = 0.0;
 };
 
+// 新导入的记录写这个版本; 缺省字段的旧记录按 1 读
+constexpr int kRecordFormat = 2;
+
 // map_id 与 navmesh 的 zone_name 无关, 对应关系由 ZiplineFrames 给出
 struct ZiplineMapRecord
 {
+    int format = 1;
     // 由 HashUidForAccount 生成, 为空表示待 claimLegacyRecords 认领的无主记录
     std::string account_id;
     std::string map_id;

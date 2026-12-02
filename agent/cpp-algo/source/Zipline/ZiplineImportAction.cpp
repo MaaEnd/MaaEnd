@@ -294,6 +294,7 @@ PersistResult PersistCaptured(const std::vector<CapturedResponse>& captured, con
         total += marks.size();
 
         ZiplineMapRecord record;
+        record.format = kRecordFormat;
         record.account_id = *account_id;
         record.map_id = map_id;
         record.fetched_at = CurrentTimestamp();
