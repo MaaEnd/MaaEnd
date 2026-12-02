@@ -142,19 +142,47 @@
                             1034.19,
                             2236.3,
                             "COLLECT"
-                        ],
+                        ]
+                    ]
+                }
+            }
+        },
+        "next": [
+            "AutoCollectWulingRubyBolete1Goto2b"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "AutoCollectWulingRubyBolete1Goto2b": {
+        "desc": "从第一个采集点到第二个采集点",
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "MapNavigateAction",
+                "custom_action_param": {
+                    "path": [
                         {
-                            "action": "NAVMESH",
-                            "target": [
-                                1027.64,
-                                2201.9
-                            ]
+                            "action": "ZONE",
+                            "zone_id": "Wuling_Base"
                         },
                         {
                             "action": "NAVMESH",
                             "target": [
                                 1005.59,
                                 2195.79
+                            ]
+                        },
+                        {
+                            "action": "NAVMESH",
+                            "target": [
+                                951.6,
+                                2220.07
                             ]
                         },
                         {
