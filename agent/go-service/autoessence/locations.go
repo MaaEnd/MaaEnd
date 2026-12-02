@@ -18,6 +18,7 @@ var locationLevelToKey = map[string]string{
 	"map02_lv008": "WLNorthWulingExclusionZone",
 	"map02_lv009": "WLSnowyForest",
 	"map02_lv010": "WLSisPainting",
+	"map02_lv011": "WLOldDam",
 }
 
 // LocationKeyByLevel returns the pipeline location key for a locations.json level_id.
@@ -42,6 +43,7 @@ var locationLabelKeys = map[string]string{
 	"WLNorthWulingExclusionZone": "global.region.NorthWulingExclusionZone",
 	"WLSnowyForest":              "global.region.SnowyForest",
 	"WLSisPainting":              "global.region.SisPainting",
+	"WLOldDam":                   "global.region.OldDam",
 }
 
 // RegionLabelKey returns the interface i18n key of a location's region name.
