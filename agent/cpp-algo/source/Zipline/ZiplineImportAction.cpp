@@ -52,7 +52,8 @@ constexpr int kDefaultWindowHeight = 720;
 
 struct ImportParam
 {
-    // 由 DetectGameRegion 填入, 不接受 attach 覆盖
+    // attach.region: 空为自动判断, 否则 "CN" / "Global"; url 由区服决定, 不接受 attach 覆盖
+    std::string region;
     std::string url;
     std::string mark_list_path = kMarkListPathFragment;
     int64_t timeout = kDefaultTimeoutMs;
@@ -110,6 +111,7 @@ ImportParam LoadParam(MaaContext* context, const char* node_name)
 
     const auto& attach = obj.at("attach").as_object();
     out.clear_login = attach.get("clear_login", out.clear_login);
+    out.region = attach.get("region", out.region);
     return out;
 }
 
@@ -459,7 +461,21 @@ MaaBool MAA_CALL ZiplineImportActionRun(
     }
 
     ImportParam param = LoadParam(context, node_name);
-    switch (gamesetting::DetectGameRegion(MaaTaskerGetController(MaaContextGetTasker(context)))) {
+    gamesetting::Region region = gamesetting::Region::Unknown;
+    if (param.region.empty()) {
+        region = gamesetting::DetectGameRegion(MaaTaskerGetController(MaaContextGetTasker(context)));
+    }
+    else if (param.region == "CN") {
+        region = gamesetting::Region::CN;
+    }
+    else if (param.region == "Global") {
+        region = gamesetting::Region::Global;
+    }
+    else {
+        LogError << "ZiplineImport: unknown region" << VAR(param.region);
+        return false;
+    }
+    switch (region) {
     case gamesetting::Region::CN:
         param.url = kMapUrlCN;
         break;
@@ -468,6 +484,7 @@ MaaBool MAA_CALL ZiplineImportActionRun(
         break;
     case gamesetting::Region::Unknown:
         LogError << "ZiplineImport: failed to resolve map URL from game region";
+        common::notice::Publish(context, common::notice::Text("zipline.import_region_unknown"));
         return false;
     }
 

@@ -10,6 +10,25 @@
         ],
         "name": "LaunchCloudWeb",
         "label": "$pretask.LaunchCloudWeb.label",
-        "description": "$pretask.LaunchCloudWeb.description"
+        "description": "$pretask.LaunchCloudWeb.description",
+        "option": [
+            "LaunchCloudWebHideFloatingBall"
+        ]
+    },
+    "option": {
+        "LaunchCloudWebHideFloatingBall": {
+            "type": "switch",
+            "label": "$option.LaunchCloudWebHideFloatingBall.label",
+            "description": "$option.LaunchCloudWebHideFloatingBall.description",
+            "cases": [
+                {
+                    "name": "Yes"
+                },
+                {
+                    "name": "No"
+                }
+            ],
+            "default_case": "Yes"
+        }
     }
 }

@@ -32,11 +32,54 @@
         "desc": "批量使用探物器/罗盘主流程",
         "max_hit": 1, //使用次数,由用户修改
         "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "BatchUseDetectorSwipeNextPage"
+                    ]
+                }
+            }
+        },
         "post_delay": 0,
         "next": [
             "BatchUseDetectorFindValleyIVItem",
             "BatchUseDetectorFindWulingItem"
         ]
+    },
+    "BatchUseDetectorSwipeNextPage": {
+        "desc": "当前页没有目标物品，向上滑动约两行后重新查找后续页的物品",
+        "max_hit": 10, //每轮最多翻页次数，由 BatchUseDetectorMainProcessLoop 每轮重置
+        "pre_delay": 0,
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [
+                    680,
+                    560
+                ],
+                "end": [
+                    680,
+                    260
+                ],
+                "end_hold": 300,
+                "duration": 300
+            }
+        }, //实测 300px 拖拽约滚 2 行，小于一屏 5.5 行，保证与上一屏有重叠
+        "post_wait_freezes": {
+            "time": 300,
+            "target": [
+                24,
+                75,
+                945,
+                420
+            ],
+            "timeout": 3000
+        }, //滑动有惯性，等列表区域稳定后再识别
+        "post_delay": 0,
+        "rate_limit": 0
     },
     "BatchUseDetectorFindNoItem": {
         "desc": "没有找到选择的探物器/罗盘",

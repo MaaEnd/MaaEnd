@@ -102,27 +102,27 @@
         "rate_limit": 0
     },
     "AutoSellTicketValleyIVOverflow": {
-        "desc": "识别四号谷地调度券是否溢出",
+        "desc": "四号谷地调度券是否已到上限（余额 >= 上限）",
         "recognition": "Custom",
         "custom_recognition": "ExpressionRecognition",
         "custom_recognition_param": {
-            "expression": "30000000 < {AutoSellOwnTicketCountRecognition}",
+            "expression": "{AutoStockCurrentStockBill} >= {AutoStockCurrentStockBillCap}",
             "focus_matched_resolved_expression": true
         },
         "focus": {
-            "Node.Recognition.Succeeded": "四号谷地调度券已超过阈值"
+            "Node.Recognition.Succeeded": "四号谷地调度券已达上限"
         }
     },
     "AutoSellTicketWulingOverflow": {
-        "desc": "识别武陵调度券是否溢出",
+        "desc": "武陵调度券是否已到上限（余额 >= 上限）",
         "recognition": "Custom",
         "custom_recognition": "ExpressionRecognition",
         "custom_recognition_param": {
-            "expression": "30000000 < {AutoSellOwnTicketCountRecognition}",
+            "expression": "{AutoStockCurrentStockBill} >= {AutoStockCurrentStockBillCap}",
             "focus_matched_resolved_expression": true
         },
         "focus": {
-            "Node.Recognition.Succeeded": "武陵调度券已超过阈值"
+            "Node.Recognition.Succeeded": "武陵调度券已达上限"
         }
     }
 }

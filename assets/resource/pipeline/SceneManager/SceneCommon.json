@@ -13,21 +13,48 @@
         },
         "post_delay": 3000 // 等待 3 秒再继续，手表动画展开需要几秒钟时间，防止错过识别信息
     },
-    "__ScenePrivateScreenshotStableAbnormal": {
-        "desc": "连续画面不变时判定环境识别异常强制失败,部分用户vulcan全屏游戏时，所有截图api截取到的画面都是不动的",
-        "recognition": {
-            "type": "Custom",
-            "param": {
-                "custom_recognition": "ScreenshotStableRecognition"
-            }
-        },
+    "__ScenePrivateWhiteScreen1": {
+        "desc": "Win32-Front 下首次检测到画面中央为白色",
+        "recognition": "And",
+        "all_of": [
+            "IsWin32FrontController",
+            "__ScenePrivateWhiteScreenColor"
+        ],
+        "post_delay": 3000, // 间隔 3 秒再确认，排除短暂的白色过场
         "next": [
-            "__ScenePrivateScreenshotStableAbnormalWhite",
-            "__ScenePrivateScreenshotStableAbnormalDefault"
+            "__ScenePrivateWhiteScreen2",
+            "__ScenePrivateNextTrue"
         ]
     },
-    "__ScenePrivateScreenshotStableAbnormalWhite": {
-        "desc": "画面不变且大面积为白色，通常是通过前置程序直接启动游戏导致",
+    "__ScenePrivateWhiteScreen2": {
+        "desc": "第二次确认画面中央仍为白色",
+        "recognition": "And",
+        "all_of": [
+            "__ScenePrivateWhiteScreenColor"
+        ],
+        "post_delay": 3000, // 间隔 3 秒再确认，排除短暂的白色过场
+        "next": [
+            "__ScenePrivateWhiteScreen3",
+            "__ScenePrivateNextTrue"
+        ]
+    },
+    "__ScenePrivateWhiteScreen3": {
+        "desc": "第三次确认画面中央仍为白色",
+        "recognition": "And",
+        "all_of": [
+            "__ScenePrivateWhiteScreenColor"
+        ],
+        "action": "Custom",
+        "custom_action": "FalseAction",
+        "focus": {
+            "Node.Recognition.Succeeded": {
+                "content": "$task.SceneManager.focus.screenshot_stable_white",
+                "display": "modal"
+            }
+        }
+    },
+    "__ScenePrivateWhiteScreenColor": {
+        "desc": "画面中央大面积为白色",
         "recognition": "ColorMatch",
         "roi": [
             540,
@@ -45,26 +72,7 @@
             255,
             255
         ],
-        "count": 18000,
-        "action": "Custom",
-        "custom_action": "FalseAction",
-        "focus": {
-            "Node.Recognition.Succeeded": {
-                "content": "$task.SceneManager.focus.screenshot_stable_white",
-                "display": "modal"
-            }
-        }
-    },
-    "__ScenePrivateScreenshotStableAbnormalDefault": {
-        "desc": "画面不变的其他情况",
-        "action": "Custom",
-        "custom_action": "FalseAction",
-        "focus": {
-            "Node.Recognition.Succeeded": {
-                "content": "$task.SceneManager.focus.screenshot_stable_abnormal",
-                "display": "modal"
-            }
-        }
+        "count": 18000
     },
     "__ScenePrivateLoggedOutConfirm": {
         "desc": "确认自动登出 / 重连失败 / 登录认证失效弹窗",

@@ -21,7 +21,7 @@
             "[JumpBack]__ScenePrivateWorldStorySkip",
             "[JumpBack]__ScenePrivateLoggedOutConfirm",
             "[JumpBack]SceneWaitLoadingExit",
-            "[JumpBack]__ScenePrivateScreenshotStableAbnormal",
+            "[JumpBack]__ScenePrivateWhiteScreen1",
             "[JumpBack]__ScenePrivateAnyExit"
         ]
     },
