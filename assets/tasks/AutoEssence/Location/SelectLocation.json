@@ -173,6 +173,19 @@
                             "enabled": true
                         }
                     }
+                },
+                {
+                    "name": "WLOldDam",
+                    "label": "$global.region.OldDam",
+                    "option": [
+                        "AutoEssenceLocationSlot1",
+                        "AutoEssenceLocationSecondary_WLOldDam"
+                    ],
+                    "pipeline_override": {
+                        "GotoTriggerPointSetAnchor_WLOldDam": {
+                            "enabled": true
+                        }
+                    }
                 }
             ],
             "default_case": "VFTheHub"

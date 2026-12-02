@@ -1008,5 +1008,107 @@
         "focus": {
             "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
         }
+    },
+    "__ScenePrivateMapAnyEnterMapWulingOldDam": {
+        "desc": "在任意地图界面，进入武陵-旧水坝地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv011_Success",
+            "__ScenePrivateMapOverviewEnterMapWulingOldDam",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv011_Success": {
+        "desc": "在地图界面，成功进入武陵-旧水坝地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingOldDam"
+        ],
+        "pre_wait_freezes": 100,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "__ScenePrivateMapOverviewEnterMapWulingOldDam": {
+        "desc": "在地图总览界面，进入武陵-旧水坝地图",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    -450,
+                    -150,
+                    350,
+                    150
+                ],
+                "template": [
+                    "SceneManager/MapOverviewWulingChoose.png",
+                    "SceneManager/MapOverviewWulingNotChoose.png"
+                ],
+                "threshold": 0.9
+            }
+        },
+        "next": [
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
+            "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingOldDam",
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv011"
+        ]
+    },
+    "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingOldDam": {
+        "desc": "在武陵总览界面，识别并进入武陵-旧水坝地图",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    0,
+                    0,
+                    1280,
+                    720
+                ],
+                "expected": [
+                    "旧水坝",
+                    "舊水壩",
+                    "Old Dam",
+                    "廃ダム",
+                    "옛 댐"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    0,
+                    -15,
+                    -20,
+                    -10
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv011_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapWulingOldDamEnterWorldAnchorWithPick": {
+        "desc": "在武陵-旧水坝地图界面，进入[锚点]大世界",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingOldDam"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack]__ScenePrivateMapZoomOut",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     }
 }

@@ -121,6 +121,15 @@
                             "enabled": true
                         }
                     }
+                },
+                {
+                    "name": "WLOldDam",
+                    "label": "$global.region.OldDam",
+                    "pipeline_override": {
+                        "GotoTriggerPointSetAnchor_WLOldDam": {
+                            "enabled": true
+                        }
+                    }
                 }
             ],
             "default_case": [
@@ -136,7 +145,8 @@
                 "WLYinglungPass",
                 "WLNorthWulingExclusionZone",
                 "WLSnowyForest",
-                "WLSisPainting"
+                "WLSisPainting",
+                "WLOldDam"
             ]
         }
     }

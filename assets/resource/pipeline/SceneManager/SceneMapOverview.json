@@ -344,9 +344,5 @@
     "__ScenePrivateMapAnyEnterMap_region02_indie_dg016_Success": {
         "desc": "在地图界面，成功进入武陵-遂明地图；待实现地图成功确认，实现后启用",
         "enabled": false
-    },
-    "__ScenePrivateMapAnyEnterMap_region02_map02_lv011_Success": {
-        "desc": "在地图界面，成功进入武陵-旧水坝地图；待实现地图成功确认，实现后启用",
-        "enabled": false
     }
 }

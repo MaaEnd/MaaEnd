@@ -247,6 +247,29 @@
             }
         ]
     },
+    "InMapWulingOldDam": {
+        "desc": "在武陵-旧水坝地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "旧水坝",
+                    "舊水壩",
+                    "Old Dam",
+                    "廃ダム",
+                    "옛 댐"
+                ]
+            }
+        ]
+    },
     "InMapDijiang": {
         "desc": "在帝江号地图界面",
         "recognition": "And",
