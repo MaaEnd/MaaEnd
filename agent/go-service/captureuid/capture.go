@@ -116,7 +116,9 @@ func readUIDByOCR(ctx *maa.Context, ctrl *maa.Controller, ctrlKind string, stayO
 		}
 	}
 
-	ctrl.PostScreencap().Wait()
+	if job, err := ctrl.PostScreencap(); err == nil {
+		job.Wait()
+	}
 	img, err := ctrl.CacheImage()
 	if err != nil || img == nil {
 		return captureErr(allowUnknown, "screenshot failed: %w", err)

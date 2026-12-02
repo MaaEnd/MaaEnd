@@ -311,7 +311,9 @@ func doEnsureTab(ctx *maa.Context, img image.Image) image.Image {
 	}
 
 	// Then refresh screenshot
-	ctrl.PostScreencap().Wait()
+	if job, err := ctrl.PostScreencap(); err == nil {
+		job.Wait()
+	}
 	newImg, err := ctrl.CacheImage()
 	if err != nil {
 		log.Error().
@@ -426,7 +428,9 @@ func doPreviewPuzzle(ctx *maa.Context, thumbX, thumbY int) *PuzzleDesc {
 	aw.TouchMoveSync(0, endX, endY, 500)
 
 	// 2. Screenshot
-	ctrl.PostScreencap().Wait()
+	if job, err := ctrl.PostScreencap(); err == nil {
+		job.Wait()
+	}
 	previewImg, err := ctrl.CacheImage()
 	if err != nil {
 		log.Error().

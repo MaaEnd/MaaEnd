@@ -20,7 +20,9 @@ type CursorMoveSink struct {
 }
 
 func (s *CursorMoveSink) moveCursor(ctrl *maa.Controller) {
-	ctrl.PostTouchMove(0, s.imgW, s.imgH, 0).Wait()
+	if job, err := ctrl.PostTouchMove(0, s.imgW, s.imgH, 0); err == nil {
+		job.Wait()
+	}
 }
 
 func (s *CursorMoveSink) OnTaskerTask(tasker *maa.Tasker, event maa.EventStatus, _ maa.TaskerTaskDetail) {

@@ -240,8 +240,7 @@ func readResolutionWithRetry(controller *maa.Controller) (int32, int32, bool) {
 	const maxRetries = 20
 	var width, height int32
 	for i := 0; i < maxRetries; i++ {
-		screencap := controller.PostScreencap().Wait()
-		if !screencap.Success() {
+		if job, err := controller.PostScreencap(); err != nil || !job.Wait().Success() {
 			log.Debug().
 				Int("attempt", i+1).
 				Msg("Screencap failed, retrying")

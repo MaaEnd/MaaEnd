@@ -50,8 +50,7 @@ func resolveInitImage(ctrl *maa.Controller) (image.Image, error) {
 	if ctrl == nil {
 		return nil, errNoController
 	}
-	job := ctrl.PostScreencap().Wait()
-	if job == nil || !job.Success() {
+	if job, err := ctrl.PostScreencap(); err != nil || !job.Wait().Success() {
 		return nil, errScreencapFailed
 	}
 	return ctrl.CacheImage()
