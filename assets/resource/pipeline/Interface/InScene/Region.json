@@ -485,10 +485,10 @@
         "desc": "检查菜单列表界面 权限等阶 探索等级 文字",
         "recognition": "OCR",
         "roi": [
-            0,
-            -300,
-            500,
-            300
+            220,
+            460,
+            280,
+            220
         ],
         "expected": [
             "权限等阶",
@@ -501,6 +501,31 @@
             "Exploration Level",
             "探索レベル",
             "탐색 레벨"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "CheckMenuListIndustryText": {
+        "desc": "检查菜单列表界面 工业计划 工业简报 文字",
+        "recognition": "OCR",
+        "roi": [
+            480,
+            480,
+            420,
+            200
+        ],
+        "expected": [
+            "工业计划",
+            "工業計劃",
+            "AIC Plan",
+            "工業計画",
+            "공업 계획",
+            "工业简报",
+            "工業簡報",
+            "AIC Report",
+            "レポート",
+            "공업 보고서"
         ],
         "pre_delay": 0,
         "post_delay": 0,
@@ -534,8 +559,14 @@
         "desc": "在菜单列表界面",
         "recognition": "And",
         "all_of": [
-            "CheckMenuListText",
-            "CheckMenuListText2",
+            {
+                "recognition": "Or",
+                "any_of": [
+                    "CheckMenuListText",
+                    "CheckMenuListText2",
+                    "CheckMenuListIndustryText"
+                ]
+            },
             "CheckMenuListExitButtonColor"
         ]
     },

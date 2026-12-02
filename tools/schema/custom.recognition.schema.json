@@ -59,6 +59,7 @@
                 "TrialOfSwordmancy.RecognizeFullDeck",
                 "TrialOfSwordmancy.RecognizeRemainAbandon",
                 "VisitFriendsBtwSellFinishedRecognition",
+                "WindowOcclusion",
                 "autoEcoFarmCalculateSwipeTarget",
                 "autoEcoFarmFindNearestRecognitionResult"
             ]
