@@ -235,17 +235,9 @@ func ControllerName() string {
 	return ""
 }
 
-// ControllerNameCloudWeb is the interface.json controller name for CloudWeb (cloud shell).
-const ControllerNameCloudWeb = "CloudWeb"
-
-// IsCloudWebControllerName reports whether the given controller name refers to CloudWeb.
-func IsCloudWebControllerName(name string) bool {
-	return strings.EqualFold(strings.TrimSpace(name), ControllerNameCloudWeb)
-}
-
-// IsCloudWebController reports whether the current PI controller is CloudWeb.
+// IsCloudWebController reports whether the current PI controller is CloudWeb (cloud shell).
 func IsCloudWebController() bool {
-	return IsCloudWebControllerName(ControllerName())
+	return ControllerName() == "CloudWeb"
 }
 
 /* ******** Controller Kind ******** */

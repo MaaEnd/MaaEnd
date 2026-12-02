@@ -81,23 +81,3 @@ func TestControllerKindFromInfo(t *testing.T) {
 		})
 	}
 }
-
-func TestIsCloudWebControllerName(t *testing.T) {
-	cases := []struct {
-		raw  string
-		want bool
-	}{
-		{"CloudWeb", true},
-		{"  cloudweb  ", true},
-		{"Win32-Front", false},
-		{"ADB", false},
-		{"", false},
-	}
-	for _, c := range cases {
-		t.Run(c.raw, func(t *testing.T) {
-			if got := IsCloudWebControllerName(c.raw); got != c.want {
-				t.Fatalf("IsCloudWebControllerName(%q) = %v, want %v", c.raw, got, c.want)
-			}
-		})
-	}
-}

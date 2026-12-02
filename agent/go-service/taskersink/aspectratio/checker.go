@@ -195,10 +195,11 @@ func (c *AspectRatioChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventSta
 			Float64("target_ratio", targetRatio).
 			Str("mode", "aspect_ratio_min_resolution").
 			Msg("resolution check failed")
-		fullScreen, _ := gamesetting.GetVideoFullScreen()
-		if fullScreen == 1 {
+		if !hasLocalGameSetting() {
+			c.stopWithWarning(tasker, controllerDisplay, int(width), int(height), i18n.T("tasker.aspect_ratio_warning.requirement_ratio"))
+		} else if fullScreen, _ := gamesetting.GetVideoFullScreen(); fullScreen == 1 {
 			c.stopWithWarning(tasker, controllerDisplay, int(width), int(height), i18n.T("tasker.aspect_ratio_warning.full_screen_illegal"))
-		} else if runtime.GOOS == "windows" {
+		} else {
 			registryWidth, wErr := gamesetting.GetVideoResolutionWidth()
 			registryHeight, hErr := gamesetting.GetVideoResolutionHeight()
 			if wErr == nil && hErr == nil && registryWidth > 0 && registryHeight > 0 &&
@@ -207,8 +208,6 @@ func (c *AspectRatioChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventSta
 			} else {
 				c.stopWithWarning(tasker, controllerDisplay, int(width), int(height), i18n.T("tasker.aspect_ratio_warning.requirement_ratio"))
 			}
-		} else {
-			c.stopWithWarning(tasker, controllerDisplay, int(width), int(height), i18n.T("tasker.aspect_ratio_warning.requirement_ratio"))
 		}
 		return
 	}
@@ -298,13 +297,19 @@ func isNonADBResolutionOK(width, height int32) (bool, bool, bool, int, int) {
 	return aspectRatioOK, minResolutionOK, aspectRatioOK && minResolutionOK && scaledOK, scaledW, scaledH
 }
 
+// hasLocalGameSetting 本机是否有游戏客户端的设置可读：仅 Windows，且 CloudWeb 的游戏跑在云端。
+func hasLocalGameSetting() bool {
+	return runtime.GOOS == "windows" && !pienv.IsCloudWebController()
+}
+
 func trySwitchFullscreenToWindowedAndRecheck(controller *maa.Controller, detail maa.TaskerTaskDetail, width, height int32) (int32, int32, bool) {
-	if runtime.GOOS != "windows" {
+	if !hasLocalGameSetting() {
 		log.Debug().
 			Uint64("task_id", detail.TaskID).
 			Str("entry", detail.Entry).
 			Str("goos", runtime.GOOS).
-			Msg("Skip Alt+Enter outside Windows")
+			Str("controller_name", pienv.ControllerName()).
+			Msg("Skip Alt+Enter without local game setting")
 		return width, height, false
 	}
 
@@ -411,7 +416,7 @@ var sendAltEnterWindowsImpl = func(*maa.Controller) (resolutionReader, error) {
 // stopIfFullscreenIllegal 在 PC 全屏时校验游戏设置里的分辨率。
 // 全屏截图是显示器尺寸，不能代表游戏内分辨率；读不到注册表时交给截图检测。
 func (c *AspectRatioChecker) stopIfFullscreenIllegal(tasker *maa.Tasker, controllerDisplay string, detail maa.TaskerTaskDetail) bool {
-	if runtime.GOOS != "windows" || pienv.IsCloudWebController() {
+	if !hasLocalGameSetting() {
 		return false
 	}
 
