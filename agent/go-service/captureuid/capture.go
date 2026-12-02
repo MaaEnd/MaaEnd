@@ -42,7 +42,7 @@ var (
 )
 
 // Capture 捕获玩家 UID，并按 outputType 返回格式化结果。
-// Win32 控制器仅从注册表读取；其他控制器使用原有的 OCR 流程。
+// 本地 Win32 控制器从注册表读取；云游戏网页版（CloudWeb）及其他控制器使用 OCR 流程。
 func Capture(ctx *maa.Context, ctrl *maa.Controller, useCache, stayOnCurrentScreen, allowUnknown bool, outputType OutputType) (string, error) {
 	if useCache {
 		if uid := GetCachedUID(outputType); uid != "" {
@@ -56,8 +56,8 @@ func Capture(ctx *maa.Context, ctrl *maa.Controller, useCache, stayOnCurrentScre
 	if typ == "" {
 		return captureErr(allowUnknown, "cannot determine controller type")
 	}
-	if typ != pienv.ControllerKindWin32 {
-		return captureByOCR(ctx, ctrl, stayOnCurrentScreen, allowUnknown, outputType)
+	if !useRegistryUID(typ) {
+		return captureByOCR(ctx, ctrl, typ, stayOnCurrentScreen, allowUnknown, outputType)
 	}
 
 	raw, err := gamesetting.GetCachedUID()
@@ -67,6 +67,11 @@ func Capture(ctx *maa.Context, ctrl *maa.Controller, useCache, stayOnCurrentScre
 	return cacheAndFormat(raw, allowUnknown, outputType)
 }
 
+// useRegistryUID 仅本地 Win32 客户端从注册表读 UID；CloudWeb 本机没有游戏客户端，走 OCR。
+func useRegistryUID(ctrlKind string) bool {
+	return ctrlKind == pienv.ControllerKindWin32 && !pienv.IsCloudWebController()
+}
+
 // controllerType 返回归一化后的控制器类别（见 pienv.ControllerKind*）。
 // PI_CONTROLLER 缺失时回退到 controller.GetInfo()：PI 协议允许 Client 省略变量，
 // 少了这层兜底会让 ADB 控制器误走 OCR 流程。ctrl 由调用方传入，本函数不自己取句柄。
@@ -74,8 +79,8 @@ func controllerType(ctrl *maa.Controller) string {
 	return pienv.ResolveControllerKind(ctrl)
 }
 
-func captureByOCR(ctx *maa.Context, ctrl *maa.Controller, stayOnCurrentScreen, allowUnknown bool, outputType OutputType) (string, error) {
-	raw, err := readUIDByOCR(ctx, ctrl, stayOnCurrentScreen, allowUnknown)
+func captureByOCR(ctx *maa.Context, ctrl *maa.Controller, ctrlKind string, stayOnCurrentScreen, allowUnknown bool, outputType OutputType) (string, error) {
+	raw, err := readUIDByOCR(ctx, ctrl, ctrlKind, stayOnCurrentScreen, allowUnknown)
 	if err != nil || !IsValidRawUID(raw) {
 		return raw, err
 	}
@@ -86,10 +91,11 @@ func captureByOCR(ctx *maa.Context, ctrl *maa.Controller, stayOnCurrentScreen, a
 func Observe(ctx *maa.Context, ctrl *maa.Controller, outputType OutputType) (string, error) {
 	var raw string
 	var err error
-	if controllerType(ctrl) == pienv.ControllerKindWin32 {
+	typ := controllerType(ctrl)
+	if useRegistryUID(typ) {
 		raw, err = gamesetting.GetCachedUID()
 	} else {
-		raw, err = readUIDByOCR(ctx, ctrl, true, false)
+		raw, err = readUIDByOCR(ctx, ctrl, typ, true, false)
 	}
 	if err != nil {
 		return "", err
@@ -100,7 +106,7 @@ func Observe(ctx *maa.Context, ctrl *maa.Controller, outputType OutputType) (str
 	return formatUID(raw, outputType)
 }
 
-func readUIDByOCR(ctx *maa.Context, ctrl *maa.Controller, stayOnCurrentScreen, allowUnknown bool) (string, error) {
+func readUIDByOCR(ctx *maa.Context, ctrl *maa.Controller, ctrlKind string, stayOnCurrentScreen, allowUnknown bool) (string, error) {
 	if ctx == nil || ctrl == nil {
 		return captureErr(allowUnknown, "OCR capture requires context and controller")
 	}
@@ -115,10 +121,15 @@ func readUIDByOCR(ctx *maa.Context, ctrl *maa.Controller, stayOnCurrentScreen, a
 	if err != nil || img == nil {
 		return captureErr(allowUnknown, "screenshot failed: %w", err)
 	}
+	// 移动端 UID 在安全区内；PC 端更靠左，需开检测
+	roi, onlyRec := maa.Rect{60, 690, 155, 25}, true
+	if !pienv.IsAdbLikeControllerType(ctrlKind) {
+		roi, onlyRec = maa.Rect{0, 688, 215, 32}, false
+	}
 	param := maa.OCRParam{
-		ROI:      maa.NewTargetRect(maa.Rect{60, 690, 155, 25}),
+		ROI:      maa.NewTargetRect(roi),
 		Expected: []string{".*"},
-		OnlyRec:  true,
+		OnlyRec:  onlyRec,
 		OrderBy:  maa.OCROrderByLength,
 	}
 	detail, err := ctx.RunRecognitionDirect(maa.RecognitionTypeOCR, &param, img)
