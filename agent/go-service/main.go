@@ -21,8 +21,6 @@ func main() {
 	}
 	debug.SetPanicOnFault(true)
 
-	tzName, tzErr := initLocalTimezone()
-
 	if _, err := fsutil.InstallDir(); err != nil {
 		log.Fatal().Err(err).Msg("Failed to resolve install directory")
 	}
@@ -46,15 +44,7 @@ func main() {
 		Str("user_data_dir", userDataDir).
 		Msg("path roots resolved")
 
-	if tzErr != nil {
-		log.Warn().
-			Err(tzErr).
-			Msg("Failed to resolve system timezone, falling back to UTC")
-	} else if tzName != "" {
-		log.Info().
-			Str("timezone", tzName).
-			Msg("system timezone resolved")
-	}
+	initLocalTimezone()
 
 	defer func() {
 		if r := recover(); r != nil {

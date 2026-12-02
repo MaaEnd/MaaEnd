@@ -2,4 +2,4 @@
 
 package main
 
-func initLocalTimezone() (string, error) { return "", nil }
+func initLocalTimezone() {}
