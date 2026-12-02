@@ -29,11 +29,6 @@ size_t ClaimLegacyZiplineRecords(const std::string& account_id);
 
 void NoticeClaimedLegacyZiplineRecords(MaaContext* context, size_t claimed);
 
-// 当前账号名下导入时间早于坐标口径变更的地图记录数
-size_t CountOutdatedZiplineRecords(const std::string& account_id);
-
-void NoticeOutdatedZiplineRecords(ZiplineNoticeLatch* latch, MaaContext* context, size_t outdated);
-
 void NoticeZiplineOutcome(ZiplineNoticeLatch* latch, MaaContext* context, const ZiplineOutcome& outcome);
 
 } // namespace mapnavigator

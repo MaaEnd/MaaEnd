@@ -34,6 +34,9 @@ thread_local ZiplineOutcome g_outcome;
 
 constexpr size_t kMaxExtraPlans = 12;
 
+// 森空岛 saveMarks 的 pos 从角格改为结构中心, 此前导入的坐标按中心算会偏 1~2 格
+constexpr const char* kCenterPosSince = "2026-11-26T14:14:51Z";
+
 // 供电结构离架子比这近才会抢走交互面板
 constexpr double kMountPoleClearPx = 5.0;
 // 让开量加上判定圈仍要够得着架子, 所以只让开判定圈的零头
@@ -490,6 +493,7 @@ struct TowerSites
     std::vector<size_t> node_record;
     // 像素平面坐标, 通电判定另用世界坐标
     std::vector<navmesh::WorldPoint> supply_points;
+    bool outdated = false;
     std::vector<navmesh::WorldPoint> spots;
     std::vector<size_t> spot_tower;
     std::vector<std::vector<size_t>> tower_spots;
@@ -506,6 +510,7 @@ TowerSites collect_powered_towers(const NaviParam& param, const ZiplineData& dat
     std::vector<zipline::ZiplineNode> nodes;
     std::vector<size_t> node_record;
     std::vector<navmesh::WorldPoint> supply_points;
+    bool outdated = false;
     size_t unpowered = 0;
     const std::vector<zipline::ZiplineMapRecord>& records = data.store.maps();
     for (size_t record_index = 0; record_index < records.size(); ++record_index) {
@@ -515,6 +520,11 @@ TowerSites collect_powered_towers(const NaviParam& param, const ZiplineData& dat
         }
         if (!frame.map_id.empty() && record.map_id != frame.map_id) {
             continue;
+        }
+        // fetched_at 固定为 ISO8601 UTC, 字典序即时间序
+        if (record.fetched_at < kCenterPosSince) {
+            LogDebug << "ZiplineRoute: record imported before the center-position change" << VAR(record.map_id) << VAR(record.fetched_at);
+            outdated = true;
         }
 
         std::vector<SupplyPoint> supplies;
@@ -554,6 +564,7 @@ TowerSites collect_powered_towers(const NaviParam& param, const ZiplineData& dat
         .nodes = std::move(nodes),
         .node_record = std::move(node_record),
         .supply_points = std::move(supply_points),
+        .outdated = outdated,
     };
 }
 
@@ -1137,6 +1148,9 @@ std::optional<ZiplineRoute> PlanZiplineRoute(ZiplineOutcome* outcome, const Navi
     }
 
     TowerSites sites = collect_powered_towers(param, *data, *frame);
+    if (sites.outdated) {
+        outcome->outdated_data = true;
+    }
     if (sites.nodes.size() < 2) {
         return no_zipline(
             outcome,

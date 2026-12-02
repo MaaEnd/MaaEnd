@@ -24,8 +24,6 @@ constexpr const char* kPreferenceNode = "MapNavigatorZiplinePreference";
 constexpr const char* kAccountIdentityNode = "CurrentAccountIdentity";
 constexpr const char* kCaptureUidNode = "MapNavigatorZiplineCaptureUid";
 constexpr size_t kAccountIdLength = 16;
-// 森空岛 saveMarks 的 pos 从角格改为结构中心, 寻路自 #7551 起按中心算, 此前导入的坐标会偏 1~2 格
-constexpr const char* kCenterPosSince = "2026-11-26T14:14:51Z";
 
 bool read_preference(MaaContext* context, bool requested)
 {
@@ -108,45 +106,20 @@ void NoticeClaimedLegacyZiplineRecords(MaaContext* context, size_t claimed)
     common::notice::Publish(context, common::notice::Text("zipline.legacy_claimed", { static_cast<int64_t>(claimed) }));
 }
 
-size_t CountOutdatedZiplineRecords(const std::string& account_id)
-{
-    zipline::ZiplineStore store;
-    if (!store.load(zipline::ZiplineStore::DefaultPath())) {
-        return 0;
-    }
-
-    // fetched_at 固定为 ISO8601 UTC, 字典序即时间序
-    size_t outdated = 0;
-    for (const auto& record : store.maps()) {
-        if (record.account_id == account_id && record.fetched_at < kCenterPosSince) {
-            ++outdated;
-        }
-    }
-    return outdated;
-}
-
-void NoticeOutdatedZiplineRecords(ZiplineNoticeLatch* latch, MaaContext* context, size_t outdated)
-{
-    if (context == nullptr) {
-        return;
-    }
-    if (outdated == 0) {
-        latch->told_outdated.store(false);
-        return;
-    }
-    if (latch->told_outdated.exchange(true)) {
-        return;
-    }
-
-    LogWarn << "ZiplineAccount: zipline records were imported before the center-position change, ask for a re-import" << VAR(outdated)
-            << VAR(kCenterPosSince);
-    common::notice::Publish(context, common::notice::Text("zipline.outdated_data"));
-}
-
 void NoticeZiplineOutcome(ZiplineNoticeLatch* latch, MaaContext* context, const ZiplineOutcome& outcome)
 {
     if (context == nullptr) {
         return;
+    }
+
+    if (outcome.outdated_data) {
+        if (!latch->told_outdated.exchange(true)) {
+            LogWarn << "Zipline records of this map were imported before the center-position change; ask for a re-import.";
+            common::notice::Publish(context, common::notice::Text("zipline.outdated_data"));
+        }
+    }
+    else if (outcome.used) {
+        latch->told_outdated.store(false);
     }
 
     if (outcome.used) {
