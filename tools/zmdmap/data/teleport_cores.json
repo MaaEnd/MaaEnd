@@ -1,0 +1,232 @@
+{
+    "version": "1.7.2+12026241-3",
+    "sha256": "58bc3cc74f61a0c194065e9b84ab44c09a8765ac24c3fb0813e7a7af9c9f7818",
+    "levels": {
+        "map01_lv001": {
+            "names": {
+                "zh_cn": "枢纽区",
+                "zh_tw": "樞紐區",
+                "en_us": "The Hub",
+                "ja_jp": "中枢エリア",
+                "ko_kr": "거점 지역"
+            }
+        },
+        "map01_lv002": {
+            "names": {
+                "zh_cn": "谷地通道",
+                "zh_tw": "谷地通道",
+                "en_us": "Valley Pass",
+                "ja_jp": "谷地通路",
+                "ko_kr": "협곡길"
+            }
+        },
+        "map01_lv005": {
+            "names": {
+                "zh_cn": "源石研究园",
+                "zh_tw": "源石研究園",
+                "en_us": "Originium Science Park",
+                "ja_jp": "源石研究パーク",
+                "ko_kr": "오리지늄 연구 구역"
+            }
+        },
+        "map01_lv007": {
+            "names": {
+                "zh_cn": "供能高地",
+                "zh_tw": "供能高地",
+                "en_us": "Power Plateau",
+                "ja_jp": "エネルギー高地",
+                "ko_kr": "에너지 공급 고지"
+            }
+        },
+        "map02_lv001": {
+            "names": {
+                "zh_cn": "景玉谷",
+                "zh_tw": "景玉谷",
+                "en_us": "Jingyu Valley",
+                "ja_jp": "景玉谷",
+                "ko_kr": "경옥 골짜기"
+            }
+        },
+        "map02_lv002": {
+            "names": {
+                "zh_cn": "武陵城",
+                "zh_tw": "武陵城",
+                "en_us": "Wuling City",
+                "ja_jp": "武陵城",
+                "ko_kr": "무릉성"
+            }
+        },
+        "map02_lv004": {
+            "names": {
+                "zh_cn": "首墩",
+                "zh_tw": "首墩",
+                "en_us": "Marker Stone",
+                "ja_jp": "首礎",
+                "ko_kr": "수돈"
+            }
+        },
+        "map02_lv007": {
+            "names": {
+                "zh_cn": "应龙关",
+                "zh_tw": "應龍關",
+                "en_us": "Yinglung Pass",
+                "ja_jp": "応龍関",
+                "ko_kr": "응룡 관문"
+            }
+        },
+        "map02_lv011": {
+            "names": {
+                "zh_cn": "旧水坝",
+                "zh_tw": "舊水壩",
+                "en_us": "Old Dam",
+                "ja_jp": "廃ダム",
+                "ko_kr": "옛 댐"
+            }
+        }
+    },
+    "points": [
+        {
+            "id": "map01_lv001",
+            "kind": "hub",
+            "level": "map01_lv001",
+            "map": "map01",
+            "u": 443.85,
+            "v": 729.6,
+            "names": {}
+        },
+        {
+            "id": "stm_tundra_1",
+            "kind": "settlement",
+            "level": "map01_lv002",
+            "map": "map01",
+            "u": 234.844,
+            "v": 478.125,
+            "names": {
+                "zh_cn": "难民暂居处",
+                "zh_tw": "難民暫居處",
+                "en_us": "Refugee Camp",
+                "ja_jp": "仮設居住地",
+                "ko_kr": "유랑자 임시 거주지"
+            }
+        },
+        {
+            "id": "stm_tundra_2",
+            "kind": "settlement",
+            "level": "map01_lv005",
+            "map": "map01",
+            "u": 1271.25,
+            "v": 894.375,
+            "names": {
+                "zh_cn": "基建前站",
+                "zh_tw": "基建前站",
+                "en_us": "Infra-Station",
+                "ja_jp": "建設基地",
+                "ko_kr": "기초 건설 주둔지"
+            }
+        },
+        {
+            "id": "stm_tundra_3",
+            "kind": "settlement",
+            "level": "map01_lv007",
+            "map": "map01",
+            "u": 492.891,
+            "v": 315.0,
+            "names": {
+                "zh_cn": "重建指挥部",
+                "zh_tw": "重建指揮部",
+                "en_us": "Reconstruction HQ",
+                "ja_jp": "再建管理本部",
+                "ko_kr": "재건 지휘부"
+            }
+        },
+        {
+            "id": "stm_hongs_1",
+            "kind": "settlement",
+            "level": "map02_lv001",
+            "map": "map02",
+            "u": 1014.88,
+            "v": 2352.32,
+            "names": {
+                "zh_cn": "天王坪援建点",
+                "zh_tw": "天王坪援助點",
+                "en_us": "Sky King Flats Construction Site",
+                "ja_jp": "天王原建設支援拠点",
+                "ko_kr": "천왕 평지 건설 지원소"
+            }
+        },
+        {
+            "id": "map02_lv002",
+            "kind": "hub",
+            "level": "map02_lv002",
+            "map": "map02",
+            "u": 742.08,
+            "v": 1304.176,
+            "names": {}
+        },
+        {
+            "id": "stm_hongs_2",
+            "kind": "settlement",
+            "level": "map02_lv004",
+            "map": "map02",
+            "u": 685.12,
+            "v": 2336.0,
+            "names": {
+                "zh_cn": "心脏修缮站",
+                "zh_tw": "心臟修繕站",
+                "en_us": "Cardiac Remediation Station",
+                "ja_jp": "心臓修復施設",
+                "ko_kr": "심장 수복실"
+            }
+        },
+        {
+            "id": "stm_hongs_3",
+            "kind": "settlement",
+            "level": "map02_lv007",
+            "map": "map02",
+            "u": 1231.68,
+            "v": 737.28,
+            "names": {
+                "zh_cn": "盈天台建设站",
+                "zh_tw": "盈天台建設站",
+                "en_us": "Xiranflow Cloudseeder Station",
+                "ja_jp": "満天台建設基地",
+                "ko_kr": "영천대 건설 기지"
+            }
+        },
+        {
+            "id": "map02_lv011",
+            "kind": "hub",
+            "level": "map02_lv011",
+            "map": "map02",
+            "u": 309.68,
+            "v": 2570.4,
+            "names": {}
+        }
+    ],
+    "maps": {
+        "map01": {
+            "zone": "map01base",
+            "zone_id": 1,
+            "size": [
+                1440,
+                1350
+            ],
+            "sx": 0.703125,
+            "tx": 720.0,
+            "sy": 0.703125,
+            "ty": 630.0
+        },
+        "map02": {
+            "zone": "map02base",
+            "zone_id": 2,
+            "size": [
+                2976,
+                2976
+            ],
+            "sx": 0.75,
+            "tx": 1632.0,
+            "sy": 0.75,
+            "ty": 1344.0
+        }
+    }
+}

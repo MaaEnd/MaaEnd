@@ -1,0 +1,45 @@
+{
+    "regions": {
+        "ValleyIV": {
+            "map": "map01",
+            "zone": "ValleyIV",
+            "overview": "region01",
+            "name": "四号谷地",
+            "title_only": true
+        },
+        "Wuling": {
+            "map": "map02",
+            "zone": "Wuling",
+            "overview": "region02",
+            "name": "武陵"
+        }
+    },
+    "manual_map_entries": [
+        "map01_lv001",
+        "map01_lv002",
+        "map01_lv003",
+        "map01_lv005",
+        "map01_lv006",
+        "map01_lv007",
+        "map02_lv001",
+        "map02_lv002",
+        "map02_lv003",
+        "map02_lv004",
+        "map02_lv005",
+        "map02_lv006",
+        "map02_lv007",
+        "map02_lv008",
+        "map02_lv009",
+        "map02_lv010",
+        "map02_lv011"
+    ],
+    "manual_map_titles": [
+        "map01_lv005",
+        "map02_lv004"
+    ],
+    "manual_core_entries": [
+        "map02_lv002",
+        "stm_hongs_2",
+        "stm_tundra_2"
+    ]
+}

@@ -71,66 +71,6 @@
             "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
         ]
     },
-    "__ScenePrivateMapAnyEnterMap_region02_map02_lv001_Success": {
-        "desc": "在地图界面，成功进入武陵-景玉谷地图",
-        "recognition": "And",
-        "all_of": [
-            "InMapWulingJingyuValley"
-        ],
-        "pre_wait_freezes": 100,
-        "pre_delay": 0,
-        "post_delay": 0
-    },
-    "__ScenePrivateMapAnyEnterMap_region02_map02_lv002_Success": {
-        "desc": "在地图界面，成功进入武陵-武陵城地图",
-        "recognition": "And",
-        "all_of": [
-            "InMapWulingWulingCity"
-        ],
-        "pre_wait_freezes": 100,
-        "pre_delay": 0,
-        "post_delay": 0
-    },
-    "__ScenePrivateMapAnyEnterMap_region02_map02_lv003_Success": {
-        "desc": "在地图界面，成功进入武陵-清波寨地图",
-        "recognition": "And",
-        "all_of": [
-            "InMapWulingQingboStockade"
-        ],
-        "pre_wait_freezes": 100,
-        "pre_delay": 0,
-        "post_delay": 0
-    },
-    "__ScenePrivateMapAnyEnterMap_region02_map02_lv004_Success": {
-        "desc": "在地图界面，成功进入武陵-首墩地图",
-        "recognition": "And",
-        "all_of": [
-            "InMapWulingMarkerStone"
-        ],
-        "pre_wait_freezes": 100,
-        "pre_delay": 0,
-        "post_delay": 0
-    },
-    "__ScenePrivateMapAnyEnterMap_region02_map02_lv005_Success": {
-        "desc": "在地图界面，成功进入武陵-试验园区地图",
-        "recognition": "And",
-        "all_of": [
-            "InMapWulingTestArea"
-        ],
-        "pre_wait_freezes": 100,
-        "pre_delay": 0,
-        "post_delay": 0
-    },
-    "__ScenePrivateMapAnyEnterMap_region02_map02_lv006_Success": {
-        "desc": "在地图界面，成功进入武陵-藏剑谷地图",
-        "recognition": "And",
-        "all_of": [
-            "InMapWulingSwordVaultDale"
-        ],
-        "pre_wait_freezes": 100,
-        "pre_delay": 0,
-        "post_delay": 0
-    },
     "__ScenePrivateMapOverviewSwitchMapOverviewWuling": {
         "desc": "在地图总览界面，切换到武陵总览界面",
         "recognition": {
@@ -639,16 +579,6 @@
             "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
         ]
     },
-    "__ScenePrivateMapAnyEnterMap_region02_map02_lv007_Success": {
-        "desc": "在地图界面，成功进入武陵-应龙关地图",
-        "recognition": "And",
-        "all_of": [
-            "InMapWulingYinglungPass"
-        ],
-        "pre_wait_freezes": 100,
-        "pre_delay": 0,
-        "post_delay": 0
-    },
     "__ScenePrivateMapOverviewEnterMapWulingYinglungPass": {
         "desc": "在地图总览界面，进入武陵-应龙关地图",
         "recognition": {
@@ -730,16 +660,6 @@
             "__ScenePrivateMapOverviewEnterMapWulingNorthWulingExclusionZone",
             "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
         ]
-    },
-    "__ScenePrivateMapAnyEnterMap_region02_map02_lv008_Success": {
-        "desc": "在地图界面，成功进入武陵-北部禁区地图",
-        "recognition": "And",
-        "all_of": [
-            "InMapWulingNorthWulingExclusionZone"
-        ],
-        "pre_wait_freezes": 100,
-        "pre_delay": 0,
-        "post_delay": 0
     },
     "__ScenePrivateMapOverviewEnterMapWulingNorthWulingExclusionZone": {
         "desc": "在地图总览界面，进入武陵-北部禁区地图",
@@ -829,16 +749,6 @@
             "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
         ]
     },
-    "__ScenePrivateMapAnyEnterMap_region02_map02_lv009_Success": {
-        "desc": "在地图界面，成功进入武陵-雪松林地图",
-        "recognition": "And",
-        "all_of": [
-            "InMapWulingSnowyForest"
-        ],
-        "pre_wait_freezes": 100,
-        "pre_delay": 0,
-        "post_delay": 0
-    },
     "__ScenePrivateMapOverviewEnterMapWulingSnowyForest": {
         "desc": "在地图总览界面，进入武陵-雪松林地图",
         "recognition": {
@@ -918,16 +828,6 @@
             "__ScenePrivateMapOverviewEnterMapWulingSisPainting",
             "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
         ]
-    },
-    "__ScenePrivateMapAnyEnterMap_region02_map02_lv010_Success": {
-        "desc": "在地图界面，成功进入武陵-祀的画地图",
-        "recognition": "And",
-        "all_of": [
-            "InMapWulingSisPainting"
-        ],
-        "pre_wait_freezes": 100,
-        "pre_delay": 0,
-        "post_delay": 0
     },
     "__ScenePrivateMapOverviewEnterMapWulingSisPainting": {
         "desc": "在地图总览界面，进入武陵-祀的画地图",
@@ -1021,16 +921,6 @@
             "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
         ]
     },
-    "__ScenePrivateMapAnyEnterMap_region02_map02_lv011_Success": {
-        "desc": "在地图界面，成功进入武陵-旧水坝地图",
-        "recognition": "And",
-        "all_of": [
-            "InMapWulingOldDam"
-        ],
-        "pre_wait_freezes": 100,
-        "pre_delay": 0,
-        "post_delay": 0
-    },
     "__ScenePrivateMapOverviewEnterMapWulingOldDam": {
         "desc": "在地图总览界面，进入武陵-旧水坝地图",
         "recognition": {
@@ -1110,5 +1000,15 @@
         "focus": {
             "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
         }
+    },
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv004_Success": {
+        "desc": "在地图界面，成功进入武陵-首墩地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingMarkerStone"
+        ],
+        "pre_wait_freezes": 100,
+        "pre_delay": 0,
+        "post_delay": 0
     }
 }

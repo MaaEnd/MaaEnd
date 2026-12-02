@@ -1377,6 +1377,45 @@
             "[JumpBack]SceneEnterMapWulingSisPainting"
         ]
     },
+    "SceneEnterWorldWulingSuimingSuimingCityCenter": {
+        "desc": "从任意界面进入武陵-遂明-遂明城中心大世界",
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSuimingEnterWorldWulingSuimingSuimingCityCenter"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapWulingSuimingEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingSuiming"
+        ]
+    },
+    "SceneEnterWorldWulingSuimingBlightMonitoringZone": {
+        "desc": "从任意界面进入武陵-遂明-侵蚀监控区大世界",
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSuimingEnterWorldWulingSuimingBlightMonitoringZone"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapWulingSuimingEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingSuiming"
+        ]
+    },
+    "SceneEnterWorldWulingSuimingSuimingCitySuburbs": {
+        "desc": "从任意界面进入武陵-遂明-遂明城郊外大世界",
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSuimingEnterWorldWulingSuimingSuimingCitySuburbs"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapWulingSuimingEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingSuiming"
+        ]
+    },
     "SceneEnterWorldWulingOldDamAbandonedWorkShacks": {
         "desc": "从任意界面进入武陵-旧水坝-废弃工棚大世界",
         "pre_delay": 0,
@@ -1460,6 +1499,84 @@
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamDamCrest"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapWulingOldDamEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingOldDam"
+        ]
+    },
+    "SceneEnterWorldValleyIVTheHubCoreIcon": {
+        "desc": "从任意界面进入四号谷地-枢纽区-核心区大世界",
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubCore"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapValleyIVTheHubEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapValleyIVTheHub"
+        ]
+    },
+    "SceneEnterWorldValleyIVValleyPassSettlementCoreIcon": {
+        "desc": "从任意界面进入四号谷地-谷地通道-难民暂居处大世界",
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVValleyPassEnterWorldValleyIVValleyPassSettlementCore"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapValleyIVValleyPassEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapValleyIVValleyPass"
+        ]
+    },
+    "SceneEnterWorldValleyIVPowerPlateauSettlementCoreIcon": {
+        "desc": "从任意界面进入四号谷地-供能高地-重建指挥部大世界",
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVPowerPlateauEnterWorldValleyIVPowerPlateauSettlementCore"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapValleyIVPowerPlateauEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapValleyIVPowerPlateau"
+        ]
+    },
+    "SceneEnterWorldWulingJingyuValleySettlementCoreIcon": {
+        "desc": "从任意界面进入武陵-景玉谷-天王坪援建点大世界",
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleySettlementCore"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapWulingJingyuValleyEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingJingyuValley"
+        ]
+    },
+    "SceneEnterWorldWulingYinglungPassSettlementCoreIcon": {
+        "desc": "从任意界面进入武陵-应龙关-盈天台建设站大世界",
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingYinglungPassEnterWorldWulingYinglungPassSettlementCore"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapWulingYinglungPassEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingYinglungPass"
+        ]
+    },
+    "SceneEnterWorldWulingOldDamCoreIcon": {
+        "desc": "从任意界面进入武陵-旧水坝-核心区大世界",
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamCore"
         },
         "post_delay": 0,
         "rate_limit": 0,

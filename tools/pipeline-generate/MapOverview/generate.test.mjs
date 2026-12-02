@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 
-import {parseJsonc} from "../jsonc.mjs";
-import {buildPipeline, collectReferences, extractClicks, nodeName, successName, updatePipeline} from "./generate.mjs";
+import {overviewLevels} from "../SceneTeleport/map-levels.mjs";
+import {buildOverviewClicks, extractClicks, nodeName, successName} from "./generate.mjs";
+import {buildMapScenes} from "./map-scenes.mjs";
 
 function sourceFixture() {
     return {
@@ -37,8 +38,6 @@ function sourceFixture() {
         },
     };
 }
-
-const levels = {map01_lv001: {names: {zh_cn: "枢纽区"}}, map01_lv002: {names: {zh_cn: "谷地通道"}}};
 
 test("按地区 name/area 和地图 click 提取数据，忽略 version、sha256 和 polygon", () => {
     const source = sourceFixture();
@@ -116,215 +115,107 @@ test("拒绝非法点击点和缺失地区结构", () => {
         },
     };
     assert.throws(() => extractClicks(source), /缺少地区名称/);
-    assert.throws(
-        () =>
-            buildPipeline(
-                {
-                    region01: {name: "四号谷地", area: {}},
-                },
-                levels,
-            ),
-        /没有地图/,
-    );
 });
 
-test("点击和占位描述包含地区及地图名，按地区和地图 key 命名并引用 Success", () => {
-    const generated = buildPipeline(sourceFixture(), levels);
-    const name = nodeName("region01", "map01_lv001");
-    const next = successName("region01", "map01_lv001");
-    assert.equal(name, "__ScenePrivateMapOverview_region01_EnterMap_map01_lv001");
-    assert.equal(next, "__ScenePrivateMapAnyEnterMap_region01_map01_lv001_Success");
-    assert.deepEqual(generated.clicks[name], {
-        desc: "在四号谷地总览界面，点击进入枢纽区地图",
-        recognition: "DirectHit",
-        action: {
-            type: "Click",
-            param: {
-                target: [
-                    455,
-                    478,
-                ],
-            },
-        },
-        next: [next],
-        focus: {"Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"},
-    });
-    assert.deepEqual(generated.successes[next], {
-        desc: "在地图界面，成功进入四号谷地-枢纽区地图；待实现地图成功确认，实现后启用",
-        enabled: false,
-    });
-});
+const settings = {
+    regions: {Wuling: {map: "map02", overview: "region02", name: "武陵"}},
+    levels: {},
+    manual_map_entries: [],
+    manual_map_titles: [],
+};
 
-test("新地区无需登记，地图名使用名称表或 key", () => {
-    const source = {
-        region03: {
-            name: "新地区",
+function mapsFixture() {
+    const clicks = extractClicks({
+        region02: {
+            name: "武陵",
             area: {
-                map03_lv001: {
+                map02_lv011: {
                     click: [
-                        1,
-                        2,
+                        237,
+                        513,
                     ],
                 },
-                map03_lv002: {
+                indie_dg016: {
                     click: [
-                        3,
-                        4,
+                        878,
+                        529,
                     ],
                 },
-                map03_lv003: {
+                map02_lv099: {
                     click: [
-                        5,
-                        6,
+                        955,
+                        380,
                     ],
                 },
             },
         },
-    };
-    const cached = JSON.parse(JSON.stringify(extractClicks(source)));
-    const generated = buildPipeline(cached, {
-        map03_lv001: {names: {zh_cn: "名称表名称"}},
-        map03_lv002: {names: {zh_cn: "同步名称"}},
     });
-    assert.equal(
-        generated.clicks[nodeName("region03", "map03_lv001")].desc,
-        "在新地区总览界面，点击进入名称表名称地图",
-    );
-    assert.equal(generated.clicks[nodeName("region03", "map03_lv002")].desc, "在新地区总览界面，点击进入同步名称地图");
-    assert.equal(
-        generated.clicks[nodeName("region03", "map03_lv003")].desc,
-        "在新地区总览界面，点击进入map03_lv003地图",
-    );
-});
-
-test("只补缺失占位到文件末尾，保留手写 Success 和注释，并清理过期点击", () => {
-    const source = sourceFixture();
-    source.region01.area.map01_lv003 = {
-        click: [
-            5,
-            6,
+    const anchors = {
+        levels: {
+            map02_lv011: {names: {zh_cn: "旧水坝", en_us: "Old Dam"}},
+            indie_dg016: {names: {zh_cn: "遂明", en_us: "Suiming"}},
+        },
+        anchors: [
+            {level: "map02_lv011", map: "map02"},
+            {level: "indie_dg016", map: "indie_dg016"},
         ],
+        maps: {map02: {zone: "map02base"}, indie_dg016: {zone: "indie_dg016"}},
     };
-    const generated = buildPipeline(extractClicks(source), levels);
-    const external = successName("region01", "map01_lv001");
-    const local = successName("region01", "map01_lv002");
-    const missing = successName("region01", "map01_lv003");
-    const stale = nodeName("region01", "removed_map");
-    const manual = {recognition: "OCR", expected: ["手写成功确认"]};
-    const original = JSON.stringify({[stale]: {}, [local]: manual, OtherManualNode: {enabled: false}}, null, 4).replace(
-        `"${local}"`,
-        `// 保留成功节点注释\n    "${local}"`,
-    );
-    const updated = updatePipeline(original, generated, new Set([external]));
-    const nodes = parseJsonc(updated);
-    assert.equal(stale in nodes, false);
-    assert.equal(external in nodes, false);
-    assert.deepEqual(nodes[local], manual);
-    assert.deepEqual(nodes.OtherManualNode, {enabled: false});
-    assert.ok(updated.includes("// 保留成功节点注释"));
-    assert.deepEqual(nodes[missing], generated.successes[missing]);
-    assert.equal(Object.keys(nodes).at(-1), missing);
-    assert.deepEqual(Object.keys(nodes).slice(0, 3), Object.keys(generated.clicks));
-    assert.equal(updatePipeline(updated, generated, new Set([external])), updated);
-});
+    return {clicks, anchors, cores: {points: [], levels: {}, maps: {}}};
+}
 
-test("已有 Success 的占位描述、识别逻辑、启用状态和自定义内容均保留", () => {
-    const generated = buildPipeline(extractClicks(sourceFixture()), levels);
-    const next = successName("region01", "map01_lv001");
-    const placeholder = {...generated.successes[next], desc: "作者维护的目标描述；待实现地图成功确认，实现后启用"};
-    const original = `{// 保留占位注释\n"${next}": ${JSON.stringify(placeholder)}}`;
-    const updated = updatePipeline(original, generated, new Set());
-    assert.deepEqual(parseJsonc(updated)[next], placeholder);
-    assert.ok(updated.includes("// 保留占位注释"));
-    assert.equal(updatePipeline(updated, generated, new Set()), updated);
-    for (const manual of [
-        {...placeholder, recognition: {type: "OCR", param: {expected: ["枢纽区"]}}},
-        {...placeholder, enabled: true},
-        {...placeholder, desc: "作者维护的禁用节点"},
-    ]) {
-        const result = updatePipeline(JSON.stringify({[next]: manual}), generated, new Set());
-        assert.deepEqual(parseJsonc(result)[next], manual);
-    }
-});
-
-test("过期点击位于末尾时也保留 Success 的内容与注释", () => {
-    const manual = successName("region01", "map01_lv001");
-    const stale = nodeName("region01", "removed_map");
-    const updated = updatePipeline(
-        `{\n// 手写确认\n"${manual}": {"enabled": false},\n"${stale}": {}\n}`,
-        {clicks: {}, successes: {}},
-        new Set(),
-    );
-    assert.deepEqual(parseJsonc(updated), {[manual]: {enabled: false}});
-    assert.ok(updated.includes("// 手写确认"));
-});
-
-test("收集 next 和 on_error 静态引用，识别 JumpBack，忽略描述与运行时 Anchor", () => {
-    const target = nodeName("region01", "map01_lv001");
+test("按总览坐标、地图底图和关卡名称生成已接入的地图节点", () => {
+    const {clicks, anchors, cores} = mapsFixture();
+    const levels = overviewLevels(clicks, anchors, cores, settings);
+    const generated = buildOverviewClicks(clicks, levels);
     assert.deepEqual(
-        collectReferences(
-            {
-                Entry: {
-                    desc: target,
-                    next: [
-                        target,
-                        `[JumpBack]${target}`,
-                        `[Anchor]${target}`,
-                    ],
-                    on_error: target,
-                },
-            },
-            "SceneValleyIV.json",
-        ),
+        levels.map(({prefix}) => prefix),
         [
-            {target, source: "SceneValleyIV.json: Entry.next[0]"},
-            {target, source: "SceneValleyIV.json: Entry.next[1]"},
-            {target, source: "SceneValleyIV.json: Entry.on_error[0]"},
+            "WulingSuiming",
+            "WulingOldDam",
         ],
     );
-});
-
-test("地区只遗漏一张地图时，仍有外部流程引用就拒绝删除并报告引用位置", () => {
-    const complete = buildPipeline(extractClicks(sourceFixture()), levels);
-    const partialSource = sourceFixture();
-    delete partialSource.region01.area.map01_lv001;
-    const partial = buildPipeline(extractClicks(partialSource), levels);
-    const target = nodeName("region01", "map01_lv001");
-    const original = JSON.stringify({...complete.clicks, ...complete.successes});
-    for (const field of [
-        "next",
-        "on_error",
-    ]) {
-        const references = collectReferences({TheHubEntry: {[field]: [`[JumpBack]${target}`]}}, "SceneValleyIV.json");
-        assert.throws(
-            () => updatePipeline(original, partial, new Set(), references),
-            (error) => {
-                assert.match(error.message, /拒绝删除仍被流程引用/);
-                assert.ok(error.message.includes(target));
-                assert.ok(error.message.includes(`SceneValleyIV.json: TheHubEntry.${field}[0]`));
-                return true;
-            },
-        );
-    }
-});
-
-test("本文件手写流程仍有引用时拒绝删除，解除引用后正常删除并保留 Success", () => {
-    const complete = buildPipeline(extractClicks(sourceFixture()), levels);
-    const partialSource = sourceFixture();
-    delete partialSource.region01.area.map01_lv001;
-    const partial = buildPipeline(extractClicks(partialSource), levels);
-    const target = nodeName("region01", "map01_lv001");
-    const nodes = {...complete.clicks, ...complete.successes, LocalEntry: {next: [target]}};
-    assert.throws(
-        () => updatePipeline(JSON.stringify(nodes), partial, new Set()),
-        /SceneMapOverview\.json: LocalEntry\.next\[0\]/,
-    );
-    nodes.LocalEntry.next = [nodeName("region01", "map01_lv002")];
-    const updated = parseJsonc(updatePipeline(JSON.stringify(nodes), partial, new Set()));
-    assert.equal(target in updated, false);
-    assert.deepEqual(updated.LocalEntry, nodes.LocalEntry);
+    assert.equal(levels[0].level.map, "indie_dg016");
+    const damClick = nodeName("region02", "map02_lv011");
+    const confirm = successName("region02", "map02_lv011");
     assert.deepEqual(
-        updated[successName("region01", "map01_lv001")],
-        complete.successes[successName("region01", "map01_lv001")],
+        generated[damClick].action.param.target,
+        [
+            237,
+            513,
+        ],
     );
+    assert.deepEqual(generated[damClick].next, [confirm]);
+    assert.equal(generated[nodeName("region02", "map02_lv099")], undefined);
+    const {interfaces, scenes} = buildMapScenes(levels);
+    assert.deepEqual(scenes[confirm].all_of, ["InMapWulingOldDam"]);
+    const title = new RegExp(interfaces.InMapWulingOldDam.all_of[1].expected[0]);
+    assert.match("武陵 旧水坝  ", title);
+    assert.doesNotMatch("旧水坝内部", title);
+    assert.ok(interfaces.SceneEnterMapWulingOldDam.next.includes("__ScenePrivateMapAnyEnterMapWulingOldDam"));
+    assert.equal(scenes.__ScenePrivateMapOverviewEnterMapWulingOldDam.next.at(-1), damClick);
+    assert.deepEqual(scenes.__ScenePrivateMapWulingOldDamEnterWorldAnchorWithPick.all_of, ["InMapWulingOldDam"]);
+});
+
+test("手写地图接口和标题确认由各自的场景文件维护", () => {
+    const {clicks, anchors, cores} = mapsFixture();
+    const levels = overviewLevels(clicks, anchors, cores, {
+        ...settings,
+        manual_map_entries: ["map02_lv011"],
+        manual_map_titles: ["map02_lv011"],
+    });
+    const {interfaces, scenes} = buildMapScenes(levels);
+    assert.equal(interfaces.InMapWulingOldDam, undefined);
+    assert.equal(interfaces.SceneEnterMapWulingOldDam, undefined);
+    assert.equal(scenes[successName("region02", "map02_lv011")], undefined);
+    assert.ok(buildOverviewClicks(clicks, levels)[nodeName("region02", "map02_lv011")]);
+    assert.ok(interfaces.SceneEnterMapWulingSuiming);
+});
+
+test("已登记的关卡从总览移除时报告关卡编号", () => {
+    const {clicks, anchors, cores} = mapsFixture();
+    delete clicks.region02.area.map02_lv011;
+    const level = {region: "Wuling", sub_region: "OldDam", anchors: {}};
+    const config = {...settings, levels: {map02_lv011: level}};
+    assert.throws(() => overviewLevels(clicks, anchors, cores, config), /总览没有已登记的关卡 map02_lv011/);
 });

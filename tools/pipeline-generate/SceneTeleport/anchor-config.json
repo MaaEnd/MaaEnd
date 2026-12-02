@@ -1,7 +1,7 @@
 {
     "template": "anchor-template.json",
     "data": "data.mjs",
-    "outputDir": "../../../assets/resource/pipeline/SceneManager",
+    "outputDir": "../../../assets/resource/pipeline/SceneManager/Teleport",
     "outputFile": "SceneTeleportAnchor.json",
     "format": true,
     "merged": true
