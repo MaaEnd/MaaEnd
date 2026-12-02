@@ -2,10 +2,10 @@ package expendable
 
 import (
 	"encoding/json"
+	"fmt"
 	"image"
 	"strings"
 
-	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/recogtarget"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/rs/zerolog/log"
 )
@@ -69,14 +69,14 @@ func (a *ForEachAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 		}
 
 		detail, err := ctx.RunRecognition(p.Candidate, img)
-		if err != nil {
+		if err != nil || detail == nil {
 			logger.Error().Err(err).Str("candidate", p.Candidate).Msg("recognition failed")
 			return false
 		}
-		if detail == nil || !detail.Hit {
+		if !detail.Hit {
 			return true
 		}
-		selected, err := recogtarget.SelectDetail(ctx, p.Candidate, detail)
+		selected, err := selectCandidateDetail(ctx, detail, nil)
 		if err != nil {
 			logger.Error().Err(err).Str("candidate", p.Candidate).Msg("select candidate detail failed")
 			return false
@@ -102,6 +102,41 @@ func (a *ForEachAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 		}
 	}
 	return false
+}
+
+func selectCandidateDetail(ctx *maa.Context, detail *maa.RecognitionDetail, inline *maa.InlineSubRecognition) (*maa.RecognitionDetail, error) {
+	algorithm := maa.RecognitionType(detail.Algorithm)
+	if algorithm != maa.RecognitionTypeAnd && algorithm != maa.RecognitionTypeOr {
+		return detail, nil
+	}
+
+	var recognition *maa.Recognition
+	if inline != nil {
+		recognition = &inline.Recognition
+	} else {
+		node, err := ctx.GetNode(detail.Name)
+		if err != nil {
+			return nil, err
+		}
+		recognition = node.Recognition
+	}
+	if recognition == nil || recognition.Type != algorithm {
+		return nil, fmt.Errorf("invalid %s recognition definition for %q", algorithm, detail.Name)
+	}
+
+	var children []maa.SubRecognitionItem
+	var index int
+	switch param := recognition.Param.(type) {
+	case *maa.AndRecognitionParam:
+		children, index = param.AllOf, param.BoxIndex
+	case *maa.OrRecognitionParam:
+		// Or stops at its first hit, which is the last recorded child result.
+		children, index = param.AnyOf, len(detail.CombinedResult)-1
+	}
+	if index < 0 || index >= len(children) || index >= len(detail.CombinedResult) || detail.CombinedResult[index] == nil {
+		return nil, fmt.Errorf("missing %s candidate detail at index %d for %q", algorithm, index, detail.Name)
+	}
+	return selectCandidateDetail(ctx, detail.CombinedResult[index], children[index].Inline)
 }
 
 func nextUnvisitedBox(detail *maa.RecognitionDetail, visited []image.Rectangle) (maa.Rect, bool) {

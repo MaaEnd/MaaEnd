@@ -47,9 +47,9 @@ Example file: [`SubTask.json`](../../../assets/resource/pipeline/Interface/Examp
 
 ### ForEach
 
-`ForEach` runs a subtask once per candidate position in a stable layout. It takes a fresh screenshot and runs recognition after handling each item, then picks the first unvisited position in recognition order. The action succeeds when no new candidates remain and fails if a screenshot or subtask fails.
+`ForEach` runs a subtask once per candidate position in a stable layout. It takes a fresh screenshot and runs recognition after handling each item, then picks the first unvisited position in recognition order. The action succeeds when no new candidates remain and fails if a screenshot, recognition call, or subtask fails.
 
-- `candidate` names the recognition node that returns candidate boxes. For `And`, `box_index` selects the child recognition whose candidates are used.
+- `candidate` names the recognition node that returns candidate boxes. `And` selects a child by `box_index`, and `Or` selects its first matching child. The action iterates over the selected child's candidate boxes.
 - `task` names the Pipeline entry for processing one item. Each invocation sets the entry recognition to `DirectHit` with the candidate box as its ROI. Later nodes in the subtask can use the entry name to reference that box.
 
 Candidate positions should remain stable within one invocation. Start a new invocation after scrolling or reordering the candidates.
