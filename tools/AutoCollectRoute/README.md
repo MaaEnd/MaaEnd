@@ -8,7 +8,7 @@ uv run autocollect-route
 
 服务仅监听 `127.0.0.1`，默认端口 `8780`（被占用时顺延），启动后自动打开浏览器；`--port PORT` 指定首选端口，`--no-browser` 仅启动服务。
 
-采集物与传送点数据读取 `tools/zmdmap/data/collect_points.json` 与 `teleport_anchors.json`，传送入口名读取 `tools/pipeline-generate/SceneTeleport/anchors.json`。采集物的类型表（名称、图标、采集动作、产物分类）与点位高度由 zmdmap 的 `collect_points` 数据集生成，本地数据缺少这些字段时执行 `uv run zmdmap generate --only collect_points` 重新生成。排序与路线展开依赖 navmesh 包 `assets/resource/model/map/navmesh/base.nav.gz`。
+采集物与传送点数据读取 `tools/zmdmap/data/collect_points.json` 与 `teleport_anchors.json`。地图配置与传送入口名分别来自传送生成器的 `settings.json` 和 `anchors.json`。采集物的类型表（名称、图标、采集动作、产物分类）与点位高度由 zmdmap 的 `collect_points` 数据集生成，本地数据缺少这些字段时执行 `uv run zmdmap generate --only collect_points` 重新生成。排序与路线展开依赖 navmesh 包 `assets/resource/model/map/navmesh/base.nav.gz`。
 
 地图前端与寻路查询复用 [MapNavigator](../MapNavigator/README.md)：地图交互、工具条、状态栏以及路线与运行时展开的绘制均与路径编辑器一致，navmesh 查询使用同一个后端模块。本工具仅包含采集业务：`route_builder.py` 负责排序并生成路线，`route_reader.py` 读取已登记的路线，`registry.py` 按路线登记表生成任务注册，`server.py` 提供接口，`web/` 为页面。
 

@@ -374,12 +374,16 @@ class TextPhase(msgspec.Struct, frozen=True, rename="camel"):
 
 
 class LevelMapElement(msgspec.Struct, frozen=True, rename="camel"):
-    """``UILevelMapLoadConfig`` 里 ``staticElements`` 的一个元素（只用地名标签）。"""
+    """``UILevelMapLoadConfig`` 里 ``staticElements`` 的一个元素。"""
 
     type: int = 0
-    """元素类型；2 是地名标签"""
+    """元素类型；2 是地名标签，3 是基建核心，4 是据点"""
     position: Position3 = Position3()
-    """世界坐标，用来找离营地最近的标签"""
+    """地图标记的世界坐标"""
+    region_level_id: str = ""
+    """基建核心所属关卡"""
+    settlement_id: str = ""
+    """据点 ID，对应 SettlementBasicDataTable"""
     text_id: str = ""
     """默认的文本 key"""
     text_phases: list[TextPhase] = msgspec.field(default_factory=list[TextPhase])

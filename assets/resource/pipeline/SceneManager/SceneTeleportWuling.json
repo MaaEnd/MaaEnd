@@ -1,5 +1,4 @@
 {
-    // 坐标是底图像素（与 BaseNav 顶点同一平面）。
     "__ScenePrivateMapUnknownEnterWorldWulingWulingCityCoreTry1": {
         "desc": "在地图界面找锚点 (武陵城核心区)",
         "recognition": "And",
@@ -245,74 +244,6 @@
         "next": [
             "__ScenePrivateMapTeleportConfirmWithSwipeAnchorClear"
         ]
-    },
-    "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityCore": {
-        "desc": "在地图界面找锚点 (武陵城-核心区)",
-        "recognition": "Custom",
-        "custom_recognition": "MapFind",
-        "custom_recognition_param": {
-            "zone": "Wuling",
-            "icon": "Core",
-            "at": [
-                732.2,
-                1319.2
-            ]
-        },
-        "pre_delay": 0,
-        "action": "Click",
-        "anchor": {
-            "__ScenePrivateMapTeleportPickAnchor": ""
-        },
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "[JumpBack]__ScenePrivateMapTeleportChoose",
-            "[JumpBack]__ScenePrivateMapMarkerPanelClose",
-            "__ScenePrivateMapTeleportConfirm",
-            "__ScenePrivateMapTeleportSuccess"
-        ],
-        "focus": {
-            "Node.Action.Succeeded": {
-                "trace": true
-            },
-            "Node.Action.Failed": {
-                "trace": true
-            }
-        }
-    },
-    "__ScenePrivateMapWulingMarkerStoneEnterWorldWulingMarkerStoneCore": {
-        "desc": "在地图界面找锚点 (首墩-核心区)",
-        "recognition": "Custom",
-        "custom_recognition": "MapFind",
-        "custom_recognition_param": {
-            "zone": "Wuling",
-            "icon": "Core",
-            "at": [
-                716.1,
-                2357.7
-            ]
-        },
-        "pre_delay": 0,
-        "action": "Click",
-        "anchor": {
-            "__ScenePrivateMapTeleportPickAnchor": ""
-        },
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "[JumpBack]__ScenePrivateMapTeleportChoose",
-            "[JumpBack]__ScenePrivateMapMarkerPanelClose",
-            "__ScenePrivateMapTeleportConfirm",
-            "__ScenePrivateMapTeleportSuccess"
-        ],
-        "focus": {
-            "Node.Action.Succeeded": {
-                "trace": true
-            },
-            "Node.Action.Failed": {
-                "trace": true
-            }
-        }
     },
     "__ScenePrivateMapUnknownEnterWorldWulingMarkerStoneCoreTry1": {
         "desc": "在地图界面找锚点 (首墩核心区)",

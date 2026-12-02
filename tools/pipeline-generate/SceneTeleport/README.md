@@ -1,13 +1,17 @@
-# 传送锚点
+# 地图传送点
 
-按 zmdmap 的营地数据（`tools/zmdmap/data/teleport_anchors.json`）批量生成大地图上普通传送锚点的节点：
+普通锚点、基建核心和据点使用 zmdmap 换算好的底图坐标。传送时由 `MapFind` 确认画面上的图标。
+
+生成文件统一放在 `assets/resource/pipeline/SceneManager/Teleport/`。
 
 | 文件 | 内容 |
 | --- | --- |
-| `assets/resource/pipeline/SceneManager/SceneTeleportAnchor.json` | 在大地图上确认锚点并点击的 `MapFind` 节点 |
-| `assets/resource/pipeline/Interface/SceneTeleportAnchor.json` | 对外入口 `SceneEnterWorld<大区><子区域><地名>` |
+| `SceneMapOverview.json` | 从地图总览点击并确认进入地图的节点 |
+| `SceneTeleportAnchor.json` | 在大地图上确认传送图标并点击的 `MapFind` 节点 |
+| `Interface/SceneMapRegions.json` | 地图识别和进入地图的接口 |
+| `Interface/SceneTeleportAnchor.json` | 普通锚点、基建核心和据点的传送入口 |
 
-两份文件每次整份重写，不要手改。基建传送点等其它图标的节点仍手写在 `SceneTeleport<大区>.json` 与 `Interface/Scene<大区>.json`。
+生成器每次完整重写这四份文件。帝江号的模板和其他需要人工维护的流程在场景配置中编辑。 [帝江号截图节点](../../../assets/resource/pipeline/SceneManager/SceneTeleportDijiang.json) · [手写地图识别](../../../assets/resource/pipeline/Interface/InScene/Region.json)
 
 ## 运行方式
 
@@ -16,14 +20,12 @@
 pnpm generate:SceneTeleport
 ```
 
-依次执行：只取营地数据（`fetch:zmdmap --only teleport_anchors`）→ `sync-anchors.mjs` 把新出现的营地追加进 `anchors.json` → 渲染上面两份 Pipeline。
+命令下载地图总览、营地和核心数据，登记新增地图和营地，生成地图确认与传送节点。 [地图总览生成规则](../MapOverview/README.md)
 
-## `anchors.json`
+## 配置和名称表
 
-- `regions`：大区 → 底图（`map`）、`MapFind` 用的区域名（`zone`）、desc 里的大区名（`name`）。
-- `levels`：关卡 → 所属大区（`region`）、子区域名（`sub_region`，拼进节点名）、`anchors`（地名 → 营地 ID）。
-  地名就是入口节点名末尾那段，其它任务按名字引用入口，已登记的地名不要改。新营地由同步脚本按所在区域的英文名起名，同一子区域里重名的按相对方位加 `North` / `South` / `East` / `West`，仍撞名再接数字；登记后游戏改译名也不跟着变。
-- `manual`：仍由手写节点处理的营地，只占名字、不生成。
+- `settings.json` 由人工维护，记录大区映射，以及交由手写场景处理的地图入口、标题规则和历史核心入口。历史核心入口引用生成的坐标识别节点。
+- `anchors.json` 由同步脚本登记关卡编号、营地编号及入口名称。遂明等独立地图使用 `map` 字段记录自己的底图。营地重名时按方位和数字区分，已登记的名称供其他任务长期引用。
 
 ## desc
 
@@ -31,10 +33,4 @@ pnpm generate:SceneTeleport
 
 ## 新增子区域
 
-游戏开放新的子区域时，同步脚本会提示该关卡的营地没有登记子区域。先补齐这片子区域的地图节点：
-
-1. `Interface/Scene<大区>.json`：`SceneEnterMap<大区><子区域>`；
-2. `SceneManager/Scene<大区>.json`：切到该子区域地图的节点与 `__ScenePrivateMap<大区><子区域>EnterWorldAnchorWithPick`；
-3. `Interface/InScene/Region.json`：`InMap<大区><子区域>`。
-
-再在 `levels` 里登记该关卡，重新运行 `pnpm generate:SceneTeleport`。
+只要子区域出现在已接入地区的地图总览里，并且有可识别的底图和关卡名，生成器就会登记关卡并生成地图入口。总桩办公室与首墩内部等经父地图打开的子图需要各自的切图按钮识别。

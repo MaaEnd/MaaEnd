@@ -1,0 +1,346 @@
+{
+    "InMapValleyIVTheHub": {
+        "desc": "在四号谷地-枢纽区地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "枢纽区",
+                    "樞紐區",
+                    "(?i)The\\s*Hub",
+                    "中枢エリア",
+                    "거점 지역"
+                ]
+            }
+        ]
+    },
+    "InMapValleyIVValleyPass": {
+        "desc": "在四号谷地-谷地通道地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "谷地通道",
+                    "(?i)Valley\\s*Pass",
+                    "谷地通路",
+                    "협곡길"
+                ]
+            }
+        ]
+    },
+    "InMapValleyIVAburreyQuarry": {
+        "desc": "在四号谷地-阿伯莉采石场地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "阿伯莉采石场",
+                    "阿伯莉採石場",
+                    "(?i)Aburrey\\s*Quarry",
+                    "アブリー採石場",
+                    "아부레이 채석장"
+                ]
+            }
+        ]
+    },
+    "InMapValleyIVOriginLodespring": {
+        "desc": "在四号谷地-矿脉源区地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "矿脉源区",
+                    "礦脈源區",
+                    "(?i)Origin\\s*Lodespring",
+                    "鉱山エリア",
+                    "광맥 구역"
+                ]
+            }
+        ]
+    },
+    "InMapValleyIVPowerPlateau": {
+        "desc": "在四号谷地-供能高地地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "供能高地",
+                    "(?i)Power\\s*Plateau",
+                    "エネルギー高地",
+                    "에너지 공급 고지"
+                ]
+            }
+        ]
+    },
+    "InMapWulingSuiming": {
+        "desc": "在武陵-遂明地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "^.*遂明\\s*$",
+                    "(?i)^.*Suiming\\s*$",
+                    "^.*수명\\s*$"
+                ]
+            }
+        ]
+    },
+    "SceneEnterMapWulingSuiming": {
+        "desc": "从任意界面进入武陵-遂明地图界面",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMapWulingSuiming",
+            "[JumpBack]SceneEnterMapAny"
+        ]
+    },
+    "InMapWulingJingyuValley": {
+        "desc": "在武陵-景玉谷地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "景玉谷",
+                    "(?i)Jingyu\\s*Valley",
+                    "경옥 골짜기"
+                ]
+            }
+        ]
+    },
+    "InMapWulingWulingCity": {
+        "desc": "在武陵-武陵城地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "武陵城",
+                    "(?i)Wuling\\s*City",
+                    "무릉성"
+                ]
+            }
+        ]
+    },
+    "InMapWulingQingboStockade": {
+        "desc": "在武陵-清波寨地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "清波寨",
+                    "(?i)Qingbo\\s*Stockade",
+                    "清波砦",
+                    "청파채"
+                ]
+            }
+        ]
+    },
+    "InMapWulingTestArea": {
+        "desc": "在武陵-试验园区地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "试验园区",
+                    "實驗園區",
+                    "(?i)Test\\s*Area",
+                    "実験区域",
+                    "실험 구역"
+                ]
+            }
+        ]
+    },
+    "InMapWulingSwordVaultDale": {
+        "desc": "在武陵-藏剑谷地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "藏剑谷",
+                    "藏劍谷",
+                    "(?i)Sword\\s*Vault\\s*Dale",
+                    "蔵剣谷",
+                    "장검 골짜기"
+                ]
+            }
+        ]
+    },
+    "InMapWulingYinglungPass": {
+        "desc": "在武陵-应龙关地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "应龙关",
+                    "應龍關",
+                    "(?i)Yinglung\\s*Pass",
+                    "応龍関",
+                    "응룡 관문"
+                ]
+            }
+        ]
+    },
+    "InMapWulingNorthWulingExclusionZone": {
+        "desc": "在武陵-北部禁区地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "北部禁区",
+                    "北部禁區",
+                    "(?i)North\\s*Wuling\\s*Exclusion\\s*Zone",
+                    "北部封鎖区域",
+                    "북쪽 금지 구역"
+                ]
+            }
+        ]
+    },
+    "InMapWulingSnowyForest": {
+        "desc": "在武陵-雪松林地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "雪松林",
+                    "(?i)Snowy\\s*Forest",
+                    "눈 덮인 소나무 숲"
+                ]
+            }
+        ]
+    },
+    "InMapWulingSisPainting": {
+        "desc": "在武陵-祀的画地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "祀的画",
+                    "祀的畫",
+                    "(?i)Si's\\s*Painting",
+                    "スーの絵",
+                    "사의 그림"
+                ]
+            }
+        ]
+    }
+}

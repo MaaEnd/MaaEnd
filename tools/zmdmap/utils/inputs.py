@@ -80,6 +80,10 @@ class JsonData:
         """``UILevelMapLoadConfig/<level_id>.json`` 类型化解码。"""
         return load_level(self._root, level_id, model)
 
+    def map_level_ids(self) -> list[str]:
+        """有地图配置的关卡 ID，按名称排序。"""
+        return sorted(path.stem for path in (self._root / "UILevelMapLoadConfig").glob("*.json"))
+
     def interactive_templates(self, prefix: str = "") -> Iterator[InteractiveTemplate]:
         """``Interactive/InteractiveData/data_<prefix>*.json`` 里的交互模板。"""
         directory = self._root / "Interactive" / "InteractiveData"
