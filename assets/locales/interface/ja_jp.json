@@ -3058,6 +3058,7 @@
     "task.UmbralMonument.focus.all_cleared": "ノーマルステージはすべてクリア済みのため、タスクを終了します",
     "task.UmbralMonument.focus.retry_exhausted": "このステージの再挑戦回数の上限に達したため、タスクを終了します",
     "task.UmbralMonument.focus.stage_cleared": "ステージをクリアしました",
+    "task.UmbralMonument.focus.unsupported": "この映像の記念碑はまだ対応していません",
     "task.UmbralMonument.label": "🗿映像の記念碑",
     "task.UseConsumable.focus.tactical_item_not_found": "補充する戦術アイテムが見つかりませんでした。",
     "task.UseConsumable.focus.usable_item_not_found": "該当する消耗品が見つからないため、使用フローを続行します。",

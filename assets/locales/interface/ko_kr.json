@@ -3058,6 +3058,7 @@
     "task.UmbralMonument.focus.all_cleared": "일반 스테이지 모두 클리어, 작업 종료",
     "task.UmbralMonument.focus.retry_exhausted": "이 스테이지의 재도전 횟수 소진, 작업 종료",
     "task.UmbralMonument.focus.stage_cleared": "스테이지 클리어",
+    "task.UmbralMonument.focus.unsupported": "이 그림자 이정표는 아직 지원하지 않습니다",
     "task.UmbralMonument.label": "🗿그림자 이정표",
     "task.UseConsumable.focus.tactical_item_not_found": "보충할 전술 아이템을 찾지 못했습니다.",
     "task.UseConsumable.focus.usable_item_not_found": "해당 소모품을 찾지 못해 사용 절차를 계속 진행합니다.",
