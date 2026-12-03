@@ -32,6 +32,7 @@
             "[JumpBack]__AutoCollectWulingGlowbugDispatch",
             "[JumpBack]__AutoCollectWulingScorchbugDispatch",
             "[JumpBack]__AutoCollectWulingFarmerCrateDispatch",
+            "[JumpBack]__AutoCollectWulingLoquaciousShroomDispatch",
             "AutoCollectAfterStashBackpack"
         ]
     },
@@ -70,6 +71,7 @@
             "[JumpBack]__AutoCollectWulingGlowbugSkipped",
             "[JumpBack]__AutoCollectWulingScorchbugSkipped",
             "[JumpBack]__AutoCollectWulingFarmerCrateSkipped",
+            "[JumpBack]__AutoCollectWulingLoquaciousShroomSkipped",
             "AutoCollectInventoryReleaseSnapshot"
         ]
     },
@@ -1410,6 +1412,56 @@
             "Node.Recognition.Succeeded": "$task.AutoCollect.item.item_corp_potato_1.skipped"
         }
     },
+    "__AutoCollectWulingLoquaciousShroomDispatch": {
+        "desc": "健谈的蘑菇调度入口：勾选后启用，依次执行名下路线",
+        "enabled": false,
+        "max_hit": 1,
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]__AutoCollectWulingLoquaciousShroom1Run",
+            "[JumpBack]__AutoCollectWulingLoquaciousShroom2Run",
+            "[JumpBack]__AutoCollectWulingLoquaciousShroom3Run",
+            "AutoCollectEnd"
+        ]
+    },
+    "__AutoCollectWulingLoquaciousShroomSkipped": {
+        "desc": "健谈的蘑菇目标库存预判：已达标时停用调度入口",
+        "enabled": false,
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "ItemQuantitySatisfied",
+                "custom_recognition_param": {
+                    "expression": "!({item_plant_grass_spmushroom_1}>=0)",
+                    "notify_ui": false
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "__AutoCollectWulingLoquaciousShroomDispatch": {
+                            "enabled": false
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "focus": {
+            "Node.Recognition.Succeeded": "$task.AutoCollect.item.item_plant_grass_spmushroom_1.skipped"
+        }
+    },
     "__AutoCollectValleyIVChrysodendra1Run": {
         "desc": "执行路线 纯晶多齿叶，同一轮只执行一次，失败计入汇总",
         "max_hit": 1,
@@ -2464,6 +2516,102 @@
         "rate_limit": 0,
         "focus": {
             "Node.Recognition.Succeeded": "$task.AutoCollect.route.WulingCosmagaric2.failed"
+        }
+    },
+    "__AutoCollectWulingLoquaciousShroom1Run": {
+        "desc": "执行路线 健谈的蘑菇（路线1），同一轮只执行一次，失败计入汇总",
+        "max_hit": 1,
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "FailureCollectorRunTask",
+                "custom_action_param": {
+                    "key": "AutoCollect",
+                    "task": "AutoCollectWulingLoquaciousShroom1Start",
+                    "failure_task": "__AutoCollectWulingLoquaciousShroom1Failed"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoCollectMidSweepStashCheck",
+            "AutoCollectEnd"
+        ]
+    },
+    "__AutoCollectWulingLoquaciousShroom1Failed": {
+        "desc": "路线 健谈的蘑菇（路线1） 失败提示",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "focus": {
+            "Node.Recognition.Succeeded": "$task.AutoCollect.route.WulingLoquaciousShroom1.failed"
+        }
+    },
+    "__AutoCollectWulingLoquaciousShroom2Run": {
+        "desc": "执行路线 健谈的蘑菇（路线2），同一轮只执行一次，失败计入汇总",
+        "max_hit": 1,
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "FailureCollectorRunTask",
+                "custom_action_param": {
+                    "key": "AutoCollect",
+                    "task": "AutoCollectWulingLoquaciousShroom2Start",
+                    "failure_task": "__AutoCollectWulingLoquaciousShroom2Failed"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoCollectMidSweepStashCheck",
+            "AutoCollectEnd"
+        ]
+    },
+    "__AutoCollectWulingLoquaciousShroom2Failed": {
+        "desc": "路线 健谈的蘑菇（路线2） 失败提示",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "focus": {
+            "Node.Recognition.Succeeded": "$task.AutoCollect.route.WulingLoquaciousShroom2.failed"
+        }
+    },
+    "__AutoCollectWulingLoquaciousShroom3Run": {
+        "desc": "执行路线 健谈的蘑菇（路线3），同一轮只执行一次，失败计入汇总",
+        "max_hit": 1,
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "FailureCollectorRunTask",
+                "custom_action_param": {
+                    "key": "AutoCollect",
+                    "task": "AutoCollectWulingLoquaciousShroom3Start",
+                    "failure_task": "__AutoCollectWulingLoquaciousShroom3Failed"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoCollectMidSweepStashCheck",
+            "AutoCollectEnd"
+        ]
+    },
+    "__AutoCollectWulingLoquaciousShroom3Failed": {
+        "desc": "路线 健谈的蘑菇（路线3） 失败提示",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "focus": {
+            "Node.Recognition.Succeeded": "$task.AutoCollect.route.WulingLoquaciousShroom3.failed"
         }
     }
 }

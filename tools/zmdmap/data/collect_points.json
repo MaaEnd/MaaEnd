@@ -1,6 +1,6 @@
 {
-    "version": "1.6.4+11262943-8",
-    "sha256": "5b27c2ca4a54e1ce22845f5749795637f29b91d2b9b36a758bd63e9f66b2b4a5",
+    "version": "1.7.2+12190603-5",
+    "sha256": "03fe0c4029d7661cc64526ab36302801350dfaa9e4fdfe2c10a0bf6af9d0616a",
     "types": {
         "int_doodad_bbflower_1": {
             "names": {
@@ -501,7 +501,7 @@
                 "zh_tw": "玉米汁",
                 "en_us": "Corn Juice",
                 "ja_jp": "コーンジュース",
-                "ko_kr": "옥수수즙"
+                "ko_kr": "옥수수 주스"
             },
             "icon": "item_inn_drink_3",
             "item_type": "ConsumableItem",
@@ -545,7 +545,7 @@
                 "zh_tw": "禽蛋",
                 "en_us": "Egg",
                 "ja_jp": "卵",
-                "ko_kr": "파울비스트의 알"
+                "ko_kr": "알"
             },
             "icon": "item_ranch_egg_1",
             "item_type": "Material",
@@ -683,6 +683,28 @@
             "item_type": "Material",
             "showing_type": "Plant",
             "rarity": 2
+        },
+        "int_doodad_grass_spmushroom_1": {
+            "names": {
+                "zh_cn": "健谈的蘑菇",
+                "zh_tw": "健談的蘑菇",
+                "en_us": "Loquacious Shroom",
+                "ja_jp": "おしゃべりキノコ",
+                "ko_kr": "수다쟁이 버섯"
+            },
+            "action": "COLLECT",
+            "item": "item_plant_grass_spmushroom_1",
+            "item_names": {
+                "zh_cn": "健谈的蘑菇",
+                "zh_tw": "健談的蘑菇",
+                "en_us": "Loquacious Shroom",
+                "ja_jp": "おしゃべりキノコ",
+                "ko_kr": "수다쟁이 버섯"
+            },
+            "icon": "item_plant_grass_spmushroom_1",
+            "item_type": "Material",
+            "showing_type": "Plant",
+            "rarity": 1
         },
         "int_doodad_insect_1": {
             "names": {
@@ -18674,7 +18696,7 @@
             "id": "10100010280",
             "detail_id": "int_doodad_grass_1",
             "map": "map02",
-            "u": 1059.683,
+            "u": 1059.682,
             "y": 228.812,
             "v": 2571.352
         },
@@ -19018,7 +19040,7 @@
             "id": "10100010326",
             "detail_id": "int_doodad_grade",
             "map": "map02",
-            "u": 1091.933,
+            "u": 1091.932,
             "y": 242.725,
             "v": 2094.398
         },
@@ -19650,7 +19672,7 @@
             "id": "10100010411",
             "detail_id": "int_doodad_grade",
             "map": "map02",
-            "u": 1096.75,
+            "u": 1096.751,
             "y": 235.69,
             "v": 2345.907
         },
@@ -20674,7 +20696,7 @@
             "id": "10200160171",
             "detail_id": "int_doodad_grass_spc_1",
             "map": "map02",
-            "u": 1116.817,
+            "u": 1116.818,
             "y": 236.107,
             "v": 793.028
         },
@@ -21506,7 +21528,7 @@
             "id": "22800173011",
             "detail_id": "int_doodad_crylplant_2_1",
             "map": "map02",
-            "u": 1028.75,
+            "u": 1028.749,
             "y": 275.24,
             "v": 1705.868
         },
@@ -26666,7 +26688,7 @@
             "id": "22800610002",
             "detail_id": "int_doodad_grass_spc_once_2",
             "map": "map02",
-            "u": 1036.192,
+            "u": 1036.193,
             "y": 276.657,
             "v": 1744.253
         },
@@ -28962,9 +28984,9 @@
             "id": "23100480123",
             "detail_id": "int_doodad_insect_2",
             "map": "map02",
-            "u": 1823.175,
-            "y": 306.33,
-            "v": 450.075
+            "u": 1823.312,
+            "y": 306.128,
+            "v": 448.292
         },
         {
             "id": "23100480124",
@@ -45205,6 +45227,4062 @@
             "u": 1985.757,
             "y": 246.845,
             "v": 424.413
+        },
+        {
+            "id": "42200041051",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 362.702,
+            "y": 230.501,
+            "v": 2816.467
+        },
+        {
+            "id": "42200041052",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 220.609,
+            "y": 327.648,
+            "v": 2781.418
+        },
+        {
+            "id": "42200041068",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 429.216,
+            "y": 292.811,
+            "v": 2547.088
+        },
+        {
+            "id": "42200041069",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 354.424,
+            "y": 179.751,
+            "v": 2824.392
+        },
+        {
+            "id": "42200041070",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 430.221,
+            "y": 292.803,
+            "v": 2546.304
+        },
+        {
+            "id": "42200041072",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 353.358,
+            "y": 179.751,
+            "v": 2823.935
+        },
+        {
+            "id": "42200041085",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 219.72,
+            "y": 327.648,
+            "v": 2780.887
+        },
+        {
+            "id": "42200041090",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 221.617,
+            "y": 327.648,
+            "v": 2782.089
+        },
+        {
+            "id": "42200041116",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 225.727,
+            "y": 289.12,
+            "v": 2697.562
+        },
+        {
+            "id": "42200041120",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 224.659,
+            "y": 289.12,
+            "v": 2697.187
+        },
+        {
+            "id": "42200041122",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 329.004,
+            "y": 199.215,
+            "v": 2782.296
+        },
+        {
+            "id": "42200041134",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 362.13,
+            "y": 179.751,
+            "v": 2819.662
+        },
+        {
+            "id": "42200041135",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 352.118,
+            "y": 179.751,
+            "v": 2824.62
+        },
+        {
+            "id": "42200041140",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 362.233,
+            "y": 230.501,
+            "v": 2817.829
+        },
+        {
+            "id": "42200041144",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 295.772,
+            "y": 289.336,
+            "v": 2717.696
+        },
+        {
+            "id": "42200041145",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 296.477,
+            "y": 289.336,
+            "v": 2716.463
+        },
+        {
+            "id": "42200041161",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 230.361,
+            "y": 355.448,
+            "v": 2639.595
+        },
+        {
+            "id": "42200041162",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 231.517,
+            "y": 355.488,
+            "v": 2641.215
+        },
+        {
+            "id": "42200041163",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 231.863,
+            "y": 355.448,
+            "v": 2640.12
+        },
+        {
+            "id": "42200041184",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 247.911,
+            "y": 326.941,
+            "v": 2717.691
+        },
+        {
+            "id": "42200041188",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 257.388,
+            "y": 328.134,
+            "v": 2809.942
+        },
+        {
+            "id": "42200041189",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 256.249,
+            "y": 328.134,
+            "v": 2810.264
+        },
+        {
+            "id": "42200041232",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 330.578,
+            "y": 199.215,
+            "v": 2781.359
+        },
+        {
+            "id": "42200041233",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 360.464,
+            "y": 179.751,
+            "v": 2819.142
+        },
+        {
+            "id": "42200041234",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 361.019,
+            "y": 179.751,
+            "v": 2820.151
+        },
+        {
+            "id": "42200041236",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 294.493,
+            "y": 289.227,
+            "v": 2717.854
+        },
+        {
+            "id": "42200041283",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 431.555,
+            "y": 184.93,
+            "v": 2702.245
+        },
+        {
+            "id": "42200041285",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 430.917,
+            "y": 185.012,
+            "v": 2700.942
+        },
+        {
+            "id": "42200041299",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 389.183,
+            "y": 295.8,
+            "v": 2715.705
+        },
+        {
+            "id": "42200041300",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 389.775,
+            "y": 295.825,
+            "v": 2714.55
+        },
+        {
+            "id": "42200041311",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 189.813,
+            "y": 212.333,
+            "v": 2749.442
+        },
+        {
+            "id": "42200041312",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 188.655,
+            "y": 212.343,
+            "v": 2748.446
+        },
+        {
+            "id": "42200041314",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 169.733,
+            "y": 211.161,
+            "v": 2725.387
+        },
+        {
+            "id": "42200041315",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 169.947,
+            "y": 211.2,
+            "v": 2726.976
+        },
+        {
+            "id": "42200041316",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 126.027,
+            "y": 211.172,
+            "v": 2733.107
+        },
+        {
+            "id": "42200041317",
+            "detail_id": "int_doodad_grade",
+            "map": "map02",
+            "u": 125.963,
+            "y": 211.172,
+            "v": 2731.823
+        },
+        {
+            "id": "42200071029",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 284.815,
+            "y": 262.9,
+            "v": 2781.644
+        },
+        {
+            "id": "42200071030",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 283.242,
+            "y": 261.426,
+            "v": 2781.526
+        },
+        {
+            "id": "42200071031",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 197.708,
+            "y": 327.663,
+            "v": 2716.751
+        },
+        {
+            "id": "42200071032",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 197.852,
+            "y": 327.663,
+            "v": 2715.326
+        },
+        {
+            "id": "42200071036",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 159.476,
+            "y": 318.382,
+            "v": 2712.319
+        },
+        {
+            "id": "42200071037",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 160.435,
+            "y": 318.366,
+            "v": 2712.907
+        },
+        {
+            "id": "42200071038",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 152.848,
+            "y": 319.81,
+            "v": 2704.975
+        },
+        {
+            "id": "42200071039",
+            "detail_id": "int_doodad_grass_spc_1",
+            "map": "map02",
+            "u": 134.869,
+            "y": 318.296,
+            "v": 2713.301
+        },
+        {
+            "id": "42200071040",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 133.239,
+            "y": 318.296,
+            "v": 2712.348
+        },
+        {
+            "id": "42200071041",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 136.747,
+            "y": 318.277,
+            "v": 2712.855
+        },
+        {
+            "id": "42200071042",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 126.612,
+            "y": 318.724,
+            "v": 2711.198
+        },
+        {
+            "id": "42200071043",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 130.92,
+            "y": 307.203,
+            "v": 2732.558
+        },
+        {
+            "id": "42200071044",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 138.663,
+            "y": 307.162,
+            "v": 2728.573
+        },
+        {
+            "id": "42200071045",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 153.168,
+            "y": 307.274,
+            "v": 2729.657
+        },
+        {
+            "id": "42200071046",
+            "detail_id": "int_doodad_grass_spc_1",
+            "map": "map02",
+            "u": 152.037,
+            "y": 307.268,
+            "v": 2729.324
+        },
+        {
+            "id": "42200071047",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 136.884,
+            "y": 307.313,
+            "v": 2739.209
+        },
+        {
+            "id": "42200071048",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 137.542,
+            "y": 307.236,
+            "v": 2741.218
+        },
+        {
+            "id": "42200071049",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 141.681,
+            "y": 307.313,
+            "v": 2745.974
+        },
+        {
+            "id": "42200071050",
+            "detail_id": "int_doodad_core_plant_rabbithole",
+            "map": "map02",
+            "u": 432.8,
+            "y": 215.908,
+            "v": 2799.962
+        },
+        {
+            "id": "42200071051",
+            "detail_id": "int_doodad_crylplant_1_1",
+            "map": "map02",
+            "u": 433.561,
+            "y": 215.908,
+            "v": 2805.569
+        },
+        {
+            "id": "42200071052",
+            "detail_id": "int_doodad_crylplant_1_1",
+            "map": "map02",
+            "u": 436.231,
+            "y": 215.908,
+            "v": 2803.809
+        },
+        {
+            "id": "42200071053",
+            "detail_id": "int_doodad_crylplant_1_1",
+            "map": "map02",
+            "u": 438.68,
+            "y": 215.908,
+            "v": 2801.23
+        },
+        {
+            "id": "42200071054",
+            "detail_id": "int_doodad_crylplant_1_1",
+            "map": "map02",
+            "u": 438.687,
+            "y": 215.908,
+            "v": 2798.893
+        },
+        {
+            "id": "42200071055",
+            "detail_id": "int_doodad_crylplant_1_1",
+            "map": "map02",
+            "u": 432.005,
+            "y": 215.908,
+            "v": 2795.09
+        },
+        {
+            "id": "42200071056",
+            "detail_id": "int_doodad_crylplant_1_1",
+            "map": "map02",
+            "u": 428.64,
+            "y": 215.908,
+            "v": 2794.317
+        },
+        {
+            "id": "42200071057",
+            "detail_id": "int_doodad_crylplant_1_1",
+            "map": "map02",
+            "u": 436.288,
+            "y": 215.908,
+            "v": 2796.265
+        },
+        {
+            "id": "42200071058",
+            "detail_id": "int_doodad_crylplant_1_1",
+            "map": "map02",
+            "u": 435.841,
+            "y": 215.908,
+            "v": 2793.118
+        },
+        {
+            "id": "42200071059",
+            "detail_id": "int_doodad_crylplant_1_1",
+            "map": "map02",
+            "u": 434.202,
+            "y": 215.908,
+            "v": 2797.113
+        },
+        {
+            "id": "42200071060",
+            "detail_id": "int_doodad_crylplant_1_1",
+            "map": "map02",
+            "u": 437.495,
+            "y": 215.908,
+            "v": 2800.571
+        },
+        {
+            "id": "42200071061",
+            "detail_id": "int_doodad_core_plant_rabbithole",
+            "map": "map02",
+            "u": 434.907,
+            "y": 219.985,
+            "v": 2710.651
+        },
+        {
+            "id": "42200071062",
+            "detail_id": "int_doodad_crylplant_2_3",
+            "map": "map02",
+            "u": 437.28,
+            "y": 219.985,
+            "v": 2718.839
+        },
+        {
+            "id": "42200071063",
+            "detail_id": "int_doodad_crylplant_2_3",
+            "map": "map02",
+            "u": 439.205,
+            "y": 219.985,
+            "v": 2710.992
+        },
+        {
+            "id": "42200071064",
+            "detail_id": "int_doodad_crylplant_2_3",
+            "map": "map02",
+            "u": 440.713,
+            "y": 219.985,
+            "v": 2715.341
+        },
+        {
+            "id": "42200071065",
+            "detail_id": "int_doodad_crylplant_2_3",
+            "map": "map02",
+            "u": 442.053,
+            "y": 219.985,
+            "v": 2710.76
+        },
+        {
+            "id": "42200071066",
+            "detail_id": "int_doodad_crylplant_2_3",
+            "map": "map02",
+            "u": 438.431,
+            "y": 219.985,
+            "v": 2707.219
+        },
+        {
+            "id": "42200071067",
+            "detail_id": "int_doodad_crylplant_2_3",
+            "map": "map02",
+            "u": 429.916,
+            "y": 219.985,
+            "v": 2711.38
+        },
+        {
+            "id": "42200071068",
+            "detail_id": "int_doodad_crylplant_2_3",
+            "map": "map02",
+            "u": 433.989,
+            "y": 219.985,
+            "v": 2706.003
+        },
+        {
+            "id": "42200071069",
+            "detail_id": "int_doodad_crylplant_2_3",
+            "map": "map02",
+            "u": 436.238,
+            "y": 219.985,
+            "v": 2713.676
+        },
+        {
+            "id": "42200071070",
+            "detail_id": "int_doodad_crylplant_2_3",
+            "map": "map02",
+            "u": 439.483,
+            "y": 219.985,
+            "v": 2712.86
+        },
+        {
+            "id": "42200071071",
+            "detail_id": "int_doodad_crylplant_2_3",
+            "map": "map02",
+            "u": 440.979,
+            "y": 219.985,
+            "v": 2713.441
+        },
+        {
+            "id": "42200071072",
+            "detail_id": "int_doodad_spcstone_1_1",
+            "map": "map02",
+            "u": 217.65,
+            "y": 318.746,
+            "v": 2737.002
+        },
+        {
+            "id": "42200071073",
+            "detail_id": "int_doodad_spcstone_1_1",
+            "map": "map02",
+            "u": 221.274,
+            "y": 318.746,
+            "v": 2739.609
+        },
+        {
+            "id": "42200071074",
+            "detail_id": "int_doodad_spcstone_1_1",
+            "map": "map02",
+            "u": 223.765,
+            "y": 318.716,
+            "v": 2734.857
+        },
+        {
+            "id": "42200071075",
+            "detail_id": "int_doodad_spcstone_1_1",
+            "map": "map02",
+            "u": 219.044,
+            "y": 318.746,
+            "v": 2741.168
+        },
+        {
+            "id": "42200071076",
+            "detail_id": "int_doodad_spcstone_1_1",
+            "map": "map02",
+            "u": 218.847,
+            "y": 318.747,
+            "v": 2730.91
+        },
+        {
+            "id": "42200071077",
+            "detail_id": "int_doodad_spcstone_1_1",
+            "map": "map02",
+            "u": 227.743,
+            "y": 318.774,
+            "v": 2737.963
+        },
+        {
+            "id": "42200071078",
+            "detail_id": "int_doodad_spcstone_1_1",
+            "map": "map02",
+            "u": 223.097,
+            "y": 318.746,
+            "v": 2740.314
+        },
+        {
+            "id": "42200071079",
+            "detail_id": "int_doodad_spcstone_1_1",
+            "map": "map02",
+            "u": 211.975,
+            "y": 318.746,
+            "v": 2735.905
+        },
+        {
+            "id": "42200071080",
+            "detail_id": "int_doodad_spcstone_1_1",
+            "map": "map02",
+            "u": 216.586,
+            "y": 318.746,
+            "v": 2738.947
+        },
+        {
+            "id": "42200071081",
+            "detail_id": "int_doodad_spcstone_1_1",
+            "map": "map02",
+            "u": 213.786,
+            "y": 318.746,
+            "v": 2739.608
+        },
+        {
+            "id": "42200071082",
+            "detail_id": "int_doodad_core_spcstone",
+            "map": "map02",
+            "u": 216.075,
+            "y": 318.746,
+            "v": 2734.166
+        },
+        {
+            "id": "42200071090",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 505.246,
+            "y": 268.862,
+            "v": 2615.028
+        },
+        {
+            "id": "42200071091",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 505.112,
+            "y": 268.935,
+            "v": 2618.45
+        },
+        {
+            "id": "42200071092",
+            "detail_id": "int_doodad_grass_spc_1",
+            "map": "map02",
+            "u": 503.585,
+            "y": 269.021,
+            "v": 2619.274
+        },
+        {
+            "id": "42200071093",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 457.761,
+            "y": 282.587,
+            "v": 2529.775
+        },
+        {
+            "id": "42200071094",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 528.363,
+            "y": 268.931,
+            "v": 2630.715
+        },
+        {
+            "id": "42200071095",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 526.274,
+            "y": 269.001,
+            "v": 2633.841
+        },
+        {
+            "id": "42200071096",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 454.336,
+            "y": 282.384,
+            "v": 2528.799
+        },
+        {
+            "id": "42200071097",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 450.4,
+            "y": 278.405,
+            "v": 2574.209
+        },
+        {
+            "id": "42200071098",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 448.336,
+            "y": 278.363,
+            "v": 2575.069
+        },
+        {
+            "id": "42200071100",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 465.469,
+            "y": 280.674,
+            "v": 2547.853
+        },
+        {
+            "id": "42200071101",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 462.066,
+            "y": 279.366,
+            "v": 2570.842
+        },
+        {
+            "id": "42200071102",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 469.252,
+            "y": 280.777,
+            "v": 2549.024
+        },
+        {
+            "id": "42200071103",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 466.485,
+            "y": 280.728,
+            "v": 2548.901
+        },
+        {
+            "id": "42200071104",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 388.514,
+            "y": 287.126,
+            "v": 2531.296
+        },
+        {
+            "id": "42200071105",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 403.706,
+            "y": 287.405,
+            "v": 2537.167
+        },
+        {
+            "id": "42200071106",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 403.024,
+            "y": 287.666,
+            "v": 2542.129
+        },
+        {
+            "id": "42200071107",
+            "detail_id": "int_doodad_grass_spc_1",
+            "map": "map02",
+            "u": 382.146,
+            "y": 215.908,
+            "v": 2804.276
+        },
+        {
+            "id": "42200071108",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 470.644,
+            "y": 173.172,
+            "v": 2740.35
+        },
+        {
+            "id": "42200071109",
+            "detail_id": "int_doodad_grass_spc_1",
+            "map": "map02",
+            "u": 384.463,
+            "y": 215.908,
+            "v": 2804.177
+        },
+        {
+            "id": "42200071110",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 236.05,
+            "y": 339.239,
+            "v": 2666.04
+        },
+        {
+            "id": "42200071111",
+            "detail_id": "int_doodad_grass_spc_2",
+            "map": "map02",
+            "u": 449.309,
+            "y": 278.474,
+            "v": 2573.722
+        },
+        {
+            "id": "42200071112",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 492.055,
+            "y": 270.293,
+            "v": 2610.66
+        },
+        {
+            "id": "42200071113",
+            "detail_id": "int_doodad_bbflower_1",
+            "map": "map02",
+            "u": 493.348,
+            "y": 244.626,
+            "v": 2718.262
+        },
+        {
+            "id": "42200071114",
+            "detail_id": "int_doodad_corp_3",
+            "map": "map02",
+            "u": 413.987,
+            "y": 293.114,
+            "v": 2553.658
+        },
+        {
+            "id": "42200071115",
+            "detail_id": "int_doodad_corp_3",
+            "map": "map02",
+            "u": 415.384,
+            "y": 294.482,
+            "v": 2551.542
+        },
+        {
+            "id": "42200071116",
+            "detail_id": "int_doodad_corp_4",
+            "map": "map02",
+            "u": 487.006,
+            "y": 173.132,
+            "v": 2780.209
+        },
+        {
+            "id": "42200071117",
+            "detail_id": "int_doodad_corp_4",
+            "map": "map02",
+            "u": 484.777,
+            "y": 173.132,
+            "v": 2779.304
+        },
+        {
+            "id": "42200071118",
+            "detail_id": "int_doodad_corp_4",
+            "map": "map02",
+            "u": 486.092,
+            "y": 173.132,
+            "v": 2778.81
+        },
+        {
+            "id": "42200071119",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 468.554,
+            "y": 173.001,
+            "v": 2742.409
+        },
+        {
+            "id": "42200071121",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 468.851,
+            "y": 173.32,
+            "v": 2737.279
+        },
+        {
+            "id": "42200071122",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 440.189,
+            "y": 284.943,
+            "v": 2522.815
+        },
+        {
+            "id": "42200071123",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 457.808,
+            "y": 278.435,
+            "v": 2577.239
+        },
+        {
+            "id": "42200071124",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 461.943,
+            "y": 278.813,
+            "v": 2577.747
+        },
+        {
+            "id": "42200071125",
+            "detail_id": "int_doodad_grass_spc_2",
+            "map": "map02",
+            "u": 439.664,
+            "y": 279.029,
+            "v": 2544.166
+        },
+        {
+            "id": "42200071126",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 439.808,
+            "y": 194.999,
+            "v": 2792.342
+        },
+        {
+            "id": "42200071127",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 441.953,
+            "y": 194.999,
+            "v": 2783.955
+        },
+        {
+            "id": "42200071128",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 435.314,
+            "y": 194.999,
+            "v": 2780.258
+        },
+        {
+            "id": "42200071129",
+            "detail_id": "int_doodad_corp_3",
+            "map": "map02",
+            "u": 337.604,
+            "y": 230.501,
+            "v": 2778.395
+        },
+        {
+            "id": "42200071130",
+            "detail_id": "int_doodad_corp_3",
+            "map": "map02",
+            "u": 338.358,
+            "y": 230.501,
+            "v": 2780.231
+        },
+        {
+            "id": "42200071131",
+            "detail_id": "int_doodad_corp_3",
+            "map": "map02",
+            "u": 340.403,
+            "y": 230.501,
+            "v": 2779.043
+        },
+        {
+            "id": "42200071132",
+            "detail_id": "int_doodad_corp_4",
+            "map": "map02",
+            "u": 447.627,
+            "y": 247.968,
+            "v": 2670.112
+        },
+        {
+            "id": "42200071133",
+            "detail_id": "int_doodad_corp_4",
+            "map": "map02",
+            "u": 448.481,
+            "y": 247.968,
+            "v": 2670.112
+        },
+        {
+            "id": "42200071134",
+            "detail_id": "int_doodad_corp_4",
+            "map": "map02",
+            "u": 450.318,
+            "y": 247.968,
+            "v": 2670.081
+        },
+        {
+            "id": "42200071135",
+            "detail_id": "int_doodad_corp_4",
+            "map": "map02",
+            "u": 451.348,
+            "y": 247.968,
+            "v": 2670.112
+        },
+        {
+            "id": "42200071136",
+            "detail_id": "int_doodad_corp_4",
+            "map": "map02",
+            "u": 453.19,
+            "y": 247.968,
+            "v": 2670.117
+        },
+        {
+            "id": "42200071137",
+            "detail_id": "int_doodad_corp_4",
+            "map": "map02",
+            "u": 454.204,
+            "y": 247.968,
+            "v": 2670.141
+        },
+        {
+            "id": "42200071138",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 429.92,
+            "y": 253.53,
+            "v": 2668.452
+        },
+        {
+            "id": "42200071139",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 448.808,
+            "y": 247.968,
+            "v": 2674.469
+        },
+        {
+            "id": "42200071140",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 450.28,
+            "y": 247.968,
+            "v": 2674.437
+        },
+        {
+            "id": "42200071141",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 451.39,
+            "y": 247.968,
+            "v": 2674.449
+        },
+        {
+            "id": "42200071142",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 499.029,
+            "y": 269.03,
+            "v": 2625.58
+        },
+        {
+            "id": "42200071143",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 490.418,
+            "y": 270.516,
+            "v": 2610.402
+        },
+        {
+            "id": "42200071144",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 357.827,
+            "y": 207.599,
+            "v": 2727.732
+        },
+        {
+            "id": "42200071145",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 499.259,
+            "y": 269.179,
+            "v": 2628.959
+        },
+        {
+            "id": "42200071146",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 497.427,
+            "y": 269.021,
+            "v": 2624.671
+        },
+        {
+            "id": "42200071147",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 360.153,
+            "y": 230.501,
+            "v": 2796.829
+        },
+        {
+            "id": "42200071148",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 360.889,
+            "y": 230.501,
+            "v": 2798.71
+        },
+        {
+            "id": "42200071149",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 359.326,
+            "y": 230.501,
+            "v": 2797.528
+        },
+        {
+            "id": "42200071150",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 143.692,
+            "y": 307.313,
+            "v": 2745.202
+        },
+        {
+            "id": "42200071151",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 147.425,
+            "y": 307.443,
+            "v": 2791.658
+        },
+        {
+            "id": "42200071152",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 357.452,
+            "y": 230.501,
+            "v": 2792.504
+        },
+        {
+            "id": "42200071153",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 501.367,
+            "y": 246.027,
+            "v": 2745.145
+        },
+        {
+            "id": "42200071154",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 355.622,
+            "y": 230.501,
+            "v": 2791.449
+        },
+        {
+            "id": "42200071155",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 417.13,
+            "y": 247.317,
+            "v": 2616.96
+        },
+        {
+            "id": "42200071156",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 412.053,
+            "y": 247.369,
+            "v": 2620.747
+        },
+        {
+            "id": "42200071157",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 412.694,
+            "y": 247.346,
+            "v": 2622.822
+        },
+        {
+            "id": "42200071158",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 411.704,
+            "y": 253.09,
+            "v": 2671.954
+        },
+        {
+            "id": "42200071159",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 455.702,
+            "y": 246.136,
+            "v": 2700.515
+        },
+        {
+            "id": "42200071160",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 510.697,
+            "y": 173.132,
+            "v": 2769.435
+        },
+        {
+            "id": "42200071161",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 522.991,
+            "y": 173.132,
+            "v": 2767.909
+        },
+        {
+            "id": "42200071162",
+            "detail_id": "int_doodad_grass_spc_1",
+            "map": "map02",
+            "u": 521.62,
+            "y": 173.132,
+            "v": 2769.237
+        },
+        {
+            "id": "42200071163",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 434.463,
+            "y": 176.429,
+            "v": 2754.082
+        },
+        {
+            "id": "42200071164",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 430.484,
+            "y": 176.429,
+            "v": 2751.462
+        },
+        {
+            "id": "42200071165",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 405.523,
+            "y": 194.999,
+            "v": 2784.142
+        },
+        {
+            "id": "42200071166",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 406.296,
+            "y": 195.119,
+            "v": 2789.402
+        },
+        {
+            "id": "42200071167",
+            "detail_id": "int_doodad_grass_spc_1",
+            "map": "map02",
+            "u": 406.672,
+            "y": 195.112,
+            "v": 2785.745
+        },
+        {
+            "id": "42200071168",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 233.674,
+            "y": 339.239,
+            "v": 2667.063
+        },
+        {
+            "id": "42200071169",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 362.624,
+            "y": 199.213,
+            "v": 2805.605
+        },
+        {
+            "id": "42200071170",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 347.396,
+            "y": 179.751,
+            "v": 2804.116
+        },
+        {
+            "id": "42200071171",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 376.978,
+            "y": 195.151,
+            "v": 2741.62
+        },
+        {
+            "id": "42200071172",
+            "detail_id": "int_doodad_grass_spc_1",
+            "map": "map02",
+            "u": 379.358,
+            "y": 194.816,
+            "v": 2741.177
+        },
+        {
+            "id": "42200071175",
+            "detail_id": "int_doodad_grass_spc_1",
+            "map": "map02",
+            "u": 255.212,
+            "y": 289.31,
+            "v": 2733.08
+        },
+        {
+            "id": "42200071176",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 252.273,
+            "y": 289.31,
+            "v": 2736.478
+        },
+        {
+            "id": "42200071177",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 230.574,
+            "y": 288.249,
+            "v": 2712.236
+        },
+        {
+            "id": "42200071178",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 229.801,
+            "y": 288.249,
+            "v": 2711.623
+        },
+        {
+            "id": "42200071179",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 227.971,
+            "y": 288.249,
+            "v": 2712.208
+        },
+        {
+            "id": "42200071180",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 224.435,
+            "y": 288.249,
+            "v": 2711.479
+        },
+        {
+            "id": "42200071181",
+            "detail_id": "int_doodad_grass_spc_1",
+            "map": "map02",
+            "u": 228.159,
+            "y": 288.249,
+            "v": 2711.476
+        },
+        {
+            "id": "42200071185",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 259.76,
+            "y": 326.658,
+            "v": 2729.542
+        },
+        {
+            "id": "42200071190",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 274.493,
+            "y": 328.125,
+            "v": 2793.961
+        },
+        {
+            "id": "42200071191",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 266.591,
+            "y": 329.27,
+            "v": 2827.915
+        },
+        {
+            "id": "42200071192",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 268.317,
+            "y": 329.783,
+            "v": 2827.402
+        },
+        {
+            "id": "42200071193",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 239.593,
+            "y": 340.5,
+            "v": 2822.642
+        },
+        {
+            "id": "42200071194",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 242.075,
+            "y": 340.5,
+            "v": 2823.499
+        },
+        {
+            "id": "42200071195",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 407.721,
+            "y": 184.93,
+            "v": 2705.843
+        },
+        {
+            "id": "42200071196",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 459.3,
+            "y": 278.628,
+            "v": 2579.345
+        },
+        {
+            "id": "42200071197",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 407.135,
+            "y": 184.93,
+            "v": 2707.954
+        },
+        {
+            "id": "42200071198",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 455.405,
+            "y": 280.818,
+            "v": 2555.406
+        },
+        {
+            "id": "42200071199",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 393.663,
+            "y": 287.112,
+            "v": 2538.303
+        },
+        {
+            "id": "42200071200",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 461.646,
+            "y": 282.335,
+            "v": 2537.728
+        },
+        {
+            "id": "42200071201",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 390.272,
+            "y": 287.112,
+            "v": 2532.639
+        },
+        {
+            "id": "42200071202",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 464.317,
+            "y": 284.367,
+            "v": 2539.29
+        },
+        {
+            "id": "42200071203",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 417.445,
+            "y": 247.568,
+            "v": 2622.948
+        },
+        {
+            "id": "42200071204",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 412.019,
+            "y": 247.345,
+            "v": 2621.404
+        },
+        {
+            "id": "42200071205",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 456.653,
+            "y": 280.831,
+            "v": 2556.28
+        },
+        {
+            "id": "42200071206",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 235.942,
+            "y": 356.518,
+            "v": 2669.924
+        },
+        {
+            "id": "42200071207",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 458.681,
+            "y": 246.457,
+            "v": 2681.473
+        },
+        {
+            "id": "42200071209",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 230.214,
+            "y": 340.51,
+            "v": 2818.818
+        },
+        {
+            "id": "42200071210",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 228.33,
+            "y": 340.52,
+            "v": 2808.919
+        },
+        {
+            "id": "42200071211",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 228.77,
+            "y": 340.52,
+            "v": 2808.164
+        },
+        {
+            "id": "42200071213",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 233.479,
+            "y": 340.52,
+            "v": 2804.049
+        },
+        {
+            "id": "42200071214",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 251.844,
+            "y": 335.6,
+            "v": 2814.844
+        },
+        {
+            "id": "42200071215",
+            "detail_id": "int_doodad_bbflower_1",
+            "map": "map02",
+            "u": 261.315,
+            "y": 326.658,
+            "v": 2688.072
+        },
+        {
+            "id": "42200071216",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 236.865,
+            "y": 356.518,
+            "v": 2670.206
+        },
+        {
+            "id": "42200071217",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 228.733,
+            "y": 356.518,
+            "v": 2664.84
+        },
+        {
+            "id": "42200071218",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 227.64,
+            "y": 356.484,
+            "v": 2665.37
+        },
+        {
+            "id": "42200071219",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 216.662,
+            "y": 359.844,
+            "v": 2663.593
+        },
+        {
+            "id": "42200071220",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 216.167,
+            "y": 359.844,
+            "v": 2661.476
+        },
+        {
+            "id": "42200071221",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 486.562,
+            "y": 244.643,
+            "v": 2715.867
+        },
+        {
+            "id": "42200071222",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 485.413,
+            "y": 244.626,
+            "v": 2722.101
+        },
+        {
+            "id": "42200071223",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 492.336,
+            "y": 173.132,
+            "v": 2774.867
+        },
+        {
+            "id": "42200071224",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 491.6,
+            "y": 173.94,
+            "v": 2773.215
+        },
+        {
+            "id": "42200071225",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 495.643,
+            "y": 173.132,
+            "v": 2775.756
+        },
+        {
+            "id": "42200071226",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 486.09,
+            "y": 173.49,
+            "v": 2768.618
+        },
+        {
+            "id": "42200071227",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 347.428,
+            "y": 202.12,
+            "v": 2814.871
+        },
+        {
+            "id": "42200071228",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 290.54,
+            "y": 261.581,
+            "v": 2783.004
+        },
+        {
+            "id": "42200071229",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 261.161,
+            "y": 326.658,
+            "v": 2698.289
+        },
+        {
+            "id": "42200071230",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 237.47,
+            "y": 326.658,
+            "v": 2721.627
+        },
+        {
+            "id": "42200071231",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 271.898,
+            "y": 326.958,
+            "v": 2727.23
+        },
+        {
+            "id": "42200071232",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 255.484,
+            "y": 328.183,
+            "v": 2831.415
+        },
+        {
+            "id": "42200071233",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 259.223,
+            "y": 326.899,
+            "v": 2697.899
+        },
+        {
+            "id": "42200071234",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 239.707,
+            "y": 289.12,
+            "v": 2693.64
+        },
+        {
+            "id": "42200071235",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 241.608,
+            "y": 289.12,
+            "v": 2692.266
+        },
+        {
+            "id": "42200071236",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 249.675,
+            "y": 339.891,
+            "v": 2666.368
+        },
+        {
+            "id": "42200071240",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 452.654,
+            "y": 173.27,
+            "v": 2788.077
+        },
+        {
+            "id": "42200071241",
+            "detail_id": "int_doodad_bbflower_1",
+            "map": "map02",
+            "u": 255.495,
+            "y": 326.658,
+            "v": 2688.63
+        },
+        {
+            "id": "42200071242",
+            "detail_id": "int_doodad_bbflower_1",
+            "map": "map02",
+            "u": 255.14,
+            "y": 326.658,
+            "v": 2691.033
+        },
+        {
+            "id": "42200071243",
+            "detail_id": "int_doodad_bbflower_1",
+            "map": "map02",
+            "u": 251.218,
+            "y": 326.658,
+            "v": 2693.273
+        },
+        {
+            "id": "42200071244",
+            "detail_id": "int_doodad_bbflower_1",
+            "map": "map02",
+            "u": 263.986,
+            "y": 326.658,
+            "v": 2689.835
+        },
+        {
+            "id": "42200071245",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 362.375,
+            "y": 199.209,
+            "v": 2807.482
+        },
+        {
+            "id": "42200071247",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 488.753,
+            "y": 244.781,
+            "v": 2721.74
+        },
+        {
+            "id": "42200071248",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 486.416,
+            "y": 244.719,
+            "v": 2715.191
+        },
+        {
+            "id": "42200071249",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 262.402,
+            "y": 326.658,
+            "v": 2698.366
+        },
+        {
+            "id": "42200071251",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 417.694,
+            "y": 205.28,
+            "v": 2716.078
+        },
+        {
+            "id": "42200071253",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 415.793,
+            "y": 205.28,
+            "v": 2715.199
+        },
+        {
+            "id": "42200071254",
+            "detail_id": "int_doodad_bbflower_1",
+            "map": "map02",
+            "u": 492.981,
+            "y": 244.66,
+            "v": 2716.737
+        },
+        {
+            "id": "42200071255",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 506.72,
+            "y": 173.132,
+            "v": 2757.82
+        },
+        {
+            "id": "42200071256",
+            "detail_id": "int_doodad_bbflower_1",
+            "map": "map02",
+            "u": 484.242,
+            "y": 244.641,
+            "v": 2722.399
+        },
+        {
+            "id": "42200071257",
+            "detail_id": "int_doodad_bbflower_1",
+            "map": "map02",
+            "u": 497.299,
+            "y": 244.644,
+            "v": 2730.517
+        },
+        {
+            "id": "42200071258",
+            "detail_id": "int_doodad_bbflower_1",
+            "map": "map02",
+            "u": 500.267,
+            "y": 244.634,
+            "v": 2732.646
+        },
+        {
+            "id": "42200071259",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 431.895,
+            "y": 176.429,
+            "v": 2754.077
+        },
+        {
+            "id": "42200071260",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 439.083,
+            "y": 194.999,
+            "v": 2781.152
+        },
+        {
+            "id": "42200071261",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 441.509,
+            "y": 194.999,
+            "v": 2782.569
+        },
+        {
+            "id": "42200071262",
+            "detail_id": "int_doodad_bbflower_1",
+            "map": "map02",
+            "u": 461.869,
+            "y": 173.703,
+            "v": 2777.275
+        },
+        {
+            "id": "42200071263",
+            "detail_id": "int_doodad_bbflower_1",
+            "map": "map02",
+            "u": 459.585,
+            "y": 173.722,
+            "v": 2778.416
+        },
+        {
+            "id": "42200071264",
+            "detail_id": "int_doodad_bbflower_1",
+            "map": "map02",
+            "u": 458.415,
+            "y": 173.788,
+            "v": 2774.494
+        },
+        {
+            "id": "42200071265",
+            "detail_id": "int_doodad_bbflower_1",
+            "map": "map02",
+            "u": 431.138,
+            "y": 176.384,
+            "v": 2775.347
+        },
+        {
+            "id": "42200071266",
+            "detail_id": "int_doodad_bbflower_1",
+            "map": "map02",
+            "u": 431.914,
+            "y": 176.429,
+            "v": 2772.867
+        },
+        {
+            "id": "42200071267",
+            "detail_id": "int_doodad_bbflower_1",
+            "map": "map02",
+            "u": 429.15,
+            "y": 176.421,
+            "v": 2774.913
+        },
+        {
+            "id": "42200071268",
+            "detail_id": "int_doodad_bbflower_1",
+            "map": "map02",
+            "u": 437.31,
+            "y": 179.76,
+            "v": 2807.473
+        },
+        {
+            "id": "42200071269",
+            "detail_id": "int_doodad_bbflower_1",
+            "map": "map02",
+            "u": 439.177,
+            "y": 179.751,
+            "v": 2806.776
+        },
+        {
+            "id": "42200071270",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 309.841,
+            "y": 242.703,
+            "v": 2811.43
+        },
+        {
+            "id": "42200071271",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 462.116,
+            "y": 282.345,
+            "v": 2541.807
+        },
+        {
+            "id": "42200071272",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 307.006,
+            "y": 243.026,
+            "v": 2810.981
+        },
+        {
+            "id": "42200071273",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 307.712,
+            "y": 243.065,
+            "v": 2811.5
+        },
+        {
+            "id": "42200071274",
+            "detail_id": "int_doodad_bbflower_1",
+            "map": "map02",
+            "u": 341.976,
+            "y": 179.751,
+            "v": 2818.057
+        },
+        {
+            "id": "42200071275",
+            "detail_id": "int_doodad_bbflower_1",
+            "map": "map02",
+            "u": 343.211,
+            "y": 179.751,
+            "v": 2815.997
+        },
+        {
+            "id": "42200071276",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 405.729,
+            "y": 184.93,
+            "v": 2704.843
+        },
+        {
+            "id": "42200071277",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 425.527,
+            "y": 182.726,
+            "v": 2735.243
+        },
+        {
+            "id": "42200071278",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 417.413,
+            "y": 184.93,
+            "v": 2721.069
+        },
+        {
+            "id": "42200071279",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 419.24,
+            "y": 184.93,
+            "v": 2720.407
+        },
+        {
+            "id": "42200071280",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 424.266,
+            "y": 183.31,
+            "v": 2735.399
+        },
+        {
+            "id": "42200071281",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 254.309,
+            "y": 344.849,
+            "v": 2648.702
+        },
+        {
+            "id": "42200071282",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 253.588,
+            "y": 344.849,
+            "v": 2647.999
+        },
+        {
+            "id": "42200071283",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 403.6,
+            "y": 205.28,
+            "v": 2714.076
+        },
+        {
+            "id": "42200071284",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 405.663,
+            "y": 205.28,
+            "v": 2713.049
+        },
+        {
+            "id": "42200071285",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 243.08,
+            "y": 356.484,
+            "v": 2665.395
+        },
+        {
+            "id": "42200071286",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 402.951,
+            "y": 205.28,
+            "v": 2716.581
+        },
+        {
+            "id": "42200071287",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 355.578,
+            "y": 207.599,
+            "v": 2729.512
+        },
+        {
+            "id": "42200071288",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 346.188,
+            "y": 262.81,
+            "v": 2699.911
+        },
+        {
+            "id": "42200071289",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 346.669,
+            "y": 262.81,
+            "v": 2697.918
+        },
+        {
+            "id": "42200071292",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 346.229,
+            "y": 247.01,
+            "v": 2710.716
+        },
+        {
+            "id": "42200071293",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 236.157,
+            "y": 327.648,
+            "v": 2777.441
+        },
+        {
+            "id": "42200071294",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 234.483,
+            "y": 327.648,
+            "v": 2778.615
+        },
+        {
+            "id": "42200071295",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 217.654,
+            "y": 328.184,
+            "v": 2830.671
+        },
+        {
+            "id": "42200071296",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 344.003,
+            "y": 247.01,
+            "v": 2710.717
+        },
+        {
+            "id": "42200071297",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 394.387,
+            "y": 247.032,
+            "v": 2688.403
+        },
+        {
+            "id": "42200071299",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 389.363,
+            "y": 247.069,
+            "v": 2687.739
+        },
+        {
+            "id": "42200071300",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 359.503,
+            "y": 295.825,
+            "v": 2714.066
+        },
+        {
+            "id": "42200071301",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 360.622,
+            "y": 295.828,
+            "v": 2712.468
+        },
+        {
+            "id": "42200071302",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 215.908,
+            "y": 340.655,
+            "v": 2789.781
+        },
+        {
+            "id": "42200071303",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 213.073,
+            "y": 340.609,
+            "v": 2790.446
+        },
+        {
+            "id": "42200071306",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 361.773,
+            "y": 295.825,
+            "v": 2715.257
+        },
+        {
+            "id": "42200071309",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 301.284,
+            "y": 297.682,
+            "v": 2687.756
+        },
+        {
+            "id": "42200071310",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 401.109,
+            "y": 287.152,
+            "v": 2529.436
+        },
+        {
+            "id": "42200071312",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 398.151,
+            "y": 287.144,
+            "v": 2530.445
+        },
+        {
+            "id": "42200071313",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 401.904,
+            "y": 287.165,
+            "v": 2532.61
+        },
+        {
+            "id": "42200071314",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 299.193,
+            "y": 297.755,
+            "v": 2686.55
+        },
+        {
+            "id": "42200071317",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 337.942,
+            "y": 199.215,
+            "v": 2791.066
+        },
+        {
+            "id": "42200071319",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 382.466,
+            "y": 179.751,
+            "v": 2798.184
+        },
+        {
+            "id": "42200071321",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 357.085,
+            "y": 230.501,
+            "v": 2801.561
+        },
+        {
+            "id": "42200071322",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 274.572,
+            "y": 326.61,
+            "v": 2699.01
+        },
+        {
+            "id": "42200071323",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 273.364,
+            "y": 326.61,
+            "v": 2700.622
+        },
+        {
+            "id": "42200071325",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 239.454,
+            "y": 356.484,
+            "v": 2665.514
+        },
+        {
+            "id": "42200071326",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 242.053,
+            "y": 356.484,
+            "v": 2665.793
+        },
+        {
+            "id": "42200071327",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 241.494,
+            "y": 356.484,
+            "v": 2669.453
+        },
+        {
+            "id": "42200071328",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 409.337,
+            "y": 176.429,
+            "v": 2771.484
+        },
+        {
+            "id": "42200071329",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 414.076,
+            "y": 176.429,
+            "v": 2774.947
+        },
+        {
+            "id": "42200071330",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 415.672,
+            "y": 176.42,
+            "v": 2775.943
+        },
+        {
+            "id": "42200071332",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 278.652,
+            "y": 289.12,
+            "v": 2701.612
+        },
+        {
+            "id": "42200071333",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 282.089,
+            "y": 289.12,
+            "v": 2696.574
+        },
+        {
+            "id": "42200071334",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 283.267,
+            "y": 289.12,
+            "v": 2696.666
+        },
+        {
+            "id": "42200071335",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 358.233,
+            "y": 230.439,
+            "v": 2803.381
+        },
+        {
+            "id": "42200071338",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 359.687,
+            "y": 230.485,
+            "v": 2799.048
+        },
+        {
+            "id": "42200071342",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 251.203,
+            "y": 356.574,
+            "v": 2666.447
+        },
+        {
+            "id": "42200071344",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 461.604,
+            "y": 282.417,
+            "v": 2540.951
+        },
+        {
+            "id": "42200071345",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 244.944,
+            "y": 355.449,
+            "v": 2648.957
+        },
+        {
+            "id": "42200071347",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 245.815,
+            "y": 355.536,
+            "v": 2648.379
+        },
+        {
+            "id": "42200071349",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 441.367,
+            "y": 284.617,
+            "v": 2524.679
+        },
+        {
+            "id": "42200071353",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 389.452,
+            "y": 287.468,
+            "v": 2615.722
+        },
+        {
+            "id": "42200071354",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 398.175,
+            "y": 285.65,
+            "v": 2609.617
+        },
+        {
+            "id": "42200071355",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 396.534,
+            "y": 285.631,
+            "v": 2610.226
+        },
+        {
+            "id": "42200071356",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 393.659,
+            "y": 287.035,
+            "v": 2588.574
+        },
+        {
+            "id": "42200071358",
+            "detail_id": "int_doodad_grass_spc_1",
+            "map": "map02",
+            "u": 393.591,
+            "y": 287.035,
+            "v": 2586.009
+        },
+        {
+            "id": "42200071359",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 392.713,
+            "y": 287.035,
+            "v": 2586.971
+        },
+        {
+            "id": "42200071360",
+            "detail_id": "int_doodad_corp_3",
+            "map": "map02",
+            "u": 411.596,
+            "y": 292.991,
+            "v": 2551.568
+        },
+        {
+            "id": "42200071361",
+            "detail_id": "int_doodad_core_mine_copper",
+            "map": "map02",
+            "u": 514.875,
+            "y": 173.0,
+            "v": 2778.375
+        },
+        {
+            "id": "42200071362",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 515.627,
+            "y": 172.948,
+            "v": 2777.271
+        },
+        {
+            "id": "42200071363",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 507.91,
+            "y": 173.132,
+            "v": 2757.498
+        },
+        {
+            "id": "42200071364",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 424.044,
+            "y": 292.949,
+            "v": 2538.318
+        },
+        {
+            "id": "42200071365",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 423.821,
+            "y": 292.949,
+            "v": 2536.188
+        },
+        {
+            "id": "42200071366",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 421.818,
+            "y": 293.014,
+            "v": 2535.249
+        },
+        {
+            "id": "42200071367",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 427.493,
+            "y": 253.53,
+            "v": 2668.449
+        },
+        {
+            "id": "42200071368",
+            "detail_id": "int_doodad_grass_spc_1",
+            "map": "map02",
+            "u": 431.539,
+            "y": 253.53,
+            "v": 2668.942
+        },
+        {
+            "id": "42200071369",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 454.294,
+            "y": 246.136,
+            "v": 2697.005
+        },
+        {
+            "id": "42200071370",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 453.365,
+            "y": 246.201,
+            "v": 2695.748
+        },
+        {
+            "id": "42200071371",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 487.026,
+            "y": 244.639,
+            "v": 2721.177
+        },
+        {
+            "id": "42200071372",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 515.74,
+            "y": 246.07,
+            "v": 2761.859
+        },
+        {
+            "id": "42200071373",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 514.194,
+            "y": 246.07,
+            "v": 2763.081
+        },
+        {
+            "id": "42200071374",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 499.739,
+            "y": 245.988,
+            "v": 2744.314
+        },
+        {
+            "id": "42200071375",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 495.666,
+            "y": 245.988,
+            "v": 2744.009
+        },
+        {
+            "id": "42200071376",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 455.019,
+            "y": 173.086,
+            "v": 2788.934
+        },
+        {
+            "id": "42200071377",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 449.221,
+            "y": 173.495,
+            "v": 2785.079
+        },
+        {
+            "id": "42200071378",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 456.169,
+            "y": 172.889,
+            "v": 2787.471
+        },
+        {
+            "id": "42200071379",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 383.92,
+            "y": 179.751,
+            "v": 2798.322
+        },
+        {
+            "id": "42200071382",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 514.015,
+            "y": 172.973,
+            "v": 2777.114
+        },
+        {
+            "id": "42200071383",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 381.101,
+            "y": 179.751,
+            "v": 2798.809
+        },
+        {
+            "id": "42200071384",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 415.272,
+            "y": 194.42,
+            "v": 2797.8
+        },
+        {
+            "id": "42200071385",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 414.396,
+            "y": 194.42,
+            "v": 2800.176
+        },
+        {
+            "id": "42200071387",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 414.345,
+            "y": 194.42,
+            "v": 2797.134
+        },
+        {
+            "id": "42200071388",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 513.687,
+            "y": 172.99,
+            "v": 2778.961
+        },
+        {
+            "id": "42200071389",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 337.401,
+            "y": 199.215,
+            "v": 2788.349
+        },
+        {
+            "id": "42200071390",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 339.356,
+            "y": 199.215,
+            "v": 2783.282
+        },
+        {
+            "id": "42200071391",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 338.799,
+            "y": 199.215,
+            "v": 2787.516
+        },
+        {
+            "id": "42200071393",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 351.288,
+            "y": 202.12,
+            "v": 2827.461
+        },
+        {
+            "id": "42200071394",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 355.355,
+            "y": 202.12,
+            "v": 2826.679
+        },
+        {
+            "id": "42200071395",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 443.086,
+            "y": 185.528,
+            "v": 2800.683
+        },
+        {
+            "id": "42200071396",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 516.213,
+            "y": 172.968,
+            "v": 2778.433
+        },
+        {
+            "id": "42200071397",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 443.202,
+            "y": 185.528,
+            "v": 2803.587
+        },
+        {
+            "id": "42200071398",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 515.291,
+            "y": 173.052,
+            "v": 2779.785
+        },
+        {
+            "id": "42200071399",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 513.421,
+            "y": 173.121,
+            "v": 2777.704
+        },
+        {
+            "id": "42200071400",
+            "detail_id": "int_doodad_core_mine_copper",
+            "map": "map02",
+            "u": 520.875,
+            "y": 173.0,
+            "v": 2775.375
+        },
+        {
+            "id": "42200071401",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 422.851,
+            "y": 194.42,
+            "v": 2820.819
+        },
+        {
+            "id": "42200071402",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 424.324,
+            "y": 194.42,
+            "v": 2819.962
+        },
+        {
+            "id": "42200071403",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 417.749,
+            "y": 194.42,
+            "v": 2821.382
+        },
+        {
+            "id": "42200071404",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 519.946,
+            "y": 172.948,
+            "v": 2774.415
+        },
+        {
+            "id": "42200071405",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 519.467,
+            "y": 172.973,
+            "v": 2775.962
+        },
+        {
+            "id": "42200071406",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 521.209,
+            "y": 172.99,
+            "v": 2776.657
+        },
+        {
+            "id": "42200071407",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 521.202,
+            "y": 172.968,
+            "v": 2774.077
+        },
+        {
+            "id": "42200071408",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 522.34,
+            "y": 173.052,
+            "v": 2775.252
+        },
+        {
+            "id": "42200071409",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 519.923,
+            "y": 173.121,
+            "v": 2776.663
+        },
+        {
+            "id": "42200071410",
+            "detail_id": "int_doodad_core_mine_copper",
+            "map": "map02",
+            "u": 519.375,
+            "y": 173.0,
+            "v": 2770.875
+        },
+        {
+            "id": "42200071411",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 518.108,
+            "y": 172.948,
+            "v": 2770.453
+        },
+        {
+            "id": "42200071412",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 518.397,
+            "y": 172.973,
+            "v": 2772.046
+        },
+        {
+            "id": "42200071413",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 520.263,
+            "y": 172.99,
+            "v": 2771.858
+        },
+        {
+            "id": "42200071414",
+            "detail_id": "int_doodad_corp_4",
+            "map": "map02",
+            "u": 488.392,
+            "y": 173.132,
+            "v": 2780.428
+        },
+        {
+            "id": "42200071415",
+            "detail_id": "int_doodad_corp_4",
+            "map": "map02",
+            "u": 485.86,
+            "y": 173.132,
+            "v": 2777.742
+        },
+        {
+            "id": "42200071416",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 441.124,
+            "y": 194.999,
+            "v": 2781.309
+        },
+        {
+            "id": "42200071417",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 436.193,
+            "y": 194.999,
+            "v": 2793.047
+        },
+        {
+            "id": "42200071418",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 441.93,
+            "y": 195.116,
+            "v": 2789.124
+        },
+        {
+            "id": "42200071419",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 275.355,
+            "y": 289.12,
+            "v": 2707.283
+        },
+        {
+            "id": "42200071420",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 276.856,
+            "y": 289.12,
+            "v": 2707.752
+        },
+        {
+            "id": "42200071422",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 249.871,
+            "y": 356.574,
+            "v": 2667.98
+        },
+        {
+            "id": "42200071424",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 244.816,
+            "y": 356.484,
+            "v": 2665.815
+        },
+        {
+            "id": "42200071427",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 519.065,
+            "y": 172.968,
+            "v": 2769.572
+        },
+        {
+            "id": "42200071428",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 520.618,
+            "y": 173.052,
+            "v": 2770.089
+        },
+        {
+            "id": "42200071429",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 261.679,
+            "y": 344.724,
+            "v": 2654.511
+        },
+        {
+            "id": "42200071430",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 260.617,
+            "y": 344.724,
+            "v": 2652.514
+        },
+        {
+            "id": "42200071431",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 519.126,
+            "y": 173.121,
+            "v": 2772.457
+        },
+        {
+            "id": "42200071432",
+            "detail_id": "int_doodad_core_mine_copper",
+            "map": "map02",
+            "u": 514.125,
+            "y": 173.0,
+            "v": 2773.875
+        },
+        {
+            "id": "42200071433",
+            "detail_id": "int_doodad_corp_3",
+            "map": "map02",
+            "u": 414.95,
+            "y": 294.313,
+            "v": 2549.611
+        },
+        {
+            "id": "42200071434",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 417.065,
+            "y": 247.342,
+            "v": 2619.432
+        },
+        {
+            "id": "42200071435",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 416.654,
+            "y": 249.311,
+            "v": 2624.851
+        },
+        {
+            "id": "42200071436",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 412.737,
+            "y": 250.142,
+            "v": 2631.442
+        },
+        {
+            "id": "42200071437",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 416.937,
+            "y": 253.172,
+            "v": 2660.38
+        },
+        {
+            "id": "42200071438",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 416.204,
+            "y": 253.32,
+            "v": 2657.455
+        },
+        {
+            "id": "42200071439",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 447.434,
+            "y": 247.968,
+            "v": 2674.322
+        },
+        {
+            "id": "42200071440",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 452.49,
+            "y": 246.14,
+            "v": 2684.105
+        },
+        {
+            "id": "42200071441",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 451.89,
+            "y": 248.6,
+            "v": 2680.841
+        },
+        {
+            "id": "42200071442",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 416.529,
+            "y": 194.999,
+            "v": 2779.277
+        },
+        {
+            "id": "42200071443",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 414.363,
+            "y": 194.999,
+            "v": 2778.563
+        },
+        {
+            "id": "42200071444",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 418.455,
+            "y": 194.999,
+            "v": 2782.129
+        },
+        {
+            "id": "42200071445",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 326.782,
+            "y": 201.994,
+            "v": 2816.385
+        },
+        {
+            "id": "42200071446",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 325.41,
+            "y": 201.956,
+            "v": 2818.076
+        },
+        {
+            "id": "42200071447",
+            "detail_id": "int_doodad_grass_spc_1",
+            "map": "map02",
+            "u": 383.466,
+            "y": 215.908,
+            "v": 2802.719
+        },
+        {
+            "id": "42200071448",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 513.815,
+            "y": 172.948,
+            "v": 2772.576
+        },
+        {
+            "id": "42200071449",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 336.704,
+            "y": 230.501,
+            "v": 2800.94
+        },
+        {
+            "id": "42200071450",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 333.318,
+            "y": 230.501,
+            "v": 2799.841
+        },
+        {
+            "id": "42200071451",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 337.698,
+            "y": 230.501,
+            "v": 2799.894
+        },
+        {
+            "id": "42200071452",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 512.614,
+            "y": 172.973,
+            "v": 2773.662
+        },
+        {
+            "id": "42200071453",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 513.758,
+            "y": 172.99,
+            "v": 2775.148
+        },
+        {
+            "id": "42200071454",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 515.069,
+            "y": 172.968,
+            "v": 2772.925
+        },
+        {
+            "id": "42200071456",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 241.735,
+            "y": 289.12,
+            "v": 2693.312
+        },
+        {
+            "id": "42200071457",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 515.448,
+            "y": 173.052,
+            "v": 2774.516
+        },
+        {
+            "id": "42200071458",
+            "detail_id": "int_doodad_ore_cluster_copper",
+            "map": "map02",
+            "u": 512.649,
+            "y": 173.121,
+            "v": 2774.498
+        },
+        {
+            "id": "42200071459",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 147.81,
+            "y": 307.41,
+            "v": 2801.828
+        },
+        {
+            "id": "42200071460",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 146.729,
+            "y": 307.443,
+            "v": 2790.728
+        },
+        {
+            "id": "42200071461",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 250.391,
+            "y": 356.574,
+            "v": 2671.789
+        },
+        {
+            "id": "42200071462",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 246.445,
+            "y": 356.7,
+            "v": 2666.002
+        },
+        {
+            "id": "42200071463",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 128.022,
+            "y": 307.41,
+            "v": 2802.838
+        },
+        {
+            "id": "42200071464",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 237.41,
+            "y": 356.484,
+            "v": 2669.361
+        },
+        {
+            "id": "42200071465",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 230.492,
+            "y": 356.518,
+            "v": 2664.806
+        },
+        {
+            "id": "42200071466",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 229.181,
+            "y": 356.484,
+            "v": 2669.305
+        },
+        {
+            "id": "42200071467",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 225.67,
+            "y": 357.075,
+            "v": 2669.825
+        },
+        {
+            "id": "42200071468",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 216.941,
+            "y": 359.879,
+            "v": 2658.207
+        },
+        {
+            "id": "42200071469",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 233.298,
+            "y": 334.433,
+            "v": 2697.891
+        },
+        {
+            "id": "42200071470",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 214.188,
+            "y": 359.844,
+            "v": 2669.032
+        },
+        {
+            "id": "42200071471",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 234.913,
+            "y": 334.307,
+            "v": 2699.439
+        },
+        {
+            "id": "42200071472",
+            "detail_id": "int_doodad_grass_spc_1",
+            "map": "map02",
+            "u": 233.257,
+            "y": 334.433,
+            "v": 2696.814
+        },
+        {
+            "id": "42200071473",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 129.103,
+            "y": 307.41,
+            "v": 2804.682
+        },
+        {
+            "id": "42200071474",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 131.51,
+            "y": 307.41,
+            "v": 2803.816
+        },
+        {
+            "id": "42200071475",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 120.085,
+            "y": 271.51,
+            "v": 2787.207
+        },
+        {
+            "id": "42200071476",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 121.537,
+            "y": 271.51,
+            "v": 2786.317
+        },
+        {
+            "id": "42200071478",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 111.793,
+            "y": 271.52,
+            "v": 2792.128
+        },
+        {
+            "id": "42200071485",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 111.887,
+            "y": 271.52,
+            "v": 2790.743
+        },
+        {
+            "id": "42200071486",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 219.702,
+            "y": 328.184,
+            "v": 2831.542
+        },
+        {
+            "id": "42200071487",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 125.843,
+            "y": 271.52,
+            "v": 2791.873
+        },
+        {
+            "id": "42200071491",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 229.633,
+            "y": 340.51,
+            "v": 2820.366
+        },
+        {
+            "id": "42200071492",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 246.748,
+            "y": 339.235,
+            "v": 2667.12
+        },
+        {
+            "id": "42200071498",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 234.232,
+            "y": 328.231,
+            "v": 2795.163
+        },
+        {
+            "id": "42200071499",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 231.759,
+            "y": 328.231,
+            "v": 2795.182
+        },
+        {
+            "id": "42200071500",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 231.035,
+            "y": 328.231,
+            "v": 2796.154
+        },
+        {
+            "id": "42200071501",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 255.431,
+            "y": 328.136,
+            "v": 2799.657
+        },
+        {
+            "id": "42200071502",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 253.525,
+            "y": 328.136,
+            "v": 2798.982
+        },
+        {
+            "id": "42200071503",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 254.727,
+            "y": 328.136,
+            "v": 2801.204
+        },
+        {
+            "id": "42200071510",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 213.8,
+            "y": 340.5,
+            "v": 2789.871
+        },
+        {
+            "id": "42200071513",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 226.539,
+            "y": 356.467,
+            "v": 2808.635
+        },
+        {
+            "id": "42200071514",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 225.858,
+            "y": 356.467,
+            "v": 2807.302
+        },
+        {
+            "id": "42200071515",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 449.993,
+            "y": 282.404,
+            "v": 2536.101
+        },
+        {
+            "id": "42200071516",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 455.742,
+            "y": 281.956,
+            "v": 2542.676
+        },
+        {
+            "id": "42200071517",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 455.594,
+            "y": 281.455,
+            "v": 2543.949
+        },
+        {
+            "id": "42200071519",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 256.395,
+            "y": 340.51,
+            "v": 2834.081
+        },
+        {
+            "id": "42200071521",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 258.046,
+            "y": 340.51,
+            "v": 2834.391
+        },
+        {
+            "id": "42200071522",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 431.062,
+            "y": 179.751,
+            "v": 2796.382
+        },
+        {
+            "id": "42200071523",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 430.261,
+            "y": 179.751,
+            "v": 2797.085
+        },
+        {
+            "id": "42200071524",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 400.368,
+            "y": 194.42,
+            "v": 2820.212
+        },
+        {
+            "id": "42200071525",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 399.752,
+            "y": 194.42,
+            "v": 2821.144
+        },
+        {
+            "id": "42200071526",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 400.151,
+            "y": 194.42,
+            "v": 2816.407
+        },
+        {
+            "id": "42200071527",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 428.334,
+            "y": 194.999,
+            "v": 2788.817
+        },
+        {
+            "id": "42200071528",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 429.135,
+            "y": 194.999,
+            "v": 2790.553
+        },
+        {
+            "id": "42200071529",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 430.683,
+            "y": 194.999,
+            "v": 2786.327
+        },
+        {
+            "id": "42200071530",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 412.29,
+            "y": 195.058,
+            "v": 2789.413
+        },
+        {
+            "id": "42200071531",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 411.634,
+            "y": 195.084,
+            "v": 2787.7
+        },
+        {
+            "id": "42200071532",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 361.381,
+            "y": 199.209,
+            "v": 2807.434
+        },
+        {
+            "id": "42200071542",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 493.577,
+            "y": 269.634,
+            "v": 2613.971
+        },
+        {
+            "id": "42200071543",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 570.429,
+            "y": 283.159,
+            "v": 2638.151
+        },
+        {
+            "id": "42200071544",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 572.091,
+            "y": 283.586,
+            "v": 2637.588
+        },
+        {
+            "id": "42200071545",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 564.414,
+            "y": 277.579,
+            "v": 2622.505
+        },
+        {
+            "id": "42200071546",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 563.501,
+            "y": 277.298,
+            "v": 2618.696
+        },
+        {
+            "id": "42200071547",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 562.963,
+            "y": 276.82,
+            "v": 2620.485
+        },
+        {
+            "id": "42200071548",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 512.261,
+            "y": 173.132,
+            "v": 2770.85
+        },
+        {
+            "id": "42200071549",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 410.944,
+            "y": 253.09,
+            "v": 2668.488
+        },
+        {
+            "id": "42200071550",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 416.458,
+            "y": 253.09,
+            "v": 2674.185
+        },
+        {
+            "id": "42200071551",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 417.582,
+            "y": 253.097,
+            "v": 2673.341
+        },
+        {
+            "id": "42200071552",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 160.546,
+            "y": 175.245,
+            "v": 2758.735
+        },
+        {
+            "id": "42200071554",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 186.74,
+            "y": 178.034,
+            "v": 2754.429
+        },
+        {
+            "id": "42200071556",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 192.615,
+            "y": 212.369,
+            "v": 2760.492
+        },
+        {
+            "id": "42200071557",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 186.507,
+            "y": 212.333,
+            "v": 2763.653
+        },
+        {
+            "id": "42200071558",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 194.461,
+            "y": 212.369,
+            "v": 2759.108
+        },
+        {
+            "id": "42200071559",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 193.215,
+            "y": 212.369,
+            "v": 2755.967
+        },
+        {
+            "id": "42200071562",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 506.889,
+            "y": 246.057,
+            "v": 2779.332
+        },
+        {
+            "id": "42200071563",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 506.234,
+            "y": 246.057,
+            "v": 2781.533
+        },
+        {
+            "id": "42200071564",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 501.377,
+            "y": 246.057,
+            "v": 2778.93
+        },
+        {
+            "id": "42200071566",
+            "detail_id": "int_doodad_grass_spc_1",
+            "map": "map02",
+            "u": 168.131,
+            "y": 210.96,
+            "v": 2758.38
+        },
+        {
+            "id": "42200071567",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 170.07,
+            "y": 210.96,
+            "v": 2760.926
+        },
+        {
+            "id": "42200071568",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 177.02,
+            "y": 211.161,
+            "v": 2733.14
+        },
+        {
+            "id": "42200071569",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 176.957,
+            "y": 211.218,
+            "v": 2730.369
+        },
+        {
+            "id": "42200071570",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 179.178,
+            "y": 211.161,
+            "v": 2733.014
+        },
+        {
+            "id": "42200071571",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 134.687,
+            "y": 210.42,
+            "v": 2769.163
+        },
+        {
+            "id": "42200071572",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 133.11,
+            "y": 210.42,
+            "v": 2765.877
+        },
+        {
+            "id": "42200071575",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 171.261,
+            "y": 210.537,
+            "v": 2766.757
+        },
+        {
+            "id": "42200071576",
+            "detail_id": "int_doodad_grass_spmushroom_1",
+            "map": "map02",
+            "u": 172.934,
+            "y": 210.403,
+            "v": 2767.798
+        },
+        {
+            "id": "42200071577",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 153.771,
+            "y": 197.58,
+            "v": 2747.517
+        },
+        {
+            "id": "42200071580",
+            "detail_id": "int_doodad_grass_spc_1",
+            "map": "map02",
+            "u": 151.304,
+            "y": 199.74,
+            "v": 2717.703
+        },
+        {
+            "id": "42200071581",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 165.269,
+            "y": 194.018,
+            "v": 2733.251
+        },
+        {
+            "id": "42200071582",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 163.465,
+            "y": 194.018,
+            "v": 2734.157
+        },
+        {
+            "id": "42200071583",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 128.322,
+            "y": 211.21,
+            "v": 2739.077
+        },
+        {
+            "id": "42200071584",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 127.224,
+            "y": 211.21,
+            "v": 2735.17
+        },
+        {
+            "id": "42200071585",
+            "detail_id": "int_doodad_grass_2",
+            "map": "map02",
+            "u": 131.995,
+            "y": 211.173,
+            "v": 2730.619
+        },
+        {
+            "id": "42200230001",
+            "detail_id": "int_doodad_grass_spc_1",
+            "map": "map02",
+            "u": 327.163,
+            "y": 405.763,
+            "v": 2806.091
+        },
+        {
+            "id": "42200230004",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 325.753,
+            "y": 405.683,
+            "v": 2806.998
+        },
+        {
+            "id": "42200230005",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 325.438,
+            "y": 405.884,
+            "v": 2803.999
+        },
+        {
+            "id": "42200230017",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 317.921,
+            "y": 431.152,
+            "v": 2839.938
+        },
+        {
+            "id": "42200230018",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 388.514,
+            "y": 287.126,
+            "v": 2531.296
+        },
+        {
+            "id": "42200230053",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 300.75,
+            "y": 428.727,
+            "v": 2855.423
+        },
+        {
+            "id": "42200230054",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 298.616,
+            "y": 428.727,
+            "v": 2856.742
+        },
+        {
+            "id": "42200230058",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 318.548,
+            "y": 431.152,
+            "v": 2841.458
+        },
+        {
+            "id": "42200230066",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 324.805,
+            "y": 431.16,
+            "v": 2839.328
+        },
+        {
+            "id": "42200230067",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 325.884,
+            "y": 431.16,
+            "v": 2841.259
+        },
+        {
+            "id": "42200230068",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 327.821,
+            "y": 431.16,
+            "v": 2838.606
+        },
+        {
+            "id": "42200230069",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 326.408,
+            "y": 431.171,
+            "v": 2841.919
+        },
+        {
+            "id": "42200230070",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 340.394,
+            "y": 431.24,
+            "v": 2840.519
+        },
+        {
+            "id": "42200230071",
+            "detail_id": "int_doodad_insect_1",
+            "map": "map02",
+            "u": 323.692,
+            "y": 431.16,
+            "v": 2838.743
+        },
+        {
+            "id": "42200230076",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 333.204,
+            "y": 405.796,
+            "v": 2802.946
+        },
+        {
+            "id": "42200230077",
+            "detail_id": "int_doodad_grass_1",
+            "map": "map02",
+            "u": 334.604,
+            "y": 405.664,
+            "v": 2801.342
+        },
+        {
+            "id": "42200230079",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 299.425,
+            "y": 405.312,
+            "v": 2743.872
+        },
+        {
+            "id": "42200230080",
+            "detail_id": "int_doodad_grass_spc_once_2",
+            "map": "map02",
+            "u": 300.34,
+            "y": 405.126,
+            "v": 2745.4
+        },
+        {
+            "id": "42200230086",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 292.108,
+            "y": 405.158,
+            "v": 2754.523
+        },
+        {
+            "id": "42200230087",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 304.878,
+            "y": 405.103,
+            "v": 2739.711
+        },
+        {
+            "id": "42200230094",
+            "detail_id": "int_doodad_insect_2",
+            "map": "map02",
+            "u": 306.955,
+            "y": 405.301,
+            "v": 2736.328
         },
         {
             "id": "46300000220",
