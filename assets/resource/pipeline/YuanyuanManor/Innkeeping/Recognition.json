@@ -1282,7 +1282,8 @@
                     "grid_type": "single_roi",
                     "item_filters": [
                         "YuanyuanManor:*"
-                    ]
+                    ],
+                    "threshold": 0.8
                 },
                 "roi": "InnkeepingTable1Left" // 运行时覆盖为目标桌位
             }
@@ -1299,7 +1300,8 @@
                     "item_filters": [
                         "YuanyuanManor:*",
                         "Normal:Usable"
-                    ]
+                    ],
+                    "threshold": 0.8
                 },
                 "roi": "InnkeepingTable1Right" // 运行时覆盖为目标桌位
             }
