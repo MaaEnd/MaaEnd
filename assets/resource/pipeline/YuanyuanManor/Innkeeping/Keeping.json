@@ -102,7 +102,16 @@
         },
         "pre_delay": 0,
         "action": {
-            "type": "Click"
+            "type": "Custom",
+            "param": {
+                "custom_action": "RepeatUntilFoundAction",
+                "custom_action_param": {
+                    "custom_action": "AutoSwipeClickAction",
+                    "wait_nodes": [
+                        "InnkeepingOrderSwitchKitchenSuccess"
+                    ]
+                }
+            }
         },
         "post_delay": 0,
         "rate_limit": 100,
@@ -119,15 +128,6 @@
                     "InnkeepingOrderInKitchen1" // 运行时覆盖为目标厨房
                 ]
             }
-        },
-        "pre_wait_freezes": {
-            "time": 80,
-            "target": [
-                480,
-                200,
-                620,
-                380
-            ]
         },
         "pre_delay": 0,
         "post_delay": 0,
@@ -150,7 +150,10 @@
         },
         "pre_delay": 0,
         "action": {
-            "type": "Click"
+            "type": "Custom",
+            "param": {
+                "custom_action": "AutoSwipeClickAction"
+            }
         },
         "post_delay": 0,
         // 无法识别点击成功
@@ -161,13 +164,13 @@
     // 有很神秘的点击失效问题
     "InnkeepingResetMouse": {
         "desc": "向左上角点击一次，重置鼠标位置",
-        "pre_delay": 200,
+        "pre_delay": 500,
         "action": {
             "type": "Click",
             "param": {
                 "target": [
-                    0,
-                    0,
+                    10,
+                    10,
                     100,
                     100
                 ]
