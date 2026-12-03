@@ -111,9 +111,9 @@
         "custom_recognition": "AeroSalvageInitialStateRecognition",
         "custom_recognition_param": {
             "grid_roi": [
-                497,
+                487,
                 177,
-                283,
+                303,
                 316
             ],
             "center_roi": [
@@ -138,9 +138,9 @@
                 "custom_recognition": "AeroSalvageGridRecognition",
                 "custom_recognition_param": {
                     "grid_roi": [
-                        482,
+                        472,
                         167,
-                        313,
+                        333,
                         336
                     ],
                     "center_roi": [
