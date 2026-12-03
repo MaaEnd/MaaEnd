@@ -48,6 +48,19 @@
             "[JumpBack]SceneAnyEnterWorld"
         ]
     },
+    "SceneEnterWorldExplore": {
+        "desc": "从任意界面进入大世界探索模式",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateAnyEnterWorldExploreSuccess",
+            "__ScenePrivateWorldFactoryDisableEnterExplore",
+            "__ScenePrivateWorldFactoryActiveEnterExplore",
+            "__ScenePrivateWorldDijiangEnterExplore",
+            "[JumpBack]SceneAnyEnterWorld"
+        ]
+    },
     "SceneDialogConfirm": {
         "desc": "点击对话框的确认按钮",
         "recognition": {

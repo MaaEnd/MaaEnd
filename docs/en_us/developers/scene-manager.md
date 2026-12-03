@@ -58,6 +58,7 @@ Files in the `SceneManager` folder (such as `SceneCommon.json`, `SceneMenu.json`
 | World | `SceneEnterWorldDijiang` | Enter Dijiang overworld. |
 | World | `SceneEnterWorldValleyIVTheHub` | Enter Valley IV - The Hub overworld. |
 | World | `SceneEnterWorldFactory` | Enter overworld factory mode. |
+| World | `SceneEnterWorldExplore` | Enter overworld exploration mode (switches from factory mode if active). |
 | Map | `SceneEnterMapDijiang` | Enter Dijiang map screen. |
 | Map | `SceneEnterMapValleyIVTheHub` | Enter Valley IV - The Hub map screen. |
 | Menu | `SceneEnterMenuList` | Enter main menu list. |

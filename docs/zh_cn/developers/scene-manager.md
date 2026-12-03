@@ -58,6 +58,7 @@ SceneManager 使用 MaaFramework 的 `[JumpBack]` 机制，将场景接口组织
 | 大世界 | `SceneEnterWorldDijiang` | 进入帝江号大世界 |
 | 大世界 | `SceneEnterWorldValleyIVTheHub` | 进入四号谷地-枢纽区大世界 |
 | 大世界 | `SceneEnterWorldFactory` | 进入大世界工厂模式 |
+| 大世界 | `SceneEnterWorldExplore` | 进入大世界探索模式（在工厂模式时切换） |
 | 地图 | `SceneEnterMapDijiang` | 进入帝江号地图界面 |
 | 地图 | `SceneEnterMapValleyIVTheHub` | 进入四号谷地-枢纽区地图界面 |
 | 菜单 | `SceneEnterMenuList` | 进入菜单总列表 |
