@@ -38,6 +38,8 @@ pnpm generate:AutoEssence
 
 祀的画之前的 12 个地区目前标了 `manual`，沿用手写路线；改为生成时去掉 `manual`，按上述规则补 `anchor` 或 `path`，并经实机确认。
 
+旧水坝也标了 `manual`：起点营地在坝顶的叠层平台上，起步时的 navmesh 规划会落到下层并绕远路，手写路线用 `enable_bootstrap_navmesh: false` 关掉这一步，从营地直线 `RUN` 到激发点。
+
 ## 新增地区
 
 1. 在 `locations.go` 的 `locationLevelToKey` 与 `locationLabelKeys` 中登记区域 key 与地区文案 key；

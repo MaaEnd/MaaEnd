@@ -43,7 +43,9 @@ func screencapShelf(ctx *maa.Context) (image.Image, error) {
 		return nil, fmt.Errorf("controller is nil")
 	}
 
-	ctrl.PostScreencap().Wait()
+	if job, err := ctrl.PostScreencap(); err == nil {
+		job.Wait()
+	}
 	img, err := ctrl.CacheImage()
 	if err != nil {
 		return nil, err

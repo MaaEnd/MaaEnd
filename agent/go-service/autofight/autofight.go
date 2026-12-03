@@ -144,7 +144,9 @@ func switchOffDisplacingOperator(ctx *maa.Context) {
 }
 
 func screencapImage(ctx *maa.Context) (image.Image, bool) {
-	ctx.GetTasker().GetController().PostScreencap().Wait()
+	if job, err := ctx.GetTasker().GetController().PostScreencap(); err == nil {
+		job.Wait()
+	}
 	img, err := ctx.GetTasker().GetController().CacheImage()
 	if err != nil {
 		log.Error().Err(err).Str("component", "AutoFight").Msg("failed to cache image")
@@ -254,7 +256,9 @@ func captureAndUpdateScreenDetail(ctx *maa.Context) (image.Image, bool) {
 		}
 	}()
 
-	ctx.GetTasker().GetController().PostScreencap().Wait()
+	if job, err := ctx.GetTasker().GetController().PostScreencap(); err == nil {
+		job.Wait()
+	}
 	img, err := ctx.GetTasker().GetController().CacheImage()
 	if err != nil {
 		log.Error().Err(err).Str("component", "AutoFight").Msg("failed to cache image")
@@ -300,7 +304,9 @@ func (r *AutoFightEntryRecognition) Run(ctx *maa.Context, arg *maa.CustomRecogni
 		if ctrl == nil {
 			ctrl = ctx.GetTasker().GetController()
 		}
-		ctrl.PostScreencap().Wait()
+		if job, err := ctrl.PostScreencap(); err == nil {
+			job.Wait()
+		}
 		img, err := ctrl.CacheImage()
 		if err != nil || img == nil || !screenAnalyzer.UpdateScreenDetail(ctx, img) {
 			return nil, false

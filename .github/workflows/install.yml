@@ -254,7 +254,7 @@ jobs:
           # Strawberry Perl 自带的 ccache 是 3.x 不支持 MSVC。直接下载官方 4.14 release。
           CCACHE_ARCH=x86_64
           mkdir -p .cache/ccache-bin
-          curl -sSL -o .cache/ccache.zip "https://github.com/ccache/ccache/releases/download/v4.14/ccache-4.14-windows-${CCACHE_ARCH}.zip"
+          curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors -o .cache/ccache.zip "https://github.com/ccache/ccache/releases/download/v4.14/ccache-4.14-windows-${CCACHE_ARCH}.zip"
           unzip -o .cache/ccache.zip -d .cache/ccache-bin
           find .cache/ccache-bin -name 'ccache.exe' -exec cp -f {} .cache/ccache-bin/ccache.exe \;
           ./.cache/ccache-bin/ccache.exe --version | head -1
@@ -724,17 +724,6 @@ jobs:
     needs: [meta, package_linux_tarball, package_macos_dmg, package_win_zip, changelog, android]
     runs-on: ubuntu-latest
     steps:
-      # 只取生成 Release 正文的脚本
-      - uses: actions/checkout@v6
-        with:
-          sparse-checkout: .github/scripts
-          show-progress: false
-
-      - uses: astral-sh/setup-uv@v10.3.0
-        with:
-          enable-cache: true
-          cache-python: true
-
       - uses: actions/download-artifact@v7
         with:
           pattern: MaaEnd-*-zip
@@ -787,24 +776,11 @@ jobs:
           rm -rf MaaEnd-*/
           ls -la
 
-      # 正文 = 下载表 + 更新日志；下载表按 artifacts 里实际要上传的文件生成
-      - name: Build release body
-        env:
-          CHANGELOG: ${{ needs.changelog.outputs.release_body }}
-        run: |
-          printf '%s\n' "$CHANGELOG" > "$RUNNER_TEMP/changelog.md"
-          uv run --no-project .github/scripts/release_body.py \
-            --artifacts artifacts \
-            --tag "${{ needs.meta.outputs.tag }}" \
-            --repo "$GITHUB_REPOSITORY" \
-            --changelog "$RUNNER_TEMP/changelog.md" \
-            --output "$RUNNER_TEMP/release_body.md"
-
       - uses: softprops/action-gh-release@v2
         with:
           files: artifacts/*
           tag_name: ${{ needs.meta.outputs.tag }}
-          body_path: ${{ runner.temp }}/release_body.md
+          body: ${{ needs.changelog.outputs.release_body }}
           draft: false
           prerelease: ${{ needs.meta.outputs.is_prerelease == 'true' }}
 

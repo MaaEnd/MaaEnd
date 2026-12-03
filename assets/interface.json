@@ -277,6 +277,7 @@
         "tasks/AutoEssence/Location/WLNorthWulingExclusionZone.json",
         "tasks/AutoEssence/Location/WLSnowyForest.json",
         "tasks/AutoEssence/Location/WLSisPainting.json",
+        "tasks/AutoEssence/Location/WLOldDam.json",
         "tasks/AutoEssence/Target/Target.json",
         "tasks/OperatorGrowth.json",
         // group: dijiang_ship

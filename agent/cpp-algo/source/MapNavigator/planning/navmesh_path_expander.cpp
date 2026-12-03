@@ -1019,14 +1019,28 @@ bool append_navmesh_leg(
     std::optional<size_t> authored_index)
 {
     const TimePoint expand_started_at = std::chrono::steady_clock::now();
+    const LegState leg_start = *state;
+    const size_t output_begin = out_path->size();
     NavmeshLegPlan leg;
     leg.target = resolve_projected_target(ctx->mesh->pack, waypoint);
     leg.request = leg_request(*ctx, *state, leg.target.point, leg.target.floor_y, leg.target.deck_y);
     plan_leg_with_start_recovery(&leg, state, out_path, *ctx);
-    if (!navmesh::RouteSucceeded(leg.route_result)) {
-        return handle_unreachable_leg(ctx, state, out_path, leg, waypoint, authored_index);
+    if (navmesh::RouteSucceeded(leg.route_result)) {
+        return commit_walking_leg(ctx, state, out_path, &leg, waypoint, authored_index, expand_started_at);
     }
-    return commit_walking_leg(ctx, state, out_path, &leg, waypoint, authored_index, expand_started_at);
+    if (leg.start_recovered && leg_start.route_start_tower && leg.route_result.status != navmesh::BaseNavRouteStatus::NoGo) {
+        LegState tower_state = leg_start;
+        std::vector<Waypoint> from_tower;
+        if (try_append_zipline_leg(ctx, &tower_state, &from_tower, leg.target, std::nullopt)) {
+            out_path->resize(output_begin);
+            out_path->insert(out_path->end(), std::make_move_iterator(from_tower.begin()), std::make_move_iterator(from_tower.end()));
+            *state = tower_state;
+            LogInfo << "Zipline from the standing tower replaced the start recovery." << VAR(state->navmesh_zone)
+                    << VAR(state->current_zone);
+            return true;
+        }
+    }
+    return handle_unreachable_leg(ctx, state, out_path, leg, waypoint, authored_index);
 }
 
 bool append_authored_waypoint(

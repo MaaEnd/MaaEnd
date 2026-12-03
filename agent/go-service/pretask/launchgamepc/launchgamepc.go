@@ -516,7 +516,7 @@ func runPipeline(hWnd unsafe.Pointer) error {
 	}
 	defer res.Destroy()
 	resourceDir := fsutil.InstallPath("resource")
-	if !res.PostBundle(resourceDir).Wait().Success() {
+	if job, err := res.PostBundle(resourceDir); err != nil || !job.Wait().Success() {
 		return fmt.Errorf("failed to load resource: %s", resourceDir)
 	}
 
@@ -537,7 +537,7 @@ func runPipelinePhase(hWnd unsafe.Pointer, res *maa.Resource, screencap win32.Sc
 		return err
 	}
 	defer ctrl.Destroy()
-	if !ctrl.PostConnect().Wait().Success() {
+	if job, err := ctrl.PostConnect(); err != nil || !job.Wait().Success() {
 		return fmt.Errorf("failed to connect launcher window")
 	}
 
@@ -553,7 +553,7 @@ func runPipelinePhase(hWnd unsafe.Pointer, res *maa.Resource, screencap win32.Sc
 		return err
 	}
 
-	if !tasker.PostTask(entry).Wait().Success() {
+	if job, err := tasker.PostTask(entry); err != nil || !job.Wait().Success() {
 		return fmt.Errorf("pipeline %s failed", entry)
 	}
 	return nil

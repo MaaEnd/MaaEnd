@@ -89,7 +89,8 @@
                         "GotoTriggerPointSetAnchor_WLYinglungPass",
                         "GotoTriggerPointSetAnchor_WLNorthWulingExclusionZone",
                         "GotoTriggerPointSetAnchor_WLSnowyForest",
-                        "GotoTriggerPointSetAnchor_WLSisPainting"
+                        "GotoTriggerPointSetAnchor_WLSisPainting",
+                        "GotoTriggerPointSetAnchor_WLOldDam"
                     ],
                     "continue": false,
                     "strict": true,
@@ -202,6 +203,7 @@
                         "GotoTriggerPointMaybeTeleport_VFTheHub",
                         "GotoTriggerPointMaybeTeleport_WLMarkerStone",
                         "GotoTriggerPointMaybeTeleport_WLNorthWulingExclusionZone",
+                        "GotoTriggerPointMaybeTeleport_WLOldDam",
                         "GotoTriggerPointMaybeTeleport_WLQingboStockade",
                         "GotoTriggerPointMaybeTeleport_WLSisPainting",
                         "GotoTriggerPointMaybeTeleport_WLSnowyForest",

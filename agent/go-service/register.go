@@ -23,6 +23,7 @@ import (
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/clearhitcount"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/closecloudshell"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/closegame"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/controllername"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/countdown"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/everynthhit"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/exitlauncher"
@@ -39,6 +40,7 @@ import (
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/sprayscan"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/subtask"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/textinput"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/windowocclusion"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/deliveryjobs"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/dijiangrewards"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/essencefilter"
@@ -95,6 +97,8 @@ func registerAll() {
 	sprayscan.Register()
 	charactercontroller.Register()
 	falseaction.Register()
+	controllername.Register()
+	windowocclusion.Register()
 	repeataction.Register()
 	poststop.Register()
 	schedule.Register()

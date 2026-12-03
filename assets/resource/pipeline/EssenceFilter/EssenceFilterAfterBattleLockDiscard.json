@@ -166,8 +166,8 @@
             "type": "Click",
             "param": {
                 "target": [
-                    0,
-                    0
+                    1,
+                    1
                 ]
             }
         },
@@ -225,8 +225,8 @@
             "type": "Click",
             "param": {
                 "target": [
-                    0,
-                    0
+                    1,
+                    1
                 ]
             }
         },

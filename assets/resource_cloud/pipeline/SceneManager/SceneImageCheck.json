@@ -24,6 +24,9 @@
     "__SceneCheckOSD": {
         "enabled": false
     },
+    "__SceneCheckWindowOcclusion": {
+        "enabled": false
+    },
     "__SceneImageCheckWindowsActivation": {
         "enabled": false
     },

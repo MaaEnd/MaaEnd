@@ -34,6 +34,7 @@
         "box_index": 1,
         "action": "Click",
         "next": [
+            "UmbralMonumentUnsupported",
             "UmbralMonumentDetailIn"
         ]
     },
@@ -48,6 +49,7 @@
         "box_index": 1,
         "action": "Click",
         "next": [
+            "UmbralMonumentUnsupported",
             "UmbralMonumentDetailIn"
         ]
     },
@@ -111,6 +113,26 @@
                 1280,
                 60
             ]
+        }
+    },
+    "UmbralMonumentUnsupported": {
+        "desc": "详情界面右上角为难度选择，属于暂不支持的影拓丰碑，结束任务",
+        "recognition": "OCR",
+        "roi": [
+            740,
+            50,
+            300,
+            60
+        ],
+        "expected": [
+            "难度选择",
+            "難度選擇",
+            "(?i)Select\\s*Difficulty",
+            "難易度選択",
+            "난도 선택"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "$task.UmbralMonument.focus.unsupported"
         }
     },
     "UmbralMonumentDetailIn": {

@@ -1,0 +1,10 @@
+{
+    "IsWin32FrontController": {
+        "desc": "当前控制器为 Win32-Front 时命中",
+        "recognition": "Custom",
+        "custom_recognition": "IsWin32FrontController",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    }
+}

@@ -1,7 +1,8 @@
 {
     "TeleportAnchor": {
         "templates": [
-            "MapTeleportAnchor.png"
+            "MapTeleportAnchor.png",
+            "MapTeleportAnchorLocked.png"
         ],
         "scale": [
             0.9,

@@ -649,7 +649,7 @@
         ]
     },
     "AutoSellFriendsPricesExpectedNeedSlide": {
-        "desc": "当前价格符合预期，需要滑动调整价格",
+        "desc": "当前价格符合预期，需要按调度券余量调整出售数量",
         "recognition": "OCR",
         "roi": [
             314,
@@ -664,46 +664,9 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "AutoSellFriendsPricesExpectedBuySlide"
+            "AutoSellSellPageTicketBalance",
+            "AutoSellSlideSkip"
         ]
-    },
-    "AutoSellFriendsPricesExpectedBuySlide": {
-        "desc": "滑动滑条选择售卖数量",
-        "pre_wait_freezes": 100,
-        "pre_delay": 0,
-        "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "BetterSliding",
-                "custom_action_param": {
-                    "ClampTargetToSliderMax": true,
-                    "DecreaseButton": {
-                        "template": "AutoStockpile/DecreaseButton.png"
-                    },
-                    "Direction": "right",
-                    "IncreaseButton": {
-                        "template": "AutoStockpile/IncreaseButton.png"
-                    },
-                    "SliderQuantity": {
-                        "roi": [
-                            370,
-                            510,
-                            78,
-                            35
-                        ],
-                        "only_rec": true
-                    }
-                }
-            }
-        },
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "AutoSellFriendsPricesExpectedBuyClick"
-        ],
-        "attach": {
-            "TargetQuantity": 100
-        }
     },
     "AutoSellFriendsPricesExpectedBuyClick": {
         "desc": "点击售卖",

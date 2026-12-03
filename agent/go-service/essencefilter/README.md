@@ -43,7 +43,7 @@ Go 只通过 `ctx.OverrideNext` 选择 Pipeline 分支：
 
 ## 运行流程
 
-1. `EssenceFilterInitAction` 先读当前 Init 节点 `attach.mode` 决定分支：`filter` 自定义筛选、`screen_and_report` 只读盘点并生成报告、`inventory` 只读盘点、`after_battle` 战后（同一任务内重复进入只清本轮状态），未知值直接判失败。随后从界面 OCR 探测游戏语言（`__EssenceFilterDetectLang*`），或尊重 `attach.input_language` 显式覆盖；再从当前 Init 节点 `attach` 读取其余选项并加载 `data/EssenceFilter`。
+1. `EssenceFilterInitAction` 先读当前 Init 节点 `attach.mode` 决定分支：`filter` 自定义筛选、`screen_and_report` 只读盘点并生成报告、`inventory` 只读盘点、`after_battle` 战后（同一任务内重复进入只清本轮状态），未知值直接判失败。游戏语言默认简中，`attach.input_language` 可以显式覆盖；再从当前 Init 节点 `attach` 读取其余选项并加载 `data/EssenceFilter`。
 2. Pipeline 对 C++ 选中的格子依次 OCR 三个技能和等级。
 3. `decideSkillMark` 调用 `matchapi.Engine.MatchOCR`。
 4. Go 根据 `MatchResult` 覆盖下一 Pipeline 节点。
@@ -87,7 +87,7 @@ Agent 回调按当前框架模型串行执行，因此 `currentRun` 不加锁。
 
 ## 战后更新与锁定名额
 
-随机、地区和目标模式都在领奖后逐枚处理基质，并保留已有标记。只有无瑕基质读取词条并匹配五星、六星武器。未标记的无瑕基质匹配成功时上锁，目标模式中对应名额已满时跳过。「弃置其他基质」默认开启，对未标记的高纯和未适配无瑕执行弃置，关闭后跳过这些基质。开关通过战后初始化的 `attach.discard_unmatched` 传入。
+随机、地区和目标模式都在领奖后逐枚处理基质，并保留已有标记。只有无瑕基质读取词条并匹配五星、六星武器；词条查不到时这枚基质保持原标记、不计入库存，其余奖励照常处理。未标记的无瑕基质匹配成功时上锁，目标模式中对应名额已满时跳过。「弃置其他基质」默认开启，对未标记的高纯和未适配无瑕执行弃置，关闭后跳过这些基质。开关通过战后初始化的 `attach.discard_unmatched` 传入。
 
 仓库盘点开始时把旧库存标为待复核。领奖时保留上次提交的库存，逐格识别奖励和品质，核对整批后再一次性追加。只锁定已确认的匹配基质。每格在读取详情时直接执行标记。两把勾选武器若共用同一组词条，需要两枚实物才能同时满足。
 
@@ -99,18 +99,16 @@ Agent 回调按当前框架模型串行执行，因此 `currentRun` 不加锁。
 
 资源位于 `assets/data/EssenceFilter/`，运行目录下对应 `data/EssenceFilter/`：
 
-- `matcher_config.json`：多语言归一化、相似字和停用后缀；
+- `matcher_config.json`：词条别名 `essenceAliases`，以及加载武器时把技能名对到技能池用的停用后缀；
 - `skill_pools.json`：三槽技能池；
 - `weapons_output.json`：武器、稀有度和技能组合（由 `tools/essence_filter/sync_zmdmap.py` 从 zmdmap 的 `tools/zmdmap/data/weapons.json` 同步）；
 - `locations.json`：预刻写地点数据。
 
-OCR 文本会先按探测到的（或 attach 强制的）`input_language` 归一化。中文、繁中、日文和韩文会过滤无关标点；英文会进行小写化和常见缩写归一。
-
-Init 语言探测节点见 Pipeline `EssenceFilter/DetectLanguage.json`（库存「愿望单」与战后「离开」锚点）。
+OCR 文本会先按 `input_language` 归一化。中文、繁中、日文和韩文会过滤无关标点；英文会进行小写化和常见缩写归一。之后按词条名查表、不做模糊匹配，查不到的基质不锁定也不废弃，规则见 [matchapi README](matchapi/README.md#词条识别)。
 
 ## 运行选项
 
-`EssenceFilterOptions` 来自 MaaFramework 已合并的 Init 节点 `attach`（`EssenceFilterInit` / `EssenceFilterInventoryInit` / `EssenceFilterAfterBattleInit`），包括 `mode`、武器稀有度、基质品质、扩展规则、未匹配废弃、导出选项。`mode` 由节点显式声明，Go 不再按节点名推断：`filter` 自定义筛选、`screen_and_report` 只读盘点并生成报告、`inventory` 只读盘点、`after_battle` 战后。`input_language` 可选：省略或 `AUTO` 时由屏幕 OCR 探测；显式 `CN|TC|EN|JP|KR` 则强制该语言。
+`EssenceFilterOptions` 来自 MaaFramework 已合并的 Init 节点 `attach`（`EssenceFilterInit` / `EssenceFilterInventoryInit` / `EssenceFilterAfterBattleInit`），包括 `mode`、武器稀有度、基质品质、扩展规则、未匹配废弃、导出选项。`mode` 由节点显式声明，Go 不再按节点名推断：`filter` 自定义筛选、`screen_and_report` 只读盘点并生成报告、`inventory` 只读盘点、`after_battle` 战后。`input_language` 可选：省略或 `AUTO` 时为简中；显式 `CN|TC|EN|JP|KR` 则使用该语言。
 
 `flawless_essence` / `pure_essence` / `skip_thumb_lock` / `skip_thumb_discard` 属于 C++ `EssenceGridAdvance.attach`，默认值即库存盘点口径，不在 Go 状态中重复保存；普通筛选通过选项覆盖。
 

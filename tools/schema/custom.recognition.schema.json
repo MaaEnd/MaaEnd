@@ -12,7 +12,6 @@
                 "AutoFightEntryRecognition",
                 "AutoMissionMatchQuest",
                 "AutoSellDownArrowRecognition",
-                "AutoSellPriceCompareRecognition",
                 "AutoSellScanItemRecognition",
                 "AutoStockpile.Recognition",
                 "BatchAddFriendsStrangersPickRowRecognition",
@@ -30,6 +29,7 @@
                 "InnkeepingOrderRecognition",
                 "IntelArchiveScanDetailRecognition",
                 "IntelArchiveScanItemsRecognition",
+                "IsWin32FrontController",
                 "ItemDataReady",
                 "ItemQuantitySatisfied",
                 "ItemTransferSameItemRecognition",
@@ -51,7 +51,6 @@
                 "ReceptionRoomExchangeCountdownWithinThresholdRecognition",
                 "ReceptionRoomWaitExchangeKeepAliveDueRecognition",
                 "ScheduleRecognition",
-                "ScreenshotStableRecognition",
                 "ScrollbarCompleteRecognition",
                 "ScrollbarRecognition",
                 "SeizeDeliveryJobsFindTargetRecognition",
@@ -62,6 +61,7 @@
                 "TrialOfSwordmancy.RecognizeFullDeck",
                 "TrialOfSwordmancy.RecognizeRemainAbandon",
                 "VisitFriendsBtwSellFinishedRecognition",
+                "WindowOcclusion",
                 "autoEcoFarmCalculateSwipeTarget",
                 "autoEcoFarmFindNearestRecognitionResult"
             ]

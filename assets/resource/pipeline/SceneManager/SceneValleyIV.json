@@ -418,7 +418,10 @@
             "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapValleyIVOriginiumScienceParkEnterWorldAnchorWithPick": {
         "desc": "在四号谷地-源石研究园地图界面，进入[锚点]大世界",
@@ -433,7 +436,10 @@
             "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapValleyIVOriginLodespringEnterWorldAnchorWithPick": {
         "desc": "在四号谷地-矿脉源区地图界面，进入[锚点]大世界",
@@ -448,7 +454,10 @@
             "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapValleyIVPowerPlateauEnterWorldAnchorWithPick": {
         "desc": "在四号谷地-供能高地地图界面，进入[锚点]大世界",
@@ -463,7 +472,10 @@
             "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapValleyIVValleyPassEnterWorldAnchorWithPick": {
         "desc": "在四号谷地-谷地通道地图界面，进入[锚点]大世界",
@@ -478,7 +490,10 @@
             "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapValleyIVAburreyQuarryEnterWorldAnchorWithPick": {
         "desc": "在四号谷地-阿伯莉采石场地图界面，进入[锚点]大世界",
@@ -493,7 +508,10 @@
             "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapValleyIVTheHubEnterTeleport": {
         "desc": "在四号谷地-枢纽区地图界面，随机选择一个传送点进入",

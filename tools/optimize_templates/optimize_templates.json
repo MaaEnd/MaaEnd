@@ -667,7 +667,7 @@
     "resource/image/GiftOperator/SportBag": "2e730b0f984900d958e2949ffaf59fe00174fe7709c3aaaf7f2de0f0f948d21b",
     "resource/image/GiftOperator/Consumable": "e748af09731fd938d5ce4d058fcb9c59ff6825cf0c599250dc67d3ead1e97443",
     "resource/image/StashBackpack/QuickStash": "29997d7db35b8bccc30ff44d15f4cc20ee0b181d06cd79c178c0ff1b4e77385f",
-    "resource/image/StashBackpack/UsableItems": "72abd44a91684f79f73f1067573a9c98fb202ae8911b1165ea063ec6d3f4fa2d",
+    "resource/image/StashBackpack/UsableItems": "00652176079aa00bd3e0e281af2a7617743dd2f91c70cb16404c06cabb88ca6f",
     "resource/image/SceneManager/MenuBackpack": "f77be11a18781f1efbbb58acbc79bfd05996573343dff7493b3ea597b51fde9e",
     "resource/image/MapLocator/Wuling/Lv005Tier314": "d1d43a719193c0cd25cff660ef44b94f0b030a82497cc95bd42a5ca6a19a448b",
     "resource/image/MapLocator/Wuling/Lv005Tier324": "2e0af2c0202aa9fa454f580d4c4a6426c91699f44aa099a2db204dc31c3fc9af",
@@ -2786,5 +2786,11 @@
     "resource/image/MapLocator/Wuling/Lv011Tier526": "3048f0aabd0db1758b517e51de8d4441aadd8dbb46dd52d2a9875b95f66c5444",
     "resource/image/MapLocator/Wuling/Lv011Tier521": "f471ae68d66dcba6075dbb1a6a8a1a31d7feda569e8a9bd9b337f7da586d0ab2",
     "resource/image/MapLocator/Wuling/Lv011Tier518": "e74e58fa7605f896bbcbc194cadac976f76ee04a3abf926708fd3538a5cc831d",
-    "resource/image/MapLocator/Wuling/Lv011Tier517": "1140ed289522a9bb678e93d687f6dd740cb0e24d229c94f6437a66edef404d96"
+    "resource/image/MapLocator/Wuling/Lv011Tier517": "1140ed289522a9bb678e93d687f6dd740cb0e24d229c94f6437a66edef404d96",
+    "resource/image/SceneManager/MapTeleportAnchorLocked": "d29180249c79b93d9bca4ba145f2e9a054325f10bb67c72af35b520b0ea912cd",
+    "resource/image/AutoDailyMission/MissionTrack2": "2d8cad0cbe72d47d8c97b599d88e39f233512ceb02df8ae64502ab8a1321abf0",
+    "resource/image/PullCountCalculator/BondQuotaMark.Template": "6467528f24d6da9048525e9e0573ed506540cd28a6068916d8d155838ecc35ea",
+    "resource/image/PullCountCalculator/BondQuotaExchange.Template": "dce58ae8a6ae874dbba2ac75922f7655614441b3fd067bf56cf0e670fc7df75c",
+    "resource/image/PullCountCalculator/ArsenalExchange.Template": "b93f048a54038e450b08ad2c7d6e034e38c687b8e587d1bcb694aba79460d71d",
+    "resource/image/PullCountCalculator/QuotaExchange.Template": "75f7b84160f8bb00cd359ce42cd0f62e330c01a419e87a6c0d75989fa1497abc"
 }

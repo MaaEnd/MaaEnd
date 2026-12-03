@@ -30,6 +30,21 @@ var (
 // If the content is too large, consider using [PrintLargeContent]
 // to avoid potential performance issues.
 func Print(ctx *maa.Context, content string) {
+	send(ctx, content)
+}
+
+// PrintModal behaves like [Print] but asks the client to show the content
+// in a blocking modal dialog instead of the run log.
+func PrintModal(ctx *maa.Context, content string) {
+	send(ctx, map[string]any{
+		"content": content,
+		"display": "modal",
+	})
+}
+
+// send runs a temporary node whose focus value is either a plain template
+// string or a template object (content/display), see [Print].
+func send(ctx *maa.Context, focus any) {
 	if ctx == nil {
 		log.Warn().
 			Str("event", "node_action_starting").
@@ -40,7 +55,7 @@ func Print(ctx *maa.Context, content string) {
 	pp := maa.NewPipeline()
 	node := maa.NewNode(nodeName).
 		SetFocus(map[string]any{
-			maa.EventNodeAction.Starting(): content,
+			maa.EventNodeAction.Starting(): focus,
 		}).
 		SetPreDelay(0).
 		SetPostDelay(0)
