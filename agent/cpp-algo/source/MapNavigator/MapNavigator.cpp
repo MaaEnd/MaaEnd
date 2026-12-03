@@ -60,7 +60,7 @@ MaaBool MAA_CALL MapNavigateActionRun(
     if (param.zipline_enabled) {
         param.zipline_account_id = ReadOrCaptureZiplineAccountId(context);
         if (!param.zipline_account_id.empty()) {
-            NoticeClaimedLegacyZiplineRecords(context, ClaimLegacyZiplineRecords(param.zipline_account_id));
+            ClaimLegacyZiplineRecords(param.zipline_account_id);
         }
     }
 

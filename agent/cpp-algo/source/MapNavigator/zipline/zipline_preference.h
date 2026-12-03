@@ -15,6 +15,7 @@ struct ZiplineNoticeLatch
 {
     std::atomic_bool told_no_data { false };
     std::atomic_bool told_account_unknown { false };
+    std::atomic_bool told_outdated { false };
 };
 
 // 前端设置的三态覆盖请求里的 zip, 读不到设置时返回 requested
@@ -25,8 +26,6 @@ std::string ReadOrCaptureZiplineAccountId(MaaContext* context);
 
 // 把不带账号字段的坐标记录认领给当前账号
 size_t ClaimLegacyZiplineRecords(const std::string& account_id);
-
-void NoticeClaimedLegacyZiplineRecords(MaaContext* context, size_t claimed);
 
 void NoticeZiplineOutcome(ZiplineNoticeLatch* latch, MaaContext* context, const ZiplineOutcome& outcome);
 

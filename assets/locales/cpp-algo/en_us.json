@@ -7,6 +7,6 @@
     "zipline.import_region_unknown": "Cannot detect the region automatically. Please select it manually.",
     "zipline.import_sign_in_hint": "In the browser window that just opened, click \"Sign in\" at the top-right of the map page, then sign in with the in-game account whose ziplines you want to import or update.",
     "zipline.import_timeout": "<span style=\"color: red; font-weight: bold;\">Zipline import timed out</span>",
-    "zipline.legacy_claimed": "<span style=\"font-weight: bold;\">Zipline coordinates imported by an older version were kept: %d map(s) of coordinates are now attributed to the current account.</span> They take part in navigation without being imported again. This attribution only happens while the current account still has no zipline records of its own; records already imported under this account are never replaced by the legacy ones. Run \"🚡 Import / Update Zipline Coordinates\" to refresh them. This notice does not interrupt the task.",
-    "zipline.no_data": "<span style=\"color: red; font-weight: bold;\">Ziplines were not used on this route.</span> To enable them, run the \"🚡 Import / Update Zipline Coordinates\" task separately first."
+    "zipline.no_data": "<span style=\"color: red; font-weight: bold;\">Ziplines were not used on this route.</span> To enable them, run the \"🚡 Import / Update Zipline Coordinates\" task separately first.",
+    "zipline.outdated_data": "<span style=\"color: red; font-weight: bold;\">After the update, zipline coordinates need to be imported once more, or zipline navigation may fail or take detours.</span> Run \"🚡 Import / Update Zipline Coordinates\"."
 }
