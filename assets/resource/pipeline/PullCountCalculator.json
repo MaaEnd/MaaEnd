@@ -1,6 +1,6 @@
 {
     "PullCountCalculatorMain": {
-        "desc": "抽数计算入口：先进入干员寻访界面读取顶部资源栏，再进入贵重品库扫描可留到下版本的寻访券并输出当前池/下版本池抽数估算",
+        "desc": "抽数计算入口：读取干员寻访资源与保障配额，再扫描贵重品库并输出当前池/下版本池抽数估算",
         "recognition": "DirectHit",
         "action": "Custom",
         "custom_action": "PullCountCalculatorAction",
@@ -75,6 +75,138 @@
         "custom_action": "PullCountCalculatorAction",
         "custom_action_param": {
             "stage": "record_oroberyl"
+        },
+        "next": [
+            "PullCountCalculatorClickArsenalExchange"
+        ]
+    },
+    "PullCountCalculatorClickArsenalExchange": {
+        "desc": "点击武库交易所页签，直到该模板消失",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    0,
+                    553,
+                    222,
+                    166
+                ],
+                "template": "PullCountCalculator/ArsenalExchange.Template.png",
+                "threshold": 0.78
+            }
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "RepeatUntilNotFoundAction",
+                "custom_action_param": {
+                    "action": "Click",
+                    "wait_node": "PullCountCalculatorClickArsenalExchange",
+                    "repeat_count": 3
+                }
+            }
+        },
+        "next": [
+            "PullCountCalculatorClickQuotaExchange"
+        ]
+    },
+    "PullCountCalculatorClickQuotaExchange": {
+        "desc": "点击配额兑换所页签，直到保障配额交易页签出现",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    500,
+                    10,
+                    535,
+                    138
+                ],
+                "template": "PullCountCalculator/QuotaExchange.Template.png",
+                "threshold": 0.78
+            }
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "RepeatUntilFoundAction",
+                "custom_action_param": {
+                    "action": "Click",
+                    "wait_nodes": [
+                        "PullCountCalculatorClickBondQuotaExchange"
+                    ],
+                    "repeat_count": 3
+                }
+            }
+        },
+        "next": [
+            "PullCountCalculatorClickBondQuotaExchange"
+        ]
+    },
+    "PullCountCalculatorClickBondQuotaExchange": {
+        "desc": "点击保障配额交易页签，直到保障配额标记出现",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    0,
+                    93,
+                    221,
+                    308
+                ],
+                "template": "PullCountCalculator/BondQuotaExchange.Template.png",
+                "threshold": 0.78
+            }
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "RepeatUntilFoundAction",
+                "custom_action_param": {
+                    "action": "Click",
+                    "wait_nodes": [
+                        "PullCountCalculatorBondQuotaMark"
+                    ],
+                    "repeat_count": 3
+                }
+            }
+        },
+        "next": [
+            "PullCountCalculatorGuaranteeQuotaOCR"
+        ]
+    },
+    "PullCountCalculatorBondQuotaMark": {
+        "desc": "识别采购中心右上角的保障配额标记",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    822,
+                    0,
+                    456,
+                    170
+                ],
+                "template": "PullCountCalculator/BondQuotaMark.Template.png",
+                "threshold": 0.78
+            }
+        }
+    },
+    "PullCountCalculatorGuaranteeQuotaOCR": {
+        "desc": "识别保障配额余额",
+        "recognition": "OCR",
+        "roi": [
+            1081,
+            5,
+            130,
+            53
+        ],
+        "expected": [
+            "^\\d+$"
+        ],
+        "only_rec": true,
+        "action": "Custom",
+        "custom_action": "PullCountCalculatorAction",
+        "custom_action_param": {
+            "stage": "record_guarantee_quota"
         },
         "next": [
             "PullCountCalculatorEnterValuables"
