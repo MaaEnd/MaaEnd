@@ -57,6 +57,16 @@
             "SceneEnterWorldFactory"
         ]
     },
+    "SceneTestEnterWorldExplore": {
+        // 关键用例：在帝江号大世界开始任务，期望进入四号谷地-枢纽区大世界探索模式
+        // 关键用例：在大世界工厂模式开始任务，期望切换到探索模式
+        // 关键用例：在战斗状态开始任务，期望进入四号谷地-枢纽区大世界探索模式
+        // 关键用例：在任意界面开始任务，期望进入大世界探索模式
+        "desc": "在任意场景下，进入大世界探索模式",
+        "next": [
+            "SceneEnterWorldExplore"
+        ]
+    },
     "SceneTestEnterMenuBluePrint": {
         "desc": "在任意场景下，进入蓝图菜单",
         "next": [
