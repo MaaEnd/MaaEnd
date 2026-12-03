@@ -2794,5 +2794,9 @@
     "resource/image/MapLocator/Wuling/Lv011Tier518": "e74e58fa7605f896bbcbc194cadac976f76ee04a3abf926708fd3538a5cc831d",
     "resource/image/MapLocator/Wuling/Lv011Tier517": "1140ed289522a9bb678e93d687f6dd740cb0e24d229c94f6437a66edef404d96",
     "resource/image/SceneManager/MapTeleportAnchorLocked": "d29180249c79b93d9bca4ba145f2e9a054325f10bb67c72af35b520b0ea912cd",
-    "resource/image/AutoDailyMission/MissionTrack2": "2d8cad0cbe72d47d8c97b599d88e39f233512ceb02df8ae64502ab8a1321abf0"
+    "resource/image/AutoDailyMission/MissionTrack2": "2d8cad0cbe72d47d8c97b599d88e39f233512ceb02df8ae64502ab8a1321abf0",
+    "resource/image/PullCountCalculator/BondQuotaMark.Template": "6467528f24d6da9048525e9e0573ed506540cd28a6068916d8d155838ecc35ea",
+    "resource/image/PullCountCalculator/BondQuotaExchange.Template": "dce58ae8a6ae874dbba2ac75922f7655614441b3fd067bf56cf0e670fc7df75c",
+    "resource/image/PullCountCalculator/ArsenalExchange.Template": "b93f048a54038e450b08ad2c7d6e034e38c687b8e587d1bcb694aba79460d71d",
+    "resource/image/PullCountCalculator/QuotaExchange.Template": "75f7b84160f8bb00cd359ce42cd0f62e330c01a419e87a6c0d75989fa1497abc"
 }
