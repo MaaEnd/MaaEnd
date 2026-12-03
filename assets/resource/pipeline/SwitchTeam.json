@@ -245,6 +245,7 @@
         "next": [
             "SwitchTeamOperatorPosSkip",
             "SwitchTeamOperatorPosDijiangEscape",
+            "SwitchTeamOperatorPosIndustrialEscape",
             "SwitchTeamOperatorPos1",
             "SwitchTeamOperatorPos2",
             "SwitchTeamOperatorPos3",
@@ -281,6 +282,47 @@
         "focus": {
             "Node.Recognition.Succeeded": "$task.SwitchTeam.focus.dijiang_escape"
         }
+    },
+    "SwitchTeamOperatorPosIndustrialEscape": {
+        "desc": "工业模式下退出工业模式",
+        "recognition": "TemplateMatch",
+        "roi": [
+            475,
+            0,
+            327,
+            79
+        ],
+        "template": [
+            "SceneManager/EnergyMark.png"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "SwitchTeamOperatorPosIndustrialEscapeClick"
+        ]
+    },
+    "SwitchTeamOperatorPosIndustrialEscapeClick": {
+        "desc": "点击退出工业模式",
+        "recognition": "TemplateMatch",
+        "roi": [
+            0,
+            0,
+            193,
+            99
+        ],
+        "template": [
+            "SceneManager/IndustrialModeMark.png"
+        ],
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "AutoAltClickAction",
+        "post_delay": 0,
+        "next": [
+            "SwitchTeamOperatorPos1",
+            "SwitchTeamOperatorPos2",
+            "SwitchTeamOperatorPos3",
+            "SwitchTeamOperatorPos4"
+        ]
     },
     "SwitchTeamOperatorPos1": {
         "desc": "切换到 1 号位干员",
