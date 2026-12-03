@@ -38,7 +38,7 @@ type EssenceFilterOptions struct {
 	// 筛选结束后推荐预刻写方案（枚举最优方案并输出到日志）；开启时会同时写入用户数据目录 debug/record/EssencePlan.html（每次覆盖）
 	ExportCalculatorScript bool `json:"export_calculator_script"`
 	// InputLanguage is game/OCR language for skill matching: CN|TC|EN|JP|KR.
-	// Empty / omitted / AUTO: detect via __EssenceFilterDetectLang* OCR nodes at Init.
+	// Empty / omitted / AUTO: Simplified Chinese.
 	// Explicit CN|TC|EN|JP|KR: force that locale (debug / override).
 	InputLanguage string `json:"input_language"`
 }

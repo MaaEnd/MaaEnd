@@ -1,40 +1,25 @@
 # EssenceFilter matchapi
 
-提供一个纯 Go 的“OCR -> 基质技能 -> 匹配武器/技能”的能力，完全不依赖 `maa`、不包含点击/滑动等动作逻辑。
+`essencefilter` 和 `autoessence` 用的匹配引擎：把基质三条词条的 OCR 文本和等级，解析成技能池 ID 并匹配武器，不依赖 `maa`，不包含点击、滑动等动作逻辑。
 
-外部调用者只需要把你自己的 OCR 结果（技能文本 + 等级）丢进来，再传入匹配选项，最终得到结构化的匹配结果（武器名/技能、命中类型、是否应该锁定/废弃等）。
+## 数据加载
 
-## 包路径
+`NewEngineFromDirWithLocale(dir, locale)` 从 `dir`（运行时为 `data/EssenceFilter`，仓库里是 `assets/data/EssenceFilter`）加载 `matcher_config.json`、`skill_pools.json`、`weapons_output.json`、`locations.json`。其中 `weapons_output.json` 由 `tools/essence_filter/sync_zmdmap.py` 从 zmdmap 的 `tools/zmdmap/data/weapons.json` 同步，`skill_pools.json` / `locations.json` 由 `tools/essence_filter/` 下的生成脚本产出。`locale` 是游戏语言，仅支持 `CN` / `TC` / `EN` / `JP` / `KR`（与 `attach.input_language` 一致），非法值回退到 `CN`；`NewEngineFromDir` 等价于 `locale=CN`。
 
-```go
-import "github.com/MaaXYZ/MaaEnd/agent/go-service/essencefilter/matchapi"
-```
+matchapi 只返回结构化匹配结果；面向用户的文案由上层 `essencefilter` 集成层基于 `MatchResult.Kind` 与扩展字段自行渲染。
 
-## 数据加载（默认）
+## 用法
 
-默认会从仓库的 `assets/data/EssenceFilter/*` 加载匹配数据（`matcher_config.json`、`skill_pools.json`、`weapons_output.json`、`locations.json`）。其中 `weapons_output.json` 由 `tools/essence_filter/sync_zmdmap.py` 从 zmdmap 的 `tools/zmdmap/data/weapons.json` 同步，`skill_pools.json` / `locations.json` 由 `tools/essence_filter/` 下的生成脚本产出。
-
-matchapi 只返回结构化匹配结果；面向用户的文案由上层 `essencefilter` 集成层基于 `MatchResult.Kind` 与扩展字段自行渲染，不属于 matchapi 输出的一部分。
-
-如果你的运行环境无法自动定位到 `assets/data/EssenceFilter`，可以设置环境变量：
-
-`MAAEND_ESSENCEFILTER_DATA_DIR=/path/to/assets/data/EssenceFilter`
-
-按游戏语言加载技能池与武器显示名时，使用 `NewEngineFromDirWithLocale(dir, locale)`，`locale` 仅支持 `CN` / `TC` / `EN` / `JP` / `KR`（与 `attach.input_language` 一致），非法值将回退到 `CN`。`NewDefaultEngine` / `NewEngineFromDir` 等价于 `locale=CN`。
-
-## 最简单用法：只调用匹配
-
-`engine.InventorySkills(ocr)` 按显示顺序解析三条词条，每条保留池、ID 和等级。重复词条池也完整返回。技能池的 `term_id` 对应游戏 GemTable 的 `gemTermId`。`engine.TermID(pool, id)` 和 `engine.ResolveTermID(termID)` 用于双向查询，缺少映射时返回 `false`。`engine.InventoryMatch(skills)` 给出精确适配的四至六星武器。旧入口 `engine.MatchInventoryOCR(ocr)` 组合这两步，继续向调用方返回精确匹配、无匹配或解析错误。
+`engine.InventorySkills(ocr)` 按显示顺序解析三条词条，每条保留池、ID 和等级。重复词条池也完整返回。技能池的 `term_id` 对应游戏 GemTable 的 `gemTermId`。`engine.TermID(pool, id)` 和 `engine.ResolveTermID(termID)` 用于双向查询，缺少映射时返回 `false`。`engine.InventoryMatch(skills)` 给出精确适配的四至六星武器。
 
 ```go
-engine, err := matchapi.NewDefaultEngine()
+engine, err := matchapi.NewEngineFromDirWithLocale("data/EssenceFilter", matchapi.LocaleCN)
 if err != nil {
-    // 例如无法定位 assets/data/EssenceFilter
     panic(err)
 }
 
 ocr := matchapi.OCRInput{
-    Skills: [3]string{"力量", "攻击", "寒冷"}, // 这三条不要求严格按 slot1/slot2/slot3 顺序；引擎会基于 pool 自动重排（若能唯一推断）
+    Skills: [3]string{"力量提升", "攻击提升", "寒冷伤害提升"}, // 基质面板上显示的词条名；不要求按 slot1/slot2/slot3 顺序，引擎按词条名判定所属的池
     Levels: [3]int{1, 1, 3},                     // 对应等级（1..6）
 }
 
@@ -53,11 +38,12 @@ if err != nil {
     panic(err)
 }
 
-// res.Kind: MatchExact / MatchFuturePromising / MatchSlot3Level3Practical / MatchNone
+// res.Kind: MatchExact / MatchFuturePromising / MatchSlot3Level3Practical / MatchNone / MatchUnresolved
 // res.ShouldLock / res.ShouldDiscard: 供你决定上锁/废弃策略
 // res.Weapons: exact 命中时返回候选武器列表（可能多把）
 // res.SkillIDs / res.SkillsChinese: 命中的技能ID与中文名
 // res.Ext*: 扩展规则命中时提供 UI/日志所需的附加信息
+// res.Unresolved: MatchUnresolved 时列出读不出的 OCR 原文（此时 err 仍为 nil）
 ```
 
 ## 规则开关怎么对应你描述的需求？
@@ -72,13 +58,21 @@ if err != nil {
 
 - 使用 `KeepSlot3Level3Practical=true`
 - 设置 `Slot3MinLevel=3`
-- 注意：slot3 可能出现在 OCR 的任意位置（slot1/2/3 文本里可能混入），引擎会自动判定 slot3 池命中的那条
+- 注意：slot3 池的词条可能出现在 OCR 的任意位置，引擎按词条名找出属于 slot3 池的那条
 - `LockSlot3Practical` 决定是否命中后应该锁定
 
 1. 未命中怎么处理
 
 - `DiscardUnmatched=true` -> `res.ShouldDiscard=true`
 - `DiscardUnmatched=false` -> 不废弃，`res.ShouldDiscard=false`
+
+## 词条识别
+
+OCR 文本按基质面板上显示的词条名查表，不做模糊匹配。词条名取自当前输入语言的武器技能名（`·`、`:`、`[` 之前的部分），另加 `matcher_config.json` 里 `essenceAliases` 中该语言的别名。简中的别名来自实机截图：基质与武器叫法不同的词条（基质上的 `法术伤害提升`、`源石技艺提升`），以及 OCR 每次都读错的字（`迸发` 读成 `进发`）。其他语言还没有实机样本，只用武器技能名，基质上叫法不同的词条要等有样本后再补别名。
+
+仓库界面的识别框会截掉长词条的末尾（`终结技充能效率提升` 读成 `终结技充能效率`），所以至少 5 个字、且只是一个词条名开头的文本也按该词条处理。
+
+其他文本一律不猜：`MatchOCR` 返回 `MatchUnresolved`，既不锁定也不废弃；`InventorySkills` 在检查等级之前返回 `*UnresolvedError`，`Texts` 列出这些文本。三条词条分属三个池时才做武器精确匹配。
 
 ## 输出结构（MatchResult）
 
@@ -90,6 +84,7 @@ if err != nil {
 - `ShouldLock` / `ShouldDiscard`：由引擎根据规则与选项给出的操作建议；实际是否锁定/废弃由调用方决定
 - `ExtLevelSum` / `ExtMinTotal`：`MatchFuturePromising` 时提供
 - `ExtSlot3Lv` / `ExtMinLevel`：`MatchSlot3Level3Practical` 时提供
+- `Unresolved`：`MatchUnresolved` 时列出无法识别的 OCR 文本
 
 ### 按 `Kind` 的典型输出
 
@@ -99,5 +94,6 @@ if err != nil {
 | `MatchFuturePromising` | 通常为空 | 三槽为 OCR 技能文本；`SkillIDs` 为按槽池尽力解析后的结果 | `LockFuturePromising` | `false` | 使用 `ExtLevelSum` / `ExtMinTotal` 供上层组装提示文案 |
 | `MatchSlot3Level3Practical` | 视规则而定 | 规范槽位技能 | `LockSlot3Practical` | `false` | 使用 `ExtSlot3Lv` / `ExtMinLevel` 供上层组装提示文案 |
 | `MatchNone` | 空 | `SkillIDs` 空；`SkillsChinese` 仍为 OCR 三槽文本 | `false` | `DiscardUnmatched` | 无内置 `Reason`；是否废弃只看 `ShouldDiscard` |
+| `MatchUnresolved` | 空 | `SkillIDs` 空；`SkillsChinese` 为 OCR 三槽文本 | `false` | `false` | `Unresolved` 列出无法识别的文本 |
 
 未命中时废弃与否只看 `ShouldDiscard`（由 `DiscardUnmatched` 决定）；如果需要日志/UI 文案，请由调用方自行根据 `Kind` 和扩展字段生成。

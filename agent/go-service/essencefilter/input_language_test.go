@@ -30,3 +30,11 @@ func TestExplicitInputLanguage(t *testing.T) {
 		}
 	}
 }
+
+func TestResolveInputLanguageDefaultsToSimplifiedChinese(t *testing.T) {
+	for in, want := range map[string]string{"": matchapi.LocaleCN, "AUTO": matchapi.LocaleCN, "xx": matchapi.LocaleCN, "jp": matchapi.LocaleJP} {
+		if got := resolveInputLanguage(in); got != want {
+			t.Errorf("resolveInputLanguage(%q)=%q, want %q", in, got, want)
+		}
+	}
+}

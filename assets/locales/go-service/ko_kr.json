@@ -114,7 +114,7 @@
     "essencefilter.focus.plan.html_saved": "동일 내용이 debug/record의 EssencePlan.html에 저장되었습니다.",
     "essencefilter.focus.plan.html_title": "예각인 방안",
     "essencefilter.focus.plan.no_feasible_location_plans": "가능한 지역 플랜이 없습니다. 미졸업 무기 목록만 표시합니다.",
-    "essencefilter.focus.warn.language_detect_failed": "화면에서 게임 언어를 감지하지 못해 간체 중국어로 대체합니다. 기질 인벤토리 또는 전리품 화면에서 실행하세요",
+    "essencefilter.focus.unresolved_skip": "스킬을 인식할 수 없습니다: %s. 해당 아이템을 잠금·폐기하지 않고 건너뜁니다",
     "essencefilter.inventory.failed": "기질 재고 업데이트를 완료하지 못했습니다. 로그를 확인하세요.",
     "essencefilter.inventory.reward_pending": "이번 회차의 획득 기질을 모두 처리하지 못했습니다. 재고를 갱신하지 않고 파밍을 계속합니다.",
     "essencefilter.inventory.saved": "기질 보고서를 %s에 저장했습니다. 목표에 쓸 수 있는 무결 기질은 %d개, 옵션 조합은 %d가지입니다.",
