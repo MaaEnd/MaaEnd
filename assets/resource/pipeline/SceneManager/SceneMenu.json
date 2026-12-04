@@ -778,12 +778,15 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuOperatorSuccess"
         ]
@@ -805,6 +808,7 @@
                 "green_mask": true
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -817,6 +821,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuOperatorSuccess"
         ]
@@ -884,9 +890,12 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Click"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuHeadhuntSuccess"
         ]
@@ -944,6 +953,7 @@
             "SceneManager/MenuAICPlan.png",
             "SceneManager/MenuAICPlan2.png"
         ],
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -956,6 +966,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuAICPlanSuccess"
         ]
@@ -1023,12 +1035,15 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateMenuRegionalDevelopmentUnlockClose",
             "__ScenePrivateAnyEnterMenuRegionalDevelopmentSuccess"
@@ -1044,6 +1059,7 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -1057,6 +1073,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateMenuRegionalDevelopmentUnlockClose",
             "__ScenePrivateAnyEnterMenuRegionalDevelopmentSuccess"
@@ -1104,7 +1122,10 @@
                 180
             ]
         },
+        "pre_delay": 200,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuRegionalDevelopmentSuccess"
         ]
@@ -1176,6 +1197,7 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -1185,6 +1207,8 @@
         "anchor": {
             "MouseMoveResetAnchor": "MouseMoveReset"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "[JumpBack][Anchor]MouseMoveResetAnchor",
             "__ScenePrivateMenuEventOpenedClose",
@@ -1208,6 +1232,7 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -1221,6 +1246,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateMenuEventOpenedClose",
             "__ScenePrivateAnyEnterMenuEventWaitOpened"
@@ -1248,7 +1275,10 @@
         ],
         "box_index": 1,
         "pre_wait_freezes": 100,
+        "pre_delay": 200,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuEventSuccess"
         ]
@@ -1368,12 +1398,15 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateValuablesItemsExpired",
             "__ScenePrivateAnyEnterMenuValuablesWaitExpired"
@@ -1399,6 +1432,7 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -1412,6 +1446,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateValuablesItemsExpired",
             "__ScenePrivateAnyEnterMenuValuablesWaitExpired"
@@ -1450,6 +1486,7 @@
         ],
         "box_index": 1,
         "pre_wait_freezes": 100,
+        "pre_delay": 200,
         "action": "Click",
         "post_wait_freezes": {
             "time": 100,
@@ -1460,6 +1497,8 @@
                 100
             ]
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuValuablesSuccess"
         ]
@@ -1550,9 +1589,12 @@
                 "template": "SceneManager/ValuablesTabNotChoose.png"
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Click"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterValuableTabSuccess"
         ]
@@ -1593,9 +1635,12 @@
             }
         },
         "pre_wait_freezes": 100,
+        "pre_delay": 200,
         "action": {
             "type": "Click"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterProgressionTabSuccess"
         ]
@@ -1666,12 +1711,15 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuOperationalManualSuccess"
         ]
@@ -1693,6 +1741,7 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -1705,6 +1754,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuOperationalManualSuccess"
         ]
@@ -1766,7 +1817,10 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuOperationalManualIndexSuccess"
         ]
@@ -1800,6 +1854,7 @@
             "InOperationalManual",
             "__ScenePrivateMenuOperationalManualIndexTabSelected"
         ],
+        "pre_delay": 200,
         "post_wait_freezes": {
             "time": 200,
             "target": [
@@ -1808,7 +1863,8 @@
                 960,
                 430
             ]
-        }
+        },
+        "post_delay": 0
     },
     "__ScenePrivateMenuOperationalManualEnterDailyTab": {
         "desc": "在行动手册界面，切换到日常标签页",
@@ -1834,7 +1890,10 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuOperationalManualDailySuccess"
         ]
@@ -1868,6 +1927,7 @@
             "InOperationalManual",
             "__ScenePrivateMenuOperationalManualDailyTabSelected"
         ],
+        "pre_delay": 200,
         "post_wait_freezes": {
             "time": 200,
             "target": [
@@ -1876,7 +1936,8 @@
                 960,
                 430
             ]
-        }
+        },
+        "post_delay": 0
     },
     "__ScenePrivateMenuOperationalManualEnterSimulationTab": {
         "desc": "在行动手册界面，切换到模拟标签页",
@@ -1903,7 +1964,10 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuOperationalManualSimulationSuccess"
         ]
@@ -1937,6 +2001,7 @@
             "InOperationalManual",
             "__ScenePrivateMenuOperationalManualSimulationTabSelected"
         ],
+        "pre_delay": 200,
         "post_wait_freezes": {
             "time": 200,
             "target": [
@@ -1945,7 +2010,8 @@
                 960,
                 430
             ]
-        }
+        },
+        "post_delay": 0
     },
     "__ScenePrivateMenuOperationalManualEnterPermanentTab": {
         "desc": "在行动手册界面，切换到常驻标签页",
@@ -1974,9 +2040,12 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Click"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateMenuOperationalManualPermanentTabSelected"
         ]
@@ -2007,6 +2076,7 @@
                 "count": 2000
             }
         },
+        "pre_delay": 200,
         "post_wait_freezes": {
             "time": 200,
             "target": [
@@ -2015,7 +2085,8 @@
                 960,
                 430
             ]
-        }
+        },
+        "post_delay": 0
     },
     "__ScenePrivateMenuOperationalManualEnterUmbralMonument": {
         "desc": "在行动手册常驻标签页，进入影拓丰碑",
@@ -2044,9 +2115,12 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Click"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuOperationalManualUmbralMonumentSuccess"
         ]
@@ -2094,9 +2168,12 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Click"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuOperationalManualWarEchoSuccess"
         ]
@@ -2155,12 +2232,15 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuTeamSuccess"
         ]
@@ -2233,12 +2313,15 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuProtocolPassSuccess",
             "[JumpBack]__ScenePrivateAnyEnterMenuProtocolPassNew",
@@ -2262,6 +2345,7 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -2276,6 +2360,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuProtocolPassSuccess",
             "[JumpBack]__ScenePrivateAnyEnterMenuProtocolPassNew",
@@ -2338,7 +2424,9 @@
                 100
             ]
         },
-        "action": "Click"
+        "pre_delay": 200,
+        "action": "Click",
+        "post_delay": 200
     },
     "__ScenePrivateAnyEnterMenuProtocolPassAdvancedSupply": {
         "desc": "确认新协议通行证高级配给",
@@ -2371,7 +2459,9 @@
                 100
             ]
         },
-        "action": "Click"
+        "pre_delay": 200,
+        "action": "Click",
+        "post_delay": 200
     },
     "__ScenePrivateWorldEnterMenuFriendsAdd": {
         "desc": "从大世界进入好友添加菜单",
@@ -2383,9 +2473,12 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "anchor": {
             "__ScenePrivateMenuListEnterMenuFriendsNextAnchor": "__ScenePrivateMenuFriendsEnterMenuFriendsAdd"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateMenuListEnterMenuFriends",
             "[JumpBack]__ScenePrivateWorldEnterMenuList"
@@ -2401,9 +2494,12 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "anchor": {
             "__ScenePrivateMenuListEnterMenuFriendsNextAnchor": "__ScenePrivateMenuFriendsEnterMenuFriendsList"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateMenuListEnterMenuFriends",
             "[JumpBack]__ScenePrivateWorldEnterMenuList"
@@ -2445,12 +2541,15 @@
                 400
             ]
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateMenuFriendsEnterMenuFriendsAnchor"
         ]
@@ -2504,7 +2603,10 @@
         ],
         "order_by": "Score",
         "pre_wait_freezes": 100,
+        "pre_delay": 200,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateMenuFriendsEnterMenuFriendsListSuccess"
         ]
@@ -2556,7 +2658,10 @@
         "threshold": 0.8,
         "order_by": "Score",
         "pre_wait_freezes": 100,
+        "pre_delay": 200,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateMenuFriendsEnterMenuFriendsAddSuccess"
         ]
@@ -2628,12 +2733,15 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuWikiSuccess"
         ]
@@ -2709,12 +2817,15 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuGearAssemblyUnlock",
             "__ScenePrivateAnyEnterMenuGearAssemblySuccess"
@@ -2741,7 +2852,10 @@
         ],
         "box_index": 1,
         "pre_wait_freezes": 100,
+        "pre_delay": 200,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuGearAssemblySuccess"
         ]
@@ -2793,12 +2907,15 @@
                 "green_mask": true
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "ClickKey",
             "param": {
                 "key": 75 // K
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuEmailSuccess"
         ]
@@ -2841,12 +2958,15 @@
         "all_of": [
             "InWorldFactory"
         ],
+        "pre_delay": 200,
         "action": {
             "type": "ClickKey",
             "param": {
                 "key": 112 // F1
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuBluePrintSuccess"
         ]
@@ -2918,6 +3038,7 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -2930,6 +3051,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuBackpackSuccess"
         ]
@@ -3039,6 +3162,7 @@
                 160
             ]
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -3051,6 +3175,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "InDijiangDepot"
         ]
@@ -3061,6 +3187,9 @@
         "all_of": [
             "InMenuList"
         ],
+        "pre_delay": 200,
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "[JumpBack]__ScenePrivateMenuListScrollToBottom",
             "__ScenePrivateMenuListBottomEnterMenuBackpack"
@@ -3079,6 +3208,7 @@
             "Baker/BakerIcon.png",
             "Baker/BakerIcon2.png"
         ],
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -3091,6 +3221,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuBakerSuccess"
         ]
@@ -3143,6 +3275,7 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Swipe",
             "param": {
@@ -3157,7 +3290,8 @@
                 "end_hold": 200
             }
         },
-        "post_wait_freezes": 500
+        "post_wait_freezes": 500,
+        "post_delay": 0
     },
     "__ScenePrivateMenuListBottomEnterMenuBackpack": {
         "desc": "从菜单列表底部进入背包界面",
@@ -3178,9 +3312,12 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Click"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuBackpackSuccess"
         ]
@@ -3240,12 +3377,15 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuShopSuccess"
         ],
@@ -3270,6 +3410,7 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -3282,6 +3423,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuShopSuccess"
         ],
@@ -3349,12 +3492,15 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateLoginConfirm"
         ]
@@ -3383,7 +3529,10 @@
         ],
         "box_index": 1,
         "pre_wait_freezes": 100,
+        "pre_delay": 200,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateLoginScreen"
         ]
@@ -3403,7 +3552,9 @@
                     "SceneManager/LoginExit.png"
                 ]
             }
-        }
+        },
+        "pre_delay": 200,
+        "post_delay": 0
     },
     "__ScenePrivateWorldEnterMenuIntelArchive": {
         "desc": "从大世界进入档案库",
@@ -3444,12 +3595,15 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuIntelArchiveSuccess"
         ]
