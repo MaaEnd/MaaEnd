@@ -531,43 +531,13 @@
         "post_delay": 0,
         "rate_limit": 0
     },
-    "CheckMenuListExitButtonColor": {
-        "desc": "检查菜单列表界面左下角退出登陆按钮",
-        "recognition": "ColorMatch",
-        "roi": [
-            0,
-            -200,
-            200,
-            200
-        ],
-        "lower": [
-            90,
-            35,
-            35
-        ],
-        "upper": [
-            191,
-            83,
-            85
-        ],
-        "count": 100,
-        "pre_delay": 0,
-        "post_delay": 0,
-        "rate_limit": 0
-    },
     "InMenuList": {
         "desc": "在菜单列表界面",
-        "recognition": "And",
-        "all_of": [
-            {
-                "recognition": "Or",
-                "any_of": [
-                    "CheckMenuListText",
-                    "CheckMenuListText2",
-                    "CheckMenuListIndustryText"
-                ]
-            },
-            "CheckMenuListExitButtonColor"
+        "recognition": "Or",
+        "any_of": [
+            "CheckMenuListText",
+            "CheckMenuListText2",
+            "CheckMenuListIndustryText"
         ]
     },
     "InNoticeRewards": {
