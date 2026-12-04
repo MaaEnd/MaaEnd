@@ -37,8 +37,8 @@
         "desc": "ADB 触点 4 按住背包中的目标可用物品",
         "action": "TouchDown",
         "contact": 4,
-        "post_delay": 1000,
-        "auto_up": true
+        "auto_up": true,
+        "post_delay": 1000
     },
     "StashBackpackUsableItemsLimitedQuickMoveClick": {
         "desc": "ADB 触点 0 点击转移到仓库图标，直到图标消失",
