@@ -20,12 +20,13 @@ type blacklistEntry struct {
 // Keywords matched against process names via exact (case-sensitive) equality.
 // Matches only warn (do not PostStop); session warns at most once.
 var blacklist = []blacklistEntry{
-	{"DNFAutoFire.exe", "DNFAutoFire.exe", "recommend_1"}, // 会让alt按键事件失效
-	{"DAF连发工具.exe", "DAF连发工具.exe", "recommend_1"},         // 会让alt按键事件失效
-	{"AltSnap.exe", "AltSnap.exe", "recommend_1"},         // 会让alt按键事件失效
-	{"AutoGLM.exe", "AutoGLM.exe", "recommend_autoglm"},   // 免按模式快捷键默认 Alt+Space，会让游戏内 Alt 无法释放鼠标
-	{"RTSS.exe", "RTSS.exe", "recommend_rtss"},            // MSI Afterburner / RivaTuner OSD 可能遮挡识别
-	{"fraps.exe", "fraps.exe", "recommend_rtss"},          // Fraps 帧率 OSD 可能遮挡识别
+	{"DNFAutoFire.exe", "DNFAutoFire.exe", "recommend_1"},                              // 会让alt按键事件失效
+	{"DAF连发工具.exe", "DAF连发工具.exe", "recommend_1"},                                      // 会让alt按键事件失效
+	{"AltSnap.exe", "AltSnap.exe", "recommend_1"},                                      // 会让alt按键事件失效
+	{"AutoGLM.exe", "AutoGLM.exe", "recommend_autoglm"},                                // 免按模式快捷键默认 Alt+Space，会让游戏内 Alt 无法释放鼠标
+	{"RTSS.exe", "RTSS.exe", "recommend_rtss"},                                         // MSI Afterburner / RivaTuner OSD 可能遮挡识别
+	{"fraps.exe", "fraps.exe", "recommend_rtss"},                                       // Fraps 帧率 OSD 可能遮挡识别
+	{"LittleBigMouse.Hook.exe", "LittleBigMouse.Hook.exe", "recommend_littlebigmouse"}, // 会导致鼠标移动错位
 }
 
 // ProcessChecker warns once per session about blacklisted processes.
