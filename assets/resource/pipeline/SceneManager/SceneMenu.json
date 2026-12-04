@@ -238,7 +238,15 @@
                 "end_hold": 500
             }
         },
-        "post_wait_freezes": 500,
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                -400,
+                150,
+                400,
+                570
+            ]
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
