@@ -4,12 +4,12 @@
 
 ```shell
 pnpm generate:MapOverview
-pnpm fetch:zmdmap --only region3d --only teleport_anchors --only teleport_cores
+pnpm fetch:zmdmap --only region3d --only teleport_anchors --only teleport_cores --only teleport_extras
 node tools/pipeline-generate/MapOverview/generate.mjs
 node --test tools/pipeline-generate/MapOverview/generate.test.mjs
 ```
 
-`pnpm generate:MapOverview` 下载并校验总览、营地和核心数据，再运行生成器。单独执行脚本使用 `tools/zmdmap/data/` 已有的数据。`pnpm generate:SceneTeleport` 也会生成这些地图节点。
+`pnpm generate:MapOverview` 下载并校验总览、营地、核心和特殊传送数据，再运行生成器。单独执行脚本使用 `tools/zmdmap/data/` 已有的数据。`pnpm generate:SceneTeleport` 也会生成这些地图节点。
 
 ## 数据和命名
 
@@ -25,6 +25,6 @@ node --test tools/pipeline-generate/MapOverview/generate.test.mjs
 
 总览里同时具备关卡名和识别用底图的地图会生成点击节点。已登记地图从数据移除时，生成器先报告关卡编号并停止写入。
 
-普通地图确认使用左上角的关卡标题。需要特殊标题规则的地图在 `settings.json` 声明，识别与确认节点在手写场景配置维护。 [传送生成配置](../SceneTeleport/settings.json)
+总览选定地区后直接点击游戏数据里的坐标，再用关卡表中的名称确认左上角标题。
 
-生成器根据数据完整写入两份地图文件。已有手写进图流程继续引用同名总览点击节点。
+从父地图进入的独立子图读取 `teleport_extras.json` 的切图坐标。按父关卡及按钮显示层进入地图，再用 `MapFind` 定位坐标。坐标附近出现目标地图名时点击，之后确认目标地图标题。 [待验证的入口](../SceneTeleport/README.md#待验证的入口)

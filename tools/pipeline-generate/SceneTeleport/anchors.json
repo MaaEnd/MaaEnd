@@ -224,6 +224,26 @@
                 "ConstructionFloorInteriors": "42200021014",
                 "DamCrest": "42200021156"
             }
+        },
+        "indie_dg005": {
+            "region": "Wuling",
+            "sub_region": "MainPillarOffice",
+            "map": "indie_dg005",
+            "anchors": {
+                "Camp": "25600040000"
+            }
+        },
+        "indie_dg007": {
+            "region": "Wuling",
+            "sub_region": "MarkerStoneInteriors",
+            "map": "indie_dg007",
+            "anchors": {
+                "MarkerStoneMiddleFloorMainSectionEast": "26200000061",
+                "MarkerStoneMiddleFloorSecondarySection": "26200000062",
+                "MarkerStoneLowerFloor": "26200000130",
+                "MarkerStoneMiddleFloorMainSectionNorth": "26200000193",
+                "MarkerStoneMiddleFloorMainSectionSouth": "26200000204"
+            }
         }
     }
 }

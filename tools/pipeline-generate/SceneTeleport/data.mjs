@@ -1,8 +1,10 @@
-import {buildTeleportAnchors, buildTeleportCores} from "./model.mjs";
+import {buildRanchTeleports, buildShipTeleports, buildTeleportAnchors, buildTeleportCores} from "./model.mjs";
 
 const points = [
     ...buildTeleportAnchors(),
     ...buildTeleportCores(),
+    ...buildRanchTeleports(),
+    ...buildShipTeleports(),
 ];
 for (const key of [
     "Entry",

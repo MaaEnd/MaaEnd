@@ -1,17 +1,20 @@
 import {writeFileSync} from "node:fs";
-import {overviewLevels, readMapOverview} from "./map-levels.mjs";
+import {overviewLevels} from "./map-levels.mjs";
 import {
     ANCHORS_CONFIG_PATH,
     englishNames,
     readAnchorsConfig,
+    readMapOverview,
     readTeleportAnchors,
     readTeleportCores,
+    readTeleportExtras,
 } from "./model.mjs";
 
 const data = readTeleportAnchors();
 const config = readAnchorsConfig();
 const newLevels = [];
-for (const {levelId, level} of overviewLevels(readMapOverview(), data, readTeleportCores(), config)) {
+const {links} = readTeleportExtras();
+for (const {levelId, level} of overviewLevels(readMapOverview(), data, readTeleportCores(), config, links)) {
     if (!config.levels[levelId]) {
         config.levels[levelId] = level;
         newLevels.push(levelId);
