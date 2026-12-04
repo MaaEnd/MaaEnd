@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 #include <MaaUtils/Logger.h>
 
@@ -63,6 +64,18 @@ bool stays_at(const NaviParam& param, const Waypoint& waypoint, const navmesh::W
 }
 
 } // namespace
+
+std::optional<ArrivalDeck> TakeArrivalDeck(ArrivalDecks* decks, MaaTasker* tasker)
+{
+    const std::lock_guard<std::mutex> lock(decks->mutex);
+    return std::exchange(decks->by_tasker[tasker], std::nullopt);
+}
+
+void StoreArrivalDeck(ArrivalDecks* decks, MaaTasker* tasker, const std::optional<ArrivalDeck>& deck)
+{
+    const std::lock_guard<std::mutex> lock(decks->mutex);
+    decks->by_tasker[tasker] = deck;
+}
 
 std::optional<double>
     ResolveStartFloorHint(const NaviParam& param, const std::optional<ArrivalDeck>& arrival, const NaviPosition& position, TimePoint now)

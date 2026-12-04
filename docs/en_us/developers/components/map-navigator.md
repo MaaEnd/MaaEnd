@@ -182,7 +182,7 @@ When several walkable surfaces are stacked under the start, the first plan of a 
 - The previous navigation stopped on a goal that declares `target_deck_y`: it succeeded, triggered no recovery, and the goal is followed only by a `TRIGGER` that waits in place or an asynchronous `INTERACT` with `interact_rec`. A run that starts within 120 seconds, in the same zone, and within 2px of that spot reuses that deck; the record is used once.
 - When the player stands within 2px of a teleport spawn, the spawn height recorded in the data pack is used.
 
-A hint is taken only when there are at least two decks underfoot, one of them is within 1 of the hint's height, and it agrees with the minimap tier. It affects only the first plan; re-planning is unchanged. Every evaluation, taken or not, logs one `Start floor hint.` line, which log analysis shows as `起跑层提示` (Start Floor Hint).
+A hint is taken only when there are at least two decks underfoot, one of them is within 1 of the hint's height, and it agrees with the minimap tier. It affects only the first plan; re-planning is unchanged. Whenever a hint is found, taken or not, one `Start floor hint.` line is logged, which log analysis shows as `起跑层提示` (Start Floor Hint).
 
 ### Applicability
 

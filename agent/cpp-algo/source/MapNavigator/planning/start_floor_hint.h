@@ -1,8 +1,12 @@
 #pragma once
 
+#include <map>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <vector>
+
+#include <MaaFramework/MaaAPI.h>
 
 #include "../navi_domain_types.h"
 #include "../navi_position.h"
@@ -22,6 +26,17 @@ struct ArrivalDeck
     double deck_y = 0.0;
     TimePoint at {};
 };
+
+// 各 tasker 对应各自的游戏实例
+struct ArrivalDecks
+{
+    std::mutex mutex;
+    std::map<MaaTasker*, std::optional<ArrivalDeck>> by_tasker;
+};
+
+// 取出即清空, 记录只给该 tasker 紧接着的下一次导航用
+std::optional<ArrivalDeck> TakeArrivalDeck(ArrivalDecks* decks, MaaTasker* tasker);
+void StoreArrivalDeck(ArrivalDecks* decks, MaaTasker* tasker, const std::optional<ArrivalDeck>& deck);
 
 // 只在起点叠了多层时给出起步偏好的那层, 线索对不上脚下的面或与小地图的层冲突时为空
 std::optional<double>
