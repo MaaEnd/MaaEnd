@@ -159,7 +159,7 @@ The region-independent category interfaces enter the Dijiang Depot from any scre
 
 ## TP Point Interfaces
 
-Protocol TP point entries use `SceneEnterWorld<Region><SubArea><Place>`, where the place is the English name of the area around the point. For example, `SceneEnterWorldWulingYinglungPassYSTFMainCamp` is Wuling - Yinglung Pass - YSTF Main Camp. Points with the same name in a sub-area use `North` / `South` / `East` / `West` to tell them apart. `pnpm generate:SceneTeleport` uses zmdmap data to generate icon-based teleport entries for Protocol TP points, AIC cores, and settlements. See `assets/resource/pipeline/SceneManager/Teleport/Interface/SceneTeleportAnchor.json` for the generated entries. Legacy core entries and Dijiang entries are maintained in their scene interface files.
+Protocol TP point entries use `SceneEnterWorld<Region><SubArea><Place>`, where the place is the English name of the area around the point. For example, `SceneEnterWorldWulingYinglungPassYSTFMainCamp` is Wuling - Yinglung Pass - YSTF Main Camp. Points with the same name in a sub-area use `North` / `South` / `East` / `West` to tell them apart. `pnpm generate:SceneTeleport` generates entries from zmdmap map transitions and teleport marker coordinates. Camp, AIC core, settlement, and Dijiang teleport entries are in `assets/resource/pipeline/SceneManager/Teleport/Interface/SceneTeleportAnchor.json`. [Entries awaiting verification](../../../tools/pipeline-generate/SceneTeleport/README.md#待验证的入口)
 
 The tables below list the sub-area map entries and other teleport entries such as cores.
 

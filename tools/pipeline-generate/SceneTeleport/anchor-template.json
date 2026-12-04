@@ -1,6 +1,7 @@
 {
     "${Node}": {
         "desc": "${Desc}",
+        "enabled": "${Enabled}",
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
@@ -9,7 +10,7 @@
             "at": "${At}"
         },
         "pre_delay": 0,
-        "action": "Click",
+        "action": "${Action}",
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": ""
         },

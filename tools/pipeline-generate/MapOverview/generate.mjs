@@ -4,8 +4,18 @@ import {fileURLToPath} from "node:url";
 
 import {format, resolveConfig} from "prettier";
 
-import {overviewLevels, readMapOverview} from "../SceneTeleport/map-levels.mjs";
-import {readAnchorsConfig, readTeleportAnchors, readTeleportCores} from "../SceneTeleport/model.mjs";
+import {overviewLevels} from "../SceneTeleport/map-levels.mjs";
+import {
+    buildShipTeleports,
+    buildTeleportAnchors,
+    mapZone,
+    readAnchorsConfig,
+    readMapOverview,
+    readTeleportAnchors,
+    readTeleportCores,
+    readTeleportExtras,
+    specialTeleportIcon,
+} from "../SceneTeleport/model.mjs";
 import {repoRoot} from "../utils/paths.mjs";
 import {buildMapScenes} from "./map-scenes.mjs";
 
@@ -88,7 +98,8 @@ export function extractClicks(source) {
 
 export function buildOverviewClicks(clicks, levels) {
     const nodes = {};
-    for (const {levelId, region, names} of levels) {
+    for (const {levelId, region, names, link} of levels) {
+        if (!region.overview || link) continue;
         const {name, area} = clicks[region.overview];
         nodes[nodeName(region.overview, levelId)] = {
             desc: `在${name.trim()}总览界面，点击进入${names.zh_cn}地图`,
@@ -111,8 +122,29 @@ async function main() {
         throw new Error("用法: node tools/pipeline-generate/MapOverview/generate.mjs");
     }
     const clicks = extractClicks(readMapOverview());
-    const levels = overviewLevels(clicks, readTeleportAnchors(), readTeleportCores(), readAnchorsConfig());
-    const {interfaces, scenes} = buildMapScenes(levels);
+    const {links, points, ship_map: ship, maps} = readTeleportExtras();
+    const levels = overviewLevels(clicks, readTeleportAnchors(), readTeleportCores(), readAnchorsConfig(), links);
+    const zone = mapZone(maps, ship?.map);
+    if (!zone || !ship?.level || !ship.names?.zh_cn || !ship.button_names?.zh_cn) {
+        throw new Error("[SceneTeleport] 帝江号缺地图名、切图按钮文字或对应底图");
+    }
+    levels.push({
+        levelId: ship.level,
+        names: ship.names,
+        prefix: "Dijiang",
+        zone,
+        ship,
+        region: {name: ship.names.zh_cn, any_anchor_level: ship.level},
+    });
+    const specialMarks = points.map((point) => ({icon: specialTeleportIcon(point), names: point.names}));
+    const {interfaces, scenes} = buildMapScenes(
+        levels,
+        [
+            ...buildTeleportAnchors(),
+            ...buildShipTeleports(),
+        ],
+        specialMarks,
+    );
     const overview = buildOverviewClicks(clicks, levels);
     const [
         entries,

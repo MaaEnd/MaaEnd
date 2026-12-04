@@ -337,6 +337,15 @@ class SettlementTagRow(msgspec.Struct, frozen=True, rename="camel"):
 # ── 地图标记与关卡地图 ──────────────────────────────────────────────────────
 
 
+class MapMarkTemplateRow(msgspec.Struct, frozen=True, rename="camel"):
+    """``MapMarkTempTable`` 的一行，按标记模板 id 查。"""
+
+    name: TextRef | None = None
+    """地图图标的显示名"""
+    active_icon: str | None = None
+    """标记启用时使用的地图图标名"""
+
+
 class LevelMarkBasic(msgspec.Struct, frozen=True, rename="camel"):
     """``LevelMapMark`` 里一个标记的 ``basicData``。"""
 
@@ -351,10 +360,10 @@ class LevelMarkBasic(msgspec.Struct, frozen=True, rename="camel"):
 
 
 class LevelMarkDetailed(msgspec.Struct, frozen=True, rename="camel"):
-    """``LevelMapMark`` 里一个标记的 ``detailedData``（只有营地有传送 id）。"""
+    """``LevelMapMark`` 里一个标记的 ``detailedData``。"""
 
     teleport_validation_id: str | None = None
-    """传送到这个点用的锚点 id；只有营地有"""
+    """可传送标记的传送验证 id"""
 
 
 class LevelMark(msgspec.Struct, frozen=True, rename="camel"):
@@ -364,6 +373,22 @@ class LevelMark(msgspec.Struct, frozen=True, rename="camel"):
     """位置、模板这些基本信息"""
     detailed_data: LevelMarkDetailed = LevelMarkDetailed()
     """模板自己的附加数据"""
+
+
+class MapTeleportValidationRow(msgspec.Struct, frozen=True, rename="camel"):
+    """``MapTeleportValidationDataTable`` 中一个地图传送点的验证记录。"""
+
+    scene_id: str = ""
+    """传送目的地所在的关卡 id"""
+
+
+class MapTeleportValidation(msgspec.Struct, frozen=True, rename="camel"):
+    """``MapTeleportValidationDataTable`` 的根对象。"""
+
+    teleport_validation_datas: dict[str, MapTeleportValidationRow] = msgspec.field(
+        default_factory=dict[str, MapTeleportValidationRow]
+    )
+    """传送验证 id -> 传送点验证记录"""
 
 
 class TextPhase(msgspec.Struct, frozen=True, rename="camel"):
@@ -377,9 +402,17 @@ class LevelMapElement(msgspec.Struct, frozen=True, rename="camel"):
     """``UILevelMapLoadConfig`` 里 ``staticElements`` 的一个元素。"""
 
     type: int = 0
-    """元素类型；2 是地名标签，3 是基建核心，4 是据点"""
+    """元素类型；1 是切图箭头，2 是地名标签，3 是基建核心，4 是据点"""
     position: Position3 = Position3()
     """地图标记的世界坐标"""
+    target_level_id: str | None = None
+    """切图箭头指向的关卡 id"""
+    direction_angle: float | None = None
+    """切图箭头的角度"""
+    display_tier_id: int | None = None
+    """指定静态元素显示在哪一层，正值表示仅在该层显示"""
+    default_visible: bool | None = None
+    """静态元素配置中的默认可见标志"""
     region_level_id: str = ""
     """基建核心所属关卡"""
     settlement_id: str = ""
@@ -390,9 +423,22 @@ class LevelMapElement(msgspec.Struct, frozen=True, rename="camel"):
     """任务推进后换的文本，按顺序取最后一段"""
 
 
+class LevelMapBasic(msgspec.Struct, frozen=True, rename="camel"):
+    """``UILevelMapLoadConfig`` 的 ``basic`` 地图设置。"""
+
+    is_single_level: bool = False
+    """该关卡是否使用独立地图"""
+    need_inverse_xz: bool | None = msgspec.field(default=None, name="needInverseXZ")
+    """游戏地图界面是否需要旋转坐标轴"""
+    min_scale: float | None = None
+    """游戏地图界面的最小缩放倍率"""
+
+
 class LevelMap(msgspec.Struct, frozen=True, rename="camel"):
     """``UILevelMapLoadConfig/<level_id>.json``。"""
 
+    basic: LevelMapBasic = LevelMapBasic()
+    """地图设置"""
     tier_names: dict[str, str] = msgspec.field(default_factory=dict[str, str])
     """层级 id（字符串数字）-> 该层的名字文本 key"""
     static_elements: dict[str, LevelMapElement] = msgspec.field(default_factory=dict[str, LevelMapElement])
@@ -404,6 +450,13 @@ class LevelDescRow(msgspec.Struct, frozen=True, rename="camel"):
 
     show_name: TextRef = TextRef()
     """关卡显示名"""
+
+
+class SpaceshipConst(msgspec.Struct, frozen=True, rename="camel"):
+    """``SpaceshipConst`` 的根对象。"""
+
+    base_scene_name: str | None = None
+    """地图界面的帝江号按钮指向的关卡 id"""
 
 
 # ── 采集物与关卡 ────────────────────────────────────────────────────────────

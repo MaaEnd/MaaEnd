@@ -1,6 +1,7 @@
 {
     "SceneEnterWorldValleyIVTheHubHubBasePowerPlant": {
-        "desc": "从任意界面进入四号谷地-枢纽区-枢纽基地电站大世界",
+        "desc": "从任意界面传送到枢纽区-枢纽基地电站",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubHubBasePowerPlant"
@@ -13,7 +14,8 @@
         ]
     },
     "SceneEnterWorldValleyIVTheHubRockhillPassage": {
-        "desc": "从任意界面进入四号谷地-枢纽区-岩丘通道大世界",
+        "desc": "从任意界面传送到枢纽区-岩丘通道",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubRockhillPassage"
@@ -26,7 +28,8 @@
         ]
     },
     "SceneEnterWorldValleyIVTheHubSouthernMeadows": {
-        "desc": "从任意界面进入四号谷地-枢纽区-南部草甸大世界",
+        "desc": "从任意界面传送到枢纽区-南部草甸",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubSouthernMeadows"
@@ -39,7 +42,8 @@
         ]
     },
     "SceneEnterWorldValleyIVTheHubWorkerDorms": {
-        "desc": "从任意界面进入四号谷地-枢纽区-工人之家大世界",
+        "desc": "从任意界面传送到枢纽区-工人之家",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubWorkerDorms"
@@ -52,7 +56,8 @@
         ]
     },
     "SceneEnterWorldValleyIVTheHubOriginiumByproductProcessingCenter": {
-        "desc": "从任意界面进入四号谷地-枢纽区-源石副产物中心大世界",
+        "desc": "从任意界面传送到枢纽区-源石副产物中心",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubOriginiumByproductProcessingCenter"
@@ -65,7 +70,8 @@
         ]
     },
     "SceneEnterWorldValleyIVTheHubHubBase": {
-        "desc": "从任意界面进入四号谷地-枢纽区-枢纽基地区大世界",
+        "desc": "从任意界面传送到枢纽区-枢纽基地区",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubHubBase"
@@ -78,7 +84,8 @@
         ]
     },
     "SceneEnterWorldValleyIVTheHubLogisticsPlatform": {
-        "desc": "从任意界面进入四号谷地-枢纽区-货运平台大世界",
+        "desc": "从任意界面传送到枢纽区-货运平台",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubLogisticsPlatform"
@@ -91,7 +98,8 @@
         ]
     },
     "SceneEnterWorldValleyIVValleyPassValleyFort": {
-        "desc": "从任意界面进入四号谷地-谷地通道-谷地要塞大世界",
+        "desc": "从任意界面传送到谷地通道-谷地要塞",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVValleyPassEnterWorldValleyIVValleyPassValleyFort"
@@ -104,7 +112,8 @@
         ]
     },
     "SceneEnterWorldValleyIVValleyPassPassageEntrance": {
-        "desc": "从任意界面进入四号谷地-谷地通道-通道入口大世界",
+        "desc": "从任意界面传送到谷地通道-通道入口",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVValleyPassEnterWorldValleyIVValleyPassPassageEntrance"
@@ -117,7 +126,8 @@
         ]
     },
     "SceneEnterWorldValleyIVValleyPassTemporaryShelter": {
-        "desc": "从任意界面进入四号谷地-谷地通道-临时避难所大世界",
+        "desc": "从任意界面传送到谷地通道-临时避难所",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVValleyPassEnterWorldValleyIVValleyPassTemporaryShelter"
@@ -130,7 +140,8 @@
         ]
     },
     "SceneEnterWorldValleyIVAburreyQuarryQuarryEntrance": {
-        "desc": "从任意界面进入四号谷地-阿伯莉采石场-采石场入口大世界",
+        "desc": "从任意界面传送到阿伯莉采石场-采石场入口",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVAburreyQuarryEnterWorldValleyIVAburreyQuarryQuarryEntrance"
@@ -143,7 +154,8 @@
         ]
     },
     "SceneEnterWorldValleyIVAburreyQuarryStockpileArea": {
-        "desc": "从任意界面进入四号谷地-阿伯莉采石场-存料处大世界",
+        "desc": "从任意界面传送到阿伯莉采石场-存料处",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVAburreyQuarryEnterWorldValleyIVAburreyQuarryStockpileArea"
@@ -156,7 +168,8 @@
         ]
     },
     "SceneEnterWorldValleyIVAburreyQuarryDeepManagementPost": {
-        "desc": "从任意界面进入四号谷地-阿伯莉采石场-深层管理区大世界",
+        "desc": "从任意界面传送到阿伯莉采石场-深层管理区",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVAburreyQuarryEnterWorldValleyIVAburreyQuarryDeepManagementPost"
@@ -169,7 +182,8 @@
         ]
     },
     "SceneEnterWorldValleyIVAburreyQuarryQuarrySite": {
-        "desc": "从任意界面进入四号谷地-阿伯莉采石场-采石作业区大世界",
+        "desc": "从任意界面传送到阿伯莉采石场-采石作业区",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVAburreyQuarryEnterWorldValleyIVAburreyQuarryQuarrySite"
@@ -182,7 +196,8 @@
         ]
     },
     "SceneEnterWorldValleyIVOriginiumScienceParkCliffsideTrail": {
-        "desc": "从任意界面进入四号谷地-源石研究园-崖边山道大世界",
+        "desc": "从任意界面传送到源石研究园-崖边山道",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVOriginiumScienceParkEnterWorldValleyIVOriginiumScienceParkCliffsideTrail"
@@ -195,7 +210,8 @@
         ]
     },
     "SceneEnterWorldValleyIVOriginiumScienceParkOriginiumSciencePark": {
-        "desc": "从任意界面进入四号谷地-源石研究园-源石实验园区大世界",
+        "desc": "从任意界面传送到源石研究园-源石实验园区",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVOriginiumScienceParkEnterWorldValleyIVOriginiumScienceParkOriginiumSciencePark"
@@ -208,7 +224,8 @@
         ]
     },
     "SceneEnterWorldValleyIVOriginiumScienceParkMountainPathSlope": {
-        "desc": "从任意界面进入四号谷地-源石研究园-山道缓坡大世界",
+        "desc": "从任意界面传送到源石研究园-山道缓坡",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVOriginiumScienceParkEnterWorldValleyIVOriginiumScienceParkMountainPathSlope"
@@ -221,7 +238,8 @@
         ]
     },
     "SceneEnterWorldValleyIVOriginiumScienceParkRoute5": {
-        "desc": "从任意界面进入四号谷地-源石研究园-五号公路大世界",
+        "desc": "从任意界面传送到源石研究园-五号公路",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVOriginiumScienceParkEnterWorldValleyIVOriginiumScienceParkRoute5"
@@ -234,7 +252,8 @@
         ]
     },
     "SceneEnterWorldValleyIVOriginiumScienceParkKohlPlant": {
-        "desc": "从任意界面进入四号谷地-源石研究园-醇化合物工厂大世界",
+        "desc": "从任意界面传送到源石研究园-醇化合物工厂",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVOriginiumScienceParkEnterWorldValleyIVOriginiumScienceParkKohlPlant"
@@ -247,7 +266,8 @@
         ]
     },
     "SceneEnterWorldValleyIVOriginLodespringMiningAreaClinic": {
-        "desc": "从任意界面进入四号谷地-矿脉源区-矿区医疗站大世界",
+        "desc": "从任意界面传送到矿脉源区-矿区医疗站",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVOriginLodespringEnterWorldValleyIVOriginLodespringMiningAreaClinic"
@@ -260,7 +280,8 @@
         ]
     },
     "SceneEnterWorldValleyIVOriginLodespringOriginiumPassage": {
-        "desc": "从任意界面进入四号谷地-矿脉源区-源石隧道大世界",
+        "desc": "从任意界面传送到矿脉源区-源石隧道",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVOriginLodespringEnterWorldValleyIVOriginLodespringOriginiumPassage"
@@ -273,7 +294,8 @@
         ]
     },
     "SceneEnterWorldValleyIVOriginLodespringLogisticsArea": {
-        "desc": "从任意界面进入四号谷地-矿脉源区-运输区大世界",
+        "desc": "从任意界面传送到矿脉源区-运输区",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVOriginLodespringEnterWorldValleyIVOriginLodespringLogisticsArea"
@@ -286,7 +308,8 @@
         ]
     },
     "SceneEnterWorldValleyIVOriginLodespringOldMines": {
-        "desc": "从任意界面进入四号谷地-矿脉源区-旧矿区大世界",
+        "desc": "从任意界面传送到矿脉源区-旧矿区",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVOriginLodespringEnterWorldValleyIVOriginLodespringOldMines"
@@ -299,7 +322,8 @@
         ]
     },
     "SceneEnterWorldValleyIVOriginLodespringLandbreakerCamp": {
-        "desc": "从任意界面进入四号谷地-矿脉源区-裂地者营地大世界",
+        "desc": "从任意界面传送到矿脉源区-裂地者营地",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVOriginLodespringEnterWorldValleyIVOriginLodespringLandbreakerCamp"
@@ -312,7 +336,8 @@
         ]
     },
     "SceneEnterWorldValleyIVPowerPlateauEvacuationZone": {
-        "desc": "从任意界面进入四号谷地-供能高地-疏散区大世界",
+        "desc": "从任意界面传送到供能高地-疏散区",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVPowerPlateauEnterWorldValleyIVPowerPlateauEvacuationZone"
@@ -325,7 +350,8 @@
         ]
     },
     "SceneEnterWorldValleyIVPowerPlateauPowerPlantCommStation": {
-        "desc": "从任意界面进入四号谷地-供能高地-电站通信站大世界",
+        "desc": "从任意界面传送到供能高地-电站通信站",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVPowerPlateauEnterWorldValleyIVPowerPlateauPowerPlantCommStation"
@@ -338,7 +364,8 @@
         ]
     },
     "SceneEnterWorldValleyIVPowerPlateauPlateauTrunkway": {
-        "desc": "从任意界面进入四号谷地-供能高地-高地主路大世界",
+        "desc": "从任意界面传送到供能高地-高地主路",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVPowerPlateauEnterWorldValleyIVPowerPlateauPlateauTrunkway"
@@ -351,7 +378,8 @@
         ]
     },
     "SceneEnterWorldValleyIVPowerPlateauUnitedParkingLot": {
-        "desc": "从任意界面进入四号谷地-供能高地-联盟停车场大世界",
+        "desc": "从任意界面传送到供能高地-联盟停车场",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVPowerPlateauEnterWorldValleyIVPowerPlateauUnitedParkingLot"
@@ -364,7 +392,8 @@
         ]
     },
     "SceneEnterWorldWulingJingyuValleyEcologicalResearchStation": {
-        "desc": "从任意界面进入武陵-景玉谷-生态实验站大世界",
+        "desc": "从任意界面传送到景玉谷-生态实验站",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleyEcologicalResearchStation"
@@ -377,7 +406,8 @@
         ]
     },
     "SceneEnterWorldWulingJingyuValleyTreadway": {
-        "desc": "从任意界面进入武陵-景玉谷-踩道大世界",
+        "desc": "从任意界面传送到景玉谷-踩道",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleyTreadway"
@@ -390,7 +420,8 @@
         ]
     },
     "SceneEnterWorldWulingJingyuValleyTreasureGrottoNorth": {
-        "desc": "从任意界面进入武陵-景玉谷-聚宝窟北侧大世界",
+        "desc": "从任意界面传送到景玉谷-聚宝窟北侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleyTreasureGrottoNorth"
@@ -403,7 +434,8 @@
         ]
     },
     "SceneEnterWorldWulingJingyuValleySkyKingFlatsNorth": {
-        "desc": "从任意界面进入武陵-景玉谷-天王坪北侧大世界",
+        "desc": "从任意界面传送到景玉谷-天王坪北侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleySkyKingFlatsNorth"
@@ -416,7 +448,8 @@
         ]
     },
     "SceneEnterWorldWulingJingyuValleyTreasureGrottoSouth": {
-        "desc": "从任意界面进入武陵-景玉谷-聚宝窟南侧大世界",
+        "desc": "从任意界面传送到景玉谷-聚宝窟南侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleyTreasureGrottoSouth"
@@ -429,7 +462,8 @@
         ]
     },
     "SceneEnterWorldWulingJingyuValleySkyKingFlatsSouth": {
-        "desc": "从任意界面进入武陵-景玉谷-天王坪南侧大世界",
+        "desc": "从任意界面传送到景玉谷-天王坪南侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleySkyKingFlatsSouth"
@@ -442,7 +476,8 @@
         ]
     },
     "SceneEnterWorldWulingJingyuValleyBurdosnoutHill": {
-        "desc": "从任意界面进入武陵-景玉谷-驮鼻山大世界",
+        "desc": "从任意界面传送到景玉谷-驮鼻山",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleyBurdosnoutHill"
@@ -455,7 +490,8 @@
         ]
     },
     "SceneEnterWorldWulingJingyuValleyZhailingIslet": {
-        "desc": "从任意界面进入武陵-景玉谷-摘菱屿大世界",
+        "desc": "从任意界面传送到景玉谷-摘菱屿",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleyZhailingIslet"
@@ -468,7 +504,8 @@
         ]
     },
     "SceneEnterWorldWulingJingyuValleySwordQuenchingMarsh": {
-        "desc": "从任意界面进入武陵-景玉谷-淬剑荡大世界",
+        "desc": "从任意界面传送到景玉谷-淬剑荡",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleySwordQuenchingMarsh"
@@ -481,7 +518,8 @@
         ]
     },
     "SceneEnterWorldWulingJingyuValleySouthHill": {
-        "desc": "从任意界面进入武陵-景玉谷-南山大世界",
+        "desc": "从任意界面传送到景玉谷-南山",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleySouthHill"
@@ -494,7 +532,8 @@
         ]
     },
     "SceneEnterWorldWulingJingyuValleyEverwaterBrook": {
-        "desc": "从任意界面进入武陵-景玉谷-水泽涧大世界",
+        "desc": "从任意界面传送到景玉谷-水泽涧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleyEverwaterBrook"
@@ -507,7 +546,8 @@
         ]
     },
     "SceneEnterWorldWulingWulingCityMonitoringCenter": {
-        "desc": "从任意界面进入武陵-武陵城-观测站大世界",
+        "desc": "从任意界面传送到武陵城-观测站",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityMonitoringCenter"
@@ -520,7 +560,8 @@
         ]
     },
     "SceneEnterWorldWulingWulingCityMarkerStoneFlats": {
-        "desc": "从任意界面进入武陵-武陵城-界石坪大世界",
+        "desc": "从任意界面传送到武陵城-界石坪",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityMarkerStoneFlats"
@@ -533,7 +574,8 @@
         ]
     },
     "SceneEnterWorldWulingWulingCityMaintenanceZone": {
-        "desc": "从任意界面进入武陵-武陵城-待修缮区大世界",
+        "desc": "从任意界面传送到武陵城-待修缮区",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityMaintenanceZone"
@@ -546,7 +588,8 @@
         ]
     },
     "SceneEnterWorldWulingWulingCityFangxingAvenue": {
-        "desc": "从任意界面进入武陵-武陵城-方兴衢大世界",
+        "desc": "从任意界面传送到武陵城-方兴衢",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityFangxingAvenue"
@@ -559,7 +602,8 @@
         ]
     },
     "SceneEnterWorldWulingWulingCityTianshiBureauAcademy": {
-        "desc": "从任意界面进入武陵-武陵城-天师府学院大世界",
+        "desc": "从任意界面传送到武陵城-天师府学院",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityTianshiBureauAcademy"
@@ -572,7 +616,8 @@
         ]
     },
     "SceneEnterWorldWulingWulingCityTianjingCourtyard": {
-        "desc": "从任意界面进入武陵-武陵城-天井院大世界",
+        "desc": "从任意界面传送到武陵城-天井院",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityTianjingCourtyard"
@@ -585,7 +630,8 @@
         ]
     },
     "SceneEnterWorldWulingWulingCityFieldLogisticsDepotWest": {
-        "desc": "从任意界面进入武陵-武陵城-储备站西侧大世界",
+        "desc": "从任意界面传送到武陵城-储备站西侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityFieldLogisticsDepotWest"
@@ -598,7 +644,8 @@
         ]
     },
     "SceneEnterWorldWulingWulingCityGuhouMarsh": {
-        "desc": "从任意界面进入武陵-武陵城-孤喉泽大世界",
+        "desc": "从任意界面传送到武陵城-孤喉泽",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityGuhouMarsh"
@@ -611,7 +658,8 @@
         ]
     },
     "SceneEnterWorldWulingWulingCityFieldLogisticsDepotEast": {
-        "desc": "从任意界面进入武陵-武陵城-储备站东侧大世界",
+        "desc": "从任意界面传送到武陵城-储备站东侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityFieldLogisticsDepotEast"
@@ -624,7 +672,8 @@
         ]
     },
     "SceneEnterWorldWulingWulingCityQijianDaisWest": {
-        "desc": "从任意界面进入武陵-武陵城-弃剑台西侧大世界",
+        "desc": "从任意界面传送到武陵城-弃剑台西侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityQijianDaisWest"
@@ -637,7 +686,8 @@
         ]
     },
     "SceneEnterWorldWulingWulingCityQijianDaisEast": {
-        "desc": "从任意界面进入武陵-武陵城-弃剑台东侧大世界",
+        "desc": "从任意界面传送到武陵城-弃剑台东侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityQijianDaisEast"
@@ -650,7 +700,8 @@
         ]
     },
     "SceneEnterWorldWulingWulingCityLingshuiWay": {
-        "desc": "从任意界面进入武陵-武陵城-陵水道大世界",
+        "desc": "从任意界面传送到武陵城-陵水道",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityLingshuiWay"
@@ -663,7 +714,8 @@
         ]
     },
     "SceneEnterWorldWulingWulingCityBureauOfAppliedTechnologies": {
-        "desc": "从任意界面进入武陵-武陵城-技术开发局大世界",
+        "desc": "从任意界面传送到武陵城-技术开发局",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityBureauOfAppliedTechnologies"
@@ -676,7 +728,8 @@
         ]
     },
     "SceneEnterWorldWulingQingboStockadeSkyholdRidge": {
-        "desc": "从任意界面进入武陵-清波寨-顶天梁大世界",
+        "desc": "从任意界面传送到清波寨-顶天梁",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingQingboStockadeEnterWorldWulingQingboStockadeSkyholdRidge"
@@ -689,7 +742,8 @@
         ]
     },
     "SceneEnterWorldWulingQingboStockadeCausewayTrailWest": {
-        "desc": "从任意界面进入武陵-清波寨-栈桥道西侧大世界",
+        "desc": "从任意界面传送到清波寨-栈桥道西侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingQingboStockadeEnterWorldWulingQingboStockadeCausewayTrailWest"
@@ -702,7 +756,8 @@
         ]
     },
     "SceneEnterWorldWulingQingboStockadeCausewayTrailEast": {
-        "desc": "从任意界面进入武陵-清波寨-栈桥道东侧大世界",
+        "desc": "从任意界面传送到清波寨-栈桥道东侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingQingboStockadeEnterWorldWulingQingboStockadeCausewayTrailEast"
@@ -715,7 +770,8 @@
         ]
     },
     "SceneEnterWorldWulingQingboStockadeAncestralSpring": {
-        "desc": "从任意界面进入武陵-清波寨-祖泉大世界",
+        "desc": "从任意界面传送到清波寨-祖泉",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingQingboStockadeEnterWorldWulingQingboStockadeAncestralSpring"
@@ -728,7 +784,8 @@
         ]
     },
     "SceneEnterWorldWulingQingboStockadeMainFort": {
-        "desc": "从任意界面进入武陵-清波寨-主寨大世界",
+        "desc": "从任意界面传送到清波寨-主寨",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingQingboStockadeEnterWorldWulingQingboStockadeMainFort"
@@ -741,7 +798,8 @@
         ]
     },
     "SceneEnterWorldWulingMarkerStoneWatchtowerReservoirStation": {
-        "desc": "从任意界面进入武陵-首墩-望楼蓄水站大世界",
+        "desc": "从任意界面传送到首墩-望楼蓄水站",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingMarkerStoneEnterWorldWulingMarkerStoneWatchtowerReservoirStation"
@@ -754,7 +812,8 @@
         ]
     },
     "SceneEnterWorldWulingMarkerStoneLakeIslet": {
-        "desc": "从任意界面进入武陵-首墩-湖心岛大世界",
+        "desc": "从任意界面传送到首墩-湖心岛",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingMarkerStoneEnterWorldWulingMarkerStoneLakeIslet"
@@ -767,7 +826,8 @@
         ]
     },
     "SceneEnterWorldWulingMarkerStoneRestrictedArea": {
-        "desc": "从任意界面进入武陵-首墩-控制区大世界",
+        "desc": "从任意界面传送到首墩-控制区",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingMarkerStoneEnterWorldWulingMarkerStoneRestrictedArea"
@@ -780,7 +840,8 @@
         ]
     },
     "SceneEnterWorldWulingMarkerStoneCloudrestGrotto": {
-        "desc": "从任意界面进入武陵-首墩-栖云林地大世界",
+        "desc": "从任意界面传送到首墩-栖云林地",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingMarkerStoneEnterWorldWulingMarkerStoneCloudrestGrotto"
@@ -793,7 +854,8 @@
         ]
     },
     "SceneEnterWorldWulingTestAreaIntegratedRDArea": {
-        "desc": "从任意界面进入武陵-试验园区-综合科研区大世界",
+        "desc": "从任意界面传送到试验园区-综合科研区",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingTestAreaEnterWorldWulingTestAreaIntegratedRDArea"
@@ -806,7 +868,8 @@
         ]
     },
     "SceneEnterWorldWulingTestAreaTestingZone": {
-        "desc": "从任意界面进入武陵-试验园区-测试区大世界",
+        "desc": "从任意界面传送到试验园区-测试区",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingTestAreaEnterWorldWulingTestAreaTestingZone"
@@ -819,7 +882,8 @@
         ]
     },
     "SceneEnterWorldWulingTestAreaWaterTreatmentSector": {
-        "desc": "从任意界面进入武陵-试验园区-污水处理区大世界",
+        "desc": "从任意界面传送到试验园区-污水处理区",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingTestAreaEnterWorldWulingTestAreaWaterTreatmentSector"
@@ -832,7 +896,8 @@
         ]
     },
     "SceneEnterWorldWulingTestAreaMeridianGridArea": {
-        "desc": "从任意界面进入武陵-试验园区-经纬田区大世界",
+        "desc": "从任意界面传送到试验园区-经纬田区",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingTestAreaEnterWorldWulingTestAreaMeridianGridArea"
@@ -845,7 +910,8 @@
         ]
     },
     "SceneEnterWorldWulingTestAreaTestAreaPeripheries": {
-        "desc": "从任意界面进入武陵-试验园区-园区外围大世界",
+        "desc": "从任意界面传送到试验园区-园区外围",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingTestAreaEnterWorldWulingTestAreaTestAreaPeripheries"
@@ -858,7 +924,8 @@
         ]
     },
     "SceneEnterWorldWulingSwordVaultDaleGorgeOverhangNorth": {
-        "desc": "从任意界面进入武陵-藏剑谷-悬谷台北侧大世界",
+        "desc": "从任意界面传送到藏剑谷-悬谷台北侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSwordVaultDaleEnterWorldWulingSwordVaultDaleGorgeOverhangNorth"
@@ -871,7 +938,8 @@
         ]
     },
     "SceneEnterWorldWulingSwordVaultDaleGorgeOverhangSouth": {
-        "desc": "从任意界面进入武陵-藏剑谷-悬谷台南侧大世界",
+        "desc": "从任意界面传送到藏剑谷-悬谷台南侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSwordVaultDaleEnterWorldWulingSwordVaultDaleGorgeOverhangSouth"
@@ -884,7 +952,8 @@
         ]
     },
     "SceneEnterWorldWulingSwordVaultDaleDeepGorgeVault": {
-        "desc": "从任意界面进入武陵-藏剑谷-谷底秘库大世界",
+        "desc": "从任意界面传送到藏剑谷-谷底秘库",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSwordVaultDaleEnterWorldWulingSwordVaultDaleDeepGorgeVault"
@@ -897,7 +966,8 @@
         ]
     },
     "SceneEnterWorldWulingSwordVaultDaleSouthGorgeRampart": {
-        "desc": "从任意界面进入武陵-藏剑谷-南谷旧垣大世界",
+        "desc": "从任意界面传送到藏剑谷-南谷旧垣",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSwordVaultDaleEnterWorldWulingSwordVaultDaleSouthGorgeRampart"
@@ -910,7 +980,8 @@
         ]
     },
     "SceneEnterWorldWulingYinglungPassPassSideCanal": {
-        "desc": "从任意界面进入武陵-应龙关-临关渠大世界",
+        "desc": "从任意界面传送到应龙关-临关渠",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingYinglungPassEnterWorldWulingYinglungPassPassSideCanal"
@@ -923,7 +994,8 @@
         ]
     },
     "SceneEnterWorldWulingYinglungPassStonepondCliffNorth": {
-        "desc": "从任意界面进入武陵-应龙关-石涧崖北侧大世界",
+        "desc": "从任意界面传送到应龙关-石涧崖北侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingYinglungPassEnterWorldWulingYinglungPassStonepondCliffNorth"
@@ -936,7 +1008,8 @@
         ]
     },
     "SceneEnterWorldWulingYinglungPassYSTFMainCamp": {
-        "desc": "从任意界面进入武陵-应龙关-应龙主营大世界",
+        "desc": "从任意界面传送到应龙关-应龙主营",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingYinglungPassEnterWorldWulingYinglungPassYSTFMainCamp"
@@ -949,7 +1022,8 @@
         ]
     },
     "SceneEnterWorldWulingYinglungPassStonepondCliffSouth": {
-        "desc": "从任意界面进入武陵-应龙关-石涧崖南侧大世界",
+        "desc": "从任意界面传送到应龙关-石涧崖南侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingYinglungPassEnterWorldWulingYinglungPassStonepondCliffSouth"
@@ -962,7 +1036,8 @@
         ]
     },
     "SceneEnterWorldWulingYinglungPassDevicePavilion": {
-        "desc": "从任意界面进入武陵-应龙关-置器阁大世界",
+        "desc": "从任意界面传送到应龙关-置器阁",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingYinglungPassEnterWorldWulingYinglungPassDevicePavilion"
@@ -975,7 +1050,8 @@
         ]
     },
     "SceneEnterWorldWulingYinglungPassYSTFFilingRoom": {
-        "desc": "从任意界面进入武陵-应龙关-应龙档案室大世界",
+        "desc": "从任意界面传送到应龙关-应龙档案室",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingYinglungPassEnterWorldWulingYinglungPassYSTFFilingRoom"
@@ -988,7 +1064,8 @@
         ]
     },
     "SceneEnterWorldWulingNorthWulingExclusionZoneSentryBase": {
-        "desc": "从任意界面进入武陵-北部禁区-前哨基地大世界",
+        "desc": "从任意界面传送到北部禁区-前哨基地",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneSentryBase"
@@ -1001,7 +1078,8 @@
         ]
     },
     "SceneEnterWorldWulingNorthWulingExclusionZoneWaterworksHub": {
-        "desc": "从任意界面进入武陵-北部禁区-水利枢纽大世界",
+        "desc": "从任意界面传送到北部禁区-水利枢纽",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneWaterworksHub"
@@ -1014,7 +1092,8 @@
         ]
     },
     "SceneEnterWorldWulingNorthWulingExclusionZoneDesignatedUrbanArea": {
-        "desc": "从任意界面进入武陵-北部禁区-城建区大世界",
+        "desc": "从任意界面传送到北部禁区-城建区",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneDesignatedUrbanArea"
@@ -1027,7 +1106,8 @@
         ]
     },
     "SceneEnterWorldWulingNorthWulingExclusionZoneTanjianHall": {
-        "desc": "从任意界面进入武陵-北部禁区-谈剑堂大世界",
+        "desc": "从任意界面传送到北部禁区-谈剑堂",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneTanjianHall"
@@ -1040,7 +1120,8 @@
         ]
     },
     "SceneEnterWorldWulingNorthWulingExclusionZoneQuelltideLeveeSouth": {
-        "desc": "从任意界面进入武陵-北部禁区-平波堤南侧大世界",
+        "desc": "从任意界面传送到北部禁区-平波堤南侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneQuelltideLeveeSouth"
@@ -1053,7 +1134,8 @@
         ]
     },
     "SceneEnterWorldWulingNorthWulingExclusionZoneQuelltideLeveeNorth": {
-        "desc": "从任意界面进入武陵-北部禁区-平波堤北侧大世界",
+        "desc": "从任意界面传送到北部禁区-平波堤北侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneQuelltideLeveeNorth"
@@ -1066,7 +1148,8 @@
         ]
     },
     "SceneEnterWorldWulingNorthWulingExclusionZoneXiraniteResearchLabs": {
-        "desc": "从任意界面进入武陵-北部禁区-息壤研究所大世界",
+        "desc": "从任意界面传送到北部禁区-息壤研究所",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneXiraniteResearchLabs"
@@ -1079,7 +1162,8 @@
         ]
     },
     "SceneEnterWorldWulingNorthWulingExclusionZoneRDCenterRooftopWest": {
-        "desc": "从任意界面进入武陵-北部禁区-研发中心顶层西侧大世界",
+        "desc": "从任意界面传送到北部禁区-研发中心顶层西侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneRDCenterRooftopWest"
@@ -1092,7 +1176,8 @@
         ]
     },
     "SceneEnterWorldWulingNorthWulingExclusionZoneGhostMesaTestSite": {
-        "desc": "从任意界面进入武陵-北部禁区-幽台试验场大世界",
+        "desc": "从任意界面传送到北部禁区-幽台试验场",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneGhostMesaTestSite"
@@ -1105,7 +1190,8 @@
         ]
     },
     "SceneEnterWorldWulingNorthWulingExclusionZoneRDCenterRooftopEast": {
-        "desc": "从任意界面进入武陵-北部禁区-研发中心顶层东侧大世界",
+        "desc": "从任意界面传送到北部禁区-研发中心顶层东侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneRDCenterRooftopEast"
@@ -1118,7 +1204,8 @@
         ]
     },
     "SceneEnterWorldWulingNorthWulingExclusionZoneCelestialColumn": {
-        "desc": "从任意界面进入武陵-北部禁区-天柱大世界",
+        "desc": "从任意界面传送到北部禁区-天柱",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneCelestialColumn"
@@ -1131,7 +1218,8 @@
         ]
     },
     "SceneEnterWorldWulingNorthWulingExclusionZoneWulingVLRUpperArea": {
-        "desc": "从任意界面进入武陵-北部禁区-武陵甚大裂隙上层大世界",
+        "desc": "从任意界面传送到北部禁区-武陵甚大裂隙上层",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneWulingVLRUpperArea"
@@ -1144,7 +1232,8 @@
         ]
     },
     "SceneEnterWorldWulingSnowyForestSnowyTrail": {
-        "desc": "从任意界面进入武陵-雪松林-落雪山道大世界",
+        "desc": "从任意界面传送到雪松林-落雪山道",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSnowyForestEnterWorldWulingSnowyForestSnowyTrail"
@@ -1157,7 +1246,8 @@
         ]
     },
     "SceneEnterWorldWulingSnowyForestForest": {
-        "desc": "从任意界面进入武陵-雪松林-林地大世界",
+        "desc": "从任意界面传送到雪松林-林地",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSnowyForestEnterWorldWulingSnowyForestForest"
@@ -1170,7 +1260,8 @@
         ]
     },
     "SceneEnterWorldWulingSnowyForestSnowpriestessCabinWest": {
-        "desc": "从任意界面进入武陵-雪松林-雪祀木屋西侧大世界",
+        "desc": "从任意界面传送到雪松林-雪祀木屋西侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSnowyForestEnterWorldWulingSnowyForestSnowpriestessCabinWest"
@@ -1183,7 +1274,8 @@
         ]
     },
     "SceneEnterWorldWulingSnowyForestRitualShrine": {
-        "desc": "从任意界面进入武陵-雪松林-仪式祭坛大世界",
+        "desc": "从任意界面传送到雪松林-仪式祭坛",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSnowyForestEnterWorldWulingSnowyForestRitualShrine"
@@ -1196,7 +1288,8 @@
         ]
     },
     "SceneEnterWorldWulingSnowyForestHoarfrostDaleWest": {
-        "desc": "从任意界面进入武陵-雪松林-雾凇山谷西侧大世界",
+        "desc": "从任意界面传送到雪松林-雾凇山谷西侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSnowyForestEnterWorldWulingSnowyForestHoarfrostDaleWest"
@@ -1209,7 +1302,8 @@
         ]
     },
     "SceneEnterWorldWulingSnowyForestSnowpriestessCabinEast": {
-        "desc": "从任意界面进入武陵-雪松林-雪祀木屋东侧大世界",
+        "desc": "从任意界面传送到雪松林-雪祀木屋东侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSnowyForestEnterWorldWulingSnowyForestSnowpriestessCabinEast"
@@ -1222,7 +1316,8 @@
         ]
     },
     "SceneEnterWorldWulingSnowyForestHoarfrostDaleEast": {
-        "desc": "从任意界面进入武陵-雪松林-雾凇山谷东侧大世界",
+        "desc": "从任意界面传送到雪松林-雾凇山谷东侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSnowyForestEnterWorldWulingSnowyForestHoarfrostDaleEast"
@@ -1235,7 +1330,8 @@
         ]
     },
     "SceneEnterWorldWulingSisPaintingPinesmokeBasin": {
-        "desc": "从任意界面进入武陵-祀的画-松烟湖大世界",
+        "desc": "从任意界面传送到祀的画-松烟湖",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingPinesmokeBasin"
@@ -1248,7 +1344,8 @@
         ]
     },
     "SceneEnterWorldWulingSisPaintingYuanyuanManor": {
-        "desc": "从任意界面进入武陵-祀的画-缘缘庄大世界",
+        "desc": "从任意界面传送到祀的画-缘缘庄",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingYuanyuanManor"
@@ -1261,7 +1358,8 @@
         ]
     },
     "SceneEnterWorldWulingSisPaintingPearlveiledBrook": {
-        "desc": "从任意界面进入武陵-祀的画-珠帘涧大世界",
+        "desc": "从任意界面传送到祀的画-珠帘涧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingPearlveiledBrook"
@@ -1274,7 +1372,8 @@
         ]
     },
     "SceneEnterWorldWulingSisPaintingRaintapGrottoBF": {
-        "desc": "从任意界面进入武陵-祀的画-听雨窟下层大世界",
+        "desc": "从任意界面传送到祀的画-听雨窟下层",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingRaintapGrottoBF"
@@ -1287,7 +1386,8 @@
         ]
     },
     "SceneEnterWorldWulingSisPaintingPavilionOfParting": {
-        "desc": "从任意界面进入武陵-祀的画-舍得亭大世界",
+        "desc": "从任意界面传送到祀的画-舍得亭",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingPavilionOfParting"
@@ -1300,7 +1400,8 @@
         ]
     },
     "SceneEnterWorldWulingSisPaintingRaintapGrottoNorth": {
-        "desc": "从任意界面进入武陵-祀的画-听雨窟北侧大世界",
+        "desc": "从任意界面传送到祀的画-听雨窟北侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingRaintapGrottoNorth"
@@ -1313,7 +1414,8 @@
         ]
     },
     "SceneEnterWorldWulingSisPaintingInkrisePeak": {
-        "desc": "从任意界面进入武陵-祀的画-涨墨峰大世界",
+        "desc": "从任意界面传送到祀的画-涨墨峰",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingInkrisePeak"
@@ -1326,7 +1428,8 @@
         ]
     },
     "SceneEnterWorldWulingSisPaintingXiaoheManor": {
-        "desc": "从任意界面进入武陵-祀的画-小禾庄大世界",
+        "desc": "从任意界面传送到祀的画-小禾庄",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingXiaoheManor"
@@ -1339,7 +1442,8 @@
         ]
     },
     "SceneEnterWorldWulingSisPaintingFlyingWhitePeak": {
-        "desc": "从任意界面进入武陵-祀的画-飞白峰大世界",
+        "desc": "从任意界面传送到祀的画-飞白峰",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingFlyingWhitePeak"
@@ -1352,7 +1456,8 @@
         ]
     },
     "SceneEnterWorldWulingSisPaintingMeanderingHike": {
-        "desc": "从任意界面进入武陵-祀的画-盘山径大世界",
+        "desc": "从任意界面传送到祀的画-盘山径",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingMeanderingHike"
@@ -1365,7 +1470,8 @@
         ]
     },
     "SceneEnterWorldWulingSisPaintingRaintapGrottoSouth": {
-        "desc": "从任意界面进入武陵-祀的画-听雨窟南侧大世界",
+        "desc": "从任意界面传送到祀的画-听雨窟南侧",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingRaintapGrottoSouth"
@@ -1378,7 +1484,8 @@
         ]
     },
     "SceneEnterWorldWulingSuimingSuimingCityCenter": {
-        "desc": "从任意界面进入武陵-遂明-遂明城中心大世界",
+        "desc": "从任意界面传送到遂明-遂明城中心",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSuimingEnterWorldWulingSuimingSuimingCityCenter"
@@ -1391,7 +1498,8 @@
         ]
     },
     "SceneEnterWorldWulingSuimingBlightMonitoringZone": {
-        "desc": "从任意界面进入武陵-遂明-侵蚀监控区大世界",
+        "desc": "从任意界面传送到遂明-侵蚀监控区",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSuimingEnterWorldWulingSuimingBlightMonitoringZone"
@@ -1404,7 +1512,8 @@
         ]
     },
     "SceneEnterWorldWulingSuimingSuimingCitySuburbs": {
-        "desc": "从任意界面进入武陵-遂明-遂明城郊外大世界",
+        "desc": "从任意界面传送到遂明-遂明城郊外",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSuimingEnterWorldWulingSuimingSuimingCitySuburbs"
@@ -1417,7 +1526,8 @@
         ]
     },
     "SceneEnterWorldWulingOldDamAbandonedWorkShacks": {
-        "desc": "从任意界面进入武陵-旧水坝-废弃工棚大世界",
+        "desc": "从任意界面传送到旧水坝-废弃工棚",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamAbandonedWorkShacks"
@@ -1430,7 +1540,8 @@
         ]
     },
     "SceneEnterWorldWulingOldDamMaintenanceCorridor": {
-        "desc": "从任意界面进入武陵-旧水坝-检修通道大世界",
+        "desc": "从任意界面传送到旧水坝-检修通道",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamMaintenanceCorridor"
@@ -1443,7 +1554,8 @@
         ]
     },
     "SceneEnterWorldWulingOldDamEnergyFloorTop": {
-        "desc": "从任意界面进入武陵-旧水坝-能源层上层大世界",
+        "desc": "从任意界面传送到旧水坝-能源层上层",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamEnergyFloorTop"
@@ -1456,7 +1568,8 @@
         ]
     },
     "SceneEnterWorldWulingOldDamFunctionalAreaUF": {
-        "desc": "从任意界面进入武陵-旧水坝-功能区上层大世界",
+        "desc": "从任意界面传送到旧水坝-功能区上层",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamFunctionalAreaUF"
@@ -1469,7 +1582,8 @@
         ]
     },
     "SceneEnterWorldWulingOldDamOfficesUF": {
-        "desc": "从任意界面进入武陵-旧水坝-办公区上层大世界",
+        "desc": "从任意界面传送到旧水坝-办公区上层",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamOfficesUF"
@@ -1482,7 +1596,8 @@
         ]
     },
     "SceneEnterWorldWulingOldDamConstructionFloorInteriors": {
-        "desc": "从任意界面进入武陵-旧水坝-建设层深处大世界",
+        "desc": "从任意界面传送到旧水坝-建设层深处",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamConstructionFloorInteriors"
@@ -1495,7 +1610,8 @@
         ]
     },
     "SceneEnterWorldWulingOldDamDamCrest": {
-        "desc": "从任意界面进入武陵-旧水坝-大坝顶层大世界",
+        "desc": "从任意界面传送到旧水坝-大坝顶层",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamDamCrest"
@@ -1507,8 +1623,93 @@
             "[JumpBack]SceneEnterMapWulingOldDam"
         ]
     },
+    "SceneEnterWorldWulingMainPillarOfficeCamp": {
+        "desc": "从任意界面传送到总桩办公室-营地",
+        "enabled": true,
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingMainPillarOfficeEnterWorldWulingMainPillarOfficeCamp"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapWulingMainPillarOfficeEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingMainPillarOffice"
+        ]
+    },
+    "SceneEnterWorldWulingMarkerStoneInteriorsMarkerStoneMiddleFloorMainSectionEast": {
+        "desc": "TODO 核对楼层 337 的选择及其传送图标（首墩内部-首墩中层主区东侧）",
+        "enabled": false,
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingMarkerStoneInteriorsEnterWorldWulingMarkerStoneInteriorsMarkerStoneMiddleFloorMainSectionEast"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapWulingMarkerStoneInteriorsEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingMarkerStoneInteriors"
+        ]
+    },
+    "SceneEnterWorldWulingMarkerStoneInteriorsMarkerStoneMiddleFloorSecondarySection": {
+        "desc": "TODO 核对楼层 336 的选择及其传送图标（首墩内部-首墩中层副区）",
+        "enabled": false,
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingMarkerStoneInteriorsEnterWorldWulingMarkerStoneInteriorsMarkerStoneMiddleFloorSecondarySection"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapWulingMarkerStoneInteriorsEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingMarkerStoneInteriors"
+        ]
+    },
+    "SceneEnterWorldWulingMarkerStoneInteriorsMarkerStoneLowerFloor": {
+        "desc": "TODO 核对楼层 338 的选择及其传送图标（首墩内部-首墩下层）",
+        "enabled": false,
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingMarkerStoneInteriorsEnterWorldWulingMarkerStoneInteriorsMarkerStoneLowerFloor"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapWulingMarkerStoneInteriorsEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingMarkerStoneInteriors"
+        ]
+    },
+    "SceneEnterWorldWulingMarkerStoneInteriorsMarkerStoneMiddleFloorMainSectionNorth": {
+        "desc": "TODO 核对楼层 337 的选择及其传送图标（首墩内部-首墩中层主区北侧）",
+        "enabled": false,
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingMarkerStoneInteriorsEnterWorldWulingMarkerStoneInteriorsMarkerStoneMiddleFloorMainSectionNorth"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapWulingMarkerStoneInteriorsEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingMarkerStoneInteriors"
+        ]
+    },
+    "SceneEnterWorldWulingMarkerStoneInteriorsMarkerStoneMiddleFloorMainSectionSouth": {
+        "desc": "TODO 核对楼层 337 的选择及其传送图标（首墩内部-首墩中层主区南侧）",
+        "enabled": false,
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingMarkerStoneInteriorsEnterWorldWulingMarkerStoneInteriorsMarkerStoneMiddleFloorMainSectionSouth"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapWulingMarkerStoneInteriorsEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingMarkerStoneInteriors"
+        ]
+    },
     "SceneEnterWorldValleyIVTheHubCoreIcon": {
-        "desc": "从任意界面进入四号谷地-枢纽区-核心区大世界",
+        "desc": "从任意界面传送到枢纽区-核心区",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubCore"
@@ -1521,7 +1722,8 @@
         ]
     },
     "SceneEnterWorldValleyIVValleyPassSettlementCoreIcon": {
-        "desc": "从任意界面进入四号谷地-谷地通道-难民暂居处大世界",
+        "desc": "从任意界面传送到谷地通道-难民暂居处",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVValleyPassEnterWorldValleyIVValleyPassSettlementCore"
@@ -1533,8 +1735,23 @@
             "[JumpBack]SceneEnterMapValleyIVValleyPass"
         ]
     },
+    "SceneEnterWorldValleyIVOriginiumScienceParkInfra": {
+        "desc": "从任意界面传送到源石研究园-基建前站",
+        "enabled": true,
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVOriginiumScienceParkEnterWorldValleyIVOriginiumScienceParkSettlementCore"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapValleyIVOriginiumScienceParkEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapValleyIVOriginiumSciencePark"
+        ]
+    },
     "SceneEnterWorldValleyIVPowerPlateauSettlementCoreIcon": {
-        "desc": "从任意界面进入四号谷地-供能高地-重建指挥部大世界",
+        "desc": "从任意界面传送到供能高地-重建指挥部",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapValleyIVPowerPlateauEnterWorldValleyIVPowerPlateauSettlementCore"
@@ -1547,7 +1764,8 @@
         ]
     },
     "SceneEnterWorldWulingJingyuValleySettlementCoreIcon": {
-        "desc": "从任意界面进入武陵-景玉谷-天王坪援建点大世界",
+        "desc": "从任意界面传送到景玉谷-天王坪援建点",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleySettlementCore"
@@ -1559,8 +1777,65 @@
             "[JumpBack]SceneEnterMapWulingJingyuValley"
         ]
     },
+    "SceneEnterWorldWulingWulingCityCoreIcon": {
+        "desc": "从任意界面传送到武陵城-核心区",
+        "enabled": true,
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityCore"
+        },
+        "post_delay": 0,
+        "rate_limit": 1000,
+        "next": [
+            "__ScenePrivateMapWulingWulingCityEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingWulingCity"
+        ]
+    },
+    "SceneEnterWorldWulingWulingCityCore": {
+        "desc": "从任意界面传送到武陵城-核心区",
+        "enabled": true,
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityCore"
+        },
+        "post_delay": 0,
+        "rate_limit": 1000,
+        "next": [
+            "__ScenePrivateMapWulingWulingCityEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingWulingCity"
+        ]
+    },
+    "SceneEnterWorldWulingMarkerStoneCoreIcon": {
+        "desc": "从任意界面传送到首墩-心脏修缮站",
+        "enabled": true,
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingMarkerStoneEnterWorldWulingMarkerStoneSettlementCore"
+        },
+        "post_delay": 0,
+        "rate_limit": 1000,
+        "next": [
+            "__ScenePrivateMapWulingMarkerStoneEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingMarkerStone"
+        ]
+    },
+    "SceneEnterWorldWulingMarkerStoneCore": {
+        "desc": "从任意界面传送到首墩-心脏修缮站",
+        "enabled": true,
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingMarkerStoneEnterWorldWulingMarkerStoneSettlementCore"
+        },
+        "post_delay": 0,
+        "rate_limit": 1000,
+        "next": [
+            "__ScenePrivateMapWulingMarkerStoneEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingMarkerStone"
+        ]
+    },
     "SceneEnterWorldWulingYinglungPassSettlementCoreIcon": {
-        "desc": "从任意界面进入武陵-应龙关-盈天台建设站大世界",
+        "desc": "从任意界面传送到应龙关-盈天台建设站",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingYinglungPassEnterWorldWulingYinglungPassSettlementCore"
@@ -1573,7 +1848,8 @@
         ]
     },
     "SceneEnterWorldWulingOldDamCoreIcon": {
-        "desc": "从任意界面进入武陵-旧水坝-核心区大世界",
+        "desc": "从任意界面传送到旧水坝-核心区",
+        "enabled": true,
         "pre_delay": 0,
         "anchor": {
             "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamCore"
@@ -1583,6 +1859,76 @@
         "next": [
             "__ScenePrivateMapWulingOldDamEnterWorldAnchorWithPick",
             "[JumpBack]SceneEnterMapWulingOldDam"
+        ]
+    },
+    "SceneEnterWorldWulingSisPaintingRanch": {
+        "desc": "从任意界面传送到祀的画-牧场",
+        "enabled": true,
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingRanch"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapWulingSisPaintingEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingSisPainting"
+        ]
+    },
+    "SceneEnterWorldDijiang0": {
+        "desc": "从任意界面传送到O.M.V.帝江号-舰桥",
+        "enabled": true,
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapDijiangEnterWorldDijiang0"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapDijiangEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapDijiang"
+        ]
+    },
+    "SceneEnterWorldDijiang1": {
+        "desc": "从任意界面传送到O.M.V.帝江号-生活区",
+        "enabled": true,
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapDijiangEnterWorldDijiang1"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapDijiangEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapDijiang"
+        ]
+    },
+    "SceneEnterWorldDijiang2": {
+        "desc": "从任意界面传送到O.M.V.帝江号-传送台",
+        "enabled": true,
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapDijiangEnterWorldDijiang2"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapDijiangEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapDijiang"
+        ]
+    },
+    "SceneEnterWorldDijiangGuestReception": {
+        "desc": "TODO 核对拜访场景的进图方式和传送按钮（O.M.V.帝江号-传送台）",
+        "enabled": false,
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapDijiangEnterWorldDijiangGuestReception"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapDijiangEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapDijiang"
         ]
     }
 }
