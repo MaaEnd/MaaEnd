@@ -533,11 +533,16 @@
     },
     "InMenuList": {
         "desc": "在菜单列表界面",
-        "recognition": "Or",
-        "any_of": [
-            "CheckMenuListText",
+        "recognition": "And",
+        "all_of": [
             "CheckMenuListText2",
-            "CheckMenuListIndustryText"
+            {
+                "recognition": "Or",
+                "any_of": [
+                    "CheckMenuListText",
+                    "CheckMenuListIndustryText"
+                ]
+            }
         ]
     },
     "InNoticeRewards": {
