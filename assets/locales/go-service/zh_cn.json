@@ -245,6 +245,7 @@
     "tasker.hdr_warning.title": "⚠️ 注意：检测到自动 HDR 已开启",
     "tasker.process_warning.recommend_1": "ℹ️ 这些程序会影响任务运行",
     "tasker.process_warning.recommend_autoglm": "ℹ️ AutoGLM「设置 → 通用 → 免按模式」的快捷键默认为 Alt+Space，若未修改，可能导致游戏内按 Alt 无法释放鼠标，建议修改该快捷键或退出 AutoGLM",
+    "tasker.process_warning.recommend_littlebigmouse": "ℹ️ 鼠标移动会错位，导致任务失败",
     "tasker.process_warning.recommend_rtss": "ℹ️ 开启 OSD 会影响屏幕识别，导致任务失败",
     "tasker.process_warning.title": "⚠️ 注意：检测到以下进程正在运行",
     "tasker.task_failed_feedback_hint.after_link": " 或在设置-关于-用户群进行反馈。",

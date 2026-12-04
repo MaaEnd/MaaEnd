@@ -245,6 +245,7 @@
     "tasker.hdr_warning.title": "⚠️ Note: Auto HDR is enabled",
     "tasker.process_warning.recommend_1": "ℹ️ These programs will affect task execution",
     "tasker.process_warning.recommend_autoglm": "ℹ️ AutoGLM's \"Settings → General → Hands-free mode\" hotkey defaults to Alt+Space. If unchanged, it may prevent Alt from releasing the mouse in game. Consider changing that hotkey or quitting AutoGLM",
+    "tasker.process_warning.recommend_littlebigmouse": "ℹ️ Mouse movements may be offset, causing tasks to fail",
     "tasker.process_warning.recommend_rtss": "ℹ️ Enabling OSD can interfere with screen recognition and cause tasks to fail",
     "tasker.process_warning.title": "⚠️ Note: The following processes are running",
     "tasker.task_failed_feedback_hint.after_link": " or provide feedback via Settings > About > User Group.",
