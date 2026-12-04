@@ -2,9 +2,9 @@
     "task": [
         {
             "name": "YuanFarmFertilize",
-            "label": "缘缘庄肥料转产物",
+            "label": "$task.YuanFarmFertilize.label",
             "entry": "YuanFarmFertilizeTask",
-            "description": "把肥料转成产物：先领取一次缘缘庄自动农植机产出，然后在当前田块上循环「使用肥料(F) → 点使用 → 等5秒 → 浇水(F) → 等2秒」，默认 13 轮，最后再调用缘缘庄自动农植机收菜。\n**使用前提：编队只留 1 人，角色站在目标产物对应的田块上，再启动本任务。**\n开局领取会传送到农植机，领完自动按 ESC 退出地图，随后立即开始施肥。",
+            "description": "$task.YuanFarmFertilize.description",
             "group": [
                 "open_world"
             ],
@@ -30,8 +30,8 @@
     "option": {
         "YuanFarmInitialClaimSwitch": {
             "type": "switch",
-            "label": "开局先领一次自动农植机",
-            "description": "开启：启动后先用缘缘庄自动农植机领一次产出（会传送到农植机，领完停在地图界面）。关闭：直接开始施肥，适合已经手动领过、角色已在田块上的情况。",
+            "label": "$task.YuanFarmFertilize.option.YuanFarmInitialClaimSwitch.label",
+            "description": "$task.YuanFarmFertilize.option.YuanFarmInitialClaimSwitch.description",
             "cases": [
                 {
                     "name": "Yes",
@@ -54,16 +54,16 @@
         },
         "YuanFarmBatchTimes": {
             "type": "input",
-            "label": "循环轮数（催熟+领取）",
-            "description": "「催熟N次 + 领取」总共循环几次，默认 10 轮（第 1 轮催熟后领第 1 次，共领 10 次；填 999 可长时间挂机）。",
+            "label": "$task.YuanFarmFertilize.option.YuanFarmBatchTimes.label",
+            "description": "$task.YuanFarmFertilize.option.YuanFarmBatchTimes.description",
             "inputs": [
                 {
                     "name": "BatchTimes",
-                    "label": "大轮数",
+                    "label": "$task.YuanFarmFertilize.option.YuanFarmBatchTimes.input.label",
                     "default": "10",
                     "pipeline_type": "int",
                     "verify": "^(?:[1-9]|[1-9]\\d|[1-9]\\d\\d)$",
-                    "pattern_msg": "请输入 1-999 之间的整数。"
+                    "pattern_msg": "$task.YuanFarmFertilize.option.YuanFarmBatchTimes.input.pattern_msg"
                 }
             ],
             "pipeline_override": {
@@ -74,16 +74,16 @@
         },
         "YuanFarmTimes": {
             "type": "input",
-            "label": "施肥次数",
-            "description": "循环「施肥+浇水」的轮数，默认 13 轮。",
+            "label": "$task.YuanFarmFertilize.option.YuanFarmTimes.label",
+            "description": "$task.YuanFarmFertilize.option.YuanFarmTimes.description",
             "inputs": [
                 {
                     "name": "Times",
-                    "label": "轮数",
+                    "label": "$task.YuanFarmFertilize.option.YuanFarmTimes.input.label",
                     "default": "13",
                     "pipeline_type": "int",
                     "verify": "^(?:[1-9]|[1-9]\\d|100)$",
-                    "pattern_msg": "请输入 1-100 之间的整数。"
+                    "pattern_msg": "$task.YuanFarmFertilize.option.YuanFarmTimes.input.pattern_msg"
                 }
             ],
             "pipeline_override": {
@@ -94,16 +94,16 @@
         },
         "YuanFarmFertilizeWaitSeconds": {
             "type": "input",
-            "label": "施肥后等待（秒）",
-            "description": "确认施肥后等到可浇水的时长，施肥动画本身约 2 秒。",
+            "label": "$task.YuanFarmFertilize.option.YuanFarmFertilizeWaitSeconds.label",
+            "description": "$task.YuanFarmFertilize.option.YuanFarmFertilizeWaitSeconds.description",
             "inputs": [
                 {
                     "name": "FertilizeWaitSeconds",
-                    "label": "秒数",
+                    "label": "$task.YuanFarmFertilize.option.YuanFarmFertilizeWaitSeconds.input.label",
                     "default": "5",
                     "pipeline_type": "int",
-                    "verify": "^(?:[2-9]|[1-9]\\d|180)$",
-                    "pattern_msg": "请输入 2-180 之间的整数。"
+                    "verify": "^(?:[2-9]|[1-9]\\d|1[0-7]\\d|180)$",
+                    "pattern_msg": "$task.YuanFarmFertilize.option.YuanFarmFertilizeWaitSeconds.input.pattern_msg"
                 }
             ],
             "pipeline_override": {
@@ -121,16 +121,16 @@
         },
         "YuanFarmWaterWaitSeconds": {
             "type": "input",
-            "label": "浇水后等待（秒）",
-            "description": "浇水动画约 2 秒；等待结束后进入下一轮施肥。",
+            "label": "$task.YuanFarmFertilize.option.YuanFarmWaterWaitSeconds.label",
+            "description": "$task.YuanFarmFertilize.option.YuanFarmWaterWaitSeconds.description",
             "inputs": [
                 {
                     "name": "WaterWaitSeconds",
-                    "label": "秒数",
+                    "label": "$task.YuanFarmFertilize.option.YuanFarmWaterWaitSeconds.input.label",
                     "default": "2",
                     "pipeline_type": "int",
-                    "verify": "^(?:[1-9]|[1-9]\\d|60)$",
-                    "pattern_msg": "请输入 1-60 之间的整数。"
+                    "verify": "^(?:[1-9]|[1-5]\\d|60)$",
+                    "pattern_msg": "$task.YuanFarmFertilize.option.YuanFarmWaterWaitSeconds.input.pattern_msg"
                 }
             ],
             "pipeline_override": {
@@ -148,13 +148,16 @@
         },
         "YuanFarmEndCollect": {
             "type": "switch",
-            "label": "结束后收菜",
-            "description": "关闭后只施肥浇水，不收菜。",
+            "label": "$task.YuanFarmFertilize.option.YuanFarmEndCollect.label",
+            "description": "$task.YuanFarmFertilize.option.YuanFarmEndCollect.description",
             "cases": [
                 {
                     "name": "Yes",
                     "pipeline_override": {
                         "YuanFarmCollectRun": {
+                            "enabled": true
+                        },
+                        "YuanFarmCollectOnAbort": {
                             "enabled": true
                         }
                     }
@@ -163,6 +166,9 @@
                     "name": "No",
                     "pipeline_override": {
                         "YuanFarmCollectRun": {
+                            "enabled": false
+                        },
+                        "YuanFarmCollectOnAbort": {
                             "enabled": false
                         }
                     }
