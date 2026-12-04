@@ -1,0 +1,758 @@
+{
+    "YuanFarmFertilizeTask": {
+        "desc": "缘缘庄肥料转产物：先领一次自动农植机，再循环施肥+浇水，最后收菜",
+        "next": [
+            "YuanFarmInit"
+        ],
+        "post_delay": 0,
+        "pre_delay": 0,
+        "rate_limit": 0
+    },
+    "YuanFarmInit": {
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "YuanFarmInitialClaim",
+                        "YuanFarmInitialEcoCollect",
+                        "YuanFarmBatchCount",
+                        "YuanFarmCycleCount",
+                        "YuanFarmCollectRun",
+                        "YuanFarmExitMapAfterCollect",
+                        "YuanFarmMapPanDown",
+                        "__AutoEcoFarmStoreSisPaintingFarm",
+                        "YuanFarmFertilizeOption",
+                        "YuanFarmUseConfirm",
+                        "YuanFarmWaterOption",
+                        "YuanFarmPreWorkOption",
+                        "YuanFarmFertilizeOption",
+                        "YuanFarmUseConfirm",
+                        "YuanFarmWaterOption",
+                        "YuanFarmPreWorkOption"
+                    ]
+                }
+            }
+        },
+        "desc": "清理上一轮命中计数，保证次数选项每次运行都生效",
+        "focus": {
+            "Node.Action.Starting": "🌱 缘缘庄肥料转产物：初始化"
+        },
+        "next": [
+            "YuanFarmCollectorReset"
+        ],
+        "post_delay": 0,
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "recognition": "DirectHit"
+    },
+    "YuanFarmCollectorReset": {
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "FailureCollectorReset",
+                "custom_action_param": {
+                    "key": "AutoEcoFarm"
+                }
+            }
+        },
+        "desc": "重置生态农场失败收集器，复用其自动农植机流程前先清状态",
+        "next": [
+            "YuanFarmCollectPrepare"
+        ],
+        "post_delay": 0,
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "recognition": "DirectHit"
+    },
+    "YuanFarmCollectPrepare": {
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "__AutoEcoFarmSisPaintingFarmExecute": {
+                            "anchor": {
+                                "__AutoEcoFarmFindFacilityAnchor": "YuanFarmZoomAndFindFarm",
+                                "__AutoEcoFarmStoreFacilityAnchor": "__AutoEcoFarmStoreSisPaintingFarm"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "desc": "不移动角色，覆写收菜定位锚点为先放大地图再识别农植机图标（开局领取和结尾收菜均生效）",
+        "next": [
+            "YuanFarmInitialClaim",
+            "YuanFarmBatchStart"
+        ],
+        "post_delay": 0,
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "recognition": "DirectHit"
+    },
+    "YuanFarmInitialClaim": {
+        "desc": "开局领取一次缘缘庄自动农植机产出",
+        "focus": {
+            "Node.Action.Starting": "🧺 开局先领取缘缘庄自动农植机"
+        },
+        "max_hit": 1,
+        "next": [
+            "YuanFarmInitialEcoCollect",
+            "YuanFarmBatchStart"
+        ],
+        "post_delay": 0,
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "recognition": "DirectHit"
+    },
+    "YuanFarmInitialEcoCollect": {
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "FailureCollectorRunTask",
+                "custom_action_param": {
+                    "failure_task": "AutoEcoFarmSisPaintingFarmFailed",
+                    "key": "AutoEcoFarm",
+                    "recovery_task": "AutoEcoFarmRecoverToMap",
+                    "task": "__AutoEcoFarmSisPaintingFarmExecute"
+                }
+            }
+        },
+        "desc": "复用 MaaEnd 原有缘缘庄（祀的画·自动农植机）流程领取一次，会传送到农植机",
+        "enabled": true,
+        "focus": {
+            "Node.Action.Starting": "🧺 领取缘缘庄自动农植机"
+        },
+        "max_hit": 1,
+        "next": [
+            "YuanFarmInWorldCheck",
+            "YuanFarmExitMapPress"
+        ],
+        "post_delay": 0,
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "recognition": "DirectHit"
+    },
+    "YuanFarmExitMapPress": {
+        "action": "ClickKey",
+        "desc": "领取完停在地图界面，按 ESC 退出地图回大世界",
+        "focus": {
+            "Node.Action.Starting": "🗺️ 退出地图"
+        },
+        "key": 27,
+        "max_hit": 3,
+        "next": [
+            "YuanFarmInWorldCheck",
+            "YuanFarmExitMapPress",
+            "YuanFarmBatchStart"
+        ],
+        "post_delay": 800,
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "recognition": "DirectHit"
+    },
+    "YuanFarmInWorldCheck": {
+        "all_of": [
+            "InWorld"
+        ],
+        "desc": "确认已回到大世界界面，退出地图后立即开始催熟",
+        "focus": {
+            "Node.Action.Succeeded": "✅ 已回到大世界，开始催熟"
+        },
+        "next": [
+            "YuanFarmBatchStart"
+        ],
+        "post_delay": 0,
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "recognition": "And"
+    },
+    "YuanFarmBatchStart": {
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "YuanFarmCycleCount",
+                        "YuanFarmCollectRun",
+                        "YuanFarmExitMapAfterCollect",
+                        "YuanFarmMapPanDown",
+                        "__AutoEcoFarmStoreSisPaintingFarm",
+                        "YuanFarmFertilizeOption",
+                        "YuanFarmUseConfirm",
+                        "YuanFarmWaterOption",
+                        "YuanFarmPreWorkOption"
+                    ]
+                }
+            }
+        },
+        "desc": "每一大轮开头重置内层施肥次数与收菜计数，开始新一轮催熟",
+        "focus": {
+            "Node.Action.Starting": "🔄 开始新一轮「催熟+领取」"
+        },
+        "next": [
+            "YuanFarmLoopStart"
+        ],
+        "post_delay": 0,
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "recognition": "DirectHit"
+    },
+    "YuanFarmLoopStart": {
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "YuanFarmFertilizeOption",
+                        "YuanFarmUseConfirm",
+                        "YuanFarmWaterOption",
+                        "YuanFarmPreWorkOption"
+                    ]
+                }
+            }
+        },
+        "desc": "每轮开头重置节点计数；若当前田块显示「浇水/育苗」则先处理完再跳回找「使用肥料」，避免误判菜单缺失",
+        "focus": {
+            "Node.Action.Starting": "🧪 开始本轮施肥"
+        },
+        "next": [
+            "[JumpBack]SceneNoticeRewardsConfirm",
+            "YuanFarmFertilizeOption",
+            "[JumpBack]YuanFarmPreWorkOption"
+        ],
+        "on_error": [
+            "YuanFarmMenuMissing"
+        ],
+        "post_delay": 0,
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "recognition": "DirectHit",
+        "timeout": 8000
+    },
+    "YuanFarmPreWorkOption": {
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "AutoAltClickAction"
+            }
+        },
+        "desc": "前置补操作：若当前田块显示「浇水/育苗」而非「使用肥料」，等画面稳定后点掉它再跳回找「使用肥料」（不消耗催熟次数）",
+        "focus": {
+            "Node.Action.Succeeded": "💧 前置浇水/育苗"
+        },
+        "max_hit": 5,
+        "next": [
+            "YuanFarmPreWorkWait"
+        ],
+        "post_delay": 800,
+        "pre_delay": 300,
+        "pre_wait_freezes": {
+            "target": [
+                806,
+                340,
+                266,
+                266
+            ],
+            "time": 350
+        },
+        "rate_limit": 0,
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "expected": [
+                    "浇水",
+                    "澆水",
+                    "(?i)Water",
+                    "水やり",
+                    "育苗",
+                    "(?i)Germinate",
+                    "栽培"
+                ],
+                "roi": [
+                    806,
+                    340,
+                    266,
+                    266
+                ],
+                "threshold": 0.7
+            }
+        },
+        "timeout": 3000
+    },
+    "YuanFarmPreWorkWait": {
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "CountDownAction",
+                "custom_action_param": {
+                    "duration": 2,
+                    "duration_type": 1
+                }
+            }
+        },
+        "desc": "前置浇水/育苗后等待 2 秒，随后 JumpBack 回 LoopStart 重新找「使用肥料」",
+        "focus": {
+            "Node.Action.Starting": "⏳ 等待田块状态刷新"
+        },
+        "post_delay": 0,
+        "pre_delay": 0,
+        "rate_limit": 0
+    },
+    "YuanFarmFertilizeOption": {
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "AutoAltClickAction"
+            }
+        },
+        "desc": "OCR 识别田块菜单「使用肥料」，等画面稳定后再用 AutoAltClickAction 点击打开面板",
+        "focus": {
+            "Node.Action.Succeeded": "🧪 打开肥料面板"
+        },
+        "max_hit": 1,
+        "next": [
+            "YuanFarmUseConfirm"
+        ],
+        "on_error": [
+            "YuanFarmMenuMissing"
+        ],
+        "post_delay": 800,
+        "pre_delay": 300,
+        "pre_wait_freezes": {
+            "target": [
+                806,
+                340,
+                266,
+                266
+            ],
+            "time": 350
+        },
+        "rate_limit": 0,
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "expected": [
+                    "使用肥料",
+                    "(?i)Fertilize",
+                    "肥料を使う"
+                ],
+                "roi": [
+                    806,
+                    340,
+                    266,
+                    266
+                ],
+                "threshold": 0.7
+            }
+        },
+        "timeout": 3000
+    },
+    "YuanFarmUseConfirm": {
+        "action": {
+            "type": "Click"
+        },
+        "desc": "OCR 识别肥料弹窗右下角「使用」按钮并点击；严格限定 ROI 避免误触右侧 HUD",
+        "focus": {
+            "Node.Action.Succeeded": "✅ 点击使用肥料"
+        },
+        "max_hit": 1,
+        "next": [
+            "YuanFarmAfterFertilizeWait"
+        ],
+        "on_error": [
+            "YuanFarmMenuMissing"
+        ],
+        "post_delay": 600,
+        "pre_delay": 300,
+        "rate_limit": 0,
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "expected": [
+                    "^使用$",
+                    "(?i)^Use$"
+                ],
+                "roi": [
+                    980,
+                    530,
+                    125,
+                    55
+                ],
+                "threshold": 0.7
+            }
+        },
+        "timeout": 3000
+    },
+    "YuanFarmAfterFertilizeWait": {
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "CountDownAction",
+                "custom_action_param": {
+                    "duration": 5,
+                    "duration_type": 1
+                }
+            }
+        },
+        "desc": "施肥动画约 2 秒，再等到生长推进后可浇水（默认共 5 秒）",
+        "focus": {
+            "Node.Action.Starting": "⏳ 等待施肥生效"
+        },
+        "next": [
+            "YuanFarmWaterOption",
+            "YuanFarmFertilizeOption"
+        ],
+        "on_error": [
+            "YuanFarmMenuMissing"
+        ],
+        "post_delay": 0,
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "timeout": 8000
+    },
+    "YuanFarmWaterOption": {
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "AutoAltClickAction"
+            }
+        },
+        "desc": "OCR 识别田块菜单「浇水」或「育苗」并等画面稳定后点击，点完等待 2 秒后继续",
+        "focus": {
+            "Node.Action.Succeeded": "💧 浇水/育苗"
+        },
+        "max_hit": 1,
+        "next": [
+            "YuanFarmAfterWaterWait"
+        ],
+        "on_error": [
+            "YuanFarmMenuMissing"
+        ],
+        "post_delay": 800,
+        "pre_delay": 300,
+        "pre_wait_freezes": {
+            "target": [
+                806,
+                340,
+                266,
+                266
+            ],
+            "time": 350
+        },
+        "rate_limit": 0,
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "expected": [
+                    "浇水",
+                    "澆水",
+                    "(?i)Water",
+                    "水やり",
+                    "育苗",
+                    "(?i)Germinate",
+                    "栽培"
+                ],
+                "roi": [
+                    806,
+                    340,
+                    266,
+                    266
+                ],
+                "threshold": 0.7
+            }
+        },
+        "timeout": 3000
+    },
+    "YuanFarmAfterWaterWait": {
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "CountDownAction",
+                "custom_action_param": {
+                    "duration": 2,
+                    "duration_type": 1
+                }
+            }
+        },
+        "desc": "浇水动画约 2 秒",
+        "focus": {
+            "Node.Action.Starting": "⏳ 等待浇水完成"
+        },
+        "next": [
+            "YuanFarmCycleCount",
+            "YuanFarmCollectRun",
+            "YuanFarmFinished"
+        ],
+        "post_delay": 0,
+        "pre_delay": 0,
+        "rate_limit": 0
+    },
+    "YuanFarmCycleCount": {
+        "desc": "循环计数：满设定轮数后不再回施肥，转去收菜",
+        "focus": {
+            "Node.Action.Starting": "🔁 下一轮施肥"
+        },
+        "max_hit": 13,
+        "next": [
+            "YuanFarmLoopStart",
+            "YuanFarmCollectRun",
+            "YuanFarmFinished"
+        ],
+        "post_delay": 0,
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "recognition": "DirectHit"
+    },
+    "YuanFarmMenuMissing": {
+        "desc": "未识别到田块菜单：角色不在田块上或流程结束，提示后进入收菜",
+        "focus": {
+            "Node.Action.Starting": "⚠️ 未识别到田块菜单，检查角色是否站在目标田块上"
+        },
+        "next": [
+            "YuanFarmCollectRun",
+            "YuanFarmFinished"
+        ],
+        "post_delay": 0,
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "recognition": "DirectHit"
+    },
+    "YuanFarmZoomAndFindFarm": {
+        "desc": "进入地图并筛选农牧后，把鼠标放在农田图标上滚轮放到最大，再模板匹配农植机图标",
+        "focus": {
+            "Node.Action.Starting": "🔍 放大地图定位自动农植机"
+        },
+        "next": [
+            "YuanFarmScrollZoomMax",
+            "YuanFarmFindFarmTemplate",
+            "__AutoEcoFarmFindSisPaintingFarm"
+        ],
+        "post_delay": 0,
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "recognition": "DirectHit"
+    },
+    "YuanFarmScrollZoomMax": {
+        "action": {
+            "type": "Scroll",
+            "param": {
+                "dy": 1200,
+                "target": [
+                    644,
+                    320,
+                    1,
+                    1
+                ]
+            }
+        },
+        "desc": "把鼠标放到农田附近 [644, 320] 向上滚轮放大到最大，使人物箭头与农植机图标分离",
+        "next": [
+            "YuanFarmFindFarmTemplate",
+            "YuanFarmMapPanDown",
+            "__AutoEcoFarmFindSisPaintingFarm"
+        ],
+        "post_delay": 300,
+        "post_wait_freezes": {
+            "target": [
+                300,
+                150,
+                680,
+                420
+            ],
+            "time": 250
+        },
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "recognition": "DirectHit",
+        "repeat": 2
+    },
+    "YuanFarmMapPanDown": {
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [
+                    640,
+                    280
+                ],
+                "duration": 300,
+                "end": [
+                    640,
+                    380
+                ]
+            }
+        },
+        "desc": "放大到最大后若仍未命中，把地图往下拉一点再识别",
+        "max_hit": 1,
+        "next": [
+            "YuanFarmFindFarmTemplate",
+            "__AutoEcoFarmFindSisPaintingFarm"
+        ],
+        "post_delay": 200,
+        "post_wait_freezes": {
+            "target": [
+                300,
+                150,
+                680,
+                420
+            ],
+            "time": 250
+        },
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "recognition": "DirectHit"
+    },
+    "YuanFarmFindFarmTemplate": {
+        "action": {
+            "type": "Click"
+        },
+        "desc": "直接模板匹配 FarmTerminal 图标并点击，衔接原生收菜面板",
+        "next": [
+            "__AutoEcoFarmCollectPanel",
+            "__AutoEcoFarmChooseFarmTerminal"
+        ],
+        "post_delay": 0,
+        "post_wait_freezes": {
+            "target": [
+                -500,
+                350,
+                400,
+                300
+            ],
+            "time": 200
+        },
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "order_by": "Score",
+                "roi": [
+                    150,
+                    60,
+                    980,
+                    600
+                ],
+                "template": [
+                    "AutoEcoFarm/FarmTerminal.png"
+                ],
+                "threshold": 0.65
+            }
+        },
+        "timeout": 3000
+    },
+    "YuanFarmCollectRun": {
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "FailureCollectorRunTask",
+                "custom_action_param": {
+                    "failure_task": "AutoEcoFarmSisPaintingFarmFailed",
+                    "key": "AutoEcoFarm",
+                    "recovery_task": "AutoEcoFarmRecoverToMap",
+                    "task": "__AutoEcoFarmSisPaintingFarmExecute"
+                }
+            }
+        },
+        "desc": "复用 MaaEnd 原有缘缘庄（祀的画·自动农植机）收菜流程",
+        "focus": {
+            "Node.Action.Starting": "🧺 收菜：缘缘庄自动农植机"
+        },
+        "max_hit": 1,
+        "next": [
+            "YuanFarmBatchCount",
+            "YuanFarmCollectorFinish",
+            "YuanFarmFinished"
+        ],
+        "post_delay": 0,
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "recognition": "DirectHit"
+    },
+    "YuanFarmBatchCount": {
+        "desc": "大循环计数：未满设定大轮数时退回大世界继续催熟；满轮数后结束",
+        "focus": {
+            "Node.Action.Starting": "🔁 准备下一轮催熟"
+        },
+        "max_hit": 9,
+        "next": [
+            "YuanFarmInWorldBeforeNextBatch",
+            "YuanFarmExitMapAfterCollect",
+            "YuanFarmCollectorFinish"
+        ],
+        "post_delay": 0,
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "recognition": "DirectHit"
+    },
+    "YuanFarmExitMapAfterCollect": {
+        "action": "ClickKey",
+        "desc": "领取完成后按 ESC 退出地图回大世界，准备继续催熟",
+        "focus": {
+            "Node.Action.Starting": "🗺️ 退出地图继续催熟"
+        },
+        "key": 27,
+        "max_hit": 3,
+        "next": [
+            "YuanFarmInWorldBeforeNextBatch",
+            "YuanFarmExitMapAfterCollect",
+            "YuanFarmBatchStart"
+        ],
+        "post_delay": 800,
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "recognition": "DirectHit"
+    },
+    "YuanFarmInWorldBeforeNextBatch": {
+        "all_of": [
+            "InWorld"
+        ],
+        "desc": "确认已回到大世界，立即开始下一轮催熟",
+        "focus": {
+            "Node.Action.Succeeded": "✅ 已回大世界，继续催熟"
+        },
+        "next": [
+            "YuanFarmBatchStart"
+        ],
+        "post_delay": 300,
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "recognition": "And"
+    },
+    "YuanFarmCollectorFinish": {
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "FailureCollectorFinish",
+                "custom_action_param": {
+                    "key": "AutoEcoFarm"
+                }
+            }
+        },
+        "desc": "汇总自动农植机阶段的失败提示",
+        "focus": {
+            "Node.Action.Starting": "📋 收菜结果汇总"
+        },
+        "next": [
+            "YuanFarmFinished"
+        ],
+        "post_delay": 0,
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "recognition": "DirectHit"
+    },
+    "YuanFarmFinished": {
+        "desc": "缘缘庄肥料转产物流程结束",
+        "focus": {
+            "Node.Action.Starting": "✅ 缘缘庄肥料转产物完成"
+        },
+        "post_delay": 0,
+        "pre_delay": 0,
+        "rate_limit": 0
+    }
+}
