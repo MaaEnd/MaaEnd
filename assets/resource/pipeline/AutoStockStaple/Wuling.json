@@ -364,8 +364,7 @@
             "Node.Recognition.Succeeded": {
                 "content": "$task.AutoStockStaple.focus.stock_bill_overflow.wuling",
                 "display": [
-                    "log",
-                    "notification"
+                    "log"
                 ]
             }
         }
