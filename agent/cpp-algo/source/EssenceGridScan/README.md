@@ -33,7 +33,7 @@ MaaFramework has merged task and controller overrides.
 
 | Field | Owner |
 | --- | --- |
-| `roi`, `normalized_size`, `first_cell`, `row_pitch`, `scrollbar_track` | Controller-specific layout and position |
+| `roi`, `normalized_size`, `first_cell`, `row_pitch` | Controller-specific layout |
 | `preview_core`, `preview_quality` | Large core icon and rarity stripe in the right-hand detail panel |
 | `thumb_lock_template_paths`, `thumb_discard_template_path` | Essence thumbnail state |
 | `flawless_essence`, `pure_essence` | Essence quality filter |
@@ -61,10 +61,10 @@ The existing Go `EssenceFilterReadLockStateAction` maps the scan result to the f
 | --- | --- |
 | Queue has a cell | `EssenceGridClickPending` |
 | Accepted frame needs more scrolling | `EssenceGridSwipeNext` |
-| Entry away from the top | `EssenceGridSwipeToTop` while the thumb moves upwards |
 | Accepted page with no additional positions | `EssenceGridSwipeShort` once at the current coverage |
 | Lost overlap | `EssenceGridSwipeBack` once at the current coverage |
-| Bottom and all positions resolved | `EssenceGridVerifyComplete` checks a fresh screenshot before `EssenceFilterFinish` |
+| All positions resolved, empty slots left in the last row | `EssenceGridVerifyComplete` checks a fresh screenshot before `EssenceFilterFinish` |
+| All positions resolved, the count fills the last row | `EssenceGridSwipeBottomCheck` swipes once more; `EssenceGridVerifyComplete` then requires the grid to stay in place |
 | Unresolved coverage | Fail the scan |
 
 Pipeline owns clicks, swipes, waits, and post-action verification. Its `EssenceGridClickPending.max_hit` preserves the two-click limit per cell; Go clears that count when dispatching a new cell and tracks completed detail reads for the existing identical-detail rule. Go also owns OCR normalization and match decisions. EssenceGrid owns the inventory-specific adaptation around RecoGrid and GridTracker.

@@ -31,6 +31,7 @@ type gridSelection struct {
 	Expected          int    `json:"expected_cells"`
 	BoundaryCandidate bool   `json:"boundary_candidate"`
 	ReachedEnd        bool   `json:"reached_end"`
+	BottomCheck       bool   `json:"bottom_check"`
 	Status            string `json:"tracking_status"`
 	Reason            string `json:"unresolved_reason"`
 	Failed            bool   `json:"scan_failed"`
@@ -42,10 +43,10 @@ func (c gridSelection) nextNode() string {
 		return "FailedNode"
 	case c.Row >= 0:
 		return "EssenceGridClickPending"
-	case c.Reason == "rewind_to_top":
-		return "EssenceGridSwipeToTop"
 	case c.Reason == "alignment_unverified":
 		return "EssenceGridSwipeBack"
+	case c.Status == "complete" && c.BottomCheck:
+		return "EssenceGridSwipeBottomCheck"
 	case c.Status == "complete":
 		return "EssenceGridVerifyComplete"
 	case c.Status == "stalled":

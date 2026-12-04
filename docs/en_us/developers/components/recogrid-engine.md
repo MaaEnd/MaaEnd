@@ -85,16 +85,16 @@ Each scrolling task holds one `GridTracker`. Call `reset()` when a new task star
 | `Initial` | Top confirmed and first frame placed | Process new cells |
 | `Advanced` | Additional positions verified | Process new cells |
 | `Stalled` | Frame aligned with no additional positions | Try one short swipe, then fail if still stalled |
-| `Complete` | Bottom confirmed and unique positions match the inventory count | Drain the queue and verify completion |
-| `Rejected` | Origin, grid or overlap could not be verified | Seek the top on entry or scroll back to recover overlap |
+| `Complete` | Unique positions match the inventory count | Drain the queue, swipe once more if the count fills the last row, then verify completion |
+| `Rejected` | Origin, grid or overlap could not be verified | Scroll back to recover lost overlap |
 
 ### Alignment and deduplication
 
-The controller's first cell, card pitch and scrollbar identify the layout. Complete card contours locate rows, and each column is tested for occupancy. The thumb position bounds the possible absolute row offsets. When the thumb and counter admit exactly one row offset, a complete row of matching cores confirms the overlap. With multiple possible offsets, at least two rows and a unique visual match are required. Ambiguous offsets preserve the last accepted state. Only positions consistent with a densely packed inventory of the displayed size enter the coordinate map.
+The controller's first cell and card pitch identify the layout. Complete card contours locate rows, and each column is tested for occupancy. The list only scrolls down: candidate row offsets run from zero to one less than the previous page's rows, capped by the last row the inventory count allows. When the counter admits exactly one row offset, a complete row of matching cores confirms the overlap. With multiple possible offsets, at least two rows and a unique visual match are required. Ambiguous offsets preserve the last accepted state. Only positions consistent with a densely packed inventory of the displayed size enter the coordinate map.
 
 ### Completion conditions
 
-Coverage starts at the verified top and continues across overlapping pages. The adapter records each position when a configured filter excludes it or when its selection is confirmed and detail processing returns successfully. At the bottom it checks the count, current page, bottom position and resolved count again. An inventory that fits on one screen can finish without scrolling.
+Coverage starts at the verified top and continues across overlapping pages. The first frame must show the top of the list: entering the Essence tab switches tabs, which opens the list at its top, so a first frame elsewhere fails without scrolling back. The adapter records each position when a configured filter excludes it or when its selection is confirmed and detail processing returns successfully. Once the positions match the count, it checks the count, current page and resolved count again. Empty slots in the last row prove the end. When the count fills the last row, `EssenceGridSwipeBottomCheck` swipes once more; the first row may move at most a quarter row with every icon and slot unchanged, otherwise the scan fails with `bottom_moved`. An inventory that fits on one screen can finish without scrolling.
 
 The vault report and Target mode use the same read-only scan. After entering the Essence tab, the scanner reads locked Flawless Essences from the start and records exact matches for five- and six-star weapons. Equipped but unlocked Essences keep the scan going. The first unequipped, unlocked Essence ends it. Selecting another cell on the same page uses the existing grid coordinates. Swipes wait for the grid to settle and cell clicks wait for the detail icon to settle.
 
@@ -115,7 +115,7 @@ The instance holds the tracker, task id, merged configuration, thumbnail templat
 
 | Field | Purpose |
 | --- | --- |
-| `roi`, `normalized_size`, `first_cell`, `row_pitch`, `scrollbar_track` | Locate cards and the scrollbar |
+| `roi`, `normalized_size`, `first_cell`, `row_pitch` | Locate cards |
 | `preview_core`, `preview_quality` | Large core icon and rarity stripe in the detail panel |
 | `thumb_lock_template_paths` | Recognize locked thumbnails |
 | `thumb_discard_template_path` | Recognize discarded thumbnails |

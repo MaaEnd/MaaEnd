@@ -28,14 +28,14 @@ call `reset()` when a new task starts.
 | `Initial` | First frame anchored at the verified top. |
 | `Advanced` | Additional global positions found. |
 | `Stalled` | Accepted overlap yielded no new positions. |
-| `Complete` | Bottom confirmed and the number of distinct positions matches the displayed count. |
+| `Complete` | The number of distinct positions matches the displayed count. |
 | `Rejected` | Grid, position, occupancy or alignment could not be verified. The previous accepted frame remains available for recovery. |
 
 ## Alignment and placement
 
-The scrollbar bounds the possible absolute row positions. The tracker registers each overlapping row and compares every occupied icon core with the same column in the other frame. A forward step with a unique geometric offset can use one full matching row. Otherwise it needs at least two matching rows and a unique visual offset. Competing offsets and a one-column shift provide comparison scores when the scrollbar admits multiple positions. An interval that permits a disjoint viewport leaves the last confirmed position intact.
+The list only scrolls down. Candidate offsets run from zero to one row less than the previous frame, capped by the last row the displayed count allows. The tracker registers each overlapping row and compares every occupied icon core with the same column in the other frame. When the count leaves a single offset, one full matching row can confirm it. Otherwise it needs at least two matching rows and a unique visual offset; competing offsets and a one-column shift provide the comparison scores. A rejected frame leaves the last confirmed position intact.
 
-The tracker validates each visible slot against its expected global index before publishing `new_cells`. A single screen can reach `Complete` immediately. The caller tracks per-item acknowledgements and verifies the final screen before reporting task success.
+The tracker validates each visible slot against its expected global index before publishing `new_cells`. A single screen can reach `Complete` immediately. The caller tracks per-item acknowledgements and verifies the final screen before reporting task success: `matches_current_viewport` compares a later frame's shape and occupancy with the last accepted frame, and `matches_current_frame` also compares every icon core.
 
 ## Result fields
 

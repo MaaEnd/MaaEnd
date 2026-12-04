@@ -51,7 +51,6 @@ struct EssenceGridConfig
     cv::Rect roi_;
     cv::Size normalized_size_;
     cv::Rect first_cell_;
-    cv::Rect scrollbar_track_;
     cv::Rect preview_core_;
     cv::Rect preview_quality_;
     double row_pitch_ = 0.0;
@@ -67,7 +66,6 @@ struct EssenceGridConfig
         MEO_KEY("roi") roi_,
         MEO_KEY("normalized_size") normalized_size_,
         MEO_KEY("first_cell") first_cell_,
-        MEO_KEY("scrollbar_track") scrollbar_track_,
         MEO_KEY("preview_core") preview_core_,
         MEO_OPT MEO_KEY("preview_quality") preview_quality_,
         MEO_KEY("row_pitch") row_pitch_,
@@ -106,6 +104,9 @@ constexpr int kDetailCoreSize = 16;
 constexpr int kDetailCoreDistanceScale = 64;
 constexpr double kThumbLockMatchThreshold = 0.7;
 constexpr double kThumbDiscardMatchThreshold = 0.75;
+// The last row is complete up to 10 px before the list reaches its scroll limit
+// (PC, 558 px ROI), so a swipe at the bottom may still move the grid that far.
+constexpr double kMaxBottomShiftRows = 0.25;
 
 } // namespace
 
@@ -118,7 +119,7 @@ struct EssenceGridState
     std::optional<int> inventory_count_;
     std::set<std::pair<int, int>> resolved_;
     int recovery_at_count_ = -1;
-    std::optional<int> rewind_thumb_offset_;
+    int first_row_y_ = 0; // of the last accepted frame
     std::string panel_quality_;
     cv::Mat before_core_;
     bool core_changed_ = false;
@@ -235,6 +236,18 @@ recogrid::GridRecognitionOptions make_recognition_options(const EssenceGridConfi
     return options;
 }
 
+InventoryLayout make_layout(const EssenceGridConfig& config)
+{
+    return { config.first_cell_, config.row_pitch_ };
+}
+
+// Empty slots in the last row prove the end. A count filling the last row
+// needs one more swipe that leaves the grid in place.
+bool needs_bottom_check(const gridtracker::Result& result, int count)
+{
+    return result.status == gridtracker::Status::Complete && count > 0 && result.frame_cols > 0 && count % result.frame_cols == 0;
+}
+
 EssenceTemplateConfig make_template_config(const EssenceGridConfig& config)
 {
     return {
@@ -249,7 +262,7 @@ void reset_tracking(EssenceGridState& state)
     state.inventory_count_.reset();
     state.resolved_.clear();
     state.recovery_at_count_ = -1;
-    state.rewind_thumb_offset_.reset();
+    state.first_row_y_ = 0;
     state.before_core_.release();
     state.failed_ = false;
     state.pending_cell_.reset();
@@ -461,7 +474,7 @@ bool should_dispatch_thumb_state(const EssenceCell& cell, const EssenceGridConfi
     return true;
 }
 
-void write_error(MaaStringBuffer* out_detail, const char* message)
+void write_error(MaaStringBuffer* out_detail, const char* message, const char* reason = nullptr)
 {
     if (out_detail == nullptr) {
         return;
@@ -470,6 +483,9 @@ void write_error(MaaStringBuffer* out_detail, const char* message)
     json::object detail;
     detail["success"] = false;
     detail["message"] = message == nullptr ? "" : message;
+    if (reason != nullptr) {
+        detail["unresolved_reason"] = reason;
+    }
     const std::string text = json::value(std::move(detail)).dumps();
     MaaStringBufferSet(out_detail, text.c_str());
 }
@@ -524,6 +540,7 @@ void write_advance_detail(
     detail["boundary_candidate"] = selected && selected->boundary_candidate_;
     detail["selected_box"] = selected ? to_json_rect(selected->grid_.screen_rect) : json::object {};
     detail["reached_end"] = verified_end;
+    detail["bottom_check"] = needs_bottom_check(result, state.inventory_count_.value_or(0));
     detail["has_progress"] = has_progress;
     detail["row_offset"] = committed_row_offset;
     detail["raw_alignment_offset"] = result.alignment.row_offset;
@@ -624,37 +641,23 @@ std::optional<int> read_inventory_count(MaaContext* context, const MaaImageBuffe
 
 gridtracker::Result scan_grid(EssenceGridState& state, const cv::Mat& image, const EssenceGridConfig& config)
 {
-    const InventoryLayout layout { config.first_cell_, config.scrollbar_track_, config.row_pitch_ };
-    const auto page = ReadInventoryPage(image, make_recognition_options(config), layout, *state.inventory_count_);
+    const auto page = ReadInventoryPage(image, make_recognition_options(config), make_layout(config), *state.inventory_count_);
     gridtracker::Result result;
     if (*state.inventory_count_ == 0 && page.empty_inventory) {
         result.status = gridtracker::Status::Complete;
         result.message = "Empty inventory confirmed";
         return result;
     }
-    if (!page.has_scrollbar && !(page.at_top && page.at_bottom)) {
-        result.reason = "scrollbar_missing";
-        return result;
-    }
-    if (!page.at_top && page.has_scrollbar && !page.frame.empty() && !state.tracker_.has_viewport()) {
-        // The inventory can reopen at the previous scroll position. Rewind while
-        // the thumb actually moves upwards, before assigning any global indices.
-        if (!state.rewind_thumb_offset_ || page.thumb_offset < *state.rewind_thumb_offset_) {
-            state.rewind_thumb_offset_ = page.thumb_offset;
-            result.reason = "rewind_to_top";
-        }
-        else {
-            result.reason = "top_unverified";
-        }
-        return result;
-    }
+    // Every scan enters through a tab switch that opens the list at its top.
+    // A first frame anywhere else fails instead of scrolling back.
     gridtracker::Options tracking;
     tracking.expected_cells = *state.inventory_count_;
     tracking.at_top = page.at_top;
-    tracking.at_bottom = page.at_bottom;
-    tracking.estimated_start_row = page.estimated_start_row;
-    tracking.position_tolerance_rows = page.position_tolerance_rows;
-    return state.tracker_.observe(page.frame, tracking);
+    result = state.tracker_.observe(page.frame, tracking);
+    if (result.accepted()) {
+        state.first_row_y_ = page.first_row_y;
+    }
+    return result;
 }
 
 // Compare the large detail icon at the same screen position across clicks.
@@ -845,12 +848,18 @@ MaaBool EssenceGrid::advance(
                 write_error(out_detail, "Final inventory count or coverage changed");
                 return 0;
             }
-            const auto page = ReadInventoryPage(
-                scanned_image,
-                make_recognition_options(config),
-                { config.first_cell_, config.scrollbar_track_, config.row_pitch_ },
-                *count);
-            if (!(*count == 0 ? page.empty_inventory : page.at_bottom && state.tracker_.matches_current_viewport(page.frame, *count))) {
+            const auto page = ReadInventoryPage(scanned_image, make_recognition_options(config), make_layout(config), *count);
+            if (needs_bottom_check(*state.last_scan_result_, *count)) {
+                // EssenceGridSwipeBottomCheck swiped once more. Any movement beyond
+                // closing the gap to the scroll limit means more rows follow.
+                const int shift = std::abs(page.first_row_y - state.first_row_y_);
+                if (shift > kMaxBottomShiftRows * config.row_pitch_ || !state.tracker_.matches_current_frame(page.frame, *count)) {
+                    LogWarn << "Inventory bottom unverified" << VAR(shift) << VAR(page.frame.rows) << VAR(*count);
+                    write_error(out_detail, "Inventory moved after the bottom check swipe", "bottom_moved");
+                    return 0;
+                }
+            }
+            else if (!(*count == 0 ? page.empty_inventory : state.tracker_.matches_current_viewport(page.frame, *count))) {
                 write_error(out_detail, "Final inventory viewport unverified");
                 return 0;
             }
@@ -877,7 +886,7 @@ MaaBool EssenceGrid::advance(
                 if (result.reason == "alignment_unverified" && state.recovery_at_count_ != result.tracked_cells) {
                     state.recovery_at_count_ = result.tracked_cells;
                 }
-                else if (result.reason != "rewind_to_top") {
+                else {
                     LogWarn << "Inventory coverage unverified" << VAR(result.reason) << VAR(result.tracked_cells) << VAR(*count);
                     write_advance_detail(out_detail, state, result, std::nullopt, config);
                     return 0;

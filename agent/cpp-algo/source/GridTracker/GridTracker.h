@@ -25,10 +25,8 @@ enum class Status
 struct Options
 {
     int expected_cells = -1;
+    // Required for the first frame: the scan starts at the top of the list.
     bool at_top = false;
-    bool at_bottom = false;
-    double estimated_start_row = 0;
-    double position_tolerance_rows = 0;
 };
 
 struct Alignment
@@ -74,6 +72,8 @@ class GridTracker
 public:
     Result observe(const recogrid::GridFrame& frame, const Options& options);
     [[nodiscard]] bool matches_current_viewport(const recogrid::GridFrame& frame, int expected_cells) const;
+    // Same shape and occupancy as the last accepted frame, and the same icon in every occupied slot.
+    [[nodiscard]] bool matches_current_frame(const recogrid::GridFrame& frame, int expected_cells) const;
 
     [[nodiscard]] bool has_viewport() const { return !previous_frame_.empty(); }
 
