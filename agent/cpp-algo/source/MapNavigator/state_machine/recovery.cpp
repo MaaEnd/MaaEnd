@@ -268,6 +268,7 @@ bool climb_recovery_ladder(Navigator* nav, const NavigateTick& tick)
     const Waypoint& waypoint = tick.waypoint;
     const RouteMeasurement& route = tick.route;
     RecoveryEscalationState& escalation = nav->runtime_state.recovery_escalation;
+    MarkRecovered(nav);
     if (const std::optional<bool> done = run_stray_tower_step(nav)) {
         return *done;
     }

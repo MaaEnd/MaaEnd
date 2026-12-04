@@ -1,7 +1,10 @@
 #pragma once
 
+#include <optional>
+
 #include "control/walk_mode.h"
 #include "navigation_entry.h"
+#include "planning/start_floor_hint.h"
 #include "semantic/pulse_history.h"
 #include "sensing/latency_observer.h"
 #include "sensing/sensitivity_observer.h"
@@ -22,6 +25,8 @@ struct NavProcessState
     ZiplineNoticeLatch zipline_notices;
     // 子任务 pipeline 可能重入导航动作, 按 tasker 把导航嵌套深度限制为 1
     NavigatingTaskers navigating;
+    // 只给紧接着的下一次导航用
+    std::optional<ArrivalDeck> arrival_deck;
 };
 
 } // namespace mapnavigator
