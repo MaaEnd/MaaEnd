@@ -1,13 +1,17 @@
-# 传送锚点
+# 地图传送点
 
-按 zmdmap 的营地数据（`tools/zmdmap/data/teleport_anchors.json`）批量生成大地图上普通传送锚点的节点：
+进图使用 zmdmap 导出的总览坐标、父地图切换记录和帝江号按钮。传送使用底图坐标，由 `MapFind` 在对应位置确认地图标记。
+
+生成文件统一放在 `assets/resource/pipeline/SceneManager/Teleport/`。
 
 | 文件 | 内容 |
 | --- | --- |
-| `assets/resource/pipeline/SceneManager/SceneTeleportAnchor.json` | 在大地图上确认锚点并点击的 `MapFind` 节点 |
-| `assets/resource/pipeline/Interface/SceneTeleportAnchor.json` | 对外入口 `SceneEnterWorld<大区><子区域><地名>` |
+| `SceneMapOverview.json` | 总览、父图及帝江号的切图节点与进图确认 |
+| `SceneTeleportAnchor.json` | 在大地图上确认传送图标并点击的 `MapFind` 节点 |
+| `Interface/SceneMapRegions.json` | 地图识别和进入地图的接口 |
+| `Interface/SceneTeleportAnchor.json` | 营地、基建核心、据点、传送台和牧场的传送入口 |
 
-两份文件每次整份重写，不要手改。基建传送点等其它图标的节点仍手写在 `SceneTeleport<大区>.json` 与 `Interface/Scene<大区>.json`。
+生成器会完整重写这些文件。帝江号的地图入口取 `ship_map`，底图上的点按关卡的 `inverse_xz` 配置换轴。
 
 ## 运行方式
 
@@ -16,14 +20,12 @@
 pnpm generate:SceneTeleport
 ```
 
-依次执行：只取营地数据（`fetch:zmdmap --only teleport_anchors`）→ `sync-anchors.mjs` 把新出现的营地追加进 `anchors.json` → 渲染上面两份 Pipeline。
+命令下载地图总览、营地、核心和特殊传送数据，登记地图与营地，再生成流程。 [地图总览生成规则](../MapOverview/README.md)
 
-## `anchors.json`
+## 配置和名称表
 
-- `regions`：大区 → 底图（`map`）、`MapFind` 用的区域名（`zone`）、desc 里的大区名（`name`）。
-- `levels`：关卡 → 所属大区（`region`）、子区域名（`sub_region`，拼进节点名）、`anchors`（地名 → 营地 ID）。
-  地名就是入口节点名末尾那段，其它任务按名字引用入口，已登记的地名不要改。新营地由同步脚本按所在区域的英文名起名，同一子区域里重名的按相对方位加 `North` / `South` / `East` / `West`，仍撞名再接数字；登记后游戏改译名也不跟着变。
-- `manual`：仍由手写节点处理的营地，只占名字、不生成。
+- `settings.json` 记录大区映射和既有的公开入口名。帝江号的数字后缀按游戏标记 ID 保持对应。
+- `anchors.json` 由同步脚本登记关卡编号、营地编号及入口名称。遂明等独立地图使用 `map` 字段记录自己的底图。营地重名时按方位和数字区分，已登记的名称供其他任务长期引用。
 
 ## desc
 
@@ -31,10 +33,11 @@ pnpm generate:SceneTeleport
 
 ## 新增子区域
 
-游戏开放新的子区域时，同步脚本会提示该关卡的营地没有登记子区域。先补齐这片子区域的地图节点：
+生成器从地图总览或 `teleport_extras` 中的父地图切图标记发现子区域。需要有对应的底图和关卡名。
 
-1. `Interface/Scene<大区>.json`：`SceneEnterMap<大区><子区域>`；
-2. `SceneManager/Scene<大区>.json`：切到该子区域地图的节点与 `__ScenePrivateMap<大区><子区域>EnterWorldAnchorWithPick`；
-3. `Interface/InScene/Region.json`：`InMap<大区><子区域>`。
+## 待验证的入口
 
-再在 `levels` 里登记该关卡，重新运行 `pnpm generate:SceneTeleport`。
+- TODO 实机验证武陵城和首墩主图层的切图按钮文字与定位范围。首墩内部五个营地的楼层编号已入库，仍需结合界面核对如何选中 336、337、338 层。这五个入口暂时禁用。现有「表象研究」流程提供了 337 层的找图例子。 [表象研究流程](../../../assets/resource/pipeline/AutoDailyMission/AethilluStudies.json)
+- TODO 实机确认帝江号在不同平台上的地图缩放和图标定位。`SceneEnterWorldDijiang1` 对应游戏数据里的「生活区」。拜访场景的会客室标记与本船坐标相同，需要验证拜访地图到达条件，独立入口暂时禁用。
+- TODO 实机确认牧场的详情标题和重叠候选文字。游戏使用通用传送按钮，点击前校验牧场详情。
+- TODO 祀的画「画中核心」。获取可关联到 `sp_hub_2_010` 的地图标记位置与传送面板。玩家可移动的协议核心和次级核心需要识别当前地图上的实际位置，已有生成节点只在各区域参考坐标附近搜索。

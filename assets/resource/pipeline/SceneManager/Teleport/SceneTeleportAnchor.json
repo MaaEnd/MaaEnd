@@ -1,14 +1,15 @@
 {
     "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubHubBasePowerPlant": {
         "desc": "在地图界面找锚点 (枢纽区-枢纽基地电站)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                452.4,
-                910.3
+                452.381,
+                910.308
             ]
         },
         "pre_delay": 0,
@@ -36,14 +37,15 @@
     },
     "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubRockhillPassage": {
         "desc": "在地图界面找锚点 (枢纽区-岩丘通道)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                528,
-                695.1
+                527.991,
+                695.115
             ]
         },
         "pre_delay": 0,
@@ -71,14 +73,15 @@
     },
     "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubSouthernMeadows": {
         "desc": "在地图界面找锚点 (枢纽区-南部草甸)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                612.8,
-                968.1
+                612.78,
+                968.098
             ]
         },
         "pre_delay": 0,
@@ -106,14 +109,15 @@
     },
     "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubWorkerDorms": {
         "desc": "在地图界面找锚点 (枢纽区-工人之家)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                713.2,
-                965.6
+                713.228,
+                965.647
             ]
         },
         "pre_delay": 0,
@@ -141,14 +145,15 @@
     },
     "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubOriginiumByproductProcessingCenter": {
         "desc": "在地图界面找锚点 (枢纽区-源石副产物中心)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                373.5,
-                984.6
+                373.486,
+                984.635
             ]
         },
         "pre_delay": 0,
@@ -176,14 +181,15 @@
     },
     "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubHubBase": {
         "desc": "在地图界面找锚点 (枢纽区-枢纽基地区)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                635.7,
-                900.1
+                635.713,
+                900.137
             ]
         },
         "pre_delay": 0,
@@ -211,14 +217,15 @@
     },
     "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubLogisticsPlatform": {
         "desc": "在地图界面找锚点 (枢纽区-货运平台)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                591.1,
-                660.8
+                591.116,
+                660.79
             ]
         },
         "pre_delay": 0,
@@ -246,6 +253,7 @@
     },
     "__ScenePrivateMapValleyIVValleyPassEnterWorldValleyIVValleyPassValleyFort": {
         "desc": "在地图界面找锚点 (谷地通道-谷地要塞)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
@@ -253,7 +261,7 @@
             "icon": "TeleportAnchor",
             "at": [
                 129.6,
-                542.8
+                542.784
             ]
         },
         "pre_delay": 0,
@@ -281,14 +289,15 @@
     },
     "__ScenePrivateMapValleyIVValleyPassEnterWorldValleyIVValleyPassPassageEntrance": {
         "desc": "在地图界面找锚点 (谷地通道-通道入口)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                249.1,
-                684.4
+                249.117,
+                684.359
             ]
         },
         "pre_delay": 0,
@@ -316,14 +325,15 @@
     },
     "__ScenePrivateMapValleyIVValleyPassEnterWorldValleyIVValleyPassTemporaryShelter": {
         "desc": "在地图界面找锚点 (谷地通道-临时避难所)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                161.7,
-                545.7
+                161.67,
+                545.688
             ]
         },
         "pre_delay": 0,
@@ -351,14 +361,15 @@
     },
     "__ScenePrivateMapValleyIVAburreyQuarryEnterWorldValleyIVAburreyQuarryQuarryEntrance": {
         "desc": "在地图界面找锚点 (阿伯莉采石场-采石场入口)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                886.2,
-                1032
+                886.191,
+                1031.984
             ]
         },
         "pre_delay": 0,
@@ -386,14 +397,15 @@
     },
     "__ScenePrivateMapValleyIVAburreyQuarryEnterWorldValleyIVAburreyQuarryStockpileArea": {
         "desc": "在地图界面找锚点 (阿伯莉采石场-存料处)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                966,
-                1113.9
+                965.96,
+                1113.884
             ]
         },
         "pre_delay": 0,
@@ -421,14 +433,15 @@
     },
     "__ScenePrivateMapValleyIVAburreyQuarryEnterWorldValleyIVAburreyQuarryDeepManagementPost": {
         "desc": "在地图界面找锚点 (阿伯莉采石场-深层管理区)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                1001.6,
-                1067.2
+                1001.566,
+                1067.224
             ]
         },
         "pre_delay": 0,
@@ -456,14 +469,15 @@
     },
     "__ScenePrivateMapValleyIVAburreyQuarryEnterWorldValleyIVAburreyQuarryQuarrySite": {
         "desc": "在地图界面找锚点 (阿伯莉采石场-采石作业区)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                958.7,
-                1217.7
+                958.746,
+                1217.714
             ]
         },
         "pre_delay": 0,
@@ -491,14 +505,15 @@
     },
     "__ScenePrivateMapValleyIVOriginiumScienceParkEnterWorldValleyIVOriginiumScienceParkCliffsideTrail": {
         "desc": "在地图界面找锚点 (源石研究园-崖边山道)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                1223.4,
-                667.2
+                1223.379,
+                667.185
             ]
         },
         "pre_delay": 0,
@@ -526,14 +541,15 @@
     },
     "__ScenePrivateMapValleyIVOriginiumScienceParkEnterWorldValleyIVOriginiumScienceParkOriginiumSciencePark": {
         "desc": "在地图界面找锚点 (源石研究园-源石实验园区)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                1147.9,
-                737.7
+                1147.859,
+                737.663
             ]
         },
         "pre_delay": 0,
@@ -561,14 +577,15 @@
     },
     "__ScenePrivateMapValleyIVOriginiumScienceParkEnterWorldValleyIVOriginiumScienceParkMountainPathSlope": {
         "desc": "在地图界面找锚点 (源石研究园-山道缓坡)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                1296.5,
-                764.7
+                1296.45,
+                764.747
             ]
         },
         "pre_delay": 0,
@@ -596,14 +613,15 @@
     },
     "__ScenePrivateMapValleyIVOriginiumScienceParkEnterWorldValleyIVOriginiumScienceParkRoute5": {
         "desc": "在地图界面找锚点 (源石研究园-五号公路)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                959.2,
-                830.3
+                959.178,
+                830.325
             ]
         },
         "pre_delay": 0,
@@ -631,14 +649,15 @@
     },
     "__ScenePrivateMapValleyIVOriginiumScienceParkEnterWorldValleyIVOriginiumScienceParkKohlPlant": {
         "desc": "在地图界面找锚点 (源石研究园-醇化合物工厂)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                1156.7,
-                869.3
+                1156.711,
+                869.337
             ]
         },
         "pre_delay": 0,
@@ -666,14 +685,15 @@
     },
     "__ScenePrivateMapValleyIVOriginLodespringEnterWorldValleyIVOriginLodespringMiningAreaClinic": {
         "desc": "在地图界面找锚点 (矿脉源区-矿区医疗站)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                1100.6,
-                457.2
+                1100.637,
+                457.249
             ]
         },
         "pre_delay": 0,
@@ -701,14 +721,15 @@
     },
     "__ScenePrivateMapValleyIVOriginLodespringEnterWorldValleyIVOriginLodespringOriginiumPassage": {
         "desc": "在地图界面找锚点 (矿脉源区-源石隧道)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                882.1,
-                162.4
+                882.059,
+                162.424
             ]
         },
         "pre_delay": 0,
@@ -736,14 +757,15 @@
     },
     "__ScenePrivateMapValleyIVOriginLodespringEnterWorldValleyIVOriginLodespringLogisticsArea": {
         "desc": "在地图界面找锚点 (矿脉源区-运输区)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                927,
-                289.3
+                926.965,
+                289.294
             ]
         },
         "pre_delay": 0,
@@ -771,14 +793,15 @@
     },
     "__ScenePrivateMapValleyIVOriginLodespringEnterWorldValleyIVOriginLodespringOldMines": {
         "desc": "在地图界面找锚点 (矿脉源区-旧矿区)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                1170.2,
-                320.2
+                1170.239,
+                320.231
             ]
         },
         "pre_delay": 0,
@@ -806,14 +829,15 @@
     },
     "__ScenePrivateMapValleyIVOriginLodespringEnterWorldValleyIVOriginLodespringLandbreakerCamp": {
         "desc": "在地图界面找锚点 (矿脉源区-裂地者营地)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                1226.6,
-                562.8
+                1226.595,
+                562.809
             ]
         },
         "pre_delay": 0,
@@ -841,14 +865,15 @@
     },
     "__ScenePrivateMapValleyIVPowerPlateauEnterWorldValleyIVPowerPlateauEvacuationZone": {
         "desc": "在地图界面找锚点 (供能高地-疏散区)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                649.8,
-                382.1
+                649.772,
+                382.092
             ]
         },
         "pre_delay": 0,
@@ -876,14 +901,15 @@
     },
     "__ScenePrivateMapValleyIVPowerPlateauEnterWorldValleyIVPowerPlateauPowerPlantCommStation": {
         "desc": "在地图界面找锚点 (供能高地-电站通信站)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                773,
-                148.3
+                772.966,
+                148.338
             ]
         },
         "pre_delay": 0,
@@ -911,14 +937,15 @@
     },
     "__ScenePrivateMapValleyIVPowerPlateauEnterWorldValleyIVPowerPlateauPlateauTrunkway": {
         "desc": "在地图界面找锚点 (供能高地-高地主路)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                677,
-                225.5
+                677.039,
+                225.534
             ]
         },
         "pre_delay": 0,
@@ -946,14 +973,15 @@
     },
     "__ScenePrivateMapValleyIVPowerPlateauEnterWorldValleyIVPowerPlateauUnitedParkingLot": {
         "desc": "在地图界面找锚点 (供能高地-联盟停车场)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "ValleyIV",
             "icon": "TeleportAnchor",
             "at": [
-                561.8,
-                288
+                561.804,
+                287.951
             ]
         },
         "pre_delay": 0,
@@ -981,14 +1009,15 @@
     },
     "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleyEcologicalResearchStation": {
         "desc": "在地图界面找锚点 (景玉谷-生态实验站)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                910.6,
-                2138.9
+                910.583,
+                2138.903
             ]
         },
         "pre_delay": 0,
@@ -1016,14 +1045,15 @@
     },
     "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleyTreadway": {
         "desc": "在地图界面找锚点 (景玉谷-踩道)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1068.4,
-                2197.5
+                1068.371,
+                2197.521
             ]
         },
         "pre_delay": 0,
@@ -1051,14 +1081,15 @@
     },
     "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleyTreasureGrottoNorth": {
         "desc": "在地图界面找锚点 (景玉谷-聚宝窟北侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                887.8,
-                2324.5
+                887.835,
+                2324.505
             ]
         },
         "pre_delay": 0,
@@ -1086,14 +1117,15 @@
     },
     "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleySkyKingFlatsNorth": {
         "desc": "在地图界面找锚点 (景玉谷-天王坪北侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1080.6,
-                2355.7
+                1080.555,
+                2355.682
             ]
         },
         "pre_delay": 0,
@@ -1121,14 +1153,15 @@
     },
     "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleyTreasureGrottoSouth": {
         "desc": "在地图界面找锚点 (景玉谷-聚宝窟南侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                837.9,
-                2411.8
+                837.87,
+                2411.812
             ]
         },
         "pre_delay": 0,
@@ -1156,14 +1189,15 @@
     },
     "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleySkyKingFlatsSouth": {
         "desc": "在地图界面找锚点 (景玉谷-天王坪南侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1059.9,
-                2425
+                1059.86,
+                2424.951
             ]
         },
         "pre_delay": 0,
@@ -1191,13 +1225,14 @@
     },
     "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleyBurdosnoutHill": {
         "desc": "在地图界面找锚点 (景玉谷-驮鼻山)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1072.9,
+                1072.92,
                 2502
             ]
         },
@@ -1226,14 +1261,15 @@
     },
     "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleyZhailingIslet": {
         "desc": "在地图界面找锚点 (景玉谷-摘菱屿)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                849.9,
-                2595.4
+                849.893,
+                2595.405
             ]
         },
         "pre_delay": 0,
@@ -1261,14 +1297,15 @@
     },
     "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleySwordQuenchingMarsh": {
         "desc": "在地图界面找锚点 (景玉谷-淬剑荡)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                786.2,
-                2653.9
+                786.21,
+                2653.943
             ]
         },
         "pre_delay": 0,
@@ -1296,14 +1333,15 @@
     },
     "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleySouthHill": {
         "desc": "在地图界面找锚点 (景玉谷-南山)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                910.4,
-                2773
+                910.35,
+                2772.983
             ]
         },
         "pre_delay": 0,
@@ -1331,14 +1369,15 @@
     },
     "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleyEverwaterBrook": {
         "desc": "在地图界面找锚点 (景玉谷-水泽涧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                699.3,
-                2828.1
+                699.327,
+                2828.06
             ]
         },
         "pre_delay": 0,
@@ -1366,14 +1405,15 @@
     },
     "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityMonitoringCenter": {
         "desc": "在地图界面找锚点 (武陵城-观测站)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1017.7,
-                1309.7
+                1017.743,
+                1309.733
             ]
         },
         "pre_delay": 0,
@@ -1401,14 +1441,15 @@
     },
     "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityMarkerStoneFlats": {
         "desc": "在地图界面找锚点 (武陵城-界石坪)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                593.4,
-                1563.7
+                593.435,
+                1563.724
             ]
         },
         "pre_delay": 0,
@@ -1436,14 +1477,15 @@
     },
     "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityMaintenanceZone": {
         "desc": "在地图界面找锚点 (武陵城-待修缮区)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1010.3,
-                1586.6
+                1010.332,
+                1586.58
             ]
         },
         "pre_delay": 0,
@@ -1471,14 +1513,15 @@
     },
     "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityFangxingAvenue": {
         "desc": "在地图界面找锚点 (武陵城-方兴衢)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                801.1,
-                1623
+                801.128,
+                1622.955
             ]
         },
         "pre_delay": 0,
@@ -1506,14 +1549,15 @@
     },
     "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityTianshiBureauAcademy": {
         "desc": "在地图界面找锚点 (武陵城-天师府学院)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                625.3,
-                1743.2
+                625.253,
+                1743.233
             ]
         },
         "pre_delay": 0,
@@ -1541,14 +1585,15 @@
     },
     "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityTianjingCourtyard": {
         "desc": "在地图界面找锚点 (武陵城-天井院)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1038.7,
-                1781.2
+                1038.689,
+                1781.185
             ]
         },
         "pre_delay": 0,
@@ -1576,14 +1621,15 @@
     },
     "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityFieldLogisticsDepotWest": {
         "desc": "在地图界面找锚点 (武陵城-储备站西侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                962.1,
-                1868.8
+                962.085,
+                1868.82
             ]
         },
         "pre_delay": 0,
@@ -1611,14 +1657,15 @@
     },
     "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityGuhouMarsh": {
         "desc": "在地图界面找锚点 (武陵城-孤喉泽)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                800,
-                1892
+                800.033,
+                1891.979
             ]
         },
         "pre_delay": 0,
@@ -1646,14 +1693,15 @@
     },
     "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityFieldLogisticsDepotEast": {
         "desc": "在地图界面找锚点 (武陵城-储备站东侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1069.2,
-                1959.3
+                1069.162,
+                1959.338
             ]
         },
         "pre_delay": 0,
@@ -1681,14 +1729,15 @@
     },
     "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityQijianDaisWest": {
         "desc": "在地图界面找锚点 (武陵城-弃剑台西侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1004.3,
-                1182.8
+                1004.34,
+                1182.825
             ]
         },
         "pre_delay": 0,
@@ -1716,14 +1765,15 @@
     },
     "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityQijianDaisEast": {
         "desc": "在地图界面找锚点 (武陵城-弃剑台东侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1146.2,
-                1271.1
+                1146.24,
+                1271.078
             ]
         },
         "pre_delay": 0,
@@ -1751,14 +1801,15 @@
     },
     "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityLingshuiWay": {
         "desc": "在地图界面找锚点 (武陵城-陵水道)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                604.9,
-                1967.1
+                604.935,
+                1967.062
             ]
         },
         "pre_delay": 0,
@@ -1786,14 +1837,15 @@
     },
     "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityBureauOfAppliedTechnologies": {
         "desc": "在地图界面找锚点 (武陵城-技术开发局)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                521,
-                1375.8
+                521.026,
+                1375.818
             ]
         },
         "pre_delay": 0,
@@ -1821,14 +1873,15 @@
     },
     "__ScenePrivateMapWulingQingboStockadeEnterWorldWulingQingboStockadeSkyholdRidge": {
         "desc": "在地图界面找锚点 (清波寨-顶天梁)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1230.9,
-                2137.3
+                1230.87,
+                2137.298
             ]
         },
         "pre_delay": 0,
@@ -1856,14 +1909,15 @@
     },
     "__ScenePrivateMapWulingQingboStockadeEnterWorldWulingQingboStockadeCausewayTrailWest": {
         "desc": "在地图界面找锚点 (清波寨-栈桥道西侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1268.1,
-                2283.3
+                1268.092,
+                2283.338
             ]
         },
         "pre_delay": 0,
@@ -1891,14 +1945,15 @@
     },
     "__ScenePrivateMapWulingQingboStockadeEnterWorldWulingQingboStockadeCausewayTrailEast": {
         "desc": "在地图界面找锚点 (清波寨-栈桥道东侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1353.2,
-                2359.3
+                1353.195,
+                2359.267
             ]
         },
         "pre_delay": 0,
@@ -1926,14 +1981,15 @@
     },
     "__ScenePrivateMapWulingQingboStockadeEnterWorldWulingQingboStockadeAncestralSpring": {
         "desc": "在地图界面找锚点 (清波寨-祖泉)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1459.1,
-                2187.1
+                1459.05,
+                2187.052
             ]
         },
         "pre_delay": 0,
@@ -1961,14 +2017,15 @@
     },
     "__ScenePrivateMapWulingQingboStockadeEnterWorldWulingQingboStockadeMainFort": {
         "desc": "在地图界面找锚点 (清波寨-主寨)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1495,
-                2441
+                1494.997,
+                2440.98
             ]
         },
         "pre_delay": 0,
@@ -1996,14 +2053,15 @@
     },
     "__ScenePrivateMapWulingMarkerStoneEnterWorldWulingMarkerStoneWatchtowerReservoirStation": {
         "desc": "在地图界面找锚点 (首墩-望楼蓄水站)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                587.3,
-                2116.8
+                587.28,
+                2116.791
             ]
         },
         "pre_delay": 0,
@@ -2031,14 +2089,15 @@
     },
     "__ScenePrivateMapWulingMarkerStoneEnterWorldWulingMarkerStoneLakeIslet": {
         "desc": "在地图界面找锚点 (首墩-湖心岛)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                508.6,
-                2232.2
+                508.584,
+                2232.165
             ]
         },
         "pre_delay": 0,
@@ -2066,14 +2125,15 @@
     },
     "__ScenePrivateMapWulingMarkerStoneEnterWorldWulingMarkerStoneRestrictedArea": {
         "desc": "在地图界面找锚点 (首墩-控制区)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                687.4,
-                2243.7
+                687.361,
+                2243.69
             ]
         },
         "pre_delay": 0,
@@ -2101,14 +2161,15 @@
     },
     "__ScenePrivateMapWulingMarkerStoneEnterWorldWulingMarkerStoneCloudrestGrotto": {
         "desc": "在地图界面找锚点 (首墩-栖云林地)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                600.3,
-                2582.5
+                600.281,
+                2582.465
             ]
         },
         "pre_delay": 0,
@@ -2136,14 +2197,15 @@
     },
     "__ScenePrivateMapWulingTestAreaEnterWorldWulingTestAreaIntegratedRDArea": {
         "desc": "在地图界面找锚点 (试验园区-综合科研区)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1387.1,
-                1757.7
+                1387.129,
+                1757.67
             ]
         },
         "pre_delay": 0,
@@ -2171,14 +2233,15 @@
     },
     "__ScenePrivateMapWulingTestAreaEnterWorldWulingTestAreaTestingZone": {
         "desc": "在地图界面找锚点 (试验园区-测试区)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1441.6,
-                1700.9
+                1441.598,
+                1700.903
             ]
         },
         "pre_delay": 0,
@@ -2206,6 +2269,7 @@
     },
     "__ScenePrivateMapWulingTestAreaEnterWorldWulingTestAreaWaterTreatmentSector": {
         "desc": "在地图界面找锚点 (试验园区-污水处理区)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
@@ -2213,7 +2277,7 @@
             "icon": "TeleportAnchor",
             "at": [
                 1216.5,
-                1564.7
+                1564.65
             ]
         },
         "pre_delay": 0,
@@ -2241,14 +2305,15 @@
     },
     "__ScenePrivateMapWulingTestAreaEnterWorldWulingTestAreaMeridianGridArea": {
         "desc": "在地图界面找锚点 (试验园区-经纬田区)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1440.7,
-                1634
+                1440.661,
+                1634.012
             ]
         },
         "pre_delay": 0,
@@ -2276,14 +2341,15 @@
     },
     "__ScenePrivateMapWulingTestAreaEnterWorldWulingTestAreaTestAreaPeripheries": {
         "desc": "在地图界面找锚点 (试验园区-园区外围)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1396.5,
-                1517.8
+                1396.455,
+                1517.797
             ]
         },
         "pre_delay": 0,
@@ -2311,14 +2377,15 @@
     },
     "__ScenePrivateMapWulingSwordVaultDaleEnterWorldWulingSwordVaultDaleGorgeOverhangNorth": {
         "desc": "在地图界面找锚点 (藏剑谷-悬谷台北侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1913.7,
-                2777.3
+                1913.662,
+                2777.314
             ]
         },
         "pre_delay": 0,
@@ -2346,14 +2413,15 @@
     },
     "__ScenePrivateMapWulingSwordVaultDaleEnterWorldWulingSwordVaultDaleGorgeOverhangSouth": {
         "desc": "在地图界面找锚点 (藏剑谷-悬谷台南侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1936.4,
-                2872
+                1936.425,
+                2871.952
             ]
         },
         "pre_delay": 0,
@@ -2381,14 +2449,15 @@
     },
     "__ScenePrivateMapWulingSwordVaultDaleEnterWorldWulingSwordVaultDaleDeepGorgeVault": {
         "desc": "在地图界面找锚点 (藏剑谷-谷底秘库)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1694.4,
-                2692.7
+                1694.37,
+                2692.673
             ]
         },
         "pre_delay": 0,
@@ -2416,14 +2485,15 @@
     },
     "__ScenePrivateMapWulingSwordVaultDaleEnterWorldWulingSwordVaultDaleSouthGorgeRampart": {
         "desc": "在地图界面找锚点 (藏剑谷-南谷旧垣)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1678.3,
-                2718.1
+                1678.275,
+                2718.113
             ]
         },
         "pre_delay": 0,
@@ -2451,14 +2521,15 @@
     },
     "__ScenePrivateMapWulingYinglungPassEnterWorldWulingYinglungPassPassSideCanal": {
         "desc": "在地图界面找锚点 (应龙关-临关渠)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                977.8,
-                874.5
+                977.835,
+                874.507
             ]
         },
         "pre_delay": 0,
@@ -2486,14 +2557,15 @@
     },
     "__ScenePrivateMapWulingYinglungPassEnterWorldWulingYinglungPassStonepondCliffNorth": {
         "desc": "在地图界面找锚点 (应龙关-石涧崖北侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1208.6,
-                980.1
+                1208.551,
+                980.07
             ]
         },
         "pre_delay": 0,
@@ -2521,14 +2593,15 @@
     },
     "__ScenePrivateMapWulingYinglungPassEnterWorldWulingYinglungPassYSTFMainCamp": {
         "desc": "在地图界面找锚点 (应龙关-应龙主营)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1229.3,
-                798.8
+                1229.303,
+                798.832
             ]
         },
         "pre_delay": 0,
@@ -2556,14 +2629,15 @@
     },
     "__ScenePrivateMapWulingYinglungPassEnterWorldWulingYinglungPassStonepondCliffSouth": {
         "desc": "在地图界面找锚点 (应龙关-石涧崖南侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1264.1,
-                1036.8
+                1264.057,
+                1036.837
             ]
         },
         "pre_delay": 0,
@@ -2591,14 +2665,15 @@
     },
     "__ScenePrivateMapWulingYinglungPassEnterWorldWulingYinglungPassDevicePavilion": {
         "desc": "在地图界面找锚点 (应龙关-置器阁)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1306.4,
-                773.8
+                1306.425,
+                773.82
             ]
         },
         "pre_delay": 0,
@@ -2626,14 +2701,15 @@
     },
     "__ScenePrivateMapWulingYinglungPassEnterWorldWulingYinglungPassYSTFFilingRoom": {
         "desc": "在地图界面找锚点 (应龙关-应龙档案室)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1308.1,
-                910.1
+                1308.142,
+                910.14
             ]
         },
         "pre_delay": 0,
@@ -2661,14 +2737,15 @@
     },
     "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneSentryBase": {
         "desc": "在地图界面找锚点 (北部禁区-前哨基地)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1217.1,
-                598
+                1217.077,
+                597.96
             ]
         },
         "pre_delay": 0,
@@ -2696,14 +2773,15 @@
     },
     "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneWaterworksHub": {
         "desc": "在地图界面找锚点 (北部禁区-水利枢纽)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1263.2,
-                316.2
+                1263.187,
+                316.244
             ]
         },
         "pre_delay": 0,
@@ -2731,14 +2809,15 @@
     },
     "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneDesignatedUrbanArea": {
         "desc": "在地图界面找锚点 (北部禁区-城建区)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1298,
-                432.7
+                1298.048,
+                432.652
             ]
         },
         "pre_delay": 0,
@@ -2766,14 +2845,15 @@
     },
     "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneTanjianHall": {
         "desc": "在地图界面找锚点 (北部禁区-谈剑堂)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1376.2,
-                325.6
+                1376.213,
+                325.605
             ]
         },
         "pre_delay": 0,
@@ -2801,14 +2881,15 @@
     },
     "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneQuelltideLeveeSouth": {
         "desc": "在地图界面找锚点 (北部禁区-平波堤南侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1388.6,
-                611.3
+                1388.618,
+                611.28
             ]
         },
         "pre_delay": 0,
@@ -2836,14 +2917,15 @@
     },
     "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneQuelltideLeveeNorth": {
         "desc": "在地图界面找锚点 (北部禁区-平波堤北侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1489,
-                502.5
+                1489.005,
+                502.523
             ]
         },
         "pre_delay": 0,
@@ -2871,14 +2953,15 @@
     },
     "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneXiraniteResearchLabs": {
         "desc": "在地图界面找锚点 (北部禁区-息壤研究所)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1491,
-                320.9
+                1491.007,
+                320.88
             ]
         },
         "pre_delay": 0,
@@ -2906,14 +2989,15 @@
     },
     "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneRDCenterRooftopWest": {
         "desc": "在地图界面找锚点 (北部禁区-研发中心顶层西侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1550.4,
-                529.8
+                1550.408,
+                529.762
             ]
         },
         "pre_delay": 0,
@@ -2941,14 +3025,15 @@
     },
     "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneGhostMesaTestSite": {
         "desc": "在地图界面找锚点 (北部禁区-幽台试验场)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1641.2,
-                323.3
+                1641.165,
+                323.287
             ]
         },
         "pre_delay": 0,
@@ -2976,14 +3061,15 @@
     },
     "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneRDCenterRooftopEast": {
         "desc": "在地图界面找锚点 (北部禁区-研发中心顶层东侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1678.9,
-                443
+                1678.89,
+                443.01
             ]
         },
         "pre_delay": 0,
@@ -3011,14 +3097,15 @@
     },
     "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneCelestialColumn": {
         "desc": "在地图界面找锚点 (北部禁区-天柱)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1682.9,
-                380.6
+                1682.91,
+                380.58
             ]
         },
         "pre_delay": 0,
@@ -3046,13 +3133,14 @@
     },
     "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldWulingNorthWulingExclusionZoneWulingVLRUpperArea": {
         "desc": "在地图界面找锚点 (北部禁区-武陵甚大裂隙上层)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1686.3,
+                1686.27,
                 465.3
             ]
         },
@@ -3081,14 +3169,15 @@
     },
     "__ScenePrivateMapWulingSnowyForestEnterWorldWulingSnowyForestSnowyTrail": {
         "desc": "在地图界面找锚点 (雪松林-落雪山道)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1461.5,
-                987.7
+                1461.487,
+                987.712
             ]
         },
         "pre_delay": 0,
@@ -3116,6 +3205,7 @@
     },
     "__ScenePrivateMapWulingSnowyForestEnterWorldWulingSnowyForestForest": {
         "desc": "在地图界面找锚点 (雪松林-林地)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
@@ -3123,7 +3213,7 @@
             "icon": "TeleportAnchor",
             "at": [
                 1509,
-                993.5
+                993.54
             ]
         },
         "pre_delay": 0,
@@ -3151,14 +3241,15 @@
     },
     "__ScenePrivateMapWulingSnowyForestEnterWorldWulingSnowyForestSnowpriestessCabinWest": {
         "desc": "在地图界面找锚点 (雪松林-雪祀木屋西侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1605.8,
-                990.6
+                1605.78,
+                990.57
             ]
         },
         "pre_delay": 0,
@@ -3186,14 +3277,15 @@
     },
     "__ScenePrivateMapWulingSnowyForestEnterWorldWulingSnowyForestRitualShrine": {
         "desc": "在地图界面找锚点 (雪松林-仪式祭坛)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1689.1,
-                934.5
+                1689.098,
+                934.53
             ]
         },
         "pre_delay": 0,
@@ -3221,13 +3313,14 @@
     },
     "__ScenePrivateMapWulingSnowyForestEnterWorldWulingSnowyForestHoarfrostDaleWest": {
         "desc": "在地图界面找锚点 (雪松林-雾凇山谷西侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1691.9,
+                1691.925,
                 1075.5
             ]
         },
@@ -3256,14 +3349,15 @@
     },
     "__ScenePrivateMapWulingSnowyForestEnterWorldWulingSnowyForestSnowpriestessCabinEast": {
         "desc": "在地图界面找锚点 (雪松林-雪祀木屋东侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1694.5,
-                993.8
+                1694.535,
+                993.795
             ]
         },
         "pre_delay": 0,
@@ -3291,14 +3385,15 @@
     },
     "__ScenePrivateMapWulingSnowyForestEnterWorldWulingSnowyForestHoarfrostDaleEast": {
         "desc": "在地图界面找锚点 (雪松林-雾凇山谷东侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1816.5,
-                995
+                1816.483,
+                994.983
             ]
         },
         "pre_delay": 0,
@@ -3326,14 +3421,15 @@
     },
     "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingPinesmokeBasin": {
         "desc": "在地图界面找锚点 (祀的画-松烟湖)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                1910.1,
-                484.1
+                1910.078,
+                484.102
             ]
         },
         "pre_delay": 0,
@@ -3361,6 +3457,7 @@
     },
     "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingYuanyuanManor": {
         "desc": "在地图界面找锚点 (祀的画-缘缘庄)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
@@ -3368,7 +3465,7 @@
             "icon": "TeleportAnchor",
             "at": [
                 2297.1,
-                513
+                512.97
             ]
         },
         "pre_delay": 0,
@@ -3396,14 +3493,15 @@
     },
     "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingPearlveiledBrook": {
         "desc": "在地图界面找锚点 (祀的画-珠帘涧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                2396.8,
-                528
+                2396.835,
+                527.97
             ]
         },
         "pre_delay": 0,
@@ -3431,14 +3529,15 @@
     },
     "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingRaintapGrottoBF": {
         "desc": "在地图界面找锚点 (祀的画-听雨窟下层)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                2457.5,
-                527
+                2457.488,
+                527.025
             ]
         },
         "pre_delay": 0,
@@ -3466,14 +3565,15 @@
     },
     "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingPavilionOfParting": {
         "desc": "在地图界面找锚点 (祀的画-舍得亭)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                2480.4,
-                760.3
+                2480.37,
+                760.29
             ]
         },
         "pre_delay": 0,
@@ -3501,14 +3601,15 @@
     },
     "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingRaintapGrottoNorth": {
         "desc": "在地图界面找锚点 (祀的画-听雨窟北侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                2529.6,
-                460.2
+                2529.615,
+                460.162
             ]
         },
         "pre_delay": 0,
@@ -3536,14 +3637,15 @@
     },
     "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingInkrisePeak": {
         "desc": "在地图界面找锚点 (祀的画-涨墨峰)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                2554.7,
-                420.2
+                2554.665,
+                420.173
             ]
         },
         "pre_delay": 0,
@@ -3571,14 +3673,15 @@
     },
     "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingXiaoheManor": {
         "desc": "在地图界面找锚点 (祀的画-小禾庄)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                2481.6,
-                267
+                2481.576,
+                267.003
             ]
         },
         "pre_delay": 0,
@@ -3606,14 +3709,15 @@
     },
     "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingFlyingWhitePeak": {
         "desc": "在地图界面找锚点 (祀的画-飞白峰)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                2763.1,
-                534.6
+                2763.128,
+                534.622
             ]
         },
         "pre_delay": 0,
@@ -3641,14 +3745,15 @@
     },
     "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingMeanderingHike": {
         "desc": "在地图界面找锚点 (祀的画-盘山径)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                2417.4,
-                717.8
+                2417.43,
+                717.832
             ]
         },
         "pre_delay": 0,
@@ -3676,14 +3781,123 @@
     },
     "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingRaintapGrottoSouth": {
         "desc": "在地图界面找锚点 (祀的画-听雨窟南侧)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                2491,
-                594.8
+                2490.96,
+                594.825
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]__ScenePrivateMapTeleportChoose",
+            "[JumpBack]__ScenePrivateMapMarkerPanelClose",
+            "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
+            "__ScenePrivateMapTeleportSuccess"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapWulingSuimingEnterWorldWulingSuimingSuimingCityCenter": {
+        "desc": "在地图界面找锚点 (遂明-遂明城中心)",
+        "enabled": true,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "IndieDg016",
+            "icon": "TeleportAnchor",
+            "at": [
+                290.1,
+                372.233
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]__ScenePrivateMapTeleportChoose",
+            "[JumpBack]__ScenePrivateMapMarkerPanelClose",
+            "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
+            "__ScenePrivateMapTeleportSuccess"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapWulingSuimingEnterWorldWulingSuimingBlightMonitoringZone": {
+        "desc": "在地图界面找锚点 (遂明-侵蚀监控区)",
+        "enabled": true,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "IndieDg016",
+            "icon": "TeleportAnchor",
+            "at": [
+                222.063,
+                293.811
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]__ScenePrivateMapTeleportChoose",
+            "[JumpBack]__ScenePrivateMapMarkerPanelClose",
+            "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
+            "__ScenePrivateMapTeleportSuccess"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapWulingSuimingEnterWorldWulingSuimingSuimingCitySuburbs": {
+        "desc": "在地图界面找锚点 (遂明-遂明城郊外)",
+        "enabled": true,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "IndieDg016",
+            "icon": "TeleportAnchor",
+            "at": [
+                161.28,
+                380.438
             ]
         },
         "pre_delay": 0,
@@ -3711,14 +3925,15 @@
     },
     "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamAbandonedWorkShacks": {
         "desc": "在地图界面找锚点 (旧水坝-废弃工棚)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                392.6,
-                2534.7
+                392.637,
+                2534.67
             ]
         },
         "pre_delay": 0,
@@ -3746,14 +3961,15 @@
     },
     "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamMaintenanceCorridor": {
         "desc": "在地图界面找锚点 (旧水坝-检修通道)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                489.8,
-                2754.5
+                489.813,
+                2754.492
             ]
         },
         "pre_delay": 0,
@@ -3781,14 +3997,15 @@
     },
     "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamEnergyFloorTop": {
         "desc": "在地图界面找锚点 (旧水坝-能源层上层)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                338.8,
-                2825.7
+                338.783,
+                2825.693
             ]
         },
         "pre_delay": 0,
@@ -3816,14 +4033,15 @@
     },
     "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamFunctionalAreaUF": {
         "desc": "在地图界面找锚点 (旧水坝-功能区上层)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                239.6,
-                2694.6
+                239.648,
+                2694.593
             ]
         },
         "pre_delay": 0,
@@ -3851,14 +4069,15 @@
     },
     "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamOfficesUF": {
         "desc": "在地图界面找锚点 (旧水坝-办公区上层)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                214.4,
-                2798.8
+                214.395,
+                2798.783
             ]
         },
         "pre_delay": 0,
@@ -3886,14 +4105,15 @@
     },
     "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamConstructionFloorInteriors": {
         "desc": "在地图界面找锚点 (旧水坝-建设层深处)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                415.5,
-                2723.5
+                415.497,
+                2723.467
             ]
         },
         "pre_delay": 0,
@@ -3921,14 +4141,15 @@
     },
     "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamDamCrest": {
         "desc": "在地图界面找锚点 (旧水坝-大坝顶层)",
+        "enabled": true,
         "recognition": "Custom",
         "custom_recognition": "MapFind",
         "custom_recognition_param": {
             "zone": "Wuling",
             "icon": "TeleportAnchor",
             "at": [
-                299.7,
-                2766.3
+                299.738,
+                2766.33
             ]
         },
         "pre_delay": 0,
@@ -3945,6 +4166,679 @@
             "__ScenePrivateMapTeleportAnchorLocked",
             "__ScenePrivateMapTeleportSuccess"
         ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapWulingMainPillarOfficeEnterWorldWulingMainPillarOfficeCamp": {
+        "desc": "在地图界面找锚点 (总桩办公室-营地)",
+        "enabled": true,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "IndieDg005",
+            "icon": "TeleportAnchor",
+            "at": [
+                96.521,
+                146.748
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]__ScenePrivateMapTeleportChoose",
+            "[JumpBack]__ScenePrivateMapMarkerPanelClose",
+            "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
+            "__ScenePrivateMapTeleportSuccess"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapWulingMarkerStoneInteriorsEnterWorldWulingMarkerStoneInteriorsMarkerStoneMiddleFloorMainSectionEast": {
+        "desc": "TODO 核对楼层 337 的选择及其传送图标（首墩内部-首墩中层主区东侧）",
+        "enabled": false,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "IndieDg007",
+            "icon": "TeleportAnchor",
+            "at": [
+                458.012,
+                375.765
+            ]
+        },
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapWulingMarkerStoneInteriorsEnterWorldWulingMarkerStoneInteriorsMarkerStoneMiddleFloorSecondarySection": {
+        "desc": "TODO 核对楼层 336 的选择及其传送图标（首墩内部-首墩中层副区）",
+        "enabled": false,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "IndieDg007",
+            "icon": "TeleportAnchor",
+            "at": [
+                364.837,
+                409.515
+            ]
+        },
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapWulingMarkerStoneInteriorsEnterWorldWulingMarkerStoneInteriorsMarkerStoneLowerFloor": {
+        "desc": "TODO 核对楼层 338 的选择及其传送图标（首墩内部-首墩下层）",
+        "enabled": false,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "IndieDg007",
+            "icon": "TeleportAnchor",
+            "at": [
+                435.92,
+                377.535
+            ]
+        },
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapWulingMarkerStoneInteriorsEnterWorldWulingMarkerStoneInteriorsMarkerStoneMiddleFloorMainSectionNorth": {
+        "desc": "TODO 核对楼层 337 的选择及其传送图标（首墩内部-首墩中层主区北侧）",
+        "enabled": false,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "IndieDg007",
+            "icon": "TeleportAnchor",
+            "at": [
+                348.495,
+                329.733
+            ]
+        },
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapWulingMarkerStoneInteriorsEnterWorldWulingMarkerStoneInteriorsMarkerStoneMiddleFloorMainSectionSouth": {
+        "desc": "TODO 核对楼层 337 的选择及其传送图标（首墩内部-首墩中层主区南侧）",
+        "enabled": false,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "IndieDg007",
+            "icon": "TeleportAnchor",
+            "at": [
+                353.775,
+                441.577
+            ]
+        },
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubCore": {
+        "desc": "在地图界面找锚点 (枢纽区-核心区)",
+        "enabled": true,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "ValleyIV",
+            "icon": "Core",
+            "at": [
+                443.85,
+                729.6
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]__ScenePrivateMapTeleportChoose",
+            "[JumpBack]__ScenePrivateMapMarkerPanelClose",
+            "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportSuccess"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapValleyIVValleyPassEnterWorldValleyIVValleyPassSettlementCore": {
+        "desc": "在地图界面找锚点 (谷地通道-难民暂居处)",
+        "enabled": true,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "ValleyIV",
+            "icon": "Core",
+            "at": [
+                234.844,
+                478.125
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]__ScenePrivateMapTeleportChoose",
+            "[JumpBack]__ScenePrivateMapMarkerPanelClose",
+            "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportSuccess"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapValleyIVOriginiumScienceParkEnterWorldValleyIVOriginiumScienceParkSettlementCore": {
+        "desc": "在地图界面找锚点 (源石研究园-基建前站)",
+        "enabled": true,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "ValleyIV",
+            "icon": "Core",
+            "at": [
+                1271.25,
+                894.375
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]__ScenePrivateMapTeleportChoose",
+            "[JumpBack]__ScenePrivateMapMarkerPanelClose",
+            "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportSuccess"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapValleyIVPowerPlateauEnterWorldValleyIVPowerPlateauSettlementCore": {
+        "desc": "在地图界面找锚点 (供能高地-重建指挥部)",
+        "enabled": true,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "ValleyIV",
+            "icon": "Core",
+            "at": [
+                492.891,
+                315
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]__ScenePrivateMapTeleportChoose",
+            "[JumpBack]__ScenePrivateMapMarkerPanelClose",
+            "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportSuccess"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapWulingJingyuValleyEnterWorldWulingJingyuValleySettlementCore": {
+        "desc": "在地图界面找锚点 (景玉谷-天王坪援建点)",
+        "enabled": true,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "Wuling",
+            "icon": "Core",
+            "at": [
+                1014.88,
+                2352.32
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]__ScenePrivateMapTeleportChoose",
+            "[JumpBack]__ScenePrivateMapMarkerPanelClose",
+            "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportSuccess"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapWulingWulingCityEnterWorldWulingWulingCityCore": {
+        "desc": "在地图界面找锚点 (武陵城-核心区)",
+        "enabled": true,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "Wuling",
+            "icon": "Core",
+            "at": [
+                742.08,
+                1304.176
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]__ScenePrivateMapTeleportChoose",
+            "[JumpBack]__ScenePrivateMapMarkerPanelClose",
+            "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportSuccess"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapWulingMarkerStoneEnterWorldWulingMarkerStoneSettlementCore": {
+        "desc": "在地图界面找锚点 (首墩-心脏修缮站)",
+        "enabled": true,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "Wuling",
+            "icon": "Core",
+            "at": [
+                685.12,
+                2336
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]__ScenePrivateMapTeleportChoose",
+            "[JumpBack]__ScenePrivateMapMarkerPanelClose",
+            "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportSuccess"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapWulingYinglungPassEnterWorldWulingYinglungPassSettlementCore": {
+        "desc": "在地图界面找锚点 (应龙关-盈天台建设站)",
+        "enabled": true,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "Wuling",
+            "icon": "Core",
+            "at": [
+                1231.68,
+                737.28
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]__ScenePrivateMapTeleportChoose",
+            "[JumpBack]__ScenePrivateMapMarkerPanelClose",
+            "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportSuccess"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamCore": {
+        "desc": "在地图界面找锚点 (旧水坝-核心区)",
+        "enabled": true,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "Wuling",
+            "icon": "Core",
+            "at": [
+                309.68,
+                2570.4
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]__ScenePrivateMapTeleportChoose",
+            "[JumpBack]__ScenePrivateMapMarkerPanelClose",
+            "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportSuccess"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapWulingSisPaintingEnterWorldWulingSisPaintingRanch": {
+        "desc": "在地图界面找锚点 (祀的画-牧场)",
+        "enabled": true,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "Wuling",
+            "icon": "Ranch",
+            "at": [
+                2246.865,
+                425.707
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]__ScenePrivateMapTeleportChooseRanch",
+            "[JumpBack]__ScenePrivateMapMarkerPanelClose",
+            "__ScenePrivateMapTeleportConfirmRanch",
+            "__ScenePrivateMapTeleportSuccess"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapDijiangEnterWorldDijiang0": {
+        "desc": "在地图界面找锚点 (O.M.V.帝江号-舰桥)",
+        "enabled": true,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "OMVBase",
+            "icon": "TeleportAnchor",
+            "at": [
+                154.5,
+                192
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]__ScenePrivateMapTeleportChoose",
+            "[JumpBack]__ScenePrivateMapMarkerPanelClose",
+            "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
+            "__ScenePrivateMapTeleportSuccess"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapDijiangEnterWorldDijiang1": {
+        "desc": "在地图界面找锚点 (O.M.V.帝江号-生活区)",
+        "enabled": true,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "OMVBase",
+            "icon": "TeleportAnchor",
+            "at": [
+                234.853,
+                192
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]__ScenePrivateMapTeleportChoose",
+            "[JumpBack]__ScenePrivateMapMarkerPanelClose",
+            "__ScenePrivateMapTeleportConfirm",
+            "__ScenePrivateMapTeleportAnchorLocked",
+            "__ScenePrivateMapTeleportSuccess"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapDijiangEnterWorldDijiang2": {
+        "desc": "在地图界面找锚点 (O.M.V.帝江号-传送台)",
+        "enabled": true,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "OMVBase",
+            "icon": "ShipReception",
+            "at": [
+                192.292,
+                141.532
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]__ScenePrivateMapTeleportChooseShipReception",
+            "[JumpBack]__ScenePrivateMapMarkerPanelClose",
+            "__ScenePrivateMapTeleportConfirmShipReception",
+            "__ScenePrivateMapTeleportSuccess"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "__ScenePrivateMapDijiangEnterWorldDijiangGuestReception": {
+        "desc": "TODO 核对拜访场景的进图方式和传送按钮（O.M.V.帝江号-传送台）",
+        "enabled": false,
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "OMVBase",
+            "icon": "ShipReception",
+            "at": [
+                192.292,
+                141.532
+            ]
+        },
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [],
         "focus": {
             "Node.Action.Succeeded": {
                 "trace": true

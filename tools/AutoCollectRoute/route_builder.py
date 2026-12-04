@@ -16,6 +16,7 @@ DeckFn = Callable[[str, dict[str, Any]], "float | None"]
 
 TELEPORT_ANCHORS_PATH = PROJECT_ROOT / "tools" / "zmdmap" / "data" / "teleport_anchors.json"
 ANCHOR_NAMES_PATH = PROJECT_ROOT / "tools" / "pipeline-generate" / "SceneTeleport" / "anchors.json"
+TELEPORT_SETTINGS_PATH = ANCHOR_NAMES_PATH.with_name("settings.json")
 
 # 相邻两点（含高度折算）超过此距离就补一个 NAVMESH，由运行时规划前往。
 # 现有手写路线里采集点之间直走的段最长 13.1 px，更远的都靠录制的路点或 NAVMESH
@@ -231,8 +232,8 @@ class Library:
             if info["item_type"] not in EXCLUDED_ITEM_TYPES
         }
         self.frames: dict[str, Any] = collect["maps"]
-        config = read_jsonc(ANCHOR_NAMES_PATH)
-        self.regions = {region["map"]: {"id": region_id, **region} for region_id, region in config["regions"].items()}
+        regions = read_jsonc(TELEPORT_SETTINGS_PATH)["regions"]
+        self.regions = {region["map"]: {"id": region_id, **region} for region_id, region in regions.items()}
         self.points = {
             point["id"]: point
             for point in collect["points"]
@@ -240,9 +241,9 @@ class Library:
         }
 
         entries: dict[str, str] = {}
-        for level in config["levels"].values():
+        for level in read_jsonc(ANCHOR_NAMES_PATH)["levels"].values():
             prefix = f"{level['region']}{level['sub_region']}"
-            for name, anchor_id in {**level["anchors"], **level.get("manual", {})}.items():
+            for name, anchor_id in level["anchors"].items():
                 entries[anchor_id] = f"SceneEnterWorld{prefix}{name}"
         teleport = read_json(TELEPORT_ANCHORS_PATH)
         self.anchors = [

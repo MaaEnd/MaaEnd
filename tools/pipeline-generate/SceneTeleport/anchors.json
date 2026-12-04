@@ -1,16 +1,4 @@
 {
-    "regions": {
-        "ValleyIV": {
-            "map": "map01",
-            "zone": "ValleyIV",
-            "name": "四号谷地"
-        },
-        "Wuling": {
-            "map": "map02",
-            "zone": "Wuling",
-            "name": "武陵"
-        }
-    },
     "levels": {
         "map01_lv001": {
             "region": "ValleyIV",
@@ -214,6 +202,16 @@
                 "RaintapGrottoSouth": "37900000296"
             }
         },
+        "indie_dg016": {
+            "region": "Wuling",
+            "sub_region": "Suiming",
+            "map": "indie_dg016",
+            "anchors": {
+                "SuimingCityCenter": "46300000019",
+                "BlightMonitoringZone": "46300000135",
+                "SuimingCitySuburbs": "46300000166"
+            }
+        },
         "map02_lv011": {
             "region": "Wuling",
             "sub_region": "OldDam",
@@ -225,6 +223,26 @@
                 "OfficesUF": "42200020063",
                 "ConstructionFloorInteriors": "42200021014",
                 "DamCrest": "42200021156"
+            }
+        },
+        "indie_dg005": {
+            "region": "Wuling",
+            "sub_region": "MainPillarOffice",
+            "map": "indie_dg005",
+            "anchors": {
+                "Camp": "25600040000"
+            }
+        },
+        "indie_dg007": {
+            "region": "Wuling",
+            "sub_region": "MarkerStoneInteriors",
+            "map": "indie_dg007",
+            "anchors": {
+                "MarkerStoneMiddleFloorMainSectionEast": "26200000061",
+                "MarkerStoneMiddleFloorSecondarySection": "26200000062",
+                "MarkerStoneLowerFloor": "26200000130",
+                "MarkerStoneMiddleFloorMainSectionNorth": "26200000193",
+                "MarkerStoneMiddleFloorMainSectionSouth": "26200000204"
             }
         }
     }

@@ -1,0 +1,1826 @@
+{
+    "__ScenePrivateMapOverview_region01_EnterMap_map01_lv001": {
+        "desc": "在四号谷地总览界面，点击进入枢纽区地图",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    455,
+                    478
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region01_map01_lv001_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverview_region01_EnterMap_map01_lv002": {
+        "desc": "在四号谷地总览界面，点击进入谷地通道地图",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    295,
+                    261
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region01_map01_lv002_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverview_region01_EnterMap_map01_lv003": {
+        "desc": "在四号谷地总览界面，点击进入阿伯莉采石场地图",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    750,
+                    631
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region01_map01_lv003_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverview_region01_EnterMap_map01_lv005": {
+        "desc": "在四号谷地总览界面，点击进入源石研究园地图",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    837,
+                    380
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region01_map01_lv005_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverview_region01_EnterMap_map01_lv006": {
+        "desc": "在四号谷地总览界面，点击进入矿脉源区地图",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    785,
+                    203
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region01_map01_lv006_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverview_region01_EnterMap_map01_lv007": {
+        "desc": "在四号谷地总览界面，点击进入供能高地地图",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    541,
+                    151
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region01_map01_lv007_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverview_region02_EnterMap_indie_dg016": {
+        "desc": "在武陵总览界面，点击进入遂明地图",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    878,
+                    529
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_indie_dg016_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverview_region02_EnterMap_map02_lv001": {
+        "desc": "在武陵总览界面，点击进入景玉谷地图",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    463,
+                    490
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv001_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverview_region02_EnterMap_map02_lv002": {
+        "desc": "在武陵总览界面，点击进入武陵城地图",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    546,
+                    302
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv002_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverview_region02_EnterMap_map02_lv003": {
+        "desc": "在武陵总览界面，点击进入清波寨地图",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    603,
+                    478
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv003_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverview_region02_EnterMap_map02_lv004": {
+        "desc": "在武陵总览界面，点击进入首墩地图",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    397,
+                    409
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv004_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverview_region02_EnterMap_map02_lv005": {
+        "desc": "在武陵总览界面，点击进入试验园区地图",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    675,
+                    333
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv005_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverview_region02_EnterMap_map02_lv006": {
+        "desc": "在武陵总览界面，点击进入藏剑谷地图",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    616,
+                    633
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv006_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverview_region02_EnterMap_map02_lv007": {
+        "desc": "在武陵总览界面，点击进入应龙关地图",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    724,
+                    222
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv007_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverview_region02_EnterMap_map02_lv008": {
+        "desc": "在武陵总览界面，点击进入北部禁区地图",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    851,
+                    131
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv008_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverview_region02_EnterMap_map02_lv009": {
+        "desc": "在武陵总览界面，点击进入雪松林地图",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    857,
+                    282
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv009_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverview_region02_EnterMap_map02_lv010": {
+        "desc": "在武陵总览界面，点击进入祀的画地图",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    1072,
+                    187
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv010_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverview_region02_EnterMap_map02_lv011": {
+        "desc": "在武陵总览界面，点击进入旧水坝地图",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    237,
+                    513
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv011_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapAnyEnterMap_region01_map01_lv001_Success": {
+        "desc": "确认已进入四号谷地-枢纽区地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapValleyIVTheHub"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapOverviewSwitchMapOverviewValleyIV": {
+        "desc": "切到四号谷地总览",
+        "recognition": "TemplateMatch",
+        "roi": [
+            -450,
+            -150,
+            350,
+            150
+        ],
+        "template": [
+            "SceneManager/MapOverviewValleyIVNotChoose.png"
+        ],
+        "threshold": 0.9,
+        "action": "Click",
+        "post_wait_freezes": 400
+    },
+    "__ScenePrivateMapOverviewEnterMapValleyIVTheHub": {
+        "desc": "从总览进入四号谷地-枢纽区地图",
+        "recognition": "TemplateMatch",
+        "roi": [
+            -450,
+            -150,
+            350,
+            150
+        ],
+        "template": [
+            "SceneManager/MapOverviewValleyIVChoose.png"
+        ],
+        "threshold": 0.9,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapOverview_region01_EnterMap_map01_lv001"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMapValleyIVTheHub": {
+        "desc": "在任意地图界面进入四号谷地-枢纽区地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region01_map01_lv001_Success",
+            "__ScenePrivateMapOverviewEnterMapValleyIVTheHub",
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewValleyIV",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
+        ]
+    },
+    "__ScenePrivateMapValleyIVTheHubEnterWorldAnchorWithPick": {
+        "desc": "在四号谷地-枢纽区地图选择传送点",
+        "recognition": "And",
+        "all_of": [
+            "InMapValleyIVTheHub"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ]
+    },
+    "__ScenePrivateMapValleyIVTheHubEnterTeleport": {
+        "desc": "在四号谷地-枢纽区选择一个营地传送",
+        "recognition": "And",
+        "all_of": [
+            "InMapValleyIVTheHub"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubHubBasePowerPlant",
+            "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubRockhillPassage",
+            "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubSouthernMeadows",
+            "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubWorkerDorms",
+            "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubOriginiumByproductProcessingCenter",
+            "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubHubBase",
+            "__ScenePrivateMapValleyIVTheHubEnterWorldValleyIVTheHubLogisticsPlatform"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region01_map01_lv002_Success": {
+        "desc": "确认已进入四号谷地-谷地通道地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapValleyIVValleyPass"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapOverviewEnterMapValleyIVValleyPass": {
+        "desc": "从总览进入四号谷地-谷地通道地图",
+        "recognition": "TemplateMatch",
+        "roi": [
+            -450,
+            -150,
+            350,
+            150
+        ],
+        "template": [
+            "SceneManager/MapOverviewValleyIVChoose.png"
+        ],
+        "threshold": 0.9,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapOverview_region01_EnterMap_map01_lv002"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMapValleyIVValleyPass": {
+        "desc": "在任意地图界面进入四号谷地-谷地通道地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region01_map01_lv002_Success",
+            "__ScenePrivateMapOverviewEnterMapValleyIVValleyPass",
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewValleyIV",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
+        ]
+    },
+    "__ScenePrivateMapValleyIVValleyPassEnterWorldAnchorWithPick": {
+        "desc": "在四号谷地-谷地通道地图选择传送点",
+        "recognition": "And",
+        "all_of": [
+            "InMapValleyIVValleyPass"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region01_map01_lv003_Success": {
+        "desc": "确认已进入四号谷地-阿伯莉采石场地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapValleyIVAburreyQuarry"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapOverviewEnterMapValleyIVAburreyQuarry": {
+        "desc": "从总览进入四号谷地-阿伯莉采石场地图",
+        "recognition": "TemplateMatch",
+        "roi": [
+            -450,
+            -150,
+            350,
+            150
+        ],
+        "template": [
+            "SceneManager/MapOverviewValleyIVChoose.png"
+        ],
+        "threshold": 0.9,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapOverview_region01_EnterMap_map01_lv003"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMapValleyIVAburreyQuarry": {
+        "desc": "在任意地图界面进入四号谷地-阿伯莉采石场地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region01_map01_lv003_Success",
+            "__ScenePrivateMapOverviewEnterMapValleyIVAburreyQuarry",
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewValleyIV",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
+        ]
+    },
+    "__ScenePrivateMapValleyIVAburreyQuarryEnterWorldAnchorWithPick": {
+        "desc": "在四号谷地-阿伯莉采石场地图选择传送点",
+        "recognition": "And",
+        "all_of": [
+            "InMapValleyIVAburreyQuarry"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region01_map01_lv005_Success": {
+        "desc": "确认已进入四号谷地-源石研究园地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapValleyIVOriginiumSciencePark"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapOverviewEnterMapValleyIVOriginiumSciencePark": {
+        "desc": "从总览进入四号谷地-源石研究园地图",
+        "recognition": "TemplateMatch",
+        "roi": [
+            -450,
+            -150,
+            350,
+            150
+        ],
+        "template": [
+            "SceneManager/MapOverviewValleyIVChoose.png"
+        ],
+        "threshold": 0.9,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapOverview_region01_EnterMap_map01_lv005"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMapValleyIVOriginiumSciencePark": {
+        "desc": "在任意地图界面进入四号谷地-源石研究园地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region01_map01_lv005_Success",
+            "__ScenePrivateMapOverviewEnterMapValleyIVOriginiumSciencePark",
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewValleyIV",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
+        ]
+    },
+    "__ScenePrivateMapValleyIVOriginiumScienceParkEnterWorldAnchorWithPick": {
+        "desc": "在四号谷地-源石研究园地图选择传送点",
+        "recognition": "And",
+        "all_of": [
+            "InMapValleyIVOriginiumSciencePark"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region01_map01_lv006_Success": {
+        "desc": "确认已进入四号谷地-矿脉源区地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapValleyIVOriginLodespring"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapOverviewEnterMapValleyIVOriginLodespring": {
+        "desc": "从总览进入四号谷地-矿脉源区地图",
+        "recognition": "TemplateMatch",
+        "roi": [
+            -450,
+            -150,
+            350,
+            150
+        ],
+        "template": [
+            "SceneManager/MapOverviewValleyIVChoose.png"
+        ],
+        "threshold": 0.9,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapOverview_region01_EnterMap_map01_lv006"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMapValleyIVOriginLodespring": {
+        "desc": "在任意地图界面进入四号谷地-矿脉源区地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region01_map01_lv006_Success",
+            "__ScenePrivateMapOverviewEnterMapValleyIVOriginLodespring",
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewValleyIV",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
+        ]
+    },
+    "__ScenePrivateMapValleyIVOriginLodespringEnterWorldAnchorWithPick": {
+        "desc": "在四号谷地-矿脉源区地图选择传送点",
+        "recognition": "And",
+        "all_of": [
+            "InMapValleyIVOriginLodespring"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region01_map01_lv007_Success": {
+        "desc": "确认已进入四号谷地-供能高地地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapValleyIVPowerPlateau"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapOverviewEnterMapValleyIVPowerPlateau": {
+        "desc": "从总览进入四号谷地-供能高地地图",
+        "recognition": "TemplateMatch",
+        "roi": [
+            -450,
+            -150,
+            350,
+            150
+        ],
+        "template": [
+            "SceneManager/MapOverviewValleyIVChoose.png"
+        ],
+        "threshold": 0.9,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapOverview_region01_EnterMap_map01_lv007"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMapValleyIVPowerPlateau": {
+        "desc": "在任意地图界面进入四号谷地-供能高地地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region01_map01_lv007_Success",
+            "__ScenePrivateMapOverviewEnterMapValleyIVPowerPlateau",
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewValleyIV",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
+        ]
+    },
+    "__ScenePrivateMapValleyIVPowerPlateauEnterWorldAnchorWithPick": {
+        "desc": "在四号谷地-供能高地地图选择传送点",
+        "recognition": "And",
+        "all_of": [
+            "InMapValleyIVPowerPlateau"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region02_indie_dg016_Success": {
+        "desc": "确认已进入武陵-遂明地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingSuiming"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapOverviewSwitchMapOverviewWuling": {
+        "desc": "切到武陵总览",
+        "recognition": "TemplateMatch",
+        "roi": [
+            -450,
+            -150,
+            350,
+            150
+        ],
+        "template": [
+            "SceneManager/MapOverviewWulingNotChoose.png"
+        ],
+        "threshold": 0.9,
+        "action": "Click",
+        "post_wait_freezes": 400
+    },
+    "__ScenePrivateMapOverviewEnterMapWulingSuiming": {
+        "desc": "从总览进入武陵-遂明地图",
+        "recognition": "TemplateMatch",
+        "roi": [
+            -450,
+            -150,
+            350,
+            150
+        ],
+        "template": [
+            "SceneManager/MapOverviewWulingChoose.png"
+        ],
+        "threshold": 0.9,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapOverview_region02_EnterMap_indie_dg016"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMapWulingSuiming": {
+        "desc": "在任意地图界面进入武陵-遂明地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_indie_dg016_Success",
+            "__ScenePrivateMapOverviewEnterMapWulingSuiming",
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
+        ]
+    },
+    "__ScenePrivateMapWulingSuimingEnterWorldAnchorWithPick": {
+        "desc": "在武陵-遂明地图选择传送点",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingSuiming"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv001_Success": {
+        "desc": "确认已进入武陵-景玉谷地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingJingyuValley"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapOverviewEnterMapWulingJingyuValley": {
+        "desc": "从总览进入武陵-景玉谷地图",
+        "recognition": "TemplateMatch",
+        "roi": [
+            -450,
+            -150,
+            350,
+            150
+        ],
+        "template": [
+            "SceneManager/MapOverviewWulingChoose.png"
+        ],
+        "threshold": 0.9,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv001"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMapWulingJingyuValley": {
+        "desc": "在任意地图界面进入武陵-景玉谷地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv001_Success",
+            "__ScenePrivateMapOverviewEnterMapWulingJingyuValley",
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
+        ]
+    },
+    "__ScenePrivateMapWulingJingyuValleyEnterWorldAnchorWithPick": {
+        "desc": "在武陵-景玉谷地图选择传送点",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingJingyuValley"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv002_Success": {
+        "desc": "确认已进入武陵-武陵城地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingWulingCity"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapOverviewEnterMapWulingWulingCity": {
+        "desc": "从总览进入武陵-武陵城地图",
+        "recognition": "TemplateMatch",
+        "roi": [
+            -450,
+            -150,
+            350,
+            150
+        ],
+        "template": [
+            "SceneManager/MapOverviewWulingChoose.png"
+        ],
+        "threshold": 0.9,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv002"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMapWulingWulingCity": {
+        "desc": "在任意地图界面进入武陵-武陵城地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv002_Success",
+            "__ScenePrivateMapOverviewEnterMapWulingWulingCity",
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
+        ]
+    },
+    "__ScenePrivateMapWulingWulingCityEnterWorldAnchorWithPick": {
+        "desc": "在武陵-武陵城地图选择传送点",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingWulingCity"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv003_Success": {
+        "desc": "确认已进入武陵-清波寨地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingQingboStockade"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapOverviewEnterMapWulingQingboStockade": {
+        "desc": "从总览进入武陵-清波寨地图",
+        "recognition": "TemplateMatch",
+        "roi": [
+            -450,
+            -150,
+            350,
+            150
+        ],
+        "template": [
+            "SceneManager/MapOverviewWulingChoose.png"
+        ],
+        "threshold": 0.9,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv003"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMapWulingQingboStockade": {
+        "desc": "在任意地图界面进入武陵-清波寨地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv003_Success",
+            "__ScenePrivateMapOverviewEnterMapWulingQingboStockade",
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
+        ]
+    },
+    "__ScenePrivateMapWulingQingboStockadeEnterWorldAnchorWithPick": {
+        "desc": "在武陵-清波寨地图选择传送点",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingQingboStockade"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv004_Success": {
+        "desc": "确认已进入武陵-首墩地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingMarkerStone"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapOverviewEnterMapWulingMarkerStone": {
+        "desc": "从总览进入武陵-首墩地图",
+        "recognition": "TemplateMatch",
+        "roi": [
+            -450,
+            -150,
+            350,
+            150
+        ],
+        "template": [
+            "SceneManager/MapOverviewWulingChoose.png"
+        ],
+        "threshold": 0.9,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv004"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMapWulingMarkerStone": {
+        "desc": "在任意地图界面进入武陵-首墩地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv004_Success",
+            "__ScenePrivateMapOverviewEnterMapWulingMarkerStone",
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
+        ]
+    },
+    "__ScenePrivateMapWulingMarkerStoneEnterWorldAnchorWithPick": {
+        "desc": "在武陵-首墩地图选择传送点",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingMarkerStone"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv005_Success": {
+        "desc": "确认已进入武陵-试验园区地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingTestArea"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapOverviewEnterMapWulingTestArea": {
+        "desc": "从总览进入武陵-试验园区地图",
+        "recognition": "TemplateMatch",
+        "roi": [
+            -450,
+            -150,
+            350,
+            150
+        ],
+        "template": [
+            "SceneManager/MapOverviewWulingChoose.png"
+        ],
+        "threshold": 0.9,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv005"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMapWulingTestArea": {
+        "desc": "在任意地图界面进入武陵-试验园区地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv005_Success",
+            "__ScenePrivateMapOverviewEnterMapWulingTestArea",
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
+        ]
+    },
+    "__ScenePrivateMapWulingTestAreaEnterWorldAnchorWithPick": {
+        "desc": "在武陵-试验园区地图选择传送点",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingTestArea"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv006_Success": {
+        "desc": "确认已进入武陵-藏剑谷地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingSwordVaultDale"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapOverviewEnterMapWulingSwordVaultDale": {
+        "desc": "从总览进入武陵-藏剑谷地图",
+        "recognition": "TemplateMatch",
+        "roi": [
+            -450,
+            -150,
+            350,
+            150
+        ],
+        "template": [
+            "SceneManager/MapOverviewWulingChoose.png"
+        ],
+        "threshold": 0.9,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv006"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMapWulingSwordVaultDale": {
+        "desc": "在任意地图界面进入武陵-藏剑谷地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv006_Success",
+            "__ScenePrivateMapOverviewEnterMapWulingSwordVaultDale",
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
+        ]
+    },
+    "__ScenePrivateMapWulingSwordVaultDaleEnterWorldAnchorWithPick": {
+        "desc": "在武陵-藏剑谷地图选择传送点",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingSwordVaultDale"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv007_Success": {
+        "desc": "确认已进入武陵-应龙关地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingYinglungPass"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapOverviewEnterMapWulingYinglungPass": {
+        "desc": "从总览进入武陵-应龙关地图",
+        "recognition": "TemplateMatch",
+        "roi": [
+            -450,
+            -150,
+            350,
+            150
+        ],
+        "template": [
+            "SceneManager/MapOverviewWulingChoose.png"
+        ],
+        "threshold": 0.9,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv007"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMapWulingYinglungPass": {
+        "desc": "在任意地图界面进入武陵-应龙关地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv007_Success",
+            "__ScenePrivateMapOverviewEnterMapWulingYinglungPass",
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
+        ]
+    },
+    "__ScenePrivateMapWulingYinglungPassEnterWorldAnchorWithPick": {
+        "desc": "在武陵-应龙关地图选择传送点",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingYinglungPass"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv008_Success": {
+        "desc": "确认已进入武陵-北部禁区地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingNorthWulingExclusionZone"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapOverviewEnterMapWulingNorthWulingExclusionZone": {
+        "desc": "从总览进入武陵-北部禁区地图",
+        "recognition": "TemplateMatch",
+        "roi": [
+            -450,
+            -150,
+            350,
+            150
+        ],
+        "template": [
+            "SceneManager/MapOverviewWulingChoose.png"
+        ],
+        "threshold": 0.9,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv008"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMapWulingNorthWulingExclusionZone": {
+        "desc": "在任意地图界面进入武陵-北部禁区地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv008_Success",
+            "__ScenePrivateMapOverviewEnterMapWulingNorthWulingExclusionZone",
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
+        ]
+    },
+    "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldAnchorWithPick": {
+        "desc": "在武陵-北部禁区地图选择传送点",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingNorthWulingExclusionZone"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv009_Success": {
+        "desc": "确认已进入武陵-雪松林地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingSnowyForest"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapOverviewEnterMapWulingSnowyForest": {
+        "desc": "从总览进入武陵-雪松林地图",
+        "recognition": "TemplateMatch",
+        "roi": [
+            -450,
+            -150,
+            350,
+            150
+        ],
+        "template": [
+            "SceneManager/MapOverviewWulingChoose.png"
+        ],
+        "threshold": 0.9,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv009"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMapWulingSnowyForest": {
+        "desc": "在任意地图界面进入武陵-雪松林地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv009_Success",
+            "__ScenePrivateMapOverviewEnterMapWulingSnowyForest",
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
+        ]
+    },
+    "__ScenePrivateMapWulingSnowyForestEnterWorldAnchorWithPick": {
+        "desc": "在武陵-雪松林地图选择传送点",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingSnowyForest"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv010_Success": {
+        "desc": "确认已进入武陵-祀的画地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingSisPainting"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapOverviewEnterMapWulingSisPainting": {
+        "desc": "从总览进入武陵-祀的画地图",
+        "recognition": "TemplateMatch",
+        "roi": [
+            -450,
+            -150,
+            350,
+            150
+        ],
+        "template": [
+            "SceneManager/MapOverviewWulingChoose.png"
+        ],
+        "threshold": 0.9,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv010"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMapWulingSisPainting": {
+        "desc": "在任意地图界面进入武陵-祀的画地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv010_Success",
+            "__ScenePrivateMapOverviewEnterMapWulingSisPainting",
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
+        ]
+    },
+    "__ScenePrivateMapWulingSisPaintingEnterWorldAnchorWithPick": {
+        "desc": "在武陵-祀的画地图选择传送点",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingSisPainting"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv011_Success": {
+        "desc": "确认已进入武陵-旧水坝地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingOldDam"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapOverviewEnterMapWulingOldDam": {
+        "desc": "从总览进入武陵-旧水坝地图",
+        "recognition": "TemplateMatch",
+        "roi": [
+            -450,
+            -150,
+            350,
+            150
+        ],
+        "template": [
+            "SceneManager/MapOverviewWulingChoose.png"
+        ],
+        "threshold": 0.9,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv011"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMapWulingOldDam": {
+        "desc": "在任意地图界面进入武陵-旧水坝地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv011_Success",
+            "__ScenePrivateMapOverviewEnterMapWulingOldDam",
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
+        ]
+    },
+    "__ScenePrivateMapWulingOldDamEnterWorldAnchorWithPick": {
+        "desc": "在武陵-旧水坝地图选择传送点",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingOldDam"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region02_indie_dg005_Success": {
+        "desc": "确认已进入武陵-总桩办公室地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingMainPillarOffice"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapEnterSubMapWulingMainPillarOffice": {
+        "desc": "从武陵城切到总桩办公室地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingWulingCity"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "__ScenePrivateMapEnterSubMapWulingMainPillarOfficeLocate"
+        ]
+    },
+    "__ScenePrivateMapEnterSubMapWulingMainPillarOfficeLocate": {
+        "desc": "定位总桩办公室切图按钮的底图坐标（map02_lv002_se_4）",
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "Wuling",
+            "at": [
+                500.96,
+                1598.88
+            ]
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapEnterSubMapWulingMainPillarOfficeClick"
+        ]
+    },
+    "__ScenePrivateMapEnterSubMapWulingMainPillarOfficeClick": {
+        "desc": "点击总桩办公室切图按钮",
+        "recognition": "OCR",
+        "roi": "__ScenePrivateMapEnterSubMapWulingMainPillarOfficeLocate",
+        "roi_offset": [
+            -120,
+            -52,
+            240,
+            104
+        ],
+        "expected": [
+            "^总桩办公室\\s*$",
+            "^總樁辦公室\\s*$",
+            "(?i)^Main\\s*Pillar\\s*Office\\s*$",
+            "^総杭執務室\\s*$",
+            "^주 기둥 사무실\\s*$"
+        ],
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_indie_dg005_Success"
+        ]
+    },
+    "__ScenePrivateMapWulingMainPillarOfficeEnterWorldAnchorWithPick": {
+        "desc": "在武陵-总桩办公室地图选择传送点",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingMainPillarOffice"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region02_indie_dg007_Success": {
+        "desc": "确认已进入武陵-首墩内部地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingMarkerStoneInteriors"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapEnterSubMapWulingMarkerStoneInteriors": {
+        "desc": "从首墩切到首墩内部地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingMarkerStone"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "__ScenePrivateMapEnterSubMapWulingMarkerStoneInteriorsLocate"
+        ]
+    },
+    "__ScenePrivateMapEnterSubMapWulingMarkerStoneInteriorsLocate": {
+        "desc": "定位首墩内部切图按钮的底图坐标（map02_lv004_se_8）",
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "Wuling",
+            "at": [
+                321.12,
+                2239.2
+            ]
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapEnterSubMapWulingMarkerStoneInteriorsClick"
+        ]
+    },
+    "__ScenePrivateMapEnterSubMapWulingMarkerStoneInteriorsClick": {
+        "desc": "点击首墩内部切图按钮",
+        "recognition": "OCR",
+        "roi": "__ScenePrivateMapEnterSubMapWulingMarkerStoneInteriorsLocate",
+        "roi_offset": [
+            -120,
+            -52,
+            240,
+            104
+        ],
+        "expected": [
+            "^首墩内部\\s*$",
+            "^首墩內部\\s*$",
+            "(?i)^Marker\\s*Stone\\s*Interiors\\s*$",
+            "^首礎内部\\s*$",
+            "^수돈 내부\\s*$"
+        ],
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_indie_dg007_Success"
+        ]
+    },
+    "__ScenePrivateMapWulingMarkerStoneInteriorsEnterWorldAnchorWithPick": {
+        "desc": "在武陵-首墩内部地图选择传送点",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingMarkerStoneInteriors"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_Dijiang_base01_lv001_Success": {
+        "desc": "确认已进入O.M.V.帝江号地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapDijiang"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapEnterDijiang": {
+        "desc": "点击地图右上角的O.M.V.帝江号切图按钮",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    -260,
+                    0,
+                    260,
+                    160
+                ],
+                "expected": [
+                    "^O\\.M\\.V\\.帝江号\\s*$",
+                    "^O\\.M\\.V\\.帝江號\\s*$",
+                    "(?i)^OMV\\s*DIJIANG\\s*$",
+                    "^O\\.M\\.V\\.제강호\\s*$"
+                ]
+            }
+        ],
+        "box_index": 1,
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_Dijiang_base01_lv001_Success"
+        ]
+    },
+    "__ScenePrivateMapDijiangEnterWorldAnchorWithPick": {
+        "desc": "在O.M.V.帝江号地图选择传送点",
+        "recognition": "And",
+        "all_of": [
+            "InMapDijiang"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ]
+    },
+    "__ScenePrivateMapDijiangEnterTeleport": {
+        "desc": "在O.M.V.帝江号选择一个营地传送",
+        "recognition": "And",
+        "all_of": [
+            "InMapDijiang"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "__ScenePrivateMapDijiangEnterWorldDijiang0",
+            "__ScenePrivateMapDijiangEnterWorldDijiang1"
+        ]
+    },
+    "__ScenePrivateMapTeleportChooseShipReception": {
+        "desc": "在重叠标记中选择传送台",
+        "recognition": "OCR",
+        "roi": [
+            -500,
+            350,
+            400,
+            300
+        ],
+        "expected": [
+            "^传送台\\s*$",
+            "^傳送台\\s*$",
+            "(?i)^TP\\s*Platform\\s*$",
+            "^転送台\\s*$",
+            "^전송대\\s*$"
+        ],
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapTeleportConfirmShipReception": {
+        "desc": "确认打开传送台详情",
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [
+                    -340,
+                    36,
+                    330,
+                    88
+                ],
+                "expected": [
+                    "^传送台\\s*$",
+                    "^傳送台\\s*$",
+                    "(?i)^TP\\s*Platform\\s*$",
+                    "^転送台\\s*$",
+                    "^전송대\\s*$"
+                ]
+            },
+            "TeleportButton"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportConfirm"
+        ]
+    },
+    "__ScenePrivateMapTeleportChooseRanch": {
+        "desc": "在重叠标记中选择牧场",
+        "recognition": "OCR",
+        "roi": [
+            -500,
+            350,
+            400,
+            300
+        ],
+        "expected": [
+            "^牧场\\s*$",
+            "^牧場\\s*$",
+            "(?i)^Ranch\\s*$",
+            "^목장\\s*$"
+        ],
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMapTeleportConfirmRanch": {
+        "desc": "确认打开牧场详情",
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [
+                    -340,
+                    36,
+                    330,
+                    88
+                ],
+                "expected": [
+                    "^牧场\\s*$",
+                    "^牧場\\s*$",
+                    "(?i)^Ranch\\s*$",
+                    "^목장\\s*$"
+                ]
+            },
+            "TeleportButton"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapTeleportConfirm"
+        ]
+    }
+}
