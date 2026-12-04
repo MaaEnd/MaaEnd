@@ -136,6 +136,15 @@ RecastPlanResult PlanRecastRoute(
 
 void WarmRecastZone(RecastNavEngine* engine, const BaseNavPack& pack, const BaseNavPlanner& planner, const std::string& zone_name);
 
+// 与规划吸附同一份网格, 区网格不可用时为空
+std::vector<double> RecastDecksNear(
+    RecastNavEngine* engine,
+    const BaseNavPack& pack,
+    const BaseNavPlanner& planner,
+    const std::string& zone_name,
+    const WorldPoint& point,
+    double radius);
+
 // 两点类号集合不相交则这条腿必败, 空集表示无法判断
 std::vector<std::vector<uint32_t>>
     RecastRegionsNear(RecastNavEngine* engine, const std::string& zone_name, const std::vector<WorldPoint>& points);

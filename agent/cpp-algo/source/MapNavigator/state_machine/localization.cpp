@@ -355,6 +355,7 @@ bool HandleLocalizationLoss(Navigator* nav)
         loss.started_at = now;
         loss.last_fix = *nav->position;
         NoteFailure(&nav->failure_trail, now, "localization lost");
+        MarkRecovered(nav);
     }
     PauseWedge(&nav->runtime_state.offroute, now);
     // 丢定位期间截到黑屏就是落水了
@@ -404,6 +405,7 @@ TickStep RunRiverFallRecovery(Navigator* nav, const NavigateTick& tick)
     if (!nav->runtime_state.river_fall.pending) {
         return TickStep::Next;
     }
+    MarkRecovered(nav);
     const RouteMeasurement& route = tick.route;
     PauseWedge(&nav->runtime_state.offroute, tick.now);
     if (HardStalledMs(*nav->session, tick.now) > kRiverFallRecoveryTimeoutMs) {
