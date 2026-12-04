@@ -61,7 +61,8 @@ bool navigate_with_backend(
     InputBackend* input_backend,
     MaaContext* ctx)
 {
-    const std::optional<ArrivalDeck> arrival = std::exchange(process->arrival_deck, std::nullopt);
+    MaaTasker* tasker = MaaContextGetTasker(ctx);
+    const std::optional<ArrivalDeck> arrival = TakeArrivalDeck(&process->arrival_decks, tasker);
     PositionSensor position_provider = MakePositionSensor(input_backend->ctrl, maplocator::getOrInitLocator(), param->heading_source);
     ResetSensorTracking(&position_provider);
     const char* controller_type = input_backend->controller_type.c_str();
@@ -136,7 +137,7 @@ bool navigate_with_backend(
     const bool succeeded = RunNavigator(&navigator);
     StopScanners(&navigator);
     if (succeeded && !navigator.recovered) {
-        process->arrival_deck = ArrivalDeckOf(expanded_param, pos, std::chrono::steady_clock::now());
+        StoreArrivalDeck(&process->arrival_decks, tasker, ArrivalDeckOf(expanded_param, pos, std::chrono::steady_clock::now()));
     }
     return succeeded;
 }
