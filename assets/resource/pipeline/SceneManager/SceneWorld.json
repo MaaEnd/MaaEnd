@@ -151,14 +151,14 @@
             }
         },
         "pre_wait_freezes": {
-            "time": 800,
+            "time": 100,
             "target": [
                 70,
                 80,
                 70,
                 60
             ],
-            "timeout": 2000
+            "timeout": 1000
         },
         "pre_delay": 0,
         "post_delay": 0
