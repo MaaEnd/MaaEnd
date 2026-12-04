@@ -325,8 +325,7 @@
             "Node.Recognition.Succeeded": {
                 "content": "$task.AutoStockStaple.focus.stock_bill_overflow.valley_iv",
                 "display": [
-                    "log",
-                    "notification"
+                    "log"
                 ]
             }
         }
