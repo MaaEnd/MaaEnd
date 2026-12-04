@@ -675,7 +675,9 @@
                     "환경 관측"
                 ]
             },
-            "CheckLocalDepotNodeText"
+            "CheckLocalDepotNodeText",
+            "InRegionalOverview",
+            "InRegionalDevelopmentWulingExclusionZoneRebuilding"
         ]
     },
     "InWorld": {
