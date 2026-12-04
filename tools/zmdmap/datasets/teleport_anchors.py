@@ -3,8 +3,10 @@
 即传送到该点时用的锚点 ID。任何要「先传送再走路」的任务都吃这份数据，
 ``collect_points`` 也用它把采集物分圈。
 
-``area_names`` 是营地所在区域的五语名字：营地在有名字的地下层里取层名，否则取同关卡地图上离它最近的
+``tier`` 是地图标记的楼层编号，0 表示主图层。``area_names`` 是营地所在区域的五语名字：
+营地在有名字的地下层里取层名，否则取同关卡地图上离它最近的
 地名标签；关卡没有地名时为空。``levels`` 给出各关卡的五语名字。
+``tier`` 取地图标记的 ``basicData.tierMap``，只给层级大于 0 的营地写这个字段。
 
 只发布游戏世界坐标 x/z：投影参数属于 BaseNav pack，换算由 MaaEnd 侧的投影步骤
 （``tools/zmdmap/utils/project.py``）完成，所以这里不做任何底图筛选，全部营地主都收。
@@ -94,17 +96,17 @@ class TeleportAnchors(Dataset):
                         area_label,
                     )
 
-                anchors.append(
-                    {
-                        "id": basic.mark_inst_id,
-                        "teleport_id": teleport_id,
-                        "map": map_id,
-                        "level": level_id,
-                        "x": x,
-                        "z": z,
-                        "area_names": area_names,
-                    }
-                )
+                anchor: dict[str, Any] = {
+                    "id": basic.mark_inst_id,
+                    "teleport_id": teleport_id,
+                    "map": map_id,
+                    "level": level_id,
+                    "tier": basic.tier_map,
+                    "x": x,
+                    "z": z,
+                    "area_names": area_names,
+                }
+                anchors.append(anchor)
 
         if not anchors:
             raise DatasetError("LevelMapMark 里一个营地都没有")

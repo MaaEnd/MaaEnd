@@ -13,7 +13,7 @@ MaaEnd 的几个任务要读游戏里的物品名、商店货架、采集点、�
 上游发布好的数据 ──────fetch───────┘
 ```
 
-- `uv run zmdmap generate` 从本地的游戏数据生成。每份数据都读取 TableCfg。`collect_points`、`delivery_destinations`、`energy_points`、`teleport_anchors` 和 `teleport_cores` 还要 JsonData。`region3d` 还要 Lua 脚本与解包资源。
+- `uv run zmdmap generate` 从本地的游戏数据生成。每份数据都读取 TableCfg。`collect_points`、`delivery_destinations`、`energy_points`、`teleport_anchors`、`teleport_cores` 和 `teleport_extras` 还要 JsonData。`region3d` 还要 Lua 脚本与解包资源。
 - `uv run zmdmap fetch`：从上游下载已经发布好的数据（数据 CI 用 `generate` 生成并发布的就是它）。
 - `uv run zmdmap version`：打印上游清单里这一批数据的版本号（同步作业的 PR 标题用它；单份数据文件里的 `version` 只说明那份内容来自哪一批，内容没变的那份不会重下，`fetch` 会把它的标签改成清单的版本）。
 

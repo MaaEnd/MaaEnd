@@ -13,13 +13,33 @@
                     60
                 ],
                 "expected": [
-                    "枢纽区",
-                    "樞紐區",
-                    "(?i)The\\s*Hub",
-                    "中枢エリア",
-                    "거점 지역"
+                    "^.*枢纽区\\s*$",
+                    "^.*樞紐區\\s*$",
+                    "(?i)^.*The\\s*Hub\\s*$",
+                    "^.*中枢エリア\\s*$",
+                    "^.*거점 지역\\s*$"
                 ]
             }
+        ]
+    },
+    "SceneEnterMapValleyIVTheHub": {
+        "desc": "进入四号谷地-枢纽区地图",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMapValleyIVTheHub",
+            "[JumpBack]SceneEnterMapAny"
+        ]
+    },
+    "SceneEnterWorldValleyIVTheHub": {
+        "desc": "从任意界面进入四号谷地-枢纽区大世界",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapValleyIVTheHubEnterTeleport",
+            "[JumpBack]SceneEnterMapValleyIVTheHub"
         ]
     },
     "InMapValleyIVValleyPass": {
@@ -36,12 +56,22 @@
                     60
                 ],
                 "expected": [
-                    "谷地通道",
-                    "(?i)Valley\\s*Pass",
-                    "谷地通路",
-                    "협곡길"
+                    "^.*谷地通道\\s*$",
+                    "(?i)^.*Valley\\s*Pass\\s*$",
+                    "^.*谷地通路\\s*$",
+                    "^.*협곡길\\s*$"
                 ]
             }
+        ]
+    },
+    "SceneEnterMapValleyIVValleyPass": {
+        "desc": "进入四号谷地-谷地通道地图",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMapValleyIVValleyPass",
+            "[JumpBack]SceneEnterMapAny"
         ]
     },
     "InMapValleyIVAburreyQuarry": {
@@ -58,13 +88,56 @@
                     60
                 ],
                 "expected": [
-                    "阿伯莉采石场",
-                    "阿伯莉採石場",
-                    "(?i)Aburrey\\s*Quarry",
-                    "アブリー採石場",
-                    "아부레이 채석장"
+                    "^.*阿伯莉采石场\\s*$",
+                    "^.*阿伯莉採石場\\s*$",
+                    "(?i)^.*Aburrey\\s*Quarry\\s*$",
+                    "^.*アブリー採石場\\s*$",
+                    "^.*아부레이 채석장\\s*$"
                 ]
             }
+        ]
+    },
+    "SceneEnterMapValleyIVAburreyQuarry": {
+        "desc": "进入四号谷地-阿伯莉采石场地图",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMapValleyIVAburreyQuarry",
+            "[JumpBack]SceneEnterMapAny"
+        ]
+    },
+    "InMapValleyIVOriginiumSciencePark": {
+        "desc": "在四号谷地-源石研究园地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "^.*源石研究园\\s*$",
+                    "^.*源石研究園\\s*$",
+                    "(?i)^.*Originium\\s*Science\\s*Park\\s*$",
+                    "^.*源石研究パーク\\s*$",
+                    "^.*오리지늄 연구 구역\\s*$"
+                ]
+            }
+        ]
+    },
+    "SceneEnterMapValleyIVOriginiumSciencePark": {
+        "desc": "进入四号谷地-源石研究园地图",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMapValleyIVOriginiumSciencePark",
+            "[JumpBack]SceneEnterMapAny"
         ]
     },
     "InMapValleyIVOriginLodespring": {
@@ -81,13 +154,23 @@
                     60
                 ],
                 "expected": [
-                    "矿脉源区",
-                    "礦脈源區",
-                    "(?i)Origin\\s*Lodespring",
-                    "鉱山エリア",
-                    "광맥 구역"
+                    "^.*矿脉源区\\s*$",
+                    "^.*礦脈源區\\s*$",
+                    "(?i)^.*Origin\\s*Lodespring\\s*$",
+                    "^.*鉱山エリア\\s*$",
+                    "^.*광맥 구역\\s*$"
                 ]
             }
+        ]
+    },
+    "SceneEnterMapValleyIVOriginLodespring": {
+        "desc": "进入四号谷地-矿脉源区地图",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMapValleyIVOriginLodespring",
+            "[JumpBack]SceneEnterMapAny"
         ]
     },
     "InMapValleyIVPowerPlateau": {
@@ -104,12 +187,22 @@
                     60
                 ],
                 "expected": [
-                    "供能高地",
-                    "(?i)Power\\s*Plateau",
-                    "エネルギー高地",
-                    "에너지 공급 고지"
+                    "^.*供能高地\\s*$",
+                    "(?i)^.*Power\\s*Plateau\\s*$",
+                    "^.*エネルギー高地\\s*$",
+                    "^.*에너지 공급 고지\\s*$"
                 ]
             }
+        ]
+    },
+    "SceneEnterMapValleyIVPowerPlateau": {
+        "desc": "进入四号谷地-供能高地地图",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMapValleyIVPowerPlateau",
+            "[JumpBack]SceneEnterMapAny"
         ]
     },
     "InMapWulingSuiming": {
@@ -134,7 +227,7 @@
         ]
     },
     "SceneEnterMapWulingSuiming": {
-        "desc": "从任意界面进入武陵-遂明地图界面",
+        "desc": "进入武陵-遂明地图",
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0,
@@ -157,11 +250,21 @@
                     60
                 ],
                 "expected": [
-                    "景玉谷",
-                    "(?i)Jingyu\\s*Valley",
-                    "경옥 골짜기"
+                    "^.*景玉谷\\s*$",
+                    "(?i)^.*Jingyu\\s*Valley\\s*$",
+                    "^.*경옥 골짜기\\s*$"
                 ]
             }
+        ]
+    },
+    "SceneEnterMapWulingJingyuValley": {
+        "desc": "进入武陵-景玉谷地图",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMapWulingJingyuValley",
+            "[JumpBack]SceneEnterMapAny"
         ]
     },
     "InMapWulingWulingCity": {
@@ -178,11 +281,21 @@
                     60
                 ],
                 "expected": [
-                    "武陵城",
-                    "(?i)Wuling\\s*City",
-                    "무릉성"
+                    "^.*武陵城\\s*$",
+                    "(?i)^.*Wuling\\s*City\\s*$",
+                    "^.*무릉성\\s*$"
                 ]
             }
+        ]
+    },
+    "SceneEnterMapWulingWulingCity": {
+        "desc": "进入武陵-武陵城地图",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMapWulingWulingCity",
+            "[JumpBack]SceneEnterMapAny"
         ]
     },
     "InMapWulingQingboStockade": {
@@ -199,12 +312,54 @@
                     60
                 ],
                 "expected": [
-                    "清波寨",
-                    "(?i)Qingbo\\s*Stockade",
-                    "清波砦",
-                    "청파채"
+                    "^.*清波寨\\s*$",
+                    "(?i)^.*Qingbo\\s*Stockade\\s*$",
+                    "^.*清波砦\\s*$",
+                    "^.*청파채\\s*$"
                 ]
             }
+        ]
+    },
+    "SceneEnterMapWulingQingboStockade": {
+        "desc": "进入武陵-清波寨地图",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMapWulingQingboStockade",
+            "[JumpBack]SceneEnterMapAny"
+        ]
+    },
+    "InMapWulingMarkerStone": {
+        "desc": "在武陵-首墩地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "^.*首墩\\s*$",
+                    "(?i)^.*Marker\\s*Stone\\s*$",
+                    "^.*首礎\\s*$",
+                    "^.*수돈\\s*$"
+                ]
+            }
+        ]
+    },
+    "SceneEnterMapWulingMarkerStone": {
+        "desc": "进入武陵-首墩地图",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMapWulingMarkerStone",
+            "[JumpBack]SceneEnterMapAny"
         ]
     },
     "InMapWulingTestArea": {
@@ -221,13 +376,23 @@
                     60
                 ],
                 "expected": [
-                    "试验园区",
-                    "實驗園區",
-                    "(?i)Test\\s*Area",
-                    "実験区域",
-                    "실험 구역"
+                    "^.*试验园区\\s*$",
+                    "^.*實驗園區\\s*$",
+                    "(?i)^.*Test\\s*Area\\s*$",
+                    "^.*実験区域\\s*$",
+                    "^.*실험 구역\\s*$"
                 ]
             }
+        ]
+    },
+    "SceneEnterMapWulingTestArea": {
+        "desc": "进入武陵-试验园区地图",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMapWulingTestArea",
+            "[JumpBack]SceneEnterMapAny"
         ]
     },
     "InMapWulingSwordVaultDale": {
@@ -244,13 +409,23 @@
                     60
                 ],
                 "expected": [
-                    "藏剑谷",
-                    "藏劍谷",
-                    "(?i)Sword\\s*Vault\\s*Dale",
-                    "蔵剣谷",
-                    "장검 골짜기"
+                    "^.*藏剑谷\\s*$",
+                    "^.*藏劍谷\\s*$",
+                    "(?i)^.*Sword\\s*Vault\\s*Dale\\s*$",
+                    "^.*蔵剣谷\\s*$",
+                    "^.*장검 골짜기\\s*$"
                 ]
             }
+        ]
+    },
+    "SceneEnterMapWulingSwordVaultDale": {
+        "desc": "进入武陵-藏剑谷地图",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMapWulingSwordVaultDale",
+            "[JumpBack]SceneEnterMapAny"
         ]
     },
     "InMapWulingYinglungPass": {
@@ -267,13 +442,23 @@
                     60
                 ],
                 "expected": [
-                    "应龙关",
-                    "應龍關",
-                    "(?i)Yinglung\\s*Pass",
-                    "応龍関",
-                    "응룡 관문"
+                    "^.*应龙关\\s*$",
+                    "^.*應龍關\\s*$",
+                    "(?i)^.*Yinglung\\s*Pass\\s*$",
+                    "^.*応龍関\\s*$",
+                    "^.*응룡 관문\\s*$"
                 ]
             }
+        ]
+    },
+    "SceneEnterMapWulingYinglungPass": {
+        "desc": "进入武陵-应龙关地图",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMapWulingYinglungPass",
+            "[JumpBack]SceneEnterMapAny"
         ]
     },
     "InMapWulingNorthWulingExclusionZone": {
@@ -290,13 +475,23 @@
                     60
                 ],
                 "expected": [
-                    "北部禁区",
-                    "北部禁區",
-                    "(?i)North\\s*Wuling\\s*Exclusion\\s*Zone",
-                    "北部封鎖区域",
-                    "북쪽 금지 구역"
+                    "^.*北部禁区\\s*$",
+                    "^.*北部禁區\\s*$",
+                    "(?i)^.*North\\s*Wuling\\s*Exclusion\\s*Zone\\s*$",
+                    "^.*北部封鎖区域\\s*$",
+                    "^.*북쪽 금지 구역\\s*$"
                 ]
             }
+        ]
+    },
+    "SceneEnterMapWulingNorthWulingExclusionZone": {
+        "desc": "进入武陵-北部禁区地图",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMapWulingNorthWulingExclusionZone",
+            "[JumpBack]SceneEnterMapAny"
         ]
     },
     "InMapWulingSnowyForest": {
@@ -313,11 +508,21 @@
                     60
                 ],
                 "expected": [
-                    "雪松林",
-                    "(?i)Snowy\\s*Forest",
-                    "눈 덮인 소나무 숲"
+                    "^.*雪松林\\s*$",
+                    "(?i)^.*Snowy\\s*Forest\\s*$",
+                    "^.*눈 덮인 소나무 숲\\s*$"
                 ]
             }
+        ]
+    },
+    "SceneEnterMapWulingSnowyForest": {
+        "desc": "进入武陵-雪松林地图",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMapWulingSnowyForest",
+            "[JumpBack]SceneEnterMapAny"
         ]
     },
     "InMapWulingSisPainting": {
@@ -334,13 +539,23 @@
                     60
                 ],
                 "expected": [
-                    "祀的画",
-                    "祀的畫",
-                    "(?i)Si's\\s*Painting",
-                    "スーの絵",
-                    "사의 그림"
+                    "^.*祀的画\\s*$",
+                    "^.*祀的畫\\s*$",
+                    "(?i)^.*Si's\\s*Painting\\s*$",
+                    "^.*スーの絵\\s*$",
+                    "^.*사의 그림\\s*$"
                 ]
             }
+        ]
+    },
+    "SceneEnterMapWulingSisPainting": {
+        "desc": "进入武陵-祀的画地图",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMapWulingSisPainting",
+            "[JumpBack]SceneEnterMapAny"
         ]
     },
     "InMapWulingOldDam": {
@@ -357,13 +572,151 @@
                     60
                 ],
                 "expected": [
-                    "旧水坝",
-                    "舊水壩",
-                    "(?i)Old\\s*Dam",
-                    "廃ダム",
-                    "옛 댐"
+                    "^.*旧水坝\\s*$",
+                    "^.*舊水壩\\s*$",
+                    "(?i)^.*Old\\s*Dam\\s*$",
+                    "^.*廃ダム\\s*$",
+                    "^.*옛 댐\\s*$"
                 ]
             }
+        ]
+    },
+    "SceneEnterMapWulingOldDam": {
+        "desc": "进入武陵-旧水坝地图",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMapWulingOldDam",
+            "[JumpBack]SceneEnterMapAny"
+        ]
+    },
+    "InMapWulingMainPillarOffice": {
+        "desc": "在武陵-总桩办公室地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "^.*总桩办公室\\s*$",
+                    "^.*總樁辦公室\\s*$",
+                    "(?i)^.*Main\\s*Pillar\\s*Office\\s*$",
+                    "^.*総杭執務室\\s*$",
+                    "^.*주 기둥 사무실\\s*$"
+                ]
+            }
+        ]
+    },
+    "SceneEnterMapWulingMainPillarOffice": {
+        "desc": "进入武陵-总桩办公室地图",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_indie_dg005_Success",
+            "__ScenePrivateMapEnterSubMapWulingMainPillarOffice",
+            "[JumpBack]SceneEnterMapWulingWulingCity"
+        ]
+    },
+    "InMapWulingMarkerStoneInteriors": {
+        "desc": "在武陵-首墩内部地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "^.*首墩内部\\s*$",
+                    "^.*首墩內部\\s*$",
+                    "(?i)^.*Marker\\s*Stone\\s*Interiors\\s*$",
+                    "^.*首礎内部\\s*$",
+                    "^.*수돈 내부\\s*$"
+                ]
+            }
+        ]
+    },
+    "SceneEnterMapWulingMarkerStoneInteriors": {
+        "desc": "进入武陵-首墩内部地图",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_indie_dg007_Success",
+            "__ScenePrivateMapEnterSubMapWulingMarkerStoneInteriors",
+            "[JumpBack]SceneEnterMapWulingMarkerStone"
+        ]
+    },
+    "InMapDijiang": {
+        "desc": "在O.M.V.帝江号地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "^.*O\\.M\\.V\\.帝江号\\s*$",
+                    "^.*O\\.M\\.V\\.帝江號\\s*$",
+                    "(?i)^.*OMV\\s*Dijiang\\s*$",
+                    "^.*O\\.M\\.V\\.제강호\\s*$"
+                ]
+            },
+            {
+                "recognition": "OCR",
+                "roi": [
+                    -260,
+                    0,
+                    260,
+                    160
+                ],
+                "expected": [
+                    "^O\\.M\\.V\\.帝江号\\s*$",
+                    "^O\\.M\\.V\\.帝江號\\s*$",
+                    "(?i)^OMV\\s*DIJIANG\\s*$",
+                    "^O\\.M\\.V\\.제강호\\s*$"
+                ],
+                "inverse": true
+            }
+        ]
+    },
+    "SceneEnterMapDijiang": {
+        "desc": "进入O.M.V.帝江号地图",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_Dijiang_base01_lv001_Success",
+            "__ScenePrivateMapEnterDijiang",
+            "[JumpBack]SceneEnterMapAny"
+        ]
+    },
+    "SceneEnterWorldDijiang": {
+        "desc": "从任意界面进入O.M.V.帝江号大世界",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateAnyEnterWorldDijiangSuccess",
+            "__ScenePrivateMapDijiangEnterTeleport",
+            "[JumpBack]SceneEnterMapDijiang"
         ]
     }
 }
