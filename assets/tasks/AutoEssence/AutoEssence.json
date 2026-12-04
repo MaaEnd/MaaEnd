@@ -237,6 +237,12 @@
                         },
                         "AutoEssenceDismissWarningSanityLowContinue": {
                             "enabled": true
+                        },
+                        "AutoEssenceDismissWarningEngravePermitInsufficientContinue": {
+                            "enabled": true
+                        },
+                        "AutoEssenceDismissWarningEngravePermitInsufficientCancel": {
+                            "enabled": false
                         }
                     }
                 },
