@@ -567,7 +567,7 @@
         "next": [
             "YuanFarmCycleCount",
             "YuanFarmCollectRun",
-            "YuanFarmFinished"
+            "YuanFarmBatchStart"
         ],
         "post_delay": 0,
         "pre_delay": 0,
@@ -594,7 +594,7 @@
         },
         "next": [
             "YuanFarmCollectOnAbort",
-            "YuanFarmFinished"
+            "YuanFarmCollectorFinish"
         ],
         "post_delay": 0,
         "pre_delay": 0,
