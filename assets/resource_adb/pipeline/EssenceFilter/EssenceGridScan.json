@@ -12,12 +12,6 @@
                 120,
                 120
             ],
-            "scrollbar_track": [
-                888,
-                108,
-                4,
-                509
-            ],
             "row_pitch": 129.375,
             "preview_quality": [
                 914,
@@ -108,7 +102,21 @@
             ]
         }
     },
-    "EssenceGridSwipeToTop": {
+    "EssenceGridSwipeBottomCheck": {
+        "action": {
+            "param": {
+                "begin": [
+                    475,
+                    503
+                ],
+                "end": [
+                    477,
+                    403
+                ],
+                "end_hold": 800,
+                "duration": 500
+            }
+        },
         "post_wait_freezes": {
             "target": [
                 89,
