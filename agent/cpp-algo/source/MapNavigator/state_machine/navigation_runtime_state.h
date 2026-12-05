@@ -121,7 +121,6 @@ enum class BoatStage
     SmallTriggerNudge,
     WalkToApron,
     BoardToAnchor,
-    BoardRetreat,
     DepartClick,
     Cruise,
     DisembarkDeck,
@@ -132,8 +131,6 @@ struct BoatStall
 {
     std::optional<std::array<double, 2>> pos;
     TimePoint moved_at {};
-    TimePoint hopped_at {};
-    int hops = 0;
 };
 
 struct BoatRideState
@@ -148,9 +145,7 @@ struct BoatRideState
     TimePoint cruise_started {};
     std::optional<std::array<double, 2>> cruise_last_pos;
     int cruise_still_reads = 0;
-    bool called_raft = false;
     bool small_trigger_nudged = false;
-    bool board_retreated = false;
     bool fell_retried = false;
 };
 

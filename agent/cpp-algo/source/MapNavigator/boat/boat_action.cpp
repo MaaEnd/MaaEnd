@@ -4,10 +4,7 @@
 #include <array>
 #include <chrono>
 #include <cmath>
-#include <limits>
 #include <memory>
-#include <string>
-#include <vector>
 
 #include <MaaUtils/Logger.h>
 
@@ -40,23 +37,20 @@ constexpr int kBoatDepartMaxAttempts = 4;
 constexpr int kBoatCruiseStillReads = 3;
 constexpr int kBoatRespawnFixRetries = 60;
 
+constexpr int32_t kBoatPollMs = 200;
 constexpr int32_t kBoatPromptFadeMs = 350;
-constexpr int32_t kBoatPromptPollMs = 250;
 constexpr int32_t kBoatCallClearTimeoutMs = 2200;
 // 叫来的船要等船板能站人才上
 constexpr int32_t kBoatSummonSettleMs = 450;
 constexpr int32_t kBoatDepartClearTimeoutMs = 1500;
-constexpr int32_t kBoatStagePollMs = 200;
 constexpr int32_t kBoatWalkTimeoutMs = 12000;
 constexpr int32_t kBoatNudgeTimeoutMs = 5000;
-constexpr int32_t kBoatRetreatTimeoutMs = 6000;
 constexpr int32_t kBoatDisembarkTimeoutMs = 15000;
 constexpr int32_t kBoatCruiseMinArriveMs = 3000;
 constexpr int32_t kBoatCruiseExtraTimeoutMs = 15000;
 constexpr int32_t kBoatArriveSettleMs = 300;
 constexpr int32_t kBoatRespawnFixIntervalMs = 100;
 constexpr int32_t kBoatStallMs = 1000;
-constexpr int32_t kBoatHopCooldownMs = 1800;
 constexpr int32_t kBoatHopForwardMs = 220;
 constexpr int32_t kBoatPulseSettleMs = 120;
 constexpr int32_t kBoatPulseMinMs = 140;
@@ -69,12 +63,10 @@ constexpr double kBoatCloseTurnDistWu = 1.5;
 constexpr double kBoatSkipSettleBandWu = 1.0;
 constexpr double kBoatShoreArriveWu = 0.65;
 constexpr double kBoatPierArriveWu = 0.9;
-constexpr double kBoatAnchorArriveWu = 0.85;
 constexpr double kBoatPromptStopDistWu = 1.5;
 // 剩余距离在这以内改成点按前进, 免得冲出船板
 constexpr double kBoatPulseMaxDistWu = 1.2;
 constexpr double kBoatStallMoveWu = 0.25;
-constexpr double kBoatRetreatMinDistWu = 0.8;
 constexpr double kBoatSmallTriggerNudgeWu = 0.45;
 // 须小于探步距离, 否则站在码头上就判到
 constexpr double kBoatSmallTriggerArriveWu = 0.2;
@@ -85,12 +77,9 @@ constexpr double kBoatDepartNudgeMaxDistWu = 2.2;
 // 预计航时过了这个比例才开始判到岸
 constexpr double kBoatCruiseMinArriveRatio = 0.65;
 constexpr double kBoatCruiseArriveWu = 3.0;
-constexpr double kBoatCruiseSoftArriveWu = 5.0;
-constexpr double kBoatCruiseHintRadiusWu = 24.0;
 constexpr double kBoatCruiseStillWu = 0.2;
 // 停靠点离下船点超过这个距离时, 先走到下船点再上岸
 constexpr double kBoatDeckShiftWu = 1.2;
-constexpr double kBoatDisembarkSoftArriveWu = 1.1;
 constexpr double kBoatDisembarkMinSpanWu = 0.5;
 // 上岸段短于这个距离时, 目标往岸里多延伸 kBoatDisembarkInlandWu
 constexpr double kBoatDisembarkShortSpanWu = 3.6;
@@ -109,14 +98,6 @@ enum class WalkStep
     Turning,
     Arrived,
     BlackScreen,
-};
-
-enum class CallOutcome
-{
-    Called,
-    NoPrompt,
-    PromptStuck,
-    Stopped,
 };
 
 double distance_to(const NaviPosition& pos, double x, double y)
@@ -150,22 +131,6 @@ FixRead capture_tracked_fix(Navigator* nav)
     return mark_fix_lost(nav);
 }
 
-FixRead capture_fix_near_arrival(Navigator* nav, const BoatRideInfo& ride)
-{
-    const std::string& expected_zone = nav->session->current_zone_id;
-    const std::string& hint_zone = expected_zone.empty() ? nav->position->zone_id : expected_zone;
-    std::vector<maplocator::SearchHint> hints;
-    if (!hint_zone.empty()) {
-        hints.push_back({ .zone_id = hint_zone, .x = ride.arrive_anchor_x, .y = ride.arrive_anchor_y, .radius = kBoatCruiseHintRadiusWu });
-    }
-    NaviPosition fix {};
-    if (CaptureGlobal(CapturePartsOf(*nav), &fix, expected_zone, hints)) {
-        *nav->position = fix;
-        return FixRead::Valid;
-    }
-    return mark_fix_lost(nav);
-}
-
 bool prompt_on_screen(Navigator* nav, const char* node)
 {
     ScopedImageBuffer image;
@@ -188,7 +153,7 @@ bool wait_prompt_cleared(Navigator* nav, const char* node, int32_t timeout_ms)
         if (remaining_ms <= 0) {
             return false;
         }
-        SleepFor(static_cast<int>(std::min<int64_t>(kBoatPromptPollMs, remaining_ms)));
+        SleepFor(static_cast<int>(std::min<int64_t>(kBoatPollMs, remaining_ms)));
     }
     return false;
 }
@@ -196,18 +161,6 @@ bool wait_prompt_cleared(Navigator* nav, const char* node, int32_t timeout_ms)
 bool click_prompt(Navigator* nav, const char* entry_node, const char* click_node)
 {
     return RunTaskAndCheckNode(nav->maa_context, entry_node, click_node, "{}").value_or(false);
-}
-
-CallOutcome call_raft(Navigator* nav)
-{
-    if (!click_prompt(nav, kBoatCallEntryNode, kBoatCallNode)) {
-        return CallOutcome::NoPrompt;
-    }
-    if (wait_prompt_cleared(nav, kBoatCallTextNode, kBoatCallClearTimeoutMs)) {
-        SleepFor(kBoatSummonSettleMs);
-        return CallOutcome::Called;
-    }
-    return TaskStopping(nav->maa_context) ? CallOutcome::Stopped : CallOutcome::PromptStuck;
 }
 
 void release_touch_camera(Navigator* nav)
@@ -279,33 +232,27 @@ bool stage_expired(const BoatRideState& boat, int32_t timeout_ms)
     return ElapsedMs(boat.stage_started) > timeout_ms;
 }
 
-void note_progress(BoatStall* stall, const NaviPosition& pos, TimePoint now)
+void hop_if_stalled(Navigator* nav, BoatStall* stall)
 {
-    if (stall->pos && std::hypot(pos.x - (*stall->pos)[0], pos.y - (*stall->pos)[1]) < kBoatStallMoveWu) {
+    const NaviPosition& pos = *nav->position;
+    if (!pos.valid) {
         return;
     }
-    stall->pos = std::array<double, 2> { pos.x, pos.y };
-    stall->moved_at = now;
-}
-
-bool is_stalled(const BoatStall& stall, TimePoint now)
-{
-    return stall.pos.has_value() && ElapsedMs(stall.moved_at, now) >= kBoatStallMs;
-}
-
-void hop_forward(Navigator* nav)
-{
+    const TimePoint now = std::chrono::steady_clock::now();
+    if (!stall->pos || std::hypot(pos.x - (*stall->pos)[0], pos.y - (*stall->pos)[1]) >= kBoatStallMoveWu) {
+        stall->pos = std::array<double, 2> { pos.x, pos.y };
+        stall->moved_at = now;
+        return;
+    }
+    if (ElapsedMs(stall->moved_at, now) < kBoatStallMs) {
+        return;
+    }
+    LogInfo << "Boat walk stalled at the pier edge; hopping forward." << VAR(pos.x) << VAR(pos.y);
     MoveForward(nav->motion_controller);
     TriggerJumpSync(nav->input_backend, kActionJumpHoldMs);
     SleepFor(kBoatHopForwardMs);
     HoldPosition(nav->motion_controller);
-}
-
-void note_hop(BoatStall* stall, TimePoint now)
-{
-    ++stall->hops;
-    stall->hopped_at = now;
-    stall->moved_at = now;
+    stall->moved_at = std::chrono::steady_clock::now();
 }
 
 semantic_nodes::Result abandon_boat(Navigator* nav, const char* reason)
@@ -381,13 +328,18 @@ bool sense_departure(Navigator* nav, const BoatRideInfo& ride)
     return has_departed_dock(ride, *nav->position);
 }
 
-bool should_nudge_to_anchor(const BoatRideState& boat, const NaviPosition& pos)
+void nudge_toward_anchor(Navigator* nav, const BoatRideInfo& ride)
 {
-    if (boat.depart_clicked || !pos.valid) {
-        return false;
+    if (capture_strict_fix(nav) != FixRead::Valid) {
+        return;
     }
-    const double dist = distance_to(pos, boat.ride.board_anchor_x, boat.ride.board_anchor_y);
-    return dist > kBoatDepartNudgeMinDistWu && dist <= kBoatDepartNudgeMaxDistWu;
+    const double dist = distance_to(*nav->position, ride.board_anchor_x, ride.board_anchor_y);
+    if (dist <= kBoatDepartNudgeMinDistWu || dist > kBoatDepartNudgeMaxDistWu) {
+        return;
+    }
+    if (align_in_place_toward(nav, ride.board_anchor_x, ride.board_anchor_y)) {
+        pulse_forward(nav, dist);
+    }
 }
 
 semantic_nodes::Result enter_cruise(BoatRideState* boat, const char* evidence)
@@ -416,14 +368,14 @@ std::array<double, 2> small_trigger_nudge_target(const BoatRideInfo& ride)
     return { ride.from_shore_x + dx * ratio, ride.from_shore_y + dy * ratio };
 }
 
-bool track_cruise_arrival(Navigator* nav, BoatRideState* boat, double dock_dist)
+bool track_cruise_arrival(Navigator* nav, BoatRideState* boat)
 {
-    if (dock_dist > kBoatCruiseArriveWu) {
+    const NaviPosition& fix = *nav->position;
+    if (!fix.valid || distance_to(fix, boat->ride.arrive_anchor_x, boat->ride.arrive_anchor_y) > kBoatCruiseArriveWu) {
         boat->cruise_still_reads = 0;
         boat->cruise_last_pos.reset();
         return false;
     }
-    const NaviPosition& fix = *nav->position;
     const bool still =
         boat->cruise_last_pos && std::hypot(fix.x - (*boat->cruise_last_pos)[0], fix.y - (*boat->cruise_last_pos)[1]) <= kBoatCruiseStillWu;
     boat->cruise_still_reads = still ? boat->cruise_still_reads + 1 : 1;
@@ -462,10 +414,11 @@ bool wait_for_respawn(Navigator* nav)
 }
 
 // 放弃前也等到重生, 重规划才从岸上起算
-semantic_nodes::Result recover_from_shore_splash(Navigator* nav, const char* reason)
+semantic_nodes::Result recover_from_splash(Navigator* nav, const char* reason)
 {
     BoatRideState& boat = nav->runtime_state.semantic.boat;
-    LogWarn << "Black screen on the dock side; waiting for the shore respawn." << VAR(boat.ride.raft_uid) << VAR(reason);
+    LogWarn << "Black screen before departure; waiting for the shore respawn." << VAR(boat.ride.raft_uid) << VAR(reason);
+    nav->boat_board_scanner.reset();
     MarkRecovered(nav);
     const bool respawned = wait_for_respawn(nav);
     if (!respawned || boat.fell_retried) {
@@ -485,13 +438,13 @@ semantic_nodes::Result tick_settle_at_dock(Navigator* nav)
     }
     switch (step_walk_toward(nav, boat.ride.from_shore_x, boat.ride.from_shore_y, kBoatShoreArriveWu)) {
     case WalkStep::BlackScreen:
-        return recover_from_shore_splash(nav, "dock_settle_black_screen");
+        return recover_from_splash(nav, "dock_settle_black_screen");
     case WalkStep::Arrived:
         enter_stage(&boat, BoatStage::CallAtDock);
         return semantic_nodes::Handled();
     case WalkStep::Turning:
     case WalkStep::Underway:
-        return semantic_nodes::Pending();
+        break;
     }
     return semantic_nodes::Pending();
 }
@@ -500,7 +453,7 @@ semantic_nodes::Result note_empty_call_read(BoatRideState* boat)
 {
     ++boat->empty_call_reads;
     if (boat->empty_call_reads < kBoatCallEmptyReads) {
-        SleepFor(kBoatStagePollMs);
+        SleepFor(kBoatPollMs);
         return semantic_nodes::Pending();
     }
     if (needs_small_trigger_nudge(*boat)) {
@@ -521,24 +474,22 @@ semantic_nodes::Result tick_call_at_dock(Navigator* nav)
     if (boat.stage_attempts == 0 && boat.empty_call_reads == 0) {
         SleepFor(static_cast<int>(kBoatPromptFadeMs - ElapsedMs(boat.stage_started)));
     }
-    switch (call_raft(nav)) {
-    case CallOutcome::Called:
-        boat.called_raft = true;
+    const bool clicked = click_prompt(nav, kBoatCallEntryNode, kBoatCallNode);
+    if (!clicked) {
+        return note_empty_call_read(&boat);
+    }
+    const bool cleared = wait_prompt_cleared(nav, kBoatCallTextNode, kBoatCallClearTimeoutMs);
+    if (cleared) {
+        SleepFor(kBoatSummonSettleMs);
         LogInfo << "Boat called at the dock." << VAR(boat.ride.raft_uid) << VAR(boat.ride.dock_from_uid);
         enter_stage(&boat, BoatStage::WalkToApron);
         return semantic_nodes::Handled();
-    case CallOutcome::PromptStuck:
-        ++boat.stage_attempts;
-        if (boat.stage_attempts >= kBoatCallMaxClicks) {
-            return abandon_boat(nav, "call_prompt_persisted_after_click");
-        }
-        return semantic_nodes::Pending();
-    case CallOutcome::Stopped:
-        return semantic_nodes::Handled();
-    case CallOutcome::NoPrompt:
-        break;
     }
-    return note_empty_call_read(&boat);
+    ++boat.stage_attempts;
+    if (boat.stage_attempts < kBoatCallMaxClicks || TaskStopping(nav->maa_context)) {
+        return semantic_nodes::Pending();
+    }
+    return abandon_boat(nav, "call_prompt_persisted_after_click");
 }
 
 semantic_nodes::Result tick_small_trigger_nudge(Navigator* nav)
@@ -552,13 +503,13 @@ semantic_nodes::Result tick_small_trigger_nudge(Navigator* nav)
     const std::array<double, 2> target = small_trigger_nudge_target(boat.ride);
     switch (step_walk_toward(nav, target[0], target[1], kBoatSmallTriggerArriveWu)) {
     case WalkStep::BlackScreen:
-        return recover_from_shore_splash(nav, "nudge_black_screen");
+        return recover_from_splash(nav, "nudge_black_screen");
     case WalkStep::Arrived:
         enter_stage(&boat, BoatStage::CallAtDock);
         return semantic_nodes::Handled();
     case WalkStep::Turning:
     case WalkStep::Underway:
-        return semantic_nodes::Pending();
+        break;
     }
     return semantic_nodes::Pending();
 }
@@ -571,75 +522,15 @@ semantic_nodes::Result tick_walk_to_apron(Navigator* nav)
     }
     switch (step_walk_toward(nav, boat.ride.board_shore_x, boat.ride.board_shore_y, kBoatPierArriveWu)) {
     case WalkStep::BlackScreen:
-        return recover_from_shore_splash(nav, "apron_walk_black_screen");
-    case WalkStep::Turning:
-    case WalkStep::Underway:
-        return semantic_nodes::Pending();
+        return recover_from_splash(nav, "apron_walk_black_screen");
     case WalkStep::Arrived:
-        break;
-    }
-    if (boat.called_raft) {
         begin_boarding(nav);
         return semantic_nodes::Handled();
-    }
-    switch (call_raft(nav)) {
-    case CallOutcome::PromptStuck:
-        return abandon_boat(nav, "apron_late_call_prompt_persisted");
-    case CallOutcome::Stopped:
-        return semantic_nodes::Handled();
-    case CallOutcome::Called:
-        boat.called_raft = true;
-        LogInfo << "Boat called at the pier apron right before boarding." << VAR(boat.ride.raft_uid);
-        break;
-    case CallOutcome::NoPrompt:
+    case WalkStep::Turning:
+    case WalkStep::Underway:
         break;
     }
-    begin_boarding(nav);
-    return semantic_nodes::Handled();
-}
-
-semantic_nodes::Result recover_from_boarding_splash(Navigator* nav)
-{
-    BoatRideState& boat = nav->runtime_state.semantic.boat;
-    LogWarn << "Black screen while boarding; waiting for the shore respawn." << VAR(boat.ride.raft_uid) << VAR(boat.called_raft);
-    MarkRecovered(nav);
-    const bool respawned = wait_for_respawn(nav);
-    if (!respawned || boat.called_raft || boat.fell_retried) {
-        return abandon_boat(nav, "boarding_black_screen");
-    }
-    boat.fell_retried = true;
-    LogInfo << "Walking back to the dock to re-check the call prompt after falling in while boarding." << VAR(boat.ride.raft_uid);
-    enter_stage(&boat, BoatStage::SettleAtDock);
-    return semantic_nodes::Handled();
-}
-
-semantic_nodes::Result handle_board_stall(Navigator* nav, BoatRideState* boat)
-{
-    if (!nav->position->valid) {
-        return semantic_nodes::Pending();
-    }
-    const TimePoint now = std::chrono::steady_clock::now();
-    note_progress(&boat->stall, *nav->position, now);
-    if (!is_stalled(boat->stall, now)) {
-        return semantic_nodes::Pending();
-    }
-    if (boat->stall.hops == 0) {
-        LogInfo << "Boat boarding stalled at the pier edge; hopping onto the deck." << VAR(boat->ride.raft_uid) << VAR(nav->position->x)
-                << VAR(nav->position->y);
-        hop_forward(nav);
-        note_hop(&boat->stall, std::chrono::steady_clock::now());
-        return semantic_nodes::Pending();
-    }
-    if (boat->board_retreated || distance_to(*nav->position, boat->ride.from_shore_x, boat->ride.from_shore_y) <= kBoatRetreatMinDistWu) {
-        return semantic_nodes::Pending();
-    }
-    HoldPosition(nav->motion_controller);
-    nav->boat_board_scanner.reset();
-    boat->board_retreated = true;
-    LogInfo << "Boat boarding still stalled after a hop; stepping back to the dock to retry." << VAR(boat->ride.raft_uid)
-            << VAR(nav->position->x) << VAR(nav->position->y);
-    enter_stage(boat, BoatStage::BoardRetreat);
-    return semantic_nodes::Handled();
+    return semantic_nodes::Pending();
 }
 
 semantic_nodes::Result tick_board_to_anchor(Navigator* nav)
@@ -653,10 +544,9 @@ semantic_nodes::Result tick_board_to_anchor(Navigator* nav)
                 << VAR(nav->position->y);
         return finish_boarding(nav);
     }
-    switch (step_walk_toward(nav, boat.ride.board_anchor_x, boat.ride.board_anchor_y, kBoatAnchorArriveWu)) {
+    switch (step_walk_toward(nav, boat.ride.board_anchor_x, boat.ride.board_anchor_y, kBoatPierArriveWu)) {
     case WalkStep::BlackScreen:
-        nav->boat_board_scanner.reset();
-        return recover_from_boarding_splash(nav);
+        return recover_from_splash(nav, "boarding_black_screen");
     case WalkStep::Arrived:
         return finish_boarding(nav);
     case WalkStep::Turning:
@@ -664,26 +554,7 @@ semantic_nodes::Result tick_board_to_anchor(Navigator* nav)
     case WalkStep::Underway:
         break;
     }
-    return handle_board_stall(nav, &boat);
-}
-
-semantic_nodes::Result tick_board_retreat(Navigator* nav)
-{
-    BoatRideState& boat = nav->runtime_state.semantic.boat;
-    if (stage_expired(boat, kBoatRetreatTimeoutMs)) {
-        begin_boarding(nav);
-        return semantic_nodes::Handled();
-    }
-    switch (step_walk_toward(nav, boat.ride.from_shore_x, boat.ride.from_shore_y, kBoatPierArriveWu)) {
-    case WalkStep::BlackScreen:
-        return recover_from_shore_splash(nav, "boarding_retreat_black_screen");
-    case WalkStep::Arrived:
-        begin_boarding(nav);
-        return semantic_nodes::Handled();
-    case WalkStep::Turning:
-    case WalkStep::Underway:
-        return semantic_nodes::Pending();
-    }
+    hop_if_stalled(nav, &boat.stall);
     return semantic_nodes::Pending();
 }
 
@@ -691,46 +562,27 @@ semantic_nodes::Result tick_depart_click(Navigator* nav)
 {
     BoatRideState& boat = nav->runtime_state.semantic.boat;
     HoldPosition(nav->motion_controller);
-
     if (boat.depart_clicked) {
-        const bool departed = sense_departure(nav, boat.ride);
-        if (departed) {
-            return enter_cruise(&boat, "motion_after_earlier_click");
-        }
-    }
-    const bool clicked = click_prompt(nav, kBoatDepartEntryNode, kBoatDepartNode);
-    if (clicked) {
-        boat.depart_clicked = true;
-        boat.cruise_started = std::chrono::steady_clock::now();
-        if (wait_prompt_cleared(nav, kBoatDepartPromptNode, kBoatDepartClearTimeoutMs)) {
-            return enter_cruise(&boat, "prompt_cleared");
-        }
-        if (TaskStopping(nav->maa_context)) {
-            return semantic_nodes::Handled();
-        }
         const bool departed = sense_departure(nav, boat.ride);
         if (departed) {
             return enter_cruise(&boat, "motion_after_click");
         }
     }
-    if (!boat.depart_clicked) {
-        const FixRead read = capture_strict_fix(nav);
-        if (read == FixRead::Valid && has_departed_dock(boat.ride, *nav->position)) {
-            return enter_cruise(&boat, "motion_without_click");
-        }
-    }
-
-    ++boat.stage_attempts;
     if (boat.stage_attempts >= kBoatDepartMaxAttempts) {
         return abandon_boat(nav, "depart_prompt_missing_or_stuck");
     }
-    if (should_nudge_to_anchor(boat, *nav->position)) {
-        if (align_in_place_toward(nav, boat.ride.board_anchor_x, boat.ride.board_anchor_y)) {
-            pulse_forward(nav, distance_to(*nav->position, boat.ride.board_anchor_x, boat.ride.board_anchor_y));
-        }
-        return semantic_nodes::Pending();
+    ++boat.stage_attempts;
+    const bool clicked = click_prompt(nav, kBoatDepartEntryNode, kBoatDepartNode);
+    if (clicked) {
+        boat.depart_clicked = true;
+        boat.cruise_started = std::chrono::steady_clock::now();
+        const bool cleared = wait_prompt_cleared(nav, kBoatDepartPromptNode, kBoatDepartClearTimeoutMs);
+        return cleared ? enter_cruise(&boat, "prompt_cleared") : semantic_nodes::Pending();
     }
-    SleepFor(kBoatStagePollMs);
+    if (!boat.depart_clicked) {
+        nudge_toward_anchor(nav, boat.ride);
+    }
+    SleepFor(kBoatPollMs);
     return semantic_nodes::Pending();
 }
 
@@ -738,39 +590,24 @@ semantic_nodes::Result tick_cruise(Navigator* nav)
 {
     BoatRideState& boat = nav->runtime_state.semantic.boat;
     HoldPosition(nav->motion_controller);
-
+    if (capture_tracked_fix(nav) == FixRead::BlackScreen) {
+        return semantic_nodes::ConsumedFailure("boat_cruise_black_screen", "Black screen during boat cruise.");
+    }
     const int64_t elapsed_ms = ElapsedMs(boat.cruise_started);
     const int64_t expected_ms = static_cast<int64_t>(std::ceil(boat.ride.ride_s * 1000.0));
     const int64_t min_arrive_ms =
         std::max<int64_t>(kBoatCruiseMinArriveMs, std::llround(static_cast<double>(expected_ms) * kBoatCruiseMinArriveRatio));
-    const bool may_arrive = elapsed_ms >= min_arrive_ms;
-
-    FixRead read = capture_tracked_fix(nav);
-    if (read == FixRead::Lost && may_arrive) {
-        read = capture_fix_near_arrival(nav, boat.ride);
-    }
-    if (read == FixRead::BlackScreen) {
-        return semantic_nodes::ConsumedFailure("boat_cruise_black_screen", "Black screen during boat cruise.");
-    }
-    const double dock_dist = read == FixRead::Valid ? distance_to(*nav->position, boat.ride.arrive_anchor_x, boat.ride.arrive_anchor_y)
-                                                    : std::numeric_limits<double>::infinity();
-
     bool arrived = false;
-    if (may_arrive) {
-        arrived = track_cruise_arrival(nav, &boat, dock_dist);
+    if (elapsed_ms >= min_arrive_ms) {
+        arrived = track_cruise_arrival(nav, &boat);
     }
     if (!arrived && elapsed_ms >= expected_ms + kBoatCruiseExtraTimeoutMs) {
-        if (dock_dist > kBoatCruiseSoftArriveWu) {
-            return semantic_nodes::ConsumedFailure("boat_cruise_timeout", "Boat cruise timed out before reaching the destination dock.");
-        }
-        LogWarn << "Boat cruise hit the soft timeout near the destination; disembarking." << VAR(elapsed_ms) << VAR(dock_dist);
-        arrived = true;
+        return semantic_nodes::ConsumedFailure("boat_cruise_timeout", "Boat cruise timed out before reaching the destination dock.");
     }
     if (!arrived) {
-        SleepFor(kBoatStagePollMs);
+        SleepFor(kBoatPollMs);
         return semantic_nodes::Pending();
     }
-
     SleepFor(kBoatArriveSettleMs);
     const double deck_shift =
         std::hypot(boat.ride.disembark_deck_x - boat.ride.arrive_anchor_x, boat.ride.disembark_deck_y - boat.ride.arrive_anchor_y);
@@ -795,26 +632,9 @@ semantic_nodes::Result tick_disembark_deck(Navigator* nav)
         return semantic_nodes::Handled();
     case WalkStep::Turning:
     case WalkStep::Underway:
-        return semantic_nodes::Pending();
+        break;
     }
     return semantic_nodes::Pending();
-}
-
-void hop_if_stalled_on_pier(Navigator* nav, BoatRideState* boat)
-{
-    if (!nav->position->valid) {
-        return;
-    }
-    const TimePoint now = std::chrono::steady_clock::now();
-    note_progress(&boat->stall, *nav->position, now);
-    const bool cooled_down = boat->stall.hops == 0 || ElapsedMs(boat->stall.hopped_at, now) >= kBoatHopCooldownMs;
-    if (!is_stalled(boat->stall, now) || !cooled_down) {
-        return;
-    }
-    LogInfo << "Boat disembark stalled at the pier lip; hopping onto the shore." << VAR(boat->ride.raft_uid) << VAR(nav->position->x)
-            << VAR(nav->position->y);
-    hop_forward(nav);
-    note_hop(&boat->stall, std::chrono::steady_clock::now());
 }
 
 semantic_nodes::Result finish_ride(Navigator* nav)
@@ -837,15 +657,10 @@ semantic_nodes::Result finish_ride(Navigator* nav)
 semantic_nodes::Result tick_disembark_shore(Navigator* nav)
 {
     BoatRideState& boat = nav->runtime_state.semantic.boat;
-    const std::array<double, 2> target = disembark_target(boat.ride);
     if (stage_expired(boat, kBoatDisembarkTimeoutMs)) {
-        const bool near_shore = nav->position->valid && distance_to(*nav->position, target[0], target[1]) <= kBoatDisembarkSoftArriveWu;
-        if (!near_shore) {
-            return semantic_nodes::ConsumedFailure("boat_disembark_timeout", "Timed out disembarking onto the destination shore.");
-        }
-        LogWarn << "Boat disembark hit the soft timeout near the shore; completing the ride." << VAR(boat.ride.raft_uid);
-        return finish_ride(nav);
+        return semantic_nodes::ConsumedFailure("boat_disembark_timeout", "Timed out disembarking onto the destination shore.");
     }
+    const std::array<double, 2> target = disembark_target(boat.ride);
     switch (step_walk_toward(nav, target[0], target[1], kBoatShoreArriveWu)) {
     case WalkStep::BlackScreen:
         return semantic_nodes::ConsumedFailure("boat_disembark_black_screen", "Black screen while disembarking.");
@@ -856,7 +671,7 @@ semantic_nodes::Result tick_disembark_shore(Navigator* nav)
     case WalkStep::Underway:
         break;
     }
-    hop_if_stalled_on_pier(nav, &boat);
+    hop_if_stalled(nav, &boat.stall);
     return semantic_nodes::Pending();
 }
 
@@ -901,8 +716,6 @@ semantic_nodes::Result TickBoatRide(Navigator* nav)
         return tick_walk_to_apron(nav);
     case BoatStage::BoardToAnchor:
         return tick_board_to_anchor(nav);
-    case BoatStage::BoardRetreat:
-        return tick_board_retreat(nav);
     case BoatStage::DepartClick:
         return tick_depart_click(nav);
     case BoatStage::Cruise:
