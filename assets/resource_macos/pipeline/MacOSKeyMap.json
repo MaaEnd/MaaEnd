@@ -282,14 +282,6 @@
             }
         }
     },
-    "RestaurantRuntimeNextKitchen": {
-        "action": {
-            "type": "ClickKey",
-            "param": {
-                "key": 14
-            }
-        }
-    },
     "SeizeDeliveryJobsPressEscAfterMatch": {
         "action": {
             "type": "ClickKey",
