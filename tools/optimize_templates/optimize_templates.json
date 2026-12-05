@@ -2795,5 +2795,17 @@
     "resource/image/PullCountCalculator/QuotaExchange.Template": "75f7b84160f8bb00cd359ce42cd0f62e330c01a419e87a6c0d75989fa1497abc",
     "resource/image/StashBackpack/DiscardBack": "31744f7cc13583199380df64d0551c41c0417502087521e152bf0cc891fbb94f",
     "resource/image/StashBackpack/DiscardEntry": "5de75659b7ce398c2ed7e1e6f7414080138d30b8c29e84c13cc5477d9f4e1748",
-    "resource/image/StashBackpack/DiscardSelected": "704ba2a3409c0708119aa52394f5f153506ff16afa941f358c05937ce0895088"
+    "resource/image/StashBackpack/DiscardSelected": "704ba2a3409c0708119aa52394f5f153506ff16afa941f358c05937ce0895088",
+    "resource/image/SceneManager/RegionalOverview/YuanyuanManorInnInactive": "63a9027bb0bdd44001fb110b67343effe365e90923318d1b42856d889924ee55",
+    "resource/image/SceneManager/RegionalOverview/YuanyuanManorInnWuling": "cdfe7f76f19a077ad5af8ff2ca5056f17f2acac6eeed2a3691840266c969167e",
+    "resource/image/YuanyuanManor/PantryShop/StoreInRegionUnchecked": "b25ea0f60f0ac17868d7847b9a4ad4dbe536cf8d820b21cc5db7153155380706",
+    "resource/image/YuanyuanManor/PantryShop/Refresh": "8f084b864e7cf052cc3b461f25e50b559da5bd9facb38112a577d3a3409a5c88",
+    "resource/image/YuanyuanManor/PantryShop/CheckGoods": "75b84384003958da648c9cab26d4dc071ba614e3f15ade86f648919b3d95b647",
+    "resource/image/YuanyuanManor/PantryShop/StoreInRegionChecked": "56b3f22f86b58708d693ba4b0f691f1f1e91c45463ba65f2a0dab68093435486",
+    "resource/image/YuanyuanManor/Innkeeping/OpenTheInn": "27d69db6fdc8bdc17f0a4d9506e2533d44ddaaac9b1ab8667e45e1d349e477e7",
+    "resource/image/YuanyuanManor/Innkeeping/EmphaticMark": "ffce389929163f8b06016378d93a8a70e11b48e889b4912836d56754bb432ebd",
+    "resource/image/YuanyuanManor/Innkeeping/ResetChefs": "52997a2637a9008a967016474da914d4b8641a087dcd1ddacd2a4d221b8df5e4",
+    "resource/image/YuanyuanManor/Innkeeping/TabIndicator": "5d1a3da3880dfa8b83d3d05d36d825ba00f123c6df639d56c35c7aa6f004402e",
+    "resource/image/YuanyuanManor/Innkeeping/MenuFilter": "0540bdb88be02d53280877d3b35505f01975c78bcafce20c85e5517eae543605",
+    "resource/image/EssenceFilter/ThumbWishlist": "02be96c7d5d58f37795fc98113a5cd639ef764d69254c4d2a0d505c0c09b49df"
 }
