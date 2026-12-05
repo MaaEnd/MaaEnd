@@ -8,6 +8,7 @@
     },
     "__AccountSwitchAtLoginScreen": {
         "desc": "已在登录界面，等待加载完成",
+        "max_hit": 100,
         "recognition": {
             "type": "TemplateMatch",
             "param": {
@@ -26,8 +27,52 @@
             "[JumpBack]__ScenePrivateCloseLoginAnnouncement",
             "__AccountSwitchClickLogout",
             "__AccountSwitchAtLoginScreenDialogShow",
+            "[JumpBack]__AccountSwitchNetworkErrorConfirm",
             "__AccountSwitchAtLoginScreen"
         ]
+    },
+    "__AccountSwitchNetworkErrorConfirm": {
+        "desc": "登录界面网络错误弹窗，点确认重试",
+        "max_hit": 10,
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [
+                    300,
+                    290,
+                    680,
+                    110
+                ],
+                // 获取游戏配置失败，请检查网络状态后重试
+                "expected": [
+                    // @i18n-skip
+                    "请检查网络状态后重试",
+                    "請檢查網路狀態後重試",
+                    "(?i)Please\\s*check\\s*network\\s*connection\\s*and\\s*try\\s*again",
+                    "ネットワークの接続状態を確認して再試行してください",
+                    "네트워크\\s*상태를\\s*확인한\\s*후\\s*다시\\s*시도해\\s*주세요"
+                ]
+            },
+            {
+                "recognition": "OCR",
+                "roi": [
+                    540,
+                    400,
+                    200,
+                    60
+                ],
+                "expected": [
+                    "确认",
+                    "確定",
+                    "(?i)Confirm",
+                    "확인"
+                ]
+            }
+        ],
+        "box_index": 1,
+        "pre_wait_freezes": 100,
+        "action": "Click"
     },
     "__AccountSwitchAtLoginScreenDialogShow": {
         "desc": "在登陆界面，显示对话框",
