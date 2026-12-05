@@ -17,7 +17,8 @@
         "recognition": "And",
         "all_of": [
             "RefreshText",
-            "CreditShoppingRefreshReserveCreditGate"
+            "CreditShoppingRefreshReserveCreditGate",
+            "CreditShoppingRefreshCanAfford"
         ],
         "box_index": 0,
         "action": "Click",

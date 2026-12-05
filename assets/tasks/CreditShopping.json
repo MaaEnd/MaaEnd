@@ -1695,7 +1695,8 @@
                         "CreditShoppingRefreshBalanceGate": {
                             "next": [
                                 "CreditShoppingPrudentRefresh",
-                                "RefreshItem"
+                                "RefreshItem",
+                                "CreditShoppingNothingToBuy"
                             ],
                             "focus": {
                                 "Node.Recognition.Succeeded": "$task.CreditShopping.prudent_refresh_triggered"
