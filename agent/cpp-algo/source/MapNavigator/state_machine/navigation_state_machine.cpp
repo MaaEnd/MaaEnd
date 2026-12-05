@@ -233,6 +233,11 @@ CaptureParts CapturePartsOf(const Navigator& nav)
     };
 }
 
+void MarkRecovered(Navigator* nav)
+{
+    nav->recovered = true;
+}
+
 bool RunNavigator(Navigator* nav)
 {
     latency::BeginRun(&nav->process->latency);

@@ -54,6 +54,18 @@ const ZIPLINE_INCIDENT_TEXT = Object.freeze({
   zipline_replan_requested: "滑索阶段机请求重新规划路线",
 });
 
+const START_FLOOR_SOURCE_TEXT = Object.freeze({
+  arrival: "上次到达面",
+  spawn: "传送落点",
+});
+
+const START_FLOOR_VERDICT_TEXT = Object.freeze({
+  accepted: "已采用",
+  single_deck: "脚下只有一层，未采用",
+  no_matching_deck: "脚下没有对应的层，未采用",
+  tier_floor_conflict: "与小地图分层冲突，未采用",
+});
+
 function timestampOf(line) {
   const match = /^\[([^\]]+)\]/.exec(line);
   return match ? match[1] : "";
@@ -393,6 +405,16 @@ function addDecision(run, kind, line, detail = {}) {
   appendLogItem(run, "decisions", {kind, timestamp: timestampOf(line), ...detail});
 }
 
+function addStartFloorHint(run, line) {
+  const source = valueOf(line, "source") || "";
+  const verdict = valueOf(line, "gated.verdict") || "";
+  const height = numberValue(line, "*hint");
+  const value = Number.isFinite(height) ? ` ${height.toFixed(3)}` : "";
+  addDecision(run, "start-floor", line, {
+    text: `起跑层提示：${START_FLOOR_SOURCE_TEXT[source] || source}${value}，${START_FLOOR_VERDICT_TEXT[verdict] || verdict}`,
+  });
+}
+
 function addZiplineIncident(run, line) {
   const reason = valueOf(line, "reason") || "";
   const position = [numberValue(line, "ctx.position->x"), numberValue(line, "ctx.position->y")];
@@ -700,7 +722,8 @@ export function parseMapNavigatorLog(text, sourceName = "maafw.log") {
       current.zone ||= valueOf(line, "navmesh_zone") || "";
     } else if (line.includes("Global authored route unavailable; replaying authored hints.")) {
       addDecision(current, "authored-replay", line, {text: "整段直达失败，回放作者路径并逐段规划"});
-    } else if (line.includes("NavRunController soft replan.")) markObservedReplan(current, line);
+    } else if (line.includes("Start floor hint.")) addStartFloorHint(current, line);
+    else if (line.includes("NavRunController soft replan.")) markObservedReplan(current, line);
     else if (line.includes("zipline/begin ")) rememberZiplineHop(current, line);
     else if (line.includes("zipline/fired ")) fireZipline(current, line);
     else if (line.includes("zipline/classified ")) classifyZiplineRide(current, line);
