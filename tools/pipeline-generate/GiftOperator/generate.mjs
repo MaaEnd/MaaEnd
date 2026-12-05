@@ -47,6 +47,7 @@ if (!data.operators || Object.keys(data.operators).length === 0) {
 const task = openDocument("assets/tasks/GiftOperator.json");
 const nodes = openDocument("assets/resource/pipeline/GiftOperator/Operator/Operator.json");
 const send = openDocument("assets/resource/pipeline/GiftOperator/Operator/GiftOperatorSend.json");
+const sendEnable = openDocument("assets/resource/pipeline/GiftOperator/Operator/GiftOperatorSendEnableOverride.json");
 const sendMain = openDocument("assets/resource/pipeline/GiftOperator/GiftOperatorSendALLMain.json");
 const contact = openDocument("assets/resource/pipeline/GiftOperator/GiftOperatorContact.json");
 const messages = Object.fromEntries(
@@ -136,6 +137,16 @@ for (const [
     ].filter((resource) => !existsSync(resolve(repoRoot, "assets", resource, "image", template[0])));
     if (missingResources.length) avatars.push({id, template: template[0], resources: missingResources});
 
+    //本区域为批量送礼自动化生成区域
+    //涉及文件路径：assets\resource\pipeline\GiftOperator\
+    //涉及文件和节点：
+    //*****  GiftOperatorSend.json  ******/
+    //新增GiftOperatorSendSelect_<Name>
+    //*****  GiftOperatorSendEnableOverride.json  ******/
+    //新增GiftOperatorSendEnable_<Name> 和 GiftOperatorSendSearch_<Name>
+    //*****  GiftOperatorSendAllMain.json  ******/
+    //GiftOperatorSendAllMain：新增GiftOperatorSendSelect_<Name>
+    //GiftOperatorSendALLEnableOperatorNodesMain和GiftOperatorSendALLClearEnableHitCount：新增GiftOperatorSendEnable_<Name>
     const nodeName = `GiftOperatorSelect_${name}`;
     if (!Object.hasOwn(nodes.value, nodeName)) {
         insert(nodes, [nodeName], {
@@ -175,6 +186,77 @@ for (const [
         );
     }
     const sendNodeName = `GiftOperatorSendSelect_${name}`;
+    const enableSearchNodeName = `GiftOperatorSendSearch_${name}`;
+    const enableNodeName = `GiftOperatorSendEnable_${name}`;
+    // 启用节点只负责串到头像搜索节点，避免在同一轮候选识别中直接扫描全部干员。
+    if (!Object.hasOwn(sendEnable.value, enableNodeName)) {
+        insert(sendEnable, [enableNodeName], {
+            max_hit: 1,
+            pre_delay: 0,
+            post_delay: 0,
+            rate_limit: 0,
+            next: [
+                enableSearchNodeName,
+                `GiftOperatorSendALLEnableOperatorFail`,
+            ],
+        });
+    }
+    // 搜索节点命中当前干员头像后启用其送礼名单节点。
+    if (!Object.hasOwn(sendEnable.value, enableSearchNodeName)) {
+        insert(sendEnable, [enableSearchNodeName], {
+            max_hit: 1,
+            recognition: {
+                type: "TemplateMatch",
+                param: {template, green_mask: true},
+            },
+            pre_delay: 0,
+            action: {
+                type: "Custom",
+                param: {
+                    custom_action: "PipelineOverride",
+                    custom_action_param: {patch: {[sendNodeName]: {enabled: true}}},
+                },
+            },
+            post_delay: 0,
+            rate_limit: 0,
+        });
+    }
+    // JumpBack 让每个干员头像依次参与当前界面的识别；缺失引用时插入列表头部。
+    const enableNext = sendMain.value.GiftOperatorSendALLEnableOperatorNodesMain.next;
+    const enableReference = `[JumpBack]${enableNodeName}`;
+    if (!enableNext.includes(enableReference)) {
+        insert(
+            sendMain,
+            [
+                "GiftOperatorSendALLEnableOperatorNodesMain",
+                "next",
+            ],
+            [
+                enableReference,
+                ...enableNext,
+            ],
+        );
+    }
+    // 每轮进入激活流程前清空启用节点的命中计数，允许下一轮重新扫描。
+    const enableClearNode = sendMain.value.GiftOperatorSendALLClearEnableHitCount.action.param.custom_action_param.nodes;
+    const enableClearReference = `${enableNodeName}`;
+    if (!enableClearNode.includes(enableClearReference)) {
+        insert(
+            sendMain,
+            [
+                "GiftOperatorSendALLClearEnableHitCount",
+                "action",
+                "param",
+                "custom_action_param",
+                "nodes",
+            ],
+            [
+                enableNodeName,
+                ...enableClearNode,
+            ],
+        );
+    }
+    // 名单节点写入头像模板和干员名称，并在首次使用时追加到完整名单。
     if (!Object.hasOwn(send.value, sendNodeName)) {
         insert(send, [sendNodeName], {
             enabled: false,
@@ -215,6 +297,7 @@ for (const [
             ],
         );
     }
+    //*******************批量送礼自动化生成结束***************
     const label = entry.label.slice(1);
     for (const locale of locales) {
         if (!Object.hasOwn(messages[locale].value, label)) {

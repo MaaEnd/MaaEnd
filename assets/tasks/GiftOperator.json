@@ -149,6 +149,9 @@
                         "GiftOperatorSendAllMain": {
                             "enabled": true
                         },
+                        "GiftOperatorSendALLEnableOperatorNodesMain": {
+                            "enabled": true
+                        },
                         // 批量续行：离开对话接名单、找不到人换下一名；单轮终点关闭
                         "GiftOperatorSendALLSuccess": {
                             "enabled": true
@@ -178,6 +181,9 @@
                             "enabled": true
                         },
                         "GiftOperatorSendAllMain": {
+                            "enabled": true
+                        },
+                        "GiftOperatorSendALLEnableOperatorNodesMain": {
                             "enabled": true
                         },
                         // 批量续行：离开对话接名单、找不到人换下一名；单轮终点关闭
