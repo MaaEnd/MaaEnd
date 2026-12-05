@@ -7,10 +7,25 @@
         "rate_limit": 0,
         "next": [
             "__ScenePrivateCloseADBExit",
+            "__ScenePrivateAnyEnterWorldSuccess",
+            // OCR 识别已知界面快速返回
+            // 1. 通用返回的延迟较长，反复使用通用返回的用时过长
+            // 2. maafw 有 batch OCR 优化，增添节点不会增加 OCR 推理次数
+            // 3. 若任意 OCR 命中，则可跳过通用返回前的其他模板匹配，节约性能
+            // 要求节点 And 内联识别的第一条是 OCR
             "__ScenePrivateMenuListLoadingEnterWorld",
             "__ScenePrivateMenuListEnterWorld",
+            "[JumpBack]__ScenePrivateMenuRegionalDevelopmentView2EnterMenuRegionalDevelopment",
+            "[JumpBack]__ScenePrivateMenuRegionalDevelopmentAnyExit",
+            "[JumpBack]__ScenePrivateMenuMissionExit",
+            "[JumpBack]__ScenePrivateMenuEventExit",
+            "[JumpBack]__ScenePrivateMenuValuablesExit",
+            "[JumpBack]__ScenePrivateMenuOperationalManualExit",
+            "[JumpBack]__ScenePrivateMenuFriendsExit",
+            "[JumpBack]__ScenePrivateMenuEmailExit",
+            "[JumpBack]__ScenePrivateMenuShopExit",
             "__ScenePrivateTrialOfSwordmancyEnterWorld",
-            "__ScenePrivateAnyEnterWorldSuccess",
+            // 处理一些边界情况
             "[JumpBack]__ScenePrivateCloudWebLogin",
             "[JumpBack]__ScenePrivateLogin",
             "[JumpBack]SceneNoticeRewardsUpgrade",
