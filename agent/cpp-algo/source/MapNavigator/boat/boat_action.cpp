@@ -100,6 +100,13 @@ enum class WalkStep
     BlackScreen,
 };
 
+enum class PromptRead
+{
+    Hit,
+    Miss,
+    Unreadable,
+};
+
 double distance_to(const NaviPosition& pos, double x, double y)
 {
     return std::hypot(x - pos.x, y - pos.y);
@@ -131,22 +138,25 @@ FixRead capture_tracked_fix(Navigator* nav)
     return mark_fix_lost(nav);
 }
 
-bool prompt_on_screen(Navigator* nav, const char* node)
+PromptRead read_prompt(Navigator* nav, const char* node)
 {
     ScopedImageBuffer image;
     if (!CaptureFreshFrame(nav->input_backend->ctrl, image.Get())) {
-        return false;
+        LogWarn << "Boat prompt frame capture failed." << VAR(node);
+        return PromptRead::Unreadable;
     }
     NodeSighting sighting {};
-    const bool recognized = RunRecognitionNode(nav->maa_context, node, "{}", image.Get(), &sighting);
-    return recognized && sighting.hit;
+    if (!RunRecognitionNode(nav->maa_context, node, "{}", image.Get(), &sighting)) {
+        return PromptRead::Unreadable;
+    }
+    return sighting.hit ? PromptRead::Hit : PromptRead::Miss;
 }
 
 bool wait_prompt_cleared(Navigator* nav, const char* node, int32_t timeout_ms)
 {
     const TimePoint started = std::chrono::steady_clock::now();
     while (!TaskStopping(nav->maa_context)) {
-        if (!prompt_on_screen(nav, node)) {
+        if (read_prompt(nav, node) == PromptRead::Miss) {
             return true;
         }
         const int64_t remaining_ms = timeout_ms - ElapsedMs(started);
@@ -383,7 +393,7 @@ bool track_cruise_arrival(Navigator* nav, BoatRideState* boat)
     if (boat->cruise_still_reads >= kBoatCruiseStillReads) {
         return true;
     }
-    return prompt_on_screen(nav, kBoatDepartPromptNode);
+    return read_prompt(nav, kBoatDepartPromptNode) == PromptRead::Hit;
 }
 
 std::array<double, 2> disembark_target(const BoatRideInfo& ride)

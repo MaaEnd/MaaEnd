@@ -4056,7 +4056,7 @@ RecastPlanResult plan_locked(RecastNavEngine* engine, const PlanScope& scope, co
             if (!scope.hopping && !scope.boating
                 && (dg.failure == RouteFailure::Disconnected || dg.failure == RouteFailure::GoalUnreachable
                     || dg.failure == RouteFailure::NoUnblockedDeckNearGoal || dg.failure == RouteFailure::TargetDeckUnreachable)) {
-                const uint32_t peer = resolve_goal_region(engine->grid, *gz, zone_opens, zc, goal, *gs, region);
+                const uint32_t peer = gdk.has_value() ? region : resolve_goal_region(engine->grid, *gz, zone_opens, zc, goal, *gs, region);
                 info.reset();
                 if (std::optional<RecastPlanResult> boated =
                         try_boats(engine, scope, req, zone_id, region, peer, std::numeric_limits<double>::infinity(), 4)) {
