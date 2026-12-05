@@ -277,6 +277,7 @@
     "visitfriends.mfg_cabin_assist": "製造艙助力",
     "visitfriends.no_assist_enabled": "需要至少選擇一個助力方式",
     "windowocclusion.detected": "<span style=\"color: red; font-weight: bold;\">偵測到以下程式的視窗遮擋了遊戲畫面：%s，會影響辨識，請關閉或移開該視窗後重試</span>",
+    "yuanyuanmanor.order_stop_dispatch": "經營即將結束，停止派單",
     "ziplineimport.android_unsupported": "Android 端暫不支援匯入/更新滑索座標",
     "ziplineimport.captured_done": "UID %s：滑索匯入完成：已擷取 %d 張地圖、共 %d 處滑索架",
     "ziplineimport.login_ok": "登入成功，正在匯入/更新滑索",
