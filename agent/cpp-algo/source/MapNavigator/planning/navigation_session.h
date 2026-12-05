@@ -22,6 +22,7 @@ enum class NaviPhase
     WaitFind,
     WaitJumpPad,
     WaitRope,
+    WaitBoat,
     Finished,
     Failed,
 };
@@ -75,6 +76,7 @@ std::optional<double> WalkedFloorY(const Session& session, const NaviPosition& p
 std::optional<size_t> CanonicalIndexAtCurrent(const Session& session);
 std::optional<size_t> CanonicalIndexAtCurrentPath(const Session& session, size_t index);
 std::optional<double> LandedTowerDeckY(const Session& session, const NaviPosition& position);
+bool RouteAheadHasBoatRide(const Session& session);
 
 bool FinalSuccessReady(const Session& session, const NaviPosition& position);
 void CommitFinalSuccess(Session* session, const NaviPosition& position, const char* reason);

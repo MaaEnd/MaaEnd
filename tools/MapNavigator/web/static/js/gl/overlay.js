@@ -1108,6 +1108,7 @@ export class Overlay {
    *   @param {number[][][]} [astar.walkSegments] runtime-expanded walking polylines
    *   @param {Array<{from:number[],to:number[]}>} [astar.ziplineSegments] selected zipline hops
    *   @param {Array<{from:number[],to:number[]}>} [astar.ropeSegments] rope lifts ridden upwards
+   *   @param {Array<{from:number[],to:number[]}>} [astar.boatSegments] bamboo-raft crossings
    * @returns {void}
    */
   _drawAstarPreview(camera, astar) {
@@ -1115,7 +1116,8 @@ export class Overlay {
     const previewPoints = astar.previewPoints || [];
     const walkSegments = astar.walkSegments || [];
     const ziplineSegments = astar.ziplineSegments || [];
-    const usesRuntimeSegments = walkSegments.length > 0 || ziplineSegments.length > 0;
+    const boatSegments = astar.boatSegments || [];
+    const usesRuntimeSegments = walkSegments.length > 0 || ziplineSegments.length > 0 || boatSegments.length > 0;
 
     if (astar.showPlannedPath !== false && previewPoints.length >= 2) {
       ctx.save();
@@ -1148,6 +1150,8 @@ export class Overlay {
     this._drawZiplineSegments(camera, ziplineSegments);
 
     this._drawRopeSegments(camera, astar.ropeSegments || []);
+
+    this._drawBoatSegments(camera, boatSegments);
 
     this._drawBlindWalks(camera, astar.blindWalks || []);
 
@@ -1285,6 +1289,66 @@ export class Overlay {
       ctx.closePath();
       ctx.fillStyle = "#ffffff";
       ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Draw bamboo-raft crossings as dashed teal water-crossing lines with dock markers.
+   * @param {Camera} camera
+   * @param {Array<{from:number[],to:number[]}>} segments
+   * @returns {void}
+   */
+  _drawBoatSegments(camera, segments) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (const segment of segments) {
+      if (!segment.from || !segment.to) continue;
+      const [x1, y1] = camera.worldToCanvas(segment.from[0], segment.from[1]);
+      const [x2, y2] = camera.worldToCanvas(segment.to[0], segment.to[1]);
+
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.5)";
+      ctx.lineWidth = 6.5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.strokeStyle = "#14b8a6";
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      const arrowX = x1 + (x2 - x1) * 0.55;
+      const arrowY = y1 + (y2 - y1) * 0.55;
+      const arrowSize = 7;
+      ctx.beginPath();
+      ctx.moveTo(arrowX + Math.cos(angle) * arrowSize, arrowY + Math.sin(angle) * arrowSize);
+      ctx.lineTo(arrowX + Math.cos(angle + 2.5) * arrowSize, arrowY + Math.sin(angle + 2.5) * arrowSize);
+      ctx.lineTo(arrowX + Math.cos(angle - 2.5) * arrowSize, arrowY + Math.sin(angle - 2.5) * arrowSize);
+      ctx.closePath();
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+
+      for (const [px, py] of [
+        [x1, y1],
+        [x2, y2],
+      ]) {
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, Math.PI * 2);
+        ctx.fillStyle = "#14b8a6";
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+      }
     }
     ctx.restore();
   }

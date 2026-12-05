@@ -32,6 +32,7 @@ namespace mapnavigator
     X(DIG)                   \
     X(FIND)                  \
     X(ZIPLINE)               \
+    X(BOAT)                  \
     X(TRIGGER)
 
 enum class ActionType
@@ -45,7 +46,7 @@ enum class ActionType
 struct ActionTraits
 {
     bool strict_arrival = false;     // 线路上的 strict_arrival 只能再加严
-    bool settles_at_arrival = false; // 进圈后末端纠正到位才验收, 除 INTERACT 外只对线路明写 strict_arrival 的点
+    bool settles_at_arrival = false; // 进圈后末端纠正到位才验收, 除 INTERACT 和 BOAT 外只对线路明写 strict_arrival 的点
     bool walk_approach = false;
     bool walk_at_startup = false;    // 起步位移还没确认也允许走路
     double commit_distance = 0.0;    // 判定圈下限 px, 0 = 不放宽
@@ -62,6 +63,29 @@ struct RopeRideInfo
     uint32_t uid = 0;
     double ride_s = 0.0;
     double top_height = 0.0;
+};
+
+// 在本岸码头叫船坐到对岸, ride_s 是预计航行秒数
+struct BoatRideInfo
+{
+    uint32_t raft_uid = 0;
+    uint32_t dock_from_uid = 0;
+    uint32_t dock_to_uid = 0;
+    uint32_t flags = 0;
+    double from_shore_x = 0.0;
+    double from_shore_y = 0.0;
+    double board_shore_x = 0.0;
+    double board_shore_y = 0.0;
+    double board_anchor_x = 0.0;
+    double board_anchor_y = 0.0;
+    double arrive_anchor_x = 0.0;
+    double arrive_anchor_y = 0.0;
+    double disembark_deck_x = 0.0;
+    double disembark_deck_y = 0.0;
+    double to_shore_x = 0.0;
+    double to_shore_y = 0.0;
+    double to_height = 0.0;
+    double ride_s = 0.0;
 };
 
 // 圆心是 zone_id 区内坐标, 只对同区规划生效
@@ -123,6 +147,9 @@ struct Waypoint
     std::optional<RopeRideInfo> rope_ride;
     // 绳顶落脚点, 坐完升降索即算到达
     bool rope_top = false;
+    std::optional<BoatRideInfo> boat_ride;
+    // 对岸码头落脚点, 下船到达后即算完成
+    bool boat_landing = false;
     // 展开来源在作者 path 中的段首下标, 作者原点和运行时生成的点为 max
     size_t authored_group_begin = std::numeric_limits<size_t>::max();
 };

@@ -1699,6 +1699,10 @@ void join_tail(RecastPlanResult* joined, const RecastPlanResult& b, size_t base,
         rope.index += base;
         r.ropes.push_back(rope);
     }
+    for (BoatRide boat : b.boats) {
+        boat.index += base;
+        r.boats.push_back(boat);
+    }
     r.snap_goal = b.snap_goal;
     r.warnings.insert(r.warnings.end(), b.warnings.begin(), b.warnings.end());
     r.warnings.push_back(warning);
@@ -1733,6 +1737,28 @@ RecastPlanResult join_rope_hop(RecastPlanResult a, const RecastPlanResult& b, co
           .uid = rope.uid_bottom,
           .ride_s = static_cast<double>(rope.ride_s) });
     join_tail(&r, b, base, "rope ride to another layer");
+    return r;
+}
+
+RecastPlanResult join_boat_hop(RecastPlanResult a, const RecastPlanResult& b, const FieldsBoatRec& boat)
+{
+    const size_t base = a.points.size();
+    const double total_cost = a.length + static_cast<double>(boat.cost_px) + b.length;
+    RecastPlanResult r = join_head(std::move(a), b);
+    r.length = total_cost;
+    r.boats.push_back(
+        { .index = base,
+          .raft_uid = boat.raft_uid,
+          .dock_from_uid = boat.dock_from_uid,
+          .dock_to_uid = boat.dock_to_uid,
+          .flags = boat.flags,
+          .board_shore = { .x = static_cast<double>(boat.board_shore_x), .y = static_cast<double>(boat.board_shore_y) },
+          .board_anchor = { .x = static_cast<double>(boat.board_anchor_x), .y = static_cast<double>(boat.board_anchor_y) },
+          .arrive_anchor = { .x = static_cast<double>(boat.arrive_anchor_x), .y = static_cast<double>(boat.arrive_anchor_y) },
+          .disembark_deck = { .x = static_cast<double>(boat.disembark_deck_x), .y = static_cast<double>(boat.disembark_deck_y) },
+          .to_height = static_cast<double>(boat.to_shore.h),
+          .ride_s = static_cast<double>(boat.ride_s) });
+    join_tail(&r, b, base, "boat ride across water");
     return r;
 }
 
@@ -3213,8 +3239,10 @@ struct PlanScope
 {
     MaaContext* stop_context = nullptr;
     const std::vector<uint32_t>* rope_off = nullptr;
+    const std::vector<uint32_t>* boat_off = nullptr;
     bool hopping = false; // 正在规划跨类下落的两段, 它们自己不再往下接
     bool roping = false;  // 正在规划升降索的两段, 它们自己不再接升降索
+    bool boating = false; // 正在规划竹筏链的步行腿, 不再嵌套接竹筏
 };
 
 bool plan_stopping(MaaContext* context)
@@ -3585,6 +3613,180 @@ std::optional<RecastPlanResult> try_ropes(
     return best;
 }
 
+// 先按起终点所在类枚举 1～2 跳竹筏链, 再规划各段步行腿, 只在总代价低于 best_cost 时返回
+std::optional<RecastPlanResult> try_boats(
+    RecastNavEngine* engine,
+    const BaseNavPack& pack,
+    const BaseNavPlanner& planner,
+    const PlanScope& scope,
+    const RecastPlanRequest& req,
+    uint16_t zone_id,
+    uint32_t start_region,
+    uint32_t goal_region,
+    double best_cost,
+    size_t max_tries)
+{
+    const std::span<const FieldsBoatRec> recs = FieldsBoatsOfZone(*engine->fields, zone_id);
+    if (scope.boat_off == nullptr || scope.boating || scope.hopping || scope.roping || recs.empty()) {
+        return std::nullopt;
+    }
+    const WorldPoint& start = req.start;
+    const WorldPoint& goal = req.goal;
+
+    struct ChainCand
+    {
+        double bound = 0.0;
+        const FieldsBoatRec* first = nullptr;
+        const FieldsBoatRec* second = nullptr;
+    };
+
+    std::vector<ChainCand> cands;
+    for (const FieldsBoatRec& r1 : recs) {
+        if (r1.from_shore.rid != start_region || listed_uid(*scope.boat_off, r1.raft_uid)) {
+            continue;
+        }
+        const WorldPoint f1 = link_side_centre(r1.from_shore);
+        const WorldPoint t1 = link_side_centre(r1.to_shore);
+        const double d_start = std::hypot(f1.x - start.x, f1.y - start.y);
+        if (r1.to_shore.rid == goal_region) {
+            const double bound = d_start + static_cast<double>(r1.cost_px) + std::hypot(goal.x - t1.x, goal.y - t1.y);
+            if (bound < best_cost) {
+                cands.push_back({ .bound = bound, .first = &r1, .second = nullptr });
+            }
+        }
+        for (const FieldsBoatRec& r2 : recs) {
+            if (r2.from_shore.rid != r1.to_shore.rid || r2.to_shore.rid != goal_region || r2.raft_uid == r1.raft_uid
+                || listed_uid(*scope.boat_off, r2.raft_uid)) {
+                continue;
+            }
+            const WorldPoint f2 = link_side_centre(r2.from_shore);
+            const WorldPoint t2 = link_side_centre(r2.to_shore);
+            const double bound = d_start + static_cast<double>(r1.cost_px) + std::hypot(f2.x - t1.x, f2.y - t1.y)
+                                 + static_cast<double>(r2.cost_px) + std::hypot(goal.x - t2.x, goal.y - t2.y);
+            if (bound < best_cost) {
+                cands.push_back({ .bound = bound, .first = &r1, .second = &r2 });
+            }
+        }
+    }
+    std::sort(cands.begin(), cands.end(), [](const ChainCand& p, const ChainCand& q) {
+        const uint32_t p2 = p.second != nullptr ? p.second->dock_from_uid : 0;
+        const uint32_t q2 = q.second != nullptr ? q.second->dock_from_uid : 0;
+        return std::make_tuple(p.bound, p.second != nullptr, p.first->dock_from_uid, p2)
+               < std::make_tuple(q.bound, q.second != nullptr, q.first->dock_from_uid, q2);
+    });
+
+    PlanScope leg_scope = scope;
+    leg_scope.boating = true;
+
+    std::optional<RecastPlanResult> best;
+    double best_total = best_cost;
+    size_t tried = 0;
+    for (const ChainCand& c : cands) {
+        if (tried >= max_tries || plan_stopping(scope.stop_context)) {
+            break;
+        }
+        if (c.bound >= best_total) {
+            continue;
+        }
+        ++tried;
+        const FieldsBoatRec& b1 = *c.first;
+        const WorldPoint f1 = link_side_centre(b1.from_shore);
+        const WorldPoint t1 = link_side_centre(b1.to_shore);
+
+        RecastPlanRequest leg1_req = req;
+        leg1_req.goal = f1;
+        leg1_req.goal_floor_y = kBaseNavFloorYNone;
+        leg1_req.goal_deck_y = b1.from_shore.h;
+        RecastPlanResult leg1 = plan_locked(engine, pack, planner, leg_scope, leg1_req);
+        if (!leg1.ok) {
+            continue;
+        }
+
+        if (c.second == nullptr) {
+            if (leg1.length + static_cast<double>(b1.cost_px) + std::hypot(goal.x - t1.x, goal.y - t1.y) >= best_total) {
+                continue;
+            }
+            RecastPlanRequest leg2_req = req;
+            leg2_req.start = t1;
+            leg2_req.start_floor_y = kBaseNavFloorYNone;
+            leg2_req.start_deck_y = b1.to_shore.h;
+            RecastPlanResult leg2 = plan_locked(engine, pack, planner, leg_scope, leg2_req);
+            if (!leg2.ok) {
+                continue;
+            }
+            const double total = leg1.length + static_cast<double>(b1.cost_px) + leg2.length;
+            if (total >= best_total) {
+                continue;
+            }
+            best_total = total;
+            best = join_boat_hop(std::move(leg1), leg2, b1);
+            continue;
+        }
+
+        const FieldsBoatRec& b2 = *c.second;
+        const WorldPoint f2 = link_side_centre(b2.from_shore);
+        const WorldPoint t2 = link_side_centre(b2.to_shore);
+        if (leg1.length + static_cast<double>(b1.cost_px) + std::hypot(f2.x - t1.x, f2.y - t1.y) + static_cast<double>(b2.cost_px)
+                + std::hypot(goal.x - t2.x, goal.y - t2.y)
+            >= best_total) {
+            continue;
+        }
+        RecastPlanRequest mid_req = req;
+        mid_req.start = t1;
+        mid_req.start_floor_y = kBaseNavFloorYNone;
+        mid_req.start_deck_y = b1.to_shore.h;
+        mid_req.goal = f2;
+        mid_req.goal_floor_y = kBaseNavFloorYNone;
+        mid_req.goal_deck_y = b2.from_shore.h;
+        RecastPlanResult mid = plan_locked(engine, pack, planner, leg_scope, mid_req);
+        if (!mid.ok
+            || leg1.length + static_cast<double>(b1.cost_px) + mid.length + static_cast<double>(b2.cost_px)
+                       + std::hypot(goal.x - t2.x, goal.y - t2.y)
+                   >= best_total) {
+            continue;
+        }
+        RecastPlanRequest tail_req = req;
+        tail_req.start = t2;
+        tail_req.start_floor_y = kBaseNavFloorYNone;
+        tail_req.start_deck_y = b2.to_shore.h;
+        RecastPlanResult tail = plan_locked(engine, pack, planner, leg_scope, tail_req);
+        if (!tail.ok) {
+            continue;
+        }
+        const double total = leg1.length + static_cast<double>(b1.cost_px) + mid.length + static_cast<double>(b2.cost_px) + tail.length;
+        if (total >= best_total) {
+            continue;
+        }
+        best_total = total;
+        RecastPlanResult prefix = join_boat_hop(std::move(leg1), mid, b1);
+        best = join_boat_hop(std::move(prefix), tail, b2);
+    }
+    return best;
+}
+
+uint32_t resolve_goal_region(
+    const GridPack& grid,
+    const GridZoneDir& gz,
+    const std::span<const FieldsOpenRec>& zone_opens,
+    const ZoneClean& zc,
+    const WorldPoint& goal,
+    const ZoneSnapHit& gs,
+    uint32_t fallback_region)
+{
+    GridPatch pq;
+    if (!load_patch(&pq, grid, gz, zone_opens, goal, goal, kSnapRadius)) {
+        return fallback_region;
+    }
+    const int64_t qrec = pick_start_rec(
+        pq.gw,
+        pq.nx,
+        pq.ny,
+        static_cast<int64_t>((goal.x - pq.x0) / kCS),
+        static_cast<int64_t>((goal.y - pq.y0) / kCS),
+        tri_height_of(zc.mesh, gs.tri));
+    return qrec >= 0 ? pq.gw.rec[static_cast<size_t>(qrec)].rid : fallback_region;
+}
+
 RecastPlanResult plan_locked(
     RecastNavEngine* engine,
     const BaseNavPack& pack,
@@ -3857,24 +4059,24 @@ RecastPlanResult plan_locked(
             continue;
         }
         if (!line.has_value()) {
+            if (!scope.hopping && !scope.boating
+                && (dg.failure == RouteFailure::Disconnected || dg.failure == RouteFailure::GoalUnreachable
+                    || dg.failure == RouteFailure::NoUnblockedDeckNearGoal)) {
+                const uint32_t peer = resolve_goal_region(engine->grid, *gz, zone_opens, zc, goal, *gs, region);
+                info.reset();
+                if (std::optional<RecastPlanResult> boated =
+                        try_boats(engine, pack, planner, scope, req, zone_id, region, peer, std::numeric_limits<double>::infinity(), 4)) {
+                    boated->debug.timing.total_ms = now_ms() - t_all0;
+                    return std::move(*boated);
+                }
+            }
             res.failure = or_route_failed(dg.failure);
             fill_debug(&res, &dg, cur, tier, window_ms, t_all0);
             return res;
         }
         if (std::max(dg.snap_start, dg.snap_goal) > kSnapRadius || dg.hop_barrier) {
             if (!scope.hopping && !dg.hop_barrier && dg.snap_start <= kSnapRadius && !gdk.has_value()) {
-                GridPatch pq;
-                const bool goal_patched = load_patch(&pq, engine->grid, *gz, zone_opens, goal, goal, kSnapRadius);
-                const int64_t qrec = goal_patched ? pick_start_rec(
-                                                        pq.gw,
-                                                        pq.nx,
-                                                        pq.ny,
-                                                        static_cast<int64_t>((goal.x - pq.x0) / kCS),
-                                                        static_cast<int64_t>((goal.y - pq.y0) / kCS),
-                                                        tri_height_of(zc.mesh, gs->tri))
-                                                  : -1;
-                const uint32_t peer = qrec >= 0 ? pq.gw.rec[static_cast<size_t>(qrec)].rid : region;
-                pq = GridPatch {};
+                const uint32_t peer = resolve_goal_region(engine->grid, *gz, zone_opens, zc, goal, *gs, region);
                 std::vector<DropHop> hops;
                 if (peer != region) {
                     const std::vector<uint32_t> peer3 = peer_spans(engine->grid, *gz, *engine->fields, *fzd, zone_id, *info, peer);
@@ -3902,8 +4104,11 @@ RecastPlanResult plan_locked(
                     dropped ? dropped->length : std::numeric_limits<double>::infinity(),
                     kDropHopTries,
                     far_ropes);
-                if (roped || dropped) {
-                    RecastPlanResult r = std::move(roped ? *roped : *dropped);
+                const double best_so_far = roped ? roped->length : dropped ? dropped->length : std::numeric_limits<double>::infinity();
+                std::optional<RecastPlanResult> boated =
+                    try_boats(engine, pack, planner, scope, req, zone_id, region, peer, best_so_far, 4);
+                if (boated || roped || dropped) {
+                    RecastPlanResult r = std::move(boated ? *boated : (roped ? *roped : *dropped));
                     r.debug.timing.total_ms = now_ms() - t_all0;
                     return r;
                 }
@@ -3931,6 +4136,12 @@ RecastPlanResult plan_locked(
         info.reset();
         std::optional<RecastPlanResult> roped =
             try_ropes(engine, pack, planner, scope, req, zone_id, region, region, res.length, 1, far_ropes);
+        const double best_so_far = roped ? roped->length : res.length;
+        std::optional<RecastPlanResult> boated = try_boats(engine, pack, planner, scope, req, zone_id, region, region, best_so_far, 2);
+        if (boated) {
+            boated->debug.timing.total_ms = now_ms() - t_all0;
+            return std::move(*boated);
+        }
         if (roped) {
             roped->debug.timing.total_ms = now_ms() - t_all0;
             return std::move(*roped);
@@ -3993,10 +4204,11 @@ RecastPlanResult PlanRecastRoute(
     const BaseNavPlanner& planner,
     const RecastPlanRequest& request,
     MaaContext* stop_context,
-    const std::vector<uint32_t>* rope_off)
+    const std::vector<uint32_t>* rope_off,
+    const std::vector<uint32_t>* boat_off)
 {
     const std::lock_guard<std::mutex> lock(engine->mutex);
-    const PlanScope scope { .stop_context = stop_context, .rope_off = rope_off };
+    const PlanScope scope { .stop_context = stop_context, .rope_off = rope_off, .boat_off = boat_off };
     RecastPlanResult res = plan_locked(engine, pack, planner, scope, request);
 #if defined(__APPLE__)
     malloc_zone_pressure_relief(nullptr, 0);

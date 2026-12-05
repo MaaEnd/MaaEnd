@@ -469,6 +469,10 @@
                                     "camera"
                                 ],
                                 "default": "character"
+                            },
+                            "boat": {
+                                "type": "boolean",
+                                "default": true
                             }
                         }
                     }

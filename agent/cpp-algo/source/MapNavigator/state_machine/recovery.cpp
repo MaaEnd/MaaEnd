@@ -363,6 +363,11 @@ std::optional<TickStep> recovery_timeout_step(Navigator* nav, const NavigateTick
             semantic_nodes::AbandonZipline(nav, "zipline_recovery_timeout", "stuck at the tower after recovery ran out");
             return TickStep::EndTick;
         }
+        if (waypoint.action == ActionType::BOAT && waypoint.boat_ride) {
+            LogWarn << "Recovery timed out approaching a boat dock; dropping this raft and replanning." << VAR(recovery_elapsed_ms)
+                    << VAR(waypoint.boat_ride->raft_uid) << VAR(waypoint.x) << VAR(waypoint.y);
+            return EndTickWith(AbandonBoat(nav, waypoint.boat_ride->raft_uid));
+        }
         return EndTickWith(FailNavigation(
             nav,
             "dynamic_recovery_timeout",

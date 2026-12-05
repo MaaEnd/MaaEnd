@@ -44,6 +44,8 @@ struct BaseNavRouteRequest
     float start_deck_y = kBaseNavFloorYNone;
     // 为空表示不用升降索, 有值时列出用不了的升降索底端 uid
     std::optional<std::vector<uint32_t>> rope_off;
+    // 为空表示不用动力竹筏, 有值时列出用不了的竹筏实体 uid
+    std::optional<std::vector<uint32_t>> boat_off;
 };
 
 enum class BaseNavRouteStatus

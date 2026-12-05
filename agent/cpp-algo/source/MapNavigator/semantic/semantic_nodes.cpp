@@ -7,6 +7,7 @@
 #include <MaaFramework/MaaAPI.h>
 #include <MaaUtils/Logger.h>
 
+#include "../boat/boat_action.h"
 #include "../control/motion_controller.h"
 #include "../navi_config.h"
 #include "../navi_time.h"
@@ -161,6 +162,16 @@ Result arrive_key_interact(Navigator* nav, const Waypoint& waypoint, const std::
     return Handled();
 }
 
+Result arrive_boat(Navigator* nav, const Waypoint& waypoint, const std::optional<size_t>& node_idx)
+{
+    if (!waypoint.boat_ride) {
+        return ConsumedFailure("boat_missing_plan", "BOAT waypoint arrived without a planned boat ride.");
+    }
+    const BoatRideInfo ride = *waypoint.boat_ride;
+    CompleteArrival(nav, waypoint, node_idx, "boat_dock_arrived");
+    return boat_action::StartBoatRide(nav, ride);
+}
+
 } // namespace
 
 Result TickWaitPhase(Navigator* nav, NaviPhase phase)
@@ -176,6 +187,8 @@ Result TickWaitPhase(Navigator* nav, NaviPhase phase)
         return TickJumpPad(nav);
     case NaviPhase::WaitRope:
         return TickRopeRide(nav);
+    case NaviPhase::WaitBoat:
+        return boat_action::TickBoatRide(nav);
     case NaviPhase::Bootstrap:
     case NaviPhase::Navigate:
     case NaviPhase::Finished:
@@ -244,6 +257,8 @@ Result HandleArrival(Navigator* nav, const Waypoint& waypoint, double actual_dis
         return arrive_portal(nav, node_idx, actual_distance);
     case ActionType::ZIPLINE:
         return StartZiplineHop(nav, waypoint, actual_distance);
+    case ActionType::BOAT:
+        return arrive_boat(nav, waypoint, node_idx);
     case ActionType::DIG:
         return arrive_dig(nav, waypoint, node_idx, actual_distance);
     case ActionType::FIND:

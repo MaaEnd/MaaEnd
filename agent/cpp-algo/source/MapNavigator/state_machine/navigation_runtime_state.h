@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <chrono>
 #include <cstddef>
 #include <deque>
@@ -112,12 +113,54 @@ struct RopeRideState
 
 void BeginRopeRide(RopeRideState* rope, int64_t ride_ms, TimePoint started);
 
+enum class BoatStage
+{
+    Idle,
+    SettleAtDock,
+    CallAtDock,
+    SmallTriggerNudge,
+    WalkToApron,
+    BoardToAnchor,
+    BoardRetreat,
+    DepartClick,
+    Cruise,
+    DisembarkDeck,
+    DisembarkShore,
+};
+
+struct BoatStall
+{
+    std::optional<std::array<double, 2>> pos;
+    TimePoint moved_at {};
+    TimePoint hopped_at {};
+    int hops = 0;
+};
+
+struct BoatRideState
+{
+    BoatStage stage = BoatStage::Idle;
+    BoatRideInfo ride {};
+    TimePoint stage_started {};
+    int stage_attempts = 0;
+    int empty_call_reads = 0;
+    bool depart_clicked = false;
+    BoatStall stall {};
+    TimePoint cruise_started {};
+    std::optional<std::array<double, 2>> cruise_last_pos;
+    int cruise_still_reads = 0;
+    bool called_raft = false;
+    bool small_trigger_nudged = false;
+    bool board_retreated = false;
+    bool fell_retried = false;
+};
+
 struct SemanticState
 {
     JumpPadState jump_pad;
     TransferWaitState transfer;
     PortalTransitState portal;
     RopeRideState rope;
+    BoatRideState boat;
     // 这次上索由行进预筛叫停, 认不出提示时只说明预筛看错了
     bool zipline_prompt_probe = false;
 };

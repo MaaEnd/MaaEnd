@@ -114,6 +114,29 @@ struct FieldsRopeRec
     float ride_s = 0.0F;
 };
 
+inline constexpr uint32_t kFieldsBoatFlagSmallTrigger = 1U << 0;
+
+// 动力竹筏单向航段, 同一艘船的两个方向共享 raft_uid
+struct FieldsBoatRec
+{
+    uint32_t raft_uid = 0;
+    uint32_t dock_from_uid = 0;
+    uint32_t dock_to_uid = 0;
+    uint32_t flags = 0;
+    FieldsLinkSide from_shore;
+    FieldsLinkSide to_shore;
+    float board_shore_x = 0.0F;
+    float board_shore_y = 0.0F;
+    float board_anchor_x = 0.0F;
+    float board_anchor_y = 0.0F;
+    float arrive_anchor_x = 0.0F;
+    float arrive_anchor_y = 0.0F;
+    float disembark_deck_x = 0.0F;
+    float disembark_deck_y = 0.0F;
+    float cost_px = 0.0F;
+    float ride_s = 0.0F;
+};
+
 struct FieldsLinkZone
 {
     uint16_t zone_id = 0;
@@ -147,6 +170,8 @@ struct FieldsPack
     std::vector<FieldsLinkZone> open_zones;
     std::vector<FieldsRopeRec> ropes;
     std::vector<FieldsLinkZone> rope_zones;
+    std::vector<FieldsBoatRec> boats;
+    std::vector<FieldsLinkZone> boat_zones;
 };
 
 bool LoadFieldsPack(FieldsPack* pack, const std::filesystem::path& path, const BaseNavPack& main, const GridPack& grid);
@@ -164,6 +189,8 @@ std::span<const FieldsLinkRec> FieldsLinksOfZone(const FieldsPack& pack, uint16_
 std::span<const FieldsOpenRec> FieldsOpensOfZone(const FieldsPack& pack, uint16_t zone_id);
 
 std::span<const FieldsRopeRec> FieldsRopesOfZone(const FieldsPack& pack, uint16_t zone_id);
+
+std::span<const FieldsBoatRec> FieldsBoatsOfZone(const FieldsPack& pack, uint16_t zone_id);
 
 bool LoadSharedFieldsPack(
     std::shared_ptr<const FieldsPack>* out,

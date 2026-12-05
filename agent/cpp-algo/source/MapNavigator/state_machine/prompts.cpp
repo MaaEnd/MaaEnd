@@ -253,6 +253,7 @@ void StartScanners(Navigator* nav)
         .interact = &nav->interact_prompt,
         .device = &nav->device_recovery,
         .zipline_mount = &nav->zipline_mount_scanner,
+        .boat_board = &nav->boat_board_scanner,
     };
 }
 
@@ -263,6 +264,7 @@ void StopScanners(Navigator* nav)
     StopPromptAction(&nav->interact_prompt);
     StopDeviceRecovery(&nav->device_recovery);
     nav->zipline_mount_scanner.reset();
+    nav->boat_board_scanner.reset();
 }
 
 void PreWarmPrompts(Navigator* nav)
