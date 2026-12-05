@@ -81,19 +81,24 @@ export function routePreviewStatus(route, result, subject) {
   const expanded = result.expanded_waypoints || route.points.length;
   const ropeNote = ropes > 0 ? `坐 ${ropes} 次升降索，` : "";
   const boatNote = boats > 0 ? `坐 ${boats} 次竹筏，` : "";
+  const expandNote = `${ropeNote}${boatNote}展开为 ${expanded} 个运行时路点。`;
   if (hops > 0) {
-    return [`${subject}：采用 ${hops} 跳滑索，${ropeNote}${boatNote}展开为 ${expanded} 个运行时路点。`, "#10b981"];
+    return [`${subject}：采用 ${hops} 跳滑索，${expandNote}`, "#10b981"];
   }
+  const rides = ropes + boats > 0;
+  const fallback = rides ? `未用滑索，${expandNote}` : "已回退为步行路线。";
   if (route.zipline.account_unknown) {
-    return [`${subject}：没有可用于规划的账号记录，已回退为步行路线。`, "#f59e0b"];
+    return [`${subject}：没有可用于规划的账号记录，${fallback}`, "#f59e0b"];
   }
   if (route.zipline.no_data) {
-    return [`${subject}：当前区域没有可用的滑索记录，已回退为步行路线。`, "#f59e0b"];
+    return [`${subject}：当前区域没有可用的滑索记录，${fallback}`, "#f59e0b"];
   }
   if (route.zipline.not_chosen) {
-    return [`${subject}：滑索没有显著优于步行，运行时会采用当前步行路线。`, "#10b981"];
+    return rides
+      ? [`${subject}：滑索没有显著优于当前路线，${expandNote}`, "#10b981"]
+      : [`${subject}：滑索没有显著优于步行，运行时会采用当前步行路线。`, "#10b981"];
   }
-  return [`${subject}：${ropeNote}${boatNote}展开为 ${expanded} 个运行时路点。`, "#10b981"];
+  return [`${subject}：${expandNote}`, "#10b981"];
 }
 
 /**

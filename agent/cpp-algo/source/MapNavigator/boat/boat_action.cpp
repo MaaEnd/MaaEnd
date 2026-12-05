@@ -76,6 +76,8 @@ constexpr double kBoatPulseMaxDistWu = 1.2;
 constexpr double kBoatStallMoveWu = 0.25;
 constexpr double kBoatRetreatMinDistWu = 0.8;
 constexpr double kBoatSmallTriggerNudgeWu = 0.45;
+// 须小于探步距离, 否则站在码头上就判到
+constexpr double kBoatSmallTriggerArriveWu = 0.2;
 constexpr double kBoatDepartMoveDetectWu = 2.5;
 constexpr double kBoatDepartProgressDetectWu = 1.5;
 constexpr double kBoatDepartNudgeMinDistWu = 0.45;
@@ -104,6 +106,7 @@ enum class FixRead
 enum class WalkStep
 {
     Underway,
+    Turning,
     Arrived,
     BlackScreen,
 };
@@ -260,7 +263,7 @@ WalkStep step_walk_toward(Navigator* nav, double target_x, double target_y, doub
         return WalkStep::Arrived;
     }
     if (!align_in_place_toward(nav, target_x, target_y)) {
-        return WalkStep::Underway;
+        return WalkStep::Turning;
     }
     if (dist <= kBoatPulseMaxDistWu) {
         pulse_forward(nav, dist);
@@ -486,6 +489,7 @@ semantic_nodes::Result tick_settle_at_dock(Navigator* nav)
     case WalkStep::Arrived:
         enter_stage(&boat, BoatStage::CallAtDock);
         return semantic_nodes::Handled();
+    case WalkStep::Turning:
     case WalkStep::Underway:
         return semantic_nodes::Pending();
     }
@@ -546,12 +550,13 @@ semantic_nodes::Result tick_small_trigger_nudge(Navigator* nav)
         return semantic_nodes::Handled();
     }
     const std::array<double, 2> target = small_trigger_nudge_target(boat.ride);
-    switch (step_walk_toward(nav, target[0], target[1], kBoatShoreArriveWu)) {
+    switch (step_walk_toward(nav, target[0], target[1], kBoatSmallTriggerArriveWu)) {
     case WalkStep::BlackScreen:
         return recover_from_shore_splash(nav, "nudge_black_screen");
     case WalkStep::Arrived:
         enter_stage(&boat, BoatStage::CallAtDock);
         return semantic_nodes::Handled();
+    case WalkStep::Turning:
     case WalkStep::Underway:
         return semantic_nodes::Pending();
     }
@@ -567,6 +572,7 @@ semantic_nodes::Result tick_walk_to_apron(Navigator* nav)
     switch (step_walk_toward(nav, boat.ride.board_shore_x, boat.ride.board_shore_y, kBoatPierArriveWu)) {
     case WalkStep::BlackScreen:
         return recover_from_shore_splash(nav, "apron_walk_black_screen");
+    case WalkStep::Turning:
     case WalkStep::Underway:
         return semantic_nodes::Pending();
     case WalkStep::Arrived:
@@ -653,6 +659,8 @@ semantic_nodes::Result tick_board_to_anchor(Navigator* nav)
         return recover_from_boarding_splash(nav);
     case WalkStep::Arrived:
         return finish_boarding(nav);
+    case WalkStep::Turning:
+        return semantic_nodes::Pending();
     case WalkStep::Underway:
         break;
     }
@@ -672,6 +680,7 @@ semantic_nodes::Result tick_board_retreat(Navigator* nav)
     case WalkStep::Arrived:
         begin_boarding(nav);
         return semantic_nodes::Handled();
+    case WalkStep::Turning:
     case WalkStep::Underway:
         return semantic_nodes::Pending();
     }
@@ -784,6 +793,7 @@ semantic_nodes::Result tick_disembark_deck(Navigator* nav)
     case WalkStep::Arrived:
         enter_stage(&boat, BoatStage::DisembarkShore);
         return semantic_nodes::Handled();
+    case WalkStep::Turning:
     case WalkStep::Underway:
         return semantic_nodes::Pending();
     }
@@ -841,6 +851,8 @@ semantic_nodes::Result tick_disembark_shore(Navigator* nav)
         return semantic_nodes::ConsumedFailure("boat_disembark_black_screen", "Black screen while disembarking.");
     case WalkStep::Arrived:
         return finish_ride(nav);
+    case WalkStep::Turning:
+        return semantic_nodes::Pending();
     case WalkStep::Underway:
         break;
     }

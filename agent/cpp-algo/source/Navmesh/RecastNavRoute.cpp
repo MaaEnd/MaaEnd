@@ -705,6 +705,7 @@ std::optional<ZoneSnapHit>
 struct RegionSeed
 {
     uint32_t region = 0;
+    uint32_t start_region = 0;
     int64_t gx = 0;
     int64_t gy = 0;
     double h = 0.0;
@@ -732,6 +733,7 @@ std::optional<RegionSeed> pick_region(
     const GridSpanRec& sr = ps.gw.rec[static_cast<size_t>(start_rec)];
     RegionSeed seed {
         .region = sr.rid,
+        .start_region = sr.rid,
         .gx = std::llround(ps.x0 / kCS) + sr.cell % ps.nx,
         .gy = std::llround(ps.y0 / kCS) + sr.cell / ps.nx,
         .h = static_cast<double>(sr.h),
@@ -4025,6 +4027,15 @@ RecastPlanResult plan_locked(
                 last_resort = true;
                 continue;
             }
+            // 终点按声明面定了类, 起点在另一类时只能坐船过去
+            if (gdk.has_value() && seed->start_region != region) {
+                const double unbounded = std::numeric_limits<double>::infinity();
+                if (std::optional<RecastPlanResult> boated =
+                        try_boats(engine, pack, planner, scope, req, zone_id, seed->start_region, region, unbounded, 4)) {
+                    boated->debug.timing.total_ms = now_ms() - t_all0;
+                    return std::move(*boated);
+                }
+            }
             res.failure = or_route_failed(failure);
             return res;
         }
@@ -4061,7 +4072,7 @@ RecastPlanResult plan_locked(
         if (!line.has_value()) {
             if (!scope.hopping && !scope.boating
                 && (dg.failure == RouteFailure::Disconnected || dg.failure == RouteFailure::GoalUnreachable
-                    || dg.failure == RouteFailure::NoUnblockedDeckNearGoal)) {
+                    || dg.failure == RouteFailure::NoUnblockedDeckNearGoal || dg.failure == RouteFailure::TargetDeckUnreachable)) {
                 const uint32_t peer = resolve_goal_region(engine->grid, *gz, zone_opens, zc, goal, *gs, region);
                 info.reset();
                 if (std::optional<RecastPlanResult> boated =
