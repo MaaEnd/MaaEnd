@@ -4012,6 +4012,22 @@ void WarmRecastZone(RecastNavEngine* engine, const BaseNavPack& pack, const Base
     zone_entry(engine, pack, planner, zone_name);
 }
 
+std::vector<double> RecastDecksNear(
+    RecastNavEngine* engine,
+    const BaseNavPack& pack,
+    const BaseNavPlanner& planner,
+    const std::string& zone_name,
+    const WorldPoint& point,
+    double radius)
+{
+    const std::lock_guard<std::mutex> lock(engine->mutex);
+    const RecastZoneEntry& entry = zone_entry(engine, pack, planner, zone_name);
+    if (!ZoneCleanValid(*entry.zc)) {
+        return {};
+    }
+    return ZoneDecksNear(*entry.zc, point, radius);
+}
+
 std::vector<std::vector<uint32_t>>
     RecastRegionsNear(RecastNavEngine* engine, const std::string& zone_name, const std::vector<WorldPoint>& points)
 {
