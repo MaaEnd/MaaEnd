@@ -20,9 +20,8 @@
             "option": [
                 "YuanFarmInitialClaimSwitch",
                 "YuanFarmBatchTimes",
-                "YuanFarmTimes",
                 "YuanFarmFertilizeWaitSeconds",
-                "YuanFarmWaterWaitSeconds",
+                "YuanFarmAutoWater",
                 "YuanFarmEndCollect"
             ]
         }
@@ -72,26 +71,6 @@
                 }
             }
         },
-        "YuanFarmTimes": {
-            "type": "input",
-            "label": "$task.YuanFarmFertilize.option.YuanFarmTimes.label",
-            "description": "$task.YuanFarmFertilize.option.YuanFarmTimes.description",
-            "inputs": [
-                {
-                    "name": "Times",
-                    "label": "$task.YuanFarmFertilize.option.YuanFarmTimes.input.label",
-                    "default": "13",
-                    "pipeline_type": "int",
-                    "verify": "^(?:[1-9]|[1-9]\\d|100)$",
-                    "pattern_msg": "$task.YuanFarmFertilize.option.YuanFarmTimes.input.pattern_msg"
-                }
-            ],
-            "pipeline_override": {
-                "YuanFarmCycleCount": {
-                    "max_hit": "{Times}"
-                }
-            }
-        },
         "YuanFarmFertilizeWaitSeconds": {
             "type": "input",
             "label": "$task.YuanFarmFertilize.option.YuanFarmFertilizeWaitSeconds.label",
@@ -118,6 +97,45 @@
                     }
                 }
             }
+        },
+        "YuanFarmAutoWater": {
+            "type": "switch",
+            "label": "$task.YuanFarmFertilize.option.YuanFarmAutoWater.label",
+            "description": "$task.YuanFarmFertilize.option.YuanFarmAutoWater.description",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "YuanFarmWaterWaitSeconds"
+                    ],
+                    "pipeline_override": {
+                        "YuanFarmPreWorkOption": {
+                            "enabled": true
+                        },
+                        "YuanFarmWaterOption": {
+                            "enabled": true
+                        },
+                        "YuanFarmSkipWater": {
+                            "enabled": false
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "YuanFarmPreWorkOption": {
+                            "enabled": false
+                        },
+                        "YuanFarmWaterOption": {
+                            "enabled": false
+                        },
+                        "YuanFarmSkipWater": {
+                            "enabled": true
+                        }
+                    }
+                }
+            ],
+            "default_case": "Yes"
         },
         "YuanFarmWaterWaitSeconds": {
             "type": "input",
