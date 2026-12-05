@@ -249,6 +249,7 @@
         // group: open_world
         "tasks/AutoCollect.json",
         "tasks/AutoEcoFarm.json",
+        "tasks/YuanFarmFertilize.json",
         "tasks/ResourceRecycleStation.json",
         "tasks/SwitchTeam.json",
         "tasks/PuzzleSolver.json",
