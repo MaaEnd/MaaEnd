@@ -277,6 +277,7 @@
     "visitfriends.mfg_cabin_assist": "MFG Cabin Assist",
     "visitfriends.no_assist_enabled": "At least one assist method must be selected",
     "windowocclusion.detected": "<span style=\"color: red; font-weight: bold;\">Windows from the following programs are covering the game: %s. This will interfere with recognition. Please close or move them away and try again.</span>",
+    "yuanyuanmanor.order_stop_dispatch": "Business is ending soon; stopping order dispatch",
     "ziplineimport.android_unsupported": "Zipline import is not supported on Android yet.",
     "ziplineimport.captured_done": "UID %s: Zipline import done: captured %d map(s), %d zipline rack(s)",
     "ziplineimport.login_ok": "Signed in successfully. Importing / updating ziplines…",
