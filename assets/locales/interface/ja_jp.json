@@ -3115,7 +3115,7 @@
     "task.YuanFarmFertilize.option.YuanFarmBatchTimes.input.label": "サイクル数",
     "task.YuanFarmFertilize.option.YuanFarmBatchTimes.input.pattern_msg": "1～999 の整数を入力してください。",
     "task.YuanFarmFertilize.option.YuanFarmBatchTimes.label": "周回数（施肥＋回収）",
-    "task.YuanFarmFertilize.option.YuanFarmEndCollect.description": "オフにすると施肥・水やりのみ行い、武陵倉庫への回収は行いません。",
+    "task.YuanFarmFertilize.option.YuanFarmEndCollect.description": "オフにすると各周回終了時および中断時の回収をスキップします（開始時の回収は別オプションで制御）。",
     "task.YuanFarmFertilize.option.YuanFarmEndCollect.label": "終了後に回収",
     "task.YuanFarmFertilize.option.YuanFarmFertilizeWaitSeconds.description": "施肥確定後の待機時間です（アニメーションは約2秒）。",
     "task.YuanFarmFertilize.option.YuanFarmFertilizeWaitSeconds.input.label": "秒数",

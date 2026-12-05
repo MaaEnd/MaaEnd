@@ -3115,7 +3115,7 @@
     "task.YuanFarmFertilize.option.YuanFarmBatchTimes.input.label": "Batches",
     "task.YuanFarmFertilize.option.YuanFarmBatchTimes.input.pattern_msg": "Please enter an integer between 1 and 999.",
     "task.YuanFarmFertilize.option.YuanFarmBatchTimes.label": "Batch Cycles (Fertilize + Collect)",
-    "task.YuanFarmFertilize.option.YuanFarmEndCollect.description": "When disabled, only fertilizes/waters without storing Farming Machine produce into Wuling Depot.",
+    "task.YuanFarmFertilize.option.YuanFarmEndCollect.description": "When disabled, skips collecting at the end of each batch and on abort; initial collection is controlled separately by 'Collect Farming Machine at Start'.",
     "task.YuanFarmFertilize.option.YuanFarmEndCollect.label": "Collect After Finishing",
     "task.YuanFarmFertilize.option.YuanFarmFertilizeWaitSeconds.description": "Wait duration after confirming fertilization (animation takes about 2s).",
     "task.YuanFarmFertilize.option.YuanFarmFertilizeWaitSeconds.input.label": "Seconds",

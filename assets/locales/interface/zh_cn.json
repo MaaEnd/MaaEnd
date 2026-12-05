@@ -3115,7 +3115,7 @@
     "task.YuanFarmFertilize.option.YuanFarmBatchTimes.input.label": "大轮数",
     "task.YuanFarmFertilize.option.YuanFarmBatchTimes.input.pattern_msg": "请输入 1-999 之间的整数。",
     "task.YuanFarmFertilize.option.YuanFarmBatchTimes.label": "循环轮数（催熟+收菜）",
-    "task.YuanFarmFertilize.option.YuanFarmEndCollect.description": "关闭后只施肥/浇水，不把农植机产物收入武陵仓库。",
+    "task.YuanFarmFertilize.option.YuanFarmEndCollect.description": "关闭后跳过每轮结束及中止时的收菜；开局领取由「开局先领一次自动农植机」单独控制。",
     "task.YuanFarmFertilize.option.YuanFarmEndCollect.label": "结束后收菜",
     "task.YuanFarmFertilize.option.YuanFarmFertilizeWaitSeconds.description": "确认施肥后的等待时长，施肥动画本身约 2 秒。",
     "task.YuanFarmFertilize.option.YuanFarmFertilizeWaitSeconds.input.label": "秒数",

@@ -3115,7 +3115,7 @@
     "task.YuanFarmFertilize.option.YuanFarmBatchTimes.input.label": "사이클 수",
     "task.YuanFarmFertilize.option.YuanFarmBatchTimes.input.pattern_msg": "1~999 사이의 정수를 입력해 주세요.",
     "task.YuanFarmFertilize.option.YuanFarmBatchTimes.label": "반복 사이클(촉진+수확)",
-    "task.YuanFarmFertilize.option.YuanFarmEndCollect.description": "끄면 비료/물 주기만 진행하고 무릉 창고로 수확하지 않습니다.",
+    "task.YuanFarmFertilize.option.YuanFarmEndCollect.description": "끄면 각 사이클 종료 및 중단 시 수확을 건너뜁니다(시작 시 수령은 별도 옵션으로 제어).",
     "task.YuanFarmFertilize.option.YuanFarmEndCollect.label": "완료 후 수확",
     "task.YuanFarmFertilize.option.YuanFarmFertilizeWaitSeconds.description": "비료 사용 확인 후 대기 시간입니다(애니메이션 약 2초).",
     "task.YuanFarmFertilize.option.YuanFarmFertilizeWaitSeconds.input.label": "초",
