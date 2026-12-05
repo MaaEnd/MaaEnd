@@ -695,7 +695,7 @@
         }
     },
     "YuanFarmZoomAndFindFarm": {
-        "desc": "进入地图并筛选农牧后，把鼠标放在农田图标上滚轮放到最大，再模板匹配农植机图标",
+        "desc": "进入地图并筛选农牧后，先把鼠标放在农田图标上滚轮放大，再模板匹配农植机图标",
         "recognition": "DirectHit",
         "pre_delay": 0,
         "post_delay": 0,
@@ -710,8 +710,11 @@
         }
     },
     "YuanFarmScrollZoomMax": {
-        "desc": "把鼠标放到农田附近 [644, 320] 向上滚轮放大到最大，使人物箭头与农植机图标分离",
-        "recognition": "DirectHit",
+        "desc": "确认在地图界面后，把鼠标放到农田附近 [644, 320] 第一次向上滚轮放大并轮询识别农植机图标；超时未命中再进行第二次放大",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
         "pre_delay": 0,
         "action": {
             "type": "Scroll",
@@ -725,7 +728,6 @@
                 "dy": 1200
             }
         },
-        "repeat": 2,
         "post_wait_freezes": {
             "time": 250,
             "target": [
@@ -736,17 +738,60 @@
             ]
         },
         "post_delay": 300,
+        "timeout": 2000,
         "rate_limit": 0,
         "next": [
-            "YuanFarmFindFarmTemplate",
-            "YuanFarmMapPanDown",
-            "__AutoEcoFarmFindSisPaintingFarm"
+            "YuanFarmFindFarmTemplate"
+        ],
+        "on_error": [
+            "YuanFarmScrollZoomMore"
+        ]
+    },
+    "YuanFarmScrollZoomMore": {
+        "desc": "首次放大后未识别到农植机图标，确认仍在地图界面后第二次向上滚轮放大到最大并轮询识别；仍未命中再下拉地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "pre_delay": 0,
+        "action": {
+            "type": "Scroll",
+            "param": {
+                "target": [
+                    644,
+                    320,
+                    1,
+                    1
+                ],
+                "dy": 1200
+            }
+        },
+        "post_wait_freezes": {
+            "time": 250,
+            "target": [
+                300,
+                150,
+                680,
+                420
+            ]
+        },
+        "post_delay": 300,
+        "timeout": 2500,
+        "rate_limit": 0,
+        "next": [
+            "YuanFarmFindFarmTemplate"
+        ],
+        "on_error": [
+            "YuanFarmMapPanDown"
         ]
     },
     "YuanFarmMapPanDown": {
-        "desc": "放大到最大后若仍未命中，把地图往下拉一点再识别",
+        "desc": "放大到最大并多次轮询仍未命中农植机图标时，确认仍在地图界面后把地图往下拉一点再识别",
         "max_hit": 1,
-        "recognition": "DirectHit",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
         "pre_delay": 0,
         "action": {
             "type": "Swipe",
