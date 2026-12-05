@@ -47,6 +47,7 @@ if (!data.operators || Object.keys(data.operators).length === 0) {
 const task = openDocument("assets/tasks/GiftOperator.json");
 const nodes = openDocument("assets/resource/pipeline/GiftOperator/Operator/Operator.json");
 const send = openDocument("assets/resource/pipeline/GiftOperator/Operator/GiftOperatorSend.json");
+const sendMain = openDocument("assets/resource/pipeline/GiftOperator/GiftOperatorSendALLMain.json");
 const contact = openDocument("assets/resource/pipeline/GiftOperator/GiftOperatorContact.json");
 const messages = Object.fromEntries(
     locales.map((locale) => [
@@ -176,6 +177,7 @@ for (const [
     const sendNodeName = `GiftOperatorSendSelect_${name}`;
     if (!Object.hasOwn(send.value, sendNodeName)) {
         insert(send, [sendNodeName], {
+            enabled: false,
             max_hit: 1,
             pre_delay: 0,
             action: {
@@ -199,10 +201,10 @@ for (const [
         });
     }
     const sendReference = sendNodeName;
-    const sendNext = send.value.GiftOperatorSendAllMain.next;
+    const sendNext = sendMain.value.GiftOperatorSendAllMain.next;
     if (!sendNext.includes(sendReference)) {
         insert(
-            send,
+            sendMain,
             [
                 "GiftOperatorSendAllMain",
                 "next",

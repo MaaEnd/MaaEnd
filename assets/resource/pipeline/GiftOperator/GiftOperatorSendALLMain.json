@@ -1,0 +1,161 @@
+{
+    "GiftOperatorSendAllMain": {
+        "desc": "依次调用每名干员的单人赠礼流程；max_hit 只记录本次名单进度，不在单人入口清零",
+        "enabled": false,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSelect_Kay",
+            "GiftOperatorSendSelect_ArgentFlow",
+            "GiftOperatorSendSelect_Perlica",
+            "GiftOperatorSendSelect_Yvonne",
+            "GiftOperatorSendSelect_Ardelia",
+            "GiftOperatorSendSelect_Gilberta",
+            "GiftOperatorSendSelect_ChenQianyu",
+            "GiftOperatorSendSelect_Wulfgard",
+            "GiftOperatorSendSelect_Antal",
+            "GiftOperatorSendSelect_Xaihi",
+            "GiftOperatorSendSelect_Lifeng",
+            "GiftOperatorSendSelect_Catcher",
+            "GiftOperatorSendSelect_Arclight",
+            "GiftOperatorSendSelect_Avywenna",
+            "GiftOperatorSendSelect_Laevatain",
+            "GiftOperatorSendSelect_Alesh",
+            "GiftOperatorSendSelect_Pogranichnik",
+            "GiftOperatorSendSelect_LastRite",
+            "GiftOperatorSendSelect_Ember",
+            "GiftOperatorSendSelect_Snowshine",
+            "GiftOperatorSendSelect_DaPan",
+            "GiftOperatorSendSelect_Fluorite",
+            "GiftOperatorSendSelect_Akekuri",
+            "GiftOperatorSendSelect_Estella",
+            "GiftOperatorSendSelect_Rossi",
+            "GiftOperatorSendSelect_Tangtang",
+            "GiftOperatorSendSelect_ZhuangFangyi",
+            "GiftOperatorSendSelect_MiFu",
+            "GiftOperatorSendSelect_Camille",
+            "GiftOperatorSendSelect_Arcane",
+            "GiftOperatorSendSelect_Liino",
+            "GiftOperatorSendSelect_Typhoeus",
+            "GiftOperatorSendSelect_Purrchena",
+            "GiftOperatorSendSelect_Si",
+            "GiftOperatorSendFinished"
+        ]
+    },
+    "GiftOperatorSendALLSearchFail": {
+        "desc": "搜索失败后关闭联络界面，下一名干员重新打开界面查找",
+        "enabled": false,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "allow_next": true,
+                    "patch": {
+                        "GiftOperatorSendALLSelectNext": {
+                            "next": [
+                                "GiftOperatorClickContact"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendALLCloseContact"
+        ]
+    },
+    "GiftOperatorSendALLCloseContact": {
+        "desc": "批量：关闭联络界面",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "GiftOperatorTrustCloseContact"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendALLContactClosed"
+        ]
+    },
+    "GiftOperatorSendALLContactClosed": {
+        "desc": "批量：确认已回到大世界，清空联络入口与滑动计数后继续名单",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InDijiangWorld"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "GiftOperatorClickContact",
+                        "GiftOperatorClickContact_reply",
+                        "GiftOperatorSwipe"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendAllMain"
+        ]
+    },
+    "GiftOperatorSendALLSuccess": {
+        "desc": "确认离开对话后，下一名干员从单人入口开始",
+        "enabled": false,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "allow_next": true,
+                    "patch": {
+                        "GiftOperatorSendALLSelectNext": {
+                            "next": [
+                                "GiftOperatorEntry"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendAllMain"
+        ]
+    },
+    "GiftOperatorSendALLSelectNext": {
+        "desc": "完成覆写后，选择下一个节点。返回干员界面重新选择，或者重新执行主流程",
+        "pre_delay": 0,
+        "next": [
+            "GiftOperatorEntry"
+        ]
+    },
+    "GiftOperatorSendFinished": {
+        "desc": "名单中的节点均已执行一次，正常结束，避免全部 max_hit 后等待超时",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    }
+}
