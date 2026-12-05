@@ -307,31 +307,5 @@
         "next": [
             "EssenceFilterFinish"
         ]
-    },
-    "EssenceGridEquipSlotOccupied": {
-        "recognition": {
-            "type": "ColorMatch",
-            "param": {
-                "roi": [
-                    999,
-                    598,
-                    35,
-                    35
-                ],
-                "method": 6,
-                "lower": [
-                    125
-                ],
-                "upper": [
-                    255
-                ],
-                "count": 4
-            }
-        },
-        "pre_delay": 0,
-        "post_delay": 0,
-        "next": [
-            "EssenceGridAdvance"
-        ]
     }
 }
