@@ -1,4 +1,4 @@
 <span style="color: #ff9800; font-size: 1.6em; font-weight: 900;">{{t "title"}}</span>
 <br/><span style="color: #faad14; font-size: 1.3em; font-weight: bold;">{{printf (t "desc") .Window}}</span>
-{{range .Items}}<br/><span style="color: #faad14;">{{if .Responded}}{{printf (t "item_slow") .Time .Seconds}}{{else if .Flagged}}{{printf (t "item_flagged") .Time}}{{else}}{{printf (t "item_hung") .Time .Seconds}}{{end}}</span>
+{{range .Items}}<br/><span style="color: #faad14;">{{if .Responded}}{{printf (t "item_slow") .Time .Seconds}}{{else}}{{printf (t "item_hung") .Time .Seconds}}{{end}}</span>
 {{end}}<br/><span style="color: #00bfff; font-size: 1.2em;">{{t "recommend"}}</span>

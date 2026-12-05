@@ -252,7 +252,6 @@
     "tasker.task_failed_feedback_hint.before_link": "フィードバックは ",
     "tasker.task_failed_feedback_hint.link_text": "こちらをクリック",
     "tasker.window_hang_warning.desc": "タスク失敗前の %d 秒間に、ゲームウィンドウで以下の停止が発生しました。クリックが反映されなかった可能性があります：",
-    "tasker.window_hang_warning.item_flagged": "%s 応答なし（Windows により応答なしと判定）",
     "tasker.window_hang_warning.item_hung": "%s 応答なし（%s 秒待機）",
     "tasker.window_hang_warning.item_slow": "%s 応答まで %s 秒",
     "tasker.window_hang_warning.recommend": "メモリまたは GPU の使用率が高すぎる可能性があります。リソースを多く使う他のプログラムを終了してから再試行してください。",

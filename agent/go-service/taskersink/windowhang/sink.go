@@ -84,8 +84,6 @@ func (s *Sink) OnTaskerTask(tasker *maa.Tasker, event maa.EventStatus, detail ma
 			"Time":      at,
 			"Seconds":   seconds,
 			"Responded": e.Responded,
-			// 窗口已被系统判定挂起时探测会立即返回，没有等待时长可显示。
-			"Flagged": !e.Responded && e.Elapsed < slowThreshold,
 		})
 		arr.Str(fmt.Sprintf("%s %ss responded=%v", at, seconds, e.Responded))
 	}
@@ -163,10 +161,6 @@ func (s *Sink) loop(hwnd uintptr, stop chan struct{}) {
 		s.mu.Unlock()
 
 		elapsed, responded, alive := probeWindow(hwnd)
-		if !alive {
-			log.Info().Str("component", "windowhang").Msg("game window no longer exists, stop probing")
-			return
-		}
 
 		s.mu.Lock()
 		if s.stop != stop {
@@ -174,6 +168,16 @@ func (s *Sink) loop(hwnd uintptr, stop chan struct{}) {
 			return
 		}
 		s.probing = time.Time{}
+		if !alive {
+			s.mu.Unlock()
+			log.Info().Str("component", "windowhang").Msg("game window no longer exists, stop probing")
+			return
+		}
+		// 未回应却立即返回的是发送失败或窗口已被系统判定挂起，不计入卡顿。
+		if !responded && elapsed < slowThreshold {
+			s.mu.Unlock()
+			continue
+		}
 		slow := !responded || elapsed >= slowThreshold
 		if slow {
 			// 丢弃已超出回溯窗口的旧记录，避免长任务中无限增长。

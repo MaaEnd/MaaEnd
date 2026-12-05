@@ -252,7 +252,6 @@
     "tasker.task_failed_feedback_hint.before_link": "欢迎 ",
     "tasker.task_failed_feedback_hint.link_text": "点击这里",
     "tasker.window_hang_warning.desc": "任务失败前 %d 秒内，游戏窗口出现以下卡顿，点击可能没有生效：",
-    "tasker.window_hang_warning.item_flagged": "%s 无响应（系统已判定为未响应）",
     "tasker.window_hang_warning.item_hung": "%s 无响应（已等待 %s 秒）",
     "tasker.window_hang_warning.item_slow": "%s 响应耗时 %s 秒",
     "tasker.window_hang_warning.recommend": "可能是内存或显卡占用过高，建议关闭其他占用资源的程序后重试。",

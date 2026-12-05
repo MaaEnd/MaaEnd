@@ -252,7 +252,6 @@
     "tasker.task_failed_feedback_hint.before_link": "Welcome ",
     "tasker.task_failed_feedback_hint.link_text": "click here",
     "tasker.window_hang_warning.desc": "In the %d seconds before the task failed, the game window stalled as listed below, so clicks may not have taken effect:",
-    "tasker.window_hang_warning.item_flagged": "%s not responding (marked as hung by Windows)",
     "tasker.window_hang_warning.item_hung": "%s not responding (waited %s s)",
     "tasker.window_hang_warning.item_slow": "%s responded after %s s",
     "tasker.window_hang_warning.recommend": "Memory or GPU usage may be too high. Close other resource-heavy programs and try again.",
