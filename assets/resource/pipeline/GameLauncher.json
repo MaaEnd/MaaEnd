@@ -197,9 +197,9 @@
         "recognition": "TemplateMatch",
         "roi": [
             -320,
-            -140,
+            -200,
             320,
-            140
+            200
         ],
         "template": "GameLauncher/MenuButton.png"
     },
@@ -239,9 +239,9 @@
         "recognition": "OCR",
         "roi": [
             -320,
-            -140,
+            -200,
             320,
-            140
+            200
         ],
         "expected": [
             "游戏中",
@@ -255,9 +255,9 @@
         "recognition": "ColorMatch",
         "roi": [
             -320,
-            -140,
+            -200,
             320,
-            140
+            200
         ],
         "lower": [
             0,
@@ -280,9 +280,9 @@
         "recognition": "ColorMatch",
         "roi": [
             -320,
-            -140,
+            -200,
             320,
-            140
+            200
         ],
         "lower": [
             240,
@@ -302,9 +302,9 @@
         "recognition": "OCR",
         "roi": [
             -320,
-            -140,
+            -200,
             320,
-            140
+            200
         ],
         "expected": [
             "开始游戏",
@@ -317,9 +317,9 @@
         "recognition": "OCR",
         "roi": [
             -320,
-            -140,
+            -200,
             320,
-            140
+            200
         ],
         "expected": [
             "更新游戏",
@@ -331,9 +331,9 @@
         "recognition": "OCR",
         "roi": [
             -320,
-            -140,
+            -200,
             320,
-            140
+            200
         ],
         "expected": [
             "正在下载",
