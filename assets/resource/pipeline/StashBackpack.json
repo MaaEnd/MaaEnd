@@ -101,10 +101,18 @@
         "desc": "少量可用物品存放",
         "enabled": false,
         "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "StashBackpackSort"
+            ]
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "StashBackpackSort"
+            "StashBackpackUsableItemsLimitedDrag",
+            "EmptyNode"
         ]
     },
     "StashBackpackSort": {
@@ -121,12 +129,7 @@
         ],
         "pre_delay": 0,
         "action": "Click",
-        "post_delay": 600,
-        "rate_limit": 0,
-        "next": [
-            "StashBackpackUsableItemsLimitedDrag",
-            "EmptyNode"
-        ]
+        "post_delay": 600
     },
     "StashBackpackUsableItemsStoreFull": {
         "desc": "仓库已满",
@@ -360,7 +363,7 @@
             "[JumpBack][Anchor]MouseMoveResetAnchor",
             "StashBackpackUsableItemsStoreFull",
             "StashBackpackUsableItemsLimitedDrag",
-            "EmptyNode"
+            "StashBackpackSort"
         ]
     }
 }
