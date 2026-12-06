@@ -37,6 +37,14 @@ const NAVIGATION_REASON_TEXT = Object.freeze({
   heading_turn_failed: "调整朝向失败",
   dig_context_missing: "缺少执行挖掘所需的 Pipeline 上下文",
   dig_dispatch_failed: "挖掘子任务派发失败",
+  boat_unavailable: "竹筏不可用，绕开它后也无法重新规划剩余路线",
+  boat_missing_plan: "竹筏路点缺少规划好的航段",
+  boat_cruise_timeout: "坐竹筏超时，没有到达对岸码头",
+  boat_cruise_black_screen: "坐竹筏途中黑屏",
+  boat_disembark_deck_timeout: "走到下船点超时",
+  boat_disembark_deck_black_screen: "走到下船点时黑屏",
+  boat_disembark_timeout: "下船上岸超时",
+  boat_disembark_black_screen: "下船上岸时黑屏",
 });
 
 const ZIPLINE_INCIDENT_TEXT = Object.freeze({
@@ -740,10 +748,25 @@ export function parseMapNavigatorLog(text, sourceName = "maafw.log") {
       addLanding(current, line);
     } else if (line.includes("Action: ZIPLINE given up, recovering from a fresh position.")) {
       addZiplineIncident(current, line);
+    } else if (line.includes("Boat ride abandoned; handing off to replan without this raft.")) {
+      const reason = valueOf(line, "reason") || "";
+      appendLogItem(current, "incidents", {
+        kind: "boat-abandoned",
+        timestamp: timestampOf(line),
+        reason,
+        text: reason ? `放弃竹筏航段（${reason}）` : "运行时放弃了竹筏航段",
+        detail: valueOf(line, "raft_uid") ? `raft_uid=${valueOf(line, "raft_uid")}` : "",
+        dropped: null,
+        position: null,
+      });
     }
 
     if (line.includes("Phase transition.")) {
-      if (line.includes("[to_phase_name=Navigate]") || line.includes("[to_phase_name=WaitZipline]"))
+      if (
+        line.includes("[to_phase_name=Navigate]") ||
+        line.includes("[to_phase_name=WaitZipline]") ||
+        line.includes("[to_phase_name=WaitBoat]")
+      )
         current._executionStarted = true;
       current._planning = false;
       current._planBatch = null;

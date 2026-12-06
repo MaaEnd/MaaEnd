@@ -235,6 +235,7 @@ NaviParam make_replan_param(const Navigator* nav, const std::vector<Waypoint>& a
     }
     replan_param.zipline_standing_tower = ZiplineTowerUnderfoot(nav->runtime_state.zipline_ride);
     replan_param.rope_off.insert(replan_param.rope_off.end(), nav->rope_off.begin(), nav->rope_off.end());
+    replan_param.boat_off.insert(replan_param.boat_off.end(), nav->boat_off.begin(), nav->boat_off.end());
     replan_param.path.assign(authored.begin() + static_cast<std::ptrdiff_t>(slice_begin), authored.end());
     return replan_param;
 }
@@ -297,6 +298,18 @@ bool try_replan_remaining_authored_route(Navigator* nav, const char* reason)
     }
     LogInfo << "Zipline recovery re-expanded the remaining authored route." << VAR(reason) << VAR(slice_begin)
             << VAR(nav->session->current_path.size()) << VAR(nav->position->x) << VAR(nav->position->y) << VAR(nav->position->zone_id);
+    return true;
+}
+
+bool reexpand_boat_route(Navigator* nav, const char* reason)
+{
+    if (!RouteAheadHasBoatRide(*nav->session)) {
+        return false;
+    }
+    if (!try_replan_remaining_authored_route(nav, reason)) {
+        return false;
+    }
+    semantic_nodes::SelectPhaseOrFinishRoute(nav, reason);
     return true;
 }
 
@@ -498,6 +511,27 @@ bool AbandonRope(Navigator* nav, uint32_t uid)
     return true;
 }
 
+bool AbandonBoat(Navigator* nav, uint32_t raft_uid)
+{
+    if (raft_uid != 0) {
+        nav->boat_off.push_back(raft_uid);
+    }
+    MarkRecovered(nav);
+    LogWarn << "Boat unavailable; re-expanding the remaining route without this raft." << VAR(raft_uid) << VAR(nav->position->x)
+            << VAR(nav->position->y) << VAR(nav->boat_off.size());
+    if (!try_replan_remaining_authored_route(nav, "boat_unavailable")) {
+        return FailNavigation(
+            nav,
+            "boat_unavailable",
+            "Boat ride could not be completed and the remaining route could not be re-expanded without this raft.",
+            0.0,
+            0.0,
+            0);
+    }
+    semantic_nodes::SelectPhaseOrFinishRoute(nav, "boat_unavailable");
+    return true;
+}
+
 bool HandleDynamicReplanRequest(Navigator* nav, const char* reason)
 {
     NoteFailure(&nav->failure_trail, std::chrono::steady_clock::now(), std::string("replan ") + reason);
@@ -506,6 +540,9 @@ bool HandleDynamicReplanRequest(Navigator* nav, const char* reason)
         return true;
     }
     if (TryApplyDynamicOverlayToNextAnchor(nav, reason)) {
+        return true;
+    }
+    if (reexpand_boat_route(nav, reason)) {
         return true;
     }
 

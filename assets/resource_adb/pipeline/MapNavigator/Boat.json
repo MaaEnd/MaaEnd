@@ -1,0 +1,36 @@
+{
+    "MapNavigatorBoatCallText": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    720,
+                    330,
+                    332,
+                    312
+                ],
+                "expected": [
+                    "^呼叫竹筏$",
+                    "(?i)^Call Raft$",
+                    "^いかだを呼ぶ$",
+                    "^뗏목 호출$"
+                ]
+            }
+        }
+    },
+    "MapNavigatorBoatDepartPrompt": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    720,
+                    330,
+                    332,
+                    312
+                ],
+                "template": "RealTimeTask/AutoPick.png",
+                "threshold": 0.9
+            }
+        }
+    }
+}

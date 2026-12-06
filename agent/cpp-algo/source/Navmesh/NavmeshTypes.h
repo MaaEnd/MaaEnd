@@ -30,6 +30,22 @@ struct RopeRide
     double ride_s = 0.0;
 };
 
+// 坐动力竹筏渡河: index 是对岸落脚点在 points 里的下标, 本岸叫船站位是它前一个点
+struct BoatRide
+{
+    size_t index = 0;
+    uint32_t raft_uid = 0;
+    uint32_t dock_from_uid = 0;
+    uint32_t dock_to_uid = 0;
+    uint32_t flags = 0;
+    WorldPoint board_shore;
+    WorldPoint board_anchor;
+    WorldPoint arrive_anchor;
+    WorldPoint disembark_deck;
+    double to_height = 0.0;
+    double ride_s = 0.0;
+};
+
 struct WorldPath
 {
     uint16_t zone_id = 0;
@@ -44,6 +60,7 @@ struct WorldPath
     std::vector<size_t> segment_breaks;
     std::vector<DropLanding> drops;
     std::vector<RopeRide> ropes;
+    std::vector<BoatRide> boats;
 };
 
 }

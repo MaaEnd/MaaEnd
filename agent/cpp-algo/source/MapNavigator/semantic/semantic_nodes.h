@@ -25,6 +25,8 @@ struct Result
     const char* failure_log_message = "";
     // 绳底认不出交互提示时填该升降索的底端 uid
     uint32_t rope_unavailable = 0;
+    // 乘船异常中止时填该竹筏的实体 uid
+    uint32_t boat_unavailable = 0;
 };
 
 inline Result Handled()
