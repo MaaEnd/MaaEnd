@@ -374,9 +374,9 @@
         "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
-        "custom_action": "ImageCheckSetResultAction",
+        "custom_action": "RunOnceReset",
         "custom_action_param": {
-            "result": false
+            "node": "__SceneImageCheckRunOnce"
         },
         "post_delay": 0,
         "rate_limit": 0,

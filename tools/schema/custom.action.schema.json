@@ -71,7 +71,6 @@
                 "FailureCollectorRunTask",
                 "FalseAction",
                 "FocusOCRAction",
-                "ImageCheckSetResultAction",
                 "ImportBluePrintsEnterCodeAction",
                 "ImportBluePrintsFinishAction",
                 "ImportBluePrintsInitTextAction",
@@ -96,6 +95,7 @@
                 "RealTimeTaskAction",
                 "RepeatUntilFoundAction",
                 "RepeatUntilNotFoundAction",
+                "RunOnceReset",
                 "SceneManagerMenuListClickItemAction",
                 "SeizeDeliveryJobsResetScanStateAction",
                 "SeizeDeliveryJobsScanTargetAction",
@@ -355,6 +355,27 @@
                 "required": [
                     "custom_action_param"
                 ]
+            }
+        },
+        {
+            "if": {
+                "type": "object",
+                "required": ["custom_action"],
+                "properties": {"custom_action": {"const": "RunOnceReset"}}
+            },
+            "then": {
+                "type": "object",
+                "required": ["custom_action_param"],
+                "properties": {
+                    "custom_action_param": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["node"],
+                        "properties": {
+                            "node": {"type": "string", "minLength": 1}
+                        }
+                    }
+                }
             }
         },
         {
