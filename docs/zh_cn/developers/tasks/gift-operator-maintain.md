@@ -45,7 +45,8 @@
 | 5 | `assets/resource/pipeline/GiftOperator/GiftOperatorContact.json` → `GiftOperatorSelectGiftOp.next` | 在「只收礼物」选人节点的 `next` 数组追加 `GiftOperatorSelect_<Name>`，否则该干员节点不会被触发 |
 | 6 | `assets/locales/interface/*.json` → `operator.<Name>` | 各语言干员显示名称 |
 | 7 | `assets/resource/pipeline/GiftOperator/Operator/GiftOperatorSend.json` | 补齐单人送礼节点 |
-| 8 | `assets/resource/pipeline/GiftOperator/GiftOperatorSendALLMain.json` | 补齐批量名单引用、干员激活节点与计数清理列表 |
+| 8 | `assets/resource/pipeline/GiftOperator/GiftOperatorSendALLMain.json` → `GiftOperatorSendAllMain.next` | 在批量名单的 `next` 数组插入 `GiftOperatorSendSelect_<Name>`，并在激活与计数清理节点列表插入 `GiftOperatorSendEnable_<Name>`，否则该干员不会被批量送礼 |
+| 9 | `assets/resource/pipeline/GiftOperator/Operator/GiftOperatorSendEnableOverride.json` | 新增该干员的激活节点 `GiftOperatorSendEnable_<Name>` 与搜索节点 `GiftOperatorSendSearch_<Name>` 定义；搜索节点命中头像后启用对应的 `GiftOperatorSendSelect_<Name>` |
 
 ### 增量补齐全部干员送礼名单
 

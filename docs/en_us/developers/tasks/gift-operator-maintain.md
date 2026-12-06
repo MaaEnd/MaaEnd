@@ -45,7 +45,8 @@ Download, decoding, or source dimension failures stop generation before configur
 | 5 | `assets/resource/pipeline/GiftOperator/GiftOperatorContact.json` → `GiftOperatorSelectGiftOp.next` | Append `GiftOperatorSelect_<Name>` to the `next` array at the "Only Receive Gifts" operator selection node; otherwise, the operator node will not be triggered |
 | 6 | `assets/locales/interface/*.json` → `operator.<Name>` | Operator display name for each language |
 | 7 | `assets/resource/pipeline/GiftOperator/Operator/GiftOperatorSend.json` | Add missing individual gift nodes |
-| 8 | `assets/resource/pipeline/GiftOperator/GiftOperatorSendALLMain.json` | Add missing batch roster references, enable nodes, and hit-count reset entries |
+| 8 | `assets/resource/pipeline/GiftOperator/GiftOperatorSendALLMain.json` → `GiftOperatorSendAllMain.next` | Insert `GiftOperatorSendSelect_<Name>` into the batch roster's `next` array and `GiftOperatorSendEnable_<Name>` into the activation and hit-count reset node lists; otherwise, the operator will not be batch-gifted |
+| 9 | `assets/resource/pipeline/GiftOperator/Operator/GiftOperatorSendEnableOverride.json` | Add the operator's enable node `GiftOperatorSendEnable_<Name>` and search node `GiftOperatorSendSearch_<Name>`; the search node enables the matching `GiftOperatorSendSelect_<Name>` when the avatar hits |
 
 ### Incrementally Update the Gift Roster for All Operators
 
