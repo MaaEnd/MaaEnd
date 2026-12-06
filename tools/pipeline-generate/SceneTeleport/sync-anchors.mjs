@@ -48,7 +48,7 @@ for (const [
 if (newLevels.length > 0 || added.length > 0) {
     writeFileSync(ANCHORS_CONFIG_PATH, `${JSON.stringify({levels: config.levels}, null, 4)}\n`, "utf8");
     if (newLevels.length > 0) console.log(`[SceneTeleport] 新增地图：${newLevels.join("、")}`);
-    if (added.length > 0) console.log(`[SceneTeleport] 新增 ${added.length} 个营地：\n  ${added.join("\n  ")}`);
+    if (added.length > 0) console.log(`[SceneTeleport] 新增 ${added.length} 个协议传送点：\n  ${added.join("\n  ")}`);
 } else {
     console.log("[SceneTeleport] anchors.json 无变化");
 }

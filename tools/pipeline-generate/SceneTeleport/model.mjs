@@ -14,17 +14,19 @@ const TELEPORT_EXTRAS_PATH = resolve(dataDir, "teleport_extras.json");
 
 const ZH_DIRECTIONS = {east: "东侧", west: "西侧", south: "南侧", north: "北侧"};
 const EN_DIRECTIONS = {east: "East", west: "West", south: "South", north: "North"};
+// MapMarkTempTable.mark_sp_campfire.name 对应的游戏原文。
+const TP_POINT_NAMES = {zh_cn: "协议传送点", en_us: "TP Point"};
 
 export function readTeleportAnchors() {
     let data;
     try {
         data = readJsonc(TELEPORT_ANCHORS_PATH);
     } catch {
-        throw new Error("[SceneTeleport] 缺少营地数据，请先运行 pnpm fetch:zmdmap --only teleport_anchors");
+        throw new Error("[SceneTeleport] 缺少协议传送点数据，请先运行 pnpm fetch:zmdmap --only teleport_anchors");
     }
     if (!data.levels) {
         throw new Error(
-            "[SceneTeleport] 营地数据缺少区域名（levels / area_names），请等 zmdmap 用当前代码重新发布后再生成",
+            "[SceneTeleport] 协议传送点数据缺少区域名（levels / area_names），请等 zmdmap 用当前代码重新发布后再生成",
         );
     }
     return data;
@@ -69,7 +71,7 @@ function directionFrom(center, anchor) {
     return dy >= 0 ? "south" : "north";
 }
 
-/** 同一关卡里名字相同的营地，按各自相对这几个点中心的方位加后缀；方位还撞就再按营地 ID 编号。 */
+/** 同一关卡的同名传送点先按相对中心的方位加后缀，再按标记 ID 给同方位的点编号。 */
 export function disambiguatedNames(levelAnchors, nameOf, directions) {
     const groups = new Map();
     for (const anchor of levelAnchors) {
@@ -116,7 +118,7 @@ export function disambiguatedNames(levelAnchors, nameOf, directions) {
 export function englishNames(levelAnchors) {
     return disambiguatedNames(
         levelAnchors,
-        (anchor) => toPascalCase(anchor.area_names?.en_us || "Camp"),
+        (anchor) => toPascalCase(anchor.area_names?.en_us || TP_POINT_NAMES.en_us),
         EN_DIRECTIONS,
     );
 }
@@ -133,7 +135,7 @@ function levelPrefix(levelConfig) {
     return `${levelConfig.region}${levelConfig.sub_region}`;
 }
 
-/** 某个已登记营地的入口节点名，其它任务按它传送到这个营地。 */
+/** 已登记的协议传送点入口名，供其他任务调用。 */
 export function entryNode(levelConfig, name) {
     return `SceneEnterWorld${levelPrefix(levelConfig)}${name}`;
 }
@@ -179,12 +181,12 @@ function campTodo(overview, region, links, point) {
     if (overview[region.overview]?.area?.[point.level]) return undefined;
     const link = links.find((candidate) => candidate.target_level === point.level);
     if (!link || link.display_tier > 0) return "缺少可从父地图进入的主图层切图入口";
-    if (!Number.isInteger(point.tier)) return "重新导出营地的楼层编号";
+    if (!Number.isInteger(point.tier)) return "重新导出协议传送点的楼层编号";
     if (point.tier > 0) return `核对楼层 ${point.tier} 的选择及其传送图标`;
     return undefined;
 }
 
-/** 已登记营地及其入口名，供需要选择起点的任务使用。 */
+/** 已登记的协议传送点与入口名，供需要选择起点的任务使用。 */
 export function registeredAnchors() {
     const data = readTeleportAnchors();
     const config = readAnchorsConfig();
@@ -208,7 +210,7 @@ export function registeredAnchors() {
             const anchor = anchorsById.get(id);
             if (!anchor) {
                 throw new Error(
-                    `[SceneTeleport] 营地 ${id}（${levelId}）已不在数据里，请从 anchors.json 移除并处理引用它的节点`,
+                    `[SceneTeleport] 协议传送点 ${id}（${levelId}）已不在数据里，请从 anchors.json 移除并处理引用它的节点`,
                 );
             }
             if (!campTodo(overview, config.regions[levelConfig.region], links, anchor)) {
@@ -245,7 +247,7 @@ export function buildTeleportAnchors() {
         const levelName = data.levels[levelId].names.zh_cn;
         const areaNames = disambiguatedNames(
             levelAnchors,
-            (anchor) => anchor.area_names?.zh_cn || "营地",
+            (anchor) => anchor.area_names?.zh_cn || TP_POINT_NAMES.zh_cn,
             ZH_DIRECTIONS,
         );
         for (const [
@@ -255,7 +257,7 @@ export function buildTeleportAnchors() {
             const anchor = anchorsById.get(id);
             if (!anchor || anchor.level !== levelId || anchor.map !== map) {
                 throw new Error(
-                    `[SceneTeleport] 营地 ${id}（${levelId}）已不在数据里，请从 anchors.json 移除并处理引用它的节点`,
+                    `[SceneTeleport] 协议传送点 ${id}（${levelId}）已不在数据里，请从 anchors.json 移除并处理引用它的节点`,
                 );
             }
             entries.push(
@@ -297,7 +299,8 @@ export function buildTeleportCores() {
             throw new Error(`[SceneTeleport] 核心传送点 ${point.id} 的类型无效：${point.kind}`);
         }
         const levelName = levels[point.level]?.names?.zh_cn;
-        const areaName = point.kind === "hub" ? "核心区" : point.names?.zh_cn;
+        // 主核心的地图标记名来自 MapMarkTempTable.mark_sp_hub.name。
+        const areaName = point.kind === "hub" ? "协议核心" : point.names?.zh_cn;
         if (!levelName || !areaName) {
             throw new Error(`[SceneTeleport] 核心传送点 ${point.id}（${point.level}）缺少名称`);
         }
