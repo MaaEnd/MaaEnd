@@ -335,7 +335,8 @@
                         300,
                         300
                     ]
-                ]
+                ],
+                "end_hold": 200
             }
         },
         "post_wait_freezes": {

@@ -1,0 +1,24 @@
+{
+    "GiftOperatorContactListComplete": {
+        "recognition": {
+            "param": {
+                "roi": [
+                    513,
+                    111,
+                    717,
+                    501
+                ]
+            }
+        }
+    },
+    "GiftOperatorSendALLEnableOperatorScrollEnd": {
+        "post_wait_freezes": {
+            "target": [
+                513,
+                111,
+                717,
+                501
+            ]
+        }
+    }
+}
