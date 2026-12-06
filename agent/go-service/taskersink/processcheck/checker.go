@@ -1,6 +1,7 @@
 package processcheck
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/i18n"
@@ -29,9 +30,17 @@ var blacklist = []blacklistEntry{
 	{"LittleBigMouse.Hook.exe", "LittleBigMouse.Hook.exe", "recommend_littlebigmouse"}, // 会导致鼠标移动错位
 }
 
+// Process names matched via exact (case-sensitive) equality; matches are only logged,
+// without warning the user. Logged at most once per session.
+var logOnlyList = []string{
+	"wallpaper64.exe", // Wallpaper Engine
+	"wallpaper32.exe", // Wallpaper Engine
+}
+
 // ProcessChecker warns once per session about blacklisted processes.
 type ProcessChecker struct {
 	blacklistWarned bool
+	logOnlyLogged   bool
 }
 
 // OnTaskerTask handles tasker task events
@@ -40,7 +49,7 @@ func (c *ProcessChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventStatus,
 		return
 	}
 
-	if c.blacklistWarned {
+	if c.blacklistWarned && c.logOnlyLogged {
 		return
 	}
 
@@ -59,7 +68,21 @@ func (c *ProcessChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventStatus,
 		Str("entry", detail.Entry).
 		Msg("Checking processes before task execution")
 
-	c.warnBlacklist(scanProcesses())
+	found, logOnly := scanProcesses()
+	c.warnBlacklist(found)
+	c.logLogOnly(logOnly)
+}
+
+func (c *ProcessChecker) logLogOnly(found []string) {
+	if c.logOnlyLogged || len(found) == 0 {
+		return
+	}
+
+	log.Info().
+		Strs("processes", found).
+		Msg("Log-only processes detected")
+
+	c.logOnlyLogged = true
 }
 
 func (c *ProcessChecker) warnBlacklist(found []blacklistEntry) {
@@ -101,11 +124,11 @@ func (c *ProcessChecker) warnBlacklist(found []blacklistEntry) {
 	c.blacklistWarned = true
 }
 
-func scanProcesses() (found []blacklistEntry) {
+func scanProcesses() (found []blacklistEntry, logOnly []string) {
 	procs, err := process.Processes()
 	if err != nil {
 		log.Warn().Err(err).Msg("Failed to enumerate processes")
-		return nil
+		return nil, nil
 	}
 
 	seen := make(map[string]bool)
@@ -120,7 +143,11 @@ func scanProcesses() (found []blacklistEntry) {
 				found = append(found, entry)
 			}
 		}
+		if slices.Contains(logOnlyList, name) && !seen[name] {
+			seen[name] = true
+			logOnly = append(logOnly, name)
+		}
 	}
 
-	return found
+	return found, logOnly
 }
