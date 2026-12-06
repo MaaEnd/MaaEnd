@@ -140,27 +140,14 @@
             }
         }
     },
-    "__AutoEssenceEngraveCondition1HighlightColor": {
+    "__AutoEssenceEngraveConditionRowHighlightColor": {
         "recognition": {
             "type": "ColorMatch",
             "param": {
                 "roi": [
                     715,
                     540,
-                    330,
-                    45
-                ]
-            }
-        }
-    },
-    "__AutoEssenceEngraveCondition2HighlightColor": {
-        "recognition": {
-            "type": "ColorMatch",
-            "param": {
-                "roi": [
-                    1055,
-                    540,
-                    170,
+                    510,
                     45
                 ]
             }
