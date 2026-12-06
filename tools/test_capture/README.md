@@ -96,7 +96,9 @@ A1  →  B1  →  B2  →  A2  →  A3  →  B3  →  B4  →  A4
 ```python
 @flow.step(enter=Nodes.OutpostTradingInSkyKingFlatsConstructionSite, route=..., once=True)
 def 清空调度券(c: Capture) -> None:
-    c.sub_task(Nodes.OutpostTradingSkyKingFlatsConstructionSiteBetterSliding)
+    c.run(Nodes.OutpostTradingBetterSliding)
+    c.run(Nodes.OutpostTradingSubmitTrade)
+    c.run(Nodes.OutpostTradingCloseTradeResult)
 ```
 
 第一个跑到的平台做完，后面到的平台直接跳过这一步，记一笔跳过、不算失败；

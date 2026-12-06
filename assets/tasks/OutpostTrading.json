@@ -4233,11 +4233,10 @@
                                 ]
                             }
                         },
-                        "OutpostTradingRefugeeCampSelectTargetOperator": {
+                        "OutpostTradingSelectTargetOperator": {
                             "custom_recognition_param": {
                                 "mode": "refresh",
                                 "usage": "target",
-                                "location": "RefugeeCamp",
                                 "roi": [
                                     164,
                                     121,
@@ -4246,11 +4245,10 @@
                                 ]
                             }
                         },
-                        "OutpostTradingRefugeeCampRetryTargetOperatorAfterScan": {
+                        "OutpostTradingRetryTargetOperatorAfterScan": {
                             "custom_recognition_param": {
                                 "mode": "refresh",
                                 "usage": "target",
-                                "location": "RefugeeCamp",
                                 "result": "retry",
                                 "roi": [
                                     164,
@@ -4260,11 +4258,10 @@
                                 ]
                             }
                         },
-                        "OutpostTradingRefugeeCampTargetOperatorNotFound": {
+                        "OutpostTradingTargetOperatorNotFound": {
                             "custom_recognition_param": {
                                 "mode": "refresh",
                                 "usage": "target",
-                                "location": "RefugeeCamp",
                                 "result": "not_found",
                                 "roi": [
                                     164,
@@ -4274,11 +4271,10 @@
                                 ]
                             }
                         },
-                        "OutpostTradingRefugeeCampTargetOperatorScanFailed": {
+                        "OutpostTradingTargetOperatorScanFailed": {
                             "custom_recognition_param": {
                                 "mode": "refresh",
                                 "usage": "target",
-                                "location": "RefugeeCamp",
                                 "result": "error",
                                 "roi": [
                                     164,
@@ -4288,11 +4284,10 @@
                                 ]
                             }
                         },
-                        "OutpostTradingRefugeeCampSelectRestoreOperator": {
+                        "OutpostTradingSelectRestoreOperator": {
                             "custom_recognition_param": {
                                 "mode": "refresh",
                                 "usage": "restore",
-                                "location": "RefugeeCamp",
                                 "roi": [
                                     164,
                                     121,
@@ -4301,11 +4296,10 @@
                                 ]
                             }
                         },
-                        "OutpostTradingRefugeeCampRetryRestoreOperatorAfterScan": {
+                        "OutpostTradingRetryRestoreOperatorAfterScan": {
                             "custom_recognition_param": {
                                 "mode": "refresh",
                                 "usage": "restore",
-                                "location": "RefugeeCamp",
                                 "result": "retry",
                                 "roi": [
                                     164,
@@ -4315,11 +4309,10 @@
                                 ]
                             }
                         },
-                        "OutpostTradingRefugeeCampRestoreOperatorNotFoundAtBottom": {
+                        "OutpostTradingRestoreOperatorNotFoundAtBottom": {
                             "custom_recognition_param": {
                                 "mode": "refresh",
                                 "usage": "restore",
-                                "location": "RefugeeCamp",
                                 "result": "not_found",
                                 "roi": [
                                     164,
@@ -4329,561 +4322,10 @@
                                 ]
                             }
                         },
-                        "OutpostTradingRefugeeCampRestoreOperatorScanFailed": {
+                        "OutpostTradingRestoreOperatorScanFailed": {
                             "custom_recognition_param": {
                                 "mode": "refresh",
                                 "usage": "restore",
-                                "location": "RefugeeCamp",
-                                "result": "error",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingInfraStationSelectTargetOperator": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "target",
-                                "location": "InfraStation",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingInfraStationRetryTargetOperatorAfterScan": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "target",
-                                "location": "InfraStation",
-                                "result": "retry",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingInfraStationTargetOperatorNotFound": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "target",
-                                "location": "InfraStation",
-                                "result": "not_found",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingInfraStationTargetOperatorScanFailed": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "target",
-                                "location": "InfraStation",
-                                "result": "error",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingInfraStationSelectRestoreOperator": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "location": "InfraStation",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingInfraStationRetryRestoreOperatorAfterScan": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "location": "InfraStation",
-                                "result": "retry",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingInfraStationRestoreOperatorNotFoundAtBottom": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "location": "InfraStation",
-                                "result": "not_found",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingInfraStationRestoreOperatorScanFailed": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "location": "InfraStation",
-                                "result": "error",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingReconstructionHQSelectTargetOperator": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "target",
-                                "location": "ReconstructionHQ",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingReconstructionHQRetryTargetOperatorAfterScan": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "target",
-                                "location": "ReconstructionHQ",
-                                "result": "retry",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingReconstructionHQTargetOperatorNotFound": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "target",
-                                "location": "ReconstructionHQ",
-                                "result": "not_found",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingReconstructionHQTargetOperatorScanFailed": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "target",
-                                "location": "ReconstructionHQ",
-                                "result": "error",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingReconstructionHQSelectRestoreOperator": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "location": "ReconstructionHQ",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingReconstructionHQRetryRestoreOperatorAfterScan": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "location": "ReconstructionHQ",
-                                "result": "retry",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingReconstructionHQRestoreOperatorNotFoundAtBottom": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "location": "ReconstructionHQ",
-                                "result": "not_found",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingReconstructionHQRestoreOperatorScanFailed": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "location": "ReconstructionHQ",
-                                "result": "error",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingSkyKingFlatsConstructionSiteSelectTargetOperator": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "target",
-                                "location": "SkyKingFlatsConstructionSite",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingSkyKingFlatsConstructionSiteRetryTargetOperatorAfterScan": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "target",
-                                "location": "SkyKingFlatsConstructionSite",
-                                "result": "retry",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingSkyKingFlatsConstructionSiteTargetOperatorNotFound": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "target",
-                                "location": "SkyKingFlatsConstructionSite",
-                                "result": "not_found",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingSkyKingFlatsConstructionSiteTargetOperatorScanFailed": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "target",
-                                "location": "SkyKingFlatsConstructionSite",
-                                "result": "error",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingSkyKingFlatsConstructionSiteSelectRestoreOperator": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "location": "SkyKingFlatsConstructionSite",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingSkyKingFlatsConstructionSiteRetryRestoreOperatorAfterScan": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "location": "SkyKingFlatsConstructionSite",
-                                "result": "retry",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingSkyKingFlatsConstructionSiteRestoreOperatorNotFoundAtBottom": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "location": "SkyKingFlatsConstructionSite",
-                                "result": "not_found",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingSkyKingFlatsConstructionSiteRestoreOperatorScanFailed": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "location": "SkyKingFlatsConstructionSite",
-                                "result": "error",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingCardiacRemediationStationSelectTargetOperator": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "target",
-                                "location": "CardiacRemediationStation",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingCardiacRemediationStationRetryTargetOperatorAfterScan": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "target",
-                                "location": "CardiacRemediationStation",
-                                "result": "retry",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingCardiacRemediationStationTargetOperatorNotFound": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "target",
-                                "location": "CardiacRemediationStation",
-                                "result": "not_found",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingCardiacRemediationStationTargetOperatorScanFailed": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "target",
-                                "location": "CardiacRemediationStation",
-                                "result": "error",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingCardiacRemediationStationSelectRestoreOperator": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "location": "CardiacRemediationStation",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingCardiacRemediationStationRetryRestoreOperatorAfterScan": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "location": "CardiacRemediationStation",
-                                "result": "retry",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingCardiacRemediationStationRestoreOperatorNotFoundAtBottom": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "location": "CardiacRemediationStation",
-                                "result": "not_found",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingCardiacRemediationStationRestoreOperatorScanFailed": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "location": "CardiacRemediationStation",
-                                "result": "error",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingXiranflowCloudseederStationSelectTargetOperator": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "target",
-                                "location": "XiranflowCloudseederStation",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingXiranflowCloudseederStationRetryTargetOperatorAfterScan": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "target",
-                                "location": "XiranflowCloudseederStation",
-                                "result": "retry",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingXiranflowCloudseederStationTargetOperatorNotFound": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "target",
-                                "location": "XiranflowCloudseederStation",
-                                "result": "not_found",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingXiranflowCloudseederStationTargetOperatorScanFailed": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "target",
-                                "location": "XiranflowCloudseederStation",
-                                "result": "error",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingXiranflowCloudseederStationSelectRestoreOperator": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "location": "XiranflowCloudseederStation",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingXiranflowCloudseederStationRetryRestoreOperatorAfterScan": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "location": "XiranflowCloudseederStation",
-                                "result": "retry",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingXiranflowCloudseederStationRestoreOperatorNotFoundAtBottom": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "location": "XiranflowCloudseederStation",
-                                "result": "not_found",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingXiranflowCloudseederStationRestoreOperatorScanFailed": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "location": "XiranflowCloudseederStation",
                                 "result": "error",
                                 "roi": [
                                     164,

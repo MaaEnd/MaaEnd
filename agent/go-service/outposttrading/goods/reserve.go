@@ -6,6 +6,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/internal/location"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/ocrnum"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/rs/zerolog/log"
@@ -55,7 +56,7 @@ func (a *ReserveSessionAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) b
 		log.Error().Str("component", reserveSessionActionName).Msg("custom action arg is nil")
 		return false
 	}
-	param, err := parseReserveSessionActionParam(arg.CustomActionParam)
+	param, err := parseReserveSessionActionParam(arg.CustomActionParam, ctx)
 	if err != nil {
 		log.Error().Err(err).Str("component", reserveSessionActionName).Msg("invalid params")
 		return false
@@ -210,7 +211,7 @@ func activityQuantityFromStockBills(ctx *maa.Context, unitPrice int) (int, bool)
 	return activityQuantity, true
 }
 
-func parseReserveSessionActionParam(raw string) (*reserveSessionActionParam, error) {
+func parseReserveSessionActionParam(raw string, ctx ...*maa.Context) (*reserveSessionActionParam, error) {
 	var param reserveSessionActionParam
 	if err := json.Unmarshal([]byte(raw), &param); err != nil {
 		return nil, fmt.Errorf("unmarshal custom_action_param: %w", err)
@@ -230,9 +231,11 @@ func parseReserveSessionActionParam(raw string) (*reserveSessionActionParam, err
 			return nil, fmt.Errorf("item_id is empty")
 		}
 	case reserveOperationApply:
-		if param.Location == "" {
-			return nil, fmt.Errorf("location is empty")
+		resolved, err := location.Resolve(param.Location, ctx...)
+		if err != nil {
+			return nil, err
 		}
+		param.Location = resolved
 		if param.SlidingNode == "" {
 			return nil, fmt.Errorf("sliding_node is empty")
 		}

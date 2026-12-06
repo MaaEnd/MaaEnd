@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/internal/location"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/rs/zerolog/log"
 )
@@ -28,7 +29,7 @@ func (r *PriorityItemRecognition) Run(ctx *maa.Context, arg *maa.CustomRecogniti
 	if ctx == nil || arg == nil || arg.Img == nil {
 		return nil, false
 	}
-	param, err := parsePriorityItemRecognitionParam(arg.CustomRecognitionParam)
+	param, err := parsePriorityItemRecognitionParam(arg.CustomRecognitionParam, ctx)
 	if err != nil {
 		log.Error().Err(err).Str("component", priorityItemRecognitionName).Msg("invalid params")
 		return nil, false
@@ -113,16 +114,18 @@ func (r *PriorityItemRecognition) Run(ctx *maa.Context, arg *maa.CustomRecogniti
 	return &maa.CustomRecognitionResult{Box: item.ClickBox, Detail: string(detailJSON)}, true
 }
 
-func parsePriorityItemRecognitionParam(raw string) (*priorityItemRecognitionParam, error) {
+func parsePriorityItemRecognitionParam(raw string, ctx ...*maa.Context) (*priorityItemRecognitionParam, error) {
 	var param priorityItemRecognitionParam
 	if err := json.Unmarshal([]byte(raw), &param); err != nil {
 		return nil, fmt.Errorf("unmarshal custom_recognition_param: %w", err)
 	}
 	param.Location = strings.TrimSpace(param.Location)
 	param.Result = strings.TrimSpace(param.Result)
-	if param.Location == "" {
-		return nil, fmt.Errorf("location is empty")
+	resolved, err := location.Resolve(param.Location, ctx...)
+	if err != nil {
+		return nil, err
 	}
+	param.Location = resolved
 	if param.Result != priorityResultSelect && param.Result != priorityResultExhausted {
 		return nil, fmt.Errorf("invalid result %q", param.Result)
 	}

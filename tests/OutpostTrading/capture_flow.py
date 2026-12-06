@@ -128,13 +128,16 @@ def 交易(c: Capture) -> None:
     stop=False,
 )
 def 清空调度券(c: Capture) -> None:
-    """跑现成的 BetterSliding 流程：份数拉满，然后一路卖到券见底。"""
+    """单独执行共用滑块节点和交易节点，不进入需要当前据点上下文的选品循环。"""
     try:
-        c.sub_task(Nodes.OutpostTradingSkyKingFlatsConstructionSiteBetterSliding)
+        if not c.hit(Nodes.OutpostTradingInsufficientStockBills):
+            c.run(Nodes.OutpostTradingBetterSliding)
+            c.run(Nodes.OutpostTradingSubmitTrade)
+            c.run(Nodes.OutpostTradingCloseTradeResult)
     except FlowError:
-        # 卖到券见底时这条链会以失败收尾，是不是真卖完了下面按界面确认
-        print("  BetterSliding 任务以失败结束，按界面判断是否已经卖完")
+        # 交易是否已经耗尽调度券，以下面的界面识别为准。
+        print("  交易步骤失败，按界面判断是否已经卖完")
     if not c.hit(Nodes.OutpostTradingInsufficientStockBills):
-        raise FlowError("跑完 BetterSliding 也没把券卖到见底，可能仓库货物不够")
+        raise FlowError("交易后调度券仍未耗尽，可能仓库货物不够")
     c.shot_when(Nodes.OutpostTradingInsufficientStockBills, "据点_调度券不足", settle=1.0)
     c.click(Nodes.CloseButtonType1)

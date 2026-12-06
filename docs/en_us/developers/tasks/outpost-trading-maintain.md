@@ -7,7 +7,7 @@ This document was updated on December 6, 2026.
 
 - **Entry**: the `SellProduct` task in `assets/tasks/OutpostTrading.json` → Pipeline entry `OutpostTradingSchedule` (weekday-gated). The task name and every option name are persistence keys in the MXU config `config/mxu-MaaEnd.json`, so they deliberately keep the legacy `SellProduct*` spelling; only directories, files and node names moved to `OutpostTrading`.
 - **Responsibility split**: Go has only two business packages — `goods/` (item selection, reserve, out-of-stock, priority lists) and `operator/` (operator recognition, assignment planning, cache), independent of each other; top-level `runtime.go` combines both to print the per-outpost plan.
-- **Do not hand-edit generated artifacts**: `assets/data/OutpostTrading/selection_data.json`, `assets/tasks/OutpostTrading.json`, `pipeline/OutpostTrading/{OperatorSession.json, Loop.json, {Region}/}` (both Win32 and ADB packs). Always edit the model/templates/projections under `tools/pipeline-generate/OutpostTrading/` and regenerate.
+- **Do not hand-edit generated artifacts**: `assets/data/OutpostTrading/selection_data.json`, `assets/tasks/OutpostTrading.json`, `pipeline/OutpostTrading/{OperatorSession.json, Loop.json, {Region}/}`. Always edit the model/templates/projections under `tools/pipeline-generate/OutpostTrading/` and regenerate; shared selling flows and ADB coordinate overrides are hand-maintained.
 - **Two kinds of state**: the out-of-stock set, tried items, and satisfied reserves are **task-scoped session state** — never persisted, cleared on the next task init. The only persisted state is `debug/record/OutpostTradingCache.json` (operator snapshot + outpost prosperity state, isolated per hashed UID).
 
 ## Flow Overview
@@ -31,27 +31,28 @@ Per region (OutpostTrading{Region} → OutpostTrading{Region}Sell)
   └─ [JumpBack] run the region's outposts in fixed order → back to OutpostTradingLoop
 
 Per outpost (OutpostTrading{LocationId}Sell)
-  ├─ bind outpost anchors (InsufficientStockBillsHandler / CurrentGoodsReady / SelectPriorityItem / PriorityItemsExhausted
-  │    / CommitPriorityItem / MarkOutOfStock / BetterSliding; before & after OperatorLiaisonTarget are bound by SetOperatorAnchors below)
+  ├─ bind CurrentLocation (points to the entry node with attach.location) and InsufficientStockBillsHandler
   ├─ detect whether outpost prosperity is maxed → ReportLocationPlan (print the outpost plan)
-  ├─ SetOperatorAnchors → OutpostTradingSellStart
-  │    ├─ SubTask: PrepareSellingOperatorLiaison → [Anchor]…Target   pre-sell: switch to the planned selling operator
+  ├─ OutpostTradingSellStart
+  │    ├─ SubTask: PrepareSellingOperatorLiaison   pre-sell: switch to the planned selling operator
   │    ├─ OutpostTradingSellLoop                 shared selling loop (below)
   │    └─ OutpostTradingSellEnd
-  │         └─ SubTask: RestoreProductionOperatorLiaison → [Anchor]…Target   post-sell: assign production operators per global plan
+  │         └─ SubTask: RestoreProductionOperatorLiaison   post-sell: assign production operators per global plan
   └─ return to the region node for the next outpost
 
 OutpostTradingSellLoop (unlimited rounds; stock bills checked first each round)
   ├─ [Anchor]InsufficientStockBillsHandler     stock bills insufficient → OutpostTradingSellEnd (post-sell)
-  ├─ [Anchor]CurrentGoodsReady    current goods match the current selection rules → adopt → OutpostTradingBeforeFirstTrade
+  ├─ CurrentGoodsReady    current goods match the current selection rules → adopt → OutpostTradingBeforeFirstTrade
   └─ OutpostTradingChangeGoods    click "Switch Goods" → ResetGoodsSelection → ChangeGoodsRelay
-       ├─ [Anchor]SelectPriorityItem → SelectNewGoodConfirm → [Anchor]CommitPriorityItem
+       ├─ SelectPriorityItem → SelectNewGoodConfirm → CommitPriorityItem
        │    → OutpostTradingBeforeFirstTrade: re-check stock bills → "select goods" prompt → retry switching once → mark zero stock as out of stock
-       │      → [Anchor]BetterSliding applies the reserve rule → trade
+       │      → ApplyReserve applies the reserve rule → BetterSliding → trade
        │      → after the trade, OutpostTradingCloseTradeResult → OutpostTradingBeforeNextTrade re-checks remaining stock:
-       │        0–999 → OutpostTradingLowStockAfterTrade → [Anchor]MarkOutOfStock; otherwise keep selling the same item
-       └─ [Anchor]PriorityItemsExhausted → CloseGoodsAfterExhausted → SellEnd
+       │        0–999 → OutpostTradingLowStockAfterTrade → MarkOutOfStock; otherwise ApplyReserve → BetterSliding
+       └─ PriorityItemsExhausted → CloseGoodsAfterExhausted → SellEnd
 ```
+
+Each outpost entry binds `OutpostTradingCurrentLocation` to itself and stores the location identifier in `attach.location`. Shared operator, goods, and selling-plan nodes omit `location`; Go reads it from the current task's anchor and node attachment. Global scans still explicitly use `global`, and outpost registration still specifies its location. If the location is missing, the operation fails instead of guessing the current outpost.
 
 Task-level termination: if outpost management is locked, SceneManager cannot enter and the task stops; the dialog saying the goods have "exceeded the stock bill reserves of the outpost" is handled by `OutpostTradingStopOnSupportStockBillLimitExceeded`, which stops the task without auto-confirming.
 
@@ -104,7 +105,7 @@ The minimum unit price (task option `SellProductStockMinimumUnitPrice`, default 
 
 For a freshly selected or adopted item (`OutpostTradingBeforeFirstTrade`), `OutpostTradingCheckZeroStockText` treats **only stock of 0 as out of stock**. Goods with 1–999 units can still be traded initially so that items with naturally small stock are not skipped.
 
-If the current item has been traded at the outpost and another sale is needed, `OutpostTradingBeforeNextTrade` uses `OutpostTradingCheckLowStockText` to treat remaining stock of 0–999 as insufficient, avoiding repeated sales of small quantities produced immediately after a trade. Both shortage paths use `[Anchor]MarkOutOfStock` to record the outpost's current item (`item_id` of the last `commit` / `adopt`) in the task-scoped out-of-stock set so later outposts skip it; the set is not persisted and is cleared on the next task init. Items that have reached their reserve quantity still follow the reserve rule first and are not marked out of stock.
+If the current item has been traded at the outpost and another sale is needed, `OutpostTradingBeforeNextTrade` uses `OutpostTradingCheckLowStockText` to treat remaining stock of 0–999 as insufficient, avoiding repeated sales of small quantities produced immediately after a trade. Both shortage paths use `OutpostTradingMarkOutOfStock` to record the outpost's current item (`item_id` of the last `commit` / `adopt`) in the task-scoped out-of-stock set so later outposts skip it; the set is not persisted and is cleared on the next task init. Items that have reached their reserve quantity still follow the reserve rule first and are not marked out of stock.
 
 ## Operator Rules (Go `operator/`)
 
@@ -153,7 +154,7 @@ The generator lives in `tools/pipeline-generate/OutpostTrading/`. Outpost data i
 
 | Maintenance entry | Generated artifact |
 | ------------------------------- | ----------------------------------------------------------------- |
-| `pipeline(-adb)-template.jsonc` | `pipeline/OutpostTrading/{Region}/{Location}.json` (Win32/ADB packs) |
+| `pipeline-template.jsonc` | `pipeline/OutpostTrading/{Region}/{Location}.json` (outpost-specific entry) |
 | `sell-template.jsonc` | `pipeline/OutpostTrading/{Region}/OutpostTrading{Region}.json` |
 | `loop-template.jsonc` | `pipeline/OutpostTrading/Loop.json` |
 | `session-template.jsonc` | `pipeline/OutpostTrading/OperatorSession.json` |
@@ -164,10 +165,10 @@ The generator lives in `tools/pipeline-generate/OutpostTrading/`. Outpost data i
 Hand-maintained (untouched by the generator):
 
 - `pipeline/OutpostTrading.json`: task entry and init chain;
-- `OutpostTrading/SellCore.json`, `ChangeGoods.json`, `OutpostShared.json`: shared selling loop, goods selection, and outpost screen recognition;
-- `OutpostTrading/OperatorScan.json`, `Operator.json`: operator cache scanning and liaison screen recognition;
+- `OutpostTrading/SellCore.json`, `ChangeGoods.json`, `Goods.json`, `OutpostShared.json`: shared selling loop, goods selection, goods handling, and outpost screen recognition (ADB-specific coordinates are overridden in shared `resource_adb` files);
+- `OutpostTrading/OperatorFlow.json`, `OperatorScan.json`, `Operator.json`: shared pre/post-sell switching, operator cache scanning, and liaison screen recognition;
 - `OutpostTrading/ReserveSession.json`: reserve-rule session (also holds `ConfigurePrioritySession`);
-- all Go code under `agent/go-service/outposttrading/`: `goods/` (items, with the three pure strategies in `strategy/`), `operator/` (operators), `internal/selectiondata/` (shared deployment-data loading/validation), `internal/ocrmatch/` (shared strict OCR matching), `runtime.go` (the combined `OutpostTradingLocationPlan` output), and `register.go` (component registration).
+- all Go code under `agent/go-service/outposttrading/`: `goods/` (items, with the three pure strategies in `strategy/`), `operator/` (operators), `internal/selectiondata/` (shared deployment-data loading/validation), `internal/ocrmatch/` (shared strict OCR matching), `internal/location/` (resolving the current outpost from the task anchor), `runtime.go` (the combined `OutpostTradingLocationPlan` output), and `register.go` (component registration).
 
 ```shell
 # sync the zmdmap compact game data and regenerate everything
@@ -185,8 +186,8 @@ node tools/pipeline-generate/run-all.mjs OutpostTrading
 Maintenance notes:
 
 - New items usually only require syncing the zmdmap compact game data; `sync-locales.mjs` fills missing five-language `item.*` keys (reusing existing keys with the same Chinese name). Temporary event-item exclusions live in `selection-data.mjs`; clean them up once the source data removes the event items and regenerate.
-- After adding an outpost, check the generated region `next` lists, SceneManager entries, and both Win32/ADB artifacts.
-- When adding a region, manually create its subfolder under `OutpostTrading/` in both resource packs before generating (the generator only creates `outputDir`).
+- After adding an outpost, check the generated region `next` lists, SceneManager entries, and current-location anchor.
+- When adding a region, manually create its subfolder under `OutpostTrading/` in the base resource pack before generating (the generator only creates `outputDir`); shared ADB coordinates need not be duplicated per outpost.
 - Reserve rules: item cases pass `item_id` via `attach`; quantity inputs pass integers via `custom_action_param.quantity`.
 
 Before submitting, check:

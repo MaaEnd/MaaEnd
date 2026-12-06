@@ -1,7 +1,6 @@
 {
-    "OutpostTradingXiranflowCloudseederStationCurrentGoodsReady": {
+    "OutpostTradingCurrentGoodsReady": {
         "custom_recognition_param": {
-            "location": "XiranflowCloudseederStation",
             "roi": [
                 1151,
                 393,
@@ -10,9 +9,8 @@
             ]
         }
     },
-    "OutpostTradingXiranflowCloudseederStationSelectPriorityItem": {
+    "OutpostTradingSelectPriorityItem": {
         "custom_recognition_param": {
-            "location": "XiranflowCloudseederStation",
             "result": "select",
             "stock_name_offset": [
                 46,
@@ -34,7 +32,7 @@
             ]
         }
     },
-    "OutpostTradingXiranflowCloudseederStationBetterSliding": {
+    "OutpostTradingBetterSliding": {
         "custom_action_param": {
             "TargetQuantity": 999999,
             "ClampTargetToSliderMax": true,

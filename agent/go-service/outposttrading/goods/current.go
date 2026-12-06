@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	sellstrategy "github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/goods/strategy"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/internal/location"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/iconrecognition"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/rs/zerolog/log"
@@ -37,7 +38,7 @@ func (r *CurrentGoodsRecognition) Run(ctx *maa.Context, arg *maa.CustomRecogniti
 	if ctx == nil || arg == nil || arg.Img == nil {
 		return nil, false
 	}
-	param, err := parseCurrentGoodsRecognitionParam(arg.CustomRecognitionParam)
+	param, err := parseCurrentGoodsRecognitionParam(arg.CustomRecognitionParam, ctx)
 	if err != nil {
 		log.Error().Err(err).Str("component", currentGoodsRecognitionName).Msg("invalid params")
 		return nil, false
@@ -145,15 +146,17 @@ func isCurrentGoodsNoMatch(detailErr *iconrecognition.DetailError) bool {
 	return detailErr != nil && detailErr.Code == iconrecognition.ErrorCodeNoMatch
 }
 
-func parseCurrentGoodsRecognitionParam(raw string) (*currentGoodsRecognitionParam, error) {
+func parseCurrentGoodsRecognitionParam(raw string, ctx ...*maa.Context) (*currentGoodsRecognitionParam, error) {
 	var param currentGoodsRecognitionParam
 	if err := json.Unmarshal([]byte(raw), &param); err != nil {
 		return nil, fmt.Errorf("unmarshal custom_recognition_param: %w", err)
 	}
 	param.Location = strings.TrimSpace(param.Location)
-	if param.Location == "" {
-		return nil, fmt.Errorf("location is empty")
+	resolved, err := location.Resolve(param.Location, ctx...)
+	if err != nil {
+		return nil, err
 	}
+	param.Location = resolved
 	if len(param.ROI) != 4 {
 		return nil, fmt.Errorf("roi length is %d, expected 4", len(param.ROI))
 	}

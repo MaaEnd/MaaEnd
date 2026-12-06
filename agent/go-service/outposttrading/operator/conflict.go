@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/internal/location"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/internal/ocrmatch"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/internal/selectiondata"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
@@ -46,7 +47,7 @@ func (r *OperatorConflictRecognition) Run(
 		log.Error().Str("component", operatorConflictRecognitionName).Msg("nil context or arg")
 		return nil, false
 	}
-	p, err := parseOperatorConflictParam(arg.CustomRecognitionParam)
+	p, err := parseOperatorConflictParam(arg.CustomRecognitionParam, ctx)
 	if err != nil {
 		log.Error().Err(err).Str("component", operatorConflictRecognitionName).Msg("invalid params")
 		return nil, false
@@ -121,7 +122,7 @@ func operatorConflictSourceManaged(
 	return active
 }
 
-func parseOperatorConflictParam(raw string) (*operatorConflictParam, error) {
+func parseOperatorConflictParam(raw string, ctx ...*maa.Context) (*operatorConflictParam, error) {
 	var p operatorConflictParam
 	if err := json.Unmarshal([]byte(raw), &p); err != nil {
 		return nil, fmt.Errorf("unmarshal custom_recognition_param: %w", err)
@@ -135,9 +136,11 @@ func parseOperatorConflictParam(raw string) (*operatorConflictParam, error) {
 	if p.Usage != operatorUsageTarget && p.Usage != operatorUsageRestore {
 		return nil, fmt.Errorf("invalid usage %q", p.Usage)
 	}
-	if p.Location == "" {
-		return nil, fmt.Errorf("location is empty")
+	resolved, err := location.Resolve(p.Location, ctx...)
+	if err != nil {
+		return nil, err
 	}
+	p.Location = resolved
 	return &p, nil
 }
 

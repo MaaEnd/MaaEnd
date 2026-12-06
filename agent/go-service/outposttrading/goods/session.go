@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	sellstrategy "github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/goods/strategy"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/internal/location"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/rs/zerolog/log"
 )
@@ -83,7 +84,7 @@ type PrioritySessionAction struct{}
 var _ maa.CustomActionRunner = (*PrioritySessionAction)(nil)
 
 func (a *PrioritySessionAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
-	param, err := parsePrioritySessionActionParam(arg)
+	param, err := parsePrioritySessionActionParam(arg, ctx)
 	if err != nil {
 		log.Error().Err(err).Str("component", prioritySessionActionName).Msg("invalid params")
 		return false
@@ -185,7 +186,7 @@ func (a *PrioritySessionAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) 
 	}
 }
 
-func parsePrioritySessionActionParam(arg *maa.CustomActionArg) (*prioritySessionActionParam, error) {
+func parsePrioritySessionActionParam(arg *maa.CustomActionArg, ctx ...*maa.Context) (*prioritySessionActionParam, error) {
 	if arg == nil {
 		return nil, fmt.Errorf("custom action arg is nil")
 	}
@@ -208,9 +209,11 @@ func parsePrioritySessionActionParam(arg *maa.CustomActionArg) (*prioritySession
 		}
 	case priorityOperationRegister:
 	case priorityOperationCommit, priorityOperationAdopt, priorityOperationOutOfStock:
-		if param.Location == "" {
-			return nil, fmt.Errorf("location is empty")
+		resolved, err := location.Resolve(param.Location, ctx...)
+		if err != nil {
+			return nil, err
 		}
+		param.Location = resolved
 	default:
 		return nil, fmt.Errorf("invalid operation %q", param.Operation)
 	}

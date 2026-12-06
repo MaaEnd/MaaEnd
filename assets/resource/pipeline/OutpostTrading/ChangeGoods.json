@@ -69,8 +69,8 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "[Anchor]OutpostTradingSelectPriorityItem",
-            "[Anchor]OutpostTradingPriorityItemsExhausted"
+            "OutpostTradingSelectPriorityItem",
+            "OutpostTradingPriorityItemsExhausted"
         ]
     },
     "OutpostTradingSelectNewGoodConfirm": {
@@ -85,7 +85,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "[Anchor]OutpostTradingCommitPriorityItem"
+            "OutpostTradingCommitPriorityItem"
         ]
     },
     "OutpostTradingCloseGoodsAfterExhausted": {

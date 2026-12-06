@@ -6,6 +6,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/internal/location"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/rs/zerolog/log"
 )
@@ -66,7 +67,7 @@ var (
 )
 
 func (a *OperatorSessionAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
-	p, err := parseOperatorSessionActionParam(arg)
+	p, err := parseOperatorSessionActionParam(arg, ctx)
 	if err != nil {
 		log.Error().Err(err).Str("component", operatorSessionActionName).Msg("invalid params")
 		return false
@@ -135,7 +136,7 @@ func (a *OperatorSessionAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) 
 	return true
 }
 
-func parseOperatorSessionActionParam(arg *maa.CustomActionArg) (*operatorSessionActionParam, error) {
+func parseOperatorSessionActionParam(arg *maa.CustomActionArg, ctx ...*maa.Context) (*operatorSessionActionParam, error) {
 	if arg == nil || strings.TrimSpace(arg.CustomActionParam) == "" {
 		return nil, fmt.Errorf("custom_action_param is empty")
 	}
@@ -152,14 +153,18 @@ func parseOperatorSessionActionParam(arg *maa.CustomActionArg) (*operatorSession
 			return nil, fmt.Errorf("invalid mode %q", p.Mode)
 		}
 	}
-	if (p.Operation == operatorSessionOperationRegister ||
-		p.Operation == operatorSessionOperationEnterLocation ||
-		p.Operation == operatorSessionOperationCompleteTarget ||
-		p.Operation == operatorSessionOperationCompleteRestore ||
-		p.Operation == operatorSessionOperationSkipRestore ||
-		p.Operation == operatorSessionOperationExcludeSelected) &&
-		p.Location == "" {
-		return nil, fmt.Errorf("location is empty")
+	switch p.Operation {
+	case operatorSessionOperationRegister:
+		if p.Location == "" {
+			return nil, fmt.Errorf("location is empty")
+		}
+	case operatorSessionOperationEnterLocation, operatorSessionOperationCompleteTarget,
+		operatorSessionOperationCompleteRestore, operatorSessionOperationSkipRestore, operatorSessionOperationExcludeSelected:
+		resolved, err := location.Resolve(p.Location, ctx...)
+		if err != nil {
+			return nil, err
+		}
+		p.Location = resolved
 	}
 	if p.Operation == operatorSessionOperationExcludeSelected &&
 		p.Usage != operatorUsageTarget && p.Usage != operatorUsageRestore {

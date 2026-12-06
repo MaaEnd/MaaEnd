@@ -7,6 +7,7 @@ import (
 
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/goods"
 	sellstrategy "github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/goods/strategy"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/internal/location"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/internal/selectiondata"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/operator"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/i18n"
@@ -27,7 +28,7 @@ type LocationPlanAction struct{}
 var _ maa.CustomActionRunner = (*LocationPlanAction)(nil)
 
 func (a *LocationPlanAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
-	param, err := parseLocationPlanActionParam(arg)
+	param, err := parseLocationPlanActionParam(arg, ctx)
 	if err != nil {
 		log.Error().Err(err).Str("component", locationPlanActionName).Msg("invalid params")
 		return false
@@ -45,7 +46,7 @@ func (a *LocationPlanAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) boo
 	return true
 }
 
-func parseLocationPlanActionParam(arg *maa.CustomActionArg) (*locationPlanActionParam, error) {
+func parseLocationPlanActionParam(arg *maa.CustomActionArg, ctx ...*maa.Context) (*locationPlanActionParam, error) {
 	if arg == nil {
 		return nil, fmt.Errorf("custom action arg is nil")
 	}
@@ -54,9 +55,11 @@ func parseLocationPlanActionParam(arg *maa.CustomActionArg) (*locationPlanAction
 		return nil, fmt.Errorf("unmarshal custom_action_param: %w", err)
 	}
 	param.Location = strings.TrimSpace(param.Location)
-	if param.Location == "" {
-		return nil, fmt.Errorf("location is empty")
+	resolved, err := location.Resolve(param.Location, ctx...)
+	if err != nil {
+		return nil, err
 	}
+	param.Location = resolved
 	return &param, nil
 }
 

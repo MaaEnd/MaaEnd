@@ -30,7 +30,6 @@
             "type": "object",
             "additionalProperties": false,
             "required": [
-                "location",
                 "result"
             ],
             "properties": {
@@ -80,7 +79,6 @@
             "type": "object",
             "additionalProperties": false,
             "required": [
-                "location",
                 "roi"
             ],
             "properties": {
@@ -202,8 +200,7 @@
                     "type": "object",
                     "additionalProperties": false,
                     "required": [
-                        "operation",
-                        "location"
+                        "operation"
                     ],
                     "properties": {
                         "operation": {
@@ -224,9 +221,6 @@
         "LocationPlanParam": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-                "location"
-            ],
             "properties": {
                 "location": {
                     "type": "string",
