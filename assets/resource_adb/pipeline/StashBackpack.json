@@ -98,7 +98,19 @@
             465,
             75,
             75
-        ]
+        ],
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": "StashBackpackUsableItemsLimitedDrag",
+                "target_offset": [
+                    0,
+                    -30,
+                    0,
+                    0
+                ] // 从数量角标往上移到格子中心
+            }
+        }
     },
     "StashBackpackUsableItemsStoreFullDiscardConfirm": {
         "all_of": [

@@ -186,7 +186,13 @@
         "action": {
             "type": "Click",
             "param": {
-                "target": "StashBackpackUsableItemsLimitedIcon"
+                "target": "StashBackpackUsableItemsLimitedDrag",
+                "target_offset": [
+                    0,
+                    -23,
+                    0,
+                    0
+                ] // 从数量角标往上移到格子中心
             }
         },
         "post_delay": 400,
