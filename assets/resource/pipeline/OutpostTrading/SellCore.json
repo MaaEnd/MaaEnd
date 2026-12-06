@@ -1,5 +1,5 @@
 {
-    // --- 售卖主循环：入口、选品、交易与成交后复查 ---
+    // #region 售卖主循环：入口、选品、交易与成交后复查
     "OutpostTradingReportLocationPlan": {
         "desc": "输出完整售卖计划",
         "recognition": "DirectHit",
@@ -242,7 +242,9 @@
         ]
     },
 
-    // --- 按保留数量售卖 ---
+    // #endregion
+
+    // #region 按保留数量售卖
     // OutpostTradingReserveSession 通过 Pipeline override 动态引用以下按保留数量交易的节点。
     "OutpostTradingSubmitTradeWithReserve": {
         "desc": "按保留数量交易，完成后继续检查当前物品的剩余库存",
@@ -342,7 +344,9 @@
         }
     },
 
-    // --- 售卖循环结束与售后干员派驻 ---
+    // #endregion
+
+    // #region 售卖循环结束与售后干员派驻
     "OutpostTradingSellEnd": {
         "desc": "售卖循环结束，据点券耗尽或没有剩余可售物品",
         "pre_delay": 0,
@@ -357,7 +361,9 @@
         "rate_limit": 0
     },
 
-    // --- 更换货品与选品流程 ---
+    // #endregion
+
+    // #region 更换货品与选品流程
     "OutpostTradingChangeGoods": {
         "desc": "识别更换货品并点击，进入按优先级选择货品的界面",
         "recognition": "OCR",
@@ -550,7 +556,9 @@
         ]
     },
 
-    // --- 辅助分支：缺货、未选货品、调度券耗尽与援助超限 ---
+    // #endregion
+
+    // #region 辅助分支：缺货、未选货品、调度券耗尽与援助超限
     "OutpostTradingZeroStockBeforeTrade": {
         "desc": "首次售卖前库存为零，标记当前货品缺货并继续选品",
         "recognition": "And",
@@ -670,7 +678,9 @@
         }
     },
 
-    // --- 辅助识别检查 ---
+    // #endregion
+
+    // #region 辅助识别检查
     "OutpostTradingCheckOutpostProsperityIcon": {
         "desc": "识别交易可获得的据点发展值图标",
         "recognition": "TemplateMatch",
@@ -803,4 +813,5 @@
         "post_delay": 0,
         "rate_limit": 0
     }
+    // #endregion
 }
