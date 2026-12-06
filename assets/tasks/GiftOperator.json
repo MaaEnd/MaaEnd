@@ -1297,7 +1297,7 @@
                     "pipeline_override": {}
                 }
             ],
-            "default_case": "No"
+            "default_case": "Yes"
         },
         "GiftCount": {
             "type": "input",

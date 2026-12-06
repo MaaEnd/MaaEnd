@@ -323,7 +323,7 @@
                     }
                 }
             ],
-            "default_case": "Window"
+            "default_case": "Fullscreen"
         },
         "CloseGamePCGameSettingResolution": {
             "type": "input",
