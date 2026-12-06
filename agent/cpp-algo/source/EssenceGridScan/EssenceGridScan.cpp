@@ -81,7 +81,6 @@ struct EssenceCell
     gridtracker::Cell grid_;
     std::string quality_ = "unknown";
     std::string thumb_state_ = "none";
-    bool boundary_candidate_ = false;
 };
 
 struct HsvRange
@@ -104,8 +103,16 @@ constexpr int kDetailCoreSize = 16;
 constexpr int kDetailCoreDistanceScale = 64;
 constexpr double kThumbLockMatchThreshold = 0.7;
 constexpr double kThumbDiscardMatchThreshold = 0.75;
-// The last row is complete up to 10 px before the list reaches its scroll limit
-// (PC, 558 px ROI), so a swipe at the bottom may still move the grid that far.
+constexpr double kCornerBadgeMatchThreshold = 0.7;
+// After the entry tab switch the warehouse lists Essences by quality, descending,
+// in three groups: wishlist badge (top-left thumb), then equipped (top-right sword),
+// then the rest. Inside each group the locked ones come first; discard and unmarked
+// are not ordered. A cell with no lock, no sword and no badge therefore has no locked
+// Essence after it. A report ends once the last rows it has seen are this many full
+// rows of such cells, so a single misread cell cannot end it.
+constexpr int kPlainRowsAfterLocked = 3;
+// The last row is complete up to 10 px (PC) or 14 px (ADB) before the list reaches
+// its scroll limit, so a swipe at the bottom may still move the grid that far.
 constexpr double kMaxBottomShiftRows = 0.25;
 
 } // namespace
@@ -130,8 +137,10 @@ struct EssenceGridState
     std::vector<EssenceCell> current_page_queue_;
     std::size_t current_page_queue_index_ = 0;
     bool scan_required_ = true;
+    int plain_rows_ = 0; // latest consecutive full rows without a lock, a sword or a wishlist badge
     cv::Mat thumb_discard_template_;
     cv::Mat thumb_equipped_template_;
+    cv::Mat thumb_wishlist_template_;
     std::vector<cv::Mat> thumb_lock_templates_;
     std::optional<EssenceTemplateConfig> loaded_template_config_;
 };
@@ -167,6 +176,7 @@ bool ensure_loaded(EssenceGridState& state, const EssenceTemplateConfig& config)
     }
     cv::Mat thumb_discard_template = MAA_NS::imread(*discard_path, cv::IMREAD_UNCHANGED);
     auto thumb_equipped_template = MAA_NS::imread(discard_path->parent_path() / "ThumbEquipped.png", cv::IMREAD_UNCHANGED);
+    auto thumb_wishlist_template = MAA_NS::imread(discard_path->parent_path() / "ThumbWishlist.png", cv::IMREAD_UNCHANGED);
     std::vector<cv::Mat> thumb_lock_templates;
     thumb_lock_templates.reserve(config.thumb_lock_template_paths_.size());
     for (const std::string& template_path : config.thumb_lock_template_paths_) {
@@ -180,13 +190,14 @@ bool ensure_loaded(EssenceGridState& state, const EssenceTemplateConfig& config)
     const bool lock_template_missing =
         thumb_lock_templates.empty()
         || std::any_of(thumb_lock_templates.begin(), thumb_lock_templates.end(), [](const cv::Mat& templ) { return templ.empty(); });
-    if (thumb_discard_template.empty() || thumb_equipped_template.empty() || lock_template_missing) {
+    if (thumb_discard_template.empty() || thumb_equipped_template.empty() || thumb_wishlist_template.empty() || lock_template_missing) {
         LogError << "EssenceGrid templates could not be decoded";
         return false;
     }
 
     state.thumb_discard_template_ = std::move(thumb_discard_template);
     state.thumb_equipped_template_ = std::move(thumb_equipped_template);
+    state.thumb_wishlist_template_ = std::move(thumb_wishlist_template);
     state.thumb_lock_templates_ = std::move(thumb_lock_templates);
     state.loaded_template_config_ = config;
     state.task_id_ = MaaInvalidId;
@@ -271,6 +282,7 @@ void reset_tracking(EssenceGridState& state)
     state.current_page_queue_.clear();
     state.current_page_queue_index_ = 0;
     state.scan_required_ = true;
+    state.plain_rows_ = 0;
     state.tracker_.reset();
 }
 
@@ -452,6 +464,15 @@ std::string detect_cell_thumb_state(const EssenceGridState& state, const cv::Mat
     return "none";
 }
 
+// The equipped sword fills the top-right third of a card, the wishlist badge the top-left third.
+bool has_corner_badge(const cv::Mat& image, const cv::Rect& box, bool right, const cv::Mat& badge)
+{
+    const int left_width = box.width / 3;
+    const int right_x = box.width * 2 / 3;
+    const cv::Rect corner(right ? box.x + right_x : box.x, box.y, right ? box.width - right_x : left_width, box.height / 3);
+    return match_template_score(image(corner & cv::Rect({}, image.size())), badge) >= kCornerBadgeMatchThreshold;
+}
+
 bool should_dispatch_quality(const EssenceCell& cell, const EssenceGridConfig& config)
 {
     if (cell.quality_ == "flawless_gold") {
@@ -537,7 +558,8 @@ void write_advance_detail(
         selected && should_dispatch_quality(*selected, config) && should_dispatch_thumb_state(*selected, config);
     detail["selected_quality"] = selected ? selected->quality_ : "unknown";
     detail["selected_thumb_state"] = selected ? selected->thumb_state_ : "none";
-    detail["boundary_candidate"] = selected && selected->boundary_candidate_;
+    detail["plain_rows"] = state.plain_rows_;
+    detail["locked_end"] = config.collect_inventory_ && state.plain_rows_ >= kPlainRowsAfterLocked;
     detail["selected_box"] = selected ? to_json_rect(selected->grid_.screen_rect) : json::object {};
     detail["reached_end"] = verified_end;
     detail["bottom_check"] = needs_bottom_check(result, state.inventory_count_.value_or(0));
@@ -710,8 +732,15 @@ void rebuild_current_page_queue(
     state.current_page_queue_index_ = 0;
     const double row_gap = (config.row_pitch_ - config.first_cell_.height) * image.rows / config.normalized_size_.height;
     const int half_row_gap = std::max(0, cvRound(row_gap / 2));
-    std::size_t last_protected = 0;
-    bool saw_protected = false;
+    // New cells arrive row by row and every row arrives whole.
+    int row = -1;
+    int row_cells = 0;
+    bool row_plain = false;
+    const auto close_row = [&] {
+        if (row >= 0) {
+            state.plain_rows_ = row_plain && row_cells == result.frame_cols ? state.plain_rows_ + 1 : 0;
+        }
+    };
     for (const gridtracker::Cell& cell : result.new_cells) {
         EssenceCell essence_cell {
             .grid_ = cell,
@@ -720,25 +749,21 @@ void rebuild_current_page_queue(
         };
         state.current_page_cells_.push_back(essence_cell);
         if (config.collect_inventory_) {
-            if (essence_cell.thumb_state_ != "lock") {
-                const auto& box = cell.screen_rect;
-                const cv::Rect badge(box.x + box.width * 2 / 3, box.y, box.width - box.width * 2 / 3, box.height / 3);
-                const bool equipped = match_template_score(image(badge), state.thumb_equipped_template_) >= kThumbLockMatchThreshold;
-                if (equipped) {
-                    last_protected = cell.frame_index;
-                    saw_protected = true;
-                }
-                if (!equipped) {
-                    essence_cell.boundary_candidate_ = true;
-                    state.current_page_queue_.push_back(std::move(essence_cell));
-                }
-                else {
-                    state.resolved_.emplace(cell.row, cell.col);
-                }
+            // A report reads the locked cells and never opens the others.
+            if (cell.row != row) {
+                close_row();
+                row = cell.row;
+                row_cells = 0;
+                row_plain = true;
+            }
+            ++row_cells;
+            const bool locked = essence_cell.thumb_state_ == "lock";
+            row_plain = row_plain && !locked && !has_corner_badge(image, cell.screen_rect, true, state.thumb_equipped_template_)
+                        && !has_corner_badge(image, cell.screen_rect, false, state.thumb_wishlist_template_);
+            if (!locked) {
+                state.resolved_.emplace(cell.row, cell.col);
                 continue;
             }
-            last_protected = cell.frame_index;
-            saw_protected = true;
         }
         if (!config.collect_inventory_ && !should_dispatch_thumb_state(essence_cell, config)) {
             state.resolved_.emplace(cell.row, cell.col);
@@ -756,14 +781,7 @@ void rebuild_current_page_queue(
             state.resolved_.emplace(cell.row, cell.col);
         }
     }
-    // A later visible lock or sword disproves an earlier boundary on this page.
-    if (saw_protected) {
-        for (auto& cell : state.current_page_queue_) {
-            if (cell.grid_.frame_index < last_protected) {
-                cell.boundary_candidate_ = false;
-            }
-        }
-    }
+    close_row();
 }
 
 std::optional<EssenceCell> select_next_queued_cell(EssenceGridState& state)
@@ -825,18 +843,15 @@ MaaBool EssenceGrid::advance(
         const cv::Mat scanned_image = to_mat(image);
         if (std::string_view(node_name) == kVerifyPrefixNode) {
             const auto count = read_inventory_count(context, image);
-            if (!config.collect_inventory_ || !state.pending_cell_ || !state.pending_cell_->boundary_candidate_ || !count
+            if (!config.collect_inventory_ || state.plain_rows_ < kPlainRowsAfterLocked || !state.last_scan_result_ || !count
                 || count != state.inventory_count_) {
-                write_error(out_detail, "Locked inventory boundary changed");
+                write_error(out_detail, "Locked inventory end changed");
                 return 0;
             }
-            const auto& boundary = state.pending_cell_->grid_;
-            const int cols = state.last_scan_result_->frame_cols;
-            for (int i = 0; i < boundary.row * cols + boundary.col; ++i) {
-                if (!state.resolved_.contains({ i / cols, i % cols })) {
-                    write_error(out_detail, "Unvisited cell before locked inventory boundary");
-                    return 0;
-                }
+            // Tracked positions are the list's first rows. Each one was read or passed as unlocked.
+            if (static_cast<int>(state.resolved_.size()) != state.last_scan_result_->tracked_cells) {
+                write_error(out_detail, "Unvisited cell before locked inventory end");
+                return 0;
             }
             write_advance_detail(out_detail, state, *state.last_scan_result_, std::nullopt, config, true);
             return 1;
@@ -932,8 +947,8 @@ MaaBool EssenceGrid::advance(
 
         LogInfo << "EssenceGridScan advance" << VAR(state.failed_) << VAR(result.tracked_cells) << VAR(state.issued_cells_)
                 << VAR(state.current_page_queue_.size()) << VAR(state.current_page_queue_index_) << VAR(state.scan_required_)
-                << gridtracker::ToString(result.status) << VAR(result.alignment.row_offset) << VAR(result.alignment.support_rows)
-                << VAR(result.alignment.match_ratio);
+                << VAR(state.plain_rows_) << gridtracker::ToString(result.status) << VAR(result.alignment.row_offset)
+                << VAR(result.alignment.support_rows) << VAR(result.alignment.match_ratio);
         write_advance_detail(out_detail, state, result, selected, config);
         return 1;
     }

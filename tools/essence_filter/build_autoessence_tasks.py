@@ -57,6 +57,7 @@ LOCALE_LANG = {
     "ko_kr": "KR",
 }
 SLOT1_DEFAULT = ["s1_2", "s1_3", "s1_4"]
+CHOOSE_LOCATION_DEFAULT = ["VFTheHub"]
 FIXED_LOCATION_FILES = ("ChooseLocation.json", "SelectLocation.json", "Slot1.json")
 TICKET_OPTION_PREFIX = "AutoEssenceUseEngraveTicket_"
 SLOT1_OPTION = "AutoEssenceLocationSlot1"
@@ -327,6 +328,9 @@ def build_select_location(keys: list[str]) -> dict[str, Any]:
 
 
 def build_choose_location(keys: list[str]) -> dict[str, Any]:
+    missing = [key for key in CHOOSE_LOCATION_DEFAULT if key not in keys]
+    if missing:
+        raise ValueError("随机地区缺少默认项: " + ", ".join(missing))
     return {
         "option": {
             "AutoEssenceChooseLocation": {
@@ -334,7 +338,7 @@ def build_choose_location(keys: list[str]) -> dict[str, Any]:
                 "label": "$option.AutoEssenceChooseLocation.label",
                 "description": "$option.AutoEssenceChooseLocation.description",
                 "cases": [_location_case(key, with_options=False) for key in keys],
-                "default_case": list(keys),
+                "default_case": list(CHOOSE_LOCATION_DEFAULT),
             }
         }
     }

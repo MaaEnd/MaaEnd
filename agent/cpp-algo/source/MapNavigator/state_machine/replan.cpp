@@ -180,14 +180,6 @@ bool shares_region(const std::vector<uint32_t>& a, const std::vector<uint32_t>& 
     return std::ranges::find_first_of(a, b) != a.end();
 }
 
-std::optional<navmesh::WorldPoint> authored_point_on_base(const NaviParam& param, const Waypoint& waypoint)
-{
-    if (waypoint.target_tier.empty()) {
-        return navmesh::WorldPoint { .x = waypoint.x, .y = waypoint.y };
-    }
-    return ProjectToMapBase(param, waypoint.target_tier, waypoint.x, waypoint.y);
-}
-
 size_t skip_crossed_jump_pads(const Navigator* nav, const std::vector<Waypoint>& authored, size_t slice_begin, const char* reason)
 {
     std::vector<size_t> side_begins { slice_begin };
@@ -196,7 +188,7 @@ size_t skip_crossed_jump_pads(const Navigator* nav, const std::vector<Waypoint>&
     for (size_t index = slice_begin; index < authored.size() && !IsZoneDeclaration(authored[index]); ++index) {
         const Waypoint& waypoint = authored[index];
         if (waypoint.has_position && !side_probed) {
-            const std::optional<navmesh::WorldPoint> probe = authored_point_on_base(*nav->param, waypoint);
+            const std::optional<navmesh::WorldPoint> probe = AuthoredPointOnBase(*nav->param, waypoint);
             if (!probe || ZonesDiffer(waypoint.zone_id, nav->position->zone_id)) {
                 return slice_begin;
             }
@@ -433,6 +425,7 @@ std::optional<bool> rejoin_authored_route(Navigator* nav, bool on_tower, bool on
 bool HandleZiplineRecoveryReplan(Navigator* nav)
 {
     ZiplineRecoveryState& recovery = nav->runtime_state.zipline_recovery;
+    MarkRecovered(nav);
     HoldPosition(nav->motion_controller);
     const auto now = std::chrono::steady_clock::now();
     const int64_t elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - recovery.started_at).count();
@@ -489,6 +482,7 @@ bool HandleZiplineRecoveryReplan(Navigator* nav)
 bool AbandonRope(Navigator* nav, uint32_t uid)
 {
     nav->rope_off.push_back(uid);
+    MarkRecovered(nav);
     LogWarn << "Rope unavailable at the bottom; re-expanding the remaining route without it." << VAR(uid) << VAR(nav->position->x)
             << VAR(nav->position->y) << VAR(nav->rope_off.size());
     if (!try_replan_remaining_authored_route(nav, "rope_unavailable")) {
@@ -507,6 +501,7 @@ bool AbandonRope(Navigator* nav, uint32_t uid)
 bool HandleDynamicReplanRequest(Navigator* nav, const char* reason)
 {
     NoteFailure(&nav->failure_trail, std::chrono::steady_clock::now(), std::string("replan ") + reason);
+    MarkRecovered(nav);
     if (give_up_unreachable_zipline(nav, reason)) {
         return true;
     }

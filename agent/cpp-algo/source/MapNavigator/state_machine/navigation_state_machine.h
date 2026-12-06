@@ -50,6 +50,8 @@ struct Navigator
     int consecutive_prior_uses = 0;
     // 本次导航封禁的升降索底端 uid
     std::vector<uint32_t> rope_off {};
+    // 走过换路、恢复、丢定位或落水的导航不记到达面
+    bool recovered = false;
 
     AsyncPromptAction collect_prompt {};
     AsyncPromptAction interact_prompt {};
@@ -70,6 +72,7 @@ Navigator MakeNavigator(
     ZiplineOutcome* zipline_outcome,
     MaaContext* maa_context);
 CaptureParts CapturePartsOf(const Navigator& nav);
+void MarkRecovered(Navigator* nav);
 bool RunNavigator(Navigator* nav);
 void AdvanceHeadingEpochOnPhaseChange(Navigator* nav, NaviPhase phase);
 bool TickPhase(Navigator* nav, NaviPhase phase);
