@@ -90,7 +90,8 @@
         "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterWorldSuccess",
-            "__ScenePrivateAnyEnterMenuListSuccess"
+            "__ScenePrivateAnyEnterMenuListSuccess",
+            "__ScenePrivateMenuRegionalDevelopmentView2EnterMenuRegionalDevelopment"
         ]
     },
     "__ScenePrivateMenuEventExit": {
