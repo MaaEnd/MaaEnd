@@ -106,7 +106,7 @@
             "param": {
                 "custom_action": "RepeatUntilFoundAction",
                 "custom_action_param": {
-                    "custom_action": "AutoSwipeClickAction",
+                    "action": "Click",
                     "wait_nodes": [
                         "InnkeepingOrderSwitchKitchenSuccess"
                     ]
@@ -130,9 +130,13 @@
             }
         },
         "pre_delay": 0,
+        "anchor": {
+            "MouseMoveResetAnchor": "MouseMoveReset"
+        },
         "post_delay": 0,
         "next": [
-            "InnkeepingResetMouse"
+            "[JumpBack][Anchor]MouseMoveResetAnchor",
+            "InnkeepingOrderLoop"
         ]
     },
     // =========================================================================
@@ -150,35 +154,15 @@
         },
         "pre_delay": 0,
         "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "AutoSwipeClickAction"
-            }
+            "type": "Click"
         },
-        "post_delay": 0,
-        // 无法识别点击成功
-        "next": [
-            "InnkeepingResetMouse"
-        ]
-    },
-    // 有很神秘的点击失效问题
-    "InnkeepingResetMouse": {
-        "desc": "向左上角点击一次，重置鼠标位置",
-        "pre_delay": 500,
-        "action": {
-            "type": "Click",
-            "param": {
-                "target": [
-                    10,
-                    10,
-                    100,
-                    100
-                ]
-            }
+        "anchor": {
+            "MouseMoveResetAnchor": "MouseMoveReset"
         },
         "post_delay": 0,
         "next": [
-            "InnkeepingOrderLoop"
+            "[JumpBack][Anchor]MouseMoveResetAnchor",
+            "InnkeepingOrderLoop" // 无法识别点击成功
         ]
     },
     // =========================================================================
