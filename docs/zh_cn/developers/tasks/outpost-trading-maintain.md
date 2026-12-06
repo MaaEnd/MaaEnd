@@ -31,7 +31,7 @@ OutpostTradingSchedule ──命中星期──> OutpostTradingMain
   └─ [JumpBack] 按固定顺序逐个执行本地区据点 → 回到 OutpostTradingLoop
 
 每个据点（OutpostTrading{LocationId}Sell）
-  ├─ 绑定 CurrentLocation（指向入口节点的 attach.location）和 InsufficientStockBillsHandler
+  ├─ 绑定 CurrentLocation（指向入口节点的 attach.location）
   ├─ 识别据点发展值是否已满 → ReportLocationPlan（输出本据点售卖计划）
   ├─ OutpostTradingSellStart
   │    ├─ SubTask：PrepareSellingOperatorLiaison   售前：切到计划售卖干员
@@ -41,7 +41,7 @@ OutpostTradingSchedule ──命中星期──> OutpostTradingMain
   └─ 返回地区节点继续下一个据点
 
 OutpostTradingSellLoop（不限次数，每轮先查调度券）
-  ├─ [Anchor]InsufficientStockBillsHandler     调度券不足 → OutpostTradingSellEnd（进售后）
+  ├─ InsufficientStockBills     调度券不足 → 提示 → OutpostTradingSellEnd（进售后）
   ├─ CurrentGoodsReady    当前货品符合当前选品规则 → adopt 沿用 → OutpostTradingBeforeFirstTrade
   └─ OutpostTradingChangeGoods    点「更换货品」→ ResetGoodsSelection → ChangeGoodsRelay
        ├─ SelectPriorityItem → SelectNewGoodConfirm → CommitPriorityItem

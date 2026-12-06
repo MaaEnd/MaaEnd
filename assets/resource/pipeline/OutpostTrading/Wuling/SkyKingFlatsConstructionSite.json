@@ -15,7 +15,7 @@
             "[JumpBack]OutpostTradingGoToSkyKingFlatsConstructionSite"
         ]
     },
-    // ===== 售卖入口：当前据点及未成交提示 =====
+    // ===== 售卖入口：当前据点 =====
     "OutpostTradingSkyKingFlatsConstructionSiteSell": {
         "desc": "天王坪援建点售卖",
         "recognition": "And",
@@ -24,8 +24,7 @@
         ],
         "pre_delay": 0,
         "anchor": {
-            "OutpostTradingCurrentLocation": "OutpostTradingSkyKingFlatsConstructionSiteSell",
-            "OutpostTradingInsufficientStockBillsHandler": "OutpostTradingInsufficientStockBillsWithTip"
+            "OutpostTradingCurrentLocation": "OutpostTradingSkyKingFlatsConstructionSiteSell"
         },
         "post_delay": 0,
         "rate_limit": 0,

@@ -15,7 +15,7 @@
             "[JumpBack]OutpostTradingGoToReconstructionHQ"
         ]
     },
-    // ===== 售卖入口：当前据点及未成交提示 =====
+    // ===== 售卖入口：当前据点 =====
     "OutpostTradingReconstructionHQSell": {
         "desc": "重建指挥部售卖",
         "recognition": "And",
@@ -24,8 +24,7 @@
         ],
         "pre_delay": 0,
         "anchor": {
-            "OutpostTradingCurrentLocation": "OutpostTradingReconstructionHQSell",
-            "OutpostTradingInsufficientStockBillsHandler": "OutpostTradingInsufficientStockBillsWithTip"
+            "OutpostTradingCurrentLocation": "OutpostTradingReconstructionHQSell"
         },
         "post_delay": 0,
         "rate_limit": 0,

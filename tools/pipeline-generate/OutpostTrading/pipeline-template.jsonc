@@ -15,7 +15,7 @@
             "[JumpBack]OutpostTradingGoTo${LocationId}"
         ]
     },
-    // ===== 售卖入口：当前据点及未成交提示 =====
+    // ===== 售卖入口：当前据点 =====
     "OutpostTrading${LocationId}Sell": {
         "desc": "${LocationDesc}售卖",
         "recognition": "And",
@@ -24,8 +24,7 @@
         ],
         "pre_delay": 0,
         "anchor": {
-            "OutpostTradingCurrentLocation": "OutpostTrading${LocationId}Sell",
-            "OutpostTradingInsufficientStockBillsHandler": "OutpostTradingInsufficientStockBillsWithTip"
+            "OutpostTradingCurrentLocation": "OutpostTrading${LocationId}Sell"
         },
         "post_delay": 0,
         "rate_limit": 0,

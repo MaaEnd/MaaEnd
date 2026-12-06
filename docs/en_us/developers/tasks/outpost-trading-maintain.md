@@ -31,7 +31,7 @@ Per region (OutpostTrading{Region} → OutpostTrading{Region}Sell)
   └─ [JumpBack] run the region's outposts in fixed order → back to OutpostTradingLoop
 
 Per outpost (OutpostTrading{LocationId}Sell)
-  ├─ bind CurrentLocation (points to the entry node with attach.location) and InsufficientStockBillsHandler
+  ├─ bind CurrentLocation (points to the entry node with attach.location)
   ├─ detect whether outpost prosperity is maxed → ReportLocationPlan (print the outpost plan)
   ├─ OutpostTradingSellStart
   │    ├─ SubTask: PrepareSellingOperatorLiaison   pre-sell: switch to the planned selling operator
@@ -41,7 +41,7 @@ Per outpost (OutpostTrading{LocationId}Sell)
   └─ return to the region node for the next outpost
 
 OutpostTradingSellLoop (unlimited rounds; stock bills checked first each round)
-  ├─ [Anchor]InsufficientStockBillsHandler     stock bills insufficient → OutpostTradingSellEnd (post-sell)
+  ├─ InsufficientStockBills     stock bills insufficient → notice → OutpostTradingSellEnd (post-sell)
   ├─ CurrentGoodsReady    current goods match the current selection rules → adopt → OutpostTradingBeforeFirstTrade
   └─ OutpostTradingChangeGoods    click "Switch Goods" → ResetGoodsSelection → ChangeGoodsRelay
        ├─ SelectPriorityItem → SelectNewGoodConfirm → CommitPriorityItem

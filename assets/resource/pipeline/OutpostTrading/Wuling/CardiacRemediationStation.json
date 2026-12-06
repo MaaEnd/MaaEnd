@@ -15,7 +15,7 @@
             "[JumpBack]OutpostTradingGoToCardiacRemediationStation"
         ]
     },
-    // ===== 售卖入口：当前据点及未成交提示 =====
+    // ===== 售卖入口：当前据点 =====
     "OutpostTradingCardiacRemediationStationSell": {
         "desc": "心脏修缮站售卖",
         "recognition": "And",
@@ -24,8 +24,7 @@
         ],
         "pre_delay": 0,
         "anchor": {
-            "OutpostTradingCurrentLocation": "OutpostTradingCardiacRemediationStationSell",
-            "OutpostTradingInsufficientStockBillsHandler": "OutpostTradingInsufficientStockBillsWithTip"
+            "OutpostTradingCurrentLocation": "OutpostTradingCardiacRemediationStationSell"
         },
         "post_delay": 0,
         "rate_limit": 0,

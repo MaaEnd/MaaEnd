@@ -38,7 +38,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "[Anchor]OutpostTradingInsufficientStockBillsHandler",
+            "OutpostTradingInsufficientStockBills",
             "OutpostTradingCurrentGoodsReady",
             "OutpostTradingChangeGoods"
         ]
@@ -53,7 +53,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "[Anchor]OutpostTradingInsufficientStockBillsHandler",
+            "OutpostTradingInsufficientStockBills",
             "OutpostTradingSelectGoodsToTrade",
             "OutpostTradingZeroStockBeforeTrade",
             "OutpostTradingApplyReserve"
@@ -110,9 +110,6 @@
             58,
             57
         ],
-        "anchor": {
-            "OutpostTradingInsufficientStockBillsHandler": "OutpostTradingInsufficientStockBills"
-        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -133,7 +130,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "[Anchor]OutpostTradingInsufficientStockBillsHandler",
+            "OutpostTradingInsufficientStockBills",
             "OutpostTradingSelectGoodsToTrade",
             "OutpostTradingLowStockAfterTrade",
             "OutpostTradingApplyReserve"
@@ -187,13 +184,10 @@
             58,
             57
         ],
-        "anchor": {
-            "OutpostTradingInsufficientStockBillsHandler": "OutpostTradingInsufficientStockBills"
-        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "[Anchor]OutpostTradingInsufficientStockBillsHandler",
+            "OutpostTradingInsufficientStockBills",
             "OutpostTradingReserveQuantityReached",
             "OutpostTradingBeforeNextTrade"
         ],
@@ -329,19 +323,6 @@
             "拠点取引券が不足しています",
             "거점 관리권 보유량 부족",
             "不足"
-        ],
-        "pre_delay": 0,
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "OutpostTradingSellEnd"
-        ]
-    },
-    "OutpostTradingInsufficientStockBillsWithTip": {
-        "desc": "调度券不足（仅未成交时提示）",
-        "recognition": "And",
-        "all_of": [
-            "OutpostTradingInsufficientStockBills"
         ],
         "pre_delay": 0,
         "post_delay": 0,
