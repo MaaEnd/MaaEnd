@@ -1,21 +1,19 @@
 {
     // --- 售卖主循环：入口、选品、交易与成交后复查 ---
-    "OutpostTradingSellMain": {
+    "OutpostTradingSellStart": {
         "desc": "进入当前据点的通用售卖流程",
         "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "OutpostTradingBeforeSellOperator"
+            ]
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "OutpostTradingBeforeSellOperator"
-        ]
-    },
-    "OutpostTradingBeforeSellOperator": {
-        "desc": "进入当前据点的售卖前联络干员切换流程",
-        "pre_delay": 0,
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "[Anchor]OutpostTradingBeforeSellOperatorTarget"
+            "OutpostTradingSellLoop"
         ]
     },
     "OutpostTradingSellLoop": {
@@ -233,13 +231,28 @@
     },
 
     // --- 售卖循环结束与售后干员派驻 ---
-    "OutpostTradingSellLoopEnd": {
+    "OutpostTradingSellEnd": {
         "desc": "售卖循环结束，据点券耗尽或没有剩余可售物品",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "OutpostTradingAfterSellOperator"
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+
+    // --- 售前、售后干员切换子任务入口 ---
+    "OutpostTradingBeforeSellOperator": {
+        "desc": "进入当前据点的售卖前联络干员切换流程",
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "OutpostTradingAfterSellOperator"
+            "[Anchor]OutpostTradingBeforeSellOperatorTarget"
         ]
     },
     "OutpostTradingAfterSellOperator": {
@@ -315,7 +328,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "OutpostTradingSellLoopEnd"
+            "OutpostTradingSellEnd"
         ]
     },
     "OutpostTradingZeroMoneyWithTip": {
@@ -328,7 +341,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "OutpostTradingSellLoopEnd"
+            "OutpostTradingSellEnd"
         ],
         "focus": {
             "Node.Recognition.Succeeded": "$task.OutpostTrading.vouchers_exhausted"

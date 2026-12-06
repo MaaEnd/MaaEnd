@@ -1,7 +1,7 @@
 # Developer Manual - OutpostTrading
 
 `OutpostTrading` automatically sells products at the regions/outposts selected by the user. The task follows "Pipeline owns flow, Go owns algorithms": Pipeline (`assets/resource/pipeline/OutpostTrading*.json`) handles screen recognition and clicking; the Go service (`agent/go-service/outposttrading/`) owns selection strategy, reserve rules, operator planning, and caching.  
-This document was updated on November 30, 2026.
+This document was updated on December 6, 2026.
 
 ## At a Glance
 
@@ -34,14 +34,15 @@ Per outpost (OutpostTrading{LocationId}Sell)
   ├─ bind outpost anchors (ZeroMoneyHandler / CurrentGoodsReady / SelectPriorityItem / PriorityItemsExhausted
   │    / CommitPriorityItem / MarkOutOfStock / BetterSliding; before & after OperatorTarget are bound by SetOperatorAnchors below)
   ├─ detect whether outpost prosperity is maxed → ReportLocationPlan (print the outpost plan)
-  ├─ SetOperatorAnchors → OutpostTradingSellMain
-  │    ├─ BeforeSellOperator → [Anchor]…Target   pre-sell: switch to the planned selling operator
+  ├─ SetOperatorAnchors → OutpostTradingSellStart
+  │    ├─ SubTask: BeforeSellOperator → [Anchor]…Target   pre-sell: switch to the planned selling operator
   │    ├─ OutpostTradingSellLoop                 shared selling loop (below)
-  │    └─ AfterSellOperator → [Anchor]…Target    post-sell: assign production operators per global plan
+  │    └─ OutpostTradingSellEnd
+  │         └─ SubTask: AfterSellOperator → [Anchor]…Target   post-sell: assign production operators per global plan
   └─ return to the region node for the next outpost
 
 OutpostTradingSellLoop (unlimited rounds; stock bills checked first each round)
-  ├─ [Anchor]ZeroMoneyHandler     stock bills insufficient → OutpostTradingSellLoopEnd (post-sell)
+  ├─ [Anchor]ZeroMoneyHandler     stock bills insufficient → OutpostTradingSellEnd (post-sell)
   ├─ [Anchor]CurrentGoodsReady    current goods match the current selection rules → adopt → OutpostTradingAtSell
   └─ OutpostTradingChangeGoods    click "Switch Goods" → ResetGoodsSelection → ChangeGoodsRelay
        ├─ [Anchor]SelectPriorityItem → SelectNewGoodConfirm → [Anchor]CommitPriorityItem
@@ -49,7 +50,7 @@ OutpostTradingSellLoop (unlimited rounds; stock bills checked first each round)
        │      → [Anchor]BetterSliding applies the reserve rule → trade
        │      → after the trade, OutpostTradingSellCheck → OutpostTradingAtSellAfterTrade re-checks remaining stock:
        │        0–999 → OutpostTradingLowStockAfterTrade → [Anchor]MarkOutOfStock; otherwise keep selling the same item
-       └─ [Anchor]PriorityItemsExhausted → CloseGoodsAfterExhausted → SellLoopEnd
+       └─ [Anchor]PriorityItemsExhausted → CloseGoodsAfterExhausted → SellEnd
 ```
 
 Task-level termination: if outpost management is locked, SceneManager cannot enter and the task stops; the dialog saying the goods have "exceeded the stock bill reserves of the outpost" is handled by `OutpostTradingAidQuotaExceededStop`, which stops the task without auto-confirming.

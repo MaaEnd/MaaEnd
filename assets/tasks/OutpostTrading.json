@@ -4164,13 +4164,11 @@
                         "OutpostTradingScanOperatorList": {
                             "next": []
                         },
-                        "OutpostTradingSellMain": {
-                            "next": [
-                                "OutpostTradingSellLoop"
-                            ]
+                        "OutpostTradingSellStart": {
+                            "action": "DoNothing"
                         },
-                        "OutpostTradingSellLoopEnd": {
-                            "next": []
+                        "OutpostTradingSellEnd": {
+                            "action": "DoNothing"
                         }
                     }
                 }

@@ -105,7 +105,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "OutpostTradingSellMain"
+            "OutpostTradingSellStart"
         ]
     },
     // ===== 售卖前联络干员切换 =====
@@ -181,10 +181,7 @@
             "changed": false
         },
         "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "OutpostTradingSellLoop"
-        ]
+        "rate_limit": 0
     },
     "OutpostTradingCardiacRemediationStationOpenTargetOperatorList": {
         "desc": "心脏修缮站打开联络干员列表以切换售卖用干员",
@@ -430,7 +427,7 @@
         ]
     },
     "OutpostTradingCardiacRemediationStationTargetOperatorDone": {
-        "desc": "心脏修缮站售卖用干员派驻完成，回到售卖循环",
+        "desc": "心脏修缮站售卖用干员派驻完成，结束售前干员切换子任务",
         "recognition": "And",
         "all_of": [
             "OutpostTradingInCardiacRemediationStation"
@@ -444,10 +441,7 @@
             "changed": true
         },
         "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "OutpostTradingSellLoop"
-        ]
+        "rate_limit": 0
     },
     "OutpostTradingCardiacRemediationStationSwipeTargetOperatorList": {
         "desc": "心脏修缮站在联络干员列表中向下滑动查找售卖用干员",
@@ -1289,7 +1283,7 @@
         // next 运行时由 OutpostTradingReserveSession 覆写（与上面注入 attach 的是同一次调用）：
         //   · 普通货品按保留规则卖 → [OutpostTradingReserveAlreadySatisfied, OutpostTradingSellThenLoop]
         //   · 普通货品全卖 / 活动货品按额度整批卖 → [OutpostTradingSell]
-        // 活动货品额度不足一件时不会走到本节点：会话会把 ApplyReserve 的 next 直接换成 OutpostTradingSellLoopEnd。
+        // 活动货品额度不足一件时不会走到本节点：会话会把 ApplyReserve 的 next 直接换成 OutpostTradingSellEnd。
         // 静态这份就是「未被覆写时全部卖出」的默认走向。
         "next": [
             "OutpostTradingSell"
@@ -1312,7 +1306,7 @@
         "rate_limit": 0,
         // next 运行时由本节点自己的 OutpostTradingReserveSession（operation=apply）覆写，每次执行都会重写：
         // 一般情况仍指回 sliding_node 指定的 <地点>BetterSliding；活动货品额度不足一件时换成
-        // OutpostTradingSellLoopEnd（该物品无处可卖，直接收尾）。静态值只表示默认走向。
+        // OutpostTradingSellEnd（该物品无处可卖，直接收尾）。静态值只表示默认走向。
         "next": [
             "OutpostTradingCardiacRemediationStationBetterSliding"
         ]

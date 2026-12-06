@@ -1,7 +1,7 @@
 # 开发手册 - OutpostTrading 据点交易
 
 `OutpostTrading` 按用户配置的地区/据点自动完成据点交易。任务遵循「Pipeline 管流程，Go 管算法」：Pipeline（`assets/resource/pipeline/OutpostTrading*.json`）负责界面识别与点击；Go Service（`agent/go-service/outposttrading/`）负责选品策略、保留规则、干员规划与缓存。  
-该文档更新于 2026 年 11 月 30 日。
+该文档更新于 2026 年 12 月 6 日。
 
 ## 要点速览
 
@@ -34,14 +34,15 @@ OutpostTradingSchedule ──命中星期──> OutpostTradingMain
   ├─ 绑定本据点锚点（ZeroMoneyHandler / CurrentGoodsReady / SelectPriorityItem / PriorityItemsExhausted
   │    / CommitPriorityItem / MarkOutOfStock / BetterSliding；售前售后 OperatorTarget 由下方 SetOperatorAnchors 绑定）
   ├─ 识别据点发展值是否已满 → ReportLocationPlan（输出本据点售卖计划）
-  ├─ SetOperatorAnchors → OutpostTradingSellMain
-  │    ├─ BeforeSellOperator → [Anchor]…Target   售前：切到计划售卖干员
+  ├─ SetOperatorAnchors → OutpostTradingSellStart
+  │    ├─ SubTask：BeforeSellOperator → [Anchor]…Target   售前：切到计划售卖干员
   │    ├─ OutpostTradingSellLoop                 通用售卖循环（见下）
-  │    └─ AfterSellOperator → [Anchor]…Target    售后：按全局方案派驻生产干员
+  │    └─ OutpostTradingSellEnd
+  │         └─ SubTask：AfterSellOperator → [Anchor]…Target   售后：按全局方案派驻生产干员
   └─ 返回地区节点继续下一个据点
 
 OutpostTradingSellLoop（不限次数，每轮先查调度券）
-  ├─ [Anchor]ZeroMoneyHandler     调度券不足 → OutpostTradingSellLoopEnd（进售后）
+  ├─ [Anchor]ZeroMoneyHandler     调度券不足 → OutpostTradingSellEnd（进售后）
   ├─ [Anchor]CurrentGoodsReady    当前货品符合当前选品规则 → adopt 沿用 → OutpostTradingAtSell
   └─ OutpostTradingChangeGoods    点「更换货品」→ ResetGoodsSelection → ChangeGoodsRelay
        ├─ [Anchor]SelectPriorityItem → SelectNewGoodConfirm → [Anchor]CommitPriorityItem
@@ -50,7 +51,7 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
        │      → 成交后 OutpostTradingSellCheck → OutpostTradingAtSellAfterTrade 复查剩余库存：
        │        0～999 则 OutpostTradingLowStockAfterTrade → [Anchor]MarkOutOfStock 记缺货，
        │        否则继续 [Anchor]BetterSliding 卖同一货品
-       └─ [Anchor]PriorityItemsExhausted → CloseGoodsAfterExhausted → SellLoopEnd
+       └─ [Anchor]PriorityItemsExhausted → CloseGoodsAfterExhausted → SellEnd
 ```
 
 整任务级终止：据点管理未解锁时 SceneManager 进不去，任务终止；超出据点可兑换调度券上限的弹窗由 `OutpostTradingAidQuotaExceededStop` 直接 StopTask，不自动确认。

@@ -131,7 +131,7 @@ func (a *ReserveSessionAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) b
 			}
 			if activityQuantity == 0 {
 				// BetterSliding 不接受零目标：额度不足一件时由 Pipeline 结束据点售卖。
-				next = "OutpostTradingSellLoopEnd"
+				next = "OutpostTradingSellEnd"
 			} else {
 				override = buildActivitySlidingOverride(param.SlidingNode, activityQuantity)
 			}
