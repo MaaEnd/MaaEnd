@@ -107,6 +107,7 @@
     },
     "UseConsumableTacticalFindBackpackItem": {
         "desc": "识别背包中的选定战术物品",
+        "max_hit": 20,
         "recognition": {
             "type": "Custom",
             "param": {
@@ -122,8 +123,8 @@
                     739,
                     202,
                     398,
-                    291
-                ]
+                    218
+                ] // 只识别前三行，第四行在丢弃模式下被遮挡
             }
         },
         "next": [
@@ -133,12 +134,12 @@
     "UseConsumableTacticalBackpackTransferBegin": {
         "desc": "按住背包中的目标物品准备转入仓库",
         "action": "KeyDown",
-        "auto_up": true,
         "key": 16,
         "post_delay": 50,
         "next": [
             "UseConsumableTacticalBackpackTransferClick"
-        ]
+        ],
+        "auto_up": true
     },
     "UseConsumableTacticalBackpackTransferClick": {
         "desc": "Shift 单击背包中的目标物品",
@@ -156,11 +157,103 @@
         ]
     },
     "UseConsumableTacticalBackpackTransferRelease": {
-        "desc": "释放 Shift 并进入武陵仓库检查",
+        "desc": "释放 Shift 并检查是否存入仓库",
         "action": "KeyUp",
         "key": 16,
+        "anchor": {
+            "MouseMoveResetAnchor": "MouseMoveReset"
+        },
+        "post_delay": 400, // 等待是否会出现仓库已满提示
         "next": [
-            "UseConsumableTacticalEnsureWulingDepot"
+            "[JumpBack][Anchor]MouseMoveResetAnchor",
+            "UseConsumableTacticalBackpackStoreFull",
+            "UseConsumableTacticalBackpackSearchPage"
+        ]
+    },
+    "UseConsumableTacticalBackpackStoreFull": {
+        "desc": "识别仓库已满提示",
+        "recognition": "And",
+        "all_of": [
+            "StashBackpackUsableItemsStoreFull"
+        ],
+        "next": [
+            "UseConsumableTacticalBackpackDiscardEnter"
+        ]
+    },
+    "UseConsumableTacticalBackpackDiscardEnter": {
+        "desc": "进入背包丢弃模式",
+        "recognition": "And",
+        "all_of": [
+            "StashBackpackUsableItemsStoreFullDiscardEnter"
+        ],
+        "action": "Click",
+        "post_delay": 400,
+        "next": [
+            "UseConsumableTacticalBackpackDiscardSelect"
+        ]
+    },
+    "UseConsumableTacticalBackpackDiscardSelect": {
+        "desc": "选中存不进仓库的战术物品",
+        "recognition": "And",
+        "all_of": [
+            "StashBackpackUsableItemsStoreFullDiscardSelect"
+        ],
+        "action": "Click",
+        "target": "UseConsumableTacticalFindBackpackItem",
+        "post_delay": 400,
+        "next": [
+            "UseConsumableTacticalBackpackDiscardConfirm"
+        ]
+    },
+    "UseConsumableTacticalBackpackDiscardConfirm": {
+        "desc": "确认目标物品已选中后丢弃",
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "TemplateMatch",
+                "roi": "UseConsumableTacticalFindBackpackItem",
+                "roi_offset": [
+                    36,
+                    -6,
+                    -28,
+                    -34
+                ],
+                "template": [
+                    "StashBackpack/DiscardSelected.png"
+                ]
+            },
+            {
+                "recognition": "OCR",
+                "roi": [
+                    880,
+                    500,
+                    120,
+                    36
+                ],
+                "expected": [
+                    "丢弃",
+                    "丟棄",
+                    "(?i)Discard",
+                    "捨てる",
+                    "버리기"
+                ]
+            }
+        ],
+        "box_index": 1,
+        "action": "Click",
+        "post_delay": 400,
+        "next": [
+            "UseConsumableTacticalBackpackDiscardDone"
+        ]
+    },
+    "UseConsumableTacticalBackpackDiscardDone": {
+        "desc": "丢弃完成并回到存取界面",
+        "recognition": "And",
+        "all_of": [
+            "StashBackpackUsableItemsStoreFullDiscardDone"
+        ],
+        "next": [
+            "UseConsumableTacticalBackpackSearchPage"
         ]
     },
     "UseConsumableTacticalBackpackSearchDone": {
