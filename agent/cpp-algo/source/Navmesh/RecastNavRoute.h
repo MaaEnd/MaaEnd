@@ -37,6 +37,7 @@ struct RecastPlanResult
     std::vector<size_t> waypoints;
     std::vector<DropLanding> drops;
     std::vector<RopeRide> ropes;
+    std::vector<BoatRide> boats;
 
     struct Debug
     {
@@ -125,16 +126,26 @@ struct RecastPlanRequest
     std::vector<BaseNavNoGoDisc> no_go_discs;
 };
 
-// stop_context 非空时途中查任务是否在停; rope_off 是本次不可用的升降索底端 uid, 空指针表示不用升降索
+// stop_context 非空时途中查任务是否在停; rope_off / boat_off 空指针表示对应工具禁用
 RecastPlanResult PlanRecastRoute(
     RecastNavEngine* engine,
     const BaseNavPack& pack,
     const BaseNavPlanner& planner,
     const RecastPlanRequest& request,
     MaaContext* stop_context,
-    const std::vector<uint32_t>* rope_off);
+    const std::vector<uint32_t>* rope_off,
+    const std::vector<uint32_t>* boat_off = nullptr);
 
 void WarmRecastZone(RecastNavEngine* engine, const BaseNavPack& pack, const BaseNavPlanner& planner, const std::string& zone_name);
+
+// 与规划吸附同一份网格, 区网格不可用时为空
+std::vector<double> RecastDecksNear(
+    RecastNavEngine* engine,
+    const BaseNavPack& pack,
+    const BaseNavPlanner& planner,
+    const std::string& zone_name,
+    const WorldPoint& point,
+    double radius);
 
 // 两点类号集合不相交则这条腿必败, 空集表示无法判断
 std::vector<std::vector<uint32_t>>

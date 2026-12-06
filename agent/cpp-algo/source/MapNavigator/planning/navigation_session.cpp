@@ -158,6 +158,8 @@ const char* navi_phase_name(NaviPhase phase)
         return "WaitJumpPad";
     case NaviPhase::WaitRope:
         return "WaitRope";
+    case NaviPhase::WaitBoat:
+        return "WaitBoat";
     case NaviPhase::Finished:
         return "Finished";
     case NaviPhase::Failed:
@@ -261,6 +263,15 @@ std::optional<double> LandedTowerDeckY(const Session& session, const NaviPositio
         return std::nullopt;
     }
     return tower->height;
+}
+
+bool RouteAheadHasBoatRide(const Session& session)
+{
+    const size_t begin = std::min(session.current_node_idx, session.current_path.size());
+    return std::any_of(
+        session.current_path.begin() + static_cast<std::ptrdiff_t>(begin),
+        session.current_path.end(),
+        [](const Waypoint& waypoint) { return waypoint.boat_ride.has_value(); });
 }
 
 bool FinalSuccessReady(const Session& session, const NaviPosition& position)

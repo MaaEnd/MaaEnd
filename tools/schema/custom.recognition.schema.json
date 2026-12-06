@@ -25,6 +25,8 @@
                 "ExpressionRecognition",
                 "IconRecognition",
                 "ImageCheckNotPassedRecognition",
+                "InnkeepingMenuRecognition",
+                "InnkeepingOrderRecognition",
                 "IntelArchiveScanDetailRecognition",
                 "IntelArchiveScanItemsRecognition",
                 "IsWin32FrontController",

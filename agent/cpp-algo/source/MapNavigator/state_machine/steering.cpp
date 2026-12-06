@@ -172,7 +172,7 @@ void UpdateAutoSprint(Navigator* nav, const NavigateTick& tick)
 
 void UpdateWalkMode(Navigator* nav, NaviPhase phase)
 {
-    if (phase == NaviPhase::WaitFind || phase == NaviPhase::WaitJumpPad) {
+    if (phase == NaviPhase::WaitFind || phase == NaviPhase::WaitJumpPad || phase == NaviPhase::WaitBoat) {
         walkmode::RequestWalk(&nav->process->walk, nav->input_backend, true);
         return;
     }

@@ -19,6 +19,7 @@ struct FrameSinks
     ObstacleDeviceRecovery* device = nullptr;
     // 指向持有者的成员, 上索扫描器可能在挂上之后才建
     const std::unique_ptr<RoiTemplateScanner>* zipline_mount = nullptr;
+    const std::unique_ptr<RoiTemplateScanner>* boat_board = nullptr;
 };
 
 void SubmitFrameToSinks(const FrameSinks& sinks, const cv::Mat& frame);

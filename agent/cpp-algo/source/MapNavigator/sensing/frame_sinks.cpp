@@ -14,6 +14,9 @@ void SubmitFrameToSinks(const FrameSinks& sinks, const cv::Mat& frame)
     if (*sinks.zipline_mount != nullptr) {
         (*sinks.zipline_mount)->submitFrame(frame);
     }
+    if (*sinks.boat_board != nullptr) {
+        (*sinks.boat_board)->submitFrame(frame);
+    }
 }
 
 } // namespace mapnavigator

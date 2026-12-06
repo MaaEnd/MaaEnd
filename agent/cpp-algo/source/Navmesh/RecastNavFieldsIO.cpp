@@ -189,6 +189,68 @@ bool parse_ropes(std::vector<FieldsRopeRec>* recs, std::vector<FieldsLinkZone>* 
     return true;
 }
 
+// FBOT 段: 头 16 B, 区索引 zone_count × 12 B, 记录 count × 104 B
+constexpr size_t kBoatHeaderSize = 16;
+constexpr size_t kBoatZoneSize = 12;
+constexpr size_t kBoatRecSize = 104;
+constexpr uint16_t kBoatRecVersion = 1;
+
+bool parse_boats(std::vector<FieldsBoatRec>* recs, std::vector<FieldsLinkZone>* zones, const uint8_t* p, size_t len)
+{
+    if (len < kBoatHeaderSize) {
+        LogError << "Fields boat section is truncated." << VAR(len);
+        return false;
+    }
+    const uint32_t count = peek_u32(p);
+    const uint16_t ver = peek_u16(p + 4);
+    const uint32_t zone_count = peek_u32(p + 8);
+    if (ver != kBoatRecVersion) {
+        LogError << "Fields boat record version mismatch." << VAR(ver) << VAR(kBoatRecVersion);
+        return false;
+    }
+    const uint64_t want = kBoatHeaderSize + static_cast<uint64_t>(zone_count) * kBoatZoneSize + static_cast<uint64_t>(count) * kBoatRecSize;
+    if (want != len) {
+        LogError << "Fields boat section size does not match its record count." << VAR(len) << VAR(want);
+        return false;
+    }
+    const uint8_t* zp = p + kBoatHeaderSize;
+    const uint8_t* rp = zp + static_cast<size_t>(zone_count) * kBoatZoneSize;
+    zones->resize(zone_count);
+    for (uint32_t i = 0; i < zone_count; ++i) {
+        const uint8_t* e = zp + static_cast<size_t>(i) * kBoatZoneSize;
+        FieldsLinkZone& z = (*zones)[i];
+        z.zone_id = peek_u16(e);
+        z.first = peek_u32(e + 4);
+        z.len = peek_u32(e + 8);
+        if (z.first > count || z.len > count - z.first) {
+            LogError << "Fields boat zone index is out of bounds." << VAR(z.zone_id) << VAR(z.first) << VAR(z.len) << VAR(count);
+            return false;
+        }
+    }
+    recs->resize(count);
+    for (uint32_t i = 0; i < count; ++i) {
+        const uint8_t* e = rp + static_cast<size_t>(i) * kBoatRecSize;
+        FieldsBoatRec& r = (*recs)[i];
+        r.raft_uid = peek_u32(e);
+        r.dock_from_uid = peek_u32(e + 4);
+        r.dock_to_uid = peek_u32(e + 8);
+        r.flags = peek_u32(e + 12);
+        r.from_shore = peek_link_side(e + 16);
+        r.to_shore = peek_link_side(e + 40);
+        r.board_shore_x = peek_f32(e + 64);
+        r.board_shore_y = peek_f32(e + 68);
+        r.board_anchor_x = peek_f32(e + 72);
+        r.board_anchor_y = peek_f32(e + 76);
+        r.arrive_anchor_x = peek_f32(e + 80);
+        r.arrive_anchor_y = peek_f32(e + 84);
+        r.disembark_deck_x = peek_f32(e + 88);
+        r.disembark_deck_y = peek_f32(e + 92);
+        r.cost_px = peek_f32(e + 96);
+        r.ride_s = peek_f32(e + 100);
+    }
+    return true;
+}
+
 // FOPN 段: 头 16 B, 区索引 zone_count × 12 B, 记录 count × 16 B, 区内按 (gy, gx, h 位模式) 升序
 constexpr size_t kOpenHeaderSize = 16;
 constexpr size_t kOpenZoneSize = 12;
@@ -493,6 +555,13 @@ bool LoadFieldsPack(FieldsPack* pack, const std::filesystem::path& path, const B
             return false;
         }
     }
+    pack->boats.clear();
+    pack->boat_zones.clear();
+    if (const auto it = secs.find("FBOT"); it != secs.end()) {
+        if (!parse_boats(&pack->boats, &pack->boat_zones, it->second.p, it->second.len)) {
+            return false;
+        }
+    }
     const Sec con = secs["FCON"];
     const std::vector<uint8_t> want = expected_const();
     if (con.len != kConstSize || std::memcmp(con.p, want.data(), kConstSize) != 0) {
@@ -657,6 +726,16 @@ std::span<const FieldsRopeRec> FieldsRopesOfZone(const FieldsPack& pack, uint16_
     for (const FieldsLinkZone& z : pack.rope_zones) {
         if (z.zone_id == zone_id) {
             return z.len == 0 ? std::span<const FieldsRopeRec> {} : std::span<const FieldsRopeRec>(pack.ropes.data() + z.first, z.len);
+        }
+    }
+    return {};
+}
+
+std::span<const FieldsBoatRec> FieldsBoatsOfZone(const FieldsPack& pack, uint16_t zone_id)
+{
+    for (const FieldsLinkZone& z : pack.boat_zones) {
+        if (z.zone_id == zone_id) {
+            return z.len == 0 ? std::span<const FieldsBoatRec> {} : std::span<const FieldsBoatRec>(pack.boats.data() + z.first, z.len);
         }
     }
     return {};

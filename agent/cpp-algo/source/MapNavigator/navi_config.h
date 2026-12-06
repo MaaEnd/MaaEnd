@@ -364,6 +364,12 @@ constexpr const char* kZiplineOnGroundEntryNode = "MapNavigatorZiplineOnGroundSt
 constexpr const char* kZiplineOnGroundNode = "MapNavigatorZiplineOnGround";
 constexpr const char* kZiplineOnTowerHintEntryNode = "MapNavigatorZiplineOnTowerHintStart";
 constexpr const char* kZiplineOnTowerHintNode = "MapNavigatorZiplineOnTowerHint";
+constexpr const char* kBoatCallEntryNode = "MapNavigatorBoatCallStart";
+constexpr const char* kBoatCallNode = "MapNavigatorBoatCall";
+constexpr const char* kBoatCallTextNode = "MapNavigatorBoatCallText";
+constexpr const char* kBoatDepartEntryNode = "MapNavigatorBoatDepartStart";
+constexpr const char* kBoatDepartNode = "MapNavigatorBoatDepart";
+constexpr const char* kBoatDepartPromptNode = "MapNavigatorBoatDepartPrompt";
 constexpr int32_t kPromptPostSleepMs = 80;
 
 constexpr int32_t kPipelineRoiBaseWidth = 1280;

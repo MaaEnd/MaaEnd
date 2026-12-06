@@ -367,30 +367,52 @@
                     // 楼梯口上方还有一层，钉在地面这层
                     "target_deck_y": 315.4,
                     // 楼梯口窄，必须走到正中再上楼，提前转向会擦过楼梯留在一楼
-                    "strict": true
+                    "strict": true,
+                    // 楼梯口及上楼路点都是必经点，避免滑索把上楼这段换掉后落在一楼
+                    "required": true
                 },
                 // 机器人在楼上，折返楼梯上下层路点平面重叠，NAVMESH 跟点会停在下层，按实测路点上楼
                 // RUN 点不能加 strict：严格到达的 RUN 点运行时会改用 NAVMESH 重新规划，楼梯上会绕路
-                [
-                    540.41,
-                    1731.0
-                ],
-                [
-                    527.75,
-                    1732.65
-                ],
-                [
-                    534.77,
-                    1725.29
-                ],
-                [
-                    539.62,
-                    1731.15
-                ],
-                [
-                    554.55,
-                    1735.46
-                ],
+                {
+                    "action": "RUN",
+                    "target": [
+                        540.41,
+                        1731.0
+                    ],
+                    "required": true
+                },
+                {
+                    "action": "RUN",
+                    "target": [
+                        527.75,
+                        1732.65
+                    ],
+                    "required": true
+                },
+                {
+                    "action": "RUN",
+                    "target": [
+                        534.77,
+                        1725.29
+                    ],
+                    "required": true
+                },
+                {
+                    "action": "RUN",
+                    "target": [
+                        539.62,
+                        1731.15
+                    ],
+                    "required": true
+                },
+                {
+                    "action": "RUN",
+                    "target": [
+                        554.55,
+                        1735.46
+                    ],
+                    "required": true
+                },
                 {
                     "action": "INTERACT",
                     "target": [

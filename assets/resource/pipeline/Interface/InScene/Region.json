@@ -266,6 +266,13 @@
                     "Old Dam",
                     "廃ダム",
                     "옛 댐"
+                ],
+                // 标题「// 武陵 / 旧水坝」的「旧」常被 OCR 读成「日」
+                "replace": [
+                    [
+                        "日",
+                        "旧"
+                    ]
                 ]
             }
         ]
@@ -531,43 +538,18 @@
         "post_delay": 0,
         "rate_limit": 0
     },
-    "CheckMenuListExitButtonColor": {
-        "desc": "检查菜单列表界面左下角退出登陆按钮",
-        "recognition": "ColorMatch",
-        "roi": [
-            0,
-            -200,
-            200,
-            200
-        ],
-        "lower": [
-            90,
-            35,
-            35
-        ],
-        "upper": [
-            191,
-            83,
-            85
-        ],
-        "count": 100,
-        "pre_delay": 0,
-        "post_delay": 0,
-        "rate_limit": 0
-    },
     "InMenuList": {
         "desc": "在菜单列表界面",
         "recognition": "And",
         "all_of": [
+            "CheckMenuListText2",
             {
                 "recognition": "Or",
                 "any_of": [
                     "CheckMenuListText",
-                    "CheckMenuListText2",
                     "CheckMenuListIndustryText"
                 ]
-            },
-            "CheckMenuListExitButtonColor"
+            }
         ]
     },
     "InNoticeRewards": {

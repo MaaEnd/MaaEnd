@@ -75,6 +75,10 @@
                 "ImportBluePrintsEnterCodeAction",
                 "ImportBluePrintsFinishAction",
                 "ImportBluePrintsInitTextAction",
+                "InnkeepingMenuCheckCard",
+                "InnkeepingMenuDecide",
+                "InnkeepingOrderDecide",
+                "InnkeepingReset",
                 "IntelArchiveResetSessionAction",
                 "IntelArchiveResolveTruncAction",
                 "IntelArchiveShowInventoryAction",
@@ -92,7 +96,6 @@
                 "RealTimeTaskAction",
                 "RepeatUntilFoundAction",
                 "RepeatUntilNotFoundAction",
-                "RestaurantDecisionAction",
                 "SceneManagerMenuListClickItemAction",
                 "SeizeDeliveryJobsResetScanStateAction",
                 "SeizeDeliveryJobsScanTargetAction",
@@ -466,6 +469,10 @@
                                     "camera"
                                 ],
                                 "default": "character"
+                            },
+                            "boat": {
+                                "type": "boolean",
+                                "default": true
                             }
                         }
                     }
@@ -532,64 +539,6 @@
                     }
                 },
                 "required": ["custom_action_param"]
-            }
-        },
-        {
-            "if": {
-                "type": "object",
-                "required": [
-                    "custom_action"
-                ],
-                "properties": {
-                    "custom_action": {
-                        "const": "RestaurantDecisionAction"
-                    }
-                }
-            },
-            "then": {
-                "type": "object",
-                "required": [
-                    "custom_action_param"
-                ],
-                "properties": {
-                    "custom_action_param": {
-                        "type": "object",
-                        "additionalProperties": false,
-                        "required": [
-                            "step"
-                        ],
-                        "properties": {
-                            "step": {
-                                "enum": [
-                                    "initialize",
-                                    "menu_page",
-                                    "menu_card",
-                                    "menu_advance",
-                                    "runtime",
-                                    "dispatched"
-                                ]
-                            },
-                            "kind": {
-                                "enum": [
-                                    "dish",
-                                    "drink"
-                                ]
-                            },
-                            "category": {
-                                "enum": [
-                                    "staple",
-                                    "vegetable",
-                                    "dessert"
-                                ]
-                            },
-                            "max_rounds": {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 1000
-                            }
-                        }
-                    }
-                }
             }
         },
         {

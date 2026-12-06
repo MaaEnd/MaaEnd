@@ -1,0 +1,262 @@
+// 客栈经营-正在经营中
+{
+    "InnkeepingOpenOrder": {
+        "desc": "打开派单界面",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InnkeepingAddOrderButtonText"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "RepeatUntilNotFoundAction",
+                "custom_action_param": {
+                    "custom_action": "AutoAltClickAction",
+                    "wait_node": "InnkeepingAddOrderButtonText"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "InnkeepingOpenOrderSuccess"
+        ]
+    },
+    "InnkeepingOpenOrderSuccess": {
+        "desc": "打开派单界面成功",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InnkeepingInOrder"
+                ]
+            }
+        },
+        "pre_wait_freezes": {
+            "time": 80,
+            "target": [
+                488,
+                208,
+                607,
+                365
+            ]
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "InnkeepingOrderLoop"
+        ]
+    },
+    // =========================================================================
+    // 派单界面
+    // =========================================================================
+    "InnkeepingOrderLoop": {
+        "desc": "[运行时覆盖]在派单界面执行循环",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "InnkeepingOrderRecognition"
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "InnkeepingOrderDecide"
+            }
+        },
+        "post_delay": 0,
+        "next": [
+            // 运行时根据决策覆盖
+            // "InnkeepingOrderSwitchKitchen"
+            // "InnkeepingOrderPickCard"
+            "InnkeepingOrderIdle"
+        ]
+    },
+    "InnkeepingOrderIdle": {
+        "desc": "等待 1 秒",
+        "pre_delay": 1000,
+        "post_delay": 0,
+        "next": [
+            "InnkeepingEnd",
+            "InnkeepingOrderLoop"
+        ]
+    },
+    // =========================================================================
+    // 派单决策-切换厨房
+    // =========================================================================
+    "InnkeepingOrderSwitchKitchen": {
+        "desc": "[运行时覆盖]切换到目标厨房",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InnkeepingOrderKitchen1" // 运行时覆盖为目标厨房
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "RepeatUntilFoundAction",
+                "custom_action_param": {
+                    "custom_action": "AutoSwipeClickAction",
+                    "wait_nodes": [
+                        "InnkeepingOrderSwitchKitchenSuccess"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "InnkeepingOrderSwitchKitchenSuccess"
+        ]
+    },
+    "InnkeepingOrderSwitchKitchenSuccess": {
+        "desc": "[运行时覆盖]切换到目标厨房成功",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InnkeepingOrderInKitchen1" // 运行时覆盖为目标厨房
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "InnkeepingResetMouse"
+        ]
+    },
+    // =========================================================================
+    // 派单决策-做一道菜
+    // =========================================================================
+    "InnkeepingOrderPickCard": {
+        "desc": "[运行时覆盖]点击菜品卡片",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InnkeepingOrderCard1" // 运行时覆盖为目标菜品
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "AutoSwipeClickAction"
+            }
+        },
+        "post_delay": 0,
+        // 无法识别点击成功
+        "next": [
+            "InnkeepingResetMouse"
+        ]
+    },
+    // 有很神秘的点击失效问题
+    "InnkeepingResetMouse": {
+        "desc": "向左上角点击一次，重置鼠标位置",
+        "pre_delay": 500,
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    10,
+                    10,
+                    100,
+                    100
+                ]
+            }
+        },
+        "post_delay": 0,
+        "next": [
+            "InnkeepingOrderLoop"
+        ]
+    },
+    // =========================================================================
+    // 经营结束
+    // =========================================================================
+    "InnkeepingEnd": {
+        "desc": "经营已结束，点击结算界面继续",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InnkeepingEndContinueText"
+                ]
+            }
+        },
+        "pre_wait_freezes": {
+            "time": 80,
+            "target": [
+                100,
+                300,
+                1080,
+                380
+            ]
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "InnkeepingEndFinish"
+        ]
+    },
+    "InnkeepingEndFinish": {
+        "desc": "在第二级结算界面，点击完成",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InnkeepingEndFinishText"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "RepeatUntilNotFoundAction",
+                "custom_action_param": {
+                    "action": "Click",
+                    "wait_node": "InnkeepingEndFinishText"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "InnkeepingEndFinishSuccess"
+        ]
+    },
+    "InnkeepingEndFinishSuccess": {
+        "desc": "回到大世界，结束本轮客栈经营",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InWorld"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "InnkeepingReset"
+            }
+        },
+        "post_delay": 0
+    }
+}
