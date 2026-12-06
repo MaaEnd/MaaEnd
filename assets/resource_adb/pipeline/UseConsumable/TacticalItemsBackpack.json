@@ -22,11 +22,11 @@
             -50
         ],
         "contact": 4,
+        "auto_up": true,
         "post_delay": 1000,
         "next": [
             "UseConsumableTacticalBackpackTransferMenuClick"
-        ],
-        "auto_up": true
+        ]
     },
     "UseConsumableTacticalBackpackTransferMenuClick": {
         "desc": "ADB 触点 0 点击转移菜单图标",

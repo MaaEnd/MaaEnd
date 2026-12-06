@@ -134,12 +134,12 @@
     "UseConsumableTacticalBackpackTransferBegin": {
         "desc": "按住背包中的目标物品准备转入仓库",
         "action": "KeyDown",
+        "auto_up": true,
         "key": 16,
         "post_delay": 50,
         "next": [
             "UseConsumableTacticalBackpackTransferClick"
-        ],
-        "auto_up": true
+        ]
     },
     "UseConsumableTacticalBackpackTransferClick": {
         "desc": "Shift 单击背包中的目标物品",
