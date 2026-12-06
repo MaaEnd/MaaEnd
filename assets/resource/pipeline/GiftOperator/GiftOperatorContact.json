@@ -35,6 +35,7 @@
             "[JumpBack]GiftOperatorContacSortBy",
             "GiftOperatorSelectOp1",
             // ── 指定干员 / 批量：列表里按头像匹配 ──
+            "GiftOperatorSendALLEnableOperatorNodesMain",
             "GiftOperatorSelectSpecifiedOp",
             // ── 只收礼物：先找礼物图标，再由 Operator/Operator.json 二次认头像 ──
             "GiftOperatorSelectGiftOp",
