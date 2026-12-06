@@ -40,7 +40,6 @@
         "custom_recognition_param": {
             "mode": "cache",
             "usage": "all",
-            "location": "global",
             "roi": [
                 164,
                 121,
@@ -98,7 +97,6 @@
         "custom_recognition_param": {
             "mode": "cache",
             "usage": "all",
-            "location": "global",
             "result": "scan_done",
             "roi": [
                 164,
@@ -121,7 +119,6 @@
         "custom_recognition_param": {
             "mode": "cache",
             "usage": "all",
-            "location": "global",
             "result": "error",
             "roi": [
                 164,

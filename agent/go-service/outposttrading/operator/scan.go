@@ -170,7 +170,7 @@ func shouldWriteOperatorCacheSnapshot(
 	p *operatorRecognitionParam, cache outpostTradingCache,
 	uid string,
 ) bool {
-	if p == nil || p.Usage != operatorUsageAll || p.Location != "global" {
+	if p == nil || p.Usage != operatorUsageAll {
 		return false
 	}
 	if p.Mode == operatorCacheModeRefresh {

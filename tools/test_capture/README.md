@@ -96,7 +96,9 @@ A1  →  B1  →  B2  →  A2  →  A3  →  B3  →  B4  →  A4
 ```python
 @flow.step(enter=Nodes.OutpostTradingInSkyKingFlatsConstructionSite, route=..., once=True)
 def 清空调度券(c: Capture) -> None:
-    c.sub_task(Nodes.OutpostTradingSkyKingFlatsConstructionSiteBetterSliding)
+    c.run(Nodes.OutpostTradingBetterSliding)
+    c.run(Nodes.OutpostTradingSubmitTrade)
+    c.run(Nodes.OutpostTradingCloseTradeResult)
 ```
 
 第一个跑到的平台做完，后面到的平台直接跳过这一步，记一笔跳过、不算失败；
@@ -284,15 +286,15 @@ tabs = [Nodes.OutpostTradingCheckInfraStationTabText, Nodes.OutpostTradingCheckR
 
 ```python
 for round_index in range(1, 13):
-    if c.hit(Nodes.OutpostTradingZeroMoney):  # 已经提示储量不足
+    if c.hit(Nodes.OutpostTradingInsufficientStockBills):  # 已经提示储量不足
         break
     c.swipe((940, 548), (1180, 548))  # 份数拉满
     tradeable = c.number((1150, 528, 100, 44))
     if tradeable < 1:
         break
-    c.click(Nodes.OutpostTradingSell)
-    c.wait(Nodes.OutpostTradingCheckResultHeader)  # 交易完成的提示出来了
-    c.run(Nodes.OutpostTradingSellCheck)  # 现成的「交易后确认」节点，自己点 ✓
+    c.click(Nodes.OutpostTradingSubmitTrade)
+    c.wait(Nodes.OutpostTradingCheckTradeResultHeader)  # 交易完成的提示出来了
+    c.run(Nodes.OutpostTradingCloseTradeResult)  # 现成的「交易后确认」节点，自己点 ✓
 ```
 
 ### 两个界面都可能出现

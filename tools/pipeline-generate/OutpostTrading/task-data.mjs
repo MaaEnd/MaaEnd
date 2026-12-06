@@ -38,11 +38,10 @@ function buildItemLocaleKeyByCNName() {
 // 用于反查物品的 i18n key，进而生成 `$item.xxx` 形式的可翻译 label。
 const ITEM_LOCALE_KEY_BY_CN_NAME = buildItemLocaleKeyByCNName();
 // 构造自动干员 CustomRecognition 的完整参数，供默认节点和强制刷新覆盖复用。
-function buildOperatorRecognitionParam(usage, location, mode = "cache", result = undefined) {
+function buildOperatorRecognitionParam(usage, mode = "cache", result = undefined) {
     return {
         mode,
         usage,
-        location,
         ...(result ? {result} : {}),
         roi: [
             164,
@@ -318,7 +317,7 @@ function buildReserveRuleSwitchCases() {
 }
 
 // 生成全局“强制刷新干员缓存”开关；Yes 覆盖完整参数，避免浅合并丢失候选列表。
-function buildOperatorRefreshModeCases(locations) {
+function buildOperatorRefreshModeCases() {
     const refreshOverride = {
         OutpostTradingInitializeOperatorSession: {
             custom_action_param: {
@@ -327,43 +326,41 @@ function buildOperatorRefreshModeCases(locations) {
             },
         },
         OutpostTradingOperatorCacheReady: {
-            custom_recognition_param: buildOperatorRecognitionParam("all", "global", "refresh"),
+            custom_recognition_param: buildOperatorRecognitionParam("all", "refresh"),
         },
         OutpostTradingOperatorListScanDone: {
-            custom_recognition_param: buildOperatorRecognitionParam("all", "global", "refresh", "scan_done"),
+            custom_recognition_param: buildOperatorRecognitionParam("all", "refresh", "scan_done"),
         },
         OutpostTradingOperatorListScanFailed: {
-            custom_recognition_param: buildOperatorRecognitionParam("all", "global", "refresh", "error"),
+            custom_recognition_param: buildOperatorRecognitionParam("all", "refresh", "error"),
         },
-    };
-    for (const loc of locations) {
         // 当前干员检查只消费已生成的候选与拥有缓存，不依赖 mode。
         // 不覆盖这两个节点，确保 Win32 / ADB 资源包各自提供的 ROI 始终生效。
-        refreshOverride[`OutpostTrading${loc.LocationId}SelectTargetOperator`] = {
-            custom_recognition_param: buildOperatorRecognitionParam("target", loc.LocationId, "refresh"),
-        };
-        refreshOverride[`OutpostTrading${loc.LocationId}RetryTargetOperatorAfterScan`] = {
-            custom_recognition_param: buildOperatorRecognitionParam("target", loc.LocationId, "refresh", "retry"),
-        };
-        refreshOverride[`OutpostTrading${loc.LocationId}TargetOperatorNotFound`] = {
-            custom_recognition_param: buildOperatorRecognitionParam("target", loc.LocationId, "refresh", "not_found"),
-        };
-        refreshOverride[`OutpostTrading${loc.LocationId}TargetOperatorScanFailed`] = {
-            custom_recognition_param: buildOperatorRecognitionParam("target", loc.LocationId, "refresh", "error"),
-        };
-        refreshOverride[`OutpostTrading${loc.LocationId}SelectRestoreOperator`] = {
-            custom_recognition_param: buildOperatorRecognitionParam("restore", loc.LocationId, "refresh"),
-        };
-        refreshOverride[`OutpostTrading${loc.LocationId}RetryRestoreOperatorAfterScan`] = {
-            custom_recognition_param: buildOperatorRecognitionParam("restore", loc.LocationId, "refresh", "retry"),
-        };
-        refreshOverride[`OutpostTrading${loc.LocationId}RestoreOperatorNotFoundAtBottom`] = {
-            custom_recognition_param: buildOperatorRecognitionParam("restore", loc.LocationId, "refresh", "not_found"),
-        };
-        refreshOverride[`OutpostTrading${loc.LocationId}RestoreOperatorScanFailed`] = {
-            custom_recognition_param: buildOperatorRecognitionParam("restore", loc.LocationId, "refresh", "error"),
-        };
-    }
+        OutpostTradingSelectTargetOperator: {
+            custom_recognition_param: buildOperatorRecognitionParam("target", "refresh"),
+        },
+        OutpostTradingRetryTargetOperatorAfterScan: {
+            custom_recognition_param: buildOperatorRecognitionParam("target", "refresh", "retry"),
+        },
+        OutpostTradingTargetOperatorNotFound: {
+            custom_recognition_param: buildOperatorRecognitionParam("target", "refresh", "not_found"),
+        },
+        OutpostTradingTargetOperatorScanFailed: {
+            custom_recognition_param: buildOperatorRecognitionParam("target", "refresh", "error"),
+        },
+        OutpostTradingSelectRestoreOperator: {
+            custom_recognition_param: buildOperatorRecognitionParam("restore", "refresh"),
+        },
+        OutpostTradingRetryRestoreOperatorAfterScan: {
+            custom_recognition_param: buildOperatorRecognitionParam("restore", "refresh", "retry"),
+        },
+        OutpostTradingRestoreOperatorNotFoundAtBottom: {
+            custom_recognition_param: buildOperatorRecognitionParam("restore", "refresh", "not_found"),
+        },
+        OutpostTradingRestoreOperatorScanFailed: {
+            custom_recognition_param: buildOperatorRecognitionParam("restore", "refresh", "error"),
+        },
+    };
     return [
         {
             name: "No",
@@ -375,7 +372,7 @@ function buildOperatorRefreshModeCases(locations) {
     ];
 }
 
-const OPERATOR_REFRESH_MODE_CASES = buildOperatorRefreshModeCases(LOCATIONS);
+const OPERATOR_REFRESH_MODE_CASES = buildOperatorRefreshModeCases();
 const SELECTION_STRATEGY_CASES = buildSelectionStrategyCases();
 const PRIORITY_RULE_SWITCH_CASES = buildPriorityRuleSwitchCases(REGION_PREFIXES);
 const ONLY_PREFERRED_SWITCH_CASES = buildOnlyPreferredSwitchCases();
