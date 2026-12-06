@@ -42,7 +42,7 @@ type reserveSessionActionParam struct {
 	ItemID      string `json:"item_id,omitempty"`
 	Quantity    int    `json:"quantity,omitempty"`
 	SlidingNode string `json:"sliding_node,omitempty"`
-	Location    string `json:"location,omitempty"`
+	Location    string `json:"-"`
 }
 
 // ReserveSessionAction 只维护任务级保留规则，并在执行数量滑块前覆盖对应节点参数。
@@ -211,7 +211,7 @@ func activityQuantityFromStockBills(ctx *maa.Context, unitPrice int) (int, bool)
 	return activityQuantity, true
 }
 
-func parseReserveSessionActionParam(raw string, ctx ...*maa.Context) (*reserveSessionActionParam, error) {
+func parseReserveSessionActionParam(raw string, ctx *maa.Context) (*reserveSessionActionParam, error) {
 	var param reserveSessionActionParam
 	if err := json.Unmarshal([]byte(raw), &param); err != nil {
 		return nil, fmt.Errorf("unmarshal custom_action_param: %w", err)
@@ -219,7 +219,6 @@ func parseReserveSessionActionParam(raw string, ctx ...*maa.Context) (*reserveSe
 	param.Operation = strings.TrimSpace(param.Operation)
 	param.ItemID = strings.TrimSpace(param.ItemID)
 	param.SlidingNode = strings.TrimSpace(param.SlidingNode)
-	param.Location = strings.TrimSpace(param.Location)
 	switch param.Operation {
 	case reserveOperationReset, reserveOperationSatisfy:
 	case reserveOperationRegister:
@@ -231,7 +230,7 @@ func parseReserveSessionActionParam(raw string, ctx ...*maa.Context) (*reserveSe
 			return nil, fmt.Errorf("item_id is empty")
 		}
 	case reserveOperationApply:
-		resolved, err := location.Resolve(param.Location, ctx...)
+		resolved, err := location.Resolve(ctx)
 		if err != nil {
 			return nil, err
 		}

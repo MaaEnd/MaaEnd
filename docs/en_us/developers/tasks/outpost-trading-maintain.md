@@ -52,7 +52,7 @@ OutpostTradingSellLoop (unlimited rounds; stock bills checked first each round)
        └─ PriorityItemsExhausted → CloseGoodsAfterExhausted → SellEnd
 ```
 
-Each outpost entry binds `OutpostTradingCurrentLocation` to itself and stores the location identifier in `attach.location`. Shared operator, goods, and selling-plan nodes omit `location`; Go reads it from the current task's anchor and node attachment. Global scans still explicitly use `global`, and outpost registration still specifies its location. If the location is missing, the operation fails instead of guessing the current outpost.
+Each outpost entry binds `OutpostTradingCurrentLocation` to itself and stores the location identifier in `attach.location`. Shared operator selection, goods, and selling-plan nodes read the current outpost exclusively from the task anchor and node attachment, without explicit location overrides. Full operator scans use `usage: "all"` and are independent of the current outpost; only outpost registration passes an explicit location. Operations that need an outpost fail if the anchor is missing instead of guessing the location.
 
 Task-level termination: if outpost management is locked, SceneManager cannot enter and the task stops; the dialog saying the goods have "exceeded the stock bill reserves of the outpost" is handled by `OutpostTradingStopOnSupportStockBillLimitExceeded`, which stops the task without auto-confirming.
 

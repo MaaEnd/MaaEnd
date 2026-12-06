@@ -21,7 +21,7 @@ const (
 type operatorConflictParam struct {
 	Result   string `json:"result"`
 	Usage    string `json:"usage"`
-	Location string `json:"location"`
+	Location string `json:"-"`
 }
 
 type operatorConflictDetail struct {
@@ -122,21 +122,20 @@ func operatorConflictSourceManaged(
 	return active
 }
 
-func parseOperatorConflictParam(raw string, ctx ...*maa.Context) (*operatorConflictParam, error) {
+func parseOperatorConflictParam(raw string, ctx *maa.Context) (*operatorConflictParam, error) {
 	var p operatorConflictParam
 	if err := json.Unmarshal([]byte(raw), &p); err != nil {
 		return nil, fmt.Errorf("unmarshal custom_recognition_param: %w", err)
 	}
 	p.Result = strings.TrimSpace(p.Result)
 	p.Usage = strings.TrimSpace(p.Usage)
-	p.Location = strings.TrimSpace(p.Location)
 	if p.Result != operatorConflictResultManaged && p.Result != operatorConflictResultProtected {
 		return nil, fmt.Errorf("invalid result %q", p.Result)
 	}
 	if p.Usage != operatorUsageTarget && p.Usage != operatorUsageRestore {
 		return nil, fmt.Errorf("invalid usage %q", p.Usage)
 	}
-	resolved, err := location.Resolve(p.Location, ctx...)
+	resolved, err := location.Resolve(ctx)
 	if err != nil {
 		return nil, err
 	}

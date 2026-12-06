@@ -53,7 +53,7 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
        └─ PriorityItemsExhausted → CloseGoodsAfterExhausted → SellEnd
 ```
 
-各据点入口通过 `OutpostTradingCurrentLocation` 锚点指向自身，`attach.location` 保存地点标识。通用干员、货品以及售卖计划节点省略 `location`，Go 从当前任务的锚点和节点附加信息读取；全局扫描仍显式使用 `global`，注册据点时仍指定地点。缺失地点时返回失败，不猜测当前据点。
+各据点入口通过 `OutpostTradingCurrentLocation` 锚点指向自身，`attach.location` 保存地点标识。通用干员选择、货品以及售卖计划节点只从当前任务的锚点和节点附加信息读取地点，不接受显式地点覆盖。全量干员扫描使用 `usage: "all"`，与当前据点无关；仅注册据点时显式传入地点。需要当前据点的操作在缺失锚点时返回失败，不猜测地点。
 
 整任务级终止：据点管理未解锁时 SceneManager 进不去，任务终止；超出据点可兑换调度券上限的弹窗由 `OutpostTradingStopOnSupportStockBillLimitExceeded` 直接 StopTask，不自动确认。
 

@@ -33,10 +33,6 @@
                 "result"
             ],
             "properties": {
-                "location": {
-                    "type": "string",
-                    "pattern": "\\S"
-                },
                 "result": {
                     "enum": [
                         "select",
@@ -82,10 +78,6 @@
                 "roi"
             ],
             "properties": {
-                "location": {
-                    "type": "string",
-                    "pattern": "\\S"
-                },
                 "roi": {
                     "description": "Current-goods slot ROI [x, y, width, height] supplied by the controller-specific Pipeline. Must be a positive square (width == height) because IconRecognition single_roi requires a square.",
                     "type": "array",
@@ -209,24 +201,10 @@
                                 "commit",
                                 "out_of_stock"
                             ]
-                        },
-                        "location": {
-                            "type": "string",
-                            "pattern": "\\S"
                         }
                     }
                 }
             ]
-        },
-        "LocationPlanParam": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-                "location": {
-                    "type": "string",
-                    "pattern": "\\S"
-                }
-            }
         }
     }
 }

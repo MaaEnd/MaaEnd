@@ -136,7 +136,7 @@ func (a *OperatorSessionAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) 
 	return true
 }
 
-func parseOperatorSessionActionParam(arg *maa.CustomActionArg, ctx ...*maa.Context) (*operatorSessionActionParam, error) {
+func parseOperatorSessionActionParam(arg *maa.CustomActionArg, ctx *maa.Context) (*operatorSessionActionParam, error) {
 	if arg == nil || strings.TrimSpace(arg.CustomActionParam) == "" {
 		return nil, fmt.Errorf("custom_action_param is empty")
 	}
@@ -160,7 +160,7 @@ func parseOperatorSessionActionParam(arg *maa.CustomActionArg, ctx ...*maa.Conte
 		}
 	case operatorSessionOperationEnterLocation, operatorSessionOperationCompleteTarget,
 		operatorSessionOperationCompleteRestore, operatorSessionOperationSkipRestore, operatorSessionOperationExcludeSelected:
-		resolved, err := location.Resolve(p.Location, ctx...)
+		resolved, err := location.Resolve(ctx)
 		if err != nil {
 			return nil, err
 		}
@@ -345,7 +345,7 @@ func operatorSessionClaimRetry(usage string, location string) bool {
 
 // operatorSessionClaimCacheRescan 保证一次任务中最多因当前派驻干员未缓存触发一次完整重扫。
 func operatorSessionClaimCacheRescan() bool {
-	return operatorSessionClaimRetry(operatorUsageAll, "global")
+	return operatorSessionClaimRetry(operatorUsageAll, "")
 }
 
 // 保证缓存加载或扫描提示在一次任务中只输出一次，避免识别节点重试时重复刷屏。

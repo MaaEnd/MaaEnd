@@ -36,7 +36,7 @@ type prioritySessionActionParam struct {
 	OnlyPreferred bool              `json:"only_preferred,omitempty"`
 	Strategy      sellstrategy.Kind `json:"strategy,omitempty"`
 	MinimumPrice  int               `json:"minimum_unit_price,omitempty"`
-	Location      string            `json:"location,omitempty"`
+	Location      string            `json:"-"`
 	ItemID        string            `json:"item_id,omitempty"`
 }
 
@@ -186,7 +186,7 @@ func (a *PrioritySessionAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) 
 	}
 }
 
-func parsePrioritySessionActionParam(arg *maa.CustomActionArg, ctx ...*maa.Context) (*prioritySessionActionParam, error) {
+func parsePrioritySessionActionParam(arg *maa.CustomActionArg, ctx *maa.Context) (*prioritySessionActionParam, error) {
 	if arg == nil {
 		return nil, fmt.Errorf("custom action arg is nil")
 	}
@@ -195,7 +195,6 @@ func parsePrioritySessionActionParam(arg *maa.CustomActionArg, ctx ...*maa.Conte
 		return nil, fmt.Errorf("unmarshal custom_action_param: %w", err)
 	}
 	param.Operation = strings.TrimSpace(param.Operation)
-	param.Location = strings.TrimSpace(param.Location)
 	param.ItemID = strings.TrimSpace(param.ItemID)
 	switch param.Operation {
 	case priorityOperationConfigure, priorityOperationResetItems, priorityOperationResetSelection:
@@ -209,7 +208,7 @@ func parsePrioritySessionActionParam(arg *maa.CustomActionArg, ctx ...*maa.Conte
 		}
 	case priorityOperationRegister:
 	case priorityOperationCommit, priorityOperationAdopt, priorityOperationOutOfStock:
-		resolved, err := location.Resolve(param.Location, ctx...)
+		resolved, err := location.Resolve(ctx)
 		if err != nil {
 			return nil, err
 		}

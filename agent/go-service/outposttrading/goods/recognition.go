@@ -11,7 +11,7 @@ import (
 )
 
 type priorityItemRecognitionParam struct {
-	Location            string `json:"location"`
+	Location            string `json:"-"`
 	Result              string `json:"result"`
 	StockNameOffset     []int  `json:"stock_name_offset"`
 	StockQuantityOffset []int  `json:"stock_quantity_offset"`
@@ -114,14 +114,13 @@ func (r *PriorityItemRecognition) Run(ctx *maa.Context, arg *maa.CustomRecogniti
 	return &maa.CustomRecognitionResult{Box: item.ClickBox, Detail: string(detailJSON)}, true
 }
 
-func parsePriorityItemRecognitionParam(raw string, ctx ...*maa.Context) (*priorityItemRecognitionParam, error) {
+func parsePriorityItemRecognitionParam(raw string, ctx *maa.Context) (*priorityItemRecognitionParam, error) {
 	var param priorityItemRecognitionParam
 	if err := json.Unmarshal([]byte(raw), &param); err != nil {
 		return nil, fmt.Errorf("unmarshal custom_recognition_param: %w", err)
 	}
-	param.Location = strings.TrimSpace(param.Location)
 	param.Result = strings.TrimSpace(param.Result)
-	resolved, err := location.Resolve(param.Location, ctx...)
+	resolved, err := location.Resolve(ctx)
 	if err != nil {
 		return nil, err
 	}

@@ -24,7 +24,7 @@ const (
 type operatorRecognitionParam struct {
 	Mode     string `json:"mode"`
 	Usage    string `json:"usage"`
-	Location string `json:"location"`
+	Location string `json:"-"`
 	Result   string `json:"result"`
 	ROI      []int  `json:"roi"`
 }
@@ -172,6 +172,12 @@ func (r *CurrentOperatorUncachedRecognition) Run(
 	p, err := parseOperatorRecognitionParam(arg.CustomRecognitionParam, ctx)
 	if err != nil {
 		log.Error().Err(err).Str("component", currentOperatorUncachedRecognitionName).Msg("invalid params")
+		return nil, false
+	}
+	// 当前派驻干员检查仍依赖据点，用于日志以及相邻识别节点复用 OCR 结果。
+	p.Location, err = location.Resolve(ctx)
+	if err != nil {
+		log.Error().Err(err).Str("component", currentOperatorUncachedRecognitionName).Msg("resolve current location failed")
 		return nil, false
 	}
 	data, err := loadOperatorSelectionDataFunc()
@@ -375,7 +381,7 @@ func (r *OperatorScanOutcomeRecognition) Run(
 }
 
 // parseOperatorRecognitionParam 解析并校验 Pipeline 传入的识别参数。
-func parseOperatorRecognitionParam(raw string, ctx ...*maa.Context) (*operatorRecognitionParam, error) {
+func parseOperatorRecognitionParam(raw string, ctx *maa.Context) (*operatorRecognitionParam, error) {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {
 		return nil, fmt.Errorf("custom_recognition_param is empty")
@@ -393,12 +399,14 @@ func parseOperatorRecognitionParam(raw string, ctx ...*maa.Context) (*operatorRe
 	if p.Usage != operatorUsageTarget && p.Usage != operatorUsageRestore && p.Usage != operatorUsageAll {
 		return nil, fmt.Errorf("invalid usage %q", p.Usage)
 	}
-	p.Location = strings.TrimSpace(p.Location)
-	resolved, err := location.Resolve(p.Location, ctx...)
-	if err != nil {
-		return nil, err
+	// 全量扫描面向账号，不依赖当前据点。
+	if p.Usage != operatorUsageAll {
+		resolved, err := location.Resolve(ctx)
+		if err != nil {
+			return nil, err
+		}
+		p.Location = resolved
 	}
-	p.Location = resolved
 	p.Result = strings.TrimSpace(p.Result)
 	if len(p.ROI) != 4 {
 		return nil, fmt.Errorf("invalid roi length %d, expected 4", len(p.ROI))

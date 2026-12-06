@@ -478,20 +478,6 @@
         {
             "if": {
                 "properties": {
-                    "custom_action": {"const": "OutpostTradingLocationPlan"}
-                },
-                "required": ["custom_action"]
-            },
-            "then": {
-                "properties": {
-                    "custom_action_param": {"$ref": "./components/outpost_trading.schema.json#/$defs/LocationPlanParam"}
-                },
-                "required": ["custom_action_param"]
-            }
-        },
-        {
-            "if": {
-                "properties": {
                     "custom_action": {"const": "OutpostTradingPrioritySession"}
                 },
                 "required": ["custom_action"]

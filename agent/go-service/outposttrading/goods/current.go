@@ -16,7 +16,7 @@ import (
 const currentGoodsRecognitionName = "OutpostTradingCurrentGoods"
 
 type currentGoodsRecognitionParam struct {
-	Location string `json:"location"`
+	Location string `json:"-"`
 	ROI      []int  `json:"roi"`
 }
 
@@ -146,13 +146,12 @@ func isCurrentGoodsNoMatch(detailErr *iconrecognition.DetailError) bool {
 	return detailErr != nil && detailErr.Code == iconrecognition.ErrorCodeNoMatch
 }
 
-func parseCurrentGoodsRecognitionParam(raw string, ctx ...*maa.Context) (*currentGoodsRecognitionParam, error) {
+func parseCurrentGoodsRecognitionParam(raw string, ctx *maa.Context) (*currentGoodsRecognitionParam, error) {
 	var param currentGoodsRecognitionParam
 	if err := json.Unmarshal([]byte(raw), &param); err != nil {
 		return nil, fmt.Errorf("unmarshal custom_recognition_param: %w", err)
 	}
-	param.Location = strings.TrimSpace(param.Location)
-	resolved, err := location.Resolve(param.Location, ctx...)
+	resolved, err := location.Resolve(ctx)
 	if err != nil {
 		return nil, err
 	}

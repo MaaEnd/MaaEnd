@@ -10,24 +10,8 @@ import (
 
 const currentLocationAnchor = "OutpostTradingCurrentLocation"
 
-type anchorReader interface {
-	GetAnchor(string) (string, error)
-	GetNode(string) (*maa.Node, error)
-}
-
-// Resolve 优先使用显式 location（包括全局扫描的 global），否则从当前任务锚点读取。
-// 参数解析测试可以不传 ctx；缺少显式地点和上下文时返回错误。
-func Resolve(explicit string, ctx ...*maa.Context) (string, error) {
-	if len(ctx) == 0 || ctx[0] == nil {
-		return resolve(explicit, nil)
-	}
-	return resolve(explicit, ctx[0])
-}
-
-func resolve(explicit string, ctx anchorReader) (string, error) {
-	if explicit = strings.TrimSpace(explicit); explicit != "" {
-		return explicit, nil
-	}
+// Resolve 从当前任务的据点入口锚点读取地点，不接受显式地点覆盖。
+func Resolve(ctx *maa.Context) (string, error) {
 	if ctx == nil {
 		return "", fmt.Errorf("location is empty")
 	}
