@@ -1,7 +1,7 @@
-"""基建核心与据点的地图标记（``teleport_cores.json``）。
+"""定位协议核心和据点所用的底图参考位置（``teleport_cores.json``）。
 
-从 ``UILevelMapLoadConfig`` 的 ``staticElements`` 取类型 3（基建核心）和 4（据点）。
-基建核心用关卡 ID 标识，据点用 ``SettlementBasicDataTable`` 的据点 ID 和五语名称。
+从 ``UILevelMapLoadConfig`` 的 ``staticElements`` 取类型 3（用于查找附近的协议核心）和 4（据点）。
+前者用关卡 ID 标识，后者用 ``SettlementBasicDataTable`` 的据点 ID 和五语名称。
 ``points`` 保存标记类型、关卡、底图和 x/z 世界坐标，供下游在标记附近识别传送图标。
 ``levels`` 保存 ``LevelDescTable`` 里的关卡五语名称。
 """
@@ -19,7 +19,7 @@ SETTLEMENT_MARK_TYPE = 4
 
 
 class TeleportCores(Dataset):
-    """基建核心与据点传送图标（``teleport_cores.json``）。"""
+    """协议核心与据点传送图标（``teleport_cores.json``）。"""
 
     needs_projection = True
     projection_containers = ("points",)
@@ -69,6 +69,6 @@ class TeleportCores(Dataset):
                 )
 
         if not points:
-            raise DatasetError("地图配置里没有基建核心或据点标记")
+            raise DatasetError("地图配置里没有协议核心的参考位置或据点标记")
         logger.info(f"Built maaend teleport_cores: {len(points)} points")
         return {"levels": levels, "points": points}

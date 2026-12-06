@@ -173,7 +173,7 @@ function shipRoute({target, ship, success}, scenes) {
 
 function anyAnchorRoute({prefix, target, names, pointNodes, ship}, interfaces, scenes) {
     const select = `__ScenePrivateMap${prefix}EnterTeleport`;
-    if (!pointNodes.length) throw new Error(`[SceneTeleport] ${names.zh_cn} 缺少可选的营地`);
+    if (!pointNodes.length) throw new Error(`[SceneTeleport] ${names.zh_cn} 缺少可用的协议传送点`);
     interfaces[`SceneEnterWorld${prefix}`] = {
         desc: `从任意界面进入${target}大世界`,
         ...NO_DELAY,
@@ -184,7 +184,7 @@ function anyAnchorRoute({prefix, target, names, pointNodes, ship}, interfaces, s
         ],
     };
     scenes[select] = {
-        desc: `在${target}选择一个营地传送`,
+        desc: `在${target}选择一个协议传送点`,
         recognition: "And",
         all_of: [`InMap${prefix}`],
         ...NO_DELAY,

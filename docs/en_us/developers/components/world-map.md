@@ -227,7 +227,7 @@ Four entries exist today:
 
 ## Wiring up teleport points
 
-`pnpm generate:SceneTeleport` generates regular teleport anchors, AIC cores, and settlements from zmdmap data. The `MapFind` nodes are in `assets/resource/pipeline/SceneManager/Teleport/SceneTeleportAnchor.json`. The generated public entries are in `Interface/SceneTeleportAnchor.json` within that same teleport directory. The generator records sub-areas and entry names in `anchors.json`. [Teleport generator](../../../../tools/pipeline-generate/SceneTeleport/README.md)
+`pnpm generate:SceneTeleport` generates teleport flows for TP Point, PAC, Outpost, TP Platform, and Ranch markers from zmdmap data. The `MapFind` nodes are in `assets/resource/pipeline/SceneManager/Teleport/SceneTeleportAnchor.json`. The generated public entries are in `Interface/SceneTeleportAnchor.json` within that same teleport directory. The generator records sub-areas and entry names in `anchors.json`. [Teleport generator](../../../../tools/pipeline-generate/SceneTeleport/README.md)
 
 Teleport nodes fill the `__ScenePrivateMapTeleportPickAnchor` slot; entry nodes bind that slot and route through `__ScenePrivateMap<SubArea>EnterWorldAnchorWithPick`, which switches the map to its main layer, uses `all_of` to confirm that this really is that sub-area's map screen, and gives the zoom a head start on the way.
 

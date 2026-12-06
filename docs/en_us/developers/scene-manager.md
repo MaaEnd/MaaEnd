@@ -159,9 +159,9 @@ The region-independent category interfaces enter the Dijiang Depot from any scre
 
 ## TP Point Interfaces
 
-Protocol TP point entries use `SceneEnterWorld<Region><SubArea><Place>`, where the place is the English name of the area around the point. For example, `SceneEnterWorldWulingYinglungPassYSTFMainCamp` is Wuling - Yinglung Pass - YSTF Main Camp. Points with the same name in a sub-area use `North` / `South` / `East` / `West` to tell them apart. `pnpm generate:SceneTeleport` generates entries from zmdmap map transitions and teleport marker coordinates. Camp, AIC core, settlement, and Dijiang teleport entries are in `assets/resource/pipeline/SceneManager/Teleport/Interface/SceneTeleportAnchor.json`. [Entries awaiting verification](../../../tools/pipeline-generate/SceneTeleport/README.md#待验证的入口)
+TP Point entries use `SceneEnterWorld<Region><SubArea><Place>`, where the place is the English name of the area around the point. For example, `SceneEnterWorldWulingYinglungPassYSTFMainCamp` is Wuling - Yinglung Pass - YSTF Main Camp. Points with the same name in a sub-area use `North` / `South` / `East` / `West` to tell them apart. `pnpm generate:SceneTeleport` generates entries from zmdmap map transitions and teleport marker coordinates. The TP Point, PAC, Outpost, TP Platform, and Ranch entries are in `assets/resource/pipeline/SceneManager/Teleport/Interface/SceneTeleportAnchor.json`. [Entries awaiting verification](../../../tools/pipeline-generate/SceneTeleport/README.md#待验证的入口)
 
-The tables below list the sub-area map entries and other teleport entries such as cores.
+The tables below list sub-area map entries and selected teleport entries.
 
 ### Valley IV
 
@@ -191,7 +191,7 @@ The tables below list the sub-area map entries and other teleport entries such a
 | `SceneEnterMapWulingSnowyForest` | Enter the Wuling - Snowy Forest map screen from any screen. |
 | `SceneEnterMapWulingSisPainting` | Enter the Wuling - Si's Painting map screen from any screen. |
 | `SceneEnterMapWulingOldDam` | Enter the Wuling - Old Dam map screen from any screen. |
-| `SceneEnterWorldWulingWulingCityCore` | Enter Wuling - Wuling City Core overworld from any screen. |
-| `SceneEnterWorldWulingMarkerStoneCore` | Enter Wuling - Marker Stone Core overworld from any screen. |
+| `SceneEnterWorldWulingWulingCityCore` | Teleport to the PAC in Wuling City from any screen. |
+| `SceneEnterWorldWulingMarkerStoneCore` | Teleport to Cardiac Remediation Station in Marker Stone from any screen. |
 
 For the complete list of interfaces and descriptions, see the `desc` fields in the `SceneXXX.json` files in both `Interface` directories.
