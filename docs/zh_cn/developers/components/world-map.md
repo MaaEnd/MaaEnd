@@ -227,7 +227,7 @@ WorldMap 属于识别层，只负责在已经打开的大地图上把坐标解�
 
 ## 传送点接线
 
-`pnpm generate:SceneTeleport` 从 zmdmap 数据生成普通传送锚点、基建核心和据点。`MapFind` 节点位于 `assets/resource/pipeline/SceneManager/Teleport/SceneTeleportAnchor.json`，自动生成的入口位于同一传送目录下的 `Interface/SceneTeleportAnchor.json`。子区域和入口名由传送点生成器的 `anchors.json` 登记。 [传送点生成器](../../../../tools/pipeline-generate/SceneTeleport/README.md)
+`pnpm generate:SceneTeleport` 从 zmdmap 数据生成协议传送点、协议核心、据点、传送台和牧场的传送流程。`MapFind` 节点位于 `assets/resource/pipeline/SceneManager/Teleport/SceneTeleportAnchor.json`，自动生成的入口位于同一传送目录下的 `Interface/SceneTeleportAnchor.json`。子区域和入口名由传送点生成器的 `anchors.json` 登记。 [传送点生成器](../../../../tools/pipeline-generate/SceneTeleport/README.md)
 
 传送点节点填进 `__ScenePrivateMapTeleportPickAnchor` 槽位；入口节点绑定该槽位并经由 `__ScenePrivateMap<子区域>EnterWorldAnchorWithPick` 进入——后者负责把地图切到主图层，并用 `all_of` 确认当前确实在该子区域的地图界面，顺带先往最小缩一把。
 

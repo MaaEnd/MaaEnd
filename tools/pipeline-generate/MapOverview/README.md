@@ -9,7 +9,7 @@ node tools/pipeline-generate/MapOverview/generate.mjs
 node --test tools/pipeline-generate/MapOverview/generate.test.mjs
 ```
 
-`pnpm generate:MapOverview` 下载并校验总览、营地、核心和特殊传送数据，再运行生成器。单独执行脚本使用 `tools/zmdmap/data/` 已有的数据。`pnpm generate:SceneTeleport` 也会生成这些地图节点。
+`pnpm generate:MapOverview` 下载并校验地图总览和传送数据，再运行生成器。单独执行脚本使用 `tools/zmdmap/data/` 已有的数据。`pnpm generate:SceneTeleport` 也会生成这些地图节点。
 
 ## 数据和命名
 

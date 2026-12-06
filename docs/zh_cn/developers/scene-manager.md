@@ -159,9 +159,9 @@ SceneManager 使用 MaaFramework 的 `[JumpBack]` 机制，将场景接口组织
 
 ## 协议传送点接口
 
-协议传送点的入口命名为 `SceneEnterWorld<大区><子区域><地名>`，地名取该点所在区域的英文名。例如 `SceneEnterWorldWulingYinglungPassYSTFMainCamp` 是武陵-应龙关-应龙主营。同一子区域内的同名点以 `North` / `South` / `East` / `West` 区分。`pnpm generate:SceneTeleport` 按 zmdmap 的地图跳转规则和传送标记坐标生成入口。营地、基建核心、据点和帝江号的传送入口在 `assets/resource/pipeline/SceneManager/Teleport/Interface/SceneTeleportAnchor.json`。 [待验证的入口](../../../tools/pipeline-generate/SceneTeleport/README.md#待验证的入口)
+协议传送点的入口命名为 `SceneEnterWorld<大区><子区域><地名>`，地名取该点所在区域的英文名。例如 `SceneEnterWorldWulingYinglungPassYSTFMainCamp` 是武陵-应龙关-应龙主营。同一子区域内的同名点以 `North` / `South` / `East` / `West` 区分。`pnpm generate:SceneTeleport` 按 zmdmap 的地图跳转规则和传送标记坐标生成入口。协议传送点、协议核心、据点、传送台和牧场的传送入口在 `assets/resource/pipeline/SceneManager/Teleport/Interface/SceneTeleportAnchor.json`。 [待验证的入口](../../../tools/pipeline-generate/SceneTeleport/README.md#待验证的入口)
 
-下表列出进入各子区域地图的入口与核心区等其它传送入口。
+下表列出各子区域的地图入口及部分传送入口。
 
 ### 四号谷地
 
@@ -191,7 +191,7 @@ SceneManager 使用 MaaFramework 的 `[JumpBack]` 机制，将场景接口组织
 | `SceneEnterMapWulingSnowyForest` | 从任意界面进入武陵-雪松林地图界面 |
 | `SceneEnterMapWulingSisPainting` | 从任意界面进入武陵-祀的画地图界面 |
 | `SceneEnterMapWulingOldDam` | 从任意界面进入武陵-旧水坝地图界面 |
-| `SceneEnterWorldWulingWulingCityCore` | 从任意界面进入武陵-武陵城核心区大世界 |
-| `SceneEnterWorldWulingMarkerStoneCore` | 从任意界面进入武陵-首墩核心区大世界 |
+| `SceneEnterWorldWulingWulingCityCore` | 从任意界面传送到武陵城的协议核心 |
+| `SceneEnterWorldWulingMarkerStoneCore` | 从任意界面传送到首墩的心脏修缮站 |
 
 完整接口列表及说明见上述两个 `Interface` 目录下各 `SceneXXX.json` 中节点的 `desc` 字段。

@@ -419,7 +419,7 @@
         ]
     },
     "__ScenePrivateMapValleyIVTheHubEnterTeleport": {
-        "desc": "在四号谷地-枢纽区选择一个营地传送",
+        "desc": "在四号谷地-枢纽区选择一个协议传送点",
         "recognition": "And",
         "all_of": [
             "InMapValleyIVTheHub"
@@ -1711,7 +1711,7 @@
         ]
     },
     "__ScenePrivateMapDijiangEnterTeleport": {
-        "desc": "在O.M.V.帝江号选择一个营地传送",
+        "desc": "在O.M.V.帝江号选择一个协议传送点",
         "recognition": "And",
         "all_of": [
             "InMapDijiang"

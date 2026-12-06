@@ -1624,7 +1624,7 @@
         ]
     },
     "SceneEnterWorldWulingMainPillarOfficeCamp": {
-        "desc": "从任意界面传送到总桩办公室-营地",
+        "desc": "从任意界面传送到总桩办公室-协议传送点",
         "enabled": true,
         "pre_delay": 0,
         "anchor": {
@@ -1708,7 +1708,7 @@
         ]
     },
     "SceneEnterWorldValleyIVTheHubCoreIcon": {
-        "desc": "从任意界面传送到枢纽区-核心区",
+        "desc": "从任意界面传送到枢纽区-协议核心",
         "enabled": true,
         "pre_delay": 0,
         "anchor": {
@@ -1778,7 +1778,7 @@
         ]
     },
     "SceneEnterWorldWulingWulingCityCoreIcon": {
-        "desc": "从任意界面传送到武陵城-核心区",
+        "desc": "从任意界面传送到武陵城-协议核心",
         "enabled": true,
         "pre_delay": 0,
         "anchor": {
@@ -1792,7 +1792,7 @@
         ]
     },
     "SceneEnterWorldWulingWulingCityCore": {
-        "desc": "从任意界面传送到武陵城-核心区",
+        "desc": "从任意界面传送到武陵城-协议核心",
         "enabled": true,
         "pre_delay": 0,
         "anchor": {
@@ -1848,7 +1848,7 @@
         ]
     },
     "SceneEnterWorldWulingOldDamCoreIcon": {
-        "desc": "从任意界面传送到旧水坝-核心区",
+        "desc": "从任意界面传送到旧水坝-协议核心",
         "enabled": true,
         "pre_delay": 0,
         "anchor": {
