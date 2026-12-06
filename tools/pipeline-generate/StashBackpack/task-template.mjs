@@ -171,7 +171,7 @@ function buildUseConsumableEnabledOption(slots) {
                 pipeline_override: {UseConsumableTaskConsumablesEnabled: {enabled: false}},
             },
         ],
-        default_case: "Yes",
+        default_case: "No",
     };
 }
 
