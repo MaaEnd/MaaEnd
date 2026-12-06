@@ -171,7 +171,7 @@
                     "name": "No"
                 }
             ],
-            "default_case": "No"
+            "default_case": "Yes"
         }
     }
 }

@@ -711,7 +711,7 @@
                     }
                 }
             ],
-            "default_case": "No"
+            "default_case": "Yes"
         },
         "SeizeDeliveryJobsRefreshLimit": {
             "type": "input",
