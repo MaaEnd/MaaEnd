@@ -53,5 +53,5 @@ pnpm exec maa-pipeline-generate --config task-config.json
 - 不要手改生成产物；修改对应模板或数据投影后重新生成。
 - 新增货品通常只需更新据点交易数据，`sync-locales.mjs` 会自动补齐五语言 `item.*` 键。
 - 新增据点后检查生成的地区 `next`、SceneManager 入口及 `OutpostTradingCurrentLocation` 锚点。
-- 各据点共用 `OperatorFlow.json`、`Goods.json`、`SellCore.json` 等手工维护的流程，ADB 的坐标差异由 `resource_adb/pipeline/OutpostTrading/` 下的共用覆盖文件提供，不再为每个据点生成一份。
+- 各据点共用 `OperatorFlow.json`、`SellCore.json` 等手工维护的流程，ADB 的坐标差异由 `resource_adb/pipeline/OutpostTrading/` 下的共用覆盖文件提供，不再为每个据点生成一份。
 - 新增地区时先在基础资源包的 `OutpostTrading/` 下手动创建地区子目录再运行生成（生成器只创建 `outputDir`）。

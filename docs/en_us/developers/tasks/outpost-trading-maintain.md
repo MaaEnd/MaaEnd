@@ -165,7 +165,7 @@ The generator lives in `tools/pipeline-generate/OutpostTrading/`. Outpost data i
 Hand-maintained (untouched by the generator):
 
 - `pipeline/OutpostTrading.json`: task entry and init chain;
-- `OutpostTrading/SellCore.json`, `ChangeGoods.json`, `Goods.json`, `OutpostShared.json`: shared selling loop, goods selection, goods handling, and outpost screen recognition (ADB-specific coordinates are overridden in shared `resource_adb` files);
+- `OutpostTrading/SellCore.json`, `OutpostShared.json`: shared selling loop (including goods handling and goods selection screen operations) and outpost screen recognition (ADB-specific coordinates are overridden in shared `resource_adb` files);
 - `OutpostTrading/OperatorFlow.json`, `OperatorScan.json`, `Operator.json`: shared pre/post-sell switching, operator cache scanning, and liaison screen recognition;
 - `OutpostTrading/ReserveSession.json`: reserve-rule session (also holds `ConfigurePrioritySession`);
 - all Go code under `agent/go-service/outposttrading/`: `goods/` (items, with the three pure strategies in `strategy/`), `operator/` (operators), `internal/selectiondata/` (shared deployment-data loading/validation), `internal/ocrmatch/` (shared strict OCR matching), `internal/location/` (resolving the current outpost from the task anchor), `runtime.go` (the combined `OutpostTradingLocationPlan` output), and `register.go` (component registration).

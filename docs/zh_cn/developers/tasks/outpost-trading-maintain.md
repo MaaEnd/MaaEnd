@@ -166,7 +166,7 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 手工维护（生成器不碰）：
 
 - `pipeline/OutpostTrading.json`：任务入口与初始化链；
-- `OutpostTrading/SellCore.json`、`ChangeGoods.json`、`Goods.json`、`OutpostShared.json`：通用售卖循环、选货流程、货品处理与据点界面识别（ADB 的坐标差异在 `resource_adb` 共用文件中覆盖）；
+- `OutpostTrading/SellCore.json`、`OutpostShared.json`：通用售卖循环（含货品处理与选货界面操作）和据点界面识别（ADB 的坐标差异在 `resource_adb` 共用文件中覆盖）；
 - `OutpostTrading/OperatorFlow.json`、`OperatorScan.json`、`Operator.json`：共用售前售后切换、干员缓存扫描与联络干员界面识别；
 - `OutpostTrading/ReserveSession.json`：保留规则会话（`ConfigurePrioritySession` 也在此）；
 - `agent/go-service/outposttrading/` 全部 Go 代码：`goods/`（货品，含 `strategy/` 三个纯策略实现）、`operator/`（干员）、`internal/selectiondata/`（共享部署数据加载校验）、`internal/ocrmatch/`（共享 OCR 严格匹配）、`internal/location/`（从任务锚点解析当前据点）、`runtime.go`（`OutpostTradingLocationPlan` 组合提示）、`register.go`（聚合注册）。
