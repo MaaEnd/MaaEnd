@@ -46,7 +46,7 @@ OutpostTradingSellLoop (unlimited rounds; stock bills checked first each round)
   ├─ [Anchor]CurrentGoodsReady    current goods match the current selection rules → adopt → OutpostTradingAtSell
   └─ OutpostTradingChangeGoods    click "Switch Goods" → ResetGoodsSelection → ChangeGoodsRelay
        ├─ [Anchor]SelectPriorityItem → SelectNewGoodConfirm → [Anchor]CommitPriorityItem
-       │    → OutpostTradingAtSell: re-check stock bills → "select goods" prompt → retry switching once
+       │    → OutpostTradingAtSell: re-check stock bills → "select goods" prompt → retry switching once → mark zero stock as out of stock
        │      → [Anchor]BetterSliding applies the reserve rule → trade
        │      → after the trade, OutpostTradingSellCheck → OutpostTradingAtSellAfterTrade re-checks remaining stock:
        │        0–999 → OutpostTradingLowStockAfterTrade → [Anchor]MarkOutOfStock; otherwise keep selling the same item
@@ -102,9 +102,9 @@ The minimum unit price (task option `SellProductStockMinimumUnitPrice`, default 
 
 ### Out of Stock
 
-Only re-checked **after the current item has already been traded once at the current outpost**: once the trade result screen is dismissed, `OutpostTradingCheckLowStockText` treats a recognized remaining stock of 0–999 as insufficient → `[Anchor]MarkOutOfStock` records the outpost's current item (`item_id` of the last `commit` / `adopt`) into a task-scoped set so later outposts skip it during selection; not persisted, cleared on the next task init.
+For a freshly selected or adopted item (`OutpostTradingAtSell`), `OutpostTradingCheckZeroStockText` treats **only stock of 0 as out of stock**. Goods with 1–999 units can still be traded initially so that items with naturally small stock are not skipped.
 
-A freshly selected or adopted item (`OutpostTradingAtSell`) is **not** screened by remaining stock: even a handful of units gets one trade attempt, so an outpost whose stock is simply small is not skipped entirely. The 0–999 threshold only applies to the post-trade re-check, where it blocks the few same-kind goods an outpost produces right after a trade from being processed over and over.
+If the current item has been traded at the outpost and another sale is needed, `OutpostTradingAtSellAfterTrade` uses `OutpostTradingCheckLowStockText` to treat remaining stock of 0–999 as insufficient, avoiding repeated sales of small quantities produced immediately after a trade. Both shortage paths use `[Anchor]MarkOutOfStock` to record the outpost's current item (`item_id` of the last `commit` / `adopt`) in the task-scoped out-of-stock set so later outposts skip it; the set is not persisted and is cleared on the next task init. Items that have reached their reserve quantity still follow the reserve rule first and are not marked out of stock.
 
 ## Operator Rules (Go `operator/`)
 

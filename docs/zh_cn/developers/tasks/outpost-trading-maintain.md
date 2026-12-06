@@ -46,7 +46,7 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
   ├─ [Anchor]CurrentGoodsReady    当前货品符合当前选品规则 → adopt 沿用 → OutpostTradingAtSell
   └─ OutpostTradingChangeGoods    点「更换货品」→ ResetGoodsSelection → ChangeGoodsRelay
        ├─ [Anchor]SelectPriorityItem → SelectNewGoodConfirm → [Anchor]CommitPriorityItem
-       │    → OutpostTradingAtSell：再查调度券 → 提示需选货则重换一次
+       │    → OutpostTradingAtSell：再查调度券 → 提示需选货则重换一次 → 库存为 0 则记缺货
        │      → [Anchor]BetterSliding 应用保留规则 → 交易
        │      → 成交后 OutpostTradingSellCheck → OutpostTradingAtSellAfterTrade 复查剩余库存：
        │        0～999 则 OutpostTradingLowStockAfterTrade → [Anchor]MarkOutOfStock 记缺货，
@@ -103,9 +103,9 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 
 ### 缺货
 
-只在**当前货品在本据点已经成交过一轮**之后复查：成交后回到售卖界面，`OutpostTradingCheckLowStockText` 识别到的剩余库存为 0～999 即视为不足 → `[Anchor]MarkOutOfStock` 按据点当前物品（最后一次 `commit` / `adopt`）的 `item_id` 写入任务级缺货集合，后续据点选品直接跳过；不落盘，下次任务初始化时清空。
+首次选中或沿用（`OutpostTradingAtSell`）时通过 `OutpostTradingCheckZeroStockText` **仅将库存为 0 的货品判为缺货**；库存为 1～999 的货品仍可首次成交，避免跳过本来库存就少的货品。
 
-首次选中或沿用（`OutpostTradingAtSell`）**不判剩余库存**：库存只有个位数的货品也会先成交一次，避免据点因为库存本来就少而一件都卖不出去；成交后复查才套用 0～999 的门槛，用来挡住交易后据点立即生产出来的少量同类货品，不让售卖循环反复处理同一货品。
+当前货品在本据点成交后且仍需继续售卖时，`OutpostTradingAtSellAfterTrade` 通过 `OutpostTradingCheckLowStockText` 将剩余库存 0～999 判为不足，以免反复处理交易后立即生产的少量同类货品。两种缺货分支均通过 `[Anchor]MarkOutOfStock` 将据点当前物品（最后一次 `commit` / `adopt`）的 `item_id` 写入任务级缺货集合，后续据点选品跳过；不落盘，下次任务初始化时清空。已达到保留数量的货品仍优先按保留规则处理，不标记为缺货。
 
 ## 自动选择干员规则（Go `operator/`）
 

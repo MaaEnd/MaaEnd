@@ -1,4 +1,12 @@
 {
+    "OutpostTradingCheckZeroStockText": {
+        "roi": [
+            1054,
+            240,
+            109,
+            26
+        ]
+    },
     "OutpostTradingCheckLowStockText": {
         "roi": [
             1054,

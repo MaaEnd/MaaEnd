@@ -32,7 +32,7 @@
         ]
     },
     "OutpostTradingAtSell": {
-        "desc": "货品已换好或沿用，先查调度券再尝试售卖；不判剩余库存，库存本来就少的货品也先成交一次",
+        "desc": "货品已换好或沿用，先查调度券与零库存；库存非零的货品尝试首次售卖",
         "recognition": "And",
         "all_of": [
             "OutpostTradingInOutpost"
@@ -43,6 +43,7 @@
         "next": [
             "[Anchor]OutpostTradingZeroMoneyHandler",
             "OutpostTradingNeedSelectGoodsTryChangeGoods",
+            "OutpostTradingZeroStockBeforeTrade",
             "[Anchor]OutpostTradingBetterSliding"
         ]
     },
@@ -110,7 +111,7 @@
         }
     },
     "OutpostTradingAtSellAfterTrade": {
-        // 只在本据点该货品刚成交过（SellCheck 之后）进入：此时剩的库存是交易后的残留，0～999 才视为不足。
+        // 只在本据点该货品刚成交过且仍需继续售卖时进入：此时剩的库存是交易后的残留，0～999 才视为不足。
         "desc": "刚成交过的货品，回到售卖界面复查剩余库存：0～999 判为不足，否则按保留规则继续售卖",
         "recognition": "And",
         "all_of": [
@@ -182,7 +183,7 @@
         "next": [
             "[Anchor]OutpostTradingZeroMoneyHandler",
             "OutpostTradingReserveQuantityReached",
-            "[Anchor]OutpostTradingBetterSliding"
+            "OutpostTradingAtSellAfterTrade"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.OutpostTrading.trade_completed"
@@ -266,6 +267,19 @@
     },
 
     // --- 辅助分支：缺货、未选货品、调度券耗尽与援助超限 ---
+    "OutpostTradingZeroStockBeforeTrade": {
+        "desc": "首次售卖前库存为零，标记当前货品缺货并继续选品",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingCheckZeroStockText"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[Anchor]OutpostTradingMarkOutOfStock"
+        ]
+    },
     "OutpostTradingLowStockAfterTrade": {
         "desc": "成交后剩余库存仍不足，标记当前货品缺货并继续选择下一个优先物品",
         "recognition": "And",
@@ -388,6 +402,23 @@
         "post_delay": 0,
         "rate_limit": 0
     },
+    "OutpostTradingCheckZeroStockText": {
+        "desc": "首次售卖前检查货品库存是否为零",
+        "recognition": "OCR",
+        "roi": [
+            1083,
+            327,
+            109,
+            24
+        ],
+        "expected": [
+            "^0$"
+        ],
+        "only_rec": true,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
     "OutpostTradingCheckLowStockText": {
         "desc": "刚成交货品的剩余库存不足（库存 0～999 视为不足）",
         "recognition": "OCR",
@@ -399,7 +430,7 @@
         ],
         // 只在 OutpostTradingAtSellAfterTrade（成交后复查）里生效：售卖后据点可能立即生产少量同类货品，
         // 少量库存故意作为停止信号，避免同一货品被售卖循环反复处理。
-        // 首次选中或沿用的货品走 OutpostTradingAtSell，不查这里，库存再少也先成交一次。
+        // 首次选中或沿用的货品走 OutpostTradingAtSell，仅通过 CheckZeroStockText 排除零库存。
         "expected": [
             "^[0-9]{1,3}$"
         ],
