@@ -284,15 +284,15 @@ tabs = [Nodes.OutpostTradingCheckInfraStationTabText, Nodes.OutpostTradingCheckR
 
 ```python
 for round_index in range(1, 13):
-    if c.hit(Nodes.OutpostTradingZeroMoney):  # 已经提示储量不足
+    if c.hit(Nodes.OutpostTradingInsufficientStockBills):  # 已经提示储量不足
         break
     c.swipe((940, 548), (1180, 548))  # 份数拉满
     tradeable = c.number((1150, 528, 100, 44))
     if tradeable < 1:
         break
-    c.click(Nodes.OutpostTradingSell)
-    c.wait(Nodes.OutpostTradingCheckResultHeader)  # 交易完成的提示出来了
-    c.run(Nodes.OutpostTradingSellCheck)  # 现成的「交易后确认」节点，自己点 ✓
+    c.click(Nodes.OutpostTradingSubmitTrade)
+    c.wait(Nodes.OutpostTradingCheckTradeResultHeader)  # 交易完成的提示出来了
+    c.run(Nodes.OutpostTradingCloseTradeResult)  # 现成的「交易后确认」节点，自己点 ✓
 ```
 
 ### 两个界面都可能出现

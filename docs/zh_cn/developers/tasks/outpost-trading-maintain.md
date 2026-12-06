@@ -31,30 +31,30 @@ OutpostTradingSchedule ──命中星期──> OutpostTradingMain
   └─ [JumpBack] 按固定顺序逐个执行本地区据点 → 回到 OutpostTradingLoop
 
 每个据点（OutpostTrading{LocationId}Sell）
-  ├─ 绑定本据点锚点（ZeroMoneyHandler / CurrentGoodsReady / SelectPriorityItem / PriorityItemsExhausted
-  │    / CommitPriorityItem / MarkOutOfStock / BetterSliding；售前售后 OperatorTarget 由下方 SetOperatorAnchors 绑定）
+  ├─ 绑定本据点锚点（InsufficientStockBillsHandler / CurrentGoodsReady / SelectPriorityItem / PriorityItemsExhausted
+  │    / CommitPriorityItem / MarkOutOfStock / BetterSliding；售前售后 OperatorLiaisonTarget 由下方 SetOperatorAnchors 绑定）
   ├─ 识别据点发展值是否已满 → ReportLocationPlan（输出本据点售卖计划）
   ├─ SetOperatorAnchors → OutpostTradingSellStart
-  │    ├─ SubTask：BeforeSellOperator → [Anchor]…Target   售前：切到计划售卖干员
+  │    ├─ SubTask：PrepareSellingOperatorLiaison → [Anchor]…Target   售前：切到计划售卖干员
   │    ├─ OutpostTradingSellLoop                 通用售卖循环（见下）
   │    └─ OutpostTradingSellEnd
-  │         └─ SubTask：AfterSellOperator → [Anchor]…Target   售后：按全局方案派驻生产干员
+  │         └─ SubTask：RestoreProductionOperatorLiaison → [Anchor]…Target   售后：按全局方案派驻生产干员
   └─ 返回地区节点继续下一个据点
 
 OutpostTradingSellLoop（不限次数，每轮先查调度券）
-  ├─ [Anchor]ZeroMoneyHandler     调度券不足 → OutpostTradingSellEnd（进售后）
-  ├─ [Anchor]CurrentGoodsReady    当前货品符合当前选品规则 → adopt 沿用 → OutpostTradingAtSell
+  ├─ [Anchor]InsufficientStockBillsHandler     调度券不足 → OutpostTradingSellEnd（进售后）
+  ├─ [Anchor]CurrentGoodsReady    当前货品符合当前选品规则 → adopt 沿用 → OutpostTradingBeforeFirstTrade
   └─ OutpostTradingChangeGoods    点「更换货品」→ ResetGoodsSelection → ChangeGoodsRelay
        ├─ [Anchor]SelectPriorityItem → SelectNewGoodConfirm → [Anchor]CommitPriorityItem
-       │    → OutpostTradingAtSell：再查调度券 → 提示需选货则重换一次 → 库存为 0 则记缺货
+       │    → OutpostTradingBeforeFirstTrade：再查调度券 → 提示需选货则重换一次 → 库存为 0 则记缺货
        │      → [Anchor]BetterSliding 应用保留规则 → 交易
-       │      → 成交后 OutpostTradingSellCheck → OutpostTradingAtSellAfterTrade 复查剩余库存：
+       │      → 成交后 OutpostTradingCloseTradeResult → OutpostTradingBeforeNextTrade 复查剩余库存：
        │        0～999 则 OutpostTradingLowStockAfterTrade → [Anchor]MarkOutOfStock 记缺货，
        │        否则继续 [Anchor]BetterSliding 卖同一货品
        └─ [Anchor]PriorityItemsExhausted → CloseGoodsAfterExhausted → SellEnd
 ```
 
-整任务级终止：据点管理未解锁时 SceneManager 进不去，任务终止；超出据点可兑换调度券上限的弹窗由 `OutpostTradingAidQuotaExceededStop` 直接 StopTask，不自动确认。
+整任务级终止：据点管理未解锁时 SceneManager 进不去，任务终止；超出据点可兑换调度券上限的弹窗由 `OutpostTradingStopOnSupportStockBillLimitExceeded` 直接 StopTask，不自动确认。
 
 > [!IMPORTANT]
 >
@@ -103,9 +103,9 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 
 ### 缺货
 
-首次选中或沿用（`OutpostTradingAtSell`）时通过 `OutpostTradingCheckZeroStockText` **仅将库存为 0 的货品判为缺货**；库存为 1～999 的货品仍可首次成交，避免跳过本来库存就少的货品。
+首次选中或沿用（`OutpostTradingBeforeFirstTrade`）时通过 `OutpostTradingCheckZeroStockText` **仅将库存为 0 的货品判为缺货**；库存为 1～999 的货品仍可首次成交，避免跳过本来库存就少的货品。
 
-当前货品在本据点成交后且仍需继续售卖时，`OutpostTradingAtSellAfterTrade` 通过 `OutpostTradingCheckLowStockText` 将剩余库存 0～999 判为不足，以免反复处理交易后立即生产的少量同类货品。两种缺货分支均通过 `[Anchor]MarkOutOfStock` 将据点当前物品（最后一次 `commit` / `adopt`）的 `item_id` 写入任务级缺货集合，后续据点选品跳过；不落盘，下次任务初始化时清空。已达到保留数量的货品仍优先按保留规则处理，不标记为缺货。
+当前货品在本据点成交后且仍需继续售卖时，`OutpostTradingBeforeNextTrade` 通过 `OutpostTradingCheckLowStockText` 将剩余库存 0～999 判为不足，以免反复处理交易后立即生产的少量同类货品。两种缺货分支均通过 `[Anchor]MarkOutOfStock` 将据点当前物品（最后一次 `commit` / `adopt`）的 `item_id` 写入任务级缺货集合，后续据点选品跳过；不落盘，下次任务初始化时清空。已达到保留数量的货品仍优先按保留规则处理，不标记为缺货。
 
 ## 自动选择干员规则（Go `operator/`）
 

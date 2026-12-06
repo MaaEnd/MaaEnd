@@ -24,7 +24,7 @@
         ],
         "pre_delay": 0,
         "anchor": {
-            "OutpostTradingZeroMoneyHandler": "OutpostTradingZeroMoneyWithTip",
+            "OutpostTradingInsufficientStockBillsHandler": "OutpostTradingInsufficientStockBillsWithTip",
             "OutpostTradingCurrentGoodsReady": "OutpostTradingSkyKingFlatsConstructionSiteCurrentGoodsReady",
             "OutpostTradingSelectPriorityItem": "OutpostTradingSkyKingFlatsConstructionSiteSelectPriorityItem",
             "OutpostTradingPriorityItemsExhausted": "OutpostTradingSkyKingFlatsConstructionSitePriorityItemsExhausted",
@@ -99,8 +99,8 @@
         "desc": "天王坪援建点设置联络干员流程锚点",
         "pre_delay": 0,
         "anchor": {
-            "OutpostTradingBeforeSellOperatorTarget": "OutpostTradingSkyKingFlatsConstructionSiteBeforeSellOperator",
-            "OutpostTradingAfterSellOperatorTarget": "OutpostTradingSkyKingFlatsConstructionSiteAfterSellOperator"
+            "OutpostTradingPrepareSellingOperatorLiaisonTarget": "OutpostTradingSkyKingFlatsConstructionSiteBeforeSellOperator",
+            "OutpostTradingRestoreProductionOperatorLiaisonTarget": "OutpostTradingSkyKingFlatsConstructionSiteAfterSellOperator"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -1141,7 +1141,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "OutpostTradingAtSell"
+            "OutpostTradingBeforeFirstTrade"
         ]
     },
     "OutpostTradingSkyKingFlatsConstructionSiteSelectPriorityItem": {
@@ -1221,7 +1221,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "OutpostTradingAtSell"
+            "OutpostTradingBeforeFirstTrade"
         ]
     },
     "OutpostTradingSkyKingFlatsConstructionSiteMarkOutOfStock": {
@@ -1291,12 +1291,12 @@
         "post_delay": 0,
         "rate_limit": 0,
         // next 运行时由 OutpostTradingReserveSession 覆写（与上面注入 attach 的是同一次调用）：
-        //   · 普通货品按保留规则卖 → [OutpostTradingReserveAlreadySatisfied, OutpostTradingSellThenLoop]
-        //   · 普通货品全卖 / 活动货品按额度整批卖 → [OutpostTradingSell]
+        //   · 普通货品按保留规则卖 → [OutpostTradingReserveAlreadySatisfied, OutpostTradingSubmitTradeWithReserve]
+        //   · 普通货品全卖 / 活动货品按额度整批卖 → [OutpostTradingSubmitTrade]
         // 活动货品额度不足一件时不会走到本节点：会话会把 ApplyReserve 的 next 直接换成 OutpostTradingSellEnd。
         // 静态这份就是「未被覆写时全部卖出」的默认走向。
         "next": [
-            "OutpostTradingSell"
+            "OutpostTradingSubmitTrade"
         ]
     },
     "OutpostTradingSkyKingFlatsConstructionSiteApplyReserve": {

@@ -359,7 +359,7 @@ func selectedReserveRule() (itemID string, quantity int, configured bool) {
 func buildActivitySlidingOverride(slidingNode string, activityQuantity int) map[string]any {
 	return map[string]any{
 		slidingNode: map[string]any{
-			"next": []string{"OutpostTradingSell"},
+			"next": []string{"OutpostTradingSubmitTrade"},
 			"attach": map[string]any{
 				"TargetQuantity": activityQuantity,
 				"ReverseTarget":  false,
@@ -376,7 +376,7 @@ func buildReserveSlidingOverride(slidingNode string, quantity int, configured bo
 			slidingNode: map[string]any{
 				"next": []string{
 					"OutpostTradingReserveAlreadySatisfied",
-					"OutpostTradingSellThenLoop",
+					"OutpostTradingSubmitTradeWithReserve",
 				},
 				"attach": map[string]any{
 					"TargetQuantity": quantity,
@@ -387,7 +387,7 @@ func buildReserveSlidingOverride(slidingNode string, quantity int, configured bo
 	}
 	return map[string]any{
 		slidingNode: map[string]any{
-			"next": []string{"OutpostTradingSell"},
+			"next": []string{"OutpostTradingSubmitTrade"},
 			"attach": map[string]any{
 				"TargetQuantity": 999999,
 				"ReverseTarget":  false,

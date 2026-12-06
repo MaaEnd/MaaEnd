@@ -31,29 +31,29 @@ Per region (OutpostTrading{Region} → OutpostTrading{Region}Sell)
   └─ [JumpBack] run the region's outposts in fixed order → back to OutpostTradingLoop
 
 Per outpost (OutpostTrading{LocationId}Sell)
-  ├─ bind outpost anchors (ZeroMoneyHandler / CurrentGoodsReady / SelectPriorityItem / PriorityItemsExhausted
-  │    / CommitPriorityItem / MarkOutOfStock / BetterSliding; before & after OperatorTarget are bound by SetOperatorAnchors below)
+  ├─ bind outpost anchors (InsufficientStockBillsHandler / CurrentGoodsReady / SelectPriorityItem / PriorityItemsExhausted
+  │    / CommitPriorityItem / MarkOutOfStock / BetterSliding; before & after OperatorLiaisonTarget are bound by SetOperatorAnchors below)
   ├─ detect whether outpost prosperity is maxed → ReportLocationPlan (print the outpost plan)
   ├─ SetOperatorAnchors → OutpostTradingSellStart
-  │    ├─ SubTask: BeforeSellOperator → [Anchor]…Target   pre-sell: switch to the planned selling operator
+  │    ├─ SubTask: PrepareSellingOperatorLiaison → [Anchor]…Target   pre-sell: switch to the planned selling operator
   │    ├─ OutpostTradingSellLoop                 shared selling loop (below)
   │    └─ OutpostTradingSellEnd
-  │         └─ SubTask: AfterSellOperator → [Anchor]…Target   post-sell: assign production operators per global plan
+  │         └─ SubTask: RestoreProductionOperatorLiaison → [Anchor]…Target   post-sell: assign production operators per global plan
   └─ return to the region node for the next outpost
 
 OutpostTradingSellLoop (unlimited rounds; stock bills checked first each round)
-  ├─ [Anchor]ZeroMoneyHandler     stock bills insufficient → OutpostTradingSellEnd (post-sell)
-  ├─ [Anchor]CurrentGoodsReady    current goods match the current selection rules → adopt → OutpostTradingAtSell
+  ├─ [Anchor]InsufficientStockBillsHandler     stock bills insufficient → OutpostTradingSellEnd (post-sell)
+  ├─ [Anchor]CurrentGoodsReady    current goods match the current selection rules → adopt → OutpostTradingBeforeFirstTrade
   └─ OutpostTradingChangeGoods    click "Switch Goods" → ResetGoodsSelection → ChangeGoodsRelay
        ├─ [Anchor]SelectPriorityItem → SelectNewGoodConfirm → [Anchor]CommitPriorityItem
-       │    → OutpostTradingAtSell: re-check stock bills → "select goods" prompt → retry switching once → mark zero stock as out of stock
+       │    → OutpostTradingBeforeFirstTrade: re-check stock bills → "select goods" prompt → retry switching once → mark zero stock as out of stock
        │      → [Anchor]BetterSliding applies the reserve rule → trade
-       │      → after the trade, OutpostTradingSellCheck → OutpostTradingAtSellAfterTrade re-checks remaining stock:
+       │      → after the trade, OutpostTradingCloseTradeResult → OutpostTradingBeforeNextTrade re-checks remaining stock:
        │        0–999 → OutpostTradingLowStockAfterTrade → [Anchor]MarkOutOfStock; otherwise keep selling the same item
        └─ [Anchor]PriorityItemsExhausted → CloseGoodsAfterExhausted → SellEnd
 ```
 
-Task-level termination: if outpost management is locked, SceneManager cannot enter and the task stops; the dialog saying the goods have "exceeded the stock bill reserves of the outpost" is handled by `OutpostTradingAidQuotaExceededStop`, which stops the task without auto-confirming.
+Task-level termination: if outpost management is locked, SceneManager cannot enter and the task stops; the dialog saying the goods have "exceeded the stock bill reserves of the outpost" is handled by `OutpostTradingStopOnSupportStockBillLimitExceeded`, which stops the task without auto-confirming.
 
 > [!IMPORTANT]
 >
@@ -102,9 +102,9 @@ The minimum unit price (task option `SellProductStockMinimumUnitPrice`, default 
 
 ### Out of Stock
 
-For a freshly selected or adopted item (`OutpostTradingAtSell`), `OutpostTradingCheckZeroStockText` treats **only stock of 0 as out of stock**. Goods with 1–999 units can still be traded initially so that items with naturally small stock are not skipped.
+For a freshly selected or adopted item (`OutpostTradingBeforeFirstTrade`), `OutpostTradingCheckZeroStockText` treats **only stock of 0 as out of stock**. Goods with 1–999 units can still be traded initially so that items with naturally small stock are not skipped.
 
-If the current item has been traded at the outpost and another sale is needed, `OutpostTradingAtSellAfterTrade` uses `OutpostTradingCheckLowStockText` to treat remaining stock of 0–999 as insufficient, avoiding repeated sales of small quantities produced immediately after a trade. Both shortage paths use `[Anchor]MarkOutOfStock` to record the outpost's current item (`item_id` of the last `commit` / `adopt`) in the task-scoped out-of-stock set so later outposts skip it; the set is not persisted and is cleared on the next task init. Items that have reached their reserve quantity still follow the reserve rule first and are not marked out of stock.
+If the current item has been traded at the outpost and another sale is needed, `OutpostTradingBeforeNextTrade` uses `OutpostTradingCheckLowStockText` to treat remaining stock of 0–999 as insufficient, avoiding repeated sales of small quantities produced immediately after a trade. Both shortage paths use `[Anchor]MarkOutOfStock` to record the outpost's current item (`item_id` of the last `commit` / `adopt`) in the task-scoped out-of-stock set so later outposts skip it; the set is not persisted and is cleared on the next task init. Items that have reached their reserve quantity still follow the reserve rule first and are not marked out of stock.
 
 ## Operator Rules (Go `operator/`)
 

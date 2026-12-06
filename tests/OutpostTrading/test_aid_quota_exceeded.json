@@ -11,7 +11,7 @@
         {
             "image": "据点交易_超出上限.png",
             "hits": [
-                "OutpostTradingAidQuotaExceededStop"
+                "OutpostTradingStopOnSupportStockBillLimitExceeded"
             ]
         }
     ]

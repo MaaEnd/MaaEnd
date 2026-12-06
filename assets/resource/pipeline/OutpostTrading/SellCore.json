@@ -7,7 +7,7 @@
         "custom_action": "SubTask",
         "custom_action_param": {
             "sub": [
-                "OutpostTradingBeforeSellOperator"
+                "OutpostTradingPrepareSellingOperatorLiaison"
             ]
         },
         "post_delay": 0,
@@ -26,12 +26,12 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "[Anchor]OutpostTradingZeroMoneyHandler",
+            "[Anchor]OutpostTradingInsufficientStockBillsHandler",
             "[Anchor]OutpostTradingCurrentGoodsReady",
             "OutpostTradingChangeGoods"
         ]
     },
-    "OutpostTradingAtSell": {
+    "OutpostTradingBeforeFirstTrade": {
         "desc": "货品已换好或沿用，先查调度券与零库存；库存非零的货品尝试首次售卖",
         "recognition": "And",
         "all_of": [
@@ -41,13 +41,13 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "[Anchor]OutpostTradingZeroMoneyHandler",
-            "OutpostTradingNeedSelectGoodsTryChangeGoods",
+            "[Anchor]OutpostTradingInsufficientStockBillsHandler",
+            "OutpostTradingSelectGoodsToTrade",
             "OutpostTradingZeroStockBeforeTrade",
             "[Anchor]OutpostTradingBetterSliding"
         ]
     },
-    "OutpostTradingSell": {
+    "OutpostTradingSubmitTrade": {
         "desc": "交易",
         "recognition": "OCR",
         "roi": [
@@ -67,28 +67,28 @@
         "custom_action": "RepeatUntilNotFoundAction",
         "custom_action_param": {
             "action": "Click",
-            "wait_node": "OutpostTradingSell",
+            "wait_node": "OutpostTradingSubmitTrade",
             "repeat_count": 3
         },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "OutpostTradingAidQuotaExceededStop",
-            "OutpostTradingSellCheck"
+            "OutpostTradingStopOnSupportStockBillLimitExceeded",
+            "OutpostTradingCloseTradeResult"
         ]
     },
-    "OutpostTradingSellCheck": {
+    "OutpostTradingCloseTradeResult": {
         "desc": "交易后确认",
         "recognition": "And",
         "all_of": [
-            "OutpostTradingCheckResultHeader"
+            "OutpostTradingCheckTradeResultHeader"
         ],
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "RepeatUntilNotFoundAction",
         "custom_action_param": {
             "action": "Click",
-            "wait_node": "OutpostTradingCheckResultHeader",
+            "wait_node": "OutpostTradingCheckTradeResultHeader",
             "repeat_count": 10,
             "interval_ms": 200
         },
@@ -99,18 +99,18 @@
             57
         ],
         "anchor": {
-            "OutpostTradingZeroMoneyHandler": "OutpostTradingZeroMoney"
+            "OutpostTradingInsufficientStockBillsHandler": "OutpostTradingInsufficientStockBills"
         },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "OutpostTradingAtSellAfterTrade"
+            "OutpostTradingBeforeNextTrade"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.OutpostTrading.trade_completed"
         }
     },
-    "OutpostTradingAtSellAfterTrade": {
+    "OutpostTradingBeforeNextTrade": {
         // 只在本据点该货品刚成交过且仍需继续售卖时进入：此时剩的库存是交易后的残留，0～999 才视为不足。
         "desc": "刚成交过的货品，回到售卖界面复查剩余库存：0～999 判为不足，否则按保留规则继续售卖",
         "recognition": "And",
@@ -121,16 +121,16 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "[Anchor]OutpostTradingZeroMoneyHandler",
+            "[Anchor]OutpostTradingInsufficientStockBillsHandler",
+            "OutpostTradingSelectGoodsToTrade",
             "OutpostTradingLowStockAfterTrade",
-            "OutpostTradingNeedSelectGoodsTryChangeGoods",
             "[Anchor]OutpostTradingBetterSliding"
         ]
     },
 
     // --- 按保留数量售卖 ---
     // OutpostTradingReserveSession 通过 Pipeline override 动态引用以下按保留数量交易的节点。
-    "OutpostTradingSellThenLoop": {
+    "OutpostTradingSubmitTradeWithReserve": {
         "desc": "按保留数量交易，完成后继续检查当前物品的剩余库存",
         "recognition": "OCR",
         "roi": [
@@ -150,22 +150,22 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "OutpostTradingAidQuotaExceededStop",
-            "OutpostTradingSellCheckThenLoop"
+            "OutpostTradingStopOnSupportStockBillLimitExceeded",
+            "OutpostTradingCloseTradeResultWithReserve"
         ]
     },
-    "OutpostTradingSellCheckThenLoop": {
+    "OutpostTradingCloseTradeResultWithReserve": {
         "desc": "交易后确认，继续应用当前物品的保留规则",
         "recognition": "And",
         "all_of": [
-            "OutpostTradingCheckResultHeader"
+            "OutpostTradingCheckTradeResultHeader"
         ],
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "RepeatUntilNotFoundAction",
         "custom_action_param": {
             "action": "Click",
-            "wait_node": "OutpostTradingCheckResultHeader",
+            "wait_node": "OutpostTradingCheckTradeResultHeader",
             "repeat_count": 10,
             "interval_ms": 200
         },
@@ -176,14 +176,14 @@
             57
         ],
         "anchor": {
-            "OutpostTradingZeroMoneyHandler": "OutpostTradingZeroMoney"
+            "OutpostTradingInsufficientStockBillsHandler": "OutpostTradingInsufficientStockBills"
         },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "[Anchor]OutpostTradingZeroMoneyHandler",
+            "[Anchor]OutpostTradingInsufficientStockBillsHandler",
             "OutpostTradingReserveQuantityReached",
-            "OutpostTradingAtSellAfterTrade"
+            "OutpostTradingBeforeNextTrade"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.OutpostTrading.trade_completed"
@@ -239,7 +239,7 @@
         "custom_action": "SubTask",
         "custom_action_param": {
             "sub": [
-                "OutpostTradingAfterSellOperator"
+                "OutpostTradingRestoreProductionOperatorLiaison"
             ]
         },
         "post_delay": 0,
@@ -247,22 +247,22 @@
     },
 
     // --- 售前、售后干员切换子任务入口 ---
-    "OutpostTradingBeforeSellOperator": {
+    "OutpostTradingPrepareSellingOperatorLiaison": {
         "desc": "进入当前据点的售卖前联络干员切换流程",
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "[Anchor]OutpostTradingBeforeSellOperatorTarget"
+            "[Anchor]OutpostTradingPrepareSellingOperatorLiaisonTarget"
         ]
     },
-    "OutpostTradingAfterSellOperator": {
+    "OutpostTradingRestoreProductionOperatorLiaison": {
         "desc": "进入当前据点的售后生产干员派驻流程",
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "[Anchor]OutpostTradingAfterSellOperatorTarget"
+            "[Anchor]OutpostTradingRestoreProductionOperatorLiaisonTarget"
         ]
     },
 
@@ -296,7 +296,7 @@
             "Node.Recognition.Succeeded": "$task.OutpostTrading.product_out_of_stock"
         }
     },
-    "OutpostTradingNeedSelectGoodsTryChangeGoods": {
+    "OutpostTradingSelectGoodsToTrade": {
         "desc": "提示需要选择交易货品时，尝试更换一次货品",
         "recognition": "OCR",
         "roi": [
@@ -319,8 +319,8 @@
             "OutpostTradingChangeGoods"
         ]
     },
-    "OutpostTradingZeroMoney": {
-        "desc": "调度券余量为0",
+    "OutpostTradingInsufficientStockBills": {
+        "desc": "当前据点调度券储量不足",
         "recognition": "OCR",
         "roi": [
             900,
@@ -345,11 +345,11 @@
             "OutpostTradingSellEnd"
         ]
     },
-    "OutpostTradingZeroMoneyWithTip": {
+    "OutpostTradingInsufficientStockBillsWithTip": {
         "desc": "调度券不足（仅未成交时提示）",
         "recognition": "And",
         "all_of": [
-            "OutpostTradingZeroMoney"
+            "OutpostTradingInsufficientStockBills"
         ],
         "pre_delay": 0,
         "post_delay": 0,
@@ -361,11 +361,11 @@
             "Node.Recognition.Succeeded": "$task.OutpostTrading.vouchers_exhausted"
         }
     },
-    "OutpostTradingAidQuotaExceededStop": {
+    "OutpostTradingStopOnSupportStockBillLimitExceeded": {
         "desc": "援助提交量超出据点可兑换调度券上限的确认弹窗，终止任务",
         "recognition": "And",
         "all_of": [
-            "OutpostTradingCheckAidQuotaExceededDialogText"
+            "OutpostTradingCheckSupportStockBillLimitExceededDialogText"
         ],
         "pre_wait_freezes": {
             "time": 200,
@@ -428,9 +428,9 @@
             109,
             24
         ],
-        // 只在 OutpostTradingAtSellAfterTrade（成交后复查）里生效：售卖后据点可能立即生产少量同类货品，
+        // 只在 OutpostTradingBeforeNextTrade（成交后复查）里生效：售卖后据点可能立即生产少量同类货品，
         // 少量库存故意作为停止信号，避免同一货品被售卖循环反复处理。
-        // 首次选中或沿用的货品走 OutpostTradingAtSell，仅通过 CheckZeroStockText 排除零库存。
+        // 首次选中或沿用的货品走 OutpostTradingBeforeFirstTrade，仅通过 CheckZeroStockText 排除零库存。
         "expected": [
             "^[0-9]{1,3}$"
         ],
@@ -439,7 +439,7 @@
         "post_delay": 0,
         "rate_limit": 0
     },
-    "OutpostTradingCheckAidQuotaExceededDialogText": {
+    "OutpostTradingCheckSupportStockBillLimitExceededDialogText": {
         "desc": "检查援助超出调度券上限确认弹窗文案",
         "recognition": "OCR",
         "roi": [
@@ -466,7 +466,7 @@
         "post_delay": 0,
         "rate_limit": 0
     },
-    "OutpostTradingCheckResultHeader": {
+    "OutpostTradingCheckTradeResultHeader": {
         "desc": "交易完成后的获得物品界面页头",
         "recognition": "TemplateMatch",
         "roi": [
