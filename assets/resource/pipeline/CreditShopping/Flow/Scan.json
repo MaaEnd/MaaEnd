@@ -20,6 +20,7 @@
         ],
         "next": [
             "AutoGetCredits",
+            "CreditShoppingCreditInsufficientNotice",
             "CreditShoppingBuyPriority1",
             "CreditShoppingBuyPriority2",
             "CreditShoppingBuyPriority3",
