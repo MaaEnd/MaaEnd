@@ -1,4 +1,725 @@
 {
+    // #region 会话初始化与干员缓存扫描
+    // 任务开始时登记本轮的启用据点，再按缓存状态决定直接复用快照还是完整扫描一遍列表。
+    "OutpostTradingInitializeOperatorSession": {
+        "desc": "初始化自动选择干员会话",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingOperatorSession",
+        "custom_action_param": {
+            "operation": "reset",
+            "mode": "cache"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingRegisterLocationRefugeeCamp"
+        ]
+    },
+    "OutpostTradingOperatorSessionReady": {
+        "desc": "自动选择干员会话已就绪",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "OutpostTradingScanOperatorList": {
+        "desc": "扫描联络干员列表",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingOperatorCacheReady",
+            "OutpostTradingOpenOperatorListForScan"
+        ]
+    },
+    "OutpostTradingOperatorCacheReady": {
+        "desc": "联络干员缓存已就绪",
+        "recognition": "Custom",
+        "custom_recognition": "OutpostTradingOperatorCacheReady",
+        "custom_recognition_param": {
+            "mode": "cache",
+            "usage": "all",
+            "roi": [
+                164,
+                121,
+                700,
+                430
+            ]
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "OutpostTradingOpenOperatorListForScan": {
+        "desc": "打开联络干员列表以扫描缓存",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingOpenOperatorLiaisonButton",
+            "OutpostTradingInOutpost"
+        ],
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingInOperatorListForScan"
+        ]
+    },
+    "OutpostTradingInOperatorListForScan": {
+        "desc": "已打开联络干员列表，扫描当前页",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingInOperatorLiaison"
+        ],
+        "pre_wait_freezes": {
+            "time": 100,
+            "target": [
+                170,
+                120,
+                690,
+                425
+            ]
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingOperatorListScanDone",
+            "OutpostTradingOperatorListScanFailed",
+            "OutpostTradingSwipeOperatorListForScan"
+        ]
+    },
+    "OutpostTradingOperatorListScanDone": {
+        "desc": "联络干员列表扫描到底",
+        "recognition": "Custom",
+        "custom_recognition": "OutpostTradingOperatorListBottom",
+        "custom_recognition_param": {
+            "mode": "cache",
+            "usage": "all",
+            "result": "scan_done",
+            "roi": [
+                164,
+                121,
+                700,
+                430
+            ]
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingCloseOperatorListAfterScan"
+        ]
+    },
+    "OutpostTradingOperatorListScanFailed": {
+        "desc": "联络干员缓存扫描失败",
+        "recognition": "Custom",
+        "custom_recognition": "OutpostTradingOperatorScanOutcome",
+        "custom_recognition_param": {
+            "mode": "cache",
+            "usage": "all",
+            "result": "error",
+            "roi": [
+                164,
+                121,
+                700,
+                430
+            ]
+        },
+        "pre_delay": 0,
+        "action": "StopTask",
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "OutpostTradingSwipeOperatorListForScan": {
+        "desc": "扫描联络干员列表时向下滑动",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingInOperatorLiaison"
+        ],
+        "pre_delay": 0,
+        "action": "Swipe",
+        "begin": [
+            620,
+            520
+        ],
+        "end": [
+            [
+                620,
+                285
+            ],
+            [
+                760,
+                285
+            ]
+        ],
+        "end_hold": 200,
+        "post_wait_freezes": {
+            "time": 150,
+            "target": [
+                170,
+                120,
+                690,
+                425
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingInOperatorListForScan"
+        ]
+    },
+    "OutpostTradingCloseOperatorListAfterScan": {
+        "desc": "扫描联络干员列表后关闭列表",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingInOperatorLiaison",
+            "CloseButtonType1"
+        ],
+        "box_index": 1,
+        "pre_delay": 0,
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 150,
+            "target": [
+                45,
+                55,
+                1180,
+                620
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    // #endregion
+
+    // #region 派驻主流程：入口、打开列表与选择
+    // 入口先执行 OutpostTradingOperatorSession 的 begin，把当前阶段（target / restore）写进干员会话；
+    // 本段识别与动作都不写 usage，Go 按会话阶段取值，售前与售后共用这一份节点。
+    "OutpostTradingPrepareSellingOperatorLiaison": {
+        "desc": "售卖前检查并切换联络干员",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingOperatorSession",
+        "custom_action_param": {
+            "operation": "begin",
+            "usage": "target"
+        },
+        "anchor": {
+            "OutpostTradingOperatorLiaisonEntry": "OutpostTradingPrepareSellingOperatorLiaison"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingCurrentOperatorUncached",
+            "OutpostTradingOperatorCurrent",
+            "OutpostTradingOperatorListOpen"
+        ]
+    },
+    "OutpostTradingRestoreProductionOperatorLiaison": {
+        "desc": "售卖后恢复联络干员",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingOperatorSession",
+        "custom_action_param": {
+            "operation": "begin",
+            "usage": "restore"
+        },
+        "anchor": {
+            "OutpostTradingOperatorLiaisonEntry": "OutpostTradingRestoreProductionOperatorLiaison"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingOperatorCurrent",
+            "OutpostTradingOperatorListOpen"
+        ]
+    },
+    "OutpostTradingOperatorListOpen": {
+        "desc": "打开联络干员列表",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingOpenOperatorLiaisonButton",
+            "OutpostTradingInOutpost"
+        ],
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingOperatorListReady"
+        ]
+    },
+    "OutpostTradingOperatorListReady": {
+        "desc": "已打开联络干员列表，按当前阶段选择干员",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingInOperatorLiaison"
+        ],
+        "pre_wait_freezes": {
+            "time": 100,
+            "target": [
+                170,
+                120,
+                690,
+                425
+            ]
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingOperatorSelect",
+            "OutpostTradingOperatorRetry",
+            "OutpostTradingOperatorNotFound",
+            "OutpostTradingOperatorScanFailed",
+            "OutpostTradingOperatorListSwipe"
+        ]
+    },
+    "OutpostTradingOperatorListSwipe": {
+        "desc": "在联络干员列表中向下滑动查找",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingInOperatorLiaison"
+        ],
+        "pre_delay": 0,
+        "action": "Swipe",
+        "begin": [
+            620,
+            520
+        ],
+        "end": [
+            [
+                620,
+                285
+            ],
+            [
+                760,
+                285
+            ]
+        ],
+        "end_hold": 200,
+        "post_wait_freezes": {
+            "time": 150,
+            "target": [
+                170,
+                120,
+                690,
+                425
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingOperatorListReady"
+        ]
+    },
+    "OutpostTradingOperatorCurrent": {
+        "desc": "当前联络干员已是本阶段目标",
+        "recognition": "Custom",
+        "custom_recognition": "OutpostTradingCurrentBestOperator",
+        "custom_recognition_param": {
+            "mode": "cache",
+            "roi": [
+                260,
+                568,
+                280,
+                35
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingOperatorSession",
+        "custom_action_param": {
+            "operation": "complete",
+            "changed": false
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "OutpostTradingOperatorSelect": {
+        "desc": "在联络干员列表中选择本阶段目标干员",
+        "recognition": "Custom",
+        "custom_recognition": "OutpostTradingSelectBestOperator",
+        "custom_recognition_param": {
+            "mode": "cache",
+            "roi": [
+                164,
+                121,
+                700,
+                430
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingOperatorConfirm"
+        ]
+    },
+    "OutpostTradingOperatorRetry": {
+        "desc": "完整扫描后存在新的候选",
+        "recognition": "Custom",
+        "custom_recognition": "OutpostTradingOperatorListBottom",
+        "custom_recognition_param": {
+            "mode": "cache",
+            "result": "retry",
+            "roi": [
+                164,
+                121,
+                700,
+                430
+            ]
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingOperatorCloseAfterScan"
+        ]
+    },
+    "OutpostTradingOperatorScanFailed": {
+        "desc": "干员列表扫描失败",
+        "recognition": "Custom",
+        "custom_recognition": "OutpostTradingOperatorScanOutcome",
+        "custom_recognition_param": {
+            "mode": "cache",
+            "result": "error",
+            "roi": [
+                164,
+                121,
+                700,
+                430
+            ]
+        },
+        "pre_delay": 0,
+        "action": "StopTask",
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "OutpostTradingOperatorCloseAfterScan": {
+        "desc": "刷新缓存后关闭联络干员列表",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingInOperatorLiaison",
+            "CloseButtonType1"
+        ],
+        "box_index": 1,
+        "pre_delay": 0,
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 150,
+            "target": [
+                45,
+                55,
+                1180,
+                620
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingOperatorListOpen"
+        ]
+    },
+    // #endregion
+
+    // #region 派驻确认与冲突处理
+    // 点派驻后可能弹出“已派驻到其他据点”确认框：来源是本次启用据点就确认调走，
+    // 否则把该候选加入临时排除集合并取消，回到顶部重新选人。
+    "OutpostTradingOperatorConfirm": {
+        "desc": "点击派驻确认",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingCheckAssignText",
+            "WhiteConfirmButtonType1"
+        ],
+        "box_index": 1,
+        "pre_delay": 0,
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 150,
+            "target": [
+                190,
+                160,
+                360,
+                150
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingOperatorManagedConflict",
+            "OutpostTradingOperatorProtectedConflict",
+            "OutpostTradingOperatorLiaisonClose"
+        ]
+    },
+    "OutpostTradingOperatorManagedConflict": {
+        "desc": "目标干员来自本次启用据点，确认调至当前据点",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingCheckOperatorAlreadyAssignedDialogText",
+            {
+                "recognition": "Custom",
+                "custom_recognition": "OutpostTradingOperatorConflict",
+                "custom_recognition_param": {
+                    "result": "managed"
+                },
+                "roi": [
+                    240,
+                    260,
+                    800,
+                    90
+                ]
+            },
+            "YellowConfirmButtonType1"
+        ],
+        "box_index": 2,
+        "pre_delay": 0,
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 150,
+            "target": [
+                190,
+                160,
+                360,
+                150
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingOperatorLiaisonClose"
+        ]
+    },
+    "OutpostTradingOperatorProtectedConflict": {
+        "desc": "目标干员来自未启用据点，临时排除并重新规划",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingCheckOperatorAlreadyAssignedDialogText",
+            {
+                "recognition": "Custom",
+                "custom_recognition": "OutpostTradingOperatorConflict",
+                "custom_recognition_param": {
+                    "result": "protected"
+                },
+                "roi": [
+                    240,
+                    260,
+                    800,
+                    90
+                ]
+            },
+            "GrayCancelButton"
+        ],
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingOperatorSession",
+        "custom_action_param": {
+            "operation": "exclude_selected"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingOperatorCancelAssigned"
+        ]
+    },
+    "OutpostTradingOperatorCancelAssigned": {
+        "desc": "取消抢占其他据点的干员",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingCheckOperatorAlreadyAssignedDialogText",
+            "GrayCancelButton"
+        ],
+        "box_index": 1,
+        "pre_delay": 0,
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 80,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingOperatorCloseAfterAssigned"
+        ]
+    },
+    // #endregion
+
+    // #region 关闭列表与阶段收尾
+    // 关闭列表后按阶段记账（售前记本轮售卖干员，售后锁定恢复结果）。
+    "OutpostTradingOperatorCloseAfterAssigned": {
+        "desc": "关闭联络干员列表并从顶部重新选择",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingInOperatorLiaison",
+            "CloseButtonType1"
+        ],
+        "box_index": 1,
+        "pre_delay": 0,
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 150,
+            "target": [
+                45,
+                55,
+                1180,
+                620
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[Anchor]OutpostTradingOperatorLiaisonEntry"
+        ]
+    },
+    "OutpostTradingOperatorLiaisonClose": {
+        "desc": "关闭联络干员列表",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingInOperatorLiaison",
+            "OutpostTradingCheckWithdrawText",
+            "CloseButtonType1"
+        ],
+        "box_index": 2,
+        "pre_delay": 0,
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 150,
+            "target": [
+                45,
+                55,
+                1180,
+                620
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingOperatorDone"
+        ]
+    },
+    "OutpostTradingOperatorDone": {
+        "desc": "本阶段干员派驻完成，结束子任务",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingInOutpost"
+        ],
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingOperatorSession",
+        "custom_action_param": {
+            "operation": "complete",
+            "changed": true
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    // #endregion
+
+    // #region 辅助分支：缓存失效重扫与找不到干员
+    // 售前发现当前干员不在缓存快照里，说明快照过期：重扫一次后回入口。
+    // 列表到底且规划不到候选时售前售后走同一条路：关闭列表、记录跳过，本据点结束，继续下一个据点；
+    // 扫描失败或规划到人却选不到，则由 OperatorScanFailed 停止任务。
+    "OutpostTradingCurrentOperatorUncached": {
+        "desc": "当前联络干员未缓存，重新扫描干员列表",
+        "recognition": "Custom",
+        "custom_recognition": "OutpostTradingCurrentOperatorUncached",
+        "custom_recognition_param": {
+            "mode": "cache",
+            "usage": "all",
+            "roi": [
+                260,
+                568,
+                280,
+                35
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "OutpostTradingScanOperatorList"
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingPrepareSellingOperatorLiaison"
+        ]
+    },
+    "OutpostTradingOperatorNotFound": {
+        "desc": "联络干员列表已到底，本阶段没有可用候选",
+        "recognition": "Custom",
+        "custom_recognition": "OutpostTradingOperatorScanOutcome",
+        "custom_recognition_param": {
+            "mode": "cache",
+            "result": "not_found",
+            "roi": [
+                164,
+                121,
+                700,
+                430
+            ]
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingOperatorListCloseAfterNotFound"
+        ]
+    },
+    "OutpostTradingOperatorListCloseAfterNotFound": {
+        "desc": "关闭联络干员列表并继续",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingInOperatorLiaison",
+            "CloseButtonType1"
+        ],
+        "box_index": 1,
+        "pre_delay": 0,
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 150,
+            "target": [
+                45,
+                55,
+                1180,
+                620
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingOperatorSkipDone"
+        ]
+    },
+    "OutpostTradingOperatorSkipDone": {
+        "desc": "记录本据点跳过干员派驻",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingOperatorSession",
+        "custom_action_param": {
+            "operation": "skip"
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    // #endregion
+
+    // #region 联络干员界面识别
+    // 只做识别、不带动作的界面件，供上面各流程节点组合使用。
     "OutpostTradingInOperatorLiaison": {
         "desc": "在据点联络干员列表界面",
         "recognition": "OCR",
@@ -102,4 +823,5 @@
         "post_delay": 0,
         "rate_limit": 0
     }
+    // #endregion
 }

@@ -14,11 +14,13 @@ import (
 const (
 	operatorSessionActionName               = "OutpostTradingOperatorSession"
 	operatorSessionOperationReset           = "reset"
+	operatorSessionOperationBegin           = "begin"
 	operatorSessionOperationRegister        = "register"
 	operatorSessionOperationEnterLocation   = "enter_location"
+	operatorSessionOperationComplete        = "complete"
 	operatorSessionOperationCompleteTarget  = "complete_target"
 	operatorSessionOperationCompleteRestore = "complete_restore"
-	operatorSessionOperationSkipRestore     = "skip_restore"
+	operatorSessionOperationSkip            = "skip"
 	operatorSessionOperationExcludeSelected = "exclude_selected"
 )
 
@@ -30,8 +32,11 @@ const (
 // ExcludedOperators 临时排除已在其他据点派驻且不应被抢占的干员；
 // OutpostProsperityMaxLocations 记录据点发展值已达上限的据点，供售卖候选忽略发展值加成。
 type operatorSessionState struct {
-	UID                           string
-	Mode                          string
+	UID  string
+	Mode string
+	// Usage 记录当前阶段是换售卖干员（target）还是恢复生产干员（restore），
+	// 由入口节点的 begin 操作写入；识别与动作省略 usage 时取这个值。
+	Usage                         string
 	ActiveLocations               map[string]struct{}
 	CompletedRestoreLocations     map[string]struct{}
 	EnteredLocations              map[string]struct{}
@@ -76,6 +81,8 @@ func (a *OperatorSessionAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) 
 	switch p.Operation {
 	case operatorSessionOperationReset:
 		operatorSessionReset(p.Mode)
+	case operatorSessionOperationBegin:
+		operatorSessionBegin(p.Usage)
 	case operatorSessionOperationRegister:
 		if !p.Active {
 			log.Debug().Str("component", operatorSessionActionName).
@@ -110,9 +117,33 @@ func (a *OperatorSessionAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) 
 			return false
 		}
 		printRuntimeOperatorAssignment(ctx, p.Location, operatorUsageRestore, candidate, p.Changed)
-	case operatorSessionOperationSkipRestore:
-		operatorSessionSkipRestore(p.Location)
-		printRuntimeRestoreSkipped(ctx, p.Location)
+	case operatorSessionOperationComplete:
+		switch usage := operatorSessionCurrentUsage(); usage {
+		case operatorUsageTarget:
+			candidate, ok := operatorSessionTargetAssignment(p.Location)
+			if !ok {
+				log.Error().Str("component", operatorSessionActionName).Str("location", p.Location).
+					Msg("target completed without a planned assignment")
+				return false
+			}
+			printRuntimeOperatorAssignment(ctx, p.Location, operatorUsageTarget, candidate, p.Changed)
+		case operatorUsageRestore:
+			candidate, ok := operatorSessionCompleteRestore(p.Location)
+			if !ok {
+				log.Error().Str("component", operatorSessionActionName).Str("location", p.Location).
+					Msg("restore completed without a planned assignment")
+				return false
+			}
+			printRuntimeOperatorAssignment(ctx, p.Location, operatorUsageRestore, candidate, p.Changed)
+		default:
+			log.Error().Str("component", operatorSessionActionName).Str("usage", usage).
+				Msg("complete called without an operator stage")
+			return false
+		}
+	case operatorSessionOperationSkip:
+		usage := operatorSessionCurrentUsage()
+		operatorSessionSkipOperator(p.Location)
+		printRuntimeOperatorSkipped(ctx, p.Location, usage)
 	case operatorSessionOperationExcludeSelected:
 		candidate, ok := operatorSessionExcludeSelected(p.Usage, p.Location)
 		if !ok {
@@ -158,17 +189,27 @@ func parseOperatorSessionActionParam(arg *maa.CustomActionArg, ctx *maa.Context)
 		if p.Location == "" {
 			return nil, fmt.Errorf("location is empty")
 		}
-	case operatorSessionOperationEnterLocation, operatorSessionOperationCompleteTarget,
-		operatorSessionOperationCompleteRestore, operatorSessionOperationSkipRestore, operatorSessionOperationExcludeSelected:
+	case operatorSessionOperationEnterLocation, operatorSessionOperationComplete,
+		operatorSessionOperationCompleteTarget, operatorSessionOperationCompleteRestore,
+		operatorSessionOperationSkip, operatorSessionOperationExcludeSelected:
 		resolved, err := location.Resolve(ctx)
 		if err != nil {
 			return nil, err
 		}
 		p.Location = resolved
 	}
-	if p.Operation == operatorSessionOperationExcludeSelected &&
+	if p.Operation == operatorSessionOperationBegin &&
 		p.Usage != operatorUsageTarget && p.Usage != operatorUsageRestore {
 		return nil, fmt.Errorf("invalid usage %q", p.Usage)
+	}
+	if p.Operation == operatorSessionOperationExcludeSelected {
+		// 流程不传 usage：排除的是入口 begin 设置的当前阶段选中的候选。
+		if p.Usage != "" {
+			return nil, fmt.Errorf("usage must be empty, got %q", p.Usage)
+		}
+		if p.Usage = operatorSessionCurrentUsage(); p.Usage != operatorUsageTarget && p.Usage != operatorUsageRestore {
+			return nil, fmt.Errorf("no operator stage is set")
+		}
 	}
 	return &p, nil
 }
@@ -181,6 +222,7 @@ func operatorSessionReset(mode string) {
 	operatorSession = operatorSessionState{
 		UID:                           uid,
 		Mode:                          mode,
+		Usage:                         "",
 		ActiveLocations:               map[string]struct{}{},
 		CompletedRestoreLocations:     map[string]struct{}{},
 		EnteredLocations:              map[string]struct{}{},
@@ -192,6 +234,22 @@ func operatorSessionReset(mode string) {
 		RetriedSelections:             map[string]struct{}{},
 	}
 	operatorListScanStates = map[string]operatorListScanState{}
+}
+
+// operatorSessionBegin 记录当前阶段，之后识别与动作省略 usage 时都取这个值。
+func operatorSessionBegin(usage string) {
+	operatorStateMu.Lock()
+	defer operatorStateMu.Unlock()
+	ensureOperatorSessionLocked()
+	operatorSession.Usage = usage
+}
+
+// operatorSessionCurrentUsage 返回入口节点设置的当前阶段，未设置时返回空字符串。
+func operatorSessionCurrentUsage() string {
+	operatorStateMu.Lock()
+	defer operatorStateMu.Unlock()
+	ensureOperatorSessionLocked()
+	return operatorSession.Usage
 }
 
 func operatorSessionRegisterLocation(location string) {
@@ -208,6 +266,7 @@ func operatorSessionSnapshot() operatorSessionState {
 	return operatorSessionState{
 		UID:                           operatorSession.UID,
 		Mode:                          operatorSession.Mode,
+		Usage:                         operatorSession.Usage,
 		ActiveLocations:               cloneStringSet(operatorSession.ActiveLocations),
 		CompletedRestoreLocations:     cloneStringSet(operatorSession.CompletedRestoreLocations),
 		EnteredLocations:              cloneStringSet(operatorSession.EnteredLocations),
@@ -312,9 +371,10 @@ func operatorSessionCompleteRestore(location string) (operatorCandidate, bool) {
 	return candidate, true
 }
 
-// operatorSessionSkipRestore 记录当前据点已经确认没有可用恢复干员。
-// 后续重新规划必须排除该据点，避免继续为它预留其他据点需要的共享干员。
-func operatorSessionSkipRestore(location string) {
+// operatorSessionSkipOperator 记录当前据点本轮不再处理干员派驻：
+// 售前跳过表示该据点这轮不售卖，售后跳过表示没有可用的恢复干员。
+// 两种情况都清掉本轮分配并标记为已完成，后续恢复规划才不会继续为它预留干员。
+func operatorSessionSkipOperator(location string) {
 	operatorStateMu.Lock()
 	defer operatorStateMu.Unlock()
 	ensureOperatorSessionLocked()
@@ -385,6 +445,7 @@ func ensureOperatorSessionLocked() {
 	operatorSession = operatorSessionState{
 		UID:                           uid,
 		Mode:                          operatorCacheModeCache,
+		Usage:                         "",
 		ActiveLocations:               map[string]struct{}{},
 		CompletedRestoreLocations:     map[string]struct{}{},
 		EnteredLocations:              map[string]struct{}{},
