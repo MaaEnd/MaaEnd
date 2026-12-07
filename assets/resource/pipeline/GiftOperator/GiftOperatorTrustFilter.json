@@ -402,6 +402,7 @@
             "[JumpBack]GiftOperatorSelectOp3",
             "GiftOperatorTrustRestoreOpen",
             // 全部信赖未满：按名单头像选一人，找不到就滑动，最后转交“无可选干员”
+            "GiftOperatorSendALLEnableOperatorNodesMain",
             "GiftOperatorSelectSpecifiedOp",
             "[JumpBack]GiftOperatorSwipe",
             "GiftOperatorNoOperatorCanSelect"
