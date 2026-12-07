@@ -81,7 +81,7 @@
 | 配置 | 行为 |
 | -------------------------------- | ------------------------------------------------------ |
 | `ClueSetting=No`（默认） | 单次最多赠 3 次；每种线索库存 ≥ 3 才送（保留 2 个） |
-| `ClueSetting=Yes` | 展开 `SendCluesDirect`、`ClueSend`、`ClueStockLimit` 自定义入口/次数/库存阈值 |
+| `ClueSetting=Yes` | 展开 `QuickGiveDuplicateClues`、`SendCluesDirect`、`ClueOverflowSend`、`ClueSend`、`ClueStockLimit`、`CustomSendClues` 自定义入口/次数/库存阈值 |
 | `QuickGiveDuplicateClues=No`（默认） | 不点击游戏内「快速赠予重复线索」，按库存阈值逐条赠送 |
 | `QuickGiveDuplicateClues=Yes` | 进入赠予界面后优先一键赠送重复线索 |
 
@@ -137,15 +137,16 @@ DijiangRewards
 │   └── ManufacturingAssist        # 制造舱助力，关掉时禁用 MFGCabinAssist
 ├── ReceptionRoomStage          # 会客室
 │   ├── AutoStartExchange          # 会客室是否主动开线索交流，默认开启
-│   │   └── WaitExchangeBeforeStart  # 线索齐全时等待当前交流结束；开启后展开 WaitExchangeBeforeStartThreshold
+│   │   └── WaitExchangeBeforeStart  # 交流剩余时间在阈值内时等待当前交流结束；开启后展开 WaitExchangeBeforeStartThreshold
 │   ├── ReceiveClues               # 接收赠送线索，默认开启
 │   │   └── ReceiveCluesCount          # 接收数量：全部（默认）/ 1 / 2 / 3
-│   └── ClueSetting                # 展开赠送规则（直接赠予 / 溢出后赠送 / 库存上限 / 赠送种类）
-│       ├── SendCluesDirect
-│       ├── ClueSend               # 线索最多赠送的数量
-│       ├── ClueStockLimit         # 线索最多保留的数量
-│       ├── QuickGiveDuplicateClues # 快速赠予重复线索，默认关
-│       └── CustomSendClues
+│   └── ClueSetting                # 开启赠送线索
+│       ├── QuickGiveDuplicateClues # 使用快速赠予重复线索，默认关
+│       ├── SendCluesDirect         # 主动赠予
+│       ├── ClueOverflowSend        # 溢出后赠送线索，默认开启；关掉时不进入溢出赠送流程
+│       ├── ClueSend                # 最大赠送次数
+│       ├── ClueStockLimit          # 单种线索库存上限
+│       └── CustomSendClues         # 自定义赠送线索
 │           └── Checkbox
 │               ├── ClueOne
 │               ├── ClueTwo

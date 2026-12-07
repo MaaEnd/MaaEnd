@@ -33,7 +33,6 @@
         "AutoStartExchange": {
             "type": "switch",
             "label": "$option.AutoStartExchange.label",
-            "description": "$option.AutoStartExchange.description",
             "cases": [
                 {
                     "name": "Yes",
@@ -105,12 +104,10 @@
         "WaitExchangeBeforeStartThreshold": {
             "type": "input",
             "label": "$option.WaitExchangeBeforeStartThreshold.label",
-            "description": "$option.WaitExchangeBeforeStartThreshold.description",
             "inputs": [
                 {
                     "name": "WaitExchangeBeforeStartMinutes",
                     "label": "$option.WaitExchangeBeforeStartThreshold.label",
-                    "description": "$option.WaitExchangeBeforeStartThreshold.description",
                     "default": "5",
                     "pipeline_type": "int",
                     "verify": "^(?:[1-9]|[1-9]\\d|[1-9]\\d{2}|1[01]\\d{2}|1200)$",
@@ -541,15 +538,15 @@
         "ClueSetting": {
             "type": "switch",
             "label": "$option.ClueSetting.label",
-            "description": "$option.ClueSetting.description",
             "cases": [
                 {
                     "name": "Yes",
                     "option": [
+                        "QuickGiveDuplicateClues",
                         "SendCluesDirect",
+                        "ClueOverflowSend",
                         "ClueSend",
                         "ClueStockLimit",
-                        "QuickGiveDuplicateClues",
                         "CustomSendClues"
                     ]
                 },
@@ -584,6 +581,30 @@
                 }
             ],
             "default_case": "No"
+        },
+        "ClueOverflowSend": {
+            "type": "switch",
+            "label": "$option.ClueOverflowSend.label",
+            "description": "$option.ClueOverflowSend.description",
+            "cases": [
+                {
+                    "name": "Yes"
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "ReceptionRoomSendCluesEntry": {
+                            "enabled": false
+                        },
+                        "ReceptionRoomSendCluesClueCollectionFullClose": {
+                            "next": [
+                                "InReceptionRoom"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "default_case": "Yes"
         },
         "SendCluesDirect": {
             "type": "switch",
@@ -793,7 +814,7 @@
             "inputs": [
                 {
                     "name": "MaxClueSend",
-                    "label": "$option.ClueSend.MaxClueSend.label",
+                    "label": "$option.ClueSend.label",
                     "default": "3",
                     "pipeline_type": "int",
                     "verify": "^(?:0|[1-9]|1\\d|20)$",

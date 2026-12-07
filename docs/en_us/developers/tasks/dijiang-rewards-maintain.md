@@ -81,7 +81,7 @@ Implemented in `ReceptionRoom.json`. When clues overflow, enter the gifting proc
 | Configuration | Behavior |
 | -------------------------------------- | ------------------------------------------------------------------------------------- |
 | `ClueSetting=No` (default) | Maximum of 3 gifts per session; send only if each clue inventory ≥ 3 (retain 2) |
-| `ClueSetting=Yes` | Expand `SendCluesDirect`, `ClueSend`, `ClueStockLimit` for customizing entry / attempts / inventory thresholds |
+| `ClueSetting=Yes` | Expand `QuickGiveDuplicateClues`, `SendCluesDirect`, `ClueOverflowSend`, `ClueSend`, `ClueStockLimit` and `CustomSendClues` for customizing entry / attempts / inventory thresholds |
 | `QuickGiveDuplicateClues=No` (default) | Do not click in-game "Give Away All Duplicates"; send one by one by stock threshold |
 | `QuickGiveDuplicateClues=Yes` | Prefer the one-click "Give Away All Duplicates" action after entering the Send Clues screen |
 
@@ -137,15 +137,16 @@ DijiangRewards
 │   └── ManufacturingAssist        # MFG Cabin assist; off disables MFGCabinAssist
 ├── ReceptionRoomStage
 │   ├── AutoStartExchange          # Whether the Reception Room actively starts clue exchange; on by default
-│   │   └── WaitExchangeBeforeStart  # Wait when all clues are placed; Yes expands WaitExchangeBeforeStartThreshold
+│   │   └── WaitExchangeBeforeStart  # Wait for the current exchange once its remaining time is within the threshold; Yes expands WaitExchangeBeforeStartThreshold
 │   ├── ReceiveClues               # Receive gifted clues, on by default
 │   │   └── ReceiveCluesCount          # Receive count: All (default) / 1 / 2 / 3
-│   └── ClueSetting                # Expands the sending rules (direct send / send excess / stock limit / clue types)
-│       ├── SendCluesDirect
-│       ├── ClueSend               # Max clue send limit
-│       ├── ClueStockLimit         # Max clue keep limit
-│       ├── QuickGiveDuplicateClues # Give Away All Duplicates; off by default
-│       └── CustomSendClues
+│   └── ClueSetting                # Enable Clue Sending
+│       ├── QuickGiveDuplicateClues # Use Quick Give Duplicates, off by default
+│       ├── SendCluesDirect         # Active Sending
+│       ├── ClueOverflowSend        # Send Clues on Overflow, on by default; when off the overflow send flow is skipped
+│       ├── ClueSend                # Max Send Count
+│       ├── ClueStockLimit          # Per-clue stock limit
+│       └── CustomSendClues         # Customize Clue Sending
 │           └── Checkbox
 │               ├── ClueOne
 │               ├── ClueTwo
