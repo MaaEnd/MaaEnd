@@ -531,7 +531,7 @@ void mark_boat(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path, 
             out_path->back().route_floor_y = height_at(path, index - 1);
         }
         Waypoint& dock = out_path->back();
-        dock.action = ActionType::BOAT;
+        dock.action = ActionType::INTERACT;
         dock.strict_arrival = true;
         dock.boat_ride = BoatRideInfo {
             .raft_uid = boat.raft_uid,
@@ -1546,6 +1546,10 @@ bool ExpandNavmeshWaypoints(
         if (waypoint.rope_ride) {
             waypoint.interact_text = param.rope_interact_text;
             ++rope_rides;
+        }
+        if (waypoint.boat_ride) {
+            waypoint.interact_text = param.boat_call_text;
+            waypoint.interact_rec = true;
         }
         if (waypoint.lifter_ride) {
             waypoint.interact_text = param.lifter_call_text;

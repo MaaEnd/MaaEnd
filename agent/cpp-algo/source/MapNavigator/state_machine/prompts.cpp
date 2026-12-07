@@ -11,6 +11,7 @@
 #include <MaaUtils/Logger.h>
 
 #include "../Backend/backend.h"
+#include "../boat/boat_action.h"
 #include "../control/motion_controller.h"
 #include "../lifter/lifter_action.h"
 #include "../navi_config.h"
@@ -131,6 +132,7 @@ void complete_waypoint_after_prompt_trigger(Navigator* nav)
 
     const ActionType action = CurrentWaypoint(*nav->session).action;
     const std::optional<RopeRideInfo> rope_ride = CurrentWaypoint(*nav->session).rope_ride;
+    const std::optional<BoatRideInfo> boat_ride = CurrentWaypoint(*nav->session).boat_ride;
     const std::optional<LifterRideInfo> lifter_ride = CurrentWaypoint(*nav->session).lifter_ride;
     const std::optional<size_t> consumed_absolute_node_idx = CurrentAbsoluteNodeIndex(*nav->session);
     NoteCanonicalFinalGoalConsumed(nav->session, consumed_absolute_node_idx, *nav->position, "async_prompt_completed");
@@ -145,6 +147,10 @@ void complete_waypoint_after_prompt_trigger(Navigator* nav)
     }
     if (rope_ride) {
         semantic_nodes::StartRopeRide(nav, *rope_ride);
+        return;
+    }
+    if (boat_ride) {
+        boat_action::StartBoatRide(nav, *boat_ride);
         return;
     }
     if (lifter_ride) {

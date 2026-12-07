@@ -38,7 +38,6 @@ const NAVIGATION_REASON_TEXT = Object.freeze({
   dig_context_missing: "缺少执行挖掘所需的 Pipeline 上下文",
   dig_dispatch_failed: "挖掘子任务派发失败",
   boat_unavailable: "竹筏不可用，绕开它后也无法重新规划剩余路线",
-  boat_missing_plan: "竹筏路点缺少规划好的航段",
   boat_cruise_timeout: "坐竹筏超时，没有到达对岸码头",
   boat_cruise_black_screen: "坐竹筏途中黑屏",
   boat_disembark_deck_timeout: "走到下船点超时",

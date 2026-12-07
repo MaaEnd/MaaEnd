@@ -126,6 +126,11 @@ Result arrive_async_interact(Navigator* nav, const Waypoint& waypoint, const std
         return walk_on_after_prompt_miss(nav, node_idx, actual_distance);
     }
     RestartRouteTracking(&nav->runtime_state.route);
+    if (waypoint.boat_ride) {
+        const BoatRideInfo ride = *waypoint.boat_ride;
+        CompleteArrival(nav, waypoint, node_idx, "boat_dock_arrived");
+        return boat_action::StartBoatRide(nav, ride);
+    }
     if (!recognized && waypoint.interact_rec) {
         LogWarn << "Action: INTERACT prompt still missing in rec mode." << VAR(actual_distance) << VAR(waypoint.interact_text_node);
         return Failure("interact_prompt_missing", "Interact prompt not recognized on the point.");
@@ -167,16 +172,6 @@ Result arrive_key_interact(Navigator* nav, const Waypoint& waypoint, const std::
     }
     CompleteArrival(nav, waypoint, node_idx, "waypoint_action_completed");
     return Handled();
-}
-
-Result arrive_boat(Navigator* nav, const Waypoint& waypoint, const std::optional<size_t>& node_idx)
-{
-    if (!waypoint.boat_ride) {
-        return ConsumedFailure("boat_missing_plan", "BOAT waypoint arrived without a planned boat ride.");
-    }
-    const BoatRideInfo ride = *waypoint.boat_ride;
-    CompleteArrival(nav, waypoint, node_idx, "boat_dock_arrived");
-    return boat_action::StartBoatRide(nav, ride);
 }
 
 } // namespace
@@ -266,8 +261,6 @@ Result HandleArrival(Navigator* nav, const Waypoint& waypoint, double actual_dis
         return arrive_portal(nav, node_idx, actual_distance);
     case ActionType::ZIPLINE:
         return StartZiplineHop(nav, waypoint, actual_distance);
-    case ActionType::BOAT:
-        return arrive_boat(nav, waypoint, node_idx);
     case ActionType::DIG:
         return arrive_dig(nav, waypoint, node_idx, actual_distance);
     case ActionType::FIND:

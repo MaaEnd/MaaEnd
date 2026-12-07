@@ -40,6 +40,7 @@ struct NaviParam
     // 本次导航中认不出提示的升降索底端 uid, 后续规划不再选
     std::vector<uint32_t> rope_off;
     bool boat_enabled = true;
+    std::vector<std::string> boat_call_text;
     // 本次导航中不可用的竹筏实体 uid, 后续规划不再选
     std::vector<uint32_t> boat_off;
     bool lifter_enabled = true;
