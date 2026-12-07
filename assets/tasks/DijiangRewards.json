@@ -144,7 +144,7 @@
                     "name": "Yes",
                     "option": [
                         "FastCollect",
-                        "RecoveryEmotionStage",
+                        "AssistSetting",
                         "ReceptionRoomStage",
                         "ManufacturingStage",
                         "GrowthChamberStage"
@@ -253,6 +253,54 @@
                     "name": "No",
                     "pipeline_override": {
                         "DijiangRewardsFastCollectProduction": {
+                            "enabled": false
+                        }
+                    }
+                }
+            ],
+            "default_case": "Yes"
+        },
+        "AssistSetting": {
+            "type": "switch",
+            "label": "$option.AssistSetting.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "RecoveryEmotionStage",
+                        "ManufacturingAssist"
+                    ]
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "RecoveryEmotionMain": {
+                            "enabled": false
+                        },
+                        "MFGCabinAssist": {
+                            "enabled": false
+                        }
+                    }
+                }
+            ],
+            "default_case": "Yes"
+        },
+        "ManufacturingAssist": {
+            "type": "switch",
+            "label": "$option.ManufacturingAssist.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "MFGCabinAssist": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "MFGCabinAssist": {
                             "enabled": false
                         }
                     }

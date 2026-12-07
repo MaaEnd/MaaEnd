@@ -35,7 +35,7 @@ This document was updated on December 7, 2026.
     - [Growth Chamber](#growth-chamber-options) (most option overrides)
 3. End the task when no stages are triggered.
 
-Each stage can be individually toggled via `StageTaskSetting`, which is enabled by default along with every stage switch, so the recommended full process is followed by default. The sub-options under Reception Room and Growth Chamber appear and take effect only while their parent switch is on.
+Each stage can be individually toggled via `StageTaskSetting`, which is enabled by default along with every stage switch, so the recommended full process is followed by default. The sub-options under Use Assist, Reception Room and Growth Chamber appear and take effect only while their parent switch is on.
 
 ## Sub-stage Descriptions
 
@@ -46,7 +46,7 @@ Controlled by the `StageTaskSetting` → `FastCollect` switch, enabled by defaul
 
 ### Recover Mood
 
-`RecoveryEmotionCabins` defaults to all five cabins; deselecting all skips this stage. Following the game's ascending mood order, each page checks the fixed cabin labels of 12 operators from left to right, then top to bottom. Control Nexus, Reception Room, and Growth Chamber match by their color or full name. Manufacturing Cabins require yellow and the full cabin name containing I/II, checking II first. Unassigned cards are skipped while scanning continues.
+This stage is controlled by `StageTaskSetting` → `Use Assist` → `Mood Recovery`; turning it off sets `RecoveryEmotionMain` to `enabled: false`. `RecoveryEmotionCabins` defaults to all five cabins; deselecting all skips this stage. Following the game's ascending mood order, each page checks the fixed cabin labels of 12 operators from left to right, then top to bottom. Control Nexus, Reception Room, and Growth Chamber match by their color or full name. Manufacturing Cabins require yellow and the full cabin name containing I/II, checking II first. Unassigned cards are skipped while scanning continues.
 
 The available assist points determine whether one or two operators are selected. After each click, a fixed offset from the current cabin label locates the top-right yellow selection marker. A match continues selection or proceeds to confirmation; otherwise, scanning continues with the next operator. The list scrolls only after the current page is exhausted. Each swipe holds the starting point, initiates dragging, moves past two rows, and holds the endpoint for 1 second. The right-side scrollbar's top position is compared before and after each scroll, treating a vertical shift of up to 3 px as unchanged. Three consecutive unchanged positions end the search; a larger shift resumes scanning on the new page and resets the count. Selected operators are confirmed before returning to the Control Nexus. If no first operator is found, the assist window is closed, the pipeline returns to the Control Nexus, and a not-found notice is shown.
 
@@ -61,7 +61,7 @@ CustomizeClueSending, disabled by default, allows the user to choose which clues
 
 ### Manufacturing Cabin
 
-Upon entry: claim output → restock → use assist → exit. Maintenance focus is on button recognition stability, with fewer option overrides.
+Upon entry: claim output → restock → use assist → exit. Maintenance focus is on button recognition stability, with fewer option overrides. MFG Cabin assist is controlled by `StageTaskSetting` → `Use Assist` → `MFG Cabin Assist`; turning it off disables the entry node `MFGCabinAssist`, so the whole assist flow is skipped.
 
 ### Growth Chamber
 
@@ -130,8 +130,10 @@ DijiangRewards
     ├── FastCollect                # One-click collect
     │   ├── FastCollectClue            # Sub-option that decides whether to collect clue
     │   └── FastCollectProduction      # Sub-option that decides whether to collect production
-    ├── RecoveryEmotionStage
-    │   └── RecoveryEmotionCabins      # Cabins to include; all five by default
+    ├── AssistSetting              # Use assist, on by default
+    │   ├── RecoveryEmotionStage       # Mood Recovery; off disables RecoveryEmotionMain
+    │   │   └── RecoveryEmotionCabins      # Cabins to include; all five by default
+    │   └── ManufacturingAssist        # MFG Cabin assist; off disables MFGCabinAssist
     ├── ReceptionRoomStage
     │   ├── AutoStartExchange          # Whether the Reception Room actively starts clue exchange; on by default
     │   │   └── WaitExchangeBeforeStart  # Wait when all clues are placed; Yes expands WaitExchangeBeforeStartThreshold

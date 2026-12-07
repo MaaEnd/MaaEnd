@@ -35,7 +35,7 @@
     - [培养舱](#培养舱选项)（选项覆盖最多）
 3. 各阶段均不再命中后结束任务。
 
-各阶段可由 `StageTaskSetting` 单独开关；该开关默认开启，各阶段开关也默认全开，即默认走推荐全流程。`会客室`、`培养舱` 下的子选项只在对应开关为开时展开并生效。
+各阶段可由 `StageTaskSetting` 单独开关；该开关默认开启，各阶段开关也默认全开，即默认走推荐全流程。`使用助力`、`会客室`、`培养舱` 下的子选项只在对应开关为开时展开并生效。
 
 ## 子阶段说明
 
@@ -46,7 +46,7 @@
 
 ### 恢复心情
 
-`RecoveryEmotionCabins` 默认全选五个舱室；全部取消时跳过本阶段。按游戏的心情升序列表，每页从左到右、从上到下检查 12 位干员的固定舱室标签。总控中枢、会客室、培养舱按对应颜色或完整名称识别；制造舱要求黄色和包含 I/II 的完整舱名，并优先判断 II。无安排卡片继续扫描下一位。
+本阶段由 `StageTaskSetting` → `使用助力` → `回复心情` 控制，关闭时把 `RecoveryEmotionMain` 置为 `enabled: false`。`RecoveryEmotionCabins` 默认全选五个舱室；全部取消时跳过本阶段。按游戏的心情升序列表，每页从左到右、从上到下检查 12 位干员的固定舱室标签。总控中枢、会客室、培养舱按对应颜色或完整名称识别；制造舱要求黄色和包含 I/II 的完整舱名，并优先判断 II。无安排卡片继续扫描下一位。
 
 按可用助力点数选择一至两名。点击后，以当前舱名框的固定偏移识别右上角黄色选中标记，命中后继续选人或确认，未命中则继续下一位；遍历完当前页才翻页。滑动先在起点按住并启动拖动，再翻过两排干员，终点保持 1 秒。每次翻页前后比较右侧滑条顶部位置，偏移不超过 3 px 视为未移动；连续三次未移动时结束查找，偏移超过 3 px 则扫描新页并重新计数。确认已选干员后返回总控中枢；首名未找到时关闭助力窗口、返回中枢并提示未找到。
 
@@ -61,7 +61,7 @@
 
 ### 制造舱
 
-进入后依次：领取产出 → 补货 → 使用助力 → 退出。维护重点在按钮识别稳定性，选项覆盖较少。
+进入后依次：领取产出 → 补货 → 使用助力 → 退出。维护重点在按钮识别稳定性，选项覆盖较少。制造舱助理由 `StageTaskSetting` → `使用助力` → `制造舱助力` 控制，关闭时禁用入口节点 `MFGCabinAssist`，整段助力流程不执行。
 
 ### 培养舱
 
@@ -130,8 +130,10 @@ DijiangRewards
     ├── FastCollect                # 一键收取
     │   ├── FastCollectClue            # 决定是否收取线索的子选项
     │   └── FastCollectProduction      # 决定是否收取产物的子选项
-    ├── RecoveryEmotionStage
-    │   └── RecoveryEmotionCabins      # 指定舱室，默认全选五个
+    ├── AssistSetting              # 使用助力，默认开启
+    │   ├── RecoveryEmotionStage       # 回复心情，关掉时禁用 RecoveryEmotionMain
+    │   │   └── RecoveryEmotionCabins      # 指定舱室，默认全选五个
+    │   └── ManufacturingAssist        # 制造舱助力，关掉时禁用 MFGCabinAssist
     ├── ReceptionRoomStage         # 会客室
     │   ├── AutoStartExchange          # 会客室是否主动开线索交流，默认开启
     │   │   └── WaitExchangeBeforeStart  # 线索齐全时等待当前交流结束；开启后展开 WaitExchangeBeforeStartThreshold
