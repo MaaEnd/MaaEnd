@@ -1999,7 +1999,7 @@
     "option.SortOrder.cases.Ascending.label": "昇順",
     "option.SortOrder.cases.Descending.label": "降順",
     "option.SortOrder.label": "ソート順序",
-    "option.StageTaskSetting.description": "有効にすると、気分回復、応接室、製造室、培養室の各段階を個別に切り替えられます。",
+    "option.StageTaskSetting.description": "既定で有効：気分回復、応接室、製造室、培養室の各段階を個別に切り替えられます。",
     "option.StageTaskSetting.label": "段階タスク設定",
     "option.StashBackpackArea.cases.None.label": "エリアを変更しない",
     "option.StashBackpackArea.label": "収納エリア",

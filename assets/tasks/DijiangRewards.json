@@ -21,10 +21,7 @@
                 "Win32-Front"
             ],
             "option": [
-                "StageTaskSetting",
-                "AutoStartExchange",
-                "ClueSetting",
-                "SelectToGrow"
+                "StageTaskSetting"
             ]
         }
     ],
@@ -187,7 +184,7 @@
                     }
                 }
             ],
-            "default_case": "No"
+            "default_case": "Yes"
         },
         "FastCollect": {
             "type": "switch",
@@ -375,6 +372,10 @@
             "cases": [
                 {
                     "name": "Yes",
+                    "option": [
+                        "AutoStartExchange",
+                        "ClueSetting"
+                    ],
                     "pipeline_override": {
                         "ReceptionRoomMain": {
                             "enabled": true
@@ -423,6 +424,9 @@
             "cases": [
                 {
                     "name": "Yes",
+                    "option": [
+                        "SelectToGrow"
+                    ],
                     "pipeline_override": {
                         "GrowthChamberMain": {
                             "enabled": true

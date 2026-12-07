@@ -2,7 +2,7 @@
 
 本文说明 `DijiangRewards` 的文件分布与执行流程。  
 设计核心是「总控中枢分发 + 子阶段回跳」：各子阶段彼此独立，选项只改阶段入口或分支，不动主流程骨架。  
-该文档更新于 2026 年 10 月 29 日。
+该文档更新于 2026 年 12 月 7 日。
 
 ## 文件路径
 
@@ -35,14 +35,14 @@
     - [培养舱](#培养舱选项)（选项覆盖最多）
 3. 各阶段均不再命中后结束任务。
 
-各阶段可由 `StageTaskSetting` 单独开关；默认走推荐全流程。
+各阶段可由 `StageTaskSetting` 单独开关；该开关默认开启，各阶段开关也默认全开，即默认走推荐全流程。`会客室`、`培养舱` 下的子选项只在对应开关为开时展开并生效。
 
 ## 子阶段说明
 
 ### 一键收取
 
 实现位于 `FastCollect.json`，在总控中枢直接点击「产物」「线索」快捷收取，无需进入对应舱室。  
-由 `StageTaskSetting` → `FastCollect` 开关控制，默认关闭。开启后可在 `FastCollect` 中分别选择 `FastCollectClue` 和 `FastCollectProduction` 对应线索和产物，默认全选，全部取消时跳过一键收取。
+由 `StageTaskSetting` → `FastCollect` 开关控制，默认开启。可在 `FastCollect` 中分别选择 `FastCollectClue` 和 `FastCollectProduction` 对应线索和产物，默认全选，全部取消时跳过一键收取。
 
 ### 恢复心情
 
@@ -55,7 +55,7 @@
 进入会客室后依次尝试：处理交流结束弹窗 → 收集线索 → 接收线索 → 放置/替换线索 →（可选）开始线索交流 → 退出。
 
 线索库存满时走[线索赠予](#线索赠予)分支，不是独立顶层阶段。  
-是否主动「开始线索交流」由任务级选项 `AutoStartExchange` 控制，默认开启，与 `ClueSetting` 无关。
+是否主动「开始线索交流」由会客室阶段下的子选项 `AutoStartExchange` 控制，默认开启，与 `ClueSetting` 无关。
 
 自定义赠送线索，默认关闭，允许用户选择哪些线索应进行赠送，未被选中的线索将会进行保留。赠送逻辑沿用 `ReceptionRoomSendCluesClickSend` 的逻辑。
 
@@ -126,39 +126,39 @@
 
 ```text
 DijiangRewards
-├── StageTaskSetting           # 展开阶段细分开关
-│   ├── FastCollect            # 一键收取
-│   │   └── FastCollectClue         # 决定是否收取线索的子选项
-│   │   └── FastCollectProduction   # 决定是否收取产物的子选项
-│   ├── RecoveryEmotionStage
-│   │   └── RecoveryEmotionCabins  # 指定舱室，默认全选五个
-│   ├── ReceptionRoomStage
-│   ├── ManufacturingStage
-│   └── GrowthChamberStage
-├── AutoStartExchange          # 会客室是否主动开线索交流，默认开启
-│   └── WaitExchangeBeforeStart  # 线索齐全时等待当前交流结束；开启后展开 WaitExchangeBeforeStartThreshold
-├── ClueSetting                # 展开赠送规则（直接赠予 / 溢出后赠送 / 库存上限 / 赠送种类）
-│   ├── SendCluesDirect
-│   ├── ClueSend        # 线索最多赠送的数量
-│   ├── ClueStockLimit  # 线索最多保留的数量
-│   ├── QuickGiveDuplicateClues # 快速赠予重复线索，默认关
-│   ├── CustomSendClues
-│   │   └── Checkbox
-│   │       ├── ClueOne
-│   │       ├── ClueTwo
-│   │       ├── ClueThree
-│   │       ├── ClueFour
-│   │       ├── ClueFive
-│   │       ├── ClueSix
-│   │       └── ClueSeven
-└── SelectToGrow               # 培养舱主模式
-    ├── DoNothing
-    ├── GrowAgain
-    └── Any（界面显示「指定材料」）
-        ├── SelectToGrowItems   # 18 种材料多选，默认全选
-        ├── AutoExtractSeed
-        ├── SortBy
-        └── SortOrder
+└── StageTaskSetting               # 展开阶段细分开关，默认开启
+    ├── FastCollect                # 一键收取
+    │   ├── FastCollectClue            # 决定是否收取线索的子选项
+    │   └── FastCollectProduction      # 决定是否收取产物的子选项
+    ├── RecoveryEmotionStage
+    │   └── RecoveryEmotionCabins      # 指定舱室，默认全选五个
+    ├── ReceptionRoomStage         # 会客室
+    │   ├── AutoStartExchange          # 会客室是否主动开线索交流，默认开启
+    │   │   └── WaitExchangeBeforeStart  # 线索齐全时等待当前交流结束；开启后展开 WaitExchangeBeforeStartThreshold
+    │   └── ClueSetting                # 展开赠送规则（直接赠予 / 溢出后赠送 / 库存上限 / 赠送种类）
+    │       ├── SendCluesDirect
+    │       ├── ClueSend               # 线索最多赠送的数量
+    │       ├── ClueStockLimit         # 线索最多保留的数量
+    │       ├── QuickGiveDuplicateClues # 快速赠予重复线索，默认关
+    │       └── CustomSendClues
+    │           └── Checkbox
+    │               ├── ClueOne
+    │               ├── ClueTwo
+    │               ├── ClueThree
+    │               ├── ClueFour
+    │               ├── ClueFive
+    │               ├── ClueSix
+    │               └── ClueSeven
+    ├── ManufacturingStage         # 制造舱
+    └── GrowthChamberStage         # 培养舱
+        └── SelectToGrow               # 培养舱主模式
+            ├── DoNothing
+            ├── GrowAgain
+            └── Any（界面显示「指定材料」）
+                ├── SelectToGrowItems  # 18 种材料多选，默认全选
+                ├── AutoExtractSeed
+                ├── SortBy
+                └── SortOrder
 ```
 
 ## 新增培养材料时需改的路径
@@ -174,7 +174,7 @@ DijiangRewards
 | 现象 | 优先查 |
 | ---------------- | ------------------------------------------------------- |
 | 进不了总控中枢 | `Entry.json`、SceneManager 跳转 |
-| 某阶段不执行 | `StageTaskSetting` 下对应阶段开关 |
+| 某阶段不执行、或阶段子选项不生效 | `StageTaskSetting` 下对应阶段开关（默认全开）；子选项只在所属 case 被选中时应用 |
 | 会客室不赠线索 | `ClueSetting=No` 默认覆盖是否与高级项一致 |
 | 领奖后没再次种植 | `SelectToGrow=GrowAgain`；领奖关闭后的 next 链 |
 | 培养点错材料 | `SelectToGrowItems` 勾选范围、各 case 的五语言 `attach`、`GrowthChamberInitSelectTarget` 生成的精确白名单 |
