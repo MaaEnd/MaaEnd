@@ -4230,10 +4230,9 @@
                                 ]
                             }
                         },
-                        "OutpostTradingSelectTargetOperator": {
+                        "OutpostTradingOperatorSelect": {
                             "custom_recognition_param": {
                                 "mode": "refresh",
-                                "usage": "target",
                                 "roi": [
                                     164,
                                     121,
@@ -4242,10 +4241,9 @@
                                 ]
                             }
                         },
-                        "OutpostTradingRetryTargetOperatorAfterScan": {
+                        "OutpostTradingOperatorRetry": {
                             "custom_recognition_param": {
                                 "mode": "refresh",
-                                "usage": "target",
                                 "result": "retry",
                                 "roi": [
                                     164,
@@ -4255,10 +4253,9 @@
                                 ]
                             }
                         },
-                        "OutpostTradingTargetOperatorNotFound": {
+                        "OutpostTradingOperatorNotFound": {
                             "custom_recognition_param": {
                                 "mode": "refresh",
-                                "usage": "target",
                                 "result": "not_found",
                                 "roi": [
                                     164,
@@ -4268,61 +4265,9 @@
                                 ]
                             }
                         },
-                        "OutpostTradingTargetOperatorScanFailed": {
+                        "OutpostTradingOperatorScanFailed": {
                             "custom_recognition_param": {
                                 "mode": "refresh",
-                                "usage": "target",
-                                "result": "error",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingSelectRestoreOperator": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingRetryRestoreOperatorAfterScan": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "result": "retry",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingRestoreOperatorNotFoundAtBottom": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
-                                "result": "not_found",
-                                "roi": [
-                                    164,
-                                    121,
-                                    700,
-                                    430
-                                ]
-                            }
-                        },
-                        "OutpostTradingRestoreOperatorScanFailed": {
-                            "custom_recognition_param": {
-                                "mode": "refresh",
-                                "usage": "restore",
                                 "result": "error",
                                 "roi": [
                                     164,

@@ -1,7 +1,7 @@
 # 开发手册 - OutpostTrading 据点交易
 
 `OutpostTrading` 按用户配置的地区/据点自动完成据点交易。任务遵循「Pipeline 管流程，Go 管算法」：Pipeline（`assets/resource/pipeline/OutpostTrading*.json`）负责界面识别与点击；Go Service（`agent/go-service/outposttrading/`）负责选品策略、保留规则、干员规划与缓存。  
-该文档更新于 2026 年 12 月 9 日。
+该文档更新于 2026 年 12 月 19 日。
 
 ## 要点速览
 
@@ -34,7 +34,7 @@ OutpostTradingSchedule ──命中星期──> OutpostTradingMain
   ├─ 绑定 CurrentLocation（指向入口节点的 attach.location）
   ├─ 识别据点发展值是否已满 → ReportLocationPlan（输出本据点售卖计划）
   ├─ OutpostTradingSellStart
-  │    ├─ SubTask：PrepareSellingOperatorLiaison   售前：切到计划售卖干员
+  │    ├─ SubTask：PrepareSellingOperatorLiaison   售前：切换或沿用售卖干员
   │    ├─ OutpostTradingSellLoop                 通用售卖循环（见下）
   │    └─ OutpostTradingSellEnd
   │         └─ SubTask：RestoreProductionOperatorLiaison   售后：按全局方案派驻生产干员
@@ -112,6 +112,8 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 
 售前（切售卖干员）与售后（恢复生产派驻）共用同一闭环：**检查当前干员 → 打开列表 → 逐页扫描 → 按完整快照重规划**。
 
+售前入口 `OutpostTradingPrepareSellingOperatorLiaison` 和售后入口 `OutpostTradingRestoreProductionOperatorLiaison` 共用 `Operator.json` 中的派驻节点。入口调用 `OutpostTradingOperatorSession` 的 `begin`，把当前阶段（`target` / `restore`）写入会话。派驻识别和后续动作从会话读取阶段，不再传入 `usage`。取消抢占后通过锚点 `OutpostTradingOperatorLiaisonEntry` 回到当前阶段的入口；`complete` 或 `skip` 会清除阶段。
+
 ### 售卖干员分档
 
 1. 发展值 + 交易收益双加成；
@@ -131,7 +133,7 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 
 ### 失败策略
 
-售卖干员找不到、售前或售后的列表扫描失败（含刷新重试一次后计划干员仍选不到）→ 停止任务（避免带错干员交易）；恢复干员完整扫描后仍无可用候选 → 记录跳过，完成当前据点后继续任务。
+列表扫描失败、或规划出候选但刷新重试一次后仍选不到 → 停止任务（避免带错干员交易）；规划阶段就没有可用候选（售前或售后都一样）→ 关闭列表、记录跳过，完成当前据点后继续下一个据点。失败处理只看原因，不看阶段。
 
 ### 干员缓存（`debug/record/OutpostTradingCache.json`）
 
@@ -167,7 +169,7 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 
 - `pipeline/OutpostTrading.json`：任务入口与初始化链；
 - `OutpostTrading/SellCore.json`、`OutpostShared.json`：通用售卖循环（含货品处理与选货界面操作）和据点界面识别（ADB 的坐标差异在 `resource_adb` 共用文件中覆盖）；
-- `OutpostTrading/OperatorFlow.json`、`OperatorScan.json`、`Operator.json`：共用售前售后切换、干员缓存扫描与联络干员界面识别；
+- `OutpostTrading/Operator.json`：干员相关的全部手写节点——会话初始化与缓存扫描、售前售后共用的派驻流程（阶段由入口的 `begin` 操作写入会话）、辅助分支与联络干员界面识别；
 - `OutpostTrading/ReserveSession.json`：保留规则会话（`ConfigurePrioritySession` 也在此）；
 - `agent/go-service/outposttrading/` 全部 Go 代码：`goods/`（货品，含 `strategy/` 三个纯策略实现）、`operator/`（干员）、`internal/selectiondata/`（共享部署数据加载校验）、`internal/ocrmatch/`（共享 OCR 严格匹配）、`internal/location/`（从任务锚点解析当前据点）、`runtime.go`（`OutpostTradingLocationPlan` 组合提示）、`register.go`（聚合注册）。
 

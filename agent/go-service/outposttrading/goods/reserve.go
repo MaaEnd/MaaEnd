@@ -182,11 +182,16 @@ func (a *ReserveSessionAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) b
 func activityQuantityFromStockBills(ctx *maa.Context, unitPrice int) (int, bool) {
 	// 每轮流水线只截图一次，识别与动作共享同一帧，自定义动作经控制器缓存取回它。
 	tasker := ctx.GetTasker()
-	if tasker == nil || tasker.GetController() == nil {
-		log.Error().Str("component", reserveSessionActionName).Msg("tasker or controller is nil")
+	if tasker == nil {
+		log.Error().Str("component", reserveSessionActionName).Msg("tasker is nil")
 		return 0, false
 	}
-	img, err := tasker.GetController().CacheImage()
+	controller := tasker.GetController()
+	if controller == nil {
+		log.Error().Str("component", reserveSessionActionName).Msg("controller is nil")
+		return 0, false
+	}
+	img, err := controller.CacheImage()
 	if err != nil || img == nil {
 		log.Error().Err(err).Str("component", reserveSessionActionName).Msg("failed to cache image")
 		return 0, false
