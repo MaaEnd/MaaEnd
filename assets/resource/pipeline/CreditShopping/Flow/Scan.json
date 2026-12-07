@@ -19,10 +19,11 @@
             "CreditShoppingReserveCreditOCRInternal"
         ],
         "next": [
+            "AutoGetCredits",
+            "CreditShoppingCreditInsufficientNotice",
             "CreditShoppingPriority1UnaffordableNotice",
             "CreditShoppingPriority2UnaffordableNotice",
             "CreditShoppingPriority3UnaffordableNotice",
-            "AutoGetCredits",
             "CreditShoppingBuyPriority1",
             "CreditShoppingBuyPriority2",
             "CreditShoppingBuyPriority3",

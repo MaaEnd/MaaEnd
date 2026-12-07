@@ -23,6 +23,23 @@
             "Node.Recognition.Succeeded": "$task.CreditShopping.auto_get_credits"
         }
     },
+    "CreditShoppingCreditInsufficientNotice": {
+        "desc": "买不起且该档自动补信用已用尽时纯播报信用点不足（无动作，播报后回扫描循环）。判据与 AutoGetCredits 相同，靠 AutoGetCredits 的 max_hit 只能先走一次补信用",
+        "max_hit": 1,
+        "recognition": "Or",
+        "any_of": [
+            "AutoGetCreditsBuyPriority1",
+            "AutoGetCreditsBuyPriority2",
+            "AutoGetCreditsBuyPriority3"
+        ],
+        "action": "DoNothing",
+        "next": [
+            "CreditShoppingScanItem"
+        ],
+        "focus": {
+            "Node.Recognition.Succeeded": "$task.CreditShopping.item_cannot_afford"
+        }
+    },
     "GoToNeedCredit": {
         "max_hit": 1,
         "next": [
