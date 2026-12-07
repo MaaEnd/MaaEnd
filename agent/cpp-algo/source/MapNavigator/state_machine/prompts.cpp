@@ -96,7 +96,7 @@ void start_device_probe(Navigator* nav)
 // 返回扫描器这一拍是否在为这个滑索点工作
 bool sync_zipline_mount_scanner(Navigator* nav, const Waypoint& waypoint)
 {
-    if (waypoint.action != ActionType::ZIPLINE) {
+    if (!waypoint.zipline_hop) {
         nav->zipline_mount_scanner.reset();
         return false;
     }
@@ -243,7 +243,7 @@ TickStep HandlePrompts(Navigator* nav, const NavigateTick& tick)
         }
     }
 
-    if (waypoint.action == ActionType::ZIPLINE && !IsZiplineMounted(nav->runtime_state) && waypoint.zipline_hop) {
+    if (waypoint.zipline_hop && !IsZiplineMounted(nav->runtime_state)) {
         FollowMountTower(&nav->runtime_state.zipline_approach, waypoint.zipline_hop->mount);
         if (waypoint.zipline_hop->mount_spots.size() > 1 && route.waypoint_distance <= kZiplineWalkEnterBandWu
             && HardStalledMs(*nav->session, tick.now) >= kZiplineMountSpotStallMs) {
@@ -305,7 +305,7 @@ PromptDistance NearestPromptDistance(const Navigator& nav)
     const std::vector<Waypoint>& path = nav.session->current_path;
     for (size_t index = nav.session->current_node_idx; index < path.size(); ++index) {
         const Waypoint& waypoint = path[index];
-        const bool is_zipline = waypoint.action == ActionType::ZIPLINE;
+        const bool is_zipline = waypoint.zipline_hop.has_value();
         if (!waypoint.has_position || (waypoint.action != ActionType::DIG && !is_zipline)
             || (is_zipline && IsZiplineMounted(nav.runtime_state))) {
             continue;

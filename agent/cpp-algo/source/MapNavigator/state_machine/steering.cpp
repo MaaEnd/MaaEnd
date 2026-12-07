@@ -196,7 +196,7 @@ void UpdateWalkMode(Navigator* nav, NaviPhase phase)
         const double distance_sq = dx * dx + dy * dy;
         if (nearest.distance_sq < 0.0 || distance_sq < nearest.distance_sq) {
             nearest.distance_sq = distance_sq;
-            nearest.is_zipline = goal.action == ActionType::ZIPLINE;
+            nearest.is_zipline = goal.zipline_hop.has_value();
         }
         settling_approach = true;
     }

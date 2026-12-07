@@ -327,8 +327,7 @@ double ResolveArrivalDistance(const Navigator& nav, const NavigateTick& tick)
         }
         arrival_distance = std::max(arrival_distance, relaxed);
     }
-    if (waypoint.action == ActionType::ZIPLINE && !IsZiplineMounted(nav.runtime_state)
-        && HardStalledMs(*nav.session, tick.now) <= kCollectArrivalRelaxMs) {
+    if (waypoint.zipline_hop && !IsZiplineMounted(nav.runtime_state) && HardStalledMs(*nav.session, tick.now) <= kCollectArrivalRelaxMs) {
         arrival_distance = std::min(arrival_distance, kCollectArrivalBandWu);
         if (nav.runtime_state.zipline_approach.press_missed) {
             arrival_distance = std::min(arrival_distance, kZiplineRestandBandWu);

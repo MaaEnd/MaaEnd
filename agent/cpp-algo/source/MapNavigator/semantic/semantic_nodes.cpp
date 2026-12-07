@@ -259,8 +259,6 @@ Result HandleArrival(Navigator* nav, const Waypoint& waypoint, double actual_dis
         return ArriveJumpPad(nav, waypoint, node_idx, actual_distance);
     case ActionType::PORTAL:
         return arrive_portal(nav, node_idx, actual_distance);
-    case ActionType::ZIPLINE:
-        return StartZiplineHop(nav, waypoint, actual_distance);
     case ActionType::DIG:
         return arrive_dig(nav, waypoint, node_idx, actual_distance);
     case ActionType::FIND:
@@ -268,6 +266,9 @@ Result HandleArrival(Navigator* nav, const Waypoint& waypoint, double actual_dis
     case ActionType::TRIGGER:
         return ArriveTrigger(nav, waypoint, actual_distance);
     case ActionType::INTERACT:
+        if (waypoint.zipline_hop) {
+            return StartZiplineHop(nav, waypoint, actual_distance);
+        }
         if (IsAsyncInteract(waypoint) && nav->maa_context != nullptr) {
             return arrive_async_interact(nav, waypoint, node_idx, actual_distance);
         }
