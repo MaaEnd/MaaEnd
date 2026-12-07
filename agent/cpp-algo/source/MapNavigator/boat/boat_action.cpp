@@ -144,14 +144,18 @@ semantic_nodes::Result finish_boarding(Navigator* nav)
 }
 
 // 离锚点远时的命中也要读掉, 免得走近那一拍拿着旧结果停步
-bool consume_prompt_near_anchor(Navigator* nav, const BoatRideInfo& ride)
+bool depart_prompt_confirmed_near(Navigator* nav, const BoatRideInfo& ride)
 {
     if (nav->boat_board_scanner == nullptr) {
         return false;
     }
     const bool flagged = nav->boat_board_scanner->consumeDetection();
-    return flagged && nav->position->valid
-           && semantic_nodes::DistanceTo(*nav->position, ride.board_anchor_x, ride.board_anchor_y) <= kBoatPromptStopDistWu;
+    if (!flagged || !nav->position->valid
+        || semantic_nodes::DistanceTo(*nav->position, ride.board_anchor_x, ride.board_anchor_y) > kBoatPromptStopDistWu) {
+        return false;
+    }
+    HoldPosition(nav->motion_controller);
+    return semantic_nodes::ReadPrompt(nav, kBoatDepartPromptNode, "{}") == semantic_nodes::PromptRead::Hit;
 }
 
 bool has_departed_dock(const BoatRideInfo& ride, const NaviPosition& fix)
@@ -385,7 +389,7 @@ semantic_nodes::Result tick_board_to_anchor(Navigator* nav)
     if (stage_expired(boat, kBoatWalkTimeoutMs)) {
         return abandon_boat(nav, "boarding_walk_timeout");
     }
-    if (consume_prompt_near_anchor(nav, boat.ride)) {
+    if (depart_prompt_confirmed_near(nav, boat.ride)) {
         LogInfo << "Boat boarding stopped on the depart prompt." << VAR(boat.ride.raft_uid) << VAR(nav->position->x)
                 << VAR(nav->position->y);
         return finish_boarding(nav);

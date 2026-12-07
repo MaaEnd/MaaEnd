@@ -32,7 +32,6 @@ namespace mapnavigator
     X(DIG)                   \
     X(FIND)                  \
     X(ZIPLINE)               \
-    X(BOAT)                  \
     X(TRIGGER)
 
 enum class ActionType
@@ -46,7 +45,7 @@ enum class ActionType
 struct ActionTraits
 {
     bool strict_arrival = false;     // 线路上的 strict_arrival 只能再加严
-    bool settles_at_arrival = false; // 进圈后末端纠正到位才验收, 除 INTERACT 和 BOAT 外只对线路明写 strict_arrival 的点
+    bool settles_at_arrival = false; // 进圈后末端纠正到位才验收, 除 INTERACT 外只对线路明写 strict_arrival 的点
     bool walk_approach = false;
     bool walk_at_startup = false;    // 起步位移还没确认也允许走路
     double commit_distance = 0.0;    // 判定圈下限 px, 0 = 不放宽
