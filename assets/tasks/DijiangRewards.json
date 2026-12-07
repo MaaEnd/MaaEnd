@@ -21,7 +21,11 @@
                 "Win32-Front"
             ],
             "option": [
-                "StageTaskSetting"
+                "FastCollect",
+                "AssistSetting",
+                "ReceptionRoomStage",
+                "ManufacturingStage",
+                "GrowthChamberStage"
             ]
         }
     ],
@@ -134,57 +138,6 @@
                     }
                 }
             }
-        },
-        "StageTaskSetting": {
-            "type": "switch",
-            "label": "$option.StageTaskSetting.label",
-            "description": "$option.StageTaskSetting.description",
-            "cases": [
-                {
-                    "name": "Yes",
-                    "option": [
-                        "FastCollect",
-                        "AssistSetting",
-                        "ReceptionRoomStage",
-                        "ManufacturingStage",
-                        "GrowthChamberStage"
-                    ]
-                },
-                {
-                    "name": "No",
-                    "pipeline_override": {
-                        "RecoveryEmotionMain": {
-                            "enabled": true
-                        },
-                        "RecoveryEmotionCabinControlNexus": {
-                            "next": [
-                                "RecoveryEmotionSelectCurrentOperator"
-                            ]
-                        },
-                        "RecoveryEmotionCabinReceptionRoom": {
-                            "next": [
-                                "RecoveryEmotionSelectCurrentOperator"
-                            ]
-                        },
-                        "RecoveryEmotionCabinGrowthChamberI": {
-                            "next": [
-                                "RecoveryEmotionSelectCurrentOperator"
-                            ]
-                        },
-                        "RecoveryEmotionCabinManufacturingI": {
-                            "next": [
-                                "RecoveryEmotionSelectCurrentOperator"
-                            ]
-                        },
-                        "RecoveryEmotionCabinManufacturingII": {
-                            "next": [
-                                "RecoveryEmotionSelectCurrentOperator"
-                            ]
-                        }
-                    }
-                }
-            ],
-            "default_case": "Yes"
         },
         "FastCollect": {
             "type": "switch",

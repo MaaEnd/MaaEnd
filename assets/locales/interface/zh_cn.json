@@ -2007,8 +2007,6 @@
     "option.SortOrder.cases.Ascending.label": "升序",
     "option.SortOrder.cases.Descending.label": "降序",
     "option.SortOrder.label": "排序顺序",
-    "option.StageTaskSetting.description": "默认开启：可单独控制回复心情、会客室、制造舱、培养舱这几个阶段任务的开关。",
-    "option.StageTaskSetting.label": "阶段任务设置",
     "option.StashBackpackArea.cases.None.label": "不改变区域",
     "option.StashBackpackArea.label": "存放区域",
     "option.StashBackpackQuick.label": "一键存放",

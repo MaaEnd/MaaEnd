@@ -2007,8 +2007,6 @@
     "option.SortOrder.cases.Ascending.label": "Ascending",
     "option.SortOrder.cases.Descending.label": "Descending",
     "option.SortOrder.label": "Sort Order",
-    "option.StageTaskSetting.description": "Enabled by default: control the mood recovery, Reception Room, Manufacturing, and Growth Chamber stages individually.",
-    "option.StageTaskSetting.label": "Stage Task Settings",
     "option.StashBackpackArea.cases.None.label": "Keep Current Area",
     "option.StashBackpackArea.label": "Stash Area",
     "option.StashBackpackQuick.label": "Quick stash",
