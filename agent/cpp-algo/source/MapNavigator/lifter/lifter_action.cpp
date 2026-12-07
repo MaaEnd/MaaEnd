@@ -34,8 +34,10 @@ constexpr int kLifterCallMaxClicks = 2;
 // 连续这么多帧认不出呼叫提示, 就当平台停在这层
 constexpr int kLifterCallEmptyReads = 3;
 constexpr int kLifterRideMaxClicks = 2;
+constexpr int kLifterRespawnFixRetries = 60;
 
 constexpr int32_t kLifterPollMs = 200;
+constexpr int32_t kLifterRespawnFixIntervalMs = 100;
 constexpr int32_t kLifterPromptFadeMs = 350;
 constexpr int32_t kLifterClearTimeoutMs = 2200;
 constexpr int32_t kLifterWalkTimeoutMs = 12000;
@@ -121,6 +123,26 @@ semantic_nodes::Result abandon_lifter(Navigator* nav, const char* reason)
     return { .consumed = true, .stay_in_current_tick = true, .lifter_unavailable = lifter_uid };
 }
 
+// 黑屏多半是掉下去重生了, 等到新位置再交给重规划
+semantic_nodes::Result abandon_after_black_screen(Navigator* nav, const char* reason)
+{
+    HoldPosition(nav->motion_controller);
+    const uint32_t lifter_uid = nav->runtime_state.semantic.lifter.ride.lifter_uid;
+    LogWarn << "Black screen at the lifter; waiting for a fresh fix before replanning." << VAR(lifter_uid) << VAR(reason);
+    NaviPosition respawn {};
+    const bool respawned = WaitForFix(
+        CapturePartsOf(*nav),
+        &respawn,
+        nav->session->current_zone_id,
+        kLifterRespawnFixRetries,
+        kLifterRespawnFixIntervalMs,
+        nav->maa_context);
+    if (respawned) {
+        *nav->position = respawn;
+    }
+    return abandon_lifter(nav, reason);
+}
+
 void enter_stage(LifterRideState* lifter, LifterStage stage)
 {
     lifter->stage = stage;
@@ -198,7 +220,7 @@ semantic_nodes::Result tick_settle_at_button(Navigator* nav)
     }
     switch (semantic_nodes::StepWalkToward(nav, lifter.ride.button_x, lifter.ride.button_y, kLifterButtonArriveWu)) {
     case semantic_nodes::WalkStep::BlackScreen:
-        return abandon_lifter(nav, "button_walk_black_screen");
+        return abandon_after_black_screen(nav, "button_walk_black_screen");
     case semantic_nodes::WalkStep::Arrived:
         enter_stage(&lifter, LifterStage::CallAtButton);
         return semantic_nodes::Handled();
@@ -232,9 +254,9 @@ semantic_nodes::Result tick_call_at_button(Navigator* nav)
     if (!clicked) {
         return note_empty_call_read(&lifter);
     }
+    lifter.called_at = std::chrono::steady_clock::now();
     const bool cleared = semantic_nodes::WaitPromptCleared(nav, kLifterCallTextNode, "{}", kLifterClearTimeoutMs);
     if (cleared) {
-        lifter.called_at = std::chrono::steady_clock::now();
         LogInfo << "Lifter called at the button." << VAR(lifter.ride.lifter_uid) << VAR(lifter.ride.call_s);
         begin_walk_to_door(&lifter);
         return semantic_nodes::Handled();
@@ -259,7 +281,7 @@ semantic_nodes::Result tick_walk_to_door(Navigator* nav)
     const std::array<double, 2>& point = lifter.ride.door_path[lifter.door_index];
     switch (semantic_nodes::StepWalkToward(nav, point[0], point[1], kLifterDoorArriveWu)) {
     case semantic_nodes::WalkStep::BlackScreen:
-        return abandon_lifter(nav, "door_walk_black_screen");
+        return abandon_after_black_screen(nav, "door_walk_black_screen");
     case semantic_nodes::WalkStep::Arrived:
         ++lifter.door_index;
         enter_stage(&lifter, LifterStage::WalkToDoor);
@@ -300,7 +322,7 @@ semantic_nodes::Result tick_board_to_anchor(Navigator* nav)
     }
     switch (semantic_nodes::StepWalkToward(nav, lifter.ride.board_anchor_x, lifter.ride.board_anchor_y, kLifterAnchorArriveWu)) {
     case semantic_nodes::WalkStep::BlackScreen:
-        return abandon_lifter(nav, "boarding_black_screen");
+        return abandon_after_black_screen(nav, "boarding_black_screen");
     case semantic_nodes::WalkStep::Arrived:
         enter_stage(&lifter, LifterStage::CheckPlatform);
         return semantic_nodes::Handled();
@@ -349,7 +371,7 @@ semantic_nodes::Result tick_return_to_button(Navigator* nav)
     const std::array<double, 2>& point = lifter.ride.door_path[lifter.door_index];
     switch (semantic_nodes::StepWalkToward(nav, point[0], point[1], kLifterDoorArriveWu)) {
     case semantic_nodes::WalkStep::BlackScreen:
-        return abandon_lifter(nav, "button_return_black_screen");
+        return abandon_after_black_screen(nav, "button_return_black_screen");
     case semantic_nodes::WalkStep::Arrived:
         --lifter.door_index;
         enter_stage(&lifter, LifterStage::ReturnToButton);
@@ -365,14 +387,15 @@ semantic_nodes::Result tick_ride_click(Navigator* nav)
 {
     LifterRideState& lifter = nav->runtime_state.semantic.lifter;
     HoldPosition(nav->motion_controller);
+    if (lifter.ride_clicked
+        && semantic_nodes::ReadPrompt(nav, kLifterFloorTextNode, lifter.top_floor_override) == semantic_nodes::PromptRead::Miss) {
+        return begin_ride(nav, "row_gone_after_click");
+    }
     if (lifter.stage_attempts >= kLifterRideMaxClicks) {
         return abandon_lifter(nav, "ride_row_persisted_after_click");
     }
     ++lifter.stage_attempts;
     const bool clicked = semantic_nodes::ClickPrompt(nav, kLifterRideEntryNode, kLifterRideNode, lifter.top_floor_override);
-    if (!clicked && lifter.ride_clicked) {
-        return begin_ride(nav, "row_gone_after_click");
-    }
     if (!clicked) {
         SleepFor(kLifterPollMs);
         return semantic_nodes::Pending();
@@ -418,7 +441,7 @@ semantic_nodes::Result tick_disembark(Navigator* nav)
     }
     switch (semantic_nodes::StepWalkToward(nav, lifter.ride.landing_x, lifter.ride.landing_y, kLifterLandingArriveWu)) {
     case semantic_nodes::WalkStep::BlackScreen:
-        return abandon_lifter(nav, "disembark_black_screen");
+        return abandon_after_black_screen(nav, "disembark_black_screen");
     case semantic_nodes::WalkStep::Arrived:
         return finish_ride(nav);
     case semantic_nodes::WalkStep::Turning:

@@ -770,6 +770,17 @@ export function parseMapNavigatorLog(text, sourceName = "maafw.log") {
         dropped: null,
         position: null,
       });
+    } else if (line.includes("Recovery timed out approaching a lifter button; dropping this lifter and replanning.")) {
+      const lifterUid = valueOf(line, "waypoint.lifter_ride->lifter_uid");
+      appendLogItem(current, "incidents", {
+        kind: "lifter-abandoned",
+        timestamp: timestampOf(line),
+        reason: "recovery_timeout",
+        text: "放弃升降梯（走向按钮时脱困超时）",
+        detail: lifterUid ? `lifter_uid=${lifterUid}` : "",
+        dropped: null,
+        position: null,
+      });
     }
 
     if (line.includes("Phase transition.")) {
