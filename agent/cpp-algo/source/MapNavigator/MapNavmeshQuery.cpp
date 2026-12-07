@@ -700,7 +700,6 @@ struct PreviewSegments
     json::array rope_segments;
     json::array boat_segments;
     json::array lifter_segments;
-    std::string error;
 };
 
 PreviewSegments collect_preview_segments(const std::vector<mapnavigator::Waypoint>& expanded, const navmesh::WorldPoint& start)
@@ -785,11 +784,8 @@ PreviewSegments collect_preview_segments(const std::vector<mapnavigator::Waypoin
             continue;
         }
 
-        if (waypoint.action != mapnavigator::ActionType::ZIPLINE) {
-            continue;
-        }
         if (!waypoint.zipline_hop) {
-            return PreviewSegments { .error = "滑索展开结果缺少下索点" };
+            continue;
         }
 
         flush_walk(&current_walk, &walk_segments);
@@ -858,9 +854,6 @@ json::object build_route_preview(const QueryParam& query)
 
     const navmesh::WorldPoint start { .x = position.x, .y = position.y };
     PreviewSegments segments = collect_preview_segments(expanded, start);
-    if (!segments.error.empty()) {
-        return fail(segments.error);
-    }
 
     json::array diagnostic_items;
     for (const mapnavigator::NavmeshRouteDiagnostic& diagnostic : diagnostics) {

@@ -877,7 +877,7 @@ void append_hop_waypoints(std::vector<Waypoint>* out_path, const ZiplineRoute& r
             Waypoint {
                 .x = hop == 0 ? mount_spot.x : from.x,
                 .y = hop == 0 ? mount_spot.y : from.y,
-                .action = ActionType::ZIPLINE,
+                .action = ActionType::INTERACT,
             });
         out_path->back().strict_arrival = true;
         out_path->back().target_deck_y = from.height;
@@ -1250,7 +1250,7 @@ std::optional<double> baseline_arrival_height(const std::vector<Waypoint>& out_p
 bool rides_zipline(const std::vector<Waypoint>& out_path, size_t output_begin)
 {
     return std::any_of(out_path.begin() + static_cast<std::ptrdiff_t>(output_begin), out_path.end(), [](const Waypoint& waypoint) {
-        return waypoint.action == ActionType::ZIPLINE;
+        return waypoint.zipline_hop.has_value();
     });
 }
 

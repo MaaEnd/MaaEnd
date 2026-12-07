@@ -264,7 +264,7 @@ std::optional<double> LandedDeckY(const Session& session, const NaviPosition& po
     const ZiplineNodeRef* tower = session.visit.standing_tower ? &*session.visit.standing_tower : nullptr;
     if (tower == nullptr && session.current_node_idx != 0 && session.current_node_idx <= session.current_path.size()) {
         const Waypoint& hop = session.current_path[session.current_node_idx - 1];
-        if (hop.action == ActionType::ZIPLINE && hop.zipline_hop) {
+        if (hop.zipline_hop) {
             tower = &hop.zipline_hop->landing;
         }
     }

@@ -134,7 +134,7 @@ double fit_no_go_outside(const NaviPosition& position, const NaviPosition& origi
 bool give_up_unreachable_zipline(Navigator* nav, const char* reason)
 {
     const std::optional<DynamicAnchor> anchor = ResolveCurrentAnchor(*nav->session, *nav->position);
-    if (!anchor || anchor->second.action != ActionType::ZIPLINE) {
+    if (!anchor || !anchor->second.zipline_hop) {
         return false;
     }
     ZiplineApproachState& approach = nav->runtime_state.zipline_approach;

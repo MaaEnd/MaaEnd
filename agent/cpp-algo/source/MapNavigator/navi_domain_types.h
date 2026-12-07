@@ -15,7 +15,7 @@
 namespace mapnavigator
 {
 
-// 路线约定: JUMP_PAD 坐标写板心, ZIPLINE 只由滑索规划生成, TRIGGER 只能做路线终点
+// 路线约定: JUMP_PAD 坐标写板心, TRIGGER 只能做路线终点
 #define NAVI_ACTION_TYPES(X) \
     X(RUN)                   \
     X(SPRINT)                \
@@ -31,7 +31,6 @@ namespace mapnavigator
     X(COLLECT)               \
     X(DIG)                   \
     X(FIND)                  \
-    X(ZIPLINE)               \
     X(TRIGGER)
 
 enum class ActionType
@@ -160,7 +159,7 @@ struct Waypoint
     std::optional<std::array<double, 2>> find_arrive;
     // 命中即算导航成功, 只跑识别不执行动作
     std::string trigger_node;
-    // 只由滑索规划写入, 缺它的 ZIPLINE 点执行侧拒绝
+    // 只由滑索规划写入, 带它的 INTERACT 点是上索点
     std::optional<ZiplineHopPlan> zipline_hop;
     std::optional<RopeRideInfo> rope_ride;
     // 绳顶落脚点, 坐完升降索即算到达
