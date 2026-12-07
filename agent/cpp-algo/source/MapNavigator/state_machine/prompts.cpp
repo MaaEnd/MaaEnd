@@ -12,6 +12,7 @@
 
 #include "../Backend/backend.h"
 #include "../control/motion_controller.h"
+#include "../lifter/lifter_action.h"
 #include "../navi_config.h"
 #include "../navi_time.h"
 #include "../semantic/async_prompt_action.h"
@@ -25,6 +26,7 @@
 #include "../zipline/zipline_action.h"
 #include "internal.h"
 #include "localization.h"
+#include "replan.h"
 
 namespace mapnavigator
 {
@@ -129,6 +131,7 @@ void complete_waypoint_after_prompt_trigger(Navigator* nav)
 
     const ActionType action = CurrentWaypoint(*nav->session).action;
     const std::optional<RopeRideInfo> rope_ride = CurrentWaypoint(*nav->session).rope_ride;
+    const std::optional<LifterRideInfo> lifter_ride = CurrentWaypoint(*nav->session).lifter_ride;
     const std::optional<size_t> consumed_absolute_node_idx = CurrentAbsoluteNodeIndex(*nav->session);
     NoteCanonicalFinalGoalConsumed(nav->session, consumed_absolute_node_idx, *nav->position, "async_prompt_completed");
     if (MayOpenUi(action)) {
@@ -142,6 +145,13 @@ void complete_waypoint_after_prompt_trigger(Navigator* nav)
     }
     if (rope_ride) {
         semantic_nodes::StartRopeRide(nav, *rope_ride);
+        return;
+    }
+    if (lifter_ride) {
+        const semantic_nodes::Result started = lifter_action::StartLifterRide(nav, *lifter_ride, std::chrono::steady_clock::now());
+        if (started.lifter_unavailable != 0) {
+            AbandonLifter(nav, started.lifter_unavailable);
+        }
         return;
     }
     semantic_nodes::SelectPhaseOrFinishRoute(nav, "async_prompt_completed");
@@ -254,6 +264,7 @@ void StartScanners(Navigator* nav)
         .device = &nav->device_recovery,
         .zipline_mount = &nav->zipline_mount_scanner,
         .boat_board = &nav->boat_board_scanner,
+        .lifter_prompt = &nav->lifter_prompt_scanner,
     };
 }
 
@@ -265,6 +276,7 @@ void StopScanners(Navigator* nav)
     StopDeviceRecovery(&nav->device_recovery);
     nav->zipline_mount_scanner.reset();
     nav->boat_board_scanner.reset();
+    nav->lifter_prompt_scanner.reset();
 }
 
 void PreWarmPrompts(Navigator* nav)

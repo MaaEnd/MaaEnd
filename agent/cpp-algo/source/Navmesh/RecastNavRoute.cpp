@@ -1705,6 +1705,10 @@ void join_tail(RecastPlanResult* joined, const RecastPlanResult& b, size_t base,
         boat.index += base;
         r.boats.push_back(boat);
     }
+    for (LifterRide lifter : b.lifters) {
+        lifter.index += base;
+        r.lifters.push_back(lifter);
+    }
     r.snap_goal = b.snap_goal;
     r.warnings.insert(r.warnings.end(), b.warnings.begin(), b.warnings.end());
     r.warnings.push_back(warning);
@@ -1761,6 +1765,30 @@ RecastPlanResult join_boat_hop(RecastPlanResult a, const RecastPlanResult& b, co
           .to_height = static_cast<double>(boat.to_shore.h),
           .ride_s = static_cast<double>(boat.ride_s) });
     join_tail(&r, b, base, "boat ride across water");
+    return r;
+}
+
+RecastPlanResult join_lifter_hop(RecastPlanResult a, const RecastPlanResult& door, const RecastPlanResult& b, const FieldsLifterRec& lifter)
+{
+    const size_t base = a.points.size();
+    const double total_cost = a.length + door.length + static_cast<double>(lifter.cost_px) + b.length;
+    RecastPlanResult r = join_head(std::move(a), b);
+    r.length = total_cost;
+    r.lifters.push_back(
+        { .index = base,
+          .lifter_uid = lifter.lifter_uid,
+          .flags = lifter.flags,
+          .bottom_key = lifter.bottom_key,
+          .top_key = lifter.top_key,
+          .door_path = door.points,
+          .board_anchor = { .x = static_cast<double>(lifter.board_anchor_x), .y = static_cast<double>(lifter.board_anchor_y) },
+          .arrive_anchor = { .x = static_cast<double>(lifter.arrive_anchor_x), .y = static_cast<double>(lifter.arrive_anchor_y) },
+          .box_r = static_cast<double>(lifter.box_r_px),
+          .bottom_height = static_cast<double>(lifter.button_stand.h),
+          .top_height = static_cast<double>(lifter.top_landing.h),
+          .call_s = static_cast<double>(lifter.call_s),
+          .ride_s = static_cast<double>(lifter.ride_s) });
+    join_tail(&r, b, base, "lifter ride to the upper floor");
     return r;
 }
 
@@ -3244,9 +3272,11 @@ struct PlanScope
     MaaContext* stop_context = nullptr;
     const std::vector<uint32_t>* rope_off = nullptr;
     const std::vector<uint32_t>* boat_off = nullptr;
+    const std::vector<uint32_t>* lifter_off = nullptr;
     bool hopping = false; // 正在规划跨类下落的两段, 它们自己不再往下接
     bool roping = false;  // 正在规划升降索的两段, 它们自己不再接升降索
     bool boating = false; // 正在规划竹筏链的步行腿, 不再嵌套接竹筏
+    bool lifting = false; // 正在规划升降梯的步行腿, 不再接升降梯、升降索和竹筏
 };
 
 bool plan_stopping(MaaContext* context)
@@ -3530,7 +3560,7 @@ std::optional<RecastPlanResult> try_ropes(
     const std::vector<uint32_t>& out_of_reach)
 {
     const std::span<const FieldsRopeRec> recs = FieldsRopesOfZone(*engine->fields, zone_id);
-    if (scope.roping || scope.hopping || scope.rope_off == nullptr || recs.empty()) {
+    if (scope.roping || scope.hopping || scope.lifting || scope.rope_off == nullptr || recs.empty()) {
         return std::nullopt;
     }
     const WorldPoint& start = req.start;
@@ -3615,7 +3645,7 @@ std::optional<RecastPlanResult> try_boats(
     size_t max_tries)
 {
     const std::span<const FieldsBoatRec> recs = FieldsBoatsOfZone(*engine->fields, zone_id);
-    if (scope.boat_off == nullptr || scope.boating || scope.hopping || scope.roping || recs.empty()) {
+    if (scope.boat_off == nullptr || scope.boating || scope.hopping || scope.roping || scope.lifting || recs.empty()) {
         return std::nullopt;
     }
     const WorldPoint& start = req.start;
@@ -3752,6 +3782,96 @@ std::optional<RecastPlanResult> try_boats(
     return best;
 }
 
+// 按钮站位、底层门口、顶层落脚三段步行腿都接得上才算, 只在总代价低于 best_cost 时返回
+std::optional<RecastPlanResult> try_lifters(
+    RecastNavEngine* engine,
+    const PlanScope& scope,
+    const RecastPlanRequest& req,
+    uint16_t zone_id,
+    uint32_t start_region,
+    uint32_t goal_region,
+    double best_cost,
+    size_t max_tries)
+{
+    const std::span<const FieldsLifterRec> recs = FieldsLiftersOfZone(*engine->fields, zone_id);
+    if (scope.lifter_off == nullptr || scope.lifting || scope.hopping || scope.roping || scope.boating || recs.empty()) {
+        return std::nullopt;
+    }
+    const WorldPoint& start = req.start;
+    const WorldPoint& goal = req.goal;
+
+    struct Cand
+    {
+        double bound = 0.0;
+        const FieldsLifterRec* lifter = nullptr;
+    };
+
+    std::vector<Cand> cands;
+    for (const FieldsLifterRec& r : recs) {
+        if (r.button_stand.rid != start_region || listed_uid(*scope.lifter_off, r.lifter_uid)) {
+            continue;
+        }
+        const WorldPoint b = link_side_centre(r.button_stand);
+        const WorldPoint t = link_side_centre(r.top_landing);
+        const double bound = std::hypot(b.x - start.x, b.y - start.y) + r.cost_px + std::hypot(goal.x - t.x, goal.y - t.y);
+        if (bound < best_cost) {
+            cands.push_back({ .bound = bound, .lifter = &r });
+        }
+    }
+    std::sort(cands.begin(), cands.end(), [goal_region](const Cand& p, const Cand& q) {
+        return std::make_tuple(p.lifter->top_landing.rid != goal_region, p.bound, p.lifter->lifter_uid)
+               < std::make_tuple(q.lifter->top_landing.rid != goal_region, q.bound, q.lifter->lifter_uid);
+    });
+
+    PlanScope leg_scope = scope;
+    leg_scope.lifting = true;
+    std::optional<RecastPlanResult> best;
+    double best_total = best_cost;
+    size_t tried = 0;
+    for (const Cand& c : cands) {
+        if (tried >= max_tries || plan_stopping(scope.stop_context)) {
+            break;
+        }
+        if (c.bound >= best_total) {
+            continue;
+        }
+        ++tried;
+        const FieldsLifterRec& lifter = *c.lifter;
+        const WorldPoint button = link_side_centre(lifter.button_stand);
+        const WorldPoint top = link_side_centre(lifter.top_landing);
+        RecastPlanRequest to_button = req;
+        to_button.goal = button;
+        to_button.goal_floor_y = kBaseNavFloorYNone;
+        to_button.goal_deck_y = lifter.button_stand.h;
+        RecastPlanResult a = plan_locked(engine, leg_scope, to_button);
+        if (!a.ok || a.length + lifter.cost_px + std::hypot(goal.x - top.x, goal.y - top.y) >= best_total) {
+            continue;
+        }
+        RecastPlanRequest to_door = req;
+        to_door.start = button;
+        to_door.start_floor_y = kBaseNavFloorYNone;
+        to_door.start_deck_y = lifter.button_stand.h;
+        to_door.goal = link_side_centre(lifter.board_shore);
+        to_door.goal_floor_y = kBaseNavFloorYNone;
+        to_door.goal_deck_y = lifter.board_shore.h;
+        RecastPlanResult door = plan_locked(engine, leg_scope, to_door);
+        if (!door.ok || a.length + door.length + lifter.cost_px + std::hypot(goal.x - top.x, goal.y - top.y) >= best_total) {
+            continue;
+        }
+        RecastPlanRequest from_top = req;
+        from_top.start = top;
+        from_top.start_floor_y = kBaseNavFloorYNone;
+        from_top.start_deck_y = lifter.top_landing.h;
+        RecastPlanResult b = plan_locked(engine, leg_scope, from_top);
+        if (!b.ok || a.length + door.length + lifter.cost_px + b.length >= best_total) {
+            continue;
+        }
+        best_total = a.length + door.length + lifter.cost_px + b.length;
+        best = join_lifter_hop(std::move(a), door, b, lifter);
+    }
+    return best;
+}
+
 uint32_t resolve_goal_region(
     const GridPack& grid,
     const GridZoneDir& gz,
@@ -3773,6 +3893,11 @@ uint32_t resolve_goal_region(
         static_cast<int64_t>((goal.y - pq.y0) / kCS),
         tri_height_of(zc.mesh, gs.tri));
     return qrec >= 0 ? pq.gw.rec[static_cast<size_t>(qrec)].rid : fallback_region;
+}
+
+double plan_cost(const std::optional<RecastPlanResult>& plan, double fallback)
+{
+    return plan ? plan->length : fallback;
 }
 
 RecastPlanResult plan_locked(RecastNavEngine* engine, const PlanScope& scope, const RecastPlanRequest& req)
@@ -4010,13 +4135,17 @@ RecastPlanResult plan_locked(RecastNavEngine* engine, const PlanScope& scope, co
                 last_resort = true;
                 continue;
             }
-            // 终点按声明面定了类, 起点在另一类时只能坐船过去
+            // 终点按声明面定了类, 起点在另一类时只能坐船或升降梯过去
             if (gdk.has_value() && seed->start_region != region) {
                 const double unbounded = std::numeric_limits<double>::infinity();
+                std::optional<RecastPlanResult> best = try_lifters(engine, scope, req, zone_id, seed->start_region, region, unbounded, 4);
                 if (std::optional<RecastPlanResult> boated =
-                        try_boats(engine, scope, req, zone_id, seed->start_region, region, unbounded, 4)) {
-                    boated->debug.timing.total_ms = now_ms() - t_all0;
-                    return std::move(*boated);
+                        try_boats(engine, scope, req, zone_id, seed->start_region, region, plan_cost(best, unbounded), 4)) {
+                    best = std::move(boated);
+                }
+                if (best) {
+                    best->debug.timing.total_ms = now_ms() - t_all0;
+                    return std::move(*best);
                 }
             }
             res.failure = or_route_failed(failure);
@@ -4053,15 +4182,20 @@ RecastPlanResult plan_locked(RecastNavEngine* engine, const PlanScope& scope, co
             continue;
         }
         if (!line.has_value()) {
-            if (!scope.hopping && !scope.boating
+            if (!scope.hopping && !scope.boating && !scope.lifting
                 && (dg.failure == RouteFailure::Disconnected || dg.failure == RouteFailure::GoalUnreachable
                     || dg.failure == RouteFailure::NoUnblockedDeckNearGoal || dg.failure == RouteFailure::TargetDeckUnreachable)) {
                 const uint32_t peer = gdk.has_value() ? region : resolve_goal_region(engine->grid, *gz, zone_opens, zc, goal, *gs, region);
                 info.reset();
+                const double unbounded = std::numeric_limits<double>::infinity();
+                std::optional<RecastPlanResult> best = try_lifters(engine, scope, req, zone_id, region, peer, unbounded, 4);
                 if (std::optional<RecastPlanResult> boated =
-                        try_boats(engine, scope, req, zone_id, region, peer, std::numeric_limits<double>::infinity(), 4)) {
-                    boated->debug.timing.total_ms = now_ms() - t_all0;
-                    return std::move(*boated);
+                        try_boats(engine, scope, req, zone_id, region, peer, plan_cost(best, unbounded), 4)) {
+                    best = std::move(boated);
+                }
+                if (best) {
+                    best->debug.timing.total_ms = now_ms() - t_all0;
+                    return std::move(*best);
                 }
             }
             res.failure = or_route_failed(dg.failure);
@@ -4081,20 +4215,27 @@ RecastPlanResult plan_locked(RecastNavEngine* engine, const PlanScope& scope, co
                 const std::vector<uint32_t> far_ropes = ropes_out_of_reach(*engine->fields, zone_id, region, *info, cur);
                 info.reset();
 
-                std::optional<RecastPlanResult> dropped = plan_drop_hops(engine, scope, req, hops);
-                if (!dropped && plan_stopping(scope.stop_context)) {
+                std::optional<RecastPlanResult> best = plan_drop_hops(engine, scope, req, hops);
+                if (!best && plan_stopping(scope.stop_context)) {
                     res.failure = RouteFailure::Cancelled;
                     return res;
                 }
-                const double dropped_cost = dropped ? dropped->length : std::numeric_limits<double>::infinity();
-                std::optional<RecastPlanResult> roped =
-                    try_ropes(engine, scope, req, zone_id, region, peer, dropped_cost, kDropHopTries, far_ropes);
-                const double best_so_far = roped ? roped->length : dropped_cost;
-                std::optional<RecastPlanResult> boated = try_boats(engine, scope, req, zone_id, region, peer, best_so_far, 4);
-                if (boated || roped || dropped) {
-                    RecastPlanResult r = std::move(boated ? *boated : (roped ? *roped : *dropped));
-                    r.debug.timing.total_ms = now_ms() - t_all0;
-                    return r;
+                const double unbounded = std::numeric_limits<double>::infinity();
+                if (std::optional<RecastPlanResult> roped =
+                        try_ropes(engine, scope, req, zone_id, region, peer, plan_cost(best, unbounded), kDropHopTries, far_ropes)) {
+                    best = std::move(roped);
+                }
+                if (std::optional<RecastPlanResult> lifted =
+                        try_lifters(engine, scope, req, zone_id, region, peer, plan_cost(best, unbounded), 4)) {
+                    best = std::move(lifted);
+                }
+                if (std::optional<RecastPlanResult> boated =
+                        try_boats(engine, scope, req, zone_id, region, peer, plan_cost(best, unbounded), 4)) {
+                    best = std::move(boated);
+                }
+                if (best) {
+                    best->debug.timing.total_ms = now_ms() - t_all0;
+                    return std::move(*best);
                 }
             }
             LogDebug << "Goal is unreachable from the start." << VAR(dg.hop_barrier) << VAR(dg.snap_start) << VAR(dg.snap_goal);
@@ -4118,16 +4259,18 @@ RecastPlanResult plan_locked(RecastNavEngine* engine, const PlanScope& scope, co
         res.debug.planned_points = res.points;
         const std::vector<uint32_t> far_ropes = ropes_out_of_reach(*engine->fields, zone_id, region, *info, cur);
         info.reset();
-        std::optional<RecastPlanResult> roped = try_ropes(engine, scope, req, zone_id, region, region, res.length, 1, far_ropes);
-        const double best_so_far = roped ? roped->length : res.length;
-        std::optional<RecastPlanResult> boated = try_boats(engine, scope, req, zone_id, region, region, best_so_far, 2);
-        if (boated) {
-            boated->debug.timing.total_ms = now_ms() - t_all0;
-            return std::move(*boated);
+        std::optional<RecastPlanResult> best = try_ropes(engine, scope, req, zone_id, region, region, res.length, 1, far_ropes);
+        if (std::optional<RecastPlanResult> lifted =
+                try_lifters(engine, scope, req, zone_id, region, region, plan_cost(best, res.length), 1)) {
+            best = std::move(lifted);
         }
-        if (roped) {
-            roped->debug.timing.total_ms = now_ms() - t_all0;
-            return std::move(*roped);
+        if (std::optional<RecastPlanResult> boated =
+                try_boats(engine, scope, req, zone_id, region, region, plan_cost(best, res.length), 2)) {
+            best = std::move(boated);
+        }
+        if (best) {
+            best->debug.timing.total_ms = now_ms() - t_all0;
+            return std::move(*best);
         }
         return res;
     }
@@ -4188,10 +4331,18 @@ RecastPlanResult PlanRecastRoute(
     const RecastPlanRequest& request,
     MaaContext* stop_context,
     const std::vector<uint32_t>* rope_off,
-    const std::vector<uint32_t>* boat_off)
+    const std::vector<uint32_t>* boat_off,
+    const std::vector<uint32_t>* lifter_off)
 {
     const std::lock_guard<std::mutex> lock(engine->mutex);
-    const PlanScope scope { .pack = &pack, .planner = &planner, .stop_context = stop_context, .rope_off = rope_off, .boat_off = boat_off };
+    const PlanScope scope {
+        .pack = &pack,
+        .planner = &planner,
+        .stop_context = stop_context,
+        .rope_off = rope_off,
+        .boat_off = boat_off,
+        .lifter_off = lifter_off,
+    };
     RecastPlanResult res = plan_locked(engine, scope, request);
 #if defined(__APPLE__)
     malloc_zone_pressure_relief(nullptr, 0);

@@ -88,6 +88,25 @@ struct BoatRideInfo
     double ride_s = 0.0;
 };
 
+// 在底层按钮把平台叫下来坐到顶层, 楼层名键是 kLifterFloorNameNodes 的下标, door_path 从按钮站位走到底层门口
+struct LifterRideInfo
+{
+    uint32_t lifter_uid = 0;
+    uint8_t bottom_key = 0;
+    uint8_t top_key = 0;
+    double button_x = 0.0;
+    double button_y = 0.0;
+    std::vector<std::array<double, 2>> door_path;
+    double board_anchor_x = 0.0;
+    double board_anchor_y = 0.0;
+    double landing_x = 0.0;
+    double landing_y = 0.0;
+    double bottom_height = 0.0;
+    double top_height = 0.0;
+    double call_s = 0.0;
+    double ride_s = 0.0;
+};
+
 // 圆心是 zone_id 区内坐标, 只对同区规划生效
 struct VirtualNoGoDisc
 {
@@ -150,6 +169,9 @@ struct Waypoint
     std::optional<BoatRideInfo> boat_ride;
     // 对岸码头落脚点, 下船到达后即算完成
     bool boat_landing = false;
+    std::optional<LifterRideInfo> lifter_ride;
+    // 顶层落脚点, 出平台走到即算完成
+    bool lifter_landing = false;
     // 展开来源在作者 path 中的段首下标, 作者原点和运行时生成的点为 max
     size_t authored_group_begin = std::numeric_limits<size_t>::max();
 };

@@ -107,7 +107,8 @@ navmesh::BaseNavRouteRequest build_route_request(
     const RouteEndpoints& endpoints,
     const std::vector<VirtualNoGoDisc>* no_go,
     const std::vector<uint32_t>* rope_off = nullptr,
-    const std::vector<uint32_t>* boat_off = nullptr)
+    const std::vector<uint32_t>* boat_off = nullptr,
+    const std::vector<uint32_t>* lifter_off = nullptr)
 {
     navmesh::BaseNavRouteRequest request;
     request.zone_name = navmesh_zone;
@@ -118,6 +119,9 @@ navmesh::BaseNavRouteRequest build_route_request(
     }
     if (boat_off != nullptr) {
         request.boat_off = *boat_off;
+    }
+    if (lifter_off != nullptr) {
+        request.lifter_off = *lifter_off;
     }
     // push_through 的禁区已判定堵住唯一通路, 不再当墙
     if (no_go != nullptr) {
@@ -151,6 +155,8 @@ struct ExpansionContext
     const std::vector<uint32_t>* rope_off = nullptr;
     // 判定不可用的动力竹筏, 空指针表示这次不用竹筏
     const std::vector<uint32_t>* boat_off = nullptr;
+    // 判定不可用的升降梯, 空指针表示这次不用升降梯
+    const std::vector<uint32_t>* lifter_off = nullptr;
     NavmeshExpansionFailure* failure = nullptr;
     ZiplineOutcome* zipline_outcome = nullptr;
 };
@@ -169,7 +175,8 @@ navmesh::BaseNavRouteRequest leg_request(
         leg_endpoints(state, goal, goal_floor_y, goal_deck_y),
         ctx.no_go,
         ctx.rope_off,
-        ctx.boat_off);
+        ctx.boat_off,
+        ctx.lifter_off);
 }
 
 bool cancel_if_stopped(ExpansionContext* ctx, const LegState& state)
@@ -370,7 +377,8 @@ navmesh::BaseNavRouteResult plan_corridor_route(
         plan_request,
         maa_context,
         request.rope_off ? &*request.rope_off : nullptr,
-        request.boat_off ? &*request.boat_off : nullptr);
+        request.boat_off ? &*request.boat_off : nullptr,
+        request.lifter_off ? &*request.lifter_off : nullptr);
     result.gap_start = plan.debug.gap_start;
     result.gap_goal = plan.debug.gap_goal;
     result.gap_distance = plan.debug.gap_distance;
@@ -403,6 +411,7 @@ navmesh::BaseNavRouteResult plan_corridor_route(
     result.path.drops = std::move(plan.drops);
     result.path.ropes = std::move(plan.ropes);
     result.path.boats = std::move(plan.boats);
+    result.path.lifters = std::move(plan.lifters);
     result.cost = plan.length;
     if (out_diagnostic != nullptr) {
         out_diagnostic->start = request.start;
@@ -551,6 +560,49 @@ void mark_boat(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path, 
     }
 }
 
+void mark_lifter(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path, size_t index)
+{
+    for (const navmesh::LifterRide& lifter : path.lifters) {
+        if (lifter.index != index || index == 0) {
+            continue;
+        }
+        Waypoint landing = std::move(out_path->back());
+        out_path->pop_back();
+        const navmesh::WorldPoint& button = path.points[index - 1];
+        if (out_path->empty() || out_path->back().x != button.x || out_path->back().y != button.y) {
+            out_path->push_back(Waypoint { .x = button.x, .y = button.y, .action = ActionType::RUN });
+            out_path->back().corridor_clearance = clearance_at(path, index - 1);
+            out_path->back().route_floor_y = height_at(path, index - 1);
+        }
+        LifterRideInfo ride {
+            .lifter_uid = lifter.lifter_uid,
+            .bottom_key = lifter.bottom_key,
+            .top_key = lifter.top_key,
+            .button_x = button.x,
+            .button_y = button.y,
+            .board_anchor_x = lifter.board_anchor.x,
+            .board_anchor_y = lifter.board_anchor.y,
+            .landing_x = landing.x,
+            .landing_y = landing.y,
+            .bottom_height = lifter.bottom_height,
+            .top_height = lifter.top_height,
+            .call_s = lifter.call_s,
+            .ride_s = lifter.ride_s,
+        };
+        for (const navmesh::WorldPoint& point : lifter.door_path) {
+            ride.door_path.push_back({ point.x, point.y });
+        }
+        Waypoint& stand = out_path->back();
+        stand.action = ActionType::INTERACT;
+        stand.strict_arrival = true;
+        stand.lifter_ride = std::move(ride);
+        landing.strict_arrival = true;
+        landing.target_deck_y = lifter.top_height;
+        landing.lifter_landing = true;
+        out_path->push_back(std::move(landing));
+    }
+}
+
 void emit_point(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path, size_t index, bool strict_arrival)
 {
     out_path->push_back(Waypoint { .x = path.points[index].x, .y = path.points[index].y, .action = ActionType::RUN });
@@ -560,6 +612,7 @@ void emit_point(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path,
     mark_drop(out_path, path, index);
     mark_rope(out_path, path, index);
     mark_boat(out_path, path, index);
+    mark_lifter(out_path, path, index);
 }
 
 void append_pulled_corners(
@@ -599,6 +652,11 @@ void append_pulled_corners(
         for (const navmesh::BoatRide& boat : path.boats) {
             if (boat.index > cursor && boat.index < reach_limit) {
                 reach_limit = boat.index;
+            }
+        }
+        for (const navmesh::LifterRide& lifter : path.lifters) {
+            if (lifter.index > cursor && lifter.index < reach_limit) {
+                reach_limit = lifter.index;
             }
         }
         double swallowed_clearance = std::numeric_limits<double>::infinity();
@@ -1468,6 +1526,7 @@ bool ExpandNavmeshWaypoints(
         .no_go = no_go,
         .rope_off = param.rope_interact_text.empty() ? nullptr : &param.rope_off,
         .boat_off = param.boat_enabled ? &param.boat_off : nullptr,
+        .lifter_off = param.lifter_enabled ? &param.lifter_off : nullptr,
         .failure = failure,
         .zipline_outcome = zipline_outcome,
     };
@@ -1487,6 +1546,9 @@ bool ExpandNavmeshWaypoints(
         if (waypoint.rope_ride) {
             waypoint.interact_text = param.rope_interact_text;
             ++rope_rides;
+        }
+        if (waypoint.lifter_ride) {
+            waypoint.interact_text = param.lifter_call_text;
         }
     }
     const int64_t expand_total_ms = ElapsedMs(expand_started_at);

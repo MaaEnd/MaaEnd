@@ -23,6 +23,7 @@ enum class NaviPhase
     WaitJumpPad,
     WaitRope,
     WaitBoat,
+    WaitLifter,
     Finished,
     Failed,
 };
@@ -37,12 +38,21 @@ struct ProgressClock
     bool initialized = false;
 };
 
+// 坐完或放弃升降梯时人停在 (x, y), 站在 height 那层
+struct LifterDeck
+{
+    double x = 0.0;
+    double y = 0.0;
+    double height = 0.0;
+};
+
 // 换路点时整个清掉
 struct WaypointVisit
 {
     bool left_landed_deck = false;
     // 换路后航点下标归零, 推不出人站在哪根架子上, 由这里记着
     std::optional<ZiplineNodeRef> standing_tower;
+    std::optional<LifterDeck> lifter_deck;
     ProgressClock progress;
     // 只在航点前进、跳点或换路时清零, ResetProgress 不清, 原地打转时恢复超时才触发得了
     ProgressClock hard_progress;
@@ -75,8 +85,9 @@ const Waypoint& CurrentPathAt(const Session& session, size_t index);
 std::optional<double> WalkedFloorY(const Session& session, const NaviPosition& position);
 std::optional<size_t> CanonicalIndexAtCurrent(const Session& session);
 std::optional<size_t> CanonicalIndexAtCurrentPath(const Session& session, size_t index);
-std::optional<double> LandedTowerDeckY(const Session& session, const NaviPosition& position);
+std::optional<double> LandedDeckY(const Session& session, const NaviPosition& position);
 bool RouteAheadHasBoatRide(const Session& session);
+bool RouteAheadHasLifterRide(const Session& session);
 
 bool FinalSuccessReady(const Session& session, const NaviPosition& position);
 void CommitFinalSuccess(Session* session, const NaviPosition& position, const char* reason);
@@ -103,8 +114,9 @@ void ResetHardProgress(Session* session);
 int64_t HardStalledMs(const Session& session, TimePoint now);
 void ExcludeFromStallClocks(Session* session, Duration paused);
 
-void LeaveLandedTowerDeck(Session* session);
+void LeaveLandedDeck(Session* session);
 void NoteStandingTower(Session* session, const std::optional<ZiplineNodeRef>& tower);
+void NoteLifterDeck(Session* session, const LifterDeck& deck);
 
 void ApplyDynamicOverlay(Session* session, std::vector<Waypoint> generated_prefix, size_t continue_index, const NaviPosition& pos);
 void ReplaceRoute(Session* session, std::vector<Waypoint> path, const NaviPosition& pos, const char* reason);

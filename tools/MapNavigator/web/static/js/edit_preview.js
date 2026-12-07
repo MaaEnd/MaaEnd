@@ -53,7 +53,7 @@ export function buildEditPreviewPlan(points, explicitStart = null) {
 /**
  * Normalize a successful runtime response into the overlay's route shape.
  * @param {Object} result `/api/route-preview` response
- * @returns {{points:Array, walk_segments:Array, zipline_segments:Array, rope_segments:Array, boat_segments:Array, diagnostics:Array, zipline:Object}}
+ * @returns {{points:Array, walk_segments:Array, zipline_segments:Array, rope_segments:Array, boat_segments:Array, lifter_segments:Array, diagnostics:Array, zipline:Object}}
  */
 export function routePreviewData(result) {
   return {
@@ -62,6 +62,7 @@ export function routePreviewData(result) {
     zipline_segments: result.zipline_segments || [],
     rope_segments: result.rope_segments || [],
     boat_segments: result.boat_segments || [],
+    lifter_segments: result.lifter_segments || [],
     diagnostics: result.diagnostics || [],
     zipline: result.zipline || {},
   };
@@ -78,14 +79,16 @@ export function routePreviewStatus(route, result, subject) {
   const hops = route.zipline_segments.length;
   const ropes = (route.rope_segments || []).length;
   const boats = (route.boat_segments || []).length;
+  const lifters = (route.lifter_segments || []).length;
   const expanded = result.expanded_waypoints || route.points.length;
   const ropeNote = ropes > 0 ? `坐 ${ropes} 次升降索，` : "";
   const boatNote = boats > 0 ? `坐 ${boats} 次竹筏，` : "";
-  const expandNote = `${ropeNote}${boatNote}展开为 ${expanded} 个运行时路点。`;
+  const lifterNote = lifters > 0 ? `坐 ${lifters} 次升降梯，` : "";
+  const expandNote = `${ropeNote}${boatNote}${lifterNote}展开为 ${expanded} 个运行时路点。`;
   if (hops > 0) {
     return [`${subject}：采用 ${hops} 跳滑索，${expandNote}`, "#10b981"];
   }
-  const rides = ropes + boats > 0;
+  const rides = ropes + boats + lifters > 0;
   const fallback = rides ? `未用滑索，${expandNote}` : "已回退为步行路线。";
   if (route.zipline.account_unknown) {
     return [`${subject}：没有可用于规划的账号记录，${fallback}`, "#f59e0b"];
@@ -137,6 +140,15 @@ export function routePreviewForDisplay(route, failure, project, {diagnostics = [
     boatSegments: (previewRoute.boat_segments || [])
       .filter((segment) => Array.isArray(segment?.from) && Array.isArray(segment?.to))
       .map((segment) => ({...segment, from: project(segment.from), to: project(segment.to)})),
+    lifterSegments: (previewRoute.lifter_segments || [])
+      .filter((segment) => Array.isArray(segment?.from) && Array.isArray(segment?.to))
+      .map((segment) => ({
+        ...segment,
+        from: project(segment.from),
+        to: project(segment.to),
+        door_path: (segment.door_path || []).filter(Array.isArray).map(project),
+        board_anchor: Array.isArray(segment.board_anchor) ? project(segment.board_anchor) : null,
+      })),
     failure: failure
       ? {
           ...failure,

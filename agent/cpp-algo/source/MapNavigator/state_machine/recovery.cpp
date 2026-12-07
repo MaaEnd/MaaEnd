@@ -368,6 +368,11 @@ std::optional<TickStep> recovery_timeout_step(Navigator* nav, const NavigateTick
                     << VAR(waypoint.boat_ride->raft_uid) << VAR(waypoint.x) << VAR(waypoint.y);
             return EndTickWith(AbandonBoat(nav, waypoint.boat_ride->raft_uid));
         }
+        if (waypoint.lifter_ride) {
+            LogWarn << "Recovery timed out approaching a lifter button; dropping this lifter and replanning." << VAR(recovery_elapsed_ms)
+                    << VAR(waypoint.lifter_ride->lifter_uid) << VAR(waypoint.x) << VAR(waypoint.y);
+            return EndTickWith(AbandonLifter(nav, waypoint.lifter_ride->lifter_uid));
+        }
         return EndTickWith(FailNavigation(
             nav,
             "dynamic_recovery_timeout",

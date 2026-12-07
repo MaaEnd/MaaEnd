@@ -1109,6 +1109,8 @@ export class Overlay {
    *   @param {Array<{from:number[],to:number[]}>} [astar.ziplineSegments] selected zipline hops
    *   @param {Array<{from:number[],to:number[]}>} [astar.ropeSegments] rope lifts ridden upwards
    *   @param {Array<{from:number[],to:number[]}>} [astar.boatSegments] bamboo-raft crossings
+   *   @param {Array<{from:number[],to:number[],door_path:number[][],board_anchor:?number[]}>} [astar.lifterSegments]
+   *     lifters ridden upwards
    * @returns {void}
    */
   _drawAstarPreview(camera, astar) {
@@ -1117,7 +1119,9 @@ export class Overlay {
     const walkSegments = astar.walkSegments || [];
     const ziplineSegments = astar.ziplineSegments || [];
     const boatSegments = astar.boatSegments || [];
-    const usesRuntimeSegments = walkSegments.length > 0 || ziplineSegments.length > 0 || boatSegments.length > 0;
+    const lifterSegments = astar.lifterSegments || [];
+    const usesRuntimeSegments =
+      walkSegments.length > 0 || ziplineSegments.length > 0 || boatSegments.length > 0 || lifterSegments.length > 0;
 
     if (astar.showPlannedPath !== false && previewPoints.length >= 2) {
       ctx.save();
@@ -1152,6 +1156,8 @@ export class Overlay {
     this._drawRopeSegments(camera, astar.ropeSegments || []);
 
     this._drawBoatSegments(camera, boatSegments);
+
+    this._drawLifterSegments(camera, lifterSegments);
 
     this._drawBlindWalks(camera, astar.blindWalks || []);
 
@@ -1349,6 +1355,59 @@ export class Overlay {
         ctx.strokeStyle = "#ffffff";
         ctx.stroke();
       }
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Violet line from the call button into the shaft, then a square badge with an upward arrow
+   * on the platform and a dashed step out to the top landing.
+   * @param {Camera} camera
+   * @param {Array<{from:number[],to:number[],door_path:number[][],board_anchor:?number[]}>} segments
+   * @returns {void}
+   */
+  _drawLifterSegments(camera, segments) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (const segment of segments) {
+      const anchor = segment.board_anchor || segment.from;
+      if (!anchor) continue;
+      const walk = [...(segment.door_path || []), anchor];
+      if (walk.length >= 2) {
+        ctx.setLineDash([]);
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.45)";
+        ctx.lineWidth = 6;
+        this._strokeSegments(camera, [walk]);
+        ctx.strokeStyle = "#8b5cf6";
+        ctx.lineWidth = 3;
+        this._strokeSegments(camera, [walk]);
+      }
+      const [x, y] = camera.worldToCanvas(anchor[0], anchor[1]);
+      if (segment.to) {
+        const [tx, ty] = camera.worldToCanvas(segment.to[0], segment.to[1]);
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(tx, ty);
+        ctx.strokeStyle = "#8b5cf6";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#8b5cf6";
+      ctx.fillRect(x - 8, y - 8, 16, 16);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.6)";
+      ctx.strokeRect(x - 8, y - 8, 16, 16);
+      ctx.beginPath();
+      ctx.moveTo(x, y - 5);
+      ctx.lineTo(x + 4, y + 3);
+      ctx.lineTo(x - 4, y + 3);
+      ctx.closePath();
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
     }
     ctx.restore();
   }

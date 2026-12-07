@@ -137,6 +137,29 @@ struct FieldsBoatRec
     float ride_s = 0.0F;
 };
 
+inline constexpr uint32_t kFieldsLifterFlagSmallBox = 1U << 0;
+
+// 两层升降梯单向上行段, bottom_key / top_key 是楼层名下标, 依次为 G、1、2、3、负1、负2 层
+struct FieldsLifterRec
+{
+    uint32_t lifter_uid = 0;
+    uint32_t button_uid = 0;
+    uint32_t flags = 0;
+    uint8_t bottom_key = 0;
+    uint8_t top_key = 0;
+    FieldsLinkSide button_stand;
+    FieldsLinkSide top_landing;
+    FieldsLinkSide board_shore;
+    float board_anchor_x = 0.0F;
+    float board_anchor_y = 0.0F;
+    float arrive_anchor_x = 0.0F;
+    float arrive_anchor_y = 0.0F;
+    float box_r_px = 0.0F;
+    float cost_px = 0.0F;
+    float call_s = 0.0F;
+    float ride_s = 0.0F;
+};
+
 struct FieldsLinkZone
 {
     uint16_t zone_id = 0;
@@ -172,6 +195,8 @@ struct FieldsPack
     std::vector<FieldsLinkZone> rope_zones;
     std::vector<FieldsBoatRec> boats;
     std::vector<FieldsLinkZone> boat_zones;
+    std::vector<FieldsLifterRec> lifters;
+    std::vector<FieldsLinkZone> lifter_zones;
 };
 
 bool LoadFieldsPack(FieldsPack* pack, const std::filesystem::path& path, const BaseNavPack& main, const GridPack& grid);
@@ -191,6 +216,8 @@ std::span<const FieldsOpenRec> FieldsOpensOfZone(const FieldsPack& pack, uint16_
 std::span<const FieldsRopeRec> FieldsRopesOfZone(const FieldsPack& pack, uint16_t zone_id);
 
 std::span<const FieldsBoatRec> FieldsBoatsOfZone(const FieldsPack& pack, uint16_t zone_id);
+
+std::span<const FieldsLifterRec> FieldsLiftersOfZone(const FieldsPack& pack, uint16_t zone_id);
 
 bool LoadSharedFieldsPack(
     std::shared_ptr<const FieldsPack>* out,

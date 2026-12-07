@@ -38,6 +38,7 @@ struct RecastPlanResult
     std::vector<DropLanding> drops;
     std::vector<RopeRide> ropes;
     std::vector<BoatRide> boats;
+    std::vector<LifterRide> lifters;
 
     struct Debug
     {
@@ -126,7 +127,7 @@ struct RecastPlanRequest
     std::vector<BaseNavNoGoDisc> no_go_discs;
 };
 
-// stop_context 非空时途中查任务是否在停; rope_off / boat_off 空指针表示对应工具禁用
+// stop_context 非空时途中查任务是否在停; rope_off / boat_off / lifter_off 空指针表示对应工具禁用
 RecastPlanResult PlanRecastRoute(
     RecastNavEngine* engine,
     const BaseNavPack& pack,
@@ -134,7 +135,8 @@ RecastPlanResult PlanRecastRoute(
     const RecastPlanRequest& request,
     MaaContext* stop_context,
     const std::vector<uint32_t>* rope_off,
-    const std::vector<uint32_t>* boat_off = nullptr);
+    const std::vector<uint32_t>* boat_off = nullptr,
+    const std::vector<uint32_t>* lifter_off = nullptr);
 
 void WarmRecastZone(RecastNavEngine* engine, const BaseNavPack& pack, const BaseNavPlanner& planner, const std::string& zone_name);
 
