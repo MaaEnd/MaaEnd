@@ -23,7 +23,7 @@ CreditShopping/
 │   ├── Priority2Items.json# Purchase Item Option 2: IconRecognition item_ids
 │   ├── Priority3Items.json# Purchase Item Option 3: IconRecognition item_ids
 │   ├── AnyItems.json      # Any purchasable item: full-catalog IconRecognition
-│   └── ShelfChecks.json   # Affordable / discount (offsets from the item box)
+│   └── ShelfChecks.json   # Affordable / discount / unaffordable conditions (for the notice)
 ├── GoToShop.json           # Navigate to shop and switch to credit exchange tab
 └── Reflash.json            # Refresh button / cost / used up / unable to refresh
 ```
@@ -101,7 +101,11 @@ To make a tier ignore the threshold, modify the corresponding tier's "Unconditio
 
 ### Automatic Credit Replenishment
 
-If a tier has "Automatically collect credits" enabled, and the tier's affordable chain matches, it jumps via `GoToNeedCredit` (`Credit/AutoGetCredits.json`) to the `NeedCredit` node (`DijiangRewards/Entry.json`):
+If a tier has "Automatically collect credits" enabled and the tier's unaffordable chain matches, `AutoGetCredits` (`Credit/AutoGetCredits.json`) jumps through `GoToNeedCredit` to the `NeedCredit` node (`DijiangRewards/Entry.json`); it carries `max_hit: 1`, so credit is replenished at most once per task run.
+
+`CreditShoppingCreditInsufficientNotice` sits after `AutoGetCredits`, so whenever replenishment is still possible it happens first and the notice only fires when the item is still unaffordable afterwards; after announcing it returns to the scan loop. Its criteria are the `Or` of the three `CreditShoppingPriority{N}UnaffordableCondition` nodes (the tier's target item is on the shelf but unaffordable). It does not reference `AutoGetCreditsBuyPriority{N}`, so the auto-get never-match override cannot kill it and it also works across tiers; the tier `No` case turns the matching condition into a never-match. It defaults to `enabled: false` and is turned on by any tier's "Unconditional Purchase" `Yes` case.
+
+When automatic credit replenishment is off, `AutoGetCredits` never matches, so this notice fires on the first unaffordable item — in that configuration there is no replenishment state to wait for.
 
 1. Return to the base reception room, and according to the configuration, gift clues or initiate clue exchange.
 2. The number of one-by-one gifts is controlled by `CreditShoppingClueSend` (`0` = none; with "Give Away All Duplicates" on, the one-click give still runs).

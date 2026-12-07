@@ -2589,6 +2589,7 @@
     "task.Crafting.label": "🧪简易制作",
     "task.CreditShopping.auto_get_credits": "信用点不足，尝试从帝江号会客室获取",
     "task.CreditShopping.buy_item_below_reserve": "购买后信用点将低于保留阈值，取消购买并结束任务",
+    "task.CreditShopping.credit_insufficient": "信用点不足，无法购买目标物品",
     "task.CreditShopping.description": "在信用交易所购买物品",
     "task.CreditShopping.label": "🛍️信用点购物",
     "task.CreditShopping.nothing_to_buy": "没有符合条件的物品，退出任务",
