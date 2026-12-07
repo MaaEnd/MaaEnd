@@ -2589,6 +2589,7 @@
     "task.Crafting.label": "🧪Simple Crafting",
     "task.CreditShopping.auto_get_credits": "Insufficient credits, attempting to collect from the Dijiang reception room",
     "task.CreditShopping.buy_item_below_reserve": "Buying would leave credits below the reserved threshold; canceling purchase and stopping the task",
+    "task.CreditShopping.credit_insufficient": "Not enough credits to buy the target item",
     "task.CreditShopping.description": "Purchase items from the Credit Exchange",
     "task.CreditShopping.label": "🛍️ Credit Shopping",
     "task.CreditShopping.nothing_to_buy": "No eligible items found, exiting task",

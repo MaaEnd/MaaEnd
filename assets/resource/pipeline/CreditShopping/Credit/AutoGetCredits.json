@@ -1,7 +1,7 @@
 {
     "AutoGetCredits": {
         "desc": "已启用购买物品买不起时自动去基建获取",
-        "max_hit": 1,
+        "max_hit": 2,
         "recognition": "Or",
         "any_of": [
             "AutoGetCreditsBuyPriority1",
@@ -9,8 +9,17 @@
             "AutoGetCreditsBuyPriority3"
         ],
         "next": [
-            "GoToNeedCredit"
+            "GoToNeedCredit",
+            "CreditShoppingCreditInsufficientNotice",
+            "EmptyNode"
         ]
+    },
+    "CreditShoppingCreditInsufficientNotice": {
+        "desc": "买不起且本轮自动补信用已用尽时播报信用点不足（纯播报，无动作）。仅在档位开启「无条件购买」时启用",
+        "enabled": false,
+        "focus": {
+            "Node.Action.Succeeded": "$task.CreditShopping.credit_insufficient"
+        }
     },
     "GoToNeedCredit": {
         "max_hit": 1,

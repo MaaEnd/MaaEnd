@@ -101,7 +101,9 @@ CreditShopping/
 
 ### 自动补信用
 
-某档开启了「自动获取信用点」，且该档「买得起」链命中时，经 `GoToNeedCredit`（`Credit/AutoGetCredits.json`）跳转到 `NeedCredit` 节点（`DijiangRewards/Entry.json`）：
+某档开启了「自动获取信用点」，且该档「买不起」链命中时，`AutoGetCredits`（`Credit/AutoGetCredits.json`）按 `next` 顺序处理：第一次命中走 `GoToNeedCredit` 跳转到 `NeedCredit` 节点（`DijiangRewards/Entry.json`），第二次命中（`GoToNeedCredit` 已被 `max_hit: 1` 用尽）落到 `CreditShoppingCreditInsufficientNotice` 播报信用点不足，没打开该节点时落到 `EmptyNode` 结束。
+
+`CreditShoppingCreditInsufficientNotice` 默认 `enabled: false`，由任一档「无条件购买」的 `Yes` 分支打开；它只做播报、不跳转，所以只有开了无条件购买、补完信用仍买不起时才会看到这条提示。
 
 1. 回基建会客室，按配置赠送线索或开启线索交流。
 2. 逐条赠送次数由 `CreditShoppingClueSend` 控制（`0` = 不逐条赠送；开启「快速赠予重复线索」时仍会一键赠送）。

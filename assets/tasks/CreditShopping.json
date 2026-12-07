@@ -290,6 +290,9 @@
                             "recognition": {
                                 "type": "DirectHit"
                             }
+                        },
+                        "CreditShoppingCreditInsufficientNotice": {
+                            "enabled": true
                         }
                     }
                 },
@@ -750,6 +753,9 @@
                             "recognition": {
                                 "type": "DirectHit"
                             }
+                        },
+                        "CreditShoppingCreditInsufficientNotice": {
+                            "enabled": true
                         }
                     }
                 },
@@ -1222,6 +1228,9 @@
                             "recognition": {
                                 "type": "DirectHit"
                             }
+                        },
+                        "CreditShoppingCreditInsufficientNotice": {
+                            "enabled": true
                         }
                     }
                 },
