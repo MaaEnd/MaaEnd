@@ -2,7 +2,7 @@
 
 本文说明 `CreditShopping` 的文件分布与执行流程。  
 购买条件不是几个独立开关，而是从 `Item/` 串到 `Flow/` 的整条筛选链，维护时需按链路理解。  
-该文档更新于 2026 年 12 月 7 日。
+该文档更新于 2026 年 11 月 18 日。
 
 ## 文件路径
 
@@ -11,12 +11,12 @@ CreditShopping/
 ├── Flow/                  # 主购物流程
 │   ├── Entry.json         # 页签检测 + 进入扫描循环
 │   ├── Scan.json          # 货架扫描门控（触发购买决策循环）
-│   ├── BuyAction.json     # 三档购买 / 买不起提示 / 强制购买 / 余额不足改直购 / 次数用尽
+│   ├── BuyAction.json     # 三档购买 / 强制购买 / 余额不足改直购 / 次数用尽
 │   ├── BuyItem.json       # 购买确认 / 保留阈值检查
 │   └── Special.json       # 刷新时无法购买 / 刷新商品
 ├── Credit/                # 信用点管理
 │   ├── Reserve.json       # 保留阈值检测 + 当前信用点 OCR
-│   ├── AutoGetCredits.json# 自动补信用（买不起时播报并跳基建）
+│   ├── AutoGetCredits.json# 自动补信用（买不起时跳基建）
 │   └── ClaimCredit.json   # 领取待收取信用（含 IMS A3 累加）
 ├── Item/                  # 货架商品识别（识别链）
 │   ├── Priority1Items.json# 购买物品选项1：IconRecognition item_ids
@@ -42,7 +42,6 @@ CreditShopping/
 1. 进入信用交易所页签；若不在商店则先导航（`GoToShop.json`），再[领取待收取信用](#领取信用)（`Credit/ClaimCredit.json`）。
 2. 勾选商品由[各档物品节点的 `attach`](#物品勾选)直接覆盖 `item_ids`，扫描前不再需要额外的初始化步骤。
 3. 每轮扫描当前货架，按固定优先级依次判断（`Flow/Scan.json` → `Flow/BuyAction.json`）：
-    - 某档目标商品[买不起](#买不起提示) → 提示「信用点不足，无法购买目标物品」，随后回到扫描循环。
     - 某档开启了「自动获取信用点」，且该档目标商品[买不起（信用不够）](#自动补信用) → 跳基建补信用后回来；未开启的档位不做此判断。
     - 是否命中[购买物品选项 1 / 2 / 3](#三档购买优先级) → 直接确认购买。
     - 当前信用是否[低于保留阈值](#保留信用点阈值) → 结束任务。
@@ -94,14 +93,6 @@ CreditShopping/
 每档可独立配置：勾选商品（每档至少 1 件）、最低折扣、是否跳过保留阈值、买不起时是否允许补信用。  
 三档都未命中后，才由统一的保留阈值节点负责兜底退出。
 
-### 买不起提示
-
-`CreditShoppingPriority{N}UnaffordableNotice`（`Flow/BuyAction.json`）在某档目标商品在架但买不起时给出提示。节点默认 `enabled: false`，由对应档位的「购买物品选项 N」开关在 `Yes` 分支里打开，所以关闭的档位不会提示。
-
-判据是该档的 `Item` + `CanNotAfford` + `DiscountCannotAfford` 三条子识别同时命中，与自动补信用的判据一致，因此没达到该档折扣要求的商品不会触发提示。命中后由 `focus` 打一条 `$task.CreditShopping.item_cannot_afford`，`next` 回到 `CreditShoppingScanItem` 继续扫描；`max_hit: 1` 保证每次任务每档最多提示一次。
-
-提示节点必须写成出现在 `CreditShoppingScanItem.next` 里的独立节点。只给 `CanNotAfford` 加 `focus` 不会生效：`And` / `Or` 的子识别由 `Recognizer` 直接执行，不经过节点回调，依附在子识别上的 `focus` 不会被发出。
-
 ### 保留信用点阈值
 
 `CreditShoppingReserve` 改写保留阈值表达式（`Credit/Reserve.json`）。  
@@ -110,14 +101,12 @@ CreditShopping/
 
 ### 自动补信用
 
-某档开启了「自动获取信用点」，且该档「买不起」链命中时，`AutoGetCredits`（`Credit/AutoGetCredits.json`）先经纯播报节点 `CreditShoppingAutoGetCreditsNotice` 播报「正在前往帝江号获取信用点」，再由 `GoToNeedCredit` 跳转到 `NeedCredit` 节点（`DijiangRewards/Entry.json`）：
+某档开启了「自动获取信用点」，且该档「买得起」链命中时，经 `GoToNeedCredit`（`Credit/AutoGetCredits.json`）跳转到 `NeedCredit` 节点（`DijiangRewards/Entry.json`）：
 
 1. 回基建会客室，按配置赠送线索或开启线索交流。
 2. 逐条赠送次数由 `CreditShoppingClueSend` 控制（`0` = 不逐条赠送；开启「快速赠予重复线索」时仍会一键赠送）。
 3. 可赠送的线索库存下限由 `CreditShoppingClueStockLimit` 控制（默认保留 2 个，即库存 ≥ 3 才送）。
 4. 「快速赠予重复线索」由 `CreditShoppingQuickGiveDuplicateClues` 控制（默认关；开启后进入赠予界面优先一键赠送）。
-
-播报与跳转拆成两个节点：`CreditShoppingAutoGetCreditsNotice` 只做 `DirectHit` + `DoNothing` 播报，「信用点不足」由各档的买不起提示负责，这里不重复；`GoToNeedCredit` 只负责跳转，靠 `max_hit: 1` 限制一次，不要把 `focus` 挂回它。
 
 三档各自独立开关；刷新费不足**不会**触发补信用（旧版 `RefreshGetCredits` 已移除）。
 
@@ -161,7 +150,6 @@ CreditShopping/
 | 识别不到目标商品 | 该档物品节点的 `attach`（`IconRecognition.item_ids.*`）与 `IconRecognition` ROI |
 | 买得起却不买 | 该档保留阈值 / 无条件购买开关 |
 | 买不起不补信用 | 该档 AutoGetCredits 开关；买不起侧折扣与价格颜色阈值 |
-| 买不起没有提示 / 重复提示 | 该档 `CreditShoppingPriority{N}UnaffordableNotice` 的 `enabled` 与 `max_hit` |
 | 刷新行为异常 | `CreditShoppingForce`；`CreditShoppingRefreshBalanceGate`（含余额阈值） |
 | 选项间行为不一致 | `CreditShopping.json` 的 `pipeline_override` 与扫描 `next` 顺序 |
 
