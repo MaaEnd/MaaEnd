@@ -1,7 +1,7 @@
 # Developer Manual - OutpostTrading
 
 `OutpostTrading` automatically sells products at the regions/outposts selected by the user. The task follows "Pipeline owns flow, Go owns algorithms": Pipeline (`assets/resource/pipeline/OutpostTrading*.json`) handles screen recognition and clicking; the Go service (`agent/go-service/outposttrading/`) owns selection strategy, reserve rules, operator planning, and caching.  
-This document was updated on December 6, 2026.
+This document was updated on December 7, 2026.
 
 ## At a Glance
 
@@ -111,6 +111,8 @@ If the current item has been traded at the outpost and another sale is needed, `
 
 Pre-sell (switch to the selling operator) and post-sell (restore production assignments) share one loop: **check current operator → open the list → scan page by page → re-plan from the full snapshot**.
 
+On the Pipeline side both flows share one set of nodes in `Operator.json` (open the list, wait for the list, select, confirm the assignment, cancel a takeover, close the list, swipe down, and close after a scan). On hit, the entry nodes `OutpostTradingPrepareSellingOperatorLiaison` / `OutpostTradingRestoreProductionOperatorLiaison` first run the `begin` operation of `OutpostTradingOperatorSession`, which stores the current stage (`target` / `restore`) in the operator session; the following recognitions and actions omit `usage` and Go reads the session stage, so one set of nodes serves both stages. The entries keep only one anchor: `OutpostTradingOperatorLiaisonEntry` points back to the entry. When no candidate is planned, both stages take the same path — close the list, record a skip, and finish this outpost; a failed scan, or a planned candidate that cannot be selected after one refreshed retry, stops the task through `OutpostTradingOperatorScanFailed`. When adjusting the flow, edit the common node once — do not copy a second one.
+
 ### Selling Operator Tiers
 
 1. both prosperity and trade-income bonuses;
@@ -130,7 +132,7 @@ If the candidate is assigned elsewhere, a confirmation dialog appears: source ou
 
 ### Failure Policy
 
-Selling operator not found, or a pre-/post-sell list scan failure (including the planned operator still unselectable after one refreshed retry) → stop the task (never trade with the wrong operator); no available restore operator after a full scan → log a skip, finish the outpost, and continue.
+A list scan failure, or a planned candidate that is still unselectable after one refreshed retry → stop the task (never trade with the wrong operator). No candidate at planning time (pre-sell or post-sell alike) → close the list, record a skip, finish the outpost, and continue with the next one. Failure handling depends on the cause, not on the stage.
 
 ### Operator Cache (`debug/record/OutpostTradingCache.json`)
 
@@ -166,7 +168,7 @@ Hand-maintained (untouched by the generator):
 
 - `pipeline/OutpostTrading.json`: task entry and init chain;
 - `OutpostTrading/SellCore.json`, `OutpostShared.json`: shared selling loop (including goods handling and goods selection screen operations) and outpost screen recognition (ADB-specific coordinates are overridden in shared `resource_adb` files);
-- `OutpostTrading/OperatorFlow.json`, `OperatorScan.json`, `Operator.json`: shared pre/post-sell switching, operator cache scanning, and liaison screen recognition;
+- `OutpostTrading/Operator.json`: every hand-written operator node — session init and cache scanning, the shared pre/post-sell assignment flow (the entry `begin` operation stores the stage in the session), auxiliary branches, and liaison screen recognition;
 - `OutpostTrading/ReserveSession.json`: reserve-rule session (also holds `ConfigurePrioritySession`);
 - all Go code under `agent/go-service/outposttrading/`: `goods/` (items, with the three pure strategies in `strategy/`), `operator/` (operators), `internal/selectiondata/` (shared deployment-data loading/validation), `internal/ocrmatch/` (shared strict OCR matching), `internal/location/` (resolving the current outpost from the task anchor), `runtime.go` (the combined `OutpostTradingLocationPlan` output), and `register.go` (component registration).
 
