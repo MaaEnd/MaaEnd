@@ -18,6 +18,10 @@ const reserveSessionActionName = "OutpostTradingReserveSession"
 // 该识别由本包按需触发，只服务活动物品的可售数量换算。
 const stockBillsQuantityNodeName = "OutpostTradingStockBillsQuantity"
 
+// betterSlidingNodeName 是售卖界面设置售卖数量的滑块节点。
+// OutpostTradingApplyReserve 的 next 静态也指向它，两侧需保持一致。
+const betterSlidingNodeName = "OutpostTradingBetterSliding"
+
 // reserveBlacklistQuantity 是任务配置中“永不售卖”的唯一哨兵值。
 // 仅接受 -1，避免把其他负数静默解释为有效规则。
 const reserveBlacklistQuantity = -1
@@ -38,11 +42,10 @@ var (
 )
 
 type reserveSessionActionParam struct {
-	Operation   string `json:"operation"`
-	ItemID      string `json:"item_id,omitempty"`
-	Quantity    int    `json:"quantity,omitempty"`
-	SlidingNode string `json:"sliding_node,omitempty"`
-	Location    string `json:"-"`
+	Operation string `json:"operation"`
+	ItemID    string `json:"item_id,omitempty"`
+	Quantity  int    `json:"quantity,omitempty"`
+	Location  string `json:"-"`
 }
 
 // ReserveSessionAction 只维护任务级保留规则，并在执行数量滑块前覆盖对应节点参数。
@@ -124,7 +127,7 @@ func (a *ReserveSessionAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) b
 		}
 		// 活动物品按活动额度整批卖出，保留规则对其无效；非活动物品不识别额度，只按保留规则售卖。
 		override := map[string]any{}
-		next := param.SlidingNode
+		next := betterSlidingNodeName
 		if activityID != "" {
 			activityQuantity, ok := activityQuantityFromStockBills(ctx, unitPrice)
 			if !ok {
@@ -134,16 +137,15 @@ func (a *ReserveSessionAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) b
 				// BetterSliding 不接受零目标：额度不足一件时由 Pipeline 结束据点售卖。
 				next = "OutpostTradingSellEnd"
 			} else {
-				override = buildActivitySlidingOverride(param.SlidingNode, activityQuantity)
+				override = buildActivitySlidingOverride(activityQuantity)
 			}
 		} else {
-			override = buildReserveSlidingOverride(param.SlidingNode, quantity, configured)
+			override = buildReserveSlidingOverride(quantity, configured)
 		}
 		override[arg.CurrentTaskName] = map[string]any{"next": []string{next}}
 		if err := ctx.OverridePipeline(override); err != nil {
 			log.Error().Err(err).
 				Str("component", reserveSessionActionName).
-				Str("sliding_node", param.SlidingNode).
 				Msg("failed to apply reserve rule")
 			return false
 		}
@@ -151,7 +153,6 @@ func (a *ReserveSessionAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) b
 			Str("item_id", itemID).
 			Int("quantity", quantity).
 			Bool("configured", configured).
-			Str("sliding_node", param.SlidingNode).
 			Msg("reserve rule applied")
 		return true
 	case reserveOperationSatisfy:
@@ -218,7 +219,6 @@ func parseReserveSessionActionParam(raw string, ctx *maa.Context) (*reserveSessi
 	}
 	param.Operation = strings.TrimSpace(param.Operation)
 	param.ItemID = strings.TrimSpace(param.ItemID)
-	param.SlidingNode = strings.TrimSpace(param.SlidingNode)
 	switch param.Operation {
 	case reserveOperationReset, reserveOperationSatisfy:
 	case reserveOperationRegister:
@@ -235,9 +235,6 @@ func parseReserveSessionActionParam(raw string, ctx *maa.Context) (*reserveSessi
 			return nil, err
 		}
 		param.Location = resolved
-		if param.SlidingNode == "" {
-			return nil, fmt.Errorf("sliding_node is empty")
-		}
 	default:
 		return nil, fmt.Errorf("invalid operation %q", param.Operation)
 	}
@@ -358,9 +355,9 @@ func selectedReserveRule() (itemID string, quantity int, configured bool) {
 }
 
 // buildActivitySlidingOverride 让 BetterSliding 按活动额度整批卖出当前物品。
-func buildActivitySlidingOverride(slidingNode string, activityQuantity int) map[string]any {
+func buildActivitySlidingOverride(activityQuantity int) map[string]any {
 	return map[string]any{
-		slidingNode: map[string]any{
+		betterSlidingNodeName: map[string]any{
 			"next": []string{"OutpostTradingSubmitTrade"},
 			"attach": map[string]any{
 				"TargetQuantity": activityQuantity,
@@ -372,10 +369,10 @@ func buildActivitySlidingOverride(slidingNode string, activityQuantity int) map[
 
 // buildReserveSlidingOverride 让 BetterSliding 按保留规则卖出当前物品：
 // 配置了保留数量只卖超出部分，未配置则全部卖出。
-func buildReserveSlidingOverride(slidingNode string, quantity int, configured bool) map[string]any {
+func buildReserveSlidingOverride(quantity int, configured bool) map[string]any {
 	if configured {
 		return map[string]any{
-			slidingNode: map[string]any{
+			betterSlidingNodeName: map[string]any{
 				"next": []string{
 					"OutpostTradingReserveAlreadySatisfied",
 					"OutpostTradingSubmitTradeWithReserve",
@@ -388,7 +385,7 @@ func buildReserveSlidingOverride(slidingNode string, quantity int, configured bo
 		}
 	}
 	return map[string]any{
-		slidingNode: map[string]any{
+		betterSlidingNodeName: map[string]any{
 			"next": []string{"OutpostTradingSubmitTrade"},
 			"attach": map[string]any{
 				"TargetQuantity": 999999,
