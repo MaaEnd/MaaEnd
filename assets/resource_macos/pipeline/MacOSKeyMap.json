@@ -794,14 +794,6 @@
             }
         }
     },
-    "__ScenePrivateWorldEnterMenuEmail": {
-        "action": {
-            "type": "ClickKey",
-            "param": {
-                "key": 40
-            }
-        }
-    },
     "__ScenePrivateWorldFactoryEnterMenuBluePrint": {
         "action": {
             "type": "ClickKey",
