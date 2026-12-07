@@ -1,0 +1,6 @@
+{
+    "InnkeepingOpenMenuFilterSuccess": {
+        // Scroll 可能会输入失败
+        "pre_delay": 1000
+    }
+}
