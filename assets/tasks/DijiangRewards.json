@@ -421,6 +421,7 @@
                 {
                     "name": "Yes",
                     "option": [
+                        "ReceiveClues",
                         "AutoStartExchange",
                         "ClueSetting"
                     ],
@@ -491,6 +492,98 @@
                 }
             ],
             "default_case": "Yes"
+        },
+        "ReceiveClues": {
+            "type": "switch",
+            "label": "$option.ReceiveClues.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "ReceiveCluesCount"
+                    ]
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "ReceptionRoomReceiveClues": {
+                            "enabled": false
+                        }
+                    }
+                }
+            ],
+            "default_case": "Yes"
+        },
+        "ReceiveCluesCount": {
+            "type": "select",
+            "label": "$option.ReceiveCluesCount.label",
+            "cases": [
+                {
+                    "name": "All",
+                    "label": "$option.ReceiveCluesCount.cases.All.label"
+                },
+                {
+                    "name": "1",
+                    "label": "$option.ReceiveCluesCount.cases.1.label",
+                    "pipeline_override": {
+                        "ReceptionRoomReceiveClickReceive": {
+                            "enabled": false
+                        },
+                        "ReceptionRoomReceiveCluesOpen": {
+                            "next": [
+                                "[JumpBack]ReceptionRoomReceiveLoading",
+                                "ReceptionRoomReceiveCluesOne",
+                                "ReceptionRoomReceiveExit"
+                            ]
+                        },
+                        "ReceptionRoomReceiveCluesOne": {
+                            "enabled": true,
+                            "max_hit": 1
+                        }
+                    }
+                },
+                {
+                    "name": "2",
+                    "label": "$option.ReceiveCluesCount.cases.2.label",
+                    "pipeline_override": {
+                        "ReceptionRoomReceiveClickReceive": {
+                            "enabled": false
+                        },
+                        "ReceptionRoomReceiveCluesOpen": {
+                            "next": [
+                                "[JumpBack]ReceptionRoomReceiveLoading",
+                                "ReceptionRoomReceiveCluesOne",
+                                "ReceptionRoomReceiveExit"
+                            ]
+                        },
+                        "ReceptionRoomReceiveCluesOne": {
+                            "enabled": true,
+                            "max_hit": 2
+                        }
+                    }
+                },
+                {
+                    "name": "3",
+                    "label": "$option.ReceiveCluesCount.cases.3.label",
+                    "pipeline_override": {
+                        "ReceptionRoomReceiveClickReceive": {
+                            "enabled": false
+                        },
+                        "ReceptionRoomReceiveCluesOpen": {
+                            "next": [
+                                "[JumpBack]ReceptionRoomReceiveLoading",
+                                "ReceptionRoomReceiveCluesOne",
+                                "ReceptionRoomReceiveExit"
+                            ]
+                        },
+                        "ReceptionRoomReceiveCluesOne": {
+                            "enabled": true,
+                            "max_hit": 3
+                        }
+                    }
+                }
+            ],
+            "default_case": "All"
         },
         "ClueSetting": {
             "type": "switch",

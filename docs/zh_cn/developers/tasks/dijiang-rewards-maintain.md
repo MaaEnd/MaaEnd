@@ -59,6 +59,8 @@
 
 自定义赠送线索，默认关闭，允许用户选择哪些线索应进行赠送，未被选中的线索将会进行保留。赠送逻辑沿用 `ReceptionRoomSendCluesClickSend` 的逻辑。
 
+接收好友赠送的线索由子选项 `ReceiveClues` 控制，默认开启，关闭时不打开接收线索面板（禁用入口节点 `ReceptionRoomReceiveClues`）。开启后由 `ReceiveCluesCount` 决定接收张数：默认 `All` 沿用原流程，用 `ReceptionRoomReceiveClickReceive` 点「全部接收」；选 `1`/`2`/`3` 时禁用该节点，改由 `ReceptionRoomReceiveCluesOne` 识别卡片上的线索名并点击该卡片，`max_hit` 等于所选张数，收满后退回 `ReceptionRoomReceiveExit`。该节点的 `roi` 覆盖整个卡片列表区，win32 与 ADB 共用一套。
+
 ### 制造舱
 
 进入后依次：领取产出 → 补货 → 使用助力 → 退出。维护重点在按钮识别稳定性，选项覆盖较少。制造舱助理由 `StageTaskSetting` → `使用助力` → `制造舱助力` 控制，关闭时禁用入口节点 `MFGCabinAssist`，整段助力流程不执行。
@@ -135,6 +137,8 @@ DijiangRewards
     │   │   └── RecoveryEmotionCabins      # 指定舱室，默认全选五个
     │   └── ManufacturingAssist        # 制造舱助力，关掉时禁用 MFGCabinAssist
     ├── ReceptionRoomStage         # 会客室
+    │   ├── ReceiveClues               # 接收赠送线索，默认开启
+    │   │   └── ReceiveCluesCount          # 接收数量：全部（默认）/ 1 / 2 / 3
     │   ├── AutoStartExchange          # 会客室是否主动开线索交流，默认开启
     │   │   └── WaitExchangeBeforeStart  # 线索齐全时等待当前交流结束；开启后展开 WaitExchangeBeforeStartThreshold
     │   └── ClueSetting                # 展开赠送规则（直接赠予 / 溢出后赠送 / 库存上限 / 赠送种类）
@@ -178,6 +182,7 @@ DijiangRewards
 | 进不了总控中枢 | `Entry.json`、SceneManager 跳转 |
 | 某阶段不执行、或阶段子选项不生效 | `StageTaskSetting` 下对应阶段开关（默认全开）；子选项只在所属 case 被选中时应用 |
 | 会客室不赠线索 | `ClueSetting=No` 默认覆盖是否与高级项一致 |
+| 只接收了固定张数就退出 | `接收赠送线索` → `接收数量`；限量模式禁用 `ReceptionRoomReceiveClickReceive`，改用 `ReceptionRoomReceiveCluesOne`（`max_hit` = 张数） |
 | 领奖后没再次种植 | `SelectToGrow=GrowAgain`；领奖关闭后的 next 链 |
 | 培养点错材料 | `SelectToGrowItems` 勾选范围、各 case 的五语言 `attach`、`GrowthChamberInitSelectTarget` 生成的精确白名单 |
 | 所有材料都不命中 | 是否未勾选材料而生成 `a^`；目标别名是否完整；初始化动作是否成功执行 |
