@@ -42,7 +42,8 @@ CreditShopping/
 1. 进入信用交易所页签；若不在商店则先导航（`GoToShop.json`），再[领取待收取信用](#领取信用)（`Credit/ClaimCredit.json`）。
 2. 勾选商品由[各档物品节点的 `attach`](#物品勾选)直接覆盖 `item_ids`，扫描前不再需要额外的初始化步骤。
 3. 每轮扫描当前货架，按固定优先级依次判断（`Flow/Scan.json` → `Flow/BuyAction.json`）：
-    - 某档目标商品[买不起](#买不起提示)：该档开了「自动获取信用点」且本轮还没补过 → 播报「正在前往帝江号获取信用点」并跳基建；补过之后、或没开这个开关 → 播报「信用点不足，无法购买目标物品」。
+    - 某档目标商品[买不起](#买不起提示) → 提示「信用点不足，无法购买目标物品」，随后回到扫描循环。
+    - 某档开启了「自动获取信用点」，且该档目标商品[买不起（信用不够）](#自动补信用) → 跳基建补信用后回来；未开启的档位不做此判断。
     - 是否命中[购买物品选项 1 / 2 / 3](#三档购买优先级) → 直接确认购买。
     - 当前信用是否[低于保留阈值](#保留信用点阈值) → 结束任务。
     - 刷新次数是否已用尽、[刷新前余额检查](#强制策略与刷新)是否命中。
@@ -95,19 +96,11 @@ CreditShopping/
 
 ### 买不起提示
 
-买不起的播报都在 `CreditShoppingScanItem.next` 里按顺序尝试，分三种情况：
+`CreditShoppingPriority{N}UnaffordableNotice`（`Flow/BuyAction.json`）在某档目标商品在架但买不起时给出提示。节点默认 `enabled: false`，由对应档位的「购买物品选项 N」开关在 `Yes` 分支里打开，所以关闭的档位不会提示。
 
-| 节点 | 触发条件 | 播报 |
-| --- | --- | --- |
-| `AutoGetCredits` | 该档开了自动补信用，且目标商品买不起 | 正在前往帝江号获取信用点 |
-| `CreditShoppingCreditInsufficientNotice` | 同上，但 `AutoGetCredits` 的 `max_hit` 已用尽 | 信用点不足，无法购买目标物品 |
-| `CreditShoppingPriority{N}UnaffordableNotice` | 该档没开自动补信用，且目标商品买不起 | 信用点不足，无法购买目标物品 |
+判据是该档的 `Item` + `CanNotAfford` + `DiscountCannotAfford` 三条子识别同时命中，与自动补信用的判据一致，因此没达到该档折扣要求的商品不会触发提示。命中后由 `focus` 打一条 `$task.CreditShopping.item_cannot_afford`，`next` 回到 `CreditShoppingScanItem` 继续扫描；`max_hit: 1` 保证每次任务每档最多提示一次。
 
-`AutoGetCredits` 命中后先经 `CreditShoppingAutoGetCreditsNotice` 播报，再由 `GoToNeedCredit` 跳基建；回到商店仍买不起时 `AutoGetCredits` 已被 `max_hit: 1` 跳过，轮到 `CreditShoppingCreditInsufficientNotice` 打提示。所以一轮任务里只去一次基建，之后只提示。
-
-档位提示节点（`Flow/BuyAction.json`）默认 `enabled: false`，由该档「自动获取信用点」的 `No` 分支打开——开着自动补信用时由 `CreditShoppingCreditInsufficientNotice` 负责，避免同一句播报出现两次。
-
-判据是该档的 `Item` + `CanNotAfford` + `DiscountCannotAfford` 三条子识别同时命中，没达到该档折扣要求的商品不会触发提示。三个播报节点都是 `max_hit: 1`，一轮任务里每档最多一句。提示节点必须写成出现在 `CreditShoppingScanItem.next` 里的独立节点：只给 `CanNotAfford` 加 `focus` 不会生效，`And` / `Or` 的子识别由 `Recognizer` 直接执行，不经过节点回调。
+提示节点必须写成出现在 `CreditShoppingScanItem.next` 里的独立节点。只给 `CanNotAfford` 加 `focus` 不会生效：`And` / `Or` 的子识别由 `Recognizer` 直接执行，不经过节点回调，依附在子识别上的 `focus` 不会被发出。
 
 ### 保留信用点阈值
 
@@ -124,7 +117,7 @@ CreditShopping/
 3. 可赠送的线索库存下限由 `CreditShoppingClueStockLimit` 控制（默认保留 2 个，即库存 ≥ 3 才送）。
 4. 「快速赠予重复线索」由 `CreditShoppingQuickGiveDuplicateClues` 控制（默认关；开启后进入赠予界面优先一键赠送）。
 
-播报与跳转拆成两个节点：`CreditShoppingAutoGetCreditsNotice` 只做 `DirectHit` + `DoNothing` 播报；`GoToNeedCredit` 只负责跳转，靠 `max_hit: 1` 限制一次，不要把 `focus` 挂回它。补完信用回到商店仍买不起时，由 `CreditShoppingCreditInsufficientNotice` 播报信用点不足。
+播报与跳转拆成两个节点：`CreditShoppingAutoGetCreditsNotice` 只做 `DirectHit` + `DoNothing` 播报，「信用点不足」由各档的买不起提示负责，这里不重复；`GoToNeedCredit` 只负责跳转，靠 `max_hit: 1` 限制一次，不要把 `focus` 挂回它。
 
 三档各自独立开关；刷新费不足**不会**触发补信用（旧版 `RefreshGetCredits` 已移除）。
 

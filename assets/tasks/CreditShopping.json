@@ -202,6 +202,9 @@
                     "pipeline_override": {
                         "CreditShoppingBuyPriority1": {
                             "enabled": true
+                        },
+                        "CreditShoppingPriority1UnaffordableNotice": {
+                            "enabled": true
                         }
                     }
                 },
@@ -272,9 +275,6 @@
                                     ]
                                 }
                             }
-                        },
-                        "CreditShoppingPriority1UnaffordableNotice": {
-                            "enabled": true
                         }
                     }
                 }
@@ -665,6 +665,9 @@
                     "pipeline_override": {
                         "CreditShoppingBuyPriority2": {
                             "enabled": true
+                        },
+                        "CreditShoppingPriority2UnaffordableNotice": {
+                            "enabled": true
                         }
                     }
                 },
@@ -735,9 +738,6 @@
                                     ]
                                 }
                             }
-                        },
-                        "CreditShoppingPriority2UnaffordableNotice": {
-                            "enabled": true
                         }
                     }
                 }
@@ -1140,6 +1140,9 @@
                     "pipeline_override": {
                         "CreditShoppingBuyPriority3": {
                             "enabled": true
+                        },
+                        "CreditShoppingPriority3UnaffordableNotice": {
+                            "enabled": true
                         }
                     }
                 },
@@ -1210,9 +1213,6 @@
                                     ]
                                 }
                             }
-                        },
-                        "CreditShoppingPriority3UnaffordableNotice": {
-                            "enabled": true
                         }
                     }
                 }

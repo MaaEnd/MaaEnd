@@ -42,7 +42,8 @@ Other related files:
 1. Enter the credit exchange tab; if not in the shop, navigate first (`GoToShop.json`), then [claim pending credits](#claiming-credits) (`Credit/ClaimCredit.json`).
 2. Selected items are applied directly to `item_ids` through each tier item node's [`attach`](#item-selection), so no separate initialization step runs before the scan loop.
 3. In each round, scan the current shelf and evaluate in a fixed priority order (`Flow/Scan.json` → `Flow/BuyAction.json`):
-    - A tier's target item [is unaffordable](#unaffordable-notice): if the tier has "Automatically collect credits" enabled and this run has not replenished yet → announce "Heading to the Dijiang reception room to collect credits" and jump to base; after that, or when the switch is off → announce "Not enough credits to buy the target item".
+    - A tier's target item [is unaffordable](#unaffordable-notice) → log "Not enough credits to buy the target item", then return to the scan loop.
+    - A tier has "Automatically collect credits" enabled and its target item [is unaffordable (not enough credit)](#automatic-credit-replenishment) → jump to base to replenish credit and return; tiers with it disabled skip this check.
     - Whether it matches [Purchase Item Option 1 / 2 / 3](#three-tier-purchase-priority) → confirm purchase directly.
     - Whether the current credit is [below the reserve threshold](#credit-point-reserve-threshold) → end the task.
     - Whether refresh attempts are exhausted, and whether the [balance check before refreshing](#force-strategy-and-refresh) hits.
@@ -95,19 +96,11 @@ Only after all three tiers fail to match does the unified reserve threshold node
 
 ### Unaffordable Notice
 
-All unaffordable announcements are tried in order from `CreditShoppingScanItem.next`, in three cases:
+`CreditShoppingPriority{N}UnaffordableNotice` (`Flow/BuyAction.json`) reports when a tier's target item is on the shelf but unaffordable. The node defaults to `enabled: false` and is turned on by that tier's "Purchase Item Option N" switch in its `Yes` case, so a disabled tier never reports.
 
-| Node | Trigger | Announcement |
-| --- | --- | --- |
-| `AutoGetCredits` | The tier has automatic credit replenishment on and its target item is unaffordable | Heading to the Dijiang reception room to collect credits |
-| `CreditShoppingCreditInsufficientNotice` | Same as above, but `AutoGetCredits` has exhausted its `max_hit` | Not enough credits to buy the target item |
-| `CreditShoppingPriority{N}UnaffordableNotice` | The tier has automatic credit replenishment off and its target item is unaffordable | Not enough credits to buy the target item |
+The criteria are the tier's `Item` + `CanNotAfford` + `DiscountCannotAfford` sub-recognitions hitting together, the same criteria used for automatic credit replenishment; an item that fails that tier's discount requirement therefore does not trigger the notice. On a hit, `focus` logs `$task.CreditShopping.item_cannot_afford` and `next` returns to `CreditShoppingScanItem` to keep scanning; `max_hit: 1` limits it to one notice per tier per task run.
 
-On a hit, `AutoGetCredits` announces through `CreditShoppingAutoGetCreditsNotice` and then `GoToNeedCredit` jumps to base. If the item is still unaffordable after coming back, `AutoGetCredits` is already skipped by `max_hit: 1`, so `CreditShoppingCreditInsufficientNotice` announces instead. A single task run therefore goes to base at most once and only announces afterwards.
-
-The per-tier notice node (`Flow/BuyAction.json`) defaults to `enabled: false` and is turned on by that tier's "Automatically collect credits" `No` case — with replenishment on, `CreditShoppingCreditInsufficientNotice` covers it, so the same sentence is not announced twice.
-
-The criteria are the tier's `Item` + `CanNotAfford` + `DiscountCannotAfford` sub-recognitions hitting together, so an item that fails that tier's discount requirement never triggers a notice. All three announcing nodes use `max_hit: 1`, i.e. at most one sentence per tier per task run. The notice must be a standalone node listed in `CreditShoppingScanItem.next`: adding `focus` to `CanNotAfford` alone does nothing, because `And` / `Or` sub-recognitions are executed by `Recognizer` directly without node callbacks.
+The notice must be a standalone node listed in `CreditShoppingScanItem.next`. Adding `focus` to `CanNotAfford` alone does nothing: `And` / `Or` sub-recognitions are executed by `Recognizer` directly without node callbacks, so a `focus` attached to a sub-recognition is never emitted.
 
 ### Credit Point Reserve Threshold
 
@@ -124,7 +117,7 @@ If a tier has "Automatically collect credits" enabled, and the tier's unaffordab
 3. The inventory lower limit for gift-able clues is controlled by `CreditShoppingClueStockLimit` (default is to keep 2, i.e., only gift if inventory ≥ 3).
 4. "Give Away All Duplicates" is controlled by `CreditShoppingQuickGiveDuplicateClues` (off by default; when on, prefer the one-click action after entering the Send Clues screen).
 
-Announcement and jump are split into two nodes: `CreditShoppingAutoGetCreditsNotice` only announces (`DirectHit` + `DoNothing`), while `GoToNeedCredit` only performs the jump and is limited to one hit by `max_hit: 1`. Do not move `focus` back onto `GoToNeedCredit`. If the target item is still unaffordable after replenishing, `CreditShoppingCreditInsufficientNotice` announces that credits are insufficient.
+Announcement and jump are split into two nodes: `CreditShoppingAutoGetCreditsNotice` only announces (`DirectHit` + `DoNothing`), and "not enough credits" is left to the per-tier unaffordable notice so it is not announced twice; `GoToNeedCredit` only performs the jump and is limited to one hit by `max_hit: 1`. Do not move `focus` back onto `GoToNeedCredit`.
 
 Each tier has its own independent switch; insufficient refresh cost **will not** trigger credit replenishment (the old `RefreshGetCredits` has been removed).
 
