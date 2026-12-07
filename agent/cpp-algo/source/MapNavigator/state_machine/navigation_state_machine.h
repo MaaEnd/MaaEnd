@@ -52,6 +52,8 @@ struct Navigator
     std::vector<uint32_t> rope_off {};
     // 本次导航封禁的动力竹筏实体 uid
     std::vector<uint32_t> boat_off {};
+    // 本次导航封禁的升降梯实体 uid
+    std::vector<uint32_t> lifter_off {};
     // 走过换路、恢复、丢定位或落水的导航不记到达面
     bool recovered = false;
 
@@ -61,6 +63,7 @@ struct Navigator
     ObstacleDeviceRecovery device_recovery {};
     std::unique_ptr<RoiTemplateScanner> zipline_mount_scanner {};
     std::unique_ptr<RoiTemplateScanner> boat_board_scanner {};
+    std::unique_ptr<RoiTemplateScanner> lifter_prompt_scanner {};
     std::optional<FrameSinks> frame_sinks {};
 };
 

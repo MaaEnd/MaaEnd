@@ -759,13 +759,36 @@ export function parseMapNavigatorLog(text, sourceName = "maafw.log") {
         dropped: null,
         position: null,
       });
+    } else if (line.includes("Lifter ride abandoned; handing off to replan without this lifter.")) {
+      const reason = valueOf(line, "reason") || "";
+      appendLogItem(current, "incidents", {
+        kind: "lifter-abandoned",
+        timestamp: timestampOf(line),
+        reason,
+        text: reason ? `放弃升降梯（${reason}）` : "运行时放弃了升降梯",
+        detail: valueOf(line, "lifter_uid") ? `lifter_uid=${valueOf(line, "lifter_uid")}` : "",
+        dropped: null,
+        position: null,
+      });
+    } else if (line.includes("Recovery timed out approaching a lifter button; dropping this lifter and replanning.")) {
+      const lifterUid = valueOf(line, "waypoint.lifter_ride->lifter_uid");
+      appendLogItem(current, "incidents", {
+        kind: "lifter-abandoned",
+        timestamp: timestampOf(line),
+        reason: "recovery_timeout",
+        text: "放弃升降梯（走向按钮时脱困超时）",
+        detail: lifterUid ? `lifter_uid=${lifterUid}` : "",
+        dropped: null,
+        position: null,
+      });
     }
 
     if (line.includes("Phase transition.")) {
       if (
         line.includes("[to_phase_name=Navigate]") ||
         line.includes("[to_phase_name=WaitZipline]") ||
-        line.includes("[to_phase_name=WaitBoat]")
+        line.includes("[to_phase_name=WaitBoat]") ||
+        line.includes("[to_phase_name=WaitLifter]")
       )
         current._executionStarted = true;
       current._planning = false;

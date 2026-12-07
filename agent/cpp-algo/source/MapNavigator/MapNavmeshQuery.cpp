@@ -1,6 +1,7 @@
 #include "MapNavmeshQuery.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -366,6 +367,7 @@ json::object build_route(QueryContext* context, const QueryParam& param)
     const float floor_y = floor_or_none(param.floor_y);
     const std::vector<uint32_t> no_rope_off;
     const std::vector<uint32_t> no_boat_off;
+    const std::vector<uint32_t> no_lifter_off;
     const navmesh::recast::RecastPlanRequest request {
         .zone_name = zone->name,
         .start = start,
@@ -381,7 +383,8 @@ json::object build_route(QueryContext* context, const QueryParam& param)
         request,
         nullptr,
         param.rope_interact_text.empty() ? nullptr : &no_rope_off,
-        &no_boat_off);
+        &no_boat_off,
+        &no_lifter_off);
 
     if (!plan.ok) {
         return json::object {
@@ -471,6 +474,30 @@ json::object build_route(QueryContext* context, const QueryParam& param)
             });
     }
     debug["planned_boats"] = std::move(planned_boats);
+    json::array planned_lifters;
+    for (const navmesh::LifterRide& lifter : plan.lifters) {
+        json::array door_path;
+        for (const navmesh::WorldPoint& p : lifter.door_path) {
+            door_path.emplace_back(json::array { p.x, p.y });
+        }
+        planned_lifters.emplace_back(
+            json::object {
+                { "index", lifter.index },
+                { "lifter_uid", lifter.lifter_uid },
+                { "flags", lifter.flags },
+                { "bottom_key", lifter.bottom_key },
+                { "top_key", lifter.top_key },
+                { "door_path", std::move(door_path) },
+                { "board_anchor", json::array { lifter.board_anchor.x, lifter.board_anchor.y } },
+                { "arrive_anchor", json::array { lifter.arrive_anchor.x, lifter.arrive_anchor.y } },
+                { "box_r", lifter.box_r },
+                { "bottom_height", lifter.bottom_height },
+                { "top_height", lifter.top_height },
+                { "call_s", lifter.call_s },
+                { "ride_s", lifter.ride_s },
+            });
+    }
+    debug["planned_lifters"] = std::move(planned_lifters);
     for (const auto& warning : plan.debug.warnings) {
         debug["warnings"].as_array().emplace_back(warning);
     }
@@ -672,6 +699,7 @@ struct PreviewSegments
     json::array zipline_segments;
     json::array rope_segments;
     json::array boat_segments;
+    json::array lifter_segments;
     std::string error;
 };
 
@@ -683,6 +711,7 @@ PreviewSegments collect_preview_segments(const std::vector<mapnavigator::Waypoin
     json::array zipline_segments;
     json::array rope_segments;
     json::array boat_segments;
+    json::array lifter_segments;
     append_distinct(&all_points, start);
     append_distinct(&current_walk, start);
 
@@ -729,6 +758,32 @@ PreviewSegments collect_preview_segments(const std::vector<mapnavigator::Waypoin
             ++index;
             continue;
         }
+        if (waypoint.lifter_ride && index + 1 < expanded.size()) {
+            flush_walk(&current_walk, &walk_segments);
+            const mapnavigator::Waypoint& landing = expanded[index + 1];
+            const mapnavigator::LifterRideInfo& ride = *waypoint.lifter_ride;
+            json::array door_path;
+            for (const std::array<double, 2>& p : ride.door_path) {
+                door_path.emplace_back(json::array { p[0], p[1] });
+            }
+            lifter_segments.emplace_back(
+                json::object {
+                    { "from", json::array { point.x, point.y } },
+                    { "to", json::array { landing.x, landing.y } },
+                    { "door_path", std::move(door_path) },
+                    { "board_anchor", json::array { ride.board_anchor_x, ride.board_anchor_y } },
+                    { "to_height", landing.target_deck_y ? json::value(*landing.target_deck_y) : json::value() },
+                    { "lifter_uid", ride.lifter_uid },
+                    { "bottom_key", ride.bottom_key },
+                    { "top_key", ride.top_key },
+                    { "call_s", ride.call_s },
+                    { "ride_s", ride.ride_s },
+                });
+            append_distinct(&all_points, { .x = landing.x, .y = landing.y });
+            append_distinct(&current_walk, { .x = landing.x, .y = landing.y });
+            ++index;
+            continue;
+        }
 
         if (waypoint.action != mapnavigator::ActionType::ZIPLINE) {
             continue;
@@ -767,6 +822,7 @@ PreviewSegments collect_preview_segments(const std::vector<mapnavigator::Waypoin
         .zipline_segments = std::move(zipline_segments),
         .rope_segments = std::move(rope_segments),
         .boat_segments = std::move(boat_segments),
+        .lifter_segments = std::move(lifter_segments),
     };
 }
 
@@ -819,6 +875,7 @@ json::object build_route_preview(const QueryParam& query)
         { "zipline_segments", std::move(segments.zipline_segments) },
         { "rope_segments", std::move(segments.rope_segments) },
         { "boat_segments", std::move(segments.boat_segments) },
+        { "lifter_segments", std::move(segments.lifter_segments) },
         { "diagnostics", std::move(diagnostic_items) },
         { "expanded_waypoints", expanded.size() },
         { "zipline",

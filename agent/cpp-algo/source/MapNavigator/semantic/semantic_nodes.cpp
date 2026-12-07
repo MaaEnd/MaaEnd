@@ -9,6 +9,7 @@
 
 #include "../boat/boat_action.h"
 #include "../control/motion_controller.h"
+#include "../lifter/lifter_action.h"
 #include "../navi_config.h"
 #include "../navi_time.h"
 #include "../process_state.h"
@@ -129,6 +130,12 @@ Result arrive_async_interact(Navigator* nav, const Waypoint& waypoint, const std
         LogWarn << "Action: INTERACT prompt still missing in rec mode." << VAR(actual_distance) << VAR(waypoint.interact_text_node);
         return Failure("interact_prompt_missing", "Interact prompt not recognized on the point.");
     }
+    if (waypoint.lifter_ride) {
+        const LifterRideInfo ride = *waypoint.lifter_ride;
+        const TimePoint called_at = recognized ? std::chrono::steady_clock::now() : TimePoint {};
+        CompleteArrival(nav, waypoint, node_idx, "lifter_button_arrived");
+        return lifter_action::StartLifterRide(nav, ride, called_at);
+    }
     if (!waypoint.rope_ride) {
         CompleteArrival(nav, waypoint, node_idx, "async_interact_completed");
         return Handled();
@@ -189,6 +196,8 @@ Result TickWaitPhase(Navigator* nav, NaviPhase phase)
         return TickRopeRide(nav);
     case NaviPhase::WaitBoat:
         return boat_action::TickBoatRide(nav);
+    case NaviPhase::WaitLifter:
+        return lifter_action::TickLifterRide(nav);
     case NaviPhase::Bootstrap:
     case NaviPhase::Navigate:
     case NaviPhase::Finished:

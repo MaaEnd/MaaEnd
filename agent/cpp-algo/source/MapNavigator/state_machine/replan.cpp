@@ -70,7 +70,7 @@ bool apply_overlay_to_anchor(
         {
             .start = start,
             .start_floor_y = WalkedFloorY(*nav->session, *nav->position),
-            .start_deck_y = LandedTowerDeckY(*nav->session, *nav->position),
+            .start_deck_y = LandedDeckY(*nav->session, *nav->position),
             .goal = goal,
             .goal_deck_y = anchor.target_deck_y,
             .zone_floor_y = nav->position->zone_floor_y,
@@ -236,6 +236,7 @@ NaviParam make_replan_param(const Navigator* nav, const std::vector<Waypoint>& a
     replan_param.zipline_standing_tower = ZiplineTowerUnderfoot(nav->runtime_state.zipline_ride);
     replan_param.rope_off.insert(replan_param.rope_off.end(), nav->rope_off.begin(), nav->rope_off.end());
     replan_param.boat_off.insert(replan_param.boat_off.end(), nav->boat_off.begin(), nav->boat_off.end());
+    replan_param.lifter_off.insert(replan_param.lifter_off.end(), nav->lifter_off.begin(), nav->lifter_off.end());
     replan_param.path.assign(authored.begin() + static_cast<std::ptrdiff_t>(slice_begin), authored.end());
     return replan_param;
 }
@@ -265,7 +266,7 @@ bool try_replan_remaining_authored_route(Navigator* nav, const char* reason)
         nav->maa_context,
         nullptr,
         &nav->runtime_state.virtual_no_go,
-        LandedTowerDeckY(*nav->session, *nav->position));
+        LandedDeckY(*nav->session, *nav->position));
     resume_after_planning(nav, expand_started_at);
     if (!expanded || replanned.empty()) {
         LogWarn << "Authored route replan failed to expand the remaining route." << VAR(reason) << VAR(slice_begin)
@@ -301,9 +302,9 @@ bool try_replan_remaining_authored_route(Navigator* nav, const char* reason)
     return true;
 }
 
-bool reexpand_boat_route(Navigator* nav, const char* reason)
+bool reexpand_ride_route(Navigator* nav, const char* reason)
 {
-    if (!RouteAheadHasBoatRide(*nav->session)) {
+    if (!RouteAheadHasBoatRide(*nav->session) && !RouteAheadHasLifterRide(*nav->session)) {
         return false;
     }
     if (!try_replan_remaining_authored_route(nav, reason)) {
@@ -532,6 +533,27 @@ bool AbandonBoat(Navigator* nav, uint32_t raft_uid)
     return true;
 }
 
+bool AbandonLifter(Navigator* nav, uint32_t lifter_uid)
+{
+    if (lifter_uid != 0) {
+        nav->lifter_off.push_back(lifter_uid);
+    }
+    MarkRecovered(nav);
+    LogWarn << "Lifter unavailable; re-expanding the remaining route without this lifter." << VAR(lifter_uid) << VAR(nav->position->x)
+            << VAR(nav->position->y) << VAR(nav->lifter_off.size());
+    if (!try_replan_remaining_authored_route(nav, "lifter_unavailable")) {
+        return FailNavigation(
+            nav,
+            "lifter_unavailable",
+            "Lifter ride could not be completed and the remaining route could not be re-expanded without this lifter.",
+            0.0,
+            0.0,
+            0);
+    }
+    semantic_nodes::SelectPhaseOrFinishRoute(nav, "lifter_unavailable");
+    return true;
+}
+
 bool HandleDynamicReplanRequest(Navigator* nav, const char* reason)
 {
     NoteFailure(&nav->failure_trail, std::chrono::steady_clock::now(), std::string("replan ") + reason);
@@ -542,7 +564,7 @@ bool HandleDynamicReplanRequest(Navigator* nav, const char* reason)
     if (TryApplyDynamicOverlayToNextAnchor(nav, reason)) {
         return true;
     }
-    if (reexpand_boat_route(nav, reason)) {
+    if (reexpand_ride_route(nav, reason)) {
         return true;
     }
 

@@ -46,6 +46,8 @@ struct BaseNavRouteRequest
     std::optional<std::vector<uint32_t>> rope_off;
     // 为空表示不用动力竹筏, 有值时列出用不了的竹筏实体 uid
     std::optional<std::vector<uint32_t>> boat_off;
+    // 为空表示不用升降梯, 有值时列出用不了的升降梯实体 uid
+    std::optional<std::vector<uint32_t>> lifter_off;
 };
 
 enum class BaseNavRouteStatus

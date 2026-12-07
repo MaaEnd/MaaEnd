@@ -305,12 +305,16 @@ bool TickPhase(Navigator* nav, NaviPhase phase)
     case NaviPhase::WaitFind:
     case NaviPhase::WaitJumpPad:
     case NaviPhase::WaitRope:
-    case NaviPhase::WaitBoat: {
+    case NaviPhase::WaitBoat:
+    case NaviPhase::WaitLifter: {
         ResetStallCounters(&nav->runtime_state.flow);
         ForgetDeviceObservation(&nav->device_recovery);
         const semantic_nodes::Result semantic_result = semantic_nodes::TickWaitPhase(nav, phase);
         if (semantic_result.boat_unavailable != 0) {
             return AbandonBoat(nav, semantic_result.boat_unavailable);
+        }
+        if (semantic_result.lifter_unavailable != 0) {
+            return AbandonLifter(nav, semantic_result.lifter_unavailable);
         }
         if (semantic_result.request_failure) {
             return FailNavigation(nav, semantic_result.failure_reason, semantic_result.failure_log_message, 0.0, 0.0, 0);

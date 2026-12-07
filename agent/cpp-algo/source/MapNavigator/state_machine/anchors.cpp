@@ -114,7 +114,7 @@ std::optional<DynamicAnchor> ResolveReachableNavmeshAnchor(
             {
                 .start = start,
                 .start_floor_y = walked_floor_y,
-                .start_deck_y = LandedTowerDeckY(session, position),
+                .start_deck_y = LandedDeckY(session, position),
                 .goal = goal,
                 .goal_deck_y = waypoint.target_deck_y,
                 .zone_floor_y = position.zone_floor_y,

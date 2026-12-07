@@ -251,6 +251,69 @@ bool parse_boats(std::vector<FieldsBoatRec>* recs, std::vector<FieldsLinkZone>* 
     return true;
 }
 
+// FLFT 段: 头 16 B, 区索引 zone_count × 12 B, 记录 count × 120 B
+constexpr size_t kLifterHeaderSize = 16;
+constexpr size_t kLifterZoneSize = 12;
+constexpr size_t kLifterRecSize = 120;
+constexpr uint16_t kLifterRecVersion = 1;
+
+bool parse_lifters(std::vector<FieldsLifterRec>* recs, std::vector<FieldsLinkZone>* zones, const uint8_t* p, size_t len)
+{
+    if (len < kLifterHeaderSize) {
+        LogError << "Fields lifter section is truncated." << VAR(len);
+        return false;
+    }
+    const uint32_t count = peek_u32(p);
+    const uint16_t ver = peek_u16(p + 4);
+    const uint32_t zone_count = peek_u32(p + 8);
+    if (ver != kLifterRecVersion) {
+        LogError << "Fields lifter record version mismatch." << VAR(ver) << VAR(kLifterRecVersion);
+        return false;
+    }
+    const uint64_t want =
+        kLifterHeaderSize + static_cast<uint64_t>(zone_count) * kLifterZoneSize + static_cast<uint64_t>(count) * kLifterRecSize;
+    if (want != len) {
+        LogError << "Fields lifter section size does not match its record count." << VAR(len) << VAR(want);
+        return false;
+    }
+    const uint8_t* zp = p + kLifterHeaderSize;
+    const uint8_t* rp = zp + static_cast<size_t>(zone_count) * kLifterZoneSize;
+    zones->resize(zone_count);
+    for (uint32_t i = 0; i < zone_count; ++i) {
+        const uint8_t* e = zp + static_cast<size_t>(i) * kLifterZoneSize;
+        FieldsLinkZone& z = (*zones)[i];
+        z.zone_id = peek_u16(e);
+        z.first = peek_u32(e + 4);
+        z.len = peek_u32(e + 8);
+        if (z.first > count || z.len > count - z.first) {
+            LogError << "Fields lifter zone index is out of bounds." << VAR(z.zone_id) << VAR(z.first) << VAR(z.len) << VAR(count);
+            return false;
+        }
+    }
+    recs->resize(count);
+    for (uint32_t i = 0; i < count; ++i) {
+        const uint8_t* e = rp + static_cast<size_t>(i) * kLifterRecSize;
+        FieldsLifterRec& r = (*recs)[i];
+        r.lifter_uid = peek_u32(e);
+        r.button_uid = peek_u32(e + 4);
+        r.flags = peek_u32(e + 8);
+        r.bottom_key = e[12];
+        r.top_key = e[13];
+        r.button_stand = peek_link_side(e + 16);
+        r.top_landing = peek_link_side(e + 40);
+        r.board_shore = peek_link_side(e + 64);
+        r.board_anchor_x = peek_f32(e + 88);
+        r.board_anchor_y = peek_f32(e + 92);
+        r.arrive_anchor_x = peek_f32(e + 96);
+        r.arrive_anchor_y = peek_f32(e + 100);
+        r.box_r_px = peek_f32(e + 104);
+        r.cost_px = peek_f32(e + 108);
+        r.call_s = peek_f32(e + 112);
+        r.ride_s = peek_f32(e + 116);
+    }
+    return true;
+}
+
 // FOPN 段: 头 16 B, 区索引 zone_count × 12 B, 记录 count × 16 B, 区内按 (gy, gx, h 位模式) 升序
 constexpr size_t kOpenHeaderSize = 16;
 constexpr size_t kOpenZoneSize = 12;
@@ -562,6 +625,13 @@ bool LoadFieldsPack(FieldsPack* pack, const std::filesystem::path& path, const B
             return false;
         }
     }
+    pack->lifters.clear();
+    pack->lifter_zones.clear();
+    if (const auto it = secs.find("FLFT"); it != secs.end()) {
+        if (!parse_lifters(&pack->lifters, &pack->lifter_zones, it->second.p, it->second.len)) {
+            return false;
+        }
+    }
     const Sec con = secs["FCON"];
     const std::vector<uint8_t> want = expected_const();
     if (con.len != kConstSize || std::memcmp(con.p, want.data(), kConstSize) != 0) {
@@ -736,6 +806,17 @@ std::span<const FieldsBoatRec> FieldsBoatsOfZone(const FieldsPack& pack, uint16_
     for (const FieldsLinkZone& z : pack.boat_zones) {
         if (z.zone_id == zone_id) {
             return z.len == 0 ? std::span<const FieldsBoatRec> {} : std::span<const FieldsBoatRec>(pack.boats.data() + z.first, z.len);
+        }
+    }
+    return {};
+}
+
+std::span<const FieldsLifterRec> FieldsLiftersOfZone(const FieldsPack& pack, uint16_t zone_id)
+{
+    for (const FieldsLinkZone& z : pack.lifter_zones) {
+        if (z.zone_id == zone_id) {
+            return z.len == 0 ? std::span<const FieldsLifterRec> {}
+                              : std::span<const FieldsLifterRec>(pack.lifters.data() + z.first, z.len);
         }
     }
     return {};

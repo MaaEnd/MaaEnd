@@ -222,6 +222,9 @@ TickStep pass_arrived_waypoints(Navigator* nav, NavigateTick* tick)
         if (arrival_result.boat_unavailable != 0) {
             return EndTickWith(AbandonBoat(nav, arrival_result.boat_unavailable));
         }
+        if (arrival_result.lifter_unavailable != 0) {
+            return EndTickWith(AbandonLifter(nav, arrival_result.lifter_unavailable));
+        }
         if (arrival_result.request_failure) {
             return EndTickWith(FailNavigation(
                 nav,

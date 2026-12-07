@@ -494,6 +494,10 @@
                             "boat": {
                                 "type": "boolean",
                                 "default": true
+                            },
+                            "lifter": {
+                                "type": "boolean",
+                                "default": true
                             }
                         }
                     }
