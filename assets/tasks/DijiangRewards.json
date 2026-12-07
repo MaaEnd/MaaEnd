@@ -421,8 +421,8 @@
                 {
                     "name": "Yes",
                     "option": [
-                        "ReceiveClues",
                         "AutoStartExchange",
+                        "ReceiveClues",
                         "ClueSetting"
                     ],
                     "pipeline_override": {

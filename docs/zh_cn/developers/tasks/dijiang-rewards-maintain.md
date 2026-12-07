@@ -137,10 +137,10 @@ DijiangRewards
     │   │   └── RecoveryEmotionCabins      # 指定舱室，默认全选五个
     │   └── ManufacturingAssist        # 制造舱助力，关掉时禁用 MFGCabinAssist
     ├── ReceptionRoomStage         # 会客室
-    │   ├── ReceiveClues               # 接收赠送线索，默认开启
-    │   │   └── ReceiveCluesCount          # 接收数量：全部（默认）/ 1 / 2 / 3
     │   ├── AutoStartExchange          # 会客室是否主动开线索交流，默认开启
     │   │   └── WaitExchangeBeforeStart  # 线索齐全时等待当前交流结束；开启后展开 WaitExchangeBeforeStartThreshold
+    │   ├── ReceiveClues               # 接收赠送线索，默认开启
+    │   │   └── ReceiveCluesCount          # 接收数量：全部（默认）/ 1 / 2 / 3
     │   └── ClueSetting                # 展开赠送规则（直接赠予 / 溢出后赠送 / 库存上限 / 赠送种类）
     │       ├── SendCluesDirect
     │       ├── ClueSend               # 线索最多赠送的数量

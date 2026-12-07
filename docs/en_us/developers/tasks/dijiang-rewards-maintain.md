@@ -137,10 +137,10 @@ DijiangRewards
     │   │   └── RecoveryEmotionCabins      # Cabins to include; all five by default
     │   └── ManufacturingAssist        # MFG Cabin assist; off disables MFGCabinAssist
     ├── ReceptionRoomStage
-    │   ├── ReceiveClues               # Receive gifted clues, on by default
-    │   │   └── ReceiveCluesCount          # Receive count: All (default) / 1 / 2 / 3
     │   ├── AutoStartExchange          # Whether the Reception Room actively starts clue exchange; on by default
     │   │   └── WaitExchangeBeforeStart  # Wait when all clues are placed; Yes expands WaitExchangeBeforeStartThreshold
+    │   ├── ReceiveClues               # Receive gifted clues, on by default
+    │   │   └── ReceiveCluesCount          # Receive count: All (default) / 1 / 2 / 3
     │   └── ClueSetting                # Expands the sending rules (direct send / send excess / stock limit / clue types)
     │       ├── SendCluesDirect
     │       ├── ClueSend               # Max clue send limit
