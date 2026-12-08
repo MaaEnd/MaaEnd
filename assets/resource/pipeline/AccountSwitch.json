@@ -134,23 +134,7 @@
                     "로그아웃하시겠"
                 ]
             },
-            {
-                "recognition": {
-                    "type": "TemplateMatch",
-                    "param": {
-                        "roi": [
-                            350,
-                            350,
-                            550,
-                            100
-                        ],
-                        "template": [
-                            "AccountSwitch/ConfirmButton.png"
-                        ],
-                        "threshold": 0.9
-                    }
-                }
-            }
+            "__AccountSwitchLogoutConfirmButton"
         ],
         "box_index": 1,
         "pre_wait_freezes": 200,
@@ -162,6 +146,24 @@
             "[JumpBack][Anchor]MouseMoveResetAnchor",
             "__AccountSwitchAtLoginScreenDialogShow"
         ]
+    },
+    "__AccountSwitchLogoutConfirmButton": {
+        "desc": "确认登出弹窗的确认按钮",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    350,
+                    350,
+                    550,
+                    100
+                ],
+                "template": [
+                    "AccountSwitch/ConfirmButton.png"
+                ],
+                "threshold": 0.9
+            }
+        }
     },
     "__AccountSwitchClickDropdown": {
         "desc": "点击账号下拉按钮",

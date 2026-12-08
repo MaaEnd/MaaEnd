@@ -1,54 +1,15 @@
 {
-    // ADB 登录界面的登出确认弹窗比 PC 更低：「确认」按钮的对勾位于 y≈437~459。
-    // 基础节点的模板 ROI [350,350,550,100] 下边界到 450，会把模板截断，
-    // ADB 上 TemplateMatch 最高仅 0.46（阈值 0.9），And 恒失败导致点不到「确认」。
-    // 这里把模板 ROI 下移覆盖按钮整行，并对勾图标改用 resource_adb/image 下的 ADB 版模板。
-    "__AccountSwitchLogoutConfirm": {
-        "recognition": "And",
-        "all_of": [
-            {
-                "recognition": "OCR",
+    // ADB 登出确认弹窗比 PC 低，确认按钮位于 y≈437~459，下移 ROI 避免截断模板
+    "__AccountSwitchLogoutConfirmButton": {
+        "recognition": {
+            "param": {
                 "roi": [
                     350,
-                    250,
+                    400,
                     550,
-                    202
-                ],
-                "expected": [
-                    "确认退出",
-                    "確定登出",
-                    "(?i)Log out of",
-                    "ログアウトします",
-                    "로그아웃하시겠"
+                    120
                 ]
-            },
-            {
-                "recognition": {
-                    "type": "TemplateMatch",
-                    "param": {
-                        "roi": [
-                            350,
-                            400,
-                            550,
-                            120
-                        ],
-                        "template": [
-                            "AccountSwitch/ConfirmButton.png"
-                        ],
-                        "threshold": 0.9
-                    }
-                }
             }
-        ],
-        "box_index": 1,
-        "pre_wait_freezes": 200,
-        "action": "Click",
-        "anchor": {
-            "MouseMoveResetAnchor": "MouseMoveReset"
-        },
-        "next": [
-            "[JumpBack][Anchor]MouseMoveResetAnchor",
-            "__AccountSwitchAtLoginScreenDialogShow"
-        ]
+        }
     }
 }
