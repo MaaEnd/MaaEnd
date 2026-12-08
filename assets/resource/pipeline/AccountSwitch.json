@@ -8,7 +8,9 @@
     },
     "__AccountSwitchAtLoginScreen": {
         "desc": "已在登录界面，等待加载完成",
-        "max_hit": 100,
+        // 100 次上限在弱网/编译着色器等边界情况下会偶发任务失败，但后续任务的万能跳转又成功点击进入了游戏，从而导致在错误的账号上执行任务
+        // 此处修改 maxhit 为 300 (约三分钟)，超过三分钟仍未加载完成则判断卡死，任务失败
+        "max_hit": 300,
         "recognition": {
             "type": "TemplateMatch",
             "param": {
