@@ -194,8 +194,21 @@
         "rate_limit": 0,
         "next": [
             "__ScenePrivateAnyEnterMenuRegionalDevelopmentWulingSuccess",
-            "__ScenePrivateMenuRegionalDevelopmentAnyEnterMenuRegionalDevelopmentRegionChange"
+            "__ScenePrivateMenuRegionalDevelopmentAnyEnterMenuRegionalDevelopmentRegionChange",
+            "__ScenePrivateMenuRegionalDevelopmentWulingLocked"
         ]
+    },
+    "__ScenePrivateMenuRegionalDevelopmentWulingLocked": {
+        "desc": "武陵地区未解锁，当前在四号谷地",
+        "recognition": "And",
+        "all_of": [
+            "InRegionalDevelopmentValleyIV"
+        ],
+        "action": "Custom",
+        "custom_action": "FalseAction",
+        "focus": {
+            "Node.Recognition.Succeeded": "$task.SceneManager.focus.wuling_regional_development_locked"
+        }
     },
     "__ScenePrivateMenuRegionalDevelopmentAnyEnterMenuRegionalDevelopmentRegionChange": {
         "desc": "在地区建设菜单界面，进入更改地区界面",
