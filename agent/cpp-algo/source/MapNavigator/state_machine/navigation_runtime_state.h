@@ -64,6 +64,8 @@ void ResetStallCounters(FlowState* flow);
 struct JumpPadState
 {
     NaviPosition pad {};
+    // 规划器选的跳台实体 uid, 作者写的跳台为 0
+    uint32_t pad_uid = 0;
     std::chrono::steady_clock::time_point started {};
     std::chrono::steady_clock::time_point jumped_at {};
     std::chrono::steady_clock::time_point launched_at {};

@@ -186,7 +186,7 @@ A hint is taken only when there are at least two decks underfoot, one of them is
 
 ### Applicability
 
-`NAVMESH` only handles movement and does not infer business semantics. When the route contains interactions, map transitions, jump platforms, or external teleports, they must be annotated explicitly in `path`; in that case, use the recording method in the next section. Rope lifts, bamboo rafts and lifters are the exceptions: the planner hooks up rope lifts that start out lowered, bamboo rafts between docks and two-floor lifters, and inserts the matching interactions itself, see [Rope lifts](#rope-lifts), [Bamboo rafts](#bamboo-rafts) and [Lifters](#lifters).
+`NAVMESH` only handles movement and does not infer business semantics. When the route contains interactions, map transitions, jump platforms, or external teleports, they must be annotated explicitly in `path`; in that case, use the recording method in the next section. Rope lifts, bamboo rafts, lifters and fixed-landing jump pads are the exceptions: the planner hooks up rope lifts that start out lowered, bamboo rafts between docks, two-floor lifters and jump pads with a fixed landing, and inserts the matching interactions or `JUMP_PAD` points itself, see [Rope lifts](#rope-lifts), [Bamboo rafts](#bamboo-rafts), [Lifters](#lifters) and [Jump pads](#jump-pads).
 
 ---
 
@@ -619,6 +619,19 @@ Lifters are hooked up only by the full expansion; local re-planning does not use
 1. It walks from the box centre to the top foothold and carries on with the rest of the route.
 
 When any step does not go through (for example `呼叫` stays on screen after the click, the platform never comes, the floor name never shows, or stepping off does not reach the foothold), that lifter is marked unusable for the rest of this navigation and the remaining route is expanded again from the current position (after a black screen mid-walk it first waits for a fresh fix), with the start pinned to the floor the player is on: the top floor once the platform has arrived, the bottom floor otherwise. The leg after a completed ride also starts on the top floor, and the pin is dropped once the player is 6 pixels away from where they stopped. Each abandoned lifter logs `Lifter ride abandoned; handing off to replan without this lifter.`, or `Recovery timed out approaching a lifter button; dropping this lifter and replanning.` when obstacle recovery runs out on the way to the button; log analysis shows both as `放弃升降梯` (Lifter abandoned).
+
+### Jump pads
+
+`base.fields.nav.gz` contains the jump pads that are switched on, are not free jumps, and have a fixed landing given by the level data; pads with no walkable surface on the pad or near the landing are left out. Each one carries the pad centre, the stand on the pad and the landing; its cost is 5 seconds (stepping on, launching, flying and settling after the landing) converted into a running distance.
+
+Whether a route considers jump pads is set by `jump_pad` in `custom_action_param`: leaving it out or writing `true` both consider them, and `false` keeps the route off jump pads. The planner tries them in two situations:
+
+- The start and the end are on walkable surfaces that are not connected: when neither a ledge jump, a rope lift, a raft nor a lifter gets there, or the jump pad route is shorter, the jump pad route is used;
+- The start and the end are on the same connected surface: the jump pad route is taken only when walking from the start to the pad, the 5-second cost, and walking from the landing to the end add up to less than walking directly. Pads whose landing is no farther to walk to from the pad than those 5 seconds are not considered.
+
+Only one jump pad is used at a time: the legs walking to the pad and leaving the landing hook up no further jump pads, rope lifts, rafts or lifters, while ledge jumps still apply. Pads whose landing is less than 4 pixels from the pad centre horizontally are not used either: the jump pad action detects the launch once the player is 3 pixels from the centre, so a landing that close cannot be told from not launching.
+
+Jump pads are hooked up only by the full expansion; local re-planning does not use them. When the navigator needs to re-plan mid-run while a planned jump pad still lies ahead on the route, it expands the remaining route again from the current position. In the planned route the pad centre becomes a `JUMP_PAD` point followed by the landing point; standing on it, jumping and detecting the launch work as in [Jump Pads `JUMP_PAD`](#jump-pads-jump_pad). Settling after the landing counts as reaching the landing point, and the route carries on from there. When the player cannot stand on the centre (`jump_pad_not_reached`), jumps without launching (`jump_pad_not_launched`), or obstacle recovery runs out on the way to the pad, that pad is marked unusable for the rest of this navigation and the remaining route is expanded again from the current position; not settling after the launch (`jump_pad_landing_timeout`) still fails the navigation. `JUMP_PAD` points written by authors are unaffected and still return false on failure. Each abandoned pad logs `Jump pad abandoned; handing off to replan without this pad.`, or `Recovery timed out approaching a planned jump pad; dropping this pad and replanning.` when obstacle recovery runs out on the way to the pad; log analysis shows both as `放弃跳台` (Jump pad abandoned).
 
 ---
 
@@ -1099,7 +1112,7 @@ There are two kinds of jump pads: ones that launch the character as soon as it s
 3. Still on the pad once within range, it jumps. If the character is still on the pad 1.2 seconds after the jump, that jump did not launch: the range tightens to 0.25, it steps again and jumps again;
 4. Moving more than 3 from the center counts as launched; two consecutive unchanged fixes after that count as landed, and the route continues with the following points from the landing spot. The landing spot is set by the pad and does not depend on the facing at the jump.
 
-When ziplines are considered, the pad is skipped if a zipline chain crossing it over the whole segment is cheaper; see [Execution Order and `required`](#execution-order-and-required).
+When ziplines are considered, the pad is skipped if a zipline chain crossing it over the whole segment is cheaper; see [Execution Order and `required`](#execution-order-and-required). Pads with a fixed landing can also be left out of the route: the planner hooks them up itself when expanding `NAVMESH`, see [Jump pads](#jump-pads).
 
 ### Writing Tips
 

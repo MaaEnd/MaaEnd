@@ -498,6 +498,10 @@
                             "lifter": {
                                 "type": "boolean",
                                 "default": true
+                            },
+                            "jump_pad": {
+                                "type": "boolean",
+                                "default": true
                             }
                         }
                     }

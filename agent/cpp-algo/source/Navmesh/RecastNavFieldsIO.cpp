@@ -314,6 +314,61 @@ bool parse_lifters(std::vector<FieldsLifterRec>* recs, std::vector<FieldsLinkZon
     return true;
 }
 
+// FJMP 段: 头 16 B, 区索引 zone_count × 12 B, 记录 count × 72 B
+constexpr size_t kJumpPadHeaderSize = 16;
+constexpr size_t kJumpPadZoneSize = 12;
+constexpr size_t kJumpPadRecSize = 72;
+constexpr uint16_t kJumpPadRecVersion = 1;
+
+bool parse_jump_pads(std::vector<FieldsJumpPadRec>* recs, std::vector<FieldsLinkZone>* zones, const uint8_t* p, size_t len)
+{
+    if (len < kJumpPadHeaderSize) {
+        LogError << "Fields jump pad section is truncated." << VAR(len);
+        return false;
+    }
+    const uint32_t count = peek_u32(p);
+    const uint16_t ver = peek_u16(p + 4);
+    const uint32_t zone_count = peek_u32(p + 8);
+    if (ver != kJumpPadRecVersion) {
+        LogError << "Fields jump pad record version mismatch." << VAR(ver) << VAR(kJumpPadRecVersion);
+        return false;
+    }
+    const uint64_t want =
+        kJumpPadHeaderSize + static_cast<uint64_t>(zone_count) * kJumpPadZoneSize + static_cast<uint64_t>(count) * kJumpPadRecSize;
+    if (want != len) {
+        LogError << "Fields jump pad section size does not match its record count." << VAR(len) << VAR(want);
+        return false;
+    }
+    const uint8_t* zp = p + kJumpPadHeaderSize;
+    const uint8_t* rp = zp + static_cast<size_t>(zone_count) * kJumpPadZoneSize;
+    zones->resize(zone_count);
+    for (uint32_t i = 0; i < zone_count; ++i) {
+        const uint8_t* e = zp + static_cast<size_t>(i) * kJumpPadZoneSize;
+        FieldsLinkZone& z = (*zones)[i];
+        z.zone_id = peek_u16(e);
+        z.first = peek_u32(e + 4);
+        z.len = peek_u32(e + 8);
+        if (z.first > count || z.len > count - z.first) {
+            LogError << "Fields jump pad zone index is out of bounds." << VAR(z.zone_id) << VAR(z.first) << VAR(z.len) << VAR(count);
+            return false;
+        }
+    }
+    recs->resize(count);
+    for (uint32_t i = 0; i < count; ++i) {
+        const uint8_t* e = rp + static_cast<size_t>(i) * kJumpPadRecSize;
+        FieldsJumpPadRec& r = (*recs)[i];
+        r.pad_uid = peek_u32(e);
+        r.pad_stand = peek_link_side(e + 4);
+        r.landing = peek_link_side(e + 28);
+        r.pad_anchor_x = peek_f32(e + 52);
+        r.pad_anchor_y = peek_f32(e + 56);
+        r.landing_x = peek_f32(e + 60);
+        r.landing_y = peek_f32(e + 64);
+        r.cost_px = peek_f32(e + 68);
+    }
+    return true;
+}
+
 // FOPN 段: 头 16 B, 区索引 zone_count × 12 B, 记录 count × 16 B, 区内按 (gy, gx, h 位模式) 升序
 constexpr size_t kOpenHeaderSize = 16;
 constexpr size_t kOpenZoneSize = 12;
@@ -632,6 +687,13 @@ bool LoadFieldsPack(FieldsPack* pack, const std::filesystem::path& path, const B
             return false;
         }
     }
+    pack->jump_pads.clear();
+    pack->jump_pad_zones.clear();
+    if (const auto it = secs.find("FJMP"); it != secs.end()) {
+        if (!parse_jump_pads(&pack->jump_pads, &pack->jump_pad_zones, it->second.p, it->second.len)) {
+            return false;
+        }
+    }
     const Sec con = secs["FCON"];
     const std::vector<uint8_t> want = expected_const();
     if (con.len != kConstSize || std::memcmp(con.p, want.data(), kConstSize) != 0) {
@@ -817,6 +879,17 @@ std::span<const FieldsLifterRec> FieldsLiftersOfZone(const FieldsPack& pack, uin
         if (z.zone_id == zone_id) {
             return z.len == 0 ? std::span<const FieldsLifterRec> {}
                               : std::span<const FieldsLifterRec>(pack.lifters.data() + z.first, z.len);
+        }
+    }
+    return {};
+}
+
+std::span<const FieldsJumpPadRec> FieldsJumpPadsOfZone(const FieldsPack& pack, uint16_t zone_id)
+{
+    for (const FieldsLinkZone& z : pack.jump_pad_zones) {
+        if (z.zone_id == zone_id) {
+            return z.len == 0 ? std::span<const FieldsJumpPadRec> {}
+                              : std::span<const FieldsJumpPadRec>(pack.jump_pads.data() + z.first, z.len);
         }
     }
     return {};

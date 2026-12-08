@@ -47,6 +47,9 @@ struct NaviParam
     std::vector<std::string> lifter_call_text;
     // 本次导航中不可用的升降梯实体 uid, 后续规划不再选
     std::vector<uint32_t> lifter_off;
+    bool jump_pad_enabled = true;
+    // 本次导航中不可用的跳台实体 uid, 后续规划不再选
+    std::vector<uint32_t> jump_pad_off;
 };
 
 } // namespace mapnavigator

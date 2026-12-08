@@ -88,6 +88,7 @@ std::optional<size_t> CanonicalIndexAtCurrentPath(const Session& session, size_t
 std::optional<double> LandedDeckY(const Session& session, const NaviPosition& position);
 bool RouteAheadHasBoatRide(const Session& session);
 bool RouteAheadHasLifterRide(const Session& session);
+bool RouteAheadHasPlannedJumpPad(const Session& session);
 
 bool FinalSuccessReady(const Session& session, const NaviPosition& position);
 void CommitFinalSuccess(Session* session, const NaviPosition& position, const char* reason);

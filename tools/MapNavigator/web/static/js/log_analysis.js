@@ -780,6 +780,28 @@ export function parseMapNavigatorLog(text, sourceName = "maafw.log") {
         dropped: null,
         position: null,
       });
+    } else if (line.includes("Jump pad abandoned; handing off to replan without this pad.")) {
+      const reason = valueOf(line, "reason") || "";
+      appendLogItem(current, "incidents", {
+        kind: "jump-pad-abandoned",
+        timestamp: timestampOf(line),
+        reason,
+        text: reason ? `放弃跳台（${reason}）` : "运行时放弃了跳台",
+        detail: valueOf(line, "pad_uid") ? `pad_uid=${valueOf(line, "pad_uid")}` : "",
+        dropped: null,
+        position: null,
+      });
+    } else if (line.includes("Recovery timed out approaching a planned jump pad; dropping this pad and replanning.")) {
+      const padUid = valueOf(line, "waypoint.jump_pad_uid");
+      appendLogItem(current, "incidents", {
+        kind: "jump-pad-abandoned",
+        timestamp: timestampOf(line),
+        reason: "recovery_timeout",
+        text: "放弃跳台（走向跳台时脱困超时）",
+        detail: padUid ? `pad_uid=${padUid}` : "",
+        dropped: null,
+        position: null,
+      });
     }
 
     if (line.includes("Phase transition.")) {

@@ -29,6 +29,8 @@ struct Result
     uint32_t boat_unavailable = 0;
     // 坐升降梯异常中止时填该升降梯的实体 uid
     uint32_t lifter_unavailable = 0;
+    // 踩规划跳台没起飞时填该跳台的实体 uid
+    uint32_t jump_pad_unavailable = 0;
 };
 
 inline Result Handled()

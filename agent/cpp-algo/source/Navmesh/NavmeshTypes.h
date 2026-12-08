@@ -64,6 +64,15 @@ struct LifterRide
     double ride_s = 0.0;
 };
 
+// 踩跳台弹过去: index 是落脚点在 points 里的下标, 台上站位是它前一个点, pad_anchor 是触发球心
+struct JumpPadRide
+{
+    size_t index = 0;
+    uint32_t pad_uid = 0;
+    WorldPoint pad_anchor;
+    double landing_height = 0.0;
+};
+
 struct WorldPath
 {
     uint16_t zone_id = 0;
@@ -80,6 +89,7 @@ struct WorldPath
     std::vector<RopeRide> ropes;
     std::vector<BoatRide> boats;
     std::vector<LifterRide> lifters;
+    std::vector<JumpPadRide> jump_pads;
 };
 
 }
