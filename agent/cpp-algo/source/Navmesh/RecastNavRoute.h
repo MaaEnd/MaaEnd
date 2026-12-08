@@ -39,6 +39,7 @@ struct RecastPlanResult
     std::vector<RopeRide> ropes;
     std::vector<BoatRide> boats;
     std::vector<LifterRide> lifters;
+    std::vector<JumpPadRide> jump_pads;
 
     struct Debug
     {
@@ -107,6 +108,8 @@ struct RecastNavEngine
     NoGoTable nogo;
     // 每根升降索从绳底走到绳顶的路程 px, 键是 区号 << 32 | 底端 uid, 走不到记无穷
     std::unordered_map<uint64_t, double> rope_walk;
+    // 每个跳台从台上站位走到落脚点的路程 px, 键是 区号 << 32 | 跳台 uid, 走不到记无穷
+    std::unordered_map<uint64_t, double> jump_pad_walk;
 };
 
 // 场数据包按名从主包同目录读取 (base.nav.gz → base.fields.nav.gz), 读不到就无法规划
@@ -127,7 +130,7 @@ struct RecastPlanRequest
     std::vector<BaseNavNoGoDisc> no_go_discs;
 };
 
-// stop_context 非空时途中查任务是否在停; rope_off / boat_off / lifter_off 空指针表示对应工具禁用
+// stop_context 非空时途中查任务是否在停; rope_off / boat_off / lifter_off / jump_pad_off 空指针表示对应工具禁用
 RecastPlanResult PlanRecastRoute(
     RecastNavEngine* engine,
     const BaseNavPack& pack,
@@ -136,7 +139,8 @@ RecastPlanResult PlanRecastRoute(
     MaaContext* stop_context,
     const std::vector<uint32_t>* rope_off,
     const std::vector<uint32_t>* boat_off = nullptr,
-    const std::vector<uint32_t>* lifter_off = nullptr);
+    const std::vector<uint32_t>* lifter_off = nullptr,
+    const std::vector<uint32_t>* jump_pad_off = nullptr);
 
 void WarmRecastZone(RecastNavEngine* engine, const BaseNavPack& pack, const BaseNavPlanner& planner, const std::string& zone_name);
 

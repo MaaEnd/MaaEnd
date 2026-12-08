@@ -292,6 +292,15 @@ bool RouteAheadHasLifterRide(const Session& session)
         [](const Waypoint& waypoint) { return waypoint.lifter_ride.has_value(); });
 }
 
+bool RouteAheadHasPlannedJumpPad(const Session& session)
+{
+    const size_t begin = std::min(session.current_node_idx, session.current_path.size());
+    return std::any_of(
+        session.current_path.begin() + static_cast<std::ptrdiff_t>(begin),
+        session.current_path.end(),
+        [](const Waypoint& waypoint) { return waypoint.jump_pad_uid != 0; });
+}
+
 bool FinalSuccessReady(const Session& session, const NaviPosition& position)
 {
     return !session.success && (session.final_arrival_evidence || has_reached_canonical_final_goal(session, position));

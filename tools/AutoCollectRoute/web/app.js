@@ -1183,6 +1183,7 @@ class CollectApp {
       rope_segments: [],
       boat_segments: [],
       lifter_segments: [],
+      jump_pad_segments: [],
     };
     let count = 0;
     let length = 0;

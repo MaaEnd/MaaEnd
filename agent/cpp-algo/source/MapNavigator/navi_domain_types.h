@@ -170,6 +170,10 @@ struct Waypoint
     std::optional<LifterRideInfo> lifter_ride;
     // 顶层落脚点, 出平台走到即算完成
     bool lifter_landing = false;
+    // 仅规划器选的 JUMP_PAD 点: 跳台实体 uid, 作者写的跳台为 0
+    uint32_t jump_pad_uid = 0;
+    // 规划跳台的落脚点, 落地站稳即算完成
+    bool jump_pad_landing = false;
     // 展开来源在作者 path 中的段首下标, 作者原点和运行时生成的点为 max
     size_t authored_group_begin = std::numeric_limits<size_t>::max();
 };

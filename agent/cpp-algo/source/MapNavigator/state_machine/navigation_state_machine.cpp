@@ -316,6 +316,9 @@ bool TickPhase(Navigator* nav, NaviPhase phase)
         if (semantic_result.lifter_unavailable != 0) {
             return AbandonLifter(nav, semantic_result.lifter_unavailable);
         }
+        if (semantic_result.jump_pad_unavailable != 0) {
+            return AbandonJumpPad(nav, semantic_result.jump_pad_unavailable);
+        }
         if (semantic_result.request_failure) {
             return FailNavigation(nav, semantic_result.failure_reason, semantic_result.failure_log_message, 0.0, 0.0, 0);
         }

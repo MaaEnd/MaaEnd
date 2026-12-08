@@ -35,8 +35,25 @@ Result finish_landing(Navigator* nav, JumpPadState* state)
             << VAR_AS(ElapsedMs(state.launched_at), since_launch_ms) << VAR_AS(state.jumps, state->jumps)
             << VAR_AS(state.nudges, state->nudges);
     *state = {};
+    if (HasCurrentWaypoint(*nav->session) && CurrentWaypoint(*nav->session).jump_pad_landing) {
+        UpdateCurrentZone(nav->session, nav->position->zone_id);
+        CompleteArrival(nav, CurrentWaypoint(*nav->session), CurrentAbsoluteNodeIndex(*nav->session), "jump_pad_landed");
+        return Handled();
+    }
     ResumeAfterRelocation(nav, "jump_pad_landed");
     return Handled();
+}
+
+// 规划器选的跳台交给换路, 作者写的跳台照旧失败
+Result fail_on_pad(JumpPadState* state, const char* reason, const char* log_message)
+{
+    const uint32_t pad_uid = state->pad_uid;
+    if (pad_uid == 0) {
+        return Failure(reason, log_message);
+    }
+    *state = {};
+    LogWarn << "Jump pad abandoned; handing off to replan without this pad." << VAR(pad_uid) << VAR(reason);
+    return { .consumed = true, .stay_in_current_tick = true, .jump_pad_unavailable = pad_uid };
 }
 
 // 转镜头和前进都会挪人, 做完要重新等站定
@@ -77,7 +94,7 @@ Result tick_landing(Navigator* nav, JumpPadState* state)
 Result tick_on_pad(Navigator* nav, JumpPadState* state, double offset)
 {
     if (ElapsedMs(state->started) > kJumpPadBudgetMs) {
-        return Failure("jump_pad_not_launched", "Jump pad: still on the pad when the budget ran out.");
+        return fail_on_pad(state, "jump_pad_not_launched", "Jump pad: still on the pad when the budget ran out.");
     }
     if (state->jumps > 0 && ElapsedMs(state->jumped_at) < kJumpPadLaunchWindowMs) {
         return WaitNextFix(kRelocationRetryIntervalMs);
@@ -89,13 +106,13 @@ Result tick_on_pad(Navigator* nav, JumpPadState* state, double offset)
     const double stand_band = state->jumps == 0 ? kStrictSettleAcceptBandWu : kJumpPadRetryBandWu;
     if (offset > stand_band) {
         if (state->nudges >= kJumpPadMaxNudges) {
-            return Failure("jump_pad_not_reached", "Jump pad: could not stand on the center.");
+            return fail_on_pad(state, "jump_pad_not_reached", "Jump pad: could not stand on the center.");
         }
         nudge_toward_pad(nav, state, offset);
         return Pending();
     }
     if (state->jumps >= kJumpPadMaxJumps) {
-        return Failure("jump_pad_not_launched", "Jump pad: jumped on the center without launching.");
+        return fail_on_pad(state, "jump_pad_not_launched", "Jump pad: jumped on the center without launching.");
     }
 
     ++state->jumps;
@@ -123,8 +140,9 @@ Result ArriveJumpPad(Navigator* nav, const Waypoint& waypoint, const std::option
     state.pad.x = waypoint.x;
     state.pad.y = waypoint.y;
     state.pad.zone_id = nav->session->current_zone_id;
+    state.pad_uid = waypoint.jump_pad_uid;
     state.started = std::chrono::steady_clock::now();
-    LogInfo << "Action: JUMP_PAD reached." << VAR(actual_distance) << VAR(waypoint.x) << VAR(waypoint.y);
+    LogInfo << "Action: JUMP_PAD reached." << VAR(actual_distance) << VAR(waypoint.x) << VAR(waypoint.y) << VAR(waypoint.jump_pad_uid);
     UpdatePhase(nav->session, NaviPhase::WaitJumpPad, "jump_pad_reached");
     return Handled();
 }
@@ -144,7 +162,7 @@ Result TickJumpPad(Navigator* nav)
             return Failure("jump_pad_landing_timeout", "Jump pad: no fix after launch before the timeout.");
         }
         if (!state.launched && ElapsedMs(state.started) > kJumpPadBudgetMs) {
-            return Failure("jump_pad_not_launched", "Jump pad: no usable fix on the pad before the timeout.");
+            return fail_on_pad(&state, "jump_pad_not_launched", "Jump pad: no usable fix on the pad before the timeout.");
         }
         return WaitNextFix(kRelocationRetryIntervalMs);
     }

@@ -160,6 +160,19 @@ struct FieldsLifterRec
     float ride_s = 0.0F;
 };
 
+// 落点固定的跳台, pad_anchor 是触发球心, landing 是关卡数据给的落点
+struct FieldsJumpPadRec
+{
+    uint32_t pad_uid = 0;
+    FieldsLinkSide pad_stand;
+    FieldsLinkSide landing;
+    float pad_anchor_x = 0.0F;
+    float pad_anchor_y = 0.0F;
+    float landing_x = 0.0F;
+    float landing_y = 0.0F;
+    float cost_px = 0.0F;
+};
+
 struct FieldsLinkZone
 {
     uint16_t zone_id = 0;
@@ -197,6 +210,8 @@ struct FieldsPack
     std::vector<FieldsLinkZone> boat_zones;
     std::vector<FieldsLifterRec> lifters;
     std::vector<FieldsLinkZone> lifter_zones;
+    std::vector<FieldsJumpPadRec> jump_pads;
+    std::vector<FieldsLinkZone> jump_pad_zones;
 };
 
 bool LoadFieldsPack(FieldsPack* pack, const std::filesystem::path& path, const BaseNavPack& main, const GridPack& grid);
@@ -218,6 +233,8 @@ std::span<const FieldsRopeRec> FieldsRopesOfZone(const FieldsPack& pack, uint16_
 std::span<const FieldsBoatRec> FieldsBoatsOfZone(const FieldsPack& pack, uint16_t zone_id);
 
 std::span<const FieldsLifterRec> FieldsLiftersOfZone(const FieldsPack& pack, uint16_t zone_id);
+
+std::span<const FieldsJumpPadRec> FieldsJumpPadsOfZone(const FieldsPack& pack, uint16_t zone_id);
 
 bool LoadSharedFieldsPack(
     std::shared_ptr<const FieldsPack>* out,

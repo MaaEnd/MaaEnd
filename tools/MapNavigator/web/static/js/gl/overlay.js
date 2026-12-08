@@ -1111,6 +1111,7 @@ export class Overlay {
    *   @param {Array<{from:number[],to:number[]}>} [astar.boatSegments] bamboo-raft crossings
    *   @param {Array<{from:number[],to:number[],door_path:number[][],board_anchor:?number[]}>} [astar.lifterSegments]
    *     lifters ridden upwards
+   *   @param {Array<{from:number[],to:number[]}>} [astar.jumpPadSegments] jump pads launched from pad to landing
    * @returns {void}
    */
   _drawAstarPreview(camera, astar) {
@@ -1120,8 +1121,13 @@ export class Overlay {
     const ziplineSegments = astar.ziplineSegments || [];
     const boatSegments = astar.boatSegments || [];
     const lifterSegments = astar.lifterSegments || [];
+    const jumpPadSegments = astar.jumpPadSegments || [];
     const usesRuntimeSegments =
-      walkSegments.length > 0 || ziplineSegments.length > 0 || boatSegments.length > 0 || lifterSegments.length > 0;
+      walkSegments.length > 0 ||
+      ziplineSegments.length > 0 ||
+      boatSegments.length > 0 ||
+      lifterSegments.length > 0 ||
+      jumpPadSegments.length > 0;
 
     if (astar.showPlannedPath !== false && previewPoints.length >= 2) {
       ctx.save();
@@ -1158,6 +1164,8 @@ export class Overlay {
     this._drawBoatSegments(camera, boatSegments);
 
     this._drawLifterSegments(camera, lifterSegments);
+
+    this._drawJumpPadSegments(camera, jumpPadSegments);
 
     this._drawBlindWalks(camera, astar.blindWalks || []);
 
@@ -1408,6 +1416,57 @@ export class Overlay {
       ctx.closePath();
       ctx.fillStyle = "#ffffff";
       ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Pink dashed arc from the pad center to its landing, with a ring on the pad and a dot at the landing.
+   * @param {Camera} camera
+   * @param {Array<{from:number[],to:number[]}>} segments
+   * @returns {void}
+   */
+  _drawJumpPadSegments(camera, segments) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.lineCap = "round";
+    for (const segment of segments) {
+      if (!segment.from || !segment.to) continue;
+      const [x1, y1] = camera.worldToCanvas(segment.from[0], segment.from[1]);
+      const [x2, y2] = camera.worldToCanvas(segment.to[0], segment.to[1]);
+      const lift = Math.hypot(x2 - x1, y2 - y1) * 0.3;
+      const cx = (x1 + x2) / 2;
+      const cy = (y1 + y2) / 2 - lift;
+
+      ctx.setLineDash([6, 5]);
+      for (const [style, width] of [
+        ["rgba(0, 0, 0, 0.5)", 6],
+        ["#f472b6", 3],
+      ]) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.quadraticCurveTo(cx, cy, x2, y2);
+        ctx.strokeStyle = style;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(x1, y1, 7, 0, Math.PI * 2);
+      ctx.fillStyle = "#f472b6";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(x2, y2, 4, 0, Math.PI * 2);
+      ctx.fillStyle = "#f472b6";
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
     }
     ctx.restore();
   }

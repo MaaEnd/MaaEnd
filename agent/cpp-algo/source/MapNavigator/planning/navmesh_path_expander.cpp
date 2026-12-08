@@ -108,7 +108,8 @@ navmesh::BaseNavRouteRequest build_route_request(
     const std::vector<VirtualNoGoDisc>* no_go,
     const std::vector<uint32_t>* rope_off = nullptr,
     const std::vector<uint32_t>* boat_off = nullptr,
-    const std::vector<uint32_t>* lifter_off = nullptr)
+    const std::vector<uint32_t>* lifter_off = nullptr,
+    const std::vector<uint32_t>* jump_pad_off = nullptr)
 {
     navmesh::BaseNavRouteRequest request;
     request.zone_name = navmesh_zone;
@@ -122,6 +123,9 @@ navmesh::BaseNavRouteRequest build_route_request(
     }
     if (lifter_off != nullptr) {
         request.lifter_off = *lifter_off;
+    }
+    if (jump_pad_off != nullptr) {
+        request.jump_pad_off = *jump_pad_off;
     }
     // push_through 的禁区已判定堵住唯一通路, 不再当墙
     if (no_go != nullptr) {
@@ -157,6 +161,8 @@ struct ExpansionContext
     const std::vector<uint32_t>* boat_off = nullptr;
     // 判定不可用的升降梯, 空指针表示这次不用升降梯
     const std::vector<uint32_t>* lifter_off = nullptr;
+    // 判定不可用的跳台, 空指针表示这次不用跳台
+    const std::vector<uint32_t>* jump_pad_off = nullptr;
     NavmeshExpansionFailure* failure = nullptr;
     ZiplineOutcome* zipline_outcome = nullptr;
 };
@@ -176,7 +182,8 @@ navmesh::BaseNavRouteRequest leg_request(
         ctx.no_go,
         ctx.rope_off,
         ctx.boat_off,
-        ctx.lifter_off);
+        ctx.lifter_off,
+        ctx.jump_pad_off);
 }
 
 bool cancel_if_stopped(ExpansionContext* ctx, const LegState& state)
@@ -378,7 +385,8 @@ navmesh::BaseNavRouteResult plan_corridor_route(
         maa_context,
         request.rope_off ? &*request.rope_off : nullptr,
         request.boat_off ? &*request.boat_off : nullptr,
-        request.lifter_off ? &*request.lifter_off : nullptr);
+        request.lifter_off ? &*request.lifter_off : nullptr,
+        request.jump_pad_off ? &*request.jump_pad_off : nullptr);
     result.gap_start = plan.debug.gap_start;
     result.gap_goal = plan.debug.gap_goal;
     result.gap_distance = plan.debug.gap_distance;
@@ -412,6 +420,7 @@ navmesh::BaseNavRouteResult plan_corridor_route(
     result.path.ropes = std::move(plan.ropes);
     result.path.boats = std::move(plan.boats);
     result.path.lifters = std::move(plan.lifters);
+    result.path.jump_pads = std::move(plan.jump_pads);
     result.cost = plan.length;
     if (out_diagnostic != nullptr) {
         out_diagnostic->start = request.start;
@@ -603,6 +612,33 @@ void mark_lifter(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path
     }
 }
 
+void mark_jump_pad(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path, size_t index)
+{
+    for (const navmesh::JumpPadRide& pad : path.jump_pads) {
+        if (pad.index != index || index == 0) {
+            continue;
+        }
+        Waypoint landing = std::move(out_path->back());
+        out_path->pop_back();
+        const navmesh::WorldPoint& stand = path.points[index - 1];
+        if (out_path->empty() || out_path->back().x != stand.x || out_path->back().y != stand.y) {
+            out_path->push_back(Waypoint { .x = stand.x, .y = stand.y, .action = ActionType::RUN });
+            out_path->back().corridor_clearance = clearance_at(path, index - 1);
+            out_path->back().route_floor_y = height_at(path, index - 1);
+        }
+        // 跳台动作要人站上板心才起跳, 所以点挪到触发球心
+        Waypoint& launch = out_path->back();
+        launch.x = pad.pad_anchor.x;
+        launch.y = pad.pad_anchor.y;
+        launch.action = ActionType::JUMP_PAD;
+        launch.jump_pad_uid = pad.pad_uid;
+        landing.strict_arrival = true;
+        landing.target_deck_y = pad.landing_height;
+        landing.jump_pad_landing = true;
+        out_path->push_back(std::move(landing));
+    }
+}
+
 void emit_point(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path, size_t index, bool strict_arrival)
 {
     out_path->push_back(Waypoint { .x = path.points[index].x, .y = path.points[index].y, .action = ActionType::RUN });
@@ -613,6 +649,7 @@ void emit_point(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path,
     mark_rope(out_path, path, index);
     mark_boat(out_path, path, index);
     mark_lifter(out_path, path, index);
+    mark_jump_pad(out_path, path, index);
 }
 
 void append_pulled_corners(
@@ -657,6 +694,11 @@ void append_pulled_corners(
         for (const navmesh::LifterRide& lifter : path.lifters) {
             if (lifter.index > cursor && lifter.index < reach_limit) {
                 reach_limit = lifter.index;
+            }
+        }
+        for (const navmesh::JumpPadRide& pad : path.jump_pads) {
+            if (pad.index > cursor && pad.index < reach_limit) {
+                reach_limit = pad.index;
             }
         }
         double swallowed_clearance = std::numeric_limits<double>::infinity();
@@ -1527,6 +1569,7 @@ bool ExpandNavmeshWaypoints(
         .rope_off = param.rope_interact_text.empty() ? nullptr : &param.rope_off,
         .boat_off = param.boat_enabled ? &param.boat_off : nullptr,
         .lifter_off = param.lifter_enabled ? &param.lifter_off : nullptr,
+        .jump_pad_off = param.jump_pad_enabled ? &param.jump_pad_off : nullptr,
         .failure = failure,
         .zipline_outcome = zipline_outcome,
     };

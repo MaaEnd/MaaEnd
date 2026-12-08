@@ -368,6 +368,7 @@ json::object build_route(QueryContext* context, const QueryParam& param)
     const std::vector<uint32_t> no_rope_off;
     const std::vector<uint32_t> no_boat_off;
     const std::vector<uint32_t> no_lifter_off;
+    const std::vector<uint32_t> no_jump_pad_off;
     const navmesh::recast::RecastPlanRequest request {
         .zone_name = zone->name,
         .start = start,
@@ -384,7 +385,8 @@ json::object build_route(QueryContext* context, const QueryParam& param)
         nullptr,
         param.rope_interact_text.empty() ? nullptr : &no_rope_off,
         &no_boat_off,
-        &no_lifter_off);
+        &no_lifter_off,
+        &no_jump_pad_off);
 
     if (!plan.ok) {
         return json::object {
@@ -498,6 +500,17 @@ json::object build_route(QueryContext* context, const QueryParam& param)
             });
     }
     debug["planned_lifters"] = std::move(planned_lifters);
+    json::array planned_jump_pads;
+    for (const navmesh::JumpPadRide& pad : plan.jump_pads) {
+        planned_jump_pads.emplace_back(
+            json::object {
+                { "index", pad.index },
+                { "pad_uid", pad.pad_uid },
+                { "pad_anchor", json::array { pad.pad_anchor.x, pad.pad_anchor.y } },
+                { "landing_height", pad.landing_height },
+            });
+    }
+    debug["planned_jump_pads"] = std::move(planned_jump_pads);
     for (const auto& warning : plan.debug.warnings) {
         debug["warnings"].as_array().emplace_back(warning);
     }
@@ -700,6 +713,7 @@ struct PreviewSegments
     json::array rope_segments;
     json::array boat_segments;
     json::array lifter_segments;
+    json::array jump_pad_segments;
 };
 
 PreviewSegments collect_preview_segments(const std::vector<mapnavigator::Waypoint>& expanded, const navmesh::WorldPoint& start)
@@ -711,6 +725,7 @@ PreviewSegments collect_preview_segments(const std::vector<mapnavigator::Waypoin
     json::array rope_segments;
     json::array boat_segments;
     json::array lifter_segments;
+    json::array jump_pad_segments;
     append_distinct(&all_points, start);
     append_distinct(&current_walk, start);
 
@@ -783,6 +798,21 @@ PreviewSegments collect_preview_segments(const std::vector<mapnavigator::Waypoin
             ++index;
             continue;
         }
+        if (waypoint.jump_pad_uid != 0 && index + 1 < expanded.size()) {
+            flush_walk(&current_walk, &walk_segments);
+            const mapnavigator::Waypoint& landing = expanded[index + 1];
+            jump_pad_segments.emplace_back(
+                json::object {
+                    { "from", json::array { point.x, point.y } },
+                    { "to", json::array { landing.x, landing.y } },
+                    { "to_height", landing.target_deck_y ? json::value(*landing.target_deck_y) : json::value() },
+                    { "pad_uid", waypoint.jump_pad_uid },
+                });
+            append_distinct(&all_points, { .x = landing.x, .y = landing.y });
+            append_distinct(&current_walk, { .x = landing.x, .y = landing.y });
+            ++index;
+            continue;
+        }
 
         if (!waypoint.zipline_hop) {
             continue;
@@ -819,6 +849,7 @@ PreviewSegments collect_preview_segments(const std::vector<mapnavigator::Waypoin
         .rope_segments = std::move(rope_segments),
         .boat_segments = std::move(boat_segments),
         .lifter_segments = std::move(lifter_segments),
+        .jump_pad_segments = std::move(jump_pad_segments),
     };
 }
 
@@ -869,6 +900,7 @@ json::object build_route_preview(const QueryParam& query)
         { "rope_segments", std::move(segments.rope_segments) },
         { "boat_segments", std::move(segments.boat_segments) },
         { "lifter_segments", std::move(segments.lifter_segments) },
+        { "jump_pad_segments", std::move(segments.jump_pad_segments) },
         { "diagnostics", std::move(diagnostic_items) },
         { "expanded_waypoints", expanded.size() },
         { "zipline",
