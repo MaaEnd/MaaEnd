@@ -1433,6 +1433,8 @@
     "option.AutoPick.label": "自動拾取",
     "option.AutoPuzzleSolving.description": "自動幫你通關拼圖小遊戲（等價於開啟⌈🧩解拼圖⌋任務的重複執行）",
     "option.AutoPuzzleSolving.label": "解拼圖",
+    "option.AutoSellIgnoreTicketCap.description": "開啟後不再按調度券餘量限制出售數量：即使調度券已達上限，也會繼續按庫存全量出售。<span style=\"color: red; font-weight: bold;\">超出上限的調度券會被遊戲丟棄，可能造成調度券浪費。</span>",
+    "option.AutoSellIgnoreTicketCap.label": "繞過調度券上限檢查",
     "option.AutoSellPriceGlobal.inputs.AutoSellPriceGlobalValue.label": "最低售賣價格",
     "option.AutoSellPriceGlobal.label": "售賣價格",
     "option.AutoSellPricePerCategory.inputs.AutoSellPricePerCategoryLargePriceVolatilityValue.label": "價格變動較大物資最低售賣價格",

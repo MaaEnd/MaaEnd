@@ -19,6 +19,7 @@
                 "Win32-Front"
             ],
             "option": [
+                "AutoSellIgnoreTicketCap",
                 "AutoSellValleyIV",
                 "AutoSellWuling",
                 "AutoSellPriceType"
@@ -26,6 +27,60 @@
         }
     ],
     "option": {
+        "AutoSellIgnoreTicketCap": {
+            "type": "switch",
+            "label": "$option.AutoSellIgnoreTicketCap.label",
+            "description": "$option.AutoSellIgnoreTicketCap.description",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        // 不再拦下「调度券已达上限」的地区与物资
+                        "AutoSellTicketValleyIVOverflow": {
+                            "enabled": false
+                        },
+                        "AutoSellTicketWulingOverflow": {
+                            "enabled": false
+                        },
+                        // 上限不再从游戏采集，清 0 的动作改写成 int64 上限，分档链就会按库存全量出售
+                        "AutoSellScanValleyIVTicketCap": {
+                            "enabled": false
+                        },
+                        "AutoSellScanWulingTicketCap": {
+                            "enabled": false
+                        },
+                        "AutoSellScanValleyIVClearCap": {
+                            "action": {
+                                "type": "Custom",
+                                "param": {
+                                    "custom_action": "SetItemQuantity",
+                                    "custom_action_param": {
+                                        "item": "scratch_autosell_ticket_cap",
+                                        "value": 9223372036854775807 // int64 上限，视为无限上限
+                                    }
+                                }
+                            }
+                        },
+                        "AutoSellScanWulingClearCap": {
+                            "action": {
+                                "type": "Custom",
+                                "param": {
+                                    "custom_action": "SetItemQuantity",
+                                    "custom_action_param": {
+                                        "item": "scratch_autosell_ticket_cap",
+                                        "value": 9223372036854775807 // int64 上限，视为无限上限
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "No"
+                }
+            ],
+            "default_case": "No"
+        },
         "AutoSellValleyIV": {
             "type": "switch",
             "label": "$global.region.ValleyIV",
