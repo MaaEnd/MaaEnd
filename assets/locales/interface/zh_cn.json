@@ -1433,6 +1433,8 @@
     "option.AutoPick.label": "自动拾取",
     "option.AutoPuzzleSolving.description": "自动帮你通关拼图小游戏（等价于开启⌈🧩解拼图⌋任务的循环执行）",
     "option.AutoPuzzleSolving.label": "解拼图",
+    "option.AutoSellIgnoreTicketCap.description": "开启后不再按调度券余量限制出售数量：即使调度券已达上限，也会继续按库存全量出售。<span style=\"color: red; font-weight: bold;\">超出上限的调度券会被游戏丢弃，可能造成调度券浪费。</span>",
+    "option.AutoSellIgnoreTicketCap.label": "绕过调度券上限检查",
     "option.AutoSellPriceGlobal.inputs.AutoSellPriceGlobalValue.label": "最低售卖价格",
     "option.AutoSellPriceGlobal.label": "售卖价格",
     "option.AutoSellPricePerCategory.inputs.AutoSellPricePerCategoryLargePriceVolatilityValue.label": "价格变动较大物资最低售卖价格",

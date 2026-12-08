@@ -1433,6 +1433,8 @@
     "option.AutoPick.label": "Auto Pick Up",
     "option.AutoPuzzleSolving.description": "Automatically clears the puzzle minigame for you (equivalent to enabling the ⌈🧩 Solve Puzzle⌋ task in Loop mode).",
     "option.AutoPuzzleSolving.label": "Solve Puzzle",
+    "option.AutoSellIgnoreTicketCap.description": "When enabled, the sold quantity is no longer limited by dispatch voucher headroom: goods keep selling in full even when vouchers have reached the cap. <span style=\"color: red; font-weight: bold;\">Vouchers above the cap are discarded by the game and wasted.</span>",
+    "option.AutoSellIgnoreTicketCap.label": "Bypass dispatch voucher cap check",
     "option.AutoSellPriceGlobal.inputs.AutoSellPriceGlobalValue.label": "Minimum selling price",
     "option.AutoSellPriceGlobal.label": "Selling price",
     "option.AutoSellPricePerCategory.inputs.AutoSellPricePerCategoryLargePriceVolatilityValue.label": "Minimum selling price (large volatility)",

@@ -1433,6 +1433,8 @@
     "option.AutoPick.label": "자동 줍기",
     "option.AutoPuzzleSolving.description": "퍼즐 미니게임을 자동으로 클리어합니다(⌈🧩 퍼즐 해결⌋ 작업을 반복 실행으로 켜는 것과 동일).",
     "option.AutoPuzzleSolving.label": "퍼즐 해결",
+    "option.AutoSellIgnoreTicketCap.description": "활성화하면 조달권 잔량으로 판매 수량을 제한하지 않으며, 조달권이 상한에 도달해도 재고를 전량 판매합니다. <span style=\"color: red; font-weight: bold;\">상한을 초과한 조달권은 게임에서 버려져 조달권이 낭비됩니다.</span>",
+    "option.AutoSellIgnoreTicketCap.label": "조달권 상한 검사 우회",
     "option.AutoSellPriceGlobal.inputs.AutoSellPriceGlobalValue.label": "최저 판매 가격",
     "option.AutoSellPriceGlobal.label": "판매 가격",
     "option.AutoSellPricePerCategory.inputs.AutoSellPricePerCategoryLargePriceVolatilityValue.label": "가격 변동이 큰 물자 최저 판매 가격",
