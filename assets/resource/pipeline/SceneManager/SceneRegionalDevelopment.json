@@ -204,8 +204,10 @@
         "all_of": [
             "InRegionalDevelopmentValleyIV"
         ],
+        "pre_delay": 0,
         "action": "Custom",
         "custom_action": "FalseAction",
+        "post_delay": 0,
         "focus": {
             "Node.Recognition.Succeeded": "$task.SceneManager.focus.wuling_regional_development_locked"
         }
