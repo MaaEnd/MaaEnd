@@ -29,14 +29,11 @@ constexpr std::string_view kCloudWebControllerName = "CloudWeb";
 constexpr int32_t kViewDeltaContactId = 4;
 constexpr int32_t kViewDeltaCenterX = kWorkWidth / 2;
 constexpr int32_t kViewDeltaCenterY = kWorkHeight / 2;
-// 1280×720 客户区实测线性区约 11.5 px/deg，俯仰换算与桌面端保持同一纵横比与速度比
-constexpr double kCloudWebDefaultUnitsPerDegree = 11.5;
-constexpr double kCloudWebDefaultPitchRangeUnits =
-    kCloudWebDefaultUnitsPerDegree * kTurnDegreesPerCircle * (static_cast<double>(kWorkHeight) / kWorkWidth) / kMouseVerticalDragSpeedRatio;
-// 单次位移超过约 145 px 会被云端截断；10.5° ≈ 121 px 留在安全线性区内，且低于最小发射角不发包
+// 页面按屏幕与串流比例放大单步位移，放大 3 倍后仍在 SDK 的 ±127 截断内
+constexpr int32_t kViewDeltaMaxStep = 42;
 constexpr double kCloudWebMaxBatchDeltaDeg = 10.5;
 constexpr double kCloudWebMinEmitDeltaDeg = 1.0;
-// 每拍限发 1 批并保持最小发送间隔，避免连发在云端/WebView2 队列堆积后合并越界
+// 每拍限发 1 批并保持最小发送间隔，避免连发在云端/WebView2 队列堆积
 constexpr int kCloudWebMaxBatchesPerTick = 1;
 constexpr int kCloudWebMinSendIntervalMs = 50;
 // 实测云端画面转向落地需约 340~380 ms，灵敏度检测需等满该静默期再采样
@@ -88,11 +85,7 @@ bool IsCloudWebController()
 InputBackend OpenCloudWebInputBackend(MaaController* ctrl, std::string controller_type)
 {
     LogInfo << "MapNavigator input backend selected." << VAR(controller_type) << " backend=cloud_web";
-    InputBackend backend = desktop::MakeDesktopInputBackend(BackendKind::CloudWeb, ctrl, std::move(controller_type), "cloud_web");
-    backend.default_turn_units_per_degree = kCloudWebDefaultUnitsPerDegree;
-    backend.default_pitch_range_units = kCloudWebDefaultPitchRangeUnits;
-    LogInfo << "CloudWeb turn scale applied." << VAR(backend.default_turn_units_per_degree) << VAR(backend.default_pitch_range_units);
-    return backend;
+    return desktop::MakeDesktopInputBackend(BackendKind::CloudWeb, ctrl, std::move(controller_type), "cloud_web");
 }
 
 SteeringTransportProfile CloudWebSteeringProfile()
@@ -123,8 +116,8 @@ bool SendCloudWebViewDeltaSync(const InputBackend& backend, int dx, int dy)
     int remaining_x = dx;
     int remaining_y = dy;
     while (remaining_x != 0 || remaining_y != 0) {
-        const int step_x = std::clamp(remaining_x, 1 - kViewDeltaCenterX, kViewDeltaCenterX - 1);
-        const int step_y = std::clamp(remaining_y, 1 - kViewDeltaCenterY, kViewDeltaCenterY - 1);
+        const int step_x = std::clamp(remaining_x, -kViewDeltaMaxStep, kViewDeltaMaxStep);
+        const int step_y = std::clamp(remaining_y, -kViewDeltaMaxStep, kViewDeltaMaxStep);
         const MaaCtrlId ctrl_id =
             MaaControllerPostTouchMove(backend.ctrl, kViewDeltaContactId, kViewDeltaCenterX + step_x, kViewDeltaCenterY + step_y, 0);
         if (MaaControllerWait(backend.ctrl, ctrl_id) != MaaStatus_Succeeded) {
