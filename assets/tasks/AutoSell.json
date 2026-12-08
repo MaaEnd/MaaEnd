@@ -42,7 +42,7 @@
                         "AutoSellTicketWulingOverflow": {
                             "enabled": false
                         },
-                        // 上限不再从游戏采集，清 0 的动作改写成给一个够大的值，分档链就会按库存全量出售
+                        // 上限不再从游戏采集，清 0 的动作改写成 int64 上限，分档链就会按库存全量出售
                         "AutoSellScanValleyIVTicketCap": {
                             "enabled": false
                         },
@@ -56,7 +56,7 @@
                                     "custom_action": "SetItemQuantity",
                                     "custom_action_param": {
                                         "item": "scratch_autosell_ticket_cap",
-                                        "value": 999999999 // 视为无限上限
+                                        "value": 9223372036854775807 // int64 上限，视为无限上限
                                     }
                                 }
                             }
@@ -68,7 +68,7 @@
                                     "custom_action": "SetItemQuantity",
                                     "custom_action_param": {
                                         "item": "scratch_autosell_ticket_cap",
-                                        "value": 999999999 // 视为无限上限
+                                        "value": 9223372036854775807 // int64 上限，视为无限上限
                                     }
                                 }
                             }
