@@ -621,7 +621,8 @@ void mark_jump_pad(std::vector<Waypoint>* out_path, const navmesh::WorldPath& pa
         Waypoint landing = std::move(out_path->back());
         out_path->pop_back();
         const navmesh::WorldPoint& stand = path.points[index - 1];
-        if (out_path->empty() || out_path->back().x != stand.x || out_path->back().y != stand.y) {
+        // 本段起点从不发点, 起跳点是起点时尾点属于前面的路线, 要另建
+        if (index == 1 || out_path->empty() || out_path->back().x != stand.x || out_path->back().y != stand.y) {
             out_path->push_back(Waypoint { .x = stand.x, .y = stand.y, .action = ActionType::RUN });
             out_path->back().corridor_clearance = clearance_at(path, index - 1);
             out_path->back().route_floor_y = height_at(path, index - 1);
