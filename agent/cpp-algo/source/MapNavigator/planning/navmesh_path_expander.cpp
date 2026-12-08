@@ -500,6 +500,18 @@ void mark_drop(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path, 
     }
 }
 
+void ensure_ride_start_waypoint(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path, size_t index)
+{
+    const navmesh::WorldPoint& start = path.points[index - 1];
+    // 本段起点从不发点, 乘具起点是段首时尾点属于前面的路线, 不能复用
+    if (index > 1 && !out_path->empty() && out_path->back().x == start.x && out_path->back().y == start.y) {
+        return;
+    }
+    out_path->push_back(Waypoint { .x = start.x, .y = start.y, .action = ActionType::RUN });
+    out_path->back().corridor_clearance = clearance_at(path, index - 1);
+    out_path->back().route_floor_y = height_at(path, index - 1);
+}
+
 void mark_rope(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path, size_t index)
 {
     for (const navmesh::RopeRide& rope : path.ropes) {
@@ -508,12 +520,7 @@ void mark_rope(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path, 
         }
         Waypoint top = std::move(out_path->back());
         out_path->pop_back();
-        const navmesh::WorldPoint& base = path.points[index - 1];
-        if (out_path->empty() || out_path->back().x != base.x || out_path->back().y != base.y) {
-            out_path->push_back(Waypoint { .x = base.x, .y = base.y, .action = ActionType::RUN });
-            out_path->back().corridor_clearance = clearance_at(path, index - 1);
-            out_path->back().route_floor_y = height_at(path, index - 1);
-        }
+        ensure_ride_start_waypoint(out_path, path, index);
         Waypoint& bottom = out_path->back();
         bottom.action = ActionType::INTERACT;
         bottom.strict_arrival = true;
@@ -534,11 +541,7 @@ void mark_boat(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path, 
         Waypoint landing = std::move(out_path->back());
         out_path->pop_back();
         const navmesh::WorldPoint& shore = path.points[index - 1];
-        if (out_path->empty() || out_path->back().x != shore.x || out_path->back().y != shore.y) {
-            out_path->push_back(Waypoint { .x = shore.x, .y = shore.y, .action = ActionType::RUN });
-            out_path->back().corridor_clearance = clearance_at(path, index - 1);
-            out_path->back().route_floor_y = height_at(path, index - 1);
-        }
+        ensure_ride_start_waypoint(out_path, path, index);
         Waypoint& dock = out_path->back();
         dock.action = ActionType::INTERACT;
         dock.strict_arrival = true;
@@ -578,11 +581,7 @@ void mark_lifter(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path
         Waypoint landing = std::move(out_path->back());
         out_path->pop_back();
         const navmesh::WorldPoint& button = path.points[index - 1];
-        if (out_path->empty() || out_path->back().x != button.x || out_path->back().y != button.y) {
-            out_path->push_back(Waypoint { .x = button.x, .y = button.y, .action = ActionType::RUN });
-            out_path->back().corridor_clearance = clearance_at(path, index - 1);
-            out_path->back().route_floor_y = height_at(path, index - 1);
-        }
+        ensure_ride_start_waypoint(out_path, path, index);
         LifterRideInfo ride {
             .lifter_uid = lifter.lifter_uid,
             .bottom_key = lifter.bottom_key,
@@ -620,13 +619,7 @@ void mark_jump_pad(std::vector<Waypoint>* out_path, const navmesh::WorldPath& pa
         }
         Waypoint landing = std::move(out_path->back());
         out_path->pop_back();
-        const navmesh::WorldPoint& stand = path.points[index - 1];
-        // 本段起点从不发点, 起跳点是起点时尾点属于前面的路线, 要另建
-        if (index == 1 || out_path->empty() || out_path->back().x != stand.x || out_path->back().y != stand.y) {
-            out_path->push_back(Waypoint { .x = stand.x, .y = stand.y, .action = ActionType::RUN });
-            out_path->back().corridor_clearance = clearance_at(path, index - 1);
-            out_path->back().route_floor_y = height_at(path, index - 1);
-        }
+        ensure_ride_start_waypoint(out_path, path, index);
         // 跳台动作要人站上板心才起跳, 所以点挪到触发球心
         Waypoint& launch = out_path->back();
         launch.x = pad.pad_anchor.x;
