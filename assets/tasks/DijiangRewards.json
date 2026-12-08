@@ -810,7 +810,6 @@
         "ClueSend": {
             "type": "input",
             "label": "$option.ClueSend.label",
-            "description": "$option.ClueSend.description",
             "inputs": [
                 {
                     "name": "MaxClueSend",
@@ -830,7 +829,6 @@
         "ClueStockLimit": {
             "type": "select",
             "label": "$option.ClueStockLimit.label",
-            "description": "$option.ClueStockLimit.description",
             "cases": [
                 {
                     "name": "0",
