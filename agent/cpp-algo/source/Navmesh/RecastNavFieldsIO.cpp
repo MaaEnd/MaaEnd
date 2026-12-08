@@ -1099,4 +1099,4 @@ bool LoadFieldsZone(FieldsZone* out, const FieldsPack& pack, const FieldsZoneDir
     return true;
 }
 
-}
+} // namespace navmesh::recast
