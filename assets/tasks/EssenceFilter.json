@@ -395,7 +395,7 @@
         "FuturePromisingMinTotal": {
             "type": "input",
             "label": "$option.KeepFuturePromising.inputs.FuturePromisingMinTotal.label",
-            "description": "$option.KeepFuturePromising.inputs.FuturePromisingMinTotal.description",
+            "description": "$option.FuturePromisingMinTotal.description",
             "inputs": [
                 {
                     "name": "FuturePromisingMinTotal",

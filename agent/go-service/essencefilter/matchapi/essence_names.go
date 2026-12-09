@@ -135,7 +135,10 @@ func (e *Engine) matchOCRByEssenceName(ocr OCRInput, opts EssenceFilterOptions, 
 		}
 	}
 
-	future := opts.KeepFuturePromising && distinct && e.matchFuturePromising(texts, levels, opts.FuturePromisingMinTotal)
+	future, futureTotal := false, 0
+	if opts.KeepFuturePromising && distinct {
+		futureTotal, future = e.matchFuturePromising(texts, levels, opts.FuturePromisingMinTotal)
+	}
 
 	minLv := opts.Slot3MinLevel
 	if minLv <= 0 {
@@ -183,7 +186,7 @@ func (e *Engine) matchOCRByEssenceName(ocr OCRInput, opts EssenceFilterOptions, 
 			SkillsChinese: texts[:],
 			Weapons:       []WeaponData{},
 			Levels:        levels,
-			ExtLevelSum:   levels[0] + levels[1] + levels[2],
+			ExtEquivTotal: futureTotal,
 			ExtMinTotal:   opts.FuturePromisingMinTotal,
 			ShouldLock:    shouldLock,
 		}
