@@ -1,0 +1,10 @@
+{
+    // 云终末地的画面要晚「网络延迟 + 约 0.1 s」才开始变，80 ms 时列表还没动就会被判成滚到底
+    // 按玩家延迟最高 500 ms 算，要求画面静止 1 s；每 0.1 s 比一次画面，默认每秒一次会让每次滚动等 2～3 s
+    "InnkeepingMenuFilterListScroll": {
+        "post_wait_freezes": {
+            "time": 1000,
+            "rate_limit": 100
+        }
+    }
+}
