@@ -155,6 +155,14 @@ Result arrive_async_interact(Navigator* nav, const Waypoint& waypoint, const std
     return StartRopeRide(nav, ride);
 }
 
+Result arrive_lifter_door(Navigator* nav, const Waypoint& waypoint, const std::optional<size_t>& node_idx)
+{
+    const LifterRideInfo ride = *waypoint.lifter_ride;
+    RestartRouteTracking(&nav->runtime_state.route);
+    CompleteArrival(nav, waypoint, node_idx, "lifter_door_arrived");
+    return lifter_action::StartLifterRide(nav, ride, TimePoint {});
+}
+
 Result arrive_key_interact(Navigator* nav, const Waypoint& waypoint, const std::optional<size_t>& node_idx)
 {
     // 绳底没有提示文字就确认不了坐没坐上, 当这根用不了
@@ -268,6 +276,9 @@ Result HandleArrival(Navigator* nav, const Waypoint& waypoint, double actual_dis
     case ActionType::INTERACT:
         if (waypoint.zipline_hop) {
             return StartZiplineHop(nav, waypoint, actual_distance);
+        }
+        if (waypoint.lifter_ride && waypoint.lifter_ride->button_uid == 0) {
+            return arrive_lifter_door(nav, waypoint, node_idx);
         }
         if (IsAsyncInteract(waypoint) && nav->maa_context != nullptr) {
             return arrive_async_interact(nav, waypoint, node_idx, actual_distance);

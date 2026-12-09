@@ -110,16 +110,26 @@ bool prompt_confirmed_near(Navigator* nav, const char* node, const std::string& 
     return semantic_nodes::ReadPrompt(nav, node, pipeline_override) == semantic_nodes::PromptRead::Hit;
 }
 
+// 不按按钮出发时平台可能不在本层, 人会掉进井里, 进门之后就不知道站在哪层
+bool deck_unknown(const LifterRideState& lifter)
+{
+    return lifter.ride.button_uid == 0 && lifter.stage != LifterStage::WalkToDoor && lifter.stage != LifterStage::Disembark;
+}
+
 semantic_nodes::Result abandon_lifter(Navigator* nav, const char* reason)
 {
     HoldPosition(nav->motion_controller);
     nav->lifter_prompt_scanner.reset();
     const LifterRideState& lifter = nav->runtime_state.semantic.lifter;
     const uint32_t lifter_uid = lifter.ride.lifter_uid;
-    const double deck_y = lifter.stage == LifterStage::Disembark ? lifter.ride.top_height : lifter.ride.bottom_height;
-    NoteLifterDeck(nav->session, { .x = nav->position->x, .y = nav->position->y, .height = deck_y });
+    const bool deck_known = !deck_unknown(lifter);
+    const double deck_y = lifter.stage == LifterStage::Disembark ? lifter.ride.to_height : lifter.ride.from_height;
+    if (deck_known) {
+        NoteLifterDeck(nav->session, { .x = nav->position->x, .y = nav->position->y, .height = deck_y });
+    }
     nav->runtime_state.semantic.lifter = {};
-    LogWarn << "Lifter ride abandoned; handing off to replan without this lifter." << VAR(lifter_uid) << VAR(reason) << VAR(deck_y);
+    LogWarn << "Lifter ride abandoned; handing off to replan without this lifter." << VAR(lifter_uid) << VAR(reason) << VAR(deck_known)
+            << VAR(deck_y);
     return { .consumed = true, .stay_in_current_tick = true, .lifter_unavailable = lifter_uid };
 }
 
@@ -177,7 +187,8 @@ semantic_nodes::Result begin_ride(Navigator* nav, const char* evidence)
     HoldPosition(nav->motion_controller);
     semantic_nodes::ReleaseTouchCamera(nav);
     ResetSensorTracking(nav->position_provider);
-    LogInfo << "Lifter departed; waiting for the top floor." << VAR(evidence) << VAR(lifter.ride.lifter_uid) << VAR(lifter.ride.ride_s);
+    LogInfo << "Lifter departed; waiting for the destination floor." << VAR(evidence) << VAR(lifter.ride.lifter_uid)
+            << VAR(lifter.ride.ride_s);
     enter_stage(&lifter, LifterStage::Ride);
     return semantic_nodes::Handled();
 }
@@ -188,7 +199,7 @@ semantic_nodes::Result finish_ride(Navigator* nav)
     nav->lifter_prompt_scanner.reset();
     const LifterRideInfo& ride = nav->runtime_state.semantic.lifter.ride;
     const uint32_t lifter_uid = ride.lifter_uid;
-    const LifterDeck top_deck { .x = ride.landing_x, .y = ride.landing_y, .height = ride.top_height };
+    const LifterDeck arrive_deck { .x = ride.landing_x, .y = ride.landing_y, .height = ride.to_height };
     nav->runtime_state.semantic.lifter = {};
     if (HasCurrentWaypoint(*nav->session) && CurrentWaypoint(*nav->session).lifter_landing) {
         semantic_nodes::CompleteArrival(
@@ -201,10 +212,10 @@ semantic_nodes::Result finish_ride(Navigator* nav)
         semantic_nodes::SelectPhaseOrFinishRoute(nav, "lifter_ride_arrived");
     }
     // 换航点会清掉这条记录
-    NoteLifterDeck(nav->session, top_deck);
+    NoteLifterDeck(nav->session, arrive_deck);
     ResetSensorTracking(nav->position_provider);
     MarkNavRunDirty(&nav->runtime_state);
-    LogInfo << "Lifter ride completed on the top floor." << VAR(lifter_uid);
+    LogInfo << "Lifter ride completed on the destination floor." << VAR(lifter_uid);
     return semantic_nodes::Handled();
 }
 
@@ -314,7 +325,7 @@ semantic_nodes::Result tick_board_to_anchor(Navigator* nav)
     if (prompt_confirmed_near(
             nav,
             kLifterFloorTextNode,
-            lifter.top_floor_override,
+            lifter.to_floor_override,
             { lifter.ride.board_anchor_x, lifter.ride.board_anchor_y })) {
         LogInfo << "Lifter boarding stopped on the floor row." << VAR(lifter.ride.lifter_uid) << VAR(nav->position->x)
                 << VAR(nav->position->y);
@@ -337,8 +348,15 @@ semantic_nodes::Result tick_check_platform(Navigator* nav)
 {
     LifterRideState& lifter = nav->runtime_state.semantic.lifter;
     HoldPosition(nav->motion_controller);
-    if (semantic_nodes::ReadPrompt(nav, kLifterFloorTextNode, lifter.top_floor_override) == semantic_nodes::PromptRead::Hit) {
+    if (semantic_nodes::ReadPrompt(nav, kLifterFloorTextNode, lifter.to_floor_override) == semantic_nodes::PromptRead::Hit) {
         return begin_ride_click(nav);
+    }
+    // 平台上只列非当前层, 目标层那行不在而出发层那行在, 说明掉进井里落到的平台已停在目标层
+    if (semantic_nodes::ReadPrompt(nav, kLifterFloorTextNode, lifter.from_floor_override) == semantic_nodes::PromptRead::Hit) {
+        LogInfo << "Lifter platform already on the destination floor." << VAR(lifter.ride.lifter_uid) << VAR(nav->position->x)
+                << VAR(nav->position->y);
+        enter_stage(&lifter, LifterStage::Disembark);
+        return semantic_nodes::Handled();
     }
     const bool called = !IsUnset(lifter.called_at);
     if (!stage_expired(lifter, kLifterPlatformReadMs)
@@ -348,6 +366,9 @@ semantic_nodes::Result tick_check_platform(Navigator* nav)
     }
     if (called) {
         return abandon_lifter(nav, "platform_not_arrived_after_call");
+    }
+    if (lifter.ride.button_uid == 0) {
+        return abandon_lifter(nav, "floor_rows_missing_without_button");
     }
     if (lifter.returned_to_button) {
         return abandon_lifter(nav, "platform_absent_without_call_prompt");
@@ -388,21 +409,21 @@ semantic_nodes::Result tick_ride_click(Navigator* nav)
     LifterRideState& lifter = nav->runtime_state.semantic.lifter;
     HoldPosition(nav->motion_controller);
     if (lifter.ride_clicked
-        && semantic_nodes::ReadPrompt(nav, kLifterFloorTextNode, lifter.top_floor_override) == semantic_nodes::PromptRead::Miss) {
+        && semantic_nodes::ReadPrompt(nav, kLifterFloorTextNode, lifter.to_floor_override) == semantic_nodes::PromptRead::Miss) {
         return begin_ride(nav, "row_gone_after_click");
     }
     if (lifter.stage_attempts >= kLifterRideMaxClicks) {
         return abandon_lifter(nav, "ride_row_persisted_after_click");
     }
     ++lifter.stage_attempts;
-    const bool clicked = semantic_nodes::ClickPrompt(nav, kLifterRideEntryNode, kLifterRideNode, lifter.top_floor_override);
+    const bool clicked = semantic_nodes::ClickPrompt(nav, kLifterRideEntryNode, kLifterRideNode, lifter.to_floor_override);
     if (!clicked) {
         SleepFor(kLifterPollMs);
         return semantic_nodes::Pending();
     }
     lifter.ride_clicked = true;
     lifter.ride_started = std::chrono::steady_clock::now();
-    const bool cleared = semantic_nodes::WaitPromptCleared(nav, kLifterFloorTextNode, lifter.top_floor_override, kLifterClearTimeoutMs);
+    const bool cleared = semantic_nodes::WaitPromptCleared(nav, kLifterFloorTextNode, lifter.to_floor_override, kLifterClearTimeoutMs);
     return cleared ? begin_ride(nav, "row_cleared") : semantic_nodes::Pending();
 }
 
@@ -416,8 +437,8 @@ semantic_nodes::Result tick_ride(Navigator* nav)
         SleepFor(kLifterPollMs);
         return semantic_nodes::Pending();
     }
-    if (semantic_nodes::ReadPrompt(nav, kLifterFloorTextNode, lifter.bottom_floor_override) == semantic_nodes::PromptRead::Hit) {
-        LogInfo << "Lifter reached the top floor." << VAR(lifter.ride.lifter_uid) << VAR(elapsed_ms);
+    if (semantic_nodes::ReadPrompt(nav, kLifterFloorTextNode, lifter.from_floor_override) == semantic_nodes::PromptRead::Hit) {
+        LogInfo << "Lifter reached the destination floor." << VAR(lifter.ride.lifter_uid) << VAR(elapsed_ms);
         enter_stage(&lifter, LifterStage::Disembark);
         return semantic_nodes::Handled();
     }
@@ -425,7 +446,7 @@ semantic_nodes::Result tick_ride(Navigator* nav)
         SleepFor(kLifterPollMs);
         return semantic_nodes::Pending();
     }
-    if (semantic_nodes::ReadPrompt(nav, kLifterFloorTextNode, lifter.top_floor_override) == semantic_nodes::PromptRead::Hit) {
+    if (semantic_nodes::ReadPrompt(nav, kLifterFloorTextNode, lifter.to_floor_override) == semantic_nodes::PromptRead::Hit) {
         return abandon_lifter(nav, "platform_did_not_move");
     }
     LogWarn << "Lifter arrival row never showed; assuming arrival by elapsed time." << VAR(lifter.ride.lifter_uid) << VAR(elapsed_ms);
@@ -460,9 +481,9 @@ semantic_nodes::Result StartLifterRide(Navigator* nav, const LifterRideInfo& rid
     LifterRideState& lifter = nav->runtime_state.semantic.lifter;
     lifter = {};
     lifter.ride = ride;
-    lifter.top_floor_override = floor_text_override(nav->maa_context, ride.top_key);
-    lifter.bottom_floor_override = floor_text_override(nav->maa_context, ride.bottom_key);
-    if (lifter.top_floor_override.empty() || lifter.bottom_floor_override.empty()) {
+    lifter.to_floor_override = floor_text_override(nav->maa_context, ride.to_key);
+    lifter.from_floor_override = floor_text_override(nav->maa_context, ride.from_key);
+    if (lifter.to_floor_override.empty() || lifter.from_floor_override.empty()) {
         return abandon_lifter(nav, "floor_name_unreadable");
     }
     lifter.called_at = called_at;
@@ -472,8 +493,8 @@ semantic_nodes::Result StartLifterRide(Navigator* nav, const LifterRideInfo& rid
         ResetSensorTracking(nav->position_provider);
     }
     const bool called = !IsUnset(called_at);
-    LogInfo << "Lifter ride started." << VAR(ride.lifter_uid) << VAR(called) << VAR(ride.bottom_key) << VAR(ride.top_key)
-            << VAR(ride.call_s) << VAR(ride.ride_s);
+    LogInfo << "Lifter ride started." << VAR(ride.lifter_uid) << VAR(ride.button_uid) << VAR(called) << VAR(ride.from_key)
+            << VAR(ride.to_key) << VAR(ride.call_s) << VAR(ride.ride_s);
     UpdatePhase(nav->session, NaviPhase::WaitLifter, "lifter_ride_started");
     return semantic_nodes::Handled();
 }

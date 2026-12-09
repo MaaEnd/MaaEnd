@@ -46,20 +46,21 @@ struct BoatRide
     double ride_s = 0.0;
 };
 
-// 坐两层升降梯上行: index 是顶层落脚点在 points 里的下标, 按钮站位是它前一个点, door_path 从按钮站位走到底层门口
+// 坐升降梯从一层到另一层: index 是到达层落脚点在 points 里的下标, 出发站位是它前一个点(button_uid 为 0 时就是出发层门口), door_path 从出发站位走到出发层门口
 struct LifterRide
 {
     size_t index = 0;
     uint32_t lifter_uid = 0;
+    uint32_t button_uid = 0;
     uint32_t flags = 0;
-    uint8_t bottom_key = 0;
-    uint8_t top_key = 0;
+    uint8_t from_key = 0;
+    uint8_t to_key = 0;
     std::vector<WorldPoint> door_path;
     WorldPoint board_anchor;
     WorldPoint arrive_anchor;
     double box_r = 0.0;
-    double bottom_height = 0.0;
-    double top_height = 0.0;
+    double from_height = 0.0;
+    double to_height = 0.0;
     double call_s = 0.0;
     double ride_s = 0.0;
 };

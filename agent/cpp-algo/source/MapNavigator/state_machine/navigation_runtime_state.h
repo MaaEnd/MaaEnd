@@ -174,8 +174,8 @@ struct LifterRideState
     int stage_attempts = 0;
     int empty_call_reads = 0;
     size_t door_index = 0;
-    std::string top_floor_override;
-    std::string bottom_floor_override;
+    std::string to_floor_override;
+    std::string from_floor_override;
     TimePoint called_at {};
     bool returned_to_button = false;
     bool ride_clicked = false;

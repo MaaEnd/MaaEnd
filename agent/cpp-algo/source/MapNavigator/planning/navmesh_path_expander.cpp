@@ -584,16 +584,17 @@ void mark_lifter(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path
         ensure_ride_start_waypoint(out_path, path, index);
         LifterRideInfo ride {
             .lifter_uid = lifter.lifter_uid,
-            .bottom_key = lifter.bottom_key,
-            .top_key = lifter.top_key,
+            .button_uid = lifter.button_uid,
+            .from_key = lifter.from_key,
+            .to_key = lifter.to_key,
             .button_x = button.x,
             .button_y = button.y,
             .board_anchor_x = lifter.board_anchor.x,
             .board_anchor_y = lifter.board_anchor.y,
             .landing_x = landing.x,
             .landing_y = landing.y,
-            .bottom_height = lifter.bottom_height,
-            .top_height = lifter.top_height,
+            .from_height = lifter.from_height,
+            .to_height = lifter.to_height,
             .call_s = lifter.call_s,
             .ride_s = lifter.ride_s,
         };
@@ -605,7 +606,7 @@ void mark_lifter(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path
         stand.strict_arrival = true;
         stand.lifter_ride = std::move(ride);
         landing.strict_arrival = true;
-        landing.target_deck_y = lifter.top_height;
+        landing.target_deck_y = lifter.to_height;
         landing.lifter_landing = true;
         out_path->push_back(std::move(landing));
     }
@@ -1588,7 +1589,7 @@ bool ExpandNavmeshWaypoints(
             waypoint.interact_text = param.boat_call_text;
             waypoint.interact_rec = true;
         }
-        if (waypoint.lifter_ride) {
+        if (waypoint.lifter_ride && waypoint.lifter_ride->button_uid != 0) {
             waypoint.interact_text = param.lifter_call_text;
         }
     }
