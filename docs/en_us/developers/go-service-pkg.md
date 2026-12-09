@@ -266,7 +266,7 @@ resource := fsutil.InstallPath("resource")
 
 - Both writing files and reading back files you wrote go through `UserDataPath`, so reads and writes hit the same location; do not write relative paths like `filepath.Join("debug", ...)` anymore.
 - Prefer the `resource` package above for the bundled `data/` and `locales/`, use `InstallPath` for everything else, and the system temporary directory for temporary files.
-- The cpp-algo counterparts are `common::InstallPath` / `common::UserDataPath` (`source/Common/paths.h`), so shared files (such as `debug/record/random_salt.txt` and `Ziplines.json`) line up by construction.
+- The cpp-algo counterparts are `common::InstallPath` / `common::UserDataPath` (`source/Common/paths.h`), so shared files (such as `debug/record/Ziplines.json`) line up by construction.
 - The MaaFW libraries load from `maafw/` under the install root by default; the host can override it with `MAAFW_BINARY_PATH`.
 
 **Atomic writes**: `WriteFileAtomic(path, content, perm)`: writes a temporary file in the same directory, then renames it. Suitable for debug dumps and overwritable caches; **durability across power loss is not guaranteed** (no directory fsync).

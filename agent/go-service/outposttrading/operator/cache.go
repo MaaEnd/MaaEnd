@@ -54,9 +54,9 @@ type outpostTradingOperatorSnapshot struct {
 	IDs       []string  `json:"ids"`
 }
 
-// currentOutpostTradingCacheUID 获取 CaptureUID 模块生成的加盐哈希；尚未捕获时使用 unknown 分区。
+// currentOutpostTradingCacheUID 获取 CaptureUID 模块生成的掩码标识；尚未捕获时使用 unknown 分区。
 func currentOutpostTradingCacheUID() string {
-	uid := captureuid.GetCachedUID(captureuid.OutputTypeHashed)
+	uid := captureuid.GetCachedUID(captureuid.OutputTypeMasked)
 	if uid == "" {
 		return outpostTradingCacheUnknownUID
 	}
@@ -426,11 +426,14 @@ func writeOutpostTradingCacheAtomic(path string, content []byte, perm os.FileMod
 	return nil
 }
 
-// isValidOutpostTradingCacheUID 只接受 CaptureUID 生成的 16 位小写十六进制哈希或 unknown。
+// isValidOutpostTradingCacheUID 接受 CaptureUID 生成的掩码标识和 unknown。
 func isValidOutpostTradingCacheUID(uid string) bool {
-	if uid == outpostTradingCacheUnknownUID {
-		return true
-	}
+	return uid == outpostTradingCacheUnknownUID || captureuid.IsAccountID(uid) || isLegacyOutpostTradingCacheUID(uid)
+}
+
+// isLegacyOutpostTradingCacheUID 识别旧版 16 位小写十六进制哈希分区。多账号用户的其他账号
+// 还没迁移时，写回缓存不能把它们的分区丢掉。删除 legacyaccount 迁移时一并删除。
+func isLegacyOutpostTradingCacheUID(uid string) bool {
 	if len(uid) != 16 {
 		return false
 	}

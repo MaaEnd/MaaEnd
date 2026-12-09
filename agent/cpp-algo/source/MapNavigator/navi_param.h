@@ -28,7 +28,7 @@ struct NaviParam
     // 为真时实时定位换算到 navmesh 基础像素坐标
     bool normalize_position_via_navmesh = false;
     bool zipline_enabled = false;
-    // 伪匿名账号标识, 滑索记录先按它隔离再按地图筛选, 为空则不用滑索
+    // 掩码账号标识, 滑索记录先按它隔离再按地图筛选, 为空则不用滑索
     std::string zipline_account_id;
     // 展开前的作者路线, path 是展开后的
     std::vector<Waypoint> authored_path;

@@ -266,7 +266,7 @@ resource := fsutil.InstallPath("resource")
 
 - 写文件、以及读回自己写出的文件，都走 `UserDataPath`，保证读写同一位置；不要再写 `filepath.Join("debug", ...)` 这类相对路径。
 - 读随包发布的 `data/`、`locales/` 优先用上面的 `resource` 包，其余用 `InstallPath`；临时文件用系统临时目录。
-- cpp-algo 侧一一对应：`common::InstallPath` / `common::UserDataPath`（`source/Common/paths.h`），共用文件（如 `debug/record/random_salt.txt`、`Ziplines.json`）因此天然对齐。
+- cpp-algo 侧一一对应：`common::InstallPath` / `common::UserDataPath`（`source/Common/paths.h`），共用文件（如 `debug/record/Ziplines.json`）因此天然对齐。
 - MaaFW 动态库默认从安装根目录的 `maafw/` 加载，宿主可用 `MAAFW_BINARY_PATH` 覆盖。
 
 **原子写**：`WriteFileAtomic(path, content, perm)`：同目录临时文件写完再 rename。适合 debug 落盘、可覆盖的缓存；**不保证掉电持久性**（不做目录 fsync）。

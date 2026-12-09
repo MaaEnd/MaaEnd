@@ -19,7 +19,7 @@
             "weekday": 1,
             "utc_time": "2026-05-04T12:00:00Z",
             "region": "Wuling",
-            "uid": "abc123def4567890",
+            "uid": "123xxx7890",
             "goods": [
                 {
                     "id": "Wuling/WulingFrozenPears.Tier1",
@@ -47,7 +47,7 @@
 - `weekday: int`：服务器日对应的星期，`1`=周一 ~ `7`=周日。
 - `utc_time: string`：记录写入时的 UTC 时间，RFC 3339 格式（如 `2026-05-04T12:00:00Z`）。
 - `region: string`：地区标识。当前可能值：`Wuling`（武陵）、`ValleyIV`（四号谷地）。
-- `uid: string`：玩家标识。由 `CaptureUid` 负责获取：对游戏内 UID 数字经 SHA256 加盐哈希后取前 16 位十六进制，盐为用户本地生成的随机盐。不可逆。无有效 UID 时回退为 `"unknown"`。
+- `uid: string`：玩家标识。由 `CaptureUid` 负责获取：游戏内 UID 数字的第 4–6 位换成 `xxx`，其余位不变。无有效 UID 时回退为 `"unknown"`。旧版本写入的记录可能是 16 位十六进制的加盐哈希，新版本会在取得 UID 时迁移为掩码。
 - `goods: array`：本轮识别到的商品数组，元素见下。
 
 ### `goods[]` 字段
@@ -97,18 +97,16 @@ debug/record/ElasticGoodsPrices.json
 
 ---
 
-## UID 哈希算法
+## UID 掩码算法
 
-UID 的获取由 `CaptureUid` 承担：AutoStockpile 在允许数据上传时先由 `AutoStockpileGetUid` 节点调用 `CaptureUid` 缓存原始数字（Win32 经 `gamesetting.GetCachedUID` 从注册表读取 `PLDK_cachedRoleId`，其他控制器 OCR 识别画面上的 UID），selector 写入记录时再调用 `captureuid.Capture` 取哈希结果（详见 [CaptureUid 参考文档](../../developers/components/capture-uid.md)）。第三方如需验证或比对 UID，算法如下：
+UID 的获取由 `CaptureUid` 承担：AutoStockpile 在允许数据上传时先由 `AutoStockpileGetUid` 节点调用 `CaptureUid` 缓存原始数字（Win32 经 `gamesetting.GetCachedUID` 从注册表读取 `PLDK_cachedRoleId`，其他控制器 OCR 识别画面上的 UID），selector 写入记录时再调用 `captureuid.Capture` 取掩码结果（详见 [CaptureUid 参考文档](../../developers/components/capture-uid.md)）。第三方如需验证或比对 UID，算法如下：
 
 1. `CaptureUid` / `captureuid.Capture` 取得 UID 数字（Win32 按当前区服读取 `PLDK_cachedRoleId`，其他控制器 OCR），校验位数 8–12 后缓存
-2. 读取用户本地生成的随机盐：首次使用时生成 16 字节随机盐（32 位十六进制）并写入 `debug/record/random_salt.txt`，之后复用；不再使用固定盐值
-3. 计算 `SHA256(数字字符串 + 盐)`
-4. 取十六进制摘要的前 16 个字符作为最终 UID
+2. 把数字字符串的第 4–6 位替换为 `xxx`，其余位不变，结果即最终 UID（如 `12345678901` → `123xxx78901`）
 
 无法读取有效 UID（注册表缺项、区服判定失败、OCR 未识别到或位数不在 8–12 范围）时，UID 为 `"unknown"`。
 
-> 该哈希为**不可逆加盐摘要**，无法从文件中的 UID 反推游戏内原始 UID。盐由用户本地生成：同一安装内跨会话稳定（可用于关联同一玩家），不同安装之间盐不同，同一玩家的哈希值不可跨安装比对。
+> 掩码去掉了原始 UID 的第 4–6 位，无法还原完整 UID。同一玩家在不同安装、不同设备上得到的掩码相同，可以跨安装比对；只有第 4–6 位不同的不同玩家会得到同一掩码。
 
 ---
 

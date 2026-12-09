@@ -110,7 +110,7 @@ func marksByMap(body []byte, templateIDs []string, fallbackMapID string) map[str
 }
 
 // accountScopedMarks 把本次抓到的响应归集为「唯一账号 + 按地图分组的标记」。
-// 返回值 accountID 为伪匿名哈希；roleID 为原始网页 roleId（仅供提示，调用方不得落盘）。
+// 返回值 accountID 为掩码账号标识；roleID 为原始网页 roleId（仅供提示，调用方不得落盘）。
 //
 // 与 cpp PersistCaptured 一致：只有带回非空 saveMarks 的响应才参与账号判定；roleId 缺失
 // 或格式非法的响应一律忽略，既不推进 covered 也不落盘。一次导入必须恰好对应一个 roleId，

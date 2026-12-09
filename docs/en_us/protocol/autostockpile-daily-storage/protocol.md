@@ -19,7 +19,7 @@ The top-level file structure is fixed as:
             "weekday": 1,
             "utc_time": "2026-05-04T12:00:00Z",
             "region": "Wuling",
-            "uid": "abc123def4567890",
+            "uid": "123xxx7890",
             "goods": [
                 {
                     "id": "Wuling/WulingFrozenPears.Tier1",
@@ -47,7 +47,7 @@ A corresponding JSON Schema file is provided for third-party tools to validate t
 - `weekday: int` — Weekday of the server date, `1`=Monday through `7`=Sunday.
 - `utc_time: string` — UTC time when the record was written, RFC 3339 format (e.g., `2026-05-04T12:00:00Z`).
 - `region: string` — Region identifier. Current possible values: `Wuling`, `ValleyIV` (Valley IV).
-- `uid: string` — Player identifier. Acquired by `CaptureUid`: the in-game UID digits are hashed via SHA256 with a user-locally-generated random salt, taking the first 16 hex characters. Irreversible. Falls back to `"unknown"` when no valid UID is available.
+- `uid: string` — Player identifier. Acquired by `CaptureUid`: the in-game UID digits with digits 4–6 replaced by `xxx` and the rest unchanged. Falls back to `"unknown"` when no valid UID is available. Records written by earlier versions may hold a 16-character hex salted hash, which newer versions migrate to the mask when the UID is read.
 - `goods: array` — Array of goods recognized in this round; see below for elements.
 
 ### `goods[]` Fields
@@ -97,18 +97,16 @@ No matter when readers read `ElasticGoodsPrices.json`, they never see partially 
 
 ---
 
-## UID Hash Algorithm
+## UID Masking Algorithm
 
-UID acquisition is handled by `CaptureUid`: when data upload is enabled, AutoStockpile first runs the `AutoStockpileGetUid` node, which calls `CaptureUid` and caches the raw digits (Win32 reads `PLDK_cachedRoleId` from the registry via `gamesetting.GetCachedUID`; other controllers OCR the UID on screen), and the selector calls `captureuid.Capture` again to take the hash when writing records (see the [CaptureUid reference](../../developers/components/capture-uid.md)). For third parties needing to verify or compare UIDs, the algorithm is:
+UID acquisition is handled by `CaptureUid`: when data upload is enabled, AutoStockpile first runs the `AutoStockpileGetUid` node, which calls `CaptureUid` and caches the raw digits (Win32 reads `PLDK_cachedRoleId` from the registry via `gamesetting.GetCachedUID`; other controllers OCR the UID on screen), and the selector calls `captureuid.Capture` again to take the mask when writing records (see the [CaptureUid reference](../../developers/components/capture-uid.md)). For third parties needing to verify or compare UIDs, the algorithm is:
 
 1. `CaptureUid` / `captureuid.Capture` obtains the UID digits (Win32 reads `PLDK_cachedRoleId` for the current region; other controllers use OCR) and validates the digit count to be 8–12 before caching
-2. Read the user-locally-generated random salt: on first use, a 16-byte random salt (32 hex characters) is generated and written to `debug/record/random_salt.txt`, then reused; no fixed salt is used
-3. Compute `SHA256(digit_string + salt)`
-4. Take the first 16 characters of the hex digest as the final UID
+2. Replace digits 4–6 of the digit string with `xxx` and keep the rest unchanged; the result is the final UID (e.g. `12345678901` → `123xxx78901`)
 
 When no valid UID can be read (missing registry value, region resolution failure, OCR miss, or digit count outside the 8–12 range), the UID is `"unknown"`.
 
-> This hash is an **irreversible salted digest** — the original in-game UID cannot be reversed from the UID in the file. The salt is generated locally per installation: it is stable across sessions within the same installation (usable to correlate the same player), but differs between installations, so the same player's hash cannot be compared across installations.
+> The mask removes digits 4–6 of the original UID, so the full UID cannot be recovered. The same player gets the same mask on every installation and device, so it can be compared across installations; different players who differ only in digits 4–6 get the same mask.
 
 ---
 

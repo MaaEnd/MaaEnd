@@ -1,21 +1,21 @@
 # 开发手册 - OutpostTrading 据点交易
 
 `OutpostTrading` 按用户配置的地区/据点自动完成据点交易。任务遵循「Pipeline 管流程，Go 管算法」：Pipeline（`assets/resource/pipeline/OutpostTrading*.json`）负责界面识别与点击；Go Service（`agent/go-service/outposttrading/`）负责选品策略、保留规则、干员规划与缓存。  
-该文档更新于 2026 年 12 月 6 日。
+该文档更新于 2026 年 12 月 9 日。
 
 ## 要点速览
 
 - **入口**：`assets/tasks/OutpostTrading.json` 的 `SellProduct` 任务 → Pipeline 入口 `OutpostTradingSchedule`（按星期门控）。task 名与全部 option 名是 MXU 配置 `config/mxu-MaaEnd.json` 的持久化键，刻意保留旧名 `SellProduct*`，只有目录/文件/节点名改为 `OutpostTrading`。
 - **职责边界**：Go 侧只有两个业务包——`goods/`（货品选品、保留、缺货、优先表）与 `operator/`（干员识别、派驻规划、缓存），两者互不依赖；顶层 `runtime.go` 组合两者输出据点计划提示。
 - **生成产物不要手改**：`assets/data/OutpostTrading/selection_data.json`、`assets/tasks/OutpostTrading.json`、`pipeline/OutpostTrading/{OperatorSession.json, Loop.json, {地区}/}`。一律改 `tools/pipeline-generate/OutpostTrading/` 下的模型/模板/投影后重新生成；通用售卖及 ADB 坐标覆盖手工维护。
-- **状态分两类**：缺货集合、已尝试、已满足保留量都是**任务级会话状态**，不落盘，下次任务初始化时清空；唯一落盘的是 `debug/record/OutpostTradingCache.json`（按哈希 UID 隔离的干员快照 + 据点发展值状态）。
+- **状态分两类**：缺货集合、已尝试、已满足保留量都是**任务级会话状态**，不落盘，下次任务初始化时清空；唯一落盘的是 `debug/record/OutpostTradingCache.json`（按掩码 UID 隔离的干员快照 + 据点发展值状态）。
 
 ## 流程总览
 
 ```text
 OutpostTradingSchedule ──命中星期──> OutpostTradingMain
   └─ OutpostTradingEnterRegionalDevelopment   SceneManager 进地区建设
-  └─ OutpostTradingCaptureUid                 捕获哈希 UID（隔离账号缓存）
+  └─ OutpostTradingCaptureUid                 捕获掩码 UID（隔离账号缓存）
   └─ OutpostTradingPrepareSession             SubTask 顺序执行 5 段初始化（先重置后配置）：
   │    ├─ InitializeReserveSession → RegisterReserveRule1..6   重置并注册保留规则（空槽位 no-op）
   │    ├─ InitializeOperatorSession → RegisterLocation × 6     重置干员会话并注册启用据点
@@ -135,7 +135,7 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 
 ### 干员缓存（`debug/record/OutpostTradingCache.json`）
 
-- 按 CaptureUID 的 16 位小写十六进制加盐哈希分账号隔离，未捕获时为 `unknown`；键不做二次规范化，避免碰撞串号。
+- 按 CaptureUID 的掩码标识分账号隔离，未捕获时为 `unknown`；键不做二次规范化，避免碰撞串号。旧版本按 16 位小写十六进制加盐哈希写入的分区仍可读取，在取得 UID 时迁移到掩码名下（见 [CaptureUid 参考文档](../components/capture-uid.md#旧版标识迁移)）。
 - `operators` 是 `updated_at` + `ids` 的完整列表快照（字段缺失 = 尚未扫描；空数组 = 扫完但没有相关干员）；`locations` 保存各据点发展值是否已满。两者都用 `selection_data.json` 的稳定 ID，不存中文名，与客户端语言无关。
 - 无快照 → 先完整扫描再开始售卖；「强制刷新干员缓存」→ 本次任务首次进地区时重扫一次，后续地区复用。据点内局部滚动扫描不覆盖快照。
 - 售前识别到已知干员却不在快照 → 快照失效并完整重扫一次（一次任务最多触发一次）。

@@ -1,21 +1,21 @@
 # Developer Manual - OutpostTrading
 
 `OutpostTrading` automatically sells products at the regions/outposts selected by the user. The task follows "Pipeline owns flow, Go owns algorithms": Pipeline (`assets/resource/pipeline/OutpostTrading*.json`) handles screen recognition and clicking; the Go service (`agent/go-service/outposttrading/`) owns selection strategy, reserve rules, operator planning, and caching.  
-This document was updated on December 6, 2026.
+This document was updated on December 9, 2026.
 
 ## At a Glance
 
 - **Entry**: the `SellProduct` task in `assets/tasks/OutpostTrading.json` → Pipeline entry `OutpostTradingSchedule` (weekday-gated). The task name and every option name are persistence keys in the MXU config `config/mxu-MaaEnd.json`, so they deliberately keep the legacy `SellProduct*` spelling; only directories, files and node names moved to `OutpostTrading`.
 - **Responsibility split**: Go has only two business packages — `goods/` (item selection, reserve, out-of-stock, priority lists) and `operator/` (operator recognition, assignment planning, cache), independent of each other; top-level `runtime.go` combines both to print the per-outpost plan.
 - **Do not hand-edit generated artifacts**: `assets/data/OutpostTrading/selection_data.json`, `assets/tasks/OutpostTrading.json`, `pipeline/OutpostTrading/{OperatorSession.json, Loop.json, {Region}/}`. Always edit the model/templates/projections under `tools/pipeline-generate/OutpostTrading/` and regenerate; shared selling flows and ADB coordinate overrides are hand-maintained.
-- **Two kinds of state**: the out-of-stock set, tried items, and satisfied reserves are **task-scoped session state** — never persisted, cleared on the next task init. The only persisted state is `debug/record/OutpostTradingCache.json` (operator snapshot + outpost prosperity state, isolated per hashed UID).
+- **Two kinds of state**: the out-of-stock set, tried items, and satisfied reserves are **task-scoped session state** — never persisted, cleared on the next task init. The only persisted state is `debug/record/OutpostTradingCache.json` (operator snapshot + outpost prosperity state, isolated per masked UID).
 
 ## Flow Overview
 
 ```text
 OutpostTradingSchedule ──weekday hit──> OutpostTradingMain
   └─ OutpostTradingEnterRegionalDevelopment   SceneManager: enter Regional Development
-  └─ OutpostTradingCaptureUid                 capture hashed UID (account-scoped cache)
+  └─ OutpostTradingCaptureUid                 capture masked UID (account-scoped cache)
   └─ OutpostTradingPrepareSession             SubTask running 5 init stages in order (reset before configure):
   │    ├─ InitializeReserveSession → RegisterReserveRule1..6   reset and register reserve rules (empty slots no-op)
   │    ├─ InitializeOperatorSession → RegisterLocation × 6     reset operator session and register enabled outposts
@@ -134,7 +134,7 @@ Selling operator not found, or a pre-/post-sell list scan failure (including the
 
 ### Operator Cache (`debug/record/OutpostTradingCache.json`)
 
-- Account partitions keyed by CaptureUID's 16-char lowercase hex salted hash (`unknown` when not captured); keys are never re-normalized, avoiding collisions.
+- Account partitions keyed by CaptureUID's masked identity (`unknown` when not captured); keys are never re-normalized, avoiding collisions. Partitions written by earlier versions under the 16-char lowercase hex salted hash are still readable and are moved to the mask when the UID is read (see the [CaptureUid reference](../components/capture-uid.md#legacy-identity-migration)).
 - `operators` is a full-list snapshot of `updated_at` + `ids` (missing fields = never scanned; empty array = scanned, nothing relevant); `locations` stores each outpost's prosperity-maxed state. Both use stable IDs from `selection_data.json` — no Chinese names, independent of client language.
 - No snapshot → full scan before selling; "Force Refresh Operator Cache" → rescan once on first region entry this task, reused afterwards. Partial scrolling scans inside outposts never overwrite the snapshot.
 - If a known operator on duty is missing from the snapshot before selling → invalidate the snapshot and run one full rescan (at most once per task).
