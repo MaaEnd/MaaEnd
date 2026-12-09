@@ -38,7 +38,7 @@
 
 ### 任务入口和来源筛选
 
-`SeizeDeliveryJobsMain` 先执行风险知悉拦截，再进入对应地图的仓储管理页面。进入委托列表后，`SeizeDeliveryJobsReadyToSeize` 依次检查已有委托、今日接单次数是否耗尽，以及当前地区筛选是否正确。
+`SeizeDeliveryJobsMain` 进入对应地图的仓储管理页面。进入委托列表后，`SeizeDeliveryJobsReadyToSeize` 依次检查今日接单次数是否耗尽，以及当前地区筛选是否正确。已有委托由任务入口 `SeizeDeliveryJobsCheckOngoingJob` 提前检查。
 
 当前来源与地图的关系如下（顺序即任务选项顺序）：
 
@@ -57,7 +57,7 @@
 
 聚合选项的终点范围由 `task-data.mjs` 按地图筛选 `candidatesRows` 生成：`AllUnlimited` 覆盖目录中的全部区域，`Unlimited` 覆盖 `map02`（武陵）的全部区域，`ValleyIVUnlimited` 覆盖 `map01`（四号谷地）的全部区域。新增区域会自动并入 `AllUnlimited`，另外两个聚合选项只在其所属地图新增区域时才变化。游戏内的「全部区域」筛选本身就跨两张地图，所以 `AllUnlimited` 只用一个仓储入口就够了；`Unlimited` 是为兼容历史用户配置而保留的武陵语义，键名保持不变。
 
-来源选项的 `pipeline_override` 是字段级替换，`task-data.mjs` 会整体替换 `SeizeDeliveryJobsMain.next` 和 `SeizeDeliveryJobsReadyToSeize.next`。因此这两个列表必须完整列出需要保留的节点：`SeizeDeliveryJobsGuard`（风险知悉拦截）、`SeizeDeliveryJobsExistDueTask`（已有委托检查）和 `SeizeDeliveryJobsFailedChanceExhausted`（今日接单上限检查）。漏写任何一个，对应检查都会静默失效——运行时生效的是覆盖后的列表，默认列表已被整体替换。
+来源选项的 `pipeline_override` 是字段级替换，`task-data.mjs` 会整体替换 `SeizeDeliveryJobsMain.next` 和 `SeizeDeliveryJobsReadyToSeize.next`。因此这两个列表必须完整列出需要保留的节点，例如 `SeizeDeliveryJobsReadyToSeize.next` 里的 `SeizeDeliveryJobsFailedChanceExhausted`（今日接单上限检查）。已有委托检查由任务入口 `SeizeDeliveryJobsCheckOngoingJob` 负责，不在这两条列表里。漏写需要保留的节点，对应检查会静默失效——运行时生效的是覆盖后的列表，默认列表已被整体替换。
 
 ### 不限制终点
 
@@ -113,9 +113,9 @@ SeizeDeliveryJobsScanTarget
 | `Disable` | 接单成功后结束；如果手上已有委托，提示同时只能接一个单并结束 |
 | `Tele` | 调用 `AutoDelivery`；需要取货时只快速传送到仓储附近 |
 | `TeleWalk` | 快速传送后走到仓储节点；可选是否优先使用滑索 |
-| `TeleWalkFetchDeliver` | 调用完整 `AutoDelivery`，自动判断取货/送货并完成委托；可配置风险知悉、滑索偏好和重复次数 |
+| `TeleWalkFetchDeliver` | 调用完整 `AutoDelivery`，自动判断取货/送货并完成委托；可配置滑索偏好和重复次数 |
 
-`TeleWalkFetchDeliver` 的重复次数通过 `SeizeDeliveryJobsMain.max_hit` 设置为 1、2 或 3。风险知悉选项默认为 No，`SeizeDeliveryJobsGuard` 会拦截自动走路流程；只有用户明确选择 Yes 才会放行。`AutoDeliveryAdapter.json` 只提供入口和 continuation anchor，送货路线、导航和完成委托的逻辑仍由公共 `AutoDelivery` 负责。
+`TeleWalkFetchDeliver` 的重复次数通过 `SeizeDeliveryJobsMain.max_hit` 设置为 1、2 或 3。`AutoDeliveryAdapter.json` 只提供入口和 continuation anchor，送货路线、导航和完成委托的逻辑仍由公共 `AutoDelivery` 负责。
 
 ## 数据和生成器
 
