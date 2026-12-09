@@ -1,7 +1,8 @@
 {
     "pretask": {
         "controller": [
-            "CloudWeb"
+            "CloudWeb",
+            "CloudWeb-Linux"
         ],
         "exec": "agent/go-service",
         "args": [

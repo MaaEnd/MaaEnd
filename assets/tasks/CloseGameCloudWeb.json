@@ -9,7 +9,8 @@
                 "game_launch"
             ],
             "controller": [
-                "CloudWeb"
+                "CloudWeb",
+                "CloudWeb-Linux"
             ]
         }
     ]

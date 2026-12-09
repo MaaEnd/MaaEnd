@@ -63,6 +63,19 @@ var pageCSS = []byte(`@-moz-document domain("hypergryph.com") {
 }
 `)
 
+// DefaultURL is the cloud game page opened when Options.URL is empty.
+const DefaultURL = "https://endfield.hypergryph.com/cloud"
+
+// ErrAlreadyRunning reports that a shell recorded in the user data directory is
+// still alive.
+var ErrAlreadyRunning = errors.New("cloud shell is already running")
+
+// Options controls the shell started by Start.
+type Options struct {
+	URL              string
+	HideFloatingBall bool
+}
+
 // Session owns a running gamescope instance with Firefox nested inside it.
 type Session struct {
 	cmd        *exec.Cmd
@@ -72,8 +85,8 @@ type Session struct {
 }
 
 // Start prepares a dedicated Firefox profile under PI_USER_DATA_DIR and starts
-// gamescope with a 1280x720 nested viewport. When url is non-empty, Firefox
-// opens it in kiosk mode.
+// gamescope with a 1280x720 nested viewport. Firefox opens Options.URL in kiosk
+// mode.
 //
 // On Wayland sessions gamescope is routed through a small proxy that marks its
 // toplevel as fixed size, so tiling compositors that honor that hint open the
@@ -81,7 +94,11 @@ type Session struct {
 //
 // The caller must either call Stop and then Wait, or call Wait to block until
 // the gamescope window is closed.
-func Start(url string) (*Session, error) {
+func Start(opts Options) (*Session, error) {
+	if pid, ok := RunningPID(); ok {
+		return nil, fmt.Errorf("%w (pid %d)", ErrAlreadyRunning, pid)
+	}
+
 	gamescope, err := exec.LookPath("gamescope")
 	if err != nil {
 		return nil, fmt.Errorf("locate gamescope: %w", err)
@@ -96,7 +113,7 @@ func Start(url string) (*Session, error) {
 		return nil, fmt.Errorf("resolve user data dir: %w", err)
 	}
 	profileDir := filepath.Join(userDataDir, "cache", "cloud-shell", "firefox")
-	if err := prepareProfile(profileDir); err != nil {
+	if err := prepareProfile(profileDir, opts.HideFloatingBall); err != nil {
 		return nil, err
 	}
 
@@ -121,8 +138,8 @@ func Start(url string) (*Session, error) {
 		"-b", "--",
 		firefox, "--kiosk", "--new-instance", "--profile", profileDir,
 	}
-	if url != "" {
-		args = append(args, url)
+	if opts.URL != "" {
+		args = append(args, opts.URL)
 	}
 
 	cmd := exec.Command(gamescope, args...)
@@ -140,6 +157,13 @@ func Start(url string) (*Session, error) {
 		}
 		return nil, fmt.Errorf("start gamescope: %w", err)
 	}
+	if err := writeState(cmd.Process.Pid); err != nil {
+		_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGTERM)
+		if proxy != nil {
+			proxy.Close()
+		}
+		return nil, fmt.Errorf("record shell state: %w", err)
+	}
 
 	log.Info().
 		Str("component", component).
@@ -151,8 +175,8 @@ func Start(url string) (*Session, error) {
 }
 
 // prepareProfile creates the profile directory and seeds user.js and the
-// user content stylesheet before the first Firefox start.
-func prepareProfile(dir string) error {
+// optional user content stylesheet before the first Firefox start.
+func prepareProfile(dir string, hideFloatingBall bool) error {
 	chromeDir := filepath.Join(dir, "chrome")
 	if err := os.MkdirAll(chromeDir, 0o700); err != nil {
 		return fmt.Errorf("create profile dir %s: %w", chromeDir, err)
@@ -162,6 +186,12 @@ func prepareProfile(dir string) error {
 		return fmt.Errorf("write %s: %w", userJSPath, err)
 	}
 	cssPath := filepath.Join(chromeDir, "userContent.css")
+	if !hideFloatingBall {
+		if err := os.Remove(cssPath); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return fmt.Errorf("remove %s: %w", cssPath, err)
+		}
+		return nil
+	}
 	if err := os.WriteFile(cssPath, pageCSS, 0o600); err != nil {
 		return fmt.Errorf("write %s: %w", cssPath, err)
 	}
@@ -185,6 +215,7 @@ func (s *Session) Pid() int {
 func (s *Session) Wait() error {
 	err := s.cmd.Wait()
 	s.closeProxy()
+	clearState()
 	return err
 }
 
@@ -202,6 +233,7 @@ func (s *Session) Stop() error {
 		return nil
 	}
 	s.closeProxy()
+	clearState()
 	err := syscall.Kill(-s.cmd.Process.Pid, syscall.SIGTERM)
 	if errors.Is(err, syscall.ESRCH) {
 		return nil
