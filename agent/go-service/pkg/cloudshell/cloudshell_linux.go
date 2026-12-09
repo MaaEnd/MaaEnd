@@ -43,6 +43,24 @@ user_pref("app.update.auto", false);
 user_pref("extensions.update.enabled", false);
 user_pref("signon.rememberSignons", false);
 user_pref("network.captive-portal-service.enabled", false);
+// Loads chrome/userContent.css, which hides the in-game overlays.
+user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
+// WebGL2 upscaling changes pixels per GPU and replaces the raw video.
+user_pref("webgl.enable-webgl2", false);
+// Automation clicks by absolute coordinate; pointer lock would break them.
+user_pref("dom.pointer-lock.enabled", false);
+`)
+
+// pageCSS mirrors the overlay hiding in CloudShell/scripts/cloud_policy.js. A
+// profile cannot inject a content script into Firefox release builds, so the
+// floating menu button and network latency badge are hidden unconditionally.
+var pageCSS = []byte(`@-moz-document domain("hypergryph.com") {
+  div:has(> button[aria-label="游戏菜单"]),
+  #game-video ~ div:has(svg):not(:has(input, textarea, button)) {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
 `)
 
 // Session owns a running gamescope instance with Firefox nested inside it.
@@ -132,15 +150,20 @@ func Start(url string) (*Session, error) {
 	return &Session{cmd: cmd, profileDir: profileDir, proxy: proxy}, nil
 }
 
-// prepareProfile creates the profile directory and seeds user.js before the
-// first Firefox start.
+// prepareProfile creates the profile directory and seeds user.js and the
+// user content stylesheet before the first Firefox start.
 func prepareProfile(dir string) error {
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return fmt.Errorf("create profile dir %s: %w", dir, err)
+	chromeDir := filepath.Join(dir, "chrome")
+	if err := os.MkdirAll(chromeDir, 0o700); err != nil {
+		return fmt.Errorf("create profile dir %s: %w", chromeDir, err)
 	}
-	path := filepath.Join(dir, "user.js")
-	if err := os.WriteFile(path, userJS, 0o600); err != nil {
-		return fmt.Errorf("write %s: %w", path, err)
+	userJSPath := filepath.Join(dir, "user.js")
+	if err := os.WriteFile(userJSPath, userJS, 0o600); err != nil {
+		return fmt.Errorf("write %s: %w", userJSPath, err)
+	}
+	cssPath := filepath.Join(chromeDir, "userContent.css")
+	if err := os.WriteFile(cssPath, pageCSS, 0o600); err != nil {
+		return fmt.Errorf("write %s: %w", cssPath, err)
 	}
 	return nil
 }
