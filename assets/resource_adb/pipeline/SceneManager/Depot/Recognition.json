@@ -1,41 +1,5 @@
 {
-    "__DijiangDepotMainRegionValleyIV": {
-        "recognition": {
-            "param": {
-                "roi": [
-                    569,
-                    69,
-                    33,
-                    33
-                ]
-            }
-        }
-    },
-    "__DijiangDepotMainRegionWuling": {
-        "recognition": {
-            "param": {
-                "roi": [
-                    569,
-                    69,
-                    33,
-                    33
-                ]
-            }
-        }
-    },
     "__DijiangDepotMainSwitchIcon": {
-        "recognition": {
-            "param": {
-                "roi": [
-                    688,
-                    69,
-                    33,
-                    33
-                ]
-            }
-        }
-    },
-    "__DijiangDepotMainSwitchVisible": {
         "recognition": {
             "param": {
                 "roi": [

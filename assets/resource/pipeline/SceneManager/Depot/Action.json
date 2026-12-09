@@ -5,7 +5,8 @@
             "type": "And",
             "param": {
                 "all_of": [
-                    "InDijiangDepot"
+                    "InDijiangDepot",
+                    "__DijiangDepotMainSwitchIcon"
                 ]
             }
         },
@@ -26,7 +27,8 @@
             "type": "And",
             "param": {
                 "all_of": [
-                    "InDijiangDepot"
+                    "InDijiangDepot",
+                    "__DijiangDepotMainSwitchIcon"
                 ]
             }
         },

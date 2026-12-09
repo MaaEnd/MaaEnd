@@ -2946,6 +2946,7 @@
     "task.SceneManager.focus.screenshot_stable_white": "<span style=\"color: red; font-weight: bold;\">不支持通过「前置程序」启动游戏，请删除前置程序，并改为添加「🚀启动游戏（PC）」任务</span>",
     "task.SceneManager.focus.teleport_failed": "<span style=\"color: red; font-weight: bold;\">传送失败，请确认传送点已解锁</span>",
     "task.SceneManager.focus.windows_activation_watermark": "<span style=\"color: red; font-weight: bold;\">检测到画面右下角有“激活 Windows”水印，会干扰识别。请把游戏切换为窗口化，并让窗口避开屏幕右下角；也可以激活 Windows 彻底去掉水印</span>",
+    "task.SceneManager.focus.wuling_depot_locked": "<span style=\"color: red; font-weight: bold;\">武陵仓库未解锁</span>",
     "task.SeizeDeliveryJobs.description": "自动抢武陵、四号谷地仓储节点的送货委托",
     "task.SeizeDeliveryJobs.focus.deliveryCannotTeleport": "当前任务已经取货，送货阶段无法快速传送",
     "task.SeizeDeliveryJobs.focus.endpointDeliverTargetMap01Lv00501": "命中送货终点：醇化合物工厂（下）",

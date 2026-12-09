@@ -2946,6 +2946,7 @@
     "task.SceneManager.focus.screenshot_stable_white": "<span style=\"color: red; font-weight: bold;\">'전처리 프로그램'을 통한 게임 실행은 지원되지 않습니다. 전처리 프로그램을 삭제하고 대신 '🚀 게임 실행 (PC)' 작업을 추가하세요.</span>",
     "task.SceneManager.focus.teleport_failed": "<span style=\"color: red; font-weight: bold;\">텔레포트 실패. 텔레포트 지점이 해금되었는지 확인하세요</span>",
     "task.SceneManager.focus.windows_activation_watermark": "<span style=\"color: red; font-weight: bold;\">화면 오른쪽 아래에 \"Windows 정품 인증\" 워터마크가 감지되었습니다. 인식에 방해가 됩니다. 게임을 창 모드로 전환하고 창을 화면 오른쪽 아래에서 떨어진 위치로 옮기거나, Windows 정품 인증을 완료해 워터마크를 제거하세요</span>",
+    "task.SceneManager.focus.wuling_depot_locked": "<span style=\"color: red; font-weight: bold;\">무릉 창고가 해제되지 않았습니다</span>",
     "task.SeizeDeliveryJobs.description": "무릉·제4 계곡 창고 노드의 배달 의뢰를 자동으로 수락합니다",
     "task.SeizeDeliveryJobs.focus.deliveryCannotTeleport": "현재 임무는 화물을 수령한 상태이므로 배송 단계에서는 빠른 이동을 사용할 수 없습니다",
     "task.SeizeDeliveryJobs.focus.endpointDeliverTargetMap01Lv00501": "배송 목적지 확인: 콜 화합물 공장（하）",

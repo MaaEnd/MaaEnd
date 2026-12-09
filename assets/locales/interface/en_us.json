@@ -2946,6 +2946,7 @@
     "task.SceneManager.focus.screenshot_stable_white": "<span style=\"color: red; font-weight: bold;\">Launching the game via a Pre-Program is not supported. Please remove the Pre-Program and add the \"🚀 Launch Game (PC)\" task instead.</span>",
     "task.SceneManager.focus.teleport_failed": "<span style=\"color: red; font-weight: bold;\">Teleport failed. Make sure the teleport point is unlocked.</span>",
     "task.SceneManager.focus.windows_activation_watermark": "<span style=\"color: red; font-weight: bold;\">Detected an \"Activate Windows\" watermark in the bottom-right corner of the game screen, which interferes with recognition. Please switch the game to windowed mode and move the window away from the bottom-right corner of your screen, or activate Windows to remove the watermark</span>",
+    "task.SceneManager.focus.wuling_depot_locked": "<span style=\"color: red; font-weight: bold;\">Wuling Depot is not unlocked</span>",
     "task.SeizeDeliveryJobs.description": "Automatically snatch delivery commissions at Wuling and Valley IV depot nodes",
     "task.SeizeDeliveryJobs.focus.deliveryCannotTeleport": "Cargo has already been picked up; quick teleport is unavailable during delivery.",
     "task.SeizeDeliveryJobs.focus.endpointDeliverTargetMap01Lv00501": "Delivery destination matched: Kohl Plant (Bottom)",
