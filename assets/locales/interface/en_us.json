@@ -1780,7 +1780,7 @@
     "option.FastCollectProduction.description": "Quickly collect products.",
     "option.FastCollectProduction.label": "Fast Collect - Products",
     "option.FlawlessEssence.label": "🟨Flawless Essence",
-    "option.FuturePromisingMinTotal.description": "The three slot levels are converted into a total level by the Coolant Gel needed to upgrade them. The result is never lower than their plain sum.\n\n| Slot 1 | Slot 2 | Slot 3 | Plain sum | Equivalent total level |\n| :-: | :-: | :-: | :-: | :-: |\n| +3 | +2 | +1 | 6 | **6** |\n| +1 | +1 | +2 | 4 | **6** |\n| +1 | +1 | +3 | 5 | **9** |",
+    "option.FuturePromisingMinTotal.description": "The three slot levels are converted into a total level by the Coolant Gel needed to upgrade them. The result is never lower than their plain sum.\n\n| Slots 1/2/3 | Plain sum | Equivalent total level |\n| :-: | :-: | :-: |\n| +3 +2 +1 | 6 | **6** |\n| +1 +1 +2 | 4 | **6** |\n| +1 +1 +3 | 5 | **9** |",
     "option.GameSettingAutoHDR.cases.Disable.label": "Disable",
     "option.GameSettingAutoHDR.cases.Enable.label": "Enable",
     "option.GameSettingAutoHDR.cases.Unchanged.label": "Do not change",

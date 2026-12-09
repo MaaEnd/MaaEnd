@@ -1780,7 +1780,7 @@
     "option.FastCollectProduction.description": "製造物を素早く回収します。",
     "option.FastCollectProduction.label": "クイック回収 - 製造物",
     "option.FlawlessEssence.label": "🟨純粋基質",
-    "option.FuturePromisingMinTotal.description": "3つのスロットのレベルを、強化に必要な冷却グリースの量で合計レベルに換算します。単純な合計より低くなることはありません。\n\n| スロット1 | スロット2 | スロット3 | 単純合計 | 換算合計レベル |\n| :-: | :-: | :-: | :-: | :-: |\n| +3 | +2 | +1 | 6 | **6** |\n| +1 | +1 | +2 | 4 | **6** |\n| +1 | +1 | +3 | 5 | **9** |",
+    "option.FuturePromisingMinTotal.description": "3つのスロットのレベルを、強化に必要な冷却グリースの量で合計レベルに換算します。単純な合計より低くなることはありません。\n\n| スロット1/2/3 | 単純合計 | 換算合計レベル |\n| :-: | :-: | :-: |\n| +3 +2 +1 | 6 | **6** |\n| +1 +1 +2 | 4 | **6** |\n| +1 +1 +3 | 5 | **9** |",
     "option.GameSettingAutoHDR.cases.Disable.label": "オフ",
     "option.GameSettingAutoHDR.cases.Enable.label": "オン",
     "option.GameSettingAutoHDR.cases.Unchanged.label": "変更しない",
