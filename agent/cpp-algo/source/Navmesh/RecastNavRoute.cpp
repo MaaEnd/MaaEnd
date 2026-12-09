@@ -235,6 +235,13 @@ OccluderPoint fall_point(FallGate* gate, int64_t c, const FallPointKey& pk)
     return q;
 }
 
+bool fall_ends_near_moving(FallGate* gate, int64_t a, int64_t b, float ha, float hb)
+{
+    const OccluderPoint pa = fall_point(gate, a, FallPointKey { gate->gx0 + a % gate->nx, gate->gy0 + a / gate->nx, ha });
+    const OccluderPoint pb = fall_point(gate, b, FallPointKey { gate->gx0 + b % gate->nx, gate->gy0 + b / gate->nx, hb });
+    return OccluderNoLandNear(*gate->solid, pa, kFallRadius) || OccluderNoLandNear(*gate->solid, pb, kFallRadius);
+}
+
 std::optional<int64_t> window_cell(const FallGate& gate, const WorldPoint& p)
 {
     const auto cx = static_cast<int64_t>(std::floor((p.x - gate.x0) / kCS));
@@ -880,7 +887,7 @@ bool link_lands(FallGate* fall, const SpanTable& st, int64_t from, int64_t to, i
     if (fall == nullptr || dh <= kClimb) {
         return true;
     }
-    return FallLands(fall, st, from, to, h_from, h_to);
+    return FallClear(fall, from, to, h_from, h_to) && FallLands(fall, st, from, to, h_from, h_to);
 }
 
 std::optional<WindowInfo> build_window(
@@ -4438,7 +4445,7 @@ bool FallClear(FallGate* gate, int64_t a, int64_t b, float ha, float hb)
     }
     const OccluderPoint pa = fall_point(gate, a, ka);
     const OccluderPoint pb = fall_point(gate, b, kb);
-    const bool ok = !OccluderDropBlocked(*gate->solid, pa, pb, kFallClimb, kFallHeight);
+    const bool ok = !fall_ends_near_moving(gate, a, b, ha, hb) && !OccluderDropBlocked(*gate->solid, pa, pb, kFallClimb, kFallHeight, kFallRadius);
     gate->cache->memo.emplace(key, ok);
     return ok;
 }
