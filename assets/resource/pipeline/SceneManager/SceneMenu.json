@@ -3065,12 +3065,10 @@
         "action": {
             "type": "Custom",
             "param": {
-                "custom_action": "RepeatUntilFoundAction",
+                "custom_action": "RepeatUntilNotFoundAction",
                 "custom_action_param": {
                     "custom_action": "AutoAltClickAction",
-                    "wait_nodes": [
-                        "__ScenePrivateAnyEnterMenuBackpackSuccess"
-                    ]
+                    "wait_node": "__ScenePrivateWorldEnterMenuBackpackClick"
                 }
             }
         },
@@ -3131,6 +3129,120 @@
             "[Anchor]__ScenePrivateMenuBackpackWithDepotTargetItemCategory"
         ]
     },
+    "__ScenePrivateAnyEnterMenuBackpackWithDepotValleyIVSuccess": {
+        "desc": "成功进入四号谷地帝江号仓库",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__DijiangDepotInValleyIV"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateAnyEnterMenuBackpackWithDepotWulingSuccess": {
+        "desc": "成功进入武陵帝江号仓库",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__DijiangDepotInWuling"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMenuBackpackWithDepotAnyEnterMenuBackpackWithDepotValleyIV": {
+        "desc": "在帝江号仓库主界面切换至四号谷地",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InDijiangDepot"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateAnyEnterMenuBackpackWithDepotValleyIVSuccess",
+            "[Anchor]__ScenePrivateMenuBackpackWithDepotTargetSwitchRegion",
+            "[JumpBack]__ScenePrivateMenuBackpackWithDepotFieldEnterWorldDijiang"
+        ]
+    },
+    "__ScenePrivateMenuBackpackWithDepotAnyEnterMenuBackpackWithDepotWuling": {
+        "desc": "在帝江号仓库主界面切换至武陵",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InDijiangDepot"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateAnyEnterMenuBackpackWithDepotWulingSuccess",
+            "[Anchor]__ScenePrivateMenuBackpackWithDepotTargetSwitchRegion",
+            "[JumpBack]__ScenePrivateMenuBackpackWithDepotFieldEnterWorldDijiang",
+            "__ScenePrivateMenuBackpackWithDepotWulingLocked"
+        ]
+    },
+    "__ScenePrivateMenuBackpackWithDepotWulingLocked": {
+        "desc": "武陵仓库未解锁",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InDijiangDepot"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "FalseAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "focus": {
+            "Node.Recognition.Succeeded": "$task.SceneManager.focus.wuling_depot_locked"
+        }
+    },
+    "__ScenePrivateMenuBackpackWithDepotFieldEnterWorldDijiang": {
+        "desc": "从野外仓库回到帝江号重新打开仓库",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    260,
+                    590,
+                    140,
+                    100
+                ],
+                "template": [
+                    "SceneManager/DeviceList.png"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateWorldDijiangEnterMenuBackpackWithDepot",
+            "[JumpBack]SceneEnterWorldDijiang"
+        ]
+    },
     "__ScenePrivateWorldDijiangEnterMenuBackpackWithDepot": {
         "desc": "从帝江号大世界进入包含仓库的背包界面",
         "recognition": {
@@ -3189,12 +3301,10 @@
         "action": {
             "type": "Custom",
             "param": {
-                "custom_action": "RepeatUntilFoundAction",
+                "custom_action": "RepeatUntilNotFoundAction",
                 "custom_action_param": {
                     "custom_action": "AutoAltClickAction",
-                    "wait_nodes": [
-                        "InDijiangDepot"
-                    ]
+                    "wait_node": "__ScenePrivateWorldDijiangEnterMenuBackpackWithDepot"
                 }
             }
         },

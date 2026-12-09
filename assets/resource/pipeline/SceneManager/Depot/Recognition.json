@@ -1,16 +1,16 @@
 {
-    "__DijiangDepotMainRegionValleyIV": {
-        "desc": "识别帝江号仓库主界面的四号谷地地区图标",
+    "__DijiangDepotMainHeaderValleyIV": {
+        "desc": "识别仓库主界面标题栏的四号谷地仓库图标",
         "recognition": {
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    583,
-                    128,
-                    25,
-                    25
+                    130,
+                    110,
+                    64,
+                    64
                 ],
-                "template": "SceneManager/Depot/Main/RegionValleyIV.png",
+                "template": "SceneManager/Depot/Main/HeaderValleyIV.png",
                 "threshold": 0.8,
                 "order_by": "Score"
             }
@@ -19,35 +19,20 @@
         "post_delay": 0,
         "rate_limit": 0
     },
-    "__DijiangDepotMainRegionWuling": {
-        "desc": "识别帝江号仓库主界面的武陵地区图标",
+    "__DijiangDepotMainHeaderWuling": {
+        "desc": "识别仓库主界面标题栏的武陵仓库图标",
         "recognition": {
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    583,
-                    128,
-                    25,
-                    25
+                    130,
+                    110,
+                    64,
+                    64
                 ],
-                "template": "SceneManager/Depot/Main/RegionWuling.png",
+                "template": "SceneManager/Depot/Main/HeaderWuling.png",
                 "threshold": 0.8,
                 "order_by": "Score"
-            }
-        },
-        "pre_delay": 0,
-        "post_delay": 0,
-        "rate_limit": 0
-    },
-    "__DijiangDepotMainAnyRegion": {
-        "desc": "识别帝江号仓库主界面的任一已适配地区图标",
-        "recognition": {
-            "type": "Or",
-            "param": {
-                "any_of": [
-                    "__DijiangDepotMainRegionValleyIV",
-                    "__DijiangDepotMainRegionWuling"
-                ]
             }
         },
         "pre_delay": 0,
@@ -74,42 +59,46 @@
         "post_delay": 0,
         "rate_limit": 0
     },
-    "__DijiangDepotMainSwitchVisible": {
-        "desc": "确认帝江号仓库主界面的仓库切换按钮未被深色界面遮挡",
-        "recognition": {
-            "type": "ColorMatch",
-            "param": {
-                "roi": [
-                    679,
-                    128,
-                    25,
-                    25
-                ],
-                "method": 6,
-                "lower": [
-                    128
-                ],
-                "upper": [
-                    255
-                ],
-                "count": 100
-            }
-        },
-        "pre_delay": 0,
-        "post_delay": 0,
-        "rate_limit": 0
-    },
     "InDijiangDepot": {
-        "desc": "当前位于任一已适配地区的帝江号仓库主界面",
+        "desc": "当前位于任一已适配地区的仓库主界面",
         "recognition": {
             "type": "And",
             "param": {
                 "all_of": [
-                    "__DijiangDepotMainAnyRegion",
-                    "__DijiangDepotMainSwitchIcon",
-                    "__DijiangDepotMainSwitchVisible"
-                ],
-                "box_index": 1
+                    {
+                        "recognition": {
+                            "type": "TemplateMatch",
+                            "param": {
+                                "roi": [
+                                    130,
+                                    110,
+                                    64,
+                                    64
+                                ],
+                                "template": [
+                                    "SceneManager/Depot/Main/HeaderValleyIV.png",
+                                    "SceneManager/Depot/Main/HeaderWuling.png"
+                                ],
+                                "threshold": 0.8
+                            }
+                        }
+                    },
+                    {
+                        "recognition": {
+                            "type": "TemplateMatch",
+                            "param": {
+                                "roi": [
+                                    735,
+                                    110,
+                                    64,
+                                    64
+                                ],
+                                "template": "SceneManager/Depot/Main/BackpackIcon.png",
+                                "threshold": 0.8
+                            }
+                        }
+                    }
+                ]
             }
         },
         "pre_delay": 0,
@@ -117,16 +106,14 @@
         "rate_limit": 0
     },
     "__DijiangDepotInValleyIV": {
-        "desc": "当前位于四号谷地的帝江号仓库主界面",
+        "desc": "当前位于四号谷地的仓库主界面",
         "recognition": {
             "type": "And",
             "param": {
                 "all_of": [
-                    "__DijiangDepotMainRegionValleyIV",
-                    "__DijiangDepotMainSwitchIcon",
-                    "__DijiangDepotMainSwitchVisible"
-                ],
-                "box_index": 1
+                    "InDijiangDepot",
+                    "__DijiangDepotMainHeaderValleyIV"
+                ]
             }
         },
         "pre_delay": 0,
@@ -134,16 +121,14 @@
         "rate_limit": 0
     },
     "__DijiangDepotInWuling": {
-        "desc": "当前位于武陵的帝江号仓库主界面",
+        "desc": "当前位于武陵的仓库主界面",
         "recognition": {
             "type": "And",
             "param": {
                 "all_of": [
-                    "__DijiangDepotMainRegionWuling",
-                    "__DijiangDepotMainSwitchIcon",
-                    "__DijiangDepotMainSwitchVisible"
-                ],
-                "box_index": 1
+                    "InDijiangDepot",
+                    "__DijiangDepotMainHeaderWuling"
+                ]
             }
         },
         "pre_delay": 0,

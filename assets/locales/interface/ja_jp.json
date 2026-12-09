@@ -2979,6 +2979,7 @@
     "task.SceneManager.focus.screenshot_stable_white": "<span style=\"color: red; font-weight: bold;\">「前処理プログラム」によるゲーム起動には対応していません。前処理プログラムを削除し、代わりに「🚀 ゲーム起動（PC）」タスクを追加してください。</span>",
     "task.SceneManager.focus.teleport_failed": "<span style=\"color: red; font-weight: bold;\">テレポートに失敗しました。テレポートポイントが解放済みか確認してください</span>",
     "task.SceneManager.focus.windows_activation_watermark": "<span style=\"color: red; font-weight: bold;\">画面右下に「Windows のライセンス認証」の透かしが検出されました。認識の妨げになります。ゲームをウィンドウモードに切り替え、画面右下と重ならない位置に移動するか、Windows のライセンス認証を行って透かしを消してください</span>",
+    "task.SceneManager.focus.wuling_depot_locked": "<span style=\"color: red; font-weight: bold;\">武陵の倉庫が未解放です</span>",
     "task.SeizeDeliveryJobs.description": "武陵・四号谷地の倉庫ノードの配送依頼を自動で受注します",
     "task.SeizeDeliveryJobs.focus.deliveryCannotTeleport": "現在の任務は受取済みのため、配送中は高速転送できません",
     "task.SeizeDeliveryJobs.focus.endpointDeliverTargetMap01Lv00501": "配達先を検出：合成コール工場（下）",

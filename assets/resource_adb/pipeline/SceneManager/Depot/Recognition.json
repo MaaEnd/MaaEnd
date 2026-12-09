@@ -1,28 +1,4 @@
 {
-    "__DijiangDepotMainRegionValleyIV": {
-        "recognition": {
-            "param": {
-                "roi": [
-                    569,
-                    69,
-                    33,
-                    33
-                ]
-            }
-        }
-    },
-    "__DijiangDepotMainRegionWuling": {
-        "recognition": {
-            "param": {
-                "roi": [
-                    569,
-                    69,
-                    33,
-                    33
-                ]
-            }
-        }
-    },
     "__DijiangDepotMainSwitchIcon": {
         "recognition": {
             "param": {
@@ -35,14 +11,67 @@
             }
         }
     },
-    "__DijiangDepotMainSwitchVisible": {
+    "__DijiangDepotMainHeaderValleyIV": {
         "recognition": {
             "param": {
                 "roi": [
-                    688,
-                    69,
-                    33,
-                    33
+                    0,
+                    50,
+                    90,
+                    75
+                ]
+            }
+        }
+    },
+    "__DijiangDepotMainHeaderWuling": {
+        "recognition": {
+            "param": {
+                "roi": [
+                    0,
+                    50,
+                    90,
+                    75
+                ]
+            }
+        }
+    },
+    "InDijiangDepot": {
+        "recognition": {
+            "param": {
+                "all_of": [
+                    {
+                        "recognition": {
+                            "type": "TemplateMatch",
+                            "param": {
+                                "roi": [
+                                    0,
+                                    50,
+                                    90,
+                                    75
+                                ],
+                                "template": [
+                                    "SceneManager/Depot/Main/HeaderValleyIV.png",
+                                    "SceneManager/Depot/Main/HeaderWuling.png"
+                                ],
+                                "threshold": 0.8
+                            }
+                        }
+                    },
+                    {
+                        "recognition": {
+                            "type": "TemplateMatch",
+                            "param": {
+                                "roi": [
+                                    760,
+                                    55,
+                                    75,
+                                    60
+                                ],
+                                "template": "SceneManager/Depot/Main/BackpackIcon.png",
+                                "threshold": 0.8
+                            }
+                        }
+                    }
                 ]
             }
         }
