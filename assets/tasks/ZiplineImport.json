@@ -14,6 +14,7 @@
                 "Linux-Wlroots",
                 "Win32-Front",
                 "CloudWeb",
+                "CloudWeb-Linux",
                 "ADB",
                 "PlayCover"
             ],
@@ -62,6 +63,7 @@
             "controller": [
                 "Win32-Front",
                 "CloudWeb",
+                "CloudWeb-Linux",
                 "ADB",
                 "PlayCover"
             ],

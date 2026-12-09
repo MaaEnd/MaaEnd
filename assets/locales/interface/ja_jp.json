@@ -4,6 +4,8 @@
     "controller.ADB.label": "Android",
     "controller.CloudADB.description": "クラウド終末地クライアント向け。Android ADB で接続します。現在テスト中です。",
     "controller.CloudADB.label": "クラウド終末地(ADB)(テスト版)",
+    "controller.CloudWeb-Linux.description": "クラウド終末地のWeb版向け。Firefox + gamescope 製のLinux用Webシェルで動作します。\n\n🚀 ゲーム起動（Web）の事前タスクから起動してください。初回は手動でのログインが必要です。",
+    "controller.CloudWeb-Linux.label": "Linux-クラウド終末地(Web)",
     "controller.CloudWeb.description": "クラウド終末地のWeb版向け。MaaEnd内蔵のWebシェルで動作し、バックグラウンド実行に対応しています。先にシェルウィンドウでログインしてゲームに入ってください。現在テスト中です。",
     "controller.CloudWeb.label": "クラウド終末地(Web)(テスト版)",
     "controller.Linux-Gamescope.description": "Gamescope 向けです。",
