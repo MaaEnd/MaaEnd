@@ -348,11 +348,13 @@ semantic_nodes::Result tick_check_platform(Navigator* nav)
 {
     LifterRideState& lifter = nav->runtime_state.semantic.lifter;
     HoldPosition(nav->motion_controller);
-    if (semantic_nodes::ReadPrompt(nav, kLifterFloorTextNode, lifter.to_floor_override) == semantic_nodes::PromptRead::Hit) {
+    const semantic_nodes::PromptRead to_row = semantic_nodes::ReadPrompt(nav, kLifterFloorTextNode, lifter.to_floor_override);
+    if (to_row == semantic_nodes::PromptRead::Hit) {
         return begin_ride_click(nav);
     }
     // 平台上只列非当前层, 目标层那行不在而出发层那行在, 说明掉进井里落到的平台已停在目标层
-    if (semantic_nodes::ReadPrompt(nav, kLifterFloorTextNode, lifter.from_floor_override) == semantic_nodes::PromptRead::Hit) {
+    if (to_row == semantic_nodes::PromptRead::Miss
+        && semantic_nodes::ReadPrompt(nav, kLifterFloorTextNode, lifter.from_floor_override) == semantic_nodes::PromptRead::Hit) {
         LogInfo << "Lifter platform already on the destination floor." << VAR(lifter.ride.lifter_uid) << VAR(nav->position->x)
                 << VAR(nav->position->y);
         enter_stage(&lifter, LifterStage::Disembark);
