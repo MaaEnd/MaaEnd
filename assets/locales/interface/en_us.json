@@ -2307,8 +2307,6 @@
     "task.AutoDelivery.focus.submit_goods": "🚛 Delivering cargo",
     "task.AutoDeliveryPreferZipline.description": "Allow navigation to use ziplines when they are powered, usable, and expected to be faster; not every route will select one.",
     "task.AutoDeliveryPreferZipline.label": "Prefer Ziplines for Delivery",
-    "task.AutoDeliveryRiskAcknowledgement.description": "Automatic delivery is in beta and may cause **cargo damage, delivery failure, infinite loops**, or other unexpected situations. Please enable **global hotkeys** in the app settings so you can stop the task at any time.",
-    "task.AutoDeliveryRiskAcknowledgement.label": "I understand the possible consequences",
     "task.AutoEcoFarm.description": "Collect produce from farming machines and ranches through the map.",
     "task.AutoEcoFarm.failed.Ranch": "<span style=\"color: red; font-weight: bold;\">Si's Painting - Ranch collection process incomplete</span>",
     "task.AutoEcoFarm.failed.SisPaintingFarm": "<span style=\"color: red; font-weight: bold;\">Si's Painting - Farming Machine collection process incomplete</span>",

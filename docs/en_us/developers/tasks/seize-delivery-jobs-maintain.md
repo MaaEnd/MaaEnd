@@ -38,7 +38,7 @@ See the [`tools/pipeline-generate` overview](../../../../tools/pipeline-generate
 
 ### Task Entry and Source Filtering
 
-`SeizeDeliveryJobsMain` handles the risk-acknowledgement gate, then enters the depot management page for the selected map. Once the job list is open, `SeizeDeliveryJobsReadyToSeize` checks, in order, for an existing job, an exhausted daily quota, and whether the current region filter is correct.
+`SeizeDeliveryJobsMain` enters the depot management page for the selected map. Once the job list is open, `SeizeDeliveryJobsReadyToSeize` checks, in order, for an exhausted daily quota and whether the current region filter is correct. Existing jobs are checked earlier by the task entry gate `SeizeDeliveryJobsCheckOngoingJob`.
 
 The current source-to-map mapping is (in task-option order):
 
@@ -57,7 +57,7 @@ The current source-to-map mapping is (in task-option order):
 
 `task-data.mjs` builds the aggregate destination sets from the map-filtered `candidatesRows`: `AllUnlimited` covers every area in the catalog, `Unlimited` covers every `map02` (Wuling) area, and `ValleyIVUnlimited` covers every `map01` (Valley IV) area. A new area joins `AllUnlimited` automatically; the other two aggregate cases change only when an area is added to the corresponding map. The in-game "all regions" filter already spans both maps, so `AllUnlimited` needs only one depot entry; `Unlimited` keeps its Wuling semantics for backward compatibility with saved user configs, and its key stays unchanged.
 
-A source case's `pipeline_override` replaces fields rather than appending to them: `task-data.mjs` replaces `SeizeDeliveryJobsMain.next` and `SeizeDeliveryJobsReadyToSeize.next` wholesale. Both lists must therefore list every node that needs to survive — `SeizeDeliveryJobsGuard` (risk acknowledgement), `SeizeDeliveryJobsExistDueTask` (existing-job check), and `SeizeDeliveryJobsFailedChanceExhausted` (daily-quota check). Omitting any of them silently disables that check, because the override is what runs and the default list has already been replaced.
+A source case's `pipeline_override` replaces fields rather than appending to them: `task-data.mjs` replaces `SeizeDeliveryJobsMain.next` and `SeizeDeliveryJobsReadyToSeize.next` wholesale. Both lists must therefore list every node that needs to survive, such as `SeizeDeliveryJobsFailedChanceExhausted` (daily-quota check) in `SeizeDeliveryJobsReadyToSeize.next`. The existing-job check belongs to the task entry gate `SeizeDeliveryJobsCheckOngoingJob`, so it is not in either list. Omitting a node that needs to survive silently disables that check, because the override is what runs and the default list has already been replaced.
 
 ### Without Destination Filtering
 
@@ -113,9 +113,9 @@ Each generated `SeizeDeliveryJobsEndpointFilter<EndpointId>` leaf is disabled by
 | `Disable` | Finish after accepting; an existing job produces the one-job-only message and finishes |
 | `Tele` | Call `AutoDelivery`; if pickup is needed, only use quick teleport to the depot area |
 | `TeleWalk` | Quick-teleport and walk to the depot; optionally prefer ziplines |
-| `TeleWalkFetchDeliver` | Call full `AutoDelivery` to decide pickup/delivery and complete the job; configure risk acknowledgement, ziplines, and repeat count |
+| `TeleWalkFetchDeliver` | Call full `AutoDelivery` to decide pickup/delivery and complete the job; configure ziplines and repeat count |
 
-`TeleWalkFetchDeliver` sets `SeizeDeliveryJobsMain.max_hit` to 1, 2, or 3 through the repeat-count option. Risk acknowledgement defaults to No, so `SeizeDeliveryJobsGuard` blocks the automatic walking flow; only an explicit Yes lets it through. `AutoDeliveryAdapter.json` only supplies entry points and continuation anchors. Shared `AutoDelivery` owns navigation, routes, and job completion.
+`TeleWalkFetchDeliver` sets `SeizeDeliveryJobsMain.max_hit` to 1, 2, or 3 through the repeat-count option. `AutoDeliveryAdapter.json` only supplies entry points and continuation anchors. Shared `AutoDelivery` owns navigation, routes, and job completion.
 
 ## Data and Generation
 

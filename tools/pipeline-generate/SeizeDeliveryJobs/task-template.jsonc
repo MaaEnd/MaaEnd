@@ -224,7 +224,6 @@
                     "name": "TeleWalkFetchDeliver",
                     "label": "$task.SeizeDeliveryJobsPostProcessing.cases.TeleWalkFetchDeliver.label",
                     "option": [
-                        "SeizeDeliveryJobsPostDepartureRiskAcknowledgement",
                         "SeizeDeliveryJobsPostDeparturePreferZipline",
                         "SeizeDeliveryJobsRepeatCount"
                     ],
@@ -232,8 +231,6 @@
                         "SeizeDeliveryJobsPostProcessingEntry": {
                             "enabled": true,
                             "next": [
-                                // 风险知悉拦截挂在全自动送货这一档的最前面，由本档的「我已知悉可能的后果」选项开启
-                                "SeizeDeliveryJobsGuard",
                                 "SeizeDeliveryJobsFullDelivery"
                             ]
                         }
@@ -241,25 +238,6 @@
                 }
             ],
             "default_case": "Disable"
-        },
-        "SeizeDeliveryJobsPostDepartureRiskAcknowledgement": {
-            "type": "switch",
-            "label": "$task.AutoDeliveryRiskAcknowledgement.label",
-            "description": "$task.AutoDeliveryRiskAcknowledgement.description",
-            "cases": [
-                {
-                    "name": "No",
-                    "pipeline_override": {
-                        "SeizeDeliveryJobsGuard": {
-                            "enabled": true
-                        }
-                    }
-                },
-                {
-                    "name": "Yes"
-                }
-            ],
-            "default_case": "No"
         },
         "SeizeDeliveryJobsPostDeparturePreferZipline": {
             "type": "switch",
