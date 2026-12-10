@@ -55,7 +55,7 @@
                     "type": "string"
                 },
                 "uid": {
-                    "description": "玩家标识。游戏内 UID 数字的第 4–6 位换成 xxx，其余位不变；旧版本记录可能是 16 位十六进制的加盐哈希。",
+                    "description": "玩家标识。游戏内 UID 数字的第 4–6 位换成 xxx，其余位不变。",
                     "maxLength": 16,
                     "minLength": 7,
                     "type": "string"
