@@ -134,7 +134,7 @@ Selling operator not found, or a pre-/post-sell list scan failure (including the
 
 ### Operator Cache (`debug/record/OutpostTradingCache.json`)
 
-- Account partitions keyed by CaptureUID's masked identity (`unknown` when not captured); keys are never re-normalized, avoiding collisions. Partitions written by earlier versions under the 16-char lowercase hex salted hash are still readable and are moved to the mask when the UID is read (see the [CaptureUid reference](../components/capture-uid.md#legacy-identity-migration)).
+- Account partitions keyed by CaptureUID's masked identity (`unknown` when not captured); keys are never re-normalized, avoiding collisions.
 - `operators` is a full-list snapshot of `updated_at` + `ids` (missing fields = never scanned; empty array = scanned, nothing relevant); `locations` stores each outpost's prosperity-maxed state. Both use stable IDs from `selection_data.json` — no Chinese names, independent of client language.
 - No snapshot → full scan before selling; "Force Refresh Operator Cache" → rescan once on first region entry this task, reused afterwards. Partial scrolling scans inside outposts never overwrite the snapshot.
 - If a known operator on duty is missing from the snapshot before selling → invalidate the snapshot and run one full rescan (at most once per task).

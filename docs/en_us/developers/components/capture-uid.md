@@ -109,24 +109,6 @@ The action executes in the following order:
 - The same account gets the same identity on every device, so persisted records (such as `Ziplines.json`) can be copied between devices as is.
 - Different accounts that differ only in digits 4–6 get the same identity, and every module treats them as one account.
 
-## Legacy Identity Migration
-
-Earlier versions used `SHA-256(UID digits + random salt)[:16]` (16 lowercase hex characters) as the account identity, with the salt saved in `debug/record/random_salt.txt`. After the switch to masks, data that modules persisted under the legacy identity is migrated per account by the temporary package `agent/go-service/legacyaccount`:
-
-1. **Trigger** — `legacyaccount` installs a hook through `captureuid.OnRawUIDResolved`, which `Capture` and `Observe` call synchronously once they read a valid raw UID and before they return. Every module gets its account identity from `captureuid` before touching its data, so whichever task or flow comes first, the current account's data is already migrated by the time the mask is used. Each UID is tried once per process; nothing happens when the salt file does not exist.
-2. **Migrate the current account** — The legacy identity is derived from the raw UID and the salt, and each module's file is edited directly to move data from the legacy identity to the mask; when both exist, the masked copy is kept, and everything else is left as is.
-3. **Finish** — Once no module has any legacy-identity data left at all (the two formats differ, so the format alone tells them apart), the salt file is deleted; for multi-account users this waits until every account has been migrated.
-4. **Failure handling** — Any failure is only logged and keeps the salt file; reading the UID is not affected, and the next launch retries.
-5. **Reporting** — While the salt file exists, a temporary node is run through `ctx.RunTask` with `trace` set on `Node.Recognition.Succeeded`, and the node name tells the outcome apart on the backend: `LegacyAccountMigrated` (current account migrated, other accounts still have legacy data), `LegacyAccountSaltRemoved` (everything migrated, salt file deleted), or `LegacyAccountMigrateFailed` (migration failed).
-
-| Module | File | Migration |
-| --- | --- | --- |
-| Zipline | `debug/record/Ziplines.json` | `maps[].account_id` changes to the mask; a legacy record is dropped when the same `map_id` already has a masked record |
-| Essence inventory | `debug/record/EssenceInventory/<identity>.json` | The file is renamed and its `account_id` updated; the legacy file is deleted when the masked file already exists |
-| Outpost trading | `debug/record/OutpostTradingCache.json` | The `accounts` key changes to the mask; the legacy partition is dropped when the masked partition already exists |
-
-No migration code lives in the modules. To remove the migration later, delete `agent/go-service/legacyaccount/`, the `legacyaccount.Register()` call in `registerAll()`, and `isLegacyOutpostTradingCacheUID` in `outposttrading/operator/cache.go`, which accepts legacy identities so unmigrated partitions are kept.
-
 ## Existing Integration
 
 | User | File | Method | Purpose |
@@ -136,7 +118,6 @@ No migration code lives in the modules. To remove the migration later, delete `a
 | OutpostTrading | `assets/resource/pipeline/OutpostTrading.json` (`OutpostTradingCaptureUid` node), `agent/go-service/outposttrading/operator/cache.go` | Pipeline (`CaptureUid`) + Go API (`GetCachedUID`) | Partition the operator cache by account |
 | AccountSwitch | `assets/resource/pipeline/AccountSwitch.json` (`__AccountSwitchClearUidCache` node) | Pipeline (`clear_cache`) | Clear cache after switching accounts |
 | SceneImageCheck | `assets/resource/pipeline/SceneManager/SceneImageCheck.json` (`__SceneImageCaptureUid`) | Pipeline (empty-param `CaptureUid`) | Publish `CurrentAccountIdentity` during scene screen check |
-| legacyaccount | `agent/go-service/legacyaccount/` | Go API (`OnRawUIDResolved`) | Migrate legacy-identity data when a raw UID is read |
 | MapNavigator | `assets/resource/pipeline/Common/AccountIdentity.json`, `assets/resource/pipeline/MapNavigator/Zipline.json` (`MapNavigatorZiplineCaptureUid` node) | Resource shared state node + Pipeline (empty-param `CaptureUid`) | Automatically select zipline records for the current account, capturing once first when no account identity is available |
 | ZiplineImport (Linux) | `agent/go-service/ziplineimport/parse.go` | Go API (`AccountIDFromRawUID`) | Derive the same account identity from the web `roleId` and store zipline records per account |
 

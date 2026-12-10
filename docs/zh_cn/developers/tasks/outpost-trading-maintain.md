@@ -135,7 +135,7 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 
 ### 干员缓存（`debug/record/OutpostTradingCache.json`）
 
-- 按 CaptureUID 的掩码标识分账号隔离，未捕获时为 `unknown`；键不做二次规范化，避免碰撞串号。旧版本按 16 位小写十六进制加盐哈希写入的分区仍可读取，在取得 UID 时迁移到掩码名下（见 [CaptureUid 参考文档](../components/capture-uid.md#旧版标识迁移)）。
+- 按 CaptureUID 的掩码标识分账号隔离，未捕获时为 `unknown`；键不做二次规范化，避免碰撞串号。
 - `operators` 是 `updated_at` + `ids` 的完整列表快照（字段缺失 = 尚未扫描；空数组 = 扫完但没有相关干员）；`locations` 保存各据点发展值是否已满。两者都用 `selection_data.json` 的稳定 ID，不存中文名，与客户端语言无关。
 - 无快照 → 先完整扫描再开始售卖；「强制刷新干员缓存」→ 本次任务首次进地区时重扫一次，后续地区复用。据点内局部滚动扫描不覆盖快照。
 - 售前识别到已知干员却不在快照 → 快照失效并完整重扫一次（一次任务最多触发一次）。

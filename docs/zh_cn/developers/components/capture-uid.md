@@ -109,24 +109,6 @@ captureuid.ClearCache()
 - 同一账号在任何设备上得到的标识都相同，落盘记录（如 `Ziplines.json`）可以在设备之间直接拷贝。
 - 不同账号只有第 4–6 位不同时会得到同一标识，各模块会把它们当成同一账号。
 
-## 旧版标识迁移
-
-旧版本用 `SHA-256(UID数字 + 随机盐)[:16]`（16 位小写十六进制）作为账号标识，盐保存在 `debug/record/random_salt.txt`。改用掩码后，各模块落盘的旧标识数据由临时包 `agent/go-service/legacyaccount` 按账号迁移：
-
-1. **触发** — `legacyaccount` 通过 `captureuid.OnRawUIDResolved` 挂钩子，`Capture`、`Observe` 读到合法原始 UID 后、返回结果前同步调用。各模块都要先经 `captureuid` 拿到账号标识才读写数据，所以不论从哪个任务、哪条流程进来，用到掩码时当前账号的数据都已迁移完。每个 UID 在一次进程内只尝试一次；盐文件不存在时什么都不做。
-2. **迁移当前账号** — 用原始 UID 和盐算出旧标识，逐个模块直接改文件原文，把旧标识的数据改到掩码名下；两边都有数据时保留掩码那份，其余内容原样保留。
-3. **结束迁移** — 各模块都不再有任何旧标识数据（新旧标识格式不同，按格式即可判断）时删除盐文件；多账号用户要等每个账号都迁移过才会删除。
-4. **失败处理** — 任何一步失败都只记日志、不删盐文件，不影响取 UID，下次启动再试。
-5. **上报** — 盐文件存在时，用 `ctx.RunTask` 跑一个临时节点，`Node.Recognition.Succeeded` 设置了 `trace`，后台按节点名区分结果：`LegacyAccountMigrated`（当前账号已迁移，还有其他账号的旧数据）、`LegacyAccountSaltRemoved`（全部迁移完，已删盐文件）、`LegacyAccountMigrateFailed`（迁移失败）。
-
-| 模块 | 文件 | 迁移方式 |
-| --- | --- | --- |
-| 滑索 | `debug/record/Ziplines.json` | `maps[].account_id` 改为掩码，同一 `map_id` 已有掩码记录时丢弃旧记录 |
-| 基质库存 | `debug/record/EssenceInventory/<标识>.json` | 文件改名并同步 `account_id`，掩码文件已存在时删除旧文件 |
-| 据点交易 | `debug/record/OutpostTradingCache.json` | `accounts` 的键改为掩码，掩码分区已存在时丢弃旧分区 |
-
-迁移代码不进入各模块。以后删除迁移时，删掉 `agent/go-service/legacyaccount/`、`registerAll()` 里的 `legacyaccount.Register()`，以及 `outposttrading/operator/cache.go` 中为保留未迁移分区而接受旧标识的 `isLegacyOutpostTradingCacheUID`。
-
 ## 现有集成
 
 | 使用方 | 文件 | 方式 | 用途 |
@@ -136,7 +118,6 @@ captureuid.ClearCache()
 | OutpostTrading | `assets/resource/pipeline/OutpostTrading.json`（`OutpostTradingCaptureUid` 节点）、`agent/go-service/outposttrading/operator/cache.go` | Pipeline（`CaptureUid`）+ Go API（`GetCachedUID`） | 按账号隔离干员缓存 |
 | AccountSwitch | `assets/resource/pipeline/AccountSwitch.json`（`__AccountSwitchClearUidCache` 节点） | Pipeline（`clear_cache`） | 切换账号后清空缓存 |
 | SceneImageCheck | `assets/resource/pipeline/SceneManager/SceneImageCheck.json`（`__SceneImageCaptureUid`） | Pipeline（空参 `CaptureUid`） | 场景画面检查时发布 `CurrentAccountIdentity` |
-| legacyaccount | `agent/go-service/legacyaccount/` | Go API（`OnRawUIDResolved`） | 读到原始 UID 时迁移旧版标识数据 |
 | MapNavigator | `assets/resource/pipeline/Common/AccountIdentity.json`、`assets/resource/pipeline/MapNavigator/Zipline.json`（`MapNavigatorZiplineCaptureUid` 节点） | Resource 通用状态节点 + Pipeline（空参 `CaptureUid`） | 运行时自动选择当前账号的滑索记录，读不到账号标识时先捕获一次 |
 | ZiplineImport（Linux） | `agent/go-service/ziplineimport/parse.go` | Go API（`AccountIDFromRawUID`） | 从网页 `roleId` 生成同一账号标识，按账号落盘滑索记录 |
 
