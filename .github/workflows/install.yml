@@ -232,7 +232,8 @@ jobs:
         if: matrix.os == 'linux'
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y ninja-build cmake ccache
+          # build-essential 提供 CloudWeb 插件（maafw/plugins）所需的宿主 C 工具链
+          sudo apt-get install -y build-essential ninja-build cmake ccache
 
       - name: Install macOS dependencies
         if: matrix.os == 'macos'
@@ -345,7 +346,8 @@ jobs:
           PYTHONIOENCODING: utf-8
           PYTHONUNBUFFERED: "1"
         run: |
-          # 运行安装脚本（构建 Go Agent + Cpp Agent + 复制资源；CloudShell 只在 Windows 上构建）
+          # 运行安装脚本（构建 Go Agent + Cpp Agent + 复制资源；CloudShell 只在 Windows 上构建，
+          # Linux 下会同时把 CloudWeb 控制器插件编译到 maafw/plugins）
           uv run -m tools.setup.build_and_install --cpp-algo --cloud-shell --ci --os ${{ matrix.os }} --arch ${{ matrix.arch }} --version ${{ needs.meta.outputs.tag }}
 
           # 安装 MaaFramework
@@ -444,6 +446,23 @@ jobs:
         with:
           name: MaaEnd-linux-${{ matrix.arch }}-intermediate
           path: "install"
+
+      - name: Verify CloudWeb plugin
+        shell: bash
+        run: |
+          plugin="install/maafw/plugins/libmaaend_cloudweb.so"
+          if [[ ! -f "$plugin" ]]; then
+            echo "::error::CloudWeb plugin missing from Linux package: $plugin"
+            exit 1
+          fi
+
+          machine=$(readelf -h "$plugin" | sed -n 's/^ *Machine: *//p')
+          echo "CloudWeb plugin machine: $machine"
+          if [[ "${{ matrix.arch }}" == "aarch64" ]]; then
+            [[ "$machine" == *AArch64* ]] || { echo "::error::Expected an AArch64 CloudWeb plugin, got: $machine"; exit 1; }
+          else
+            [[ "$machine" == *X86-64* ]] || { echo "::error::Expected an X86-64 CloudWeb plugin, got: $machine"; exit 1; }
+          fi
 
       - name: Repackage as tar.gz
         shell: bash
