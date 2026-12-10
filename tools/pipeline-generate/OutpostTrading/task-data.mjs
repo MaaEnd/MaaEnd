@@ -52,6 +52,20 @@ function buildOperatorRecognitionParam(usage, mode = "cache", result = undefined
     };
 }
 
+// 合并后的阶段节点不写 usage：运行时取入口节点 begin 设置的当前阶段（target / restore）。
+function buildStageRecognitionParam(mode = "cache", result = undefined) {
+    return {
+        mode,
+        ...(result ? {result} : {}),
+        roi: [
+            164,
+            121,
+            700,
+            430,
+        ],
+    };
+}
+
 // 复用运行时选品数据生成器提供的可选物品，确保 Task 与 Go 使用同一过滤结果。
 const ITEMS = {};
 for (const item of outpostTradingSelectableItems) {
@@ -336,29 +350,17 @@ function buildOperatorRefreshModeCases() {
         },
         // 当前干员检查只消费已生成的候选与拥有缓存，不依赖 mode。
         // 不覆盖这两个节点，确保 Win32 / ADB 资源包各自提供的 ROI 始终生效。
-        OutpostTradingSelectTargetOperator: {
-            custom_recognition_param: buildOperatorRecognitionParam("target", "refresh"),
+        OutpostTradingOperatorSelect: {
+            custom_recognition_param: buildStageRecognitionParam("refresh"),
         },
-        OutpostTradingRetryTargetOperatorAfterScan: {
-            custom_recognition_param: buildOperatorRecognitionParam("target", "refresh", "retry"),
+        OutpostTradingOperatorRetry: {
+            custom_recognition_param: buildStageRecognitionParam("refresh", "retry"),
         },
-        OutpostTradingTargetOperatorNotFound: {
-            custom_recognition_param: buildOperatorRecognitionParam("target", "refresh", "not_found"),
+        OutpostTradingOperatorNotFound: {
+            custom_recognition_param: buildStageRecognitionParam("refresh", "not_found"),
         },
-        OutpostTradingTargetOperatorScanFailed: {
-            custom_recognition_param: buildOperatorRecognitionParam("target", "refresh", "error"),
-        },
-        OutpostTradingSelectRestoreOperator: {
-            custom_recognition_param: buildOperatorRecognitionParam("restore", "refresh"),
-        },
-        OutpostTradingRetryRestoreOperatorAfterScan: {
-            custom_recognition_param: buildOperatorRecognitionParam("restore", "refresh", "retry"),
-        },
-        OutpostTradingRestoreOperatorNotFoundAtBottom: {
-            custom_recognition_param: buildOperatorRecognitionParam("restore", "refresh", "not_found"),
-        },
-        OutpostTradingRestoreOperatorScanFailed: {
-            custom_recognition_param: buildOperatorRecognitionParam("restore", "refresh", "error"),
+        OutpostTradingOperatorScanFailed: {
+            custom_recognition_param: buildStageRecognitionParam("refresh", "error"),
         },
     };
     return [

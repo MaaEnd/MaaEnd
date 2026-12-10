@@ -370,9 +370,6 @@ func (r *OperatorScanOutcomeRecognition) Run(
 		if state.Error != "" || state.HasCandidate {
 			return nil, false
 		}
-		if p.Usage == operatorUsageTarget {
-			printRuntimeOperatorUnavailable(ctx, p.Location, p.Usage)
-		}
 	default:
 		return nil, false
 	}
@@ -396,8 +393,14 @@ func parseOperatorRecognitionParam(raw string, ctx *maa.Context) (*operatorRecog
 		return nil, fmt.Errorf("invalid mode %q", p.Mode)
 	}
 	p.Usage = strings.TrimSpace(p.Usage)
-	if p.Usage != operatorUsageTarget && p.Usage != operatorUsageRestore && p.Usage != operatorUsageAll {
-		return nil, fmt.Errorf("invalid usage %q", p.Usage)
+	// 识别参数只有两种：显式 all 表示账号级扫描，留空表示跟随入口设置的当前阶段。
+	if p.Usage != "" && p.Usage != operatorUsageAll {
+		return nil, fmt.Errorf("usage must be empty or %q, got %q", operatorUsageAll, p.Usage)
+	}
+	if p.Usage == "" {
+		if p.Usage = operatorSessionCurrentUsage(); p.Usage != operatorUsageTarget && p.Usage != operatorUsageRestore {
+			return nil, fmt.Errorf("usage is empty and no operator stage is set")
+		}
 	}
 	// 全量扫描面向账号，不依赖当前据点。
 	if p.Usage != operatorUsageAll {

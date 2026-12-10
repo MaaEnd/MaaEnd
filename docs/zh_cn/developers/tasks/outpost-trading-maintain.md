@@ -1,7 +1,7 @@
 # 开发手册 - OutpostTrading 据点交易
 
 `OutpostTrading` 按用户配置的地区/据点自动完成据点交易。任务遵循「Pipeline 管流程，Go 管算法」：Pipeline（`assets/resource/pipeline/OutpostTrading*.json`）负责界面识别与点击；Go Service（`agent/go-service/outposttrading/`）负责选品策略、保留规则、干员规划与缓存。  
-该文档更新于 2026 年 12 月 6 日。
+该文档更新于 2026 年 12 月 7 日。
 
 ## 要点速览
 
@@ -112,6 +112,8 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 
 售前（切售卖干员）与售后（恢复生产派驻）共用同一闭环：**检查当前干员 → 打开列表 → 逐页扫描 → 按完整快照重规划**。
 
+Pipeline 侧两条流程共用 `Operator.json` 里同一组节点（打开列表、等待列表、选择、点派驻确认、取消抢占、关闭列表、向下滑动、扫描后关闭）。入口 `OutpostTradingPrepareSellingOperatorLiaison` / `OutpostTradingRestoreProductionOperatorLiaison` 命中后先执行 `OutpostTradingOperatorSession` 的 `begin` 操作，把当前阶段（`target` / `restore`）写进干员会话；后续识别与动作都省略 `usage`，由 Go 按会话阶段取值，所以同一份节点能服务两个阶段。入口只保留一个 anchor：`OutpostTradingOperatorLiaisonEntry` 指回入口；规划不到候选时售前售后走同一条“关闭列表 → 记录跳过 → 结束本据点”的路，扫描失败或规划到人却选不到时由 `OutpostTradingOperatorScanFailed` 停止任务。调整流程时只改公共节点一处，不要复制第二份。
+
 ### 售卖干员分档
 
 1. 发展值 + 交易收益双加成；
@@ -131,7 +133,7 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 
 ### 失败策略
 
-售卖干员找不到、售前或售后的列表扫描失败（含刷新重试一次后计划干员仍选不到）→ 停止任务（避免带错干员交易）；恢复干员完整扫描后仍无可用候选 → 记录跳过，完成当前据点后继续任务。
+列表扫描失败、或规划出候选但刷新重试一次后仍选不到 → 停止任务（避免带错干员交易）；规划阶段就没有可用候选（售前或售后都一样）→ 关闭列表、记录跳过，完成当前据点后继续下一个据点。失败处理只看原因，不看阶段。
 
 ### 干员缓存（`debug/record/OutpostTradingCache.json`）
 
@@ -167,7 +169,7 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 
 - `pipeline/OutpostTrading.json`：任务入口与初始化链；
 - `OutpostTrading/SellCore.json`、`OutpostShared.json`：通用售卖循环（含货品处理与选货界面操作）和据点界面识别（ADB 的坐标差异在 `resource_adb` 共用文件中覆盖）；
-- `OutpostTrading/OperatorFlow.json`、`OperatorScan.json`、`Operator.json`：共用售前售后切换、干员缓存扫描与联络干员界面识别；
+- `OutpostTrading/Operator.json`：干员相关的全部手写节点——会话初始化与缓存扫描、售前售后共用的派驻流程（阶段由入口的 `begin` 操作写入会话）、辅助分支与联络干员界面识别；
 - `OutpostTrading/ReserveSession.json`：保留规则会话（`ConfigurePrioritySession` 也在此）；
 - `agent/go-service/outposttrading/` 全部 Go 代码：`goods/`（货品，含 `strategy/` 三个纯策略实现）、`operator/`（干员）、`internal/selectiondata/`（共享部署数据加载校验）、`internal/ocrmatch/`（共享 OCR 严格匹配）、`internal/location/`（从任务锚点解析当前据点）、`runtime.go`（`OutpostTradingLocationPlan` 组合提示）、`register.go`（聚合注册）。
 

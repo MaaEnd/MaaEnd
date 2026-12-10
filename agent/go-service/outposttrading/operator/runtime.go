@@ -117,14 +117,6 @@ func runtimeOperatorReplannedMessage(location string, usage string, candidate op
 	)
 }
 
-func printRuntimeOperatorUnavailable(ctx *maa.Context, location string, usage string) {
-	maafocus.Print(ctx, i18n.T(
-		"outposttrading.runtime.operator_unavailable",
-		selectiondata.LocationName(location),
-		runtimeUsageName(usage),
-	))
-}
-
 func printRuntimeOperatorCacheStatus(ctx *maa.Context, status operatorCacheStatus) {
 	maafocus.Print(ctx, runtimeOperatorCacheStatusMessage(status))
 }
@@ -168,8 +160,12 @@ func runtimeOperatorScanFailedMessage(location string, usage string) string {
 	)
 }
 
-func printRuntimeRestoreSkipped(ctx *maa.Context, location string) {
-	maafocus.Print(ctx, i18n.T("outposttrading.runtime.restore_skipped", selectiondata.LocationName(location)))
+func printRuntimeOperatorSkipped(ctx *maa.Context, location string, usage string) {
+	maafocus.Print(ctx, i18n.T(
+		"outposttrading.runtime.operator_skipped",
+		selectiondata.LocationName(location),
+		runtimeUsageName(usage),
+	))
 }
 
 func runtimeUsageName(usage string) string {

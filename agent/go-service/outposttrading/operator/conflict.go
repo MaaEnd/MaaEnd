@@ -132,8 +132,12 @@ func parseOperatorConflictParam(raw string, ctx *maa.Context) (*operatorConflict
 	if p.Result != operatorConflictResultManaged && p.Result != operatorConflictResultProtected {
 		return nil, fmt.Errorf("invalid result %q", p.Result)
 	}
-	if p.Usage != operatorUsageTarget && p.Usage != operatorUsageRestore {
-		return nil, fmt.Errorf("invalid usage %q", p.Usage)
+	// usage 只用于详情与日志，固定取入口节点设置的当前阶段，不接受显式覆盖。
+	if p.Usage != "" {
+		return nil, fmt.Errorf("usage must be empty, got %q", p.Usage)
+	}
+	if p.Usage = operatorSessionCurrentUsage(); p.Usage != operatorUsageTarget && p.Usage != operatorUsageRestore {
+		return nil, fmt.Errorf("no operator stage is set")
 	}
 	resolved, err := location.Resolve(ctx)
 	if err != nil {
