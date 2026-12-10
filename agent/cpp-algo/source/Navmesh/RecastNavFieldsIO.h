@@ -139,7 +139,8 @@ struct FieldsBoatRec
 
 inline constexpr uint32_t kFieldsLifterFlagSmallBox = 1U << 0;
 
-// 升降梯一层到另一层的有向段, from_key / to_key 是楼层名下标, 依次为 G、1、2、3、负1、负2 层; button_uid 为 0 表示顶层出发不按按钮, button_stand 即 board_shore
+// 升降梯一层到另一层的有向段, from_key / to_key 是楼层名下标, 依次为 G、1、2、3、负1、负2 层; button_uid 为 0 表示顶层出发不按按钮,
+// button_stand 即 board_shore
 struct FieldsLifterRec
 {
     uint32_t lifter_uid = 0;
