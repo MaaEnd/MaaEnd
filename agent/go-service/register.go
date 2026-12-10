@@ -47,6 +47,7 @@ import (
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/ims"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/intelarchive"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/itemtransfer"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/legacyaccount"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/resource"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pullcount"
@@ -110,6 +111,7 @@ func registerAll() {
 	aerosalvage.Register()
 	arenaofgames.Register()
 	captureuid.Register()
+	legacyaccount.Register() // 旧版账号标识迁移，删除时连同 legacyaccount 目录一起删
 	autosell.Register()
 	blueprintimport.Register()
 	puzzle.Register()
