@@ -243,12 +243,19 @@ export function buildMapScenes(levels, anchorEntries = [], specialMarks = []) {
         const target = ship ? names.zh_cn : `${region.name}-${names.zh_cn}`;
         const inMap = `InMap${prefix}`;
         const success = `__ScenePrivateMapAnyEnterMap_${region.overview ?? prefix}_${levelId}_Success`;
+        // 标题常被 OCR 读错的字符按关卡配置纠正，例如武陵「旧水坝」的「旧」会读成「日」。
+        const title = {
+            recognition: "OCR",
+            roi: TITLE_ROI,
+            expected: mapNamePatterns(names, "^.*"),
+            ...(map.titleReplace ? {replace: map.titleReplace} : {}),
+        };
         interfaces[inMap] = {
             desc: `在${target}地图界面`,
             recognition: "And",
             all_of: [
                 "InMapAny",
-                {recognition: "OCR", roi: TITLE_ROI, expected: mapNamePatterns(names, "^.*")},
+                title,
                 // 拜访地图和本船可能同名。船形按钮的标题只在非本船地图显示。
                 ...(ship
                     ? [
