@@ -86,12 +86,13 @@ struct BoatRideInfo
     double ride_s = 0.0;
 };
 
-// 在底层按钮把平台叫下来坐到顶层, 楼层名键是 kLifterFloorNameNodes 的下标, door_path 从按钮站位走到底层门口
+// 坐升降梯从出发层到到达层, 楼层名键是 kLifterFloorNameNodes 的下标; button_uid 为 0 时不按按钮, 按钮坐标就是出发层门口; door_path 从按钮站位走到出发层门口
 struct LifterRideInfo
 {
     uint32_t lifter_uid = 0;
-    uint8_t bottom_key = 0;
-    uint8_t top_key = 0;
+    uint32_t button_uid = 0;
+    uint8_t from_key = 0;
+    uint8_t to_key = 0;
     double button_x = 0.0;
     double button_y = 0.0;
     std::vector<std::array<double, 2>> door_path;
@@ -99,8 +100,8 @@ struct LifterRideInfo
     double board_anchor_y = 0.0;
     double landing_x = 0.0;
     double landing_y = 0.0;
-    double bottom_height = 0.0;
-    double top_height = 0.0;
+    double from_height = 0.0;
+    double to_height = 0.0;
     double call_s = 0.0;
     double ride_s = 0.0;
 };

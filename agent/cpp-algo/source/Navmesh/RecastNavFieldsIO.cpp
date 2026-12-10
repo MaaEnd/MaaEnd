@@ -255,7 +255,7 @@ bool parse_boats(std::vector<FieldsBoatRec>* recs, std::vector<FieldsLinkZone>* 
 constexpr size_t kLifterHeaderSize = 16;
 constexpr size_t kLifterZoneSize = 12;
 constexpr size_t kLifterRecSize = 120;
-constexpr uint16_t kLifterRecVersion = 1;
+constexpr uint16_t kLifterRecVersion = 2;
 
 bool parse_lifters(std::vector<FieldsLifterRec>* recs, std::vector<FieldsLinkZone>* zones, const uint8_t* p, size_t len)
 {
@@ -297,10 +297,10 @@ bool parse_lifters(std::vector<FieldsLifterRec>* recs, std::vector<FieldsLinkZon
         r.lifter_uid = peek_u32(e);
         r.button_uid = peek_u32(e + 4);
         r.flags = peek_u32(e + 8);
-        r.bottom_key = e[12];
-        r.top_key = e[13];
+        r.from_key = e[12];
+        r.to_key = e[13];
         r.button_stand = peek_link_side(e + 16);
-        r.top_landing = peek_link_side(e + 40);
+        r.landing = peek_link_side(e + 40);
         r.board_shore = peek_link_side(e + 64);
         r.board_anchor_x = peek_f32(e + 88);
         r.board_anchor_y = peek_f32(e + 92);
