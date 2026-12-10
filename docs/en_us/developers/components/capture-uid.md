@@ -124,7 +124,6 @@ Earlier versions used `SHA-256(UID digits + random salt)[:16]` (16 lowercase hex
 | Zipline | `debug/record/Ziplines.json` | `maps[].account_id` changes to the mask; a legacy record is dropped when the same `map_id` already has a masked record |
 | Essence inventory | `debug/record/EssenceInventory/<identity>.json` | The file is renamed and its `account_id` updated; the legacy file is deleted when the masked file already exists |
 | Outpost trading | `debug/record/OutpostTradingCache.json` | The `accounts` key changes to the mask; the legacy partition is dropped when the masked partition already exists |
-| Stockpile prices | `debug/record/ElasticGoodsPrices.json` | A record's `uid` changes to the mask; a legacy record is dropped when the same server date and region already have a masked record |
 
 No migration code lives in the modules. To remove the migration later, delete `agent/go-service/legacyaccount/`, the `legacyaccount.Register()` call in `registerAll()`, and `isLegacyOutpostTradingCacheUID` in `outposttrading/operator/cache.go`, which accepts legacy identities so unmigrated partitions are kept.
 

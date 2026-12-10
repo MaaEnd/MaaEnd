@@ -124,7 +124,6 @@ captureuid.ClearCache()
 | 滑索 | `debug/record/Ziplines.json` | `maps[].account_id` 改为掩码，同一 `map_id` 已有掩码记录时丢弃旧记录 |
 | 基质库存 | `debug/record/EssenceInventory/<标识>.json` | 文件改名并同步 `account_id`，掩码文件已存在时删除旧文件 |
 | 据点交易 | `debug/record/OutpostTradingCache.json` | `accounts` 的键改为掩码，掩码分区已存在时丢弃旧分区 |
-| 囤货物价 | `debug/record/ElasticGoodsPrices.json` | 记录的 `uid` 改为掩码，同一服务器日期与地区已有掩码记录时丢弃旧记录 |
 
 迁移代码不进入各模块。以后删除迁移时，删掉 `agent/go-service/legacyaccount/`、`registerAll()` 里的 `legacyaccount.Register()`，以及 `outposttrading/operator/cache.go` 中为保留未迁移分区而接受旧标识的 `isLegacyOutpostTradingCacheUID`。
 

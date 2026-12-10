@@ -47,7 +47,7 @@ A corresponding JSON Schema file is provided for third-party tools to validate t
 - `weekday: int` — Weekday of the server date, `1`=Monday through `7`=Sunday.
 - `utc_time: string` — UTC time when the record was written, RFC 3339 format (e.g., `2026-05-04T12:00:00Z`).
 - `region: string` — Region identifier. Current possible values: `Wuling`, `ValleyIV` (Valley IV).
-- `uid: string` — Player identifier. Acquired by `CaptureUid`: the in-game UID digits with digits 4–6 replaced by `xxx` and the rest unchanged. Falls back to `"unknown"` when no valid UID is available. Records written by earlier versions may hold a 16-character hex salted hash, which newer versions migrate to the mask when the UID is read.
+- `uid: string` — Player identifier. Acquired by `CaptureUid`: the in-game UID digits with digits 4–6 replaced by `xxx` and the rest unchanged. Falls back to `"unknown"` when no valid UID is available. Records written by earlier versions may hold a 16-character hex salted hash, which newer versions do not migrate; such records expire with the 120-server-day retention.
 - `goods: array` — Array of goods recognized in this round; see below for elements.
 
 ### `goods[]` Fields

@@ -50,7 +50,6 @@ var modules = []module{
 	{"Ziplines", migrateZiplines, hasLegacyZiplines},
 	{"EssenceInventory", migrateEssenceInventory, hasLegacyEssenceInventory},
 	{"OutpostTradingCache", migrateOutpostTradingCache, hasLegacyOutpostTradingCache},
-	{"ElasticGoodsPrices", migrateElasticGoodsPrices, hasLegacyElasticGoodsPrices},
 }
 
 // attempted 记录本进程已尝试过的 UID，避免盐文件还在时每次取 UID 都重复迁移和上报。
