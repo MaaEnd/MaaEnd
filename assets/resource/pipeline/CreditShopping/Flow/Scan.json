@@ -16,7 +16,7 @@
         "recognition": "And",
         "all_of": [
             "CreditShoppingScanItemTabSelected",
-            "CreditShoppingReserveCreditOCRInternal"
+            "CreditShoppingReserveCreditReadable"
         ],
         "next": [
             "AutoGetCredits",

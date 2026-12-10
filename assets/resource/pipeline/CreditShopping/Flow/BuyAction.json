@@ -115,7 +115,7 @@
             "type": "And",
             "param": {
                 "all_of": [
-                    "CreditShoppingReserveCreditOCRInternal",
+                    "CreditShoppingReserveCreditReadable",
                     "RefreshUsedUp",
                     "CreditShoppingShelfAnyItem",
                     "CreditShoppingShelfAnyCanAfford"

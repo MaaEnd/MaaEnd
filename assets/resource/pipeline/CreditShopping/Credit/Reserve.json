@@ -26,6 +26,18 @@
             }
         }
     },
+    "CreditShoppingReserveCreditReadable": {
+        "desc": "已识别到可解析为数值的当前信用点（供只判命中的门使用）",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "ExpressionRecognition",
+                "custom_recognition_param": {
+                    "expression": "{CreditShoppingReserveCreditOCRInternal}>=0"
+                }
+            }
+        }
+    },
     "CreditShoppingPriority1ReserveCreditGate": {
         "desc": "优先购买1的保留信用点准入判断",
         "recognition": "DirectHit"
@@ -58,6 +70,7 @@
         }
     },
     "CreditShoppingReserveCreditOCRInternalText": {
+        "desc": "当前信用点文本（只要求含数字，千位缩写如 1.2K / 1.38万 由 ocrnum 换算）",
         "recognition": "OCR",
         "roi": "CreditShoppingReserveCreditOCRInternalColor",
         "roi_offset": [
@@ -66,7 +79,7 @@
             2,
             2
         ],
-        "expected": "^\\d+$",
+        "expected": "\\d",
         "only_rec": true
     },
     "CreditShoppingReserveCreditOCRInternalColor": {
