@@ -5,6 +5,7 @@ import (
 	"runtime"
 	"runtime/debug"
 
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/cloudshell"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/cloudshell/supervisor"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/fsutil"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/i18n"
@@ -46,6 +47,8 @@ func main() {
 		Msg("path roots resolved")
 
 	initLocalTimezone()
+
+	cloudshell.MarkSelectedController()
 
 	defer func() {
 		if r := recover(); r != nil {
