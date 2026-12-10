@@ -232,7 +232,6 @@ jobs:
         if: matrix.os == 'linux'
         run: |
           sudo apt-get update -y
-          # build-essential 提供 CloudWeb 插件（maafw/plugins）所需的宿主 C 工具链
           sudo apt-get install -y build-essential ninja-build cmake ccache
 
       - name: Install macOS dependencies
@@ -346,8 +345,7 @@ jobs:
           PYTHONIOENCODING: utf-8
           PYTHONUNBUFFERED: "1"
         run: |
-          # 运行安装脚本（构建 Go Agent + Cpp Agent + 复制资源；CloudShell 只在 Windows 上构建，
-          # Linux 下会同时把 CloudWeb 控制器插件编译到 maafw/plugins）
+          # 运行安装脚本（构建 Go Agent + Cpp Agent + 复制资源；CloudShell 只在 Windows 上构建）
           uv run -m tools.setup.build_and_install --cpp-algo --cloud-shell --ci --os ${{ matrix.os }} --arch ${{ matrix.arch }} --version ${{ needs.meta.outputs.tag }}
 
           # 安装 MaaFramework
