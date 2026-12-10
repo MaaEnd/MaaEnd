@@ -760,7 +760,7 @@ def install_cloudweb_plugin(
     if resolved_os != "linux":
         return True
 
-    source = PROJECT_BASE / "agent" / "cloudweb-plugin" / "cloudweb_plugin.c"
+    source = PROJECT_BASE / "agent" / "cloudweb-plugin-linux" / "cloudweb_plugin_linux.c"
     include = deps_dir / "include"
     # 插件在 OnContextEvent 里查节点数据，需要链接宿主 SDK
     maafw_lib = deps_dir / "bin"
