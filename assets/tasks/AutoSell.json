@@ -42,7 +42,7 @@
                         "AutoSellTicketWulingOverflow": {
                             "enabled": false
                         },
-                        // 上限不再从游戏采集，清 0 的动作改写成 int64 上限，分档链就会按库存全量出售
+                        // 上限不再从游戏采集，清 0 的动作改写成 JS 安全整数上限，分档链就会按库存全量出售
                         "AutoSellScanValleyIVTicketCap": {
                             "enabled": false
                         },
@@ -56,7 +56,9 @@
                                     "custom_action": "SetItemQuantity",
                                     "custom_action_param": {
                                         "item": "scratch_autosell_ticket_cap",
-                                        "value": 9223372036854775807 // int64 上限，视为无限上限
+                                        // 2^53-1 是 JS 能精确表示的最大整数，视为无限上限；
+                                        // int64 上限 9223372036854775807 经前端 JSON 往返会被舍入成 2^63，Go 侧 int 解析随即溢出
+                                        "value": 9007199254740991
                                     }
                                 }
                             }
@@ -68,7 +70,9 @@
                                     "custom_action": "SetItemQuantity",
                                     "custom_action_param": {
                                         "item": "scratch_autosell_ticket_cap",
-                                        "value": 9223372036854775807 // int64 上限，视为无限上限
+                                        // 2^53-1 是 JS 能精确表示的最大整数，视为无限上限；
+                                        // int64 上限 9223372036854775807 经前端 JSON 往返会被舍入成 2^63，Go 侧 int 解析随即溢出
+                                        "value": 9007199254740991
                                     }
                                 }
                             }
