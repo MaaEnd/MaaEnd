@@ -10,29 +10,6 @@
             }
         }
     },
-    "GrowthChamberTargetNotFound": {
-        "action": {
-            "type": "Swipe",
-            "param": {
-                "begin": [
-                    280,
-                    380
-                ],
-                "end": [
-                    [
-                        280,
-                        200
-                    ],
-                    [
-                        200,
-                        200
-                    ]
-                ],
-                "end_hold": 200,
-                "duration": 100
-            }
-        }
-    },
     "GrowthChamberSortBySwipe": {
         "recognition": {
             "param": {
