@@ -25,7 +25,6 @@ Roughly sorted by how often they are reused day to day:
 | [`levenshtein`](#levenshtein-edit-distance) | Rune-level edit distance | OCR / fuzzy name matching |
 | [`iconrecognition`](#iconrecognition--iconqty) | Shared structures for IconRecognition parameters and detail | IMS (via `iconqty`), Outpost Trading goods recognition |
 | [`iconqty`](#iconrecognition--iconqty) | Grid scanning + in-cell quantity OCR | IMS A2 / A3 |
-| [`minicv`](#minicv-lightweight-cv) | Pure-Go CV such as template matching and circle masks | When you need local matching and do not want to go through a Pipeline template node |
 | [`gamesetting`](#gamesetting-game-settings-registry) | Read and write the game settings registry, detect the server region, and locate the launcher install directory (Windows only) | `LaunchGamePC`, `CloseGamePC`, resolution / HDR checks |
 | [`parentwatch`](#parentwatch-parent-process-monitoring) | Exit when the parent process exits, to avoid an orphaned Agent | Only at `main` startup |
 
@@ -299,12 +298,6 @@ Path: `pkg/levenshtein/`
 | `iconqty` | Runs IconRecognition on the grid cells, then OCRs the quantity by `cell_box` (IMS default ROI / filters) |
 
 For the detailed protocol and Pipeline usage, see [IconRecognition](./components/icon-recognition.md) and [IMS](./components/ims.md).
-
-### `minicv`: Lightweight CV
-
-Path: `pkg/minicv/`
-
-Pure-Go template matching (with a SIMD-accelerated path), integral images, circle-mask templates, in-circle statistics, filled-circle drawing, etc. Suitable for local matching inside the Agent; anything that can be expressed with a Pipeline `TemplateMatch` should still be written in Pipeline first.
 
 ### `parentwatch`: Parent process monitoring
 
