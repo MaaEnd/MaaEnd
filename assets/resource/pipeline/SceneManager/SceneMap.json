@@ -166,33 +166,6 @@
             "Node.Recognition.Succeeded": "$task.SceneManager.focus.teleport_failed"
         }
     },
-    "__ScenePrivateMapTeleportConfirmWithSwipeAnchorClear": {
-        "desc": "点击确认传送，并且清除锚点",
-        "recognition": {
-            "type": "And",
-            "param": {
-                "all_of": [
-                    "TeleportButton"
-                ]
-            }
-        },
-        "action": {
-            "type": "Click"
-        },
-        "anchor": {
-            "__ScenePrivateMapSwipeToStep0Anchor": "",
-            "__ScenePrivateMapSwipeToStep1Anchor": "",
-            "__ScenePrivateMapSwipeToStep2Anchor": "",
-            "__ScenePrivateMapSwipeToStep3Anchor": "",
-            "__ScenePrivateMapSwipeToStep4Anchor": ""
-        },
-        "next": [
-            "[JumpBack]SceneWaitLoadingExit",
-            "[JumpBack]__ScenePrivateMapTeleportTutorialConfirm",
-            "[JumpBack]__ScenePrivateMapTeleportTutorialNext",
-            "__ScenePrivateMapTeleportSuccess"
-        ]
-    },
     // 传送到帝江号后可能弹出新功能说明（如 1.6「班组轮换」），需翻到最后一页点击确认才能继续。
     // 最后一页翻页箭头仍在，因此确认需排在翻页之前。
     "__ScenePrivateMapTeleportTutorialConfirm": {
