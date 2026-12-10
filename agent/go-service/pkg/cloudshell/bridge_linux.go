@@ -72,8 +72,9 @@ type bidiContext struct {
 }
 
 // inputMessage is one line of the input socket protocol:
-// move {x,y}, relative {dx,dy}, button {x,y,button,down}, wheel {dx,dy},
+// move {x,y}, relative {dx,dy}, button {x,y,button,down}, wheel {x,y,dx,dy},
 // key {value,down}, text {text}, foreground {enabled}, hideFloatingBall {enabled}.
+// wheel is answered on the same connection once the page has received it.
 // value is a WebDriver key: a printable character or a \uE0xx virtual key.
 type inputMessage struct {
 	Type    string `json:"type"`
@@ -536,11 +537,11 @@ func (b *shellBridge) handleInput(conn net.Conn) {
 			log.Warn().Err(err).Msg("cloud shell: invalid input message")
 			continue
 		}
-		b.handleInputMessage(msg)
+		b.handleInputMessage(conn, msg)
 	}
 }
 
-func (b *shellBridge) handleInputMessage(msg inputMessage) {
+func (b *shellBridge) handleInputMessage(conn net.Conn, msg inputMessage) {
 	b.actionMu.Lock()
 	defer b.actionMu.Unlock()
 
@@ -574,7 +575,13 @@ func (b *shellBridge) handleInputMessage(msg inputMessage) {
 			b.performPointer(ctx, []any{pointerButton("pointerUp", msg.Button)})
 		}
 	case "wheel":
-		b.performPointer(ctx, []any{scrollAction(b.pointerX, b.pointerY, msg.Dx, msg.Dy)})
+		// 合成器注入的滚轮不会变成页面里的 wheel 事件，改由 BiDi 在滚动目标处补发。
+		// 先放行一次定位移动，让 SDK 把云端指针带到目标点；页面收到滚轮后再回应，节点动作才继续
+		b.pointerX, b.pointerY = msg.X, msg.Y
+		b.evalOnly(ctx, "window.__maaShellArmScroll&&window.__maaShellArmScroll()")
+		b.performPointer(ctx, []any{pointerMove(msg.X, msg.Y)})
+		b.performWheel(ctx, msg.X, msg.Y, msg.Dx, msg.Dy)
+		_, _ = conn.Write([]byte(`{"ok":true}` + "\n"))
 	case "key":
 		if msg.Down {
 			b.markAutomated(ctx)
@@ -666,14 +673,34 @@ func pointerButton(kind string, button int) map[string]any {
 	return map[string]any{"type": kind, "button": webdriverButton(button)}
 }
 
-func scrollAction(x, y, dx, dy int) map[string]any {
-	return map[string]any{
-		"type":   "scroll",
-		"x":      x,
-		"y":      y,
-		"deltaX": dx,
-		"deltaY": -dy,
-		"origin": "viewport",
+// performWheel dispatches trusted wheel events at (x, y). BiDi 里滚轮动作必须挂在 wheel
+// 输入源下；页面 SDK 会把单个滚轮事件归一成一个刻度（120），所以按 dy/dx 的刻度数发多次。
+func (b *shellBridge) performWheel(ctx string, x, y, dx, dy int) {
+	notches := min(max(max(dx, -dx, dy, -dy)/120, 1), 10)
+	steps := make([]any, 0, notches)
+	for range notches {
+		steps = append(steps, map[string]any{
+			"type":     "scroll",
+			"x":        x,
+			"y":        y,
+			"deltaX":   dx,
+			"deltaY":   -dy,
+			"duration": 0,
+			"origin":   "viewport",
+		})
+	}
+	_, err := b.request("input.performActions", map[string]any{
+		"context": ctx,
+		"actions": []any{
+			map[string]any{
+				"type":    "wheel",
+				"id":      "maa-wheel",
+				"actions": steps,
+			},
+		},
+	})
+	if err != nil {
+		log.Warn().Err(err).Msg("cloud shell: wheel action failed")
 	}
 }
 

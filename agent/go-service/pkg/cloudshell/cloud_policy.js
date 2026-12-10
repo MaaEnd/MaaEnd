@@ -1,5 +1,6 @@
 // 云终末地的页面策略，按输入来源区分控制器输入与用户的物理输入。外壳调用：
 //   __maaShellExpect(x, y, dx, dy, press) 派发控制器的鼠标事件前登记坐标，相对移动另带位移，按下带 press=true；派发按键前不带参数调用
+//   __maaShellArmScroll()                 下一次自动化移动要落到滚动目标，放行 1px 位移让 SDK 更新云端指针
 //   __maaShellSetForeground(bool)         外壳窗口是否在前台
 //   __maaShellSetHideFloatingBall(bool)   后台或自动化输入期间是否隐藏云游戏悬浮球并让点击穿透
 (() => {
@@ -22,6 +23,8 @@
     let lastPhysicalPressAt = -Infinity;
     let pendingTurn = null;
     let automationActive = true;
+    // SDK 丢弃位移为 0 的移动，云端的指针就停在上一次点击处。滚动前由外壳置位，放行定位移动的 1px 位移
+    let scrollArm = null;
         const stats = (window.__maaShellStats = {
         turns: 0,
         applied: 0,
@@ -87,6 +90,25 @@
         stats.lastDy = dy;
         syncFloatingBallVisibility();
     };
+    window.__maaShellArmScroll = () => {
+        lastAutomatedAt = performance.now();
+        scrollArm = {until: lastAutomatedAt + 1000};
+        syncFloatingBallVisibility();
+        return true;
+    };
+
+    function takeScrollArm(event) {
+        if (!scrollArm || event.buttons) return false;
+        const now = performance.now();
+        if (now > scrollArm.until) {
+            scrollArm = null;
+            return false;
+        }
+        // 同一次派发的 pointerrawupdate / pointermove / mousemove 时间相近，都放行，
+        // 免得 SDK 监听的那一种恰好拿到 0 位移
+        scrollArm.until = now + 100;
+        return true;
+    }
     window.__maaShellSetForeground = (value) => {        foreground = !!value;
         syncFloatingBallVisibility();
     };
@@ -144,6 +166,14 @@
                             stats.eventType = type;
                             return;
                         }
+                    }
+                    if (takeScrollArm(event)) {
+                        // 与 Windows 一致：位移必须是正的 1px，SDK 才会更新云端指针，方向无所谓
+                        const scale = sdkMovementScale();
+                        const mx = (event.movementX ? Math.sign(event.movementX) : 1) / scale.x;
+                        const my = (event.movementY ? Math.sign(event.movementY) : 0) / scale.y;
+                        setMovement(event, mx, my);
+                        return;
                     }
                     setMovement(event, 0, 0);
                     stats.zeroed++;
