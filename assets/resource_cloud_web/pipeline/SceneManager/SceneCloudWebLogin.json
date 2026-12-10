@@ -5,7 +5,7 @@
         "recognition": "Or",
         "any_of": [
             "__ScenePrivateCloudWebLoginRequired",
-            "CloudEndfieldRetry",
+            "__ScenePrivateCloudWebRetry",
             "__ScenePrivateCloudWebQueue",
             "__ScenePrivateCloudWebStarting",
             "__ScenePrivateCloudWebStartGame"
@@ -14,11 +14,45 @@
             "__ScenePrivateCloudWebEnterGameSuccess",
             "__ScenePrivateCloudWebLoginRequired",
             // 长时间未操作被云端结束、或刚关外壳马上重开时弹的提示框，点「知道了」回官网页；排在「开始游戏」前面先处理
-            "[JumpBack]CloudEndfieldRetry",
+            "[JumpBack]__ScenePrivateCloudWebRetry",
             "[JumpBack]__ScenePrivateCloudWebQueue",
             "[JumpBack]__ScenePrivateCloudWebStarting",
             "[JumpBack]__ScenePrivateCloudWebStartGame"
         ]
+    },
+    "__ScenePrivateCloudWebRetry": {
+        "desc": "云端提示框，点知道了回官网页",
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [
+                    410,
+                    227,
+                    459,
+                    262
+                ],
+                "expected": [
+                    "您上次游戏的数据正在火速处理中",
+                    "由于您长时间未操作"
+                ]
+            },
+            {
+                "recognition": "OCR",
+                "roi": [
+                    410,
+                    227,
+                    459,
+                    262
+                ],
+                "expected": [
+                    "知道了"
+                ]
+            }
+        ],
+        "box_index": 1,
+        "action": "Click",
+        "post_wait_freezes": 500
     },
     "__ScenePrivateCloudWebEnterGameSuccess": {
         "desc": "串流已出现游戏画面",
