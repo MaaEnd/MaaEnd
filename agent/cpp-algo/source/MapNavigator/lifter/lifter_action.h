@@ -12,7 +12,7 @@ struct Navigator;
 namespace lifter_action
 {
 
-// called_at 未设表示按钮旁没有呼叫提示, 平台就停在底层
+// called_at 未设表示没叫梯: 按钮旁没有呼叫提示, 或顶层出发不按按钮
 semantic_nodes::Result StartLifterRide(Navigator* nav, const LifterRideInfo& ride, TimePoint called_at);
 semantic_nodes::Result TickLifterRide(Navigator* nav);
 

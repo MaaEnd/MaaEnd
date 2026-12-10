@@ -150,7 +150,7 @@
     "essencefilter.rarity_join_2": "%d 和 %d",
     "essencefilter.rarity_join_3": "%d、%d 和 %d",
     "essencefilter.rarity_join_4": "%d、%d、%d 和 %d",
-    "essencefilter.reason.future_promising": "未來可期：總等級 %d ≥ %d",
+    "essencefilter.reason.future_promising": "未來可期：等效總等級 %d ≥ %d",
     "essencefilter.reason.slot3_practical": "實用基質：詞條3(%s)等級 %d ≥ %d",
     "essencefilter.reward.already_discarded": "領取時已棄置　%s ×%d",
     "essencefilter.reward.already_locked": "領取時已上鎖　%s ×%d",

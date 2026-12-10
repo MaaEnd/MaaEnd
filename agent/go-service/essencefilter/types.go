@@ -21,7 +21,7 @@ type EssenceFilterOptions struct {
 	FlawlessEssence bool `json:"flawless_essence"`
 	PureEssence     bool `json:"pure_essence"`
 
-	// 保留未来可期基质：三种词条且总等级 >= n
+	// 保留未来可期基质：三种词条且等效总等级（按升级所需冷却脂折算）>= n
 	KeepFuturePromising     bool `json:"keep_future_promising"`
 	FuturePromisingMinTotal int  `json:"future_promising_min_total"`
 	// 未来可期命中后是否执行锁定；关闭时仅分类命中并跳过（不锁定、不废弃）

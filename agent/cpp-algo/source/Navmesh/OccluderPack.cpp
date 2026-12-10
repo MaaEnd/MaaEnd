@@ -12,6 +12,7 @@
 #include <string>
 #include <tuple>
 #include <unordered_map>
+#include <utility>
 
 #include <MaaUtils/Logger.h>
 #include <MaaUtils/Platform.h>
@@ -39,7 +40,9 @@ using BoxNode = OccluderScene::BoxNode;
 constexpr char kContainerTag[4] = { 'O', 'C', 'L', 'S' };
 constexpr char kSceneTag[4] = { 'O', 'C', 'L', 'Z' };
 constexpr uint32_t kContainerVersion = 1;
-constexpr uint32_t kSceneVersion = 1;
+constexpr uint32_t kSceneVersion = 2;
+// 没有标记流的旧版本, 实例标记全为 0
+constexpr uint32_t kSceneVersionNoFlags = 1;
 // 容器表头: 魔数、版本、场景数, 各 4 字节
 constexpr size_t kContainerHeaderSize = 12;
 // 场景表头: 魔数 4 B, 版本、模板数、实例数、块数、块边长 u32, 位置步长、格宽、格点 a/b f64, 旋转分母、缩放移位 u32, 原点 x/z i64
@@ -60,8 +63,14 @@ enum StreamIndex : size_t
     kBlock,
     kHeight,
     kHole,
+    kFlag,
     kStreamCount,
 };
+
+// 实例标记: 挡人不挡绳, 滑索求交与建筑落地跳过
+constexpr uint8_t kDropOnly = 1;
+// 实例标记: 会动或一踩就弹走的机关, 下跳的起跳点与落点不许落进它的盒子
+constexpr uint8_t kNoLand = 2;
 
 // 线段与三角平面夹角正弦的平方低于此值视为平行
 constexpr double kParallelSin2 = 1e-24;
@@ -556,6 +565,14 @@ struct Face
     bool up = false;
 };
 
+// Static 不收只挡下跳的实例, Body 全收, DropOnly 只收只挡下跳的实例
+enum class Solids
+{
+    Static,
+    Body,
+    DropOnly,
+};
+
 void push_instance_face(
     std::vector<Face>* faces,
     const Mat3& a,
@@ -579,11 +596,15 @@ Vec3 block_sample_point(const OccluderScene& scene, const OccluderScene::Block& 
                   block.z0 + static_cast<double>(v) * cell };
 }
 
-std::vector<Face> faces_in_box(const OccluderScene& scene, const Vec3& lo, const Vec3& hi)
+std::vector<Face> faces_in_box(const OccluderScene& scene, const Vec3& lo, const Vec3& hi, Solids solids)
 {
     std::vector<Face> faces;
     for (const uint32_t index : tree_leaves_in_box(scene.instance_nodes, scene.instance_order, lo, hi)) {
         const OccluderScene::Instance& inst = scene.instances[index];
+        const bool drop_only = (inst.flags & kDropOnly) != 0;
+        if ((solids == Solids::Static && drop_only) || (solids == Solids::DropOnly && !drop_only)) {
+            continue;
+        }
         if (!box_box(lo, hi, inst.lo, inst.hi)) {
             continue;
         }
@@ -617,6 +638,9 @@ std::vector<Face> faces_in_box(const OccluderScene& scene, const Vec3& lo, const
         for (const uint32_t k : tree_leaves_in_box(tpl.nodes, tpl.order, local_lo, local_hi)) {
             push_instance_face(&faces, a, tpl, inst, facing, k);
         }
+    }
+    if (solids == Solids::DropOnly) {
+        return faces;
     }
     const size_t n = scene.block_n;
     const double cell = scene.cell;
@@ -753,6 +777,83 @@ bool crosses_curtain(const Vec3 (&tri)[3], double ax, double az, double bx, doub
         y_hi = std::fmax(y_hi, p[1]);
     }
     return y_hi > lo && y_lo < hi;
+}
+
+std::vector<Vec3> clip_to_band(const Vec3 (&tri)[3], double lo, double hi)
+{
+    std::vector<Vec3> poly(std::begin(tri), std::end(tri));
+    for (const auto& [bound, sign] : { std::pair { lo, 1.0 }, std::pair { hi, -1.0 } }) {
+        std::vector<Vec3> kept;
+        for (size_t i = 0; i < poly.size(); ++i) {
+            const Vec3& cur = poly[i];
+            const Vec3& next = poly[(i + 1) % poly.size()];
+            const double dc = sign * (cur[1] - bound);
+            const double dn = sign * (next[1] - bound);
+            if (dc >= 0.0) {
+                kept.push_back(cur);
+            }
+            if ((dc > 0.0 && dn < 0.0) || (dc < 0.0 && dn > 0.0)) {
+                kept.push_back(vec_add(cur, vec_scale(vec_sub(next, cur), dc / (dc - dn))));
+            }
+        }
+        poly = std::move(kept);
+    }
+    return poly;
+}
+
+double cross2(const Point& o, const Point& a, const Point& b)
+{
+    return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+}
+
+double point_segment_distance(const Point& p, const Point& a, const Point& b)
+{
+    const double dx = b[0] - a[0];
+    const double dz = b[1] - a[1];
+    const double len2 = dx * dx + dz * dz;
+    const double t = len2 > 0.0 ? std::clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / len2, 0.0, 1.0) : 0.0;
+    return std::hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz);
+}
+
+double segment_distance(const Point& a, const Point& b, const Point& c, const Point& d)
+{
+    if (cross2(a, b, c) * cross2(a, b, d) < 0.0 && cross2(c, d, a) * cross2(c, d, b) < 0.0) {
+        return 0.0;
+    }
+    return std::fmin(
+        std::fmin(point_segment_distance(a, c, d), point_segment_distance(b, c, d)),
+        std::fmin(point_segment_distance(c, a, b), point_segment_distance(d, a, b)));
+}
+
+// 退化成线段或点的多边形算不含, 交给边的距离判
+bool inside_convex(const std::vector<Point>& poly, const Point& p)
+{
+    bool pos = false;
+    bool neg = false;
+    for (size_t i = 0; i < poly.size(); ++i) {
+        const double c = cross2(poly[i], poly[(i + 1) % poly.size()], p);
+        pos = pos || c > 0.0;
+        neg = neg || c < 0.0;
+    }
+    return pos != neg;
+}
+
+// 三角形落在高度带 [lo, hi] 里的部分, 水平投影离线段 ab 不到 radius 时为真
+bool grazes_segment(const Vec3 (&tri)[3], const Point& a, const Point& b, double lo, double hi, double radius)
+{
+    std::vector<Point> flat;
+    for (const Vec3& v : clip_to_band(tri, lo, hi)) {
+        flat.push_back({ v[0], v[2] });
+    }
+    if (inside_convex(flat, a)) {
+        return true;
+    }
+    for (size_t i = 0; i < flat.size(); ++i) {
+        if (segment_distance(a, b, flat[i], flat[(i + 1) % flat.size()]) <= radius) {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool decode_templates(OccluderScene* scene, uint32_t count, Stream* st)
@@ -980,6 +1081,21 @@ bool decode_blocks(OccluderScene* scene, uint32_t count, double pos_q, const std
     return true;
 }
 
+bool decode_flags(OccluderScene* scene, Stream* st)
+{
+    const uint8_t* const marks = stream_take(st, scene->instances.size());
+    if (marks == nullptr) {
+        return false;
+    }
+    for (size_t i = 0; i < scene->instances.size(); ++i) {
+        if ((marks[i] & ~(kDropOnly | kNoLand)) != 0) {
+            return false;
+        }
+        scene->instances[i].flags = marks[i];
+    }
+    return true;
+}
+
 void build_trees(OccluderScene* scene)
 {
     std::vector<Vec3> lo;
@@ -1019,7 +1135,8 @@ std::shared_ptr<const OccluderScene> decode_scene_body(const uint8_t* data, size
     }
     const uint8_t* cursor = data + sizeof(kSceneTag);
     const uint8_t* const end = data + size;
-    if (read_u32(&cursor) != kSceneVersion) {
+    const uint32_t version = read_u32(&cursor);
+    if (version != kSceneVersion && version != kSceneVersionNoFlags) {
         return nullptr;
     }
     auto scene = std::make_shared<OccluderScene>();
@@ -1045,7 +1162,8 @@ std::shared_ptr<const OccluderScene> decode_scene_body(const uint8_t* data, size
     }
 
     Stream st[kStreamCount];
-    for (Stream& stream : st) {
+    const size_t stream_count = version == kSceneVersionNoFlags ? kFlag : kStreamCount;
+    for (size_t i = 0; i < stream_count; ++i) {
         if (static_cast<size_t>(end - cursor) < sizeof(uint32_t)) {
             return nullptr;
         }
@@ -1053,9 +1171,9 @@ std::shared_ptr<const OccluderScene> decode_scene_body(const uint8_t* data, size
         if (static_cast<size_t>(end - cursor) < bytes) {
             return nullptr;
         }
-        stream.begin = cursor;
-        stream.cursor = cursor;
-        stream.end = cursor + bytes;
+        st[i].begin = cursor;
+        st[i].cursor = cursor;
+        st[i].end = cursor + bytes;
         cursor += bytes;
     }
     if (cursor != end) {
@@ -1069,6 +1187,9 @@ std::shared_ptr<const OccluderScene> decode_scene_body(const uint8_t* data, size
     if (!decode_templates(scene.get(), template_count, st)
         || !decode_instances(scene.get(), instance_count, pos_q, origin, rot_scale, scale_unit, st)
         || !decode_blocks(scene.get(), block_count, pos_q, origin, st)) {
+        return nullptr;
+    }
+    if (version == kSceneVersion && !decode_flags(scene.get(), &st[kFlag])) {
         return nullptr;
     }
     for (const Stream& stream : st) {
@@ -1098,7 +1219,7 @@ struct Level
 std::vector<Level> column_levels(const OccluderScene& scene, const OccluderPoint& at, double bottom, double top)
 {
     std::vector<Level> levels;
-    for (const Face& face : faces_in_box(scene, Vec3 { at.x, bottom, at.z }, Vec3 { at.x, top, at.z })) {
+    for (const Face& face : faces_in_box(scene, Vec3 { at.x, bottom, at.z }, Vec3 { at.x, top, at.z }, Solids::Body)) {
         const std::optional<double> y = height_at(face.v, at.x, at.z);
         if (y.has_value() && *y > bottom && *y < top) {
             levels.push_back(Level { .y = *y, .up = face.up });
@@ -1141,6 +1262,20 @@ void test_local_triangle(
     }
 }
 
+// 局部系第 k 轴外扩 radius·‖m 第 k 行‖, 世界里离模板盒不到 radius 的点都在里面
+bool within_template_box(const OccluderScene& scene, const OccluderScene::Instance& inst, const Vec3& p, double radius)
+{
+    const OccluderScene::Template& tpl = scene.templates[inst.tpl];
+    const Vec3 l = mat_vec_mul(inst.m, vec_sub(p, inst.t));
+    for (size_t k = 0; k < 3; ++k) {
+        const double pad = radius * std::sqrt(vec_dot(inst.m[k], inst.m[k]));
+        if (l[k] < tpl.lo[k] - pad || l[k] > tpl.hi[k] + pad) {
+            return false;
+        }
+    }
+    return true;
+}
+
 } // namespace
 
 std::vector<OccluderHit> OccluderLineHits(const OccluderScene& scene, const OccluderPoint& start, const OccluderPoint& finish)
@@ -1152,7 +1287,7 @@ std::vector<OccluderHit> OccluderLineHits(const OccluderScene& scene, const Occl
 
     for (const uint32_t index : tree_leaves_on_segment(scene.instance_nodes, scene.instance_order, a, d)) {
         const OccluderScene::Instance& inst = scene.instances[index];
-        if (!seg_box(a, d, inst.lo, inst.hi)) {
+        if ((inst.flags & kDropOnly) != 0 || !seg_box(a, d, inst.lo, inst.hi)) {
             continue;
         }
         const OccluderScene::Template& tpl = scene.templates[inst.tpl];
@@ -1210,7 +1345,7 @@ double OccluderGroundHeight(const OccluderScene& scene, const OccluderPoint& bas
     const double top = start + kSettlePlateAbove;
     const Vec3 lo { x0, bottom - kSettleDrop, z0 };
     const Vec3 hi { x1, top, z1 };
-    const std::vector<Face> faces = faces_in_box(scene, lo, hi);
+    const std::vector<Face> faces = faces_in_box(scene, lo, hi, Solids::Static);
 
     bool touching = false;
     double landed = -std::numeric_limits<double>::infinity();
@@ -1253,18 +1388,19 @@ double OccluderGroundHeight(const OccluderScene& scene, const OccluderPoint& bas
     return std::fmin(std::fmax(ground, base.y - kSettleClamp), base.y + kSettleClamp);
 }
 
-bool OccluderDropBlocked(const OccluderScene& scene, const OccluderPoint& take, const OccluderPoint& land, double climb, double height)
+bool OccluderDropBlocked(const OccluderScene& scene, const OccluderPoint& take, const OccluderPoint& land, double climb, double height, double radius)
 {
     const std::vector<Level> at_take = column_levels(scene, take, take.y - climb - kColumnEdge, take.y + climb + kColumnEdge);
     const std::vector<Level> at_land =
-        column_levels(scene, land, land.y - climb - kColumnEdge, std::fmax(take.y, land.y + climb + kColumnEdge));
-    if (!floor_under(at_land, climb, land.y).has_value()) {
-        return false;
-    }
+        column_levels(scene, land, land.y - climb - kColumnEdge, std::fmax(take.y, land.y) + climb + kColumnEdge);
+    // 落点正上方、起跳脚下一个台阶以内有面就落不下去, 落点地面收没收进包都一样
     for (const Level& level : at_land) {
-        if (!level.up && level.y > land.y + climb && level.y < take.y) {
+        if (level.y > land.y + climb && level.y < take.y + climb) {
             return true;
         }
+    }
+    if (!floor_under(at_land, climb, land.y).has_value()) {
+        return false;
     }
     const std::optional<double> take_floor = floor_under(at_take, climb, take.y);
     if (!take_floor.has_value()) {
@@ -1275,8 +1411,35 @@ bool OccluderDropBlocked(const OccluderScene& scene, const OccluderPoint& take, 
     const double hi = base + height;
     const Vec3 box_lo { std::fmin(take.x, land.x), lo, std::fmin(take.z, land.z) };
     const Vec3 box_hi { std::fmax(take.x, land.x), hi, std::fmax(take.z, land.z) };
-    for (const Face& face : faces_in_box(scene, box_lo, box_hi)) {
+    for (const Face& face : faces_in_box(scene, box_lo, box_hi, Solids::Static)) {
         if (crosses_curtain(face.v, take.x, take.z, land.x, land.z, lo, hi)) {
+            return true;
+        }
+    }
+    const Point a { take.x, take.z };
+    const Point b { land.x, land.z };
+    const Vec3 near_lo { box_lo[0] - radius, lo, box_lo[2] - radius };
+    const Vec3 near_hi { box_hi[0] + radius, hi, box_hi[2] + radius };
+    for (const Face& face : faces_in_box(scene, near_lo, near_hi, Solids::DropOnly)) {
+        if (grazes_segment(face.v, a, b, lo, hi, radius)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// 压扁的实例只比世界包围盒
+bool OccluderNoLandNear(const OccluderScene& scene, const OccluderPoint& at, double radius)
+{
+    const Vec3 p { at.x, at.y, at.z };
+    const Vec3 lo { at.x - radius, at.y - radius, at.z - radius };
+    const Vec3 hi { at.x + radius, at.y + radius, at.z + radius };
+    for (const uint32_t index : tree_leaves_in_box(scene.instance_nodes, scene.instance_order, lo, hi)) {
+        const OccluderScene::Instance& inst = scene.instances[index];
+        if ((inst.flags & kNoLand) == 0 || !box_box(lo, hi, inst.lo, inst.hi)) {
+            continue;
+        }
+        if (!inst.invertible || within_template_box(scene, inst, p, radius)) {
             return true;
         }
     }

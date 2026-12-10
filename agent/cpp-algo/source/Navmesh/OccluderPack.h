@@ -60,6 +60,7 @@ struct OccluderScene
     {
         uint32_t tpl = 0;
         bool invertible = false;
+        uint8_t flags = 0; // 位见 OccluderPack.cpp 的 kDropOnly、kNoLand
         Mat3 m {};
         Vec3 t {};
         Vec3 lo {};
@@ -88,13 +89,17 @@ struct OccluderScene
     std::vector<uint32_t> instance_order;
 };
 
-// 按沿线参数升序, 并列时按 instance 再按 triangle
+// 按沿线参数升序, 并列时按 instance 再按 triangle; 只挡下跳的实例不参与
 std::vector<OccluderHit> OccluderLineHits(const OccluderScene& scene, const OccluderPoint& a, const OccluderPoint& b);
 
-// 以 base 为名义塔底的建筑落地后的高度, 结果夹在 base.y ± 1 m 内
+// 以 base 为名义塔底的建筑落地后的高度, 结果夹在 base.y ± 1 m 内; 只挡下跳的实例不参与
 double OccluderGroundHeight(const OccluderScene& scene, const OccluderPoint& base);
 
-bool OccluderDropBlocked(const OccluderScene& scene, const OccluderPoint& take, const OccluderPoint& land, double climb, double height);
+// 只挡下跳的实例不在 navmesh 里, 按人体半径 radius 判; 其余已被 navmesh 腐蚀过, 按零宽帘幕判
+bool OccluderDropBlocked(const OccluderScene& scene, const OccluderPoint& take, const OccluderPoint& land, double climb, double height, double radius);
+
+// at 离会动的机关不到 radius 时为真, 下跳的起跳点与落点不许在这里
+bool OccluderNoLandNear(const OccluderScene& scene, const OccluderPoint& at, double radius);
 
 std::optional<double> OccluderFloorAt(const OccluderScene& scene, const OccluderPoint& at, double bottom, double top);
 
