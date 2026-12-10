@@ -88,5 +88,6 @@
     "vcvars_not_found": "未找到 vcvarsall.bat: {path}",
     "vcvars_run_failed": "vcvarsall.bat 执行失败: {error}",
     "msvc_env_loaded": "MSVC 开发环境已加载（{count} 个环境变量）",
-    "msvc_env_fail_fallback": "MSVC 环境初始化失败，回退到 Visual Studio generator"
+    "msvc_env_fail_fallback": "MSVC 环境初始化失败，回退到 Visual Studio generator",
+    "cloudweb_plugin_failed": "构建 CloudWeb 插件失败"
 }

@@ -718,29 +718,72 @@ def download_file(
     return False
 
 
-def install_cloudweb_plugin(install_root: Path, deps_dir: Path) -> None:
+def _host_arch() -> str:
+    return "aarch64" if platform.machine().lower() in ("aarch64", "arm64") else "x86_64"
+
+
+def _cloudweb_compiler(target_arch: str) -> list[str] | None:
+    """返回 CloudWeb 插件编译器命令前缀，交叉编译时使用 MaaDeps 工具链。"""
+    host_arch = _host_arch()
+    if target_arch != host_arch:
+        xtools = PROJECT_BASE / "agent" / "cpp-algo" / "MaaUtils" / "MaaDeps" / "x-tools"
+        triplet = "aarch64-linux-gnu" if target_arch == "aarch64" else "x86_64-linux-gnu"
+        clang = xtools / "llvm" / "bin" / "clang"
+        sysroot = xtools / triplet / triplet / "sysroot"
+        if not clang.exists() or not sysroot.exists():
+            return None
+        return [
+            str(clang),
+            f"--target={triplet}",
+            f"--sysroot={sysroot}",
+            f"--gcc-toolchain={xtools / triplet}",
+            "-fuse-ld=lld",
+        ]
+
+    compiler = shutil.which("cc") or shutil.which("gcc") or shutil.which("clang")
+    return [compiler] if compiler else None
+
+
+def install_cloudweb_plugin(
+    install_root: Path,
+    deps_dir: Path,
+    target_os: str | None = None,
+    target_arch: str | None = None,
+    strict: bool = False,
+) -> bool:
     """Build the CloudWeb controller-event plugin into maafw/plugins (Linux only)."""
-    if sys.platform != "linux":
-        return
+    resolved_os = target_os or {
+        "linux": "linux",
+        "darwin": "macos",
+        "win32": "win",
+    }.get(sys.platform, sys.platform)
+    if resolved_os != "linux":
+        return True
 
     source = PROJECT_BASE / "agent" / "cloudweb-plugin" / "cloudweb_plugin.c"
     include = deps_dir / "include"
     # 插件在 OnContextEvent 里查节点数据，需要链接宿主 SDK
     maafw_lib = deps_dir / "bin"
     if not source.exists() or not include.exists():
-        return
+        print(
+            Console.warn(
+                f"cloudweb plugin: missing source or MaaFramework headers ({source}, {include})"
+            )
+        )
+        return not strict
 
-    compiler = shutil.which("cc") or shutil.which("gcc") or shutil.which("clang")
-    if not compiler:
-        print(Console.warn("cloudweb plugin: no C compiler found, skipped"))
-        return
+    arch = target_arch or _host_arch()
+    compiler = _cloudweb_compiler(arch)
+    if compiler is None:
+        print(Console.err(f"cloudweb plugin: no C compiler for target {arch}"))
+        return not strict
 
     output_dir = install_root.resolve() / "maafw" / "plugins"
     output_dir.mkdir(parents=True, exist_ok=True)
     output = output_dir / "libmaaend_cloudweb.so"
     try:
         subprocess.check_call([
-            compiler,
+            *compiler,
             "-shared",
             "-fPIC",
             "-O2",
@@ -757,8 +800,9 @@ def install_cloudweb_plugin(install_root: Path, deps_dir: Path) -> None:
         ])
     except (OSError, subprocess.CalledProcessError) as exc:
         print(Console.err(f"cloudweb plugin build failed: {exc}"))
-        return
+        return False
     print(Console.ok(f"-> {output}"))
+    return True
 
 
 def install_maafw(

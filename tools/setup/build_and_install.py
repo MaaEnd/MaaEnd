@@ -967,7 +967,15 @@ def main() -> None:
 
     maafw_dir = install_dir / "maafw"
     maafw_dir.mkdir(parents=True, exist_ok=True)
-    install_cloudweb_plugin(install_dir, root_dir / "deps")
+    if not install_cloudweb_plugin(
+        install_dir,
+        root_dir / "deps",
+        args.target_os,
+        args.target_arch,
+        strict=use_copy,
+    ):
+        print(f"  {Console.err(t('error'))} {t('cloudweb_plugin_failed')}")
+        sys.exit(1)
     print(f"  {Console.ok('->')} {maafw_dir}")
 
     print()
