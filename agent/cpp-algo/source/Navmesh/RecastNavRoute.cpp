@@ -3872,8 +3872,10 @@ std::optional<RecastPlanResult> try_lifters(
             continue;
         }
         const WorldPoint b = link_side_centre(r.button_stand);
+        const WorldPoint d = link_side_centre(r.board_shore);
         const WorldPoint t = link_side_centre(r.landing);
-        const double bound = std::hypot(b.x - start.x, b.y - start.y) + r.cost_px + std::hypot(goal.x - t.x, goal.y - t.y);
+        const double bound = std::hypot(b.x - start.x, b.y - start.y) + std::hypot(d.x - b.x, d.y - b.y) + r.cost_px
+                             + std::hypot(goal.x - t.x, goal.y - t.y);
         if (bound < best_cost) {
             cands.push_back({ .bound = bound, .lifter = &r });
         }
