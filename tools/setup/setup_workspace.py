@@ -767,6 +767,19 @@ def install_maafw(
     update_mode: bool = False,
     local_version: str | None = None,
 ) -> tuple[bool, str | None, bool]:
+    """安装 MaaFramework，成功后再安装依赖它的 CloudWeb 插件"""
+    result = _install_maafw(install_root, skip_if_exist, update_mode, local_version)
+    if result[0]:
+        install_cloudweb_plugin(install_root, PROJECT_BASE / "deps")
+    return result
+
+
+def _install_maafw(
+    install_root: Path,
+    skip_if_exist: bool = True,
+    update_mode: bool = False,
+    local_version: str | None = None,
+) -> tuple[bool, str | None, bool]:
     """安装 MaaFramework，若遇占用则提示用户手动处理"""
     real_install_root = install_root.resolve()
     maafw_dest = real_install_root / "maafw"
@@ -777,7 +790,6 @@ def install_maafw(
 
     if skip_if_exist and maafw_installed:
         print(Console.ok(t("inf_maafw_installed_skip")))
-        install_cloudweb_plugin(install_root, maafw_deps)
         return True, local_version, False
 
     url, filename, remote_version = get_latest_release_url(
@@ -798,7 +810,6 @@ def install_maafw(
         if not ensure_directory_link(maafw_agentbinary_src, maafw_agentbinary_dest, skip_if_src_missing=True, skip_if_dst_not_link=True):
             return False, local_version, False
         print(Console.ok(t("inf_maafw_latest_version", version=local_version)))
-        install_cloudweb_plugin(install_root, maafw_deps)
         return True, local_version, False
 
     cache_dir = ensure_cache_dir()
@@ -869,7 +880,6 @@ def install_maafw(
                     return False, local_version, False
 
             print(Console.ok(t("inf_maafw_install_complete")))
-            install_cloudweb_plugin(install_root, maafw_deps)
             cleanup_cache_file(download_path)
             version_to_write = remote_version or local_version
             if version_to_write:

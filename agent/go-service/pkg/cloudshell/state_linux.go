@@ -5,14 +5,15 @@ package cloudshell
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
+	"slices"
+	"strconv"
 	"syscall"
 	"time"
 
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/fsutil"
+	"github.com/shirou/gopsutil/v4/process"
 )
 
 const stateFileName = "shell.json"
@@ -24,14 +25,13 @@ type shellState struct {
 	SupervisorStart string `json:"supervisor_start"`
 	GamescopePID    int    `json:"gamescope_pid"`
 	GamescopeStart  string `json:"gamescope_start"`
-	BidiPort        int    `json:"bidi_port"`
 }
 
 func statePath() string {
 	return fsutil.UserDataPath("cache", "cloud-shell", stateFileName)
 }
 
-func writeState(gamescopePID, bidiPort int) error {
+func writeState(gamescopePID int) error {
 	supervisorStart, ok := processInfo(os.Getpid())
 	if !ok {
 		return errors.New("read supervisor start time")
@@ -45,7 +45,6 @@ func writeState(gamescopePID, bidiPort int) error {
 		SupervisorStart: supervisorStart,
 		GamescopePID:    gamescopePID,
 		GamescopeStart:  gamescopeStart,
-		BidiPort:        bidiPort,
 	})
 	if err != nil {
 		return err
@@ -54,7 +53,7 @@ func writeState(gamescopePID, bidiPort int) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
-	return os.WriteFile(path, data, 0o600)
+	return fsutil.WriteFileAtomic(path, data, 0o600)
 }
 
 func readState() (shellState, error) {
@@ -73,25 +72,22 @@ func clearState() {
 	_ = os.Remove(statePath())
 }
 
-// processInfo returns the start time of pid from /proc/<pid>/stat Field 22,
-// reporting false for missing or zombie processes.
+// processInfo returns the start time of pid, reporting false for missing or
+// zombie processes.
 func processInfo(pid int) (string, bool) {
-	data, err := os.ReadFile(fmt.Sprintf("/proc/%d/stat", pid))
+	proc, err := process.NewProcess(int32(pid))
 	if err != nil {
 		return "", false
 	}
-	// The comm field is parenthesized and may contain spaces.
-	raw := string(data)
-	end := strings.LastIndexByte(raw, ')')
-	if end < 0 {
+	status, err := proc.Status()
+	if err != nil || slices.Contains(status, process.Zombie) {
 		return "", false
 	}
-	fields := strings.Fields(raw[end+1:])
-	// Field 3 (state) is the first one after the comm.
-	if len(fields) < 20 || fields[0] == "Z" {
+	start, err := proc.CreateTime()
+	if err != nil {
 		return "", false
 	}
-	return fields[19], true
+	return strconv.FormatInt(start, 10), true
 }
 
 func processAlive(pid int, start string) bool {

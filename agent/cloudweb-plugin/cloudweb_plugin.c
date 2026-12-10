@@ -24,32 +24,21 @@ MAA_PLUGIN_API uint32_t GetApiVersion(void)
     return 1;
 }
 
-static void cloudweb_socket_path(char* buffer, size_t size)
+static void cloudweb_runtime_path(const char* name, char* buffer, size_t size)
 {
     const char* runtime = getenv("XDG_RUNTIME_DIR");
     if (runtime && runtime[0]) {
-        snprintf(buffer, size, "%s/maaend-cloud-web.sock", runtime);
+        snprintf(buffer, size, "%s/%s", runtime, name);
     }
     else {
-        snprintf(buffer, size, "/tmp/maaend-cloud-web.sock-%u", (unsigned)getuid());
-    }
-}
-
-static void cloudweb_marker_path(char* buffer, size_t size)
-{
-    const char* runtime = getenv("XDG_RUNTIME_DIR");
-    if (runtime && runtime[0]) {
-        snprintf(buffer, size, "%s/maaend-cloud-web.controller", runtime);
-    }
-    else {
-        snprintf(buffer, size, "/tmp/maaend-cloud-web.controller-%u", (unsigned)getuid());
+        snprintf(buffer, size, "/tmp/%s-%u", name, (unsigned)getuid());
     }
 }
 
 static int cloudweb_enabled(void)
 {
     char path[108];
-    cloudweb_marker_path(path, sizeof(path));
+    cloudweb_runtime_path("maaend-cloud-web.controller", path, sizeof(path));
 
     FILE* file = fopen(path, "r");
     if (!file) {
@@ -62,28 +51,10 @@ static int cloudweb_enabled(void)
     return value[0] == '1';
 }
 
-static int json_int(const char* json, const char* key)
-{
-    char pattern[32];
-    snprintf(pattern, sizeof(pattern), "\"%s\"", key);
-    const char* pos = strstr(json, pattern);
-    if (!pos) {
-        return 0;
-    }
-    pos += strlen(pattern);
-    while (*pos && *pos != ':') {
-        pos++;
-    }
-    if (*pos != ':') {
-        return 0;
-    }
-    return (int)strtol(pos + 1, NULL, 10);
-}
-
 static int connect_shell(void)
 {
     char path[108];
-    cloudweb_socket_path(path, sizeof(path));
+    cloudweb_runtime_path("maaend-cloud-web.sock", path, sizeof(path));
 
     int fd = socket(AF_UNIX, SOCK_STREAM, 0);
     if (fd < 0) {
@@ -100,28 +71,6 @@ static int connect_shell(void)
         return -1;
     }
     return fd;
-}
-
-static void forward_relative(const char* details)
-{
-    int fd = connect_shell();
-    if (fd < 0) {
-        return;
-    }
-
-    char line[96];
-    int len = snprintf(
-        line,
-        sizeof(line),
-        "{\"type\":\"relative\",\"dx\":%d,\"dy\":%d}\n",
-        json_int(details, "dx"),
-        json_int(details, "dy"));
-    if (len > 0) {
-        ssize_t written = write(fd, line, (size_t)len);
-        (void)written;
-    }
-
-    close(fd);
 }
 
 static const char* skip_space(const char* pos)
@@ -179,6 +128,35 @@ static int parse_int(const char** cursor, int* out)
     *out = sign * value;
     *cursor = pos;
     return 1;
+}
+
+static int json_int(const char* json, const char* key)
+{
+    const char* pos = find_value(json, key);
+    int value = 0;
+    return parse_int(&pos, &value) ? value : 0;
+}
+
+static void forward_relative(const char* details)
+{
+    int fd = connect_shell();
+    if (fd < 0) {
+        return;
+    }
+
+    char line[96];
+    int len = snprintf(
+        line,
+        sizeof(line),
+        "{\"type\":\"relative\",\"dx\":%d,\"dy\":%d}\n",
+        json_int(details, "dx"),
+        json_int(details, "dy"));
+    if (len > 0) {
+        ssize_t written = write(fd, line, (size_t)len);
+        (void)written;
+    }
+
+    close(fd);
 }
 
 static int parse_int4(const char* pos, int out[4])

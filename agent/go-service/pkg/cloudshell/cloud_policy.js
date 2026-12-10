@@ -22,21 +22,8 @@
     let lastAutomatedAt = -Infinity;
     let lastPhysicalPressAt = -Infinity;
     let pendingTurn = null;
-    let automationActive = true;
     // SDK 丢弃位移为 0 的移动，云端的指针就停在上一次点击处。滚动前由外壳置位，放行定位移动的 1px 位移
     let scrollArm = null;
-        const stats = (window.__maaShellStats = {
-        turns: 0,
-        applied: 0,
-        zeroed: 0,
-        lastDx: 0,
-        lastDy: 0,
-        appliedX: 0,
-        appliedY: 0,
-        scaleX: 1,
-        scaleY: 1,
-        eventType: "",
-    });
 
     function setMovement(event, x, y) {
         Object.defineProperties(event, {
@@ -85,9 +72,6 @@
     window.__maaShellTurn = (dx, dy) => {
         lastAutomatedAt = performance.now();
         pendingTurn = {dx, dy, time: lastAutomatedAt, dispatchTimeStamp: undefined};
-        stats.turns++;
-        stats.lastDx = dx;
-        stats.lastDy = dy;
         syncFloatingBallVisibility();
     };
     window.__maaShellArmScroll = () => {
@@ -150,20 +134,12 @@
             type,
             (event) => {
                 if (!event.isTrusted) return;
-                if (kMoveTypes.has(type) && automationActive) {
+                if (kMoveTypes.has(type)) {
                     if (pendingTurn) {
                         pendingTurn.dispatchTimeStamp ??= event.timeStamp;
                         if (pendingTurn.dispatchTimeStamp === event.timeStamp) {
                             const scale = sdkMovementScale();
-                            const x = pendingTurn.dx / scale.x;
-                            const y = pendingTurn.dy / scale.y;
-                            setMovement(event, x, y);
-                            stats.applied++;
-                            stats.appliedX = x;
-                            stats.appliedY = y;
-                            stats.scaleX = scale.x;
-                            stats.scaleY = scale.y;
-                            stats.eventType = type;
+                            setMovement(event, pendingTurn.dx / scale.x, pendingTurn.dy / scale.y);
                             return;
                         }
                     }
@@ -176,7 +152,6 @@
                         return;
                     }
                     setMovement(event, 0, 0);
-                    stats.zeroed++;
                     return;
                 }
                 const entry = findExpected(event, type === "mousedown");

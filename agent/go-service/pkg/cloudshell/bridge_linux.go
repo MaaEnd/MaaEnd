@@ -50,10 +50,7 @@ type shellBridge struct {
 	dirty       bool
 
 	actionMu     sync.Mutex
-	pointerX     int
-	pointerY     int
 	relativeSide int
-	turnCount    int
 }
 
 type bidiMessage struct {
@@ -161,12 +158,7 @@ func (b *shellBridge) run() {
 
 		if _, err := b.rawRequest("session.new", map[string]any{"capabilities": map[string]any{}}); err != nil {
 			log.Warn().Err(err).Msg("cloud shell: bidi session.new failed")
-			_ = conn.Close()
-			<-readDone
-			b.connMu.Lock()
-			b.conn = nil
-			b.pending = nil
-			b.connMu.Unlock()
+			b.teardown(conn, readDone)
 			b.nap()
 			continue
 		}
@@ -191,15 +183,7 @@ func (b *shellBridge) run() {
 		b.readyMu.Lock()
 		b.ready = false
 		b.readyMu.Unlock()
-		_ = conn.Close()
-		b.connMu.Lock()
-		for id, ch := range b.pending {
-			close(ch)
-			delete(b.pending, id)
-		}
-		b.pending = nil
-		b.conn = nil
-		b.connMu.Unlock()
+		b.teardown(conn, readDone)
 
 		select {
 		case <-b.stopCh:
@@ -208,6 +192,16 @@ func (b *shellBridge) run() {
 		}
 		b.nap()
 	}
+}
+
+func (b *shellBridge) teardown(conn *wsConn, readDone <-chan struct{}) {
+	_ = conn.Close()
+	<-readDone
+	b.failPending()
+	b.connMu.Lock()
+	b.pending = nil
+	b.conn = nil
+	b.connMu.Unlock()
 }
 
 func (b *shellBridge) nap() {
@@ -553,23 +547,16 @@ func (b *shellBridge) handleInputMessage(conn net.Conn, msg inputMessage) {
 
 	switch msg.Type {
 	case "move":
-		b.pointerX, b.pointerY = msg.X, msg.Y
-		b.expect(ctx, msg.X, msg.Y, 0, 0, false)
+		b.expect(ctx, msg.X, msg.Y, false)
 		b.performPointer(ctx, []any{pointerMove(msg.X, msg.Y)})
 	case "relative":
 		x := pageCenterX + b.relativeSide
 		b.relativeSide ^= 1
-		b.pointerX, b.pointerY = x, pageCenterY
 		b.turn(ctx, msg.Dx, msg.Dy)
 		b.performPointer(ctx, []any{pointerMove(x, pageCenterY)})
-		b.turnCount++
-		if b.turnCount == 1 || msg.Dy != 0 {
-			b.logTurnStats(ctx)
-		}
 	case "button":
-		b.pointerX, b.pointerY = msg.X, msg.Y
 		if msg.Down {
-			b.expect(ctx, msg.X, msg.Y, 0, 0, true)
+			b.expect(ctx, msg.X, msg.Y, true)
 			b.performPointer(ctx, []any{pointerMove(msg.X, msg.Y), pointerButton("pointerDown", msg.Button)})
 		} else {
 			b.performPointer(ctx, []any{pointerButton("pointerUp", msg.Button)})
@@ -577,7 +564,6 @@ func (b *shellBridge) handleInputMessage(conn net.Conn, msg inputMessage) {
 	case "wheel":
 		// 合成器注入的滚轮不会变成页面里的 wheel 事件，改由 BiDi 在滚动目标处补发。
 		// 先放行一次定位移动，让 SDK 把云端指针带到目标点；页面收到滚轮后再回应，节点动作才继续
-		b.pointerX, b.pointerY = msg.X, msg.Y
 		b.evalOnly(ctx, "window.__maaShellArmScroll&&window.__maaShellArmScroll()")
 		b.performPointer(ctx, []any{pointerMove(msg.X, msg.Y)})
 		b.performWheel(ctx, msg.X, msg.Y, msg.Dx, msg.Dy)
@@ -605,9 +591,9 @@ func (b *shellBridge) handleInputMessage(conn net.Conn, msg inputMessage) {
 	}
 }
 
-func (b *shellBridge) expect(ctx string, x, y, dx, dy int, press bool) {
+func (b *shellBridge) expect(ctx string, x, y int, press bool) {
 	b.evalOnly(ctx, fmt.Sprintf(
-		"window.__maaShellExpect&&window.__maaShellExpect(%d,%d,%d,%d,%t)", x, y, dx, dy, press))
+		"window.__maaShellExpect&&window.__maaShellExpect(%d,%d,0,0,%t)", x, y, press))
 }
 
 func (b *shellBridge) markAutomated(ctx string) {
@@ -617,15 +603,6 @@ func (b *shellBridge) markAutomated(ctx string) {
 func (b *shellBridge) turn(ctx string, dx, dy int) {
 	log.Debug().Int("dx", dx).Int("dy", dy).Msg("cloud shell: relative move")
 	b.evalOnly(ctx, fmt.Sprintf("window.__maaShellTurn&&window.__maaShellTurn(%d,%d)", dx, dy))
-}
-
-func (b *shellBridge) logTurnStats(ctx string) {
-	value, err := b.evalString(ctx, "JSON.stringify(window.__maaShellStats||{})")
-	if err != nil {
-		log.Warn().Err(err).Msg("cloud shell: read turn stats failed")
-		return
-	}
-	log.Info().Str("stats", value).Msg("cloud shell: turn stats")
 }
 
 func (b *shellBridge) performPointer(ctx string, actions []any) {
