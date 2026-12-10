@@ -38,10 +38,8 @@ func migrateOutpostTradingCache(dir, legacyID, accountID string) error {
 		accounts[accountID] = legacy
 	}
 	delete(accounts, legacyID)
-	if err := setField(fields, "accounts", accounts); err != nil {
-		return err
-	}
-	return writeObject(path, fields, true)
+	setField(fields, "accounts", accounts)
+	return writeObject(path, fields)
 }
 
 func hasLegacyOutpostTradingCache(dir string) (bool, error) {

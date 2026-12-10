@@ -43,29 +43,18 @@ func stringField(fields map[string]json.RawMessage, key string) string {
 	return value
 }
 
-func setField(fields map[string]json.RawMessage, key string, value any) error {
-	raw, err := json.Marshal(value)
-	if err != nil {
-		return err
-	}
-	fields[key] = raw
-	return nil
+// setField 写入的是字符串或刚解析出来的 JSON，序列化不会失败。
+func setField(fields map[string]json.RawMessage, key string, value any) {
+	fields[key], _ = json.Marshal(value)
 }
 
-// writeObject 原子写回。indent 与对应模块自己的写法一致，模块下次写入时不会产生格式差异。
-func writeObject(path string, fields map[string]json.RawMessage, indent bool) error {
-	var content []byte
-	var err error
-	if indent {
-		content, err = json.MarshalIndent(fields, "", "    ")
-		content = append(content, '\n')
-	} else {
-		content, err = json.Marshal(fields)
-	}
+// writeObject 原子写回；格式与模块自己的写法不同也不影响读取，模块下次写入时会整份重写。
+func writeObject(path string, fields map[string]json.RawMessage) error {
+	content, err := json.MarshalIndent(fields, "", "    ")
 	if err != nil {
 		return err
 	}
-	if err := fsutil.WriteFileAtomic(path, content, 0644); err != nil {
+	if err := fsutil.WriteFileAtomic(path, append(content, '\n'), 0644); err != nil {
 		return fmt.Errorf("write %s: %w", path, err)
 	}
 	return nil

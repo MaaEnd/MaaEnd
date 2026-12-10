@@ -32,19 +32,15 @@ func migrateElasticGoodsPrices(dir, legacyID, accountID string) error {
 			if existing[recordKey{stringField(record, "server_date"), stringField(record, "region")}] {
 				continue
 			}
-			if err := setField(record, "uid", accountID); err != nil {
-				return err
-			}
+			setField(record, "uid", accountID)
 		}
 		kept = append(kept, record)
 	}
 	if !changed {
 		return nil
 	}
-	if err := setField(fields, "records", kept); err != nil {
-		return err
-	}
-	return writeObject(path, fields, true)
+	setField(fields, "records", kept)
+	return writeObject(path, fields)
 }
 
 func hasLegacyElasticGoodsPrices(dir string) (bool, error) {

@@ -30,19 +30,15 @@ func migrateZiplines(dir, legacyID, accountID string) error {
 			if existing[stringField(record, "map_id")] {
 				continue
 			}
-			if err := setField(record, "account_id", accountID); err != nil {
-				return err
-			}
+			setField(record, "account_id", accountID)
 		}
 		kept = append(kept, record)
 	}
 	if !changed {
 		return nil
 	}
-	if err := setField(fields, "maps", kept); err != nil {
-		return err
-	}
-	return writeObject(path, fields, false)
+	setField(fields, "maps", kept)
+	return writeObject(path, fields)
 }
 
 func hasLegacyZiplines(dir string) (bool, error) {

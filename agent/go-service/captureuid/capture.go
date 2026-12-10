@@ -101,7 +101,7 @@ func Observe(ctx *maa.Context, ctrl *maa.Controller, outputType OutputType) (str
 	if !IsValidRawUID(raw) {
 		return "", fmt.Errorf("unverified account identity")
 	}
-	runRawUIDHooks(ctx, raw)
+	runRawUIDHook(ctx, raw)
 	return formatUID(raw, outputType)
 }
 
@@ -154,7 +154,7 @@ func cacheAndFormat(ctx *maa.Context, raw string, allowUnknown bool, outputType 
 	}
 	capturedUid = raw
 	capturedUidMu.Unlock()
-	runRawUIDHooks(ctx, raw)
+	runRawUIDHook(ctx, raw)
 	uid, err := formatUID(raw, outputType)
 	if err != nil {
 		return captureErr(allowUnknown, "format uid: %w", err)

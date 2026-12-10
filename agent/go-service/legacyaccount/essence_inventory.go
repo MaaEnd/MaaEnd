@@ -35,10 +35,8 @@ func migrateEssenceInventory(dir, legacyID, accountID string) error {
 	}
 	// 读不懂的旧文件模块自己也会当成无效快照丢弃，迁移时一并删掉
 	if fields != nil {
-		if err := setField(fields, "account_id", accountID); err != nil {
-			return err
-		}
-		if err := writeObject(targetPath, fields, true); err != nil {
+		setField(fields, "account_id", accountID)
+		if err := writeObject(targetPath, fields); err != nil {
 			return err
 		}
 	}

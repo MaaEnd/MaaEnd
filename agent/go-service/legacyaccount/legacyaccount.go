@@ -16,7 +16,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"sync"
 
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/captureuid"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/fsutil"
@@ -54,15 +53,8 @@ var modules = []module{
 	{"ElasticGoodsPrices", migrateElasticGoodsPrices, hasLegacyElasticGoodsPrices},
 }
 
-// recordDir 是单元测试替换数据目录的注入点。
-var recordDir = func() string {
-	return fsutil.UserDataPath("debug", "record")
-}
-
-var (
-	attemptedMu sync.Mutex
-	attempted   = map[string]bool{}
-)
+// attempted 记录本进程已尝试过的 UID，避免盐文件还在时每次取 UID 都重复迁移和上报。
+var attempted = map[string]bool{}
 
 // Register 挂上 captureuid 的原始 UID 钩子。
 func Register() {
@@ -71,14 +63,12 @@ func Register() {
 
 // onRawUIDResolved 每个 UID 每次进程只尝试一次；失败只记日志，下次启动再试。
 func onRawUIDResolved(ctx *maa.Context, raw string) {
-	attemptedMu.Lock()
-	defer attemptedMu.Unlock()
 	if attempted[raw] {
 		return
 	}
 	attempted[raw] = true
 
-	outcome, err := migrate(recordDir(), raw, modules)
+	outcome, err := migrate(fsutil.UserDataPath("debug", "record"), raw)
 	if err != nil {
 		log.Warn().Err(err).Str("component", component).Msg("legacy account migration failed, retry next launch")
 	}
@@ -88,7 +78,7 @@ func onRawUIDResolved(ctx *maa.Context, raw string) {
 }
 
 // migrate 迁移 raw 对应账号的旧数据；所有模块都没有旧数据后删除盐文件。
-func migrate(dir, raw string, modules []module) (string, error) {
+func migrate(dir, raw string) (string, error) {
 	saltPath := filepath.Join(dir, saltFileName)
 	data, err := os.ReadFile(saltPath)
 	if errors.Is(err, os.ErrNotExist) {
@@ -98,24 +88,20 @@ func migrate(dir, raw string, modules []module) (string, error) {
 		return outcomeFailed, fmt.Errorf("read legacy salt: %w", err)
 	}
 
-	if salt := strings.TrimSpace(string(data)); salt != "" {
-		accountID, err := captureuid.AccountIDFromRawUID(raw)
-		if err != nil {
-			return outcomeFailed, err
+	// 钩子只传入校验过的原始 UID，这里不会出错
+	accountID, _ := captureuid.AccountIDFromRawUID(raw)
+	legacyID := legacyAccountID(raw, strings.TrimSpace(string(data)))
+	var errs []error
+	for _, m := range modules {
+		if err := m.migrate(dir, legacyID, accountID); err != nil {
+			errs = append(errs, fmt.Errorf("%s: %w", m.name, err))
 		}
-		legacyID := legacyAccountID(raw, salt)
-		var errs []error
-		for _, m := range modules {
-			if err := m.migrate(dir, legacyID, accountID); err != nil {
-				errs = append(errs, fmt.Errorf("%s: %w", m.name, err))
-			}
-		}
-		if err := errors.Join(errs...); err != nil {
-			return outcomeFailed, err
-		}
-		log.Info().Str("component", component).Str("legacy_id", legacyID).Str("account_id", accountID).
-			Msg("current account migrated")
 	}
+	if err := errors.Join(errs...); err != nil {
+		return outcomeFailed, err
+	}
+	log.Info().Str("component", component).Str("legacy_id", legacyID).Str("account_id", accountID).
+		Msg("current account migrated")
 
 	for _, m := range modules {
 		has, err := m.hasLegacy(dir)
