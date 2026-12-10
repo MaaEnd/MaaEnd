@@ -718,6 +718,43 @@ def download_file(
     return False
 
 
+def install_cloudweb_plugin(install_root: Path, deps_dir: Path) -> None:
+    """Build the CloudWeb controller-event plugin into maafw/plugins (Linux only)."""
+    if sys.platform != "linux":
+        return
+
+    source = PROJECT_BASE / "agent" / "cloudweb-plugin" / "cloudweb_plugin.c"
+    include = deps_dir / "include"
+    if not source.exists() or not include.exists():
+        return
+
+    compiler = shutil.which("cc") or shutil.which("gcc") or shutil.which("clang")
+    if not compiler:
+        print(Console.warn("cloudweb plugin: no C compiler found, skipped"))
+        return
+
+    output_dir = install_root.resolve() / "maafw" / "plugins"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output = output_dir / "libmaaend_cloudweb.so"
+    try:
+        subprocess.check_call([
+            compiler,
+            "-shared",
+            "-fPIC",
+            "-O2",
+            "-DMAA_PLUGIN_EXPORTS",
+            "-I",
+            str(include),
+            "-o",
+            str(output),
+            str(source),
+        ])
+    except (OSError, subprocess.CalledProcessError) as exc:
+        print(Console.err(f"cloudweb plugin build failed: {exc}"))
+        return
+    print(Console.ok(f"-> {output}"))
+
+
 def install_maafw(
     install_root: Path,
     skip_if_exist: bool = True,
@@ -734,6 +771,7 @@ def install_maafw(
 
     if skip_if_exist and maafw_installed:
         print(Console.ok(t("inf_maafw_installed_skip")))
+        install_cloudweb_plugin(install_root, maafw_deps)
         return True, local_version, False
 
     url, filename, remote_version = get_latest_release_url(
@@ -754,6 +792,7 @@ def install_maafw(
         if not ensure_directory_link(maafw_agentbinary_src, maafw_agentbinary_dest, skip_if_src_missing=True, skip_if_dst_not_link=True):
             return False, local_version, False
         print(Console.ok(t("inf_maafw_latest_version", version=local_version)))
+        install_cloudweb_plugin(install_root, maafw_deps)
         return True, local_version, False
 
     cache_dir = ensure_cache_dir()
@@ -824,6 +863,7 @@ def install_maafw(
                     return False, local_version, False
 
             print(Console.ok(t("inf_maafw_install_complete")))
+            install_cloudweb_plugin(install_root, maafw_deps)
             cleanup_cache_file(download_path)
             version_to_write = remote_version or local_version
             if version_to_write:

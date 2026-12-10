@@ -24,13 +24,14 @@ type shellState struct {
 	SupervisorStart string `json:"supervisor_start"`
 	GamescopePID    int    `json:"gamescope_pid"`
 	GamescopeStart  string `json:"gamescope_start"`
+	BidiPort        int    `json:"bidi_port"`
 }
 
 func statePath() string {
 	return fsutil.UserDataPath("cache", "cloud-shell", stateFileName)
 }
 
-func writeState(gamescopePID int) error {
+func writeState(gamescopePID, bidiPort int) error {
 	supervisorStart, ok := processInfo(os.Getpid())
 	if !ok {
 		return errors.New("read supervisor start time")
@@ -44,6 +45,7 @@ func writeState(gamescopePID int) error {
 		SupervisorStart: supervisorStart,
 		GamescopePID:    gamescopePID,
 		GamescopeStart:  gamescopeStart,
+		BidiPort:        bidiPort,
 	})
 	if err != nil {
 		return err

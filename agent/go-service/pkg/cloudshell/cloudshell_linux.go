@@ -81,6 +81,8 @@ type Session struct {
 	cmd        *exec.Cmd
 	profileDir string
 	proxy      *waylandHintProxy
+	bridge     *shellBridge
+	bidiPort   int
 	closeOnce  sync.Once
 }
 
@@ -130,6 +132,11 @@ func Start(opts Options) (*Session, error) {
 			Msg("cloud shell: fixed-size hint proxy active")
 	}
 
+	bidiPort, err := freePort()
+	if err != nil {
+		return nil, fmt.Errorf("reserve bidi port: %w", err)
+	}
+
 	args := []string{
 		"-W", strconv.Itoa(shellWidth),
 		"-H", strconv.Itoa(shellHeight),
@@ -137,6 +144,7 @@ func Start(opts Options) (*Session, error) {
 		"-h", strconv.Itoa(shellHeight),
 		"-b", "--",
 		firefox, "--kiosk", "--new-instance", "--profile", profileDir,
+		fmt.Sprintf("--remote-debugging-port=%d", bidiPort),
 	}
 	if opts.URL != "" {
 		args = append(args, opts.URL)
@@ -157,7 +165,7 @@ func Start(opts Options) (*Session, error) {
 		}
 		return nil, fmt.Errorf("start gamescope: %w", err)
 	}
-	if err := writeState(cmd.Process.Pid); err != nil {
+	if err := writeState(cmd.Process.Pid, bidiPort); err != nil {
 		_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGTERM)
 		if proxy != nil {
 			proxy.Close()
@@ -169,9 +177,13 @@ func Start(opts Options) (*Session, error) {
 		Str("component", component).
 		Str("profile", profileDir).
 		Int("pid", cmd.Process.Pid).
+		Int("bidi_port", bidiPort).
 		Msg("cloud shell started")
 
-	return &Session{cmd: cmd, profileDir: profileDir, proxy: proxy}, nil
+	bridge := newShellBridge(bidiPort)
+	bridge.start()
+
+	return &Session{cmd: cmd, profileDir: profileDir, proxy: proxy, bridge: bridge, bidiPort: bidiPort}, nil
 }
 
 // prepareProfile creates the profile directory and seeds user.js and the
@@ -221,6 +233,9 @@ func (s *Session) Wait() error {
 
 func (s *Session) closeProxy() {
 	s.closeOnce.Do(func() {
+		if s.bridge != nil {
+			s.bridge.stop()
+		}
 		if s.proxy != nil {
 			s.proxy.Close()
 		}
