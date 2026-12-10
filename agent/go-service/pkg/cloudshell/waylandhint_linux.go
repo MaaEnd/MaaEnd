@@ -190,10 +190,11 @@ func (p *waylandHintProxy) copyConn(dst, src *net.UnixConn, inject bool) {
 	for {
 		n, oobn, _, _, err := src.ReadMsgUnix(buf, oob)
 		if n > 0 || oobn > 0 {
-			chunk := make([]byte, 0, len(pendingBytes)+n)
-			chunk = append(chunk, pendingBytes...)
-			chunk = append(chunk, buf[:n]...)
-			pendingBytes = nil
+			chunk := buf[:n]
+			if len(pendingBytes) > 0 {
+				chunk = append(pendingBytes, chunk...)
+				pendingBytes = nil
+			}
 
 			var segments [][]byte
 			if inject {

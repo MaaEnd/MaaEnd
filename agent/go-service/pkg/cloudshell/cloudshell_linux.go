@@ -78,12 +78,10 @@ type Options struct {
 
 // Session owns a running gamescope instance with Firefox nested inside it.
 type Session struct {
-	cmd        *exec.Cmd
-	profileDir string
-	proxy      *waylandHintProxy
-	bridge     *shellBridge
-	bidiPort   int
-	closeOnce  sync.Once
+	cmd       *exec.Cmd
+	proxy     *waylandHintProxy
+	bridge    *shellBridge
+	closeOnce sync.Once
 }
 
 // Start prepares a dedicated Firefox profile under PI_USER_DATA_DIR and starts
@@ -165,7 +163,7 @@ func Start(opts Options) (*Session, error) {
 		}
 		return nil, fmt.Errorf("start gamescope: %w", err)
 	}
-	if err := writeState(cmd.Process.Pid, bidiPort); err != nil {
+	if err := writeState(cmd.Process.Pid); err != nil {
 		_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGTERM)
 		if proxy != nil {
 			proxy.Close()
@@ -183,7 +181,7 @@ func Start(opts Options) (*Session, error) {
 	bridge := newShellBridge(bidiPort)
 	bridge.start()
 
-	return &Session{cmd: cmd, profileDir: profileDir, proxy: proxy, bridge: bridge, bidiPort: bidiPort}, nil
+	return &Session{cmd: cmd, proxy: proxy, bridge: bridge}, nil
 }
 
 // prepareProfile creates the profile directory and seeds user.js and the
@@ -208,19 +206,6 @@ func prepareProfile(dir string, hideFloatingBall bool) error {
 		return fmt.Errorf("write %s: %w", cssPath, err)
 	}
 	return nil
-}
-
-// ProfileDir returns the Firefox profile directory used by the session.
-func (s *Session) ProfileDir() string {
-	return s.profileDir
-}
-
-// Pid returns the gamescope process ID.
-func (s *Session) Pid() int {
-	if s == nil || s.cmd == nil || s.cmd.Process == nil {
-		return 0
-	}
-	return s.cmd.Process.Pid
 }
 
 // Wait blocks until gamescope exits and returns its exit status.
