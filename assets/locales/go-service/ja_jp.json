@@ -150,7 +150,7 @@
     "essencefilter.rarity_join_2": "%d と %d",
     "essencefilter.rarity_join_3": "%d、%d と %d",
     "essencefilter.rarity_join_4": "%d、%d、%d と %d",
-    "essencefilter.reason.future_promising": "将来有望：合計レベル %d ≥ %d",
+    "essencefilter.reason.future_promising": "将来有望：換算合計レベル %d ≥ %d",
     "essencefilter.reason.slot3_practical": "実用：スロット3(%s)レベル %d ≥ %d",
     "essencefilter.reward.already_discarded": "獲得時から廃棄マーク付き　%s ×%d",
     "essencefilter.reward.already_locked": "獲得時からロック済み　%s ×%d",

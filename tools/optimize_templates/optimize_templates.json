@@ -2805,5 +2805,9 @@
     "resource/image/YuanyuanManor/Innkeeping/ResetChefs": "52997a2637a9008a967016474da914d4b8641a087dcd1ddacd2a4d221b8df5e4",
     "resource/image/YuanyuanManor/Innkeeping/TabIndicator": "5d1a3da3880dfa8b83d3d05d36d825ba00f123c6df639d56c35c7aa6f004402e",
     "resource/image/YuanyuanManor/Innkeeping/MenuFilter": "0540bdb88be02d53280877d3b35505f01975c78bcafce20c85e5517eae543605",
-    "resource/image/EssenceFilter/ThumbWishlist": "02be96c7d5d58f37795fc98113a5cd639ef764d69254c4d2a0d505c0c09b49df"
+    "resource/image/EssenceFilter/ThumbWishlist": "02be96c7d5d58f37795fc98113a5cd639ef764d69254c4d2a0d505c0c09b49df",
+    "resource/image/SceneManager/DeviceList": "11c8229cc48e8d6faae28248128e1a571e4fffc0c6ff1e3c00bb11406c18427f",
+    "resource/image/SceneManager/Depot/Main/BackpackIcon": "41657641de8a3c8e63a4d1a16497914ee23bf37eddf42d9ce9c712fade096545",
+    "resource/image/SceneManager/Depot/Main/HeaderValleyIV": "9d9a3b04be5e893be74b91c8b2c8bb160722b2bc1d597a18bdfd8305e070e33f",
+    "resource/image/SceneManager/Depot/Main/HeaderWuling": "dc55b7124f7783afd0f7906032a26a9c0c44cc07fc46dc64e8e0e9e0ee9ad252"
 }

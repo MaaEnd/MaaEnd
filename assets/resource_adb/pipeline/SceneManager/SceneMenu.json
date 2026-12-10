@@ -66,5 +66,17 @@
             100,
             215
         ]
+    },
+    "__ScenePrivateMenuBackpackWithDepotFieldEnterWorldDijiang": {
+        "recognition": {
+            "param": {
+                "roi": [
+                    180,
+                    590,
+                    130,
+                    90
+                ]
+            }
+        }
     }
 }

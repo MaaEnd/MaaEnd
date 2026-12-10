@@ -26,9 +26,32 @@
             "[JumpBack]__ScenePrivateCloseErrorDialog",
             "[JumpBack]__ScenePrivateCloseLoginAnnouncement",
             "__ScenePrivateLoginAgreementUpdate",
+            "[JumpBack]__ScenePrivateLoginAccountConfirm",
             "__ScenePrivateLoginContinue",
             "__ScenePrivateLogin"
         ]
+    },
+    "__ScenePrivateLoginAccountConfirm": {
+        "desc": "登录界面弹出账号登录框，点击登录",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    471,
+                    309,
+                    328,
+                    400
+                ],
+                "expected": [
+                    "^\\s*登录\\s*$",
+                    "^\\s*登入\\s*$",
+                    "(?i)^\\s*Log\\s*in\\s*$",
+                    "^\\s*ログイン\\s*$",
+                    "^\\s*로그인\\s*$"
+                ]
+            }
+        },
+        "action": "Click"
     },
     "__ScenePrivateLoginAgreementUpdate": {
         "desc": "登录界面弹出协议更新，提示用户手动同意并停止任务",
