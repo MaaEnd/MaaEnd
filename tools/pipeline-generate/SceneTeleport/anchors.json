@@ -215,6 +215,12 @@
         "map02_lv011": {
             "region": "Wuling",
             "sub_region": "OldDam",
+            "title_replace": [
+                [
+                    "日",
+                    "旧"
+                ]
+            ],
             "anchors": {
                 "AbandonedWorkShacks": "42200020002",
                 "MaintenanceCorridor": "42200020006",

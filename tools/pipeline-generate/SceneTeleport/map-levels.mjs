@@ -1,5 +1,20 @@
 import {mapZone, toPascalCase} from "./model.mjs";
 
+/** 标题 OCR 的字符纠正表，例如把常被读错的「日」纠正成「旧」。 */
+function titleReplaceOf(levelId, known) {
+    const pairs = known?.title_replace;
+    if (pairs === undefined) return undefined;
+    if (!Array.isArray(pairs) || pairs.length === 0) {
+        throw new Error(`[SceneTeleport] ${levelId} 的 title_replace 必须是非空的「原文, 替换」数组`);
+    }
+    for (const pair of pairs) {
+        if (!Array.isArray(pair) || pair.length !== 2 || pair.some((text) => typeof text !== "string" || !text)) {
+            throw new Error(`[SceneTeleport] ${levelId} 的 title_replace 每项必须是两个非空字符串: ${JSON.stringify(pair)}`);
+        }
+    }
+    return pairs;
+}
+
 /** 已登记的入口名保持稳定，新关卡从游戏总览或父地图的切图标记发现。 */
 export function overviewLevels(overview, anchors, cores, config, links = []) {
     const maps = {...cores.maps, ...anchors.maps};
@@ -51,6 +66,7 @@ export function overviewLevels(overview, anchors, cores, config, links = []) {
             zone,
             parent,
             link,
+            titleReplace: titleReplaceOf(levelId, known),
         });
     }
 

@@ -206,6 +206,52 @@ test("旧水坝和遂明都使用同一条总览坐标流程", () => {
     assert.deepEqual(scenes.__ScenePrivateMapOverviewEnterMapWulingSuiming.next, [nodeName("region02", "indie_dg016")]);
 });
 
+test("关卡配置的 title_replace 会写到标题识别节点上", () => {
+    const {clicks, anchors, cores} = mapsFixture();
+    const config = {
+        ...settings,
+        levels: {
+            map02_lv011: {
+                region: "Wuling",
+                sub_region: "OldDam",
+                title_replace: [
+                    [
+                        "日",
+                        "旧"
+                    ]
+                ],
+            },
+        },
+    };
+    const levels = overviewLevels(clicks, anchors, cores, config);
+    const {interfaces} = buildMapScenes(levels);
+    assert.deepEqual(interfaces.InMapWulingOldDam.all_of[1].replace, [
+        [
+            "日",
+            "旧"
+        ],
+    ]);
+    assert.equal(interfaces.InMapWulingSuiming.all_of[1].replace, undefined);
+});
+
+test("title_replace 不是成对的字符串时报错", () => {
+    const {clicks, anchors, cores} = mapsFixture();
+    const config = {
+        ...settings,
+        levels: {
+            map02_lv011: {
+                region: "Wuling",
+                sub_region: "OldDam",
+                title_replace: [
+                    [
+                        "日",
+                    ],
+                ],
+            },
+        },
+    };
+    assert.throws(() => overviewLevels(clicks, anchors, cores, config), /title_replace/);
+});
 test("子图先定位父地图上的坐标，再按目标地图名确认并点击", () => {
     const {clicks, anchors, cores} = mapsFixture();
     const childId = "indie_dg007";
