@@ -9,9 +9,6 @@
         "pre_delay": 0,
         "post_delay": 0,
         "next": [
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry1",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry2",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry3",
             "__ScenePrivateMapSwipeToStep0AnchorClear"
         ]
     },
@@ -41,9 +38,6 @@
             ]
         },
         "next": [
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry1",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry2",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry3",
             "__ScenePrivateMapSwipeToStep1AnchorClear"
         ]
     },
@@ -73,9 +67,6 @@
             ]
         },
         "next": [
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry1",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry2",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry3",
             "__ScenePrivateMapSwipeToStep1AnchorClear"
         ]
     },
@@ -105,9 +96,6 @@
             ]
         },
         "next": [
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry1",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry2",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry3",
             "__ScenePrivateMapSwipeToStep1AnchorClear"
         ]
     },
@@ -140,9 +128,6 @@
             ]
         },
         "next": [
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry1",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry2",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry3",
             "__ScenePrivateMapSwipeToStep1AnchorClear"
         ]
     },
@@ -172,9 +157,6 @@
             ]
         },
         "next": [
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry1",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry2",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry3",
             "__ScenePrivateMapSwipeToStep2AnchorClear"
         ]
     },
@@ -204,9 +186,6 @@
             ]
         },
         "next": [
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry1",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry2",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry3",
             "__ScenePrivateMapSwipeToStep2AnchorClear"
         ]
     },
@@ -236,9 +215,6 @@
             ]
         },
         "next": [
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry1",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry2",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry3",
             "__ScenePrivateMapSwipeToStep2AnchorClear"
         ]
     },
@@ -271,9 +247,6 @@
             ]
         },
         "next": [
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry1",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry2",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry3",
             "__ScenePrivateMapSwipeToStep2AnchorClear"
         ]
     },
@@ -303,9 +276,6 @@
             ]
         },
         "next": [
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry1",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry2",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry3",
             "__ScenePrivateMapSwipeToStep3AnchorClear"
         ]
     },
@@ -335,9 +305,6 @@
             ]
         },
         "next": [
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry1",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry2",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry3",
             "__ScenePrivateMapSwipeToStep3AnchorClear"
         ]
     },
@@ -367,9 +334,6 @@
             ]
         },
         "next": [
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry1",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry2",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry3",
             "__ScenePrivateMapSwipeToStep3AnchorClear"
         ]
     },
@@ -402,9 +366,6 @@
             ]
         },
         "next": [
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry1",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry2",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry3",
             "__ScenePrivateMapSwipeToStep3AnchorClear"
         ]
     },
@@ -434,9 +395,6 @@
             ]
         },
         "next": [
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry1",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry2",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry3",
             "__ScenePrivateMapSwipeToStep4AnchorClear"
         ]
     },
@@ -466,9 +424,6 @@
             ]
         },
         "next": [
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry1",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry2",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry3",
             "__ScenePrivateMapSwipeToStep4AnchorClear"
         ]
     },
@@ -498,9 +453,6 @@
             ]
         },
         "next": [
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry1",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry2",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry3",
             "__ScenePrivateMapSwipeToStep4AnchorClear"
         ]
     },
@@ -533,9 +485,6 @@
             ]
         },
         "next": [
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry1",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry2",
-            "[Anchor]__ScenePrivateMapUnknownEnterWorldAnchorTry3",
             "__ScenePrivateMapSwipeToStep4AnchorClear"
         ]
     },
