@@ -725,6 +725,8 @@ def install_cloudweb_plugin(install_root: Path, deps_dir: Path) -> None:
 
     source = PROJECT_BASE / "agent" / "cloudweb-plugin" / "cloudweb_plugin.c"
     include = deps_dir / "include"
+    # 插件在 OnContextEvent 里查节点数据，需要链接宿主 SDK
+    maafw_lib = deps_dir / "bin"
     if not source.exists() or not include.exists():
         return
 
@@ -748,6 +750,10 @@ def install_cloudweb_plugin(install_root: Path, deps_dir: Path) -> None:
             "-o",
             str(output),
             str(source),
+            "-L",
+            str(maafw_lib),
+            "-lMaaFramework",
+            "-Wl,-rpath,$ORIGIN/..",
         ])
     except (OSError, subprocess.CalledProcessError) as exc:
         print(Console.err(f"cloudweb plugin build failed: {exc}"))
