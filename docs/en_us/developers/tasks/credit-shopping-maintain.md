@@ -91,6 +91,7 @@ The structure is the same for all three tiers, but the default strategies differ
 | Purchase Item Option 3 | Off | Off | Same as above, lower priority |
 
 Each tier can be independently configured: selected items (at least 1 per tier), minimum discount, whether to skip the reserve threshold, whether to allow credit replenishment when unaffordable.
+The `CreditShoppingBuyPriority{N}` nodes ship with `enabled: false` and are switched on only by the `Yes` case of the corresponding tier switch, so turning a tier off cannot leave a live purchase chain behind; do not remove the `enabled: true` override from the `Yes` case.
 Only after all three tiers fail to match does the unified reserve threshold node handle the fallback exit.
 
 ### Credit Point Reserve Threshold
