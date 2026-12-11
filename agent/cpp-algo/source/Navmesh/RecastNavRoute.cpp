@@ -3301,12 +3301,19 @@ struct PlanScope
     const std::vector<uint32_t>* boat_off = nullptr;
     const std::vector<uint32_t>* lifter_off = nullptr;
     const std::vector<uint32_t>* jump_pad_off = nullptr;
-    bool hopping = false; // 正在规划跨类下落的两段, 它们自己不再往下接
+    bool hopping = false; // 正在规划区域图拆出的腿, 它们自己不再往下接
     bool roping = false;  // 正在规划升降索的两段, 它们自己不再接升降索
     bool boating = false; // 正在规划竹筏链的步行腿, 不再嵌套接竹筏
     bool lifting = false; // 正在规划升降梯的步行腿, 不再接升降梯、升降索和竹筏
     bool jumping = false; // 正在规划跳台的步行腿, 不再接跳台、升降梯、升降索和竹筏
+    double cost_cap = std::numeric_limits<double>::infinity(); // 区域图只找比它短的链
 };
+
+PlanScope capped(PlanScope s, double cap)
+{
+    s.cost_cap = cap;
+    return s;
+}
 
 bool plan_stopping(MaaContext* context)
 {
@@ -3571,38 +3578,6 @@ void fill_debug(RecastPlanResult* res, RouteDiag* dg, const WindowRect& win, int
     res->debug.warnings = dg->warn;
 }
 
-// 依次试跨类下落, 第一个两段都接得上的合成整条
-std::optional<RecastPlanResult>
-    plan_drop_hops(RecastNavEngine* engine, const PlanScope& scope, const RecastPlanRequest& req, const std::vector<DropHop>& hops)
-{
-    PlanScope hop_scope = scope;
-    hop_scope.hopping = true;
-    for (const DropHop& hop : hops) {
-        if (plan_stopping(scope.stop_context)) {
-            break;
-        }
-        RecastPlanRequest to_take = req;
-        to_take.goal = hop.take;
-        to_take.goal_floor_y = kBaseNavFloorYNone;
-        to_take.goal_deck_y = static_cast<float>(hop.take_h);
-        RecastPlanResult a = plan_locked(engine, hop_scope, to_take);
-        if (!a.ok) {
-            continue;
-        }
-        RecastPlanRequest from_land = req;
-        from_land.start = hop.land;
-        from_land.start_floor_y = kBaseNavFloorYNone;
-        from_land.goal_deck_y = kBaseNavFloorYNone;
-        from_land.start_deck_y = static_cast<float>(hop.land_h);
-        RecastPlanResult b = plan_locked(engine, hop_scope, from_land);
-        if (!b.ok) {
-            continue;
-        }
-        return join_drop_hop(std::move(a), b, hop.land_h);
-    }
-    return std::nullopt;
-}
-
 // 只在总代价低于 best_cost 时返回
 std::optional<RecastPlanResult> try_ropes(
     RecastNavEngine* engine,
@@ -3671,15 +3646,16 @@ std::optional<RecastPlanResult> try_ropes(
         to_bottom.goal = bottom;
         to_bottom.goal_floor_y = kBaseNavFloorYNone;
         to_bottom.goal_deck_y = rope.bottom.h;
-        RecastPlanResult a = plan_locked(engine, rope_scope, to_bottom);
-        if (!a.ok || a.length + rope.cost_px + std::hypot(goal.x - top.x, goal.y - top.y) >= best_total) {
+        const double rest = rope.cost_px + std::hypot(goal.x - top.x, goal.y - top.y);
+        RecastPlanResult a = plan_locked(engine, capped(rope_scope, best_total - rest), to_bottom);
+        if (!a.ok || a.length + rest >= best_total) {
             continue;
         }
         RecastPlanRequest from_top = req;
         from_top.start = top;
         from_top.start_floor_y = kBaseNavFloorYNone;
         from_top.start_deck_y = rope.top.h;
-        RecastPlanResult b = plan_locked(engine, rope_scope, from_top);
+        RecastPlanResult b = plan_locked(engine, capped(rope_scope, best_total - a.length - rope.cost_px), from_top);
         if (!b.ok || a.length + rope.cost_px + b.length >= best_total) {
             continue;
         }
@@ -3784,7 +3760,8 @@ std::optional<RecastPlanResult> try_boats(
             leg2_req.start = t1;
             leg2_req.start_floor_y = kBaseNavFloorYNone;
             leg2_req.start_deck_y = b1.to_shore.h;
-            RecastPlanResult leg2 = plan_locked(engine, leg_scope, leg2_req);
+            RecastPlanResult leg2 =
+                plan_locked(engine, capped(leg_scope, best_total - leg1.length - static_cast<double>(b1.cost_px)), leg2_req);
             if (!leg2.ok) {
                 continue;
             }
@@ -3812,22 +3789,22 @@ std::optional<RecastPlanResult> try_boats(
         mid_req.goal = f2;
         mid_req.goal_floor_y = kBaseNavFloorYNone;
         mid_req.goal_deck_y = b2.from_shore.h;
-        RecastPlanResult mid = plan_locked(engine, leg_scope, mid_req);
-        if (!mid.ok
-            || leg1.length + static_cast<double>(b1.cost_px) + mid.length + static_cast<double>(b2.cost_px)
-                       + std::hypot(goal.x - t2.x, goal.y - t2.y)
-                   >= best_total) {
+        const double rest = static_cast<double>(b2.cost_px) + std::hypot(goal.x - t2.x, goal.y - t2.y);
+        RecastPlanResult mid =
+            plan_locked(engine, capped(leg_scope, best_total - leg1.length - static_cast<double>(b1.cost_px) - rest), mid_req);
+        if (!mid.ok || leg1.length + static_cast<double>(b1.cost_px) + mid.length + rest >= best_total) {
             continue;
         }
         RecastPlanRequest tail_req = req;
         tail_req.start = t2;
         tail_req.start_floor_y = kBaseNavFloorYNone;
         tail_req.start_deck_y = b2.to_shore.h;
-        RecastPlanResult tail = plan_locked(engine, leg_scope, tail_req);
+        const double ridden = leg1.length + static_cast<double>(b1.cost_px) + mid.length + static_cast<double>(b2.cost_px);
+        RecastPlanResult tail = plan_locked(engine, capped(leg_scope, best_total - ridden), tail_req);
         if (!tail.ok) {
             continue;
         }
-        const double total = leg1.length + static_cast<double>(b1.cost_px) + mid.length + static_cast<double>(b2.cost_px) + tail.length;
+        const double total = ridden + tail.length;
         if (total >= best_total) {
             continue;
         }
@@ -3905,8 +3882,9 @@ std::optional<RecastPlanResult> try_lifters(
         to_button.goal = button;
         to_button.goal_floor_y = kBaseNavFloorYNone;
         to_button.goal_deck_y = lifter.button_stand.h;
-        RecastPlanResult a = plan_locked(engine, leg_scope, to_button);
-        if (!a.ok || a.length + lifter.cost_px + std::hypot(goal.x - arrive.x, goal.y - arrive.y) >= best_total) {
+        const double rest = lifter.cost_px + std::hypot(goal.x - arrive.x, goal.y - arrive.y);
+        RecastPlanResult a = plan_locked(engine, capped(leg_scope, best_total - rest), to_button);
+        if (!a.ok || a.length + rest >= best_total) {
             continue;
         }
         RecastPlanRequest to_door = req;
@@ -3916,15 +3894,15 @@ std::optional<RecastPlanResult> try_lifters(
         to_door.goal = link_side_centre(lifter.board_shore);
         to_door.goal_floor_y = kBaseNavFloorYNone;
         to_door.goal_deck_y = lifter.board_shore.h;
-        RecastPlanResult door = plan_locked(engine, leg_scope, to_door);
-        if (!door.ok || a.length + door.length + lifter.cost_px + std::hypot(goal.x - arrive.x, goal.y - arrive.y) >= best_total) {
+        RecastPlanResult door = plan_locked(engine, capped(leg_scope, best_total - a.length - rest), to_door);
+        if (!door.ok || a.length + door.length + rest >= best_total) {
             continue;
         }
         RecastPlanRequest from_landing = req;
         from_landing.start = arrive;
         from_landing.start_floor_y = kBaseNavFloorYNone;
         from_landing.start_deck_y = lifter.landing.h;
-        RecastPlanResult b = plan_locked(engine, leg_scope, from_landing);
+        RecastPlanResult b = plan_locked(engine, capped(leg_scope, best_total - a.length - door.length - lifter.cost_px), from_landing);
         if (!b.ok || a.length + door.length + lifter.cost_px + b.length >= best_total) {
             continue;
         }
@@ -4002,15 +3980,16 @@ std::optional<RecastPlanResult> try_jump_pads(
         to_pad.goal = stand;
         to_pad.goal_floor_y = kBaseNavFloorYNone;
         to_pad.goal_deck_y = pad.pad_stand.h;
-        RecastPlanResult a = plan_locked(engine, leg_scope, to_pad);
-        if (!a.ok || a.length + pad.cost_px + std::hypot(goal.x - landing.x, goal.y - landing.y) >= best_total) {
+        const double rest = pad.cost_px + std::hypot(goal.x - landing.x, goal.y - landing.y);
+        RecastPlanResult a = plan_locked(engine, capped(leg_scope, best_total - rest), to_pad);
+        if (!a.ok || a.length + rest >= best_total) {
             continue;
         }
         RecastPlanRequest from_landing = req;
         from_landing.start = landing;
         from_landing.start_floor_y = kBaseNavFloorYNone;
         from_landing.start_deck_y = pad.landing.h;
-        RecastPlanResult b = plan_locked(engine, leg_scope, from_landing);
+        RecastPlanResult b = plan_locked(engine, capped(leg_scope, best_total - a.length - pad.cost_px), from_landing);
         if (!b.ok || a.length + pad.cost_px + b.length >= best_total) {
             continue;
         }
@@ -4020,27 +3999,1072 @@ std::optional<RecastPlanResult> try_jump_pads(
     return best;
 }
 
-uint32_t resolve_goal_region(
-    const GridPack& grid,
-    const GridZoneDir& gz,
-    const std::span<const FieldsOpenRec>& zone_opens,
-    const ZoneClean& zc,
-    const WorldPoint& goal,
-    const ZoneSnapHit& gs,
-    uint32_t fallback_region)
+} // namespace
+
+enum class HopKind : uint8_t
 {
-    GridPatch pq;
-    if (!load_patch(&pq, grid, gz, zone_opens, goal, goal, kSnapRadius)) {
-        return fallback_region;
+    Drop,
+    Rope,
+    Boat,
+    Lifter,
+    JumpPad,
+};
+
+// rec 是该类机关在本区记录表里的下标
+struct RegionHop
+{
+    HopKind kind = HopKind::Drop;
+    uint32_t from_rid = 0;
+    uint32_t from_scc = 0;
+    uint32_t to_rid = 0;
+    uint32_t to_scc = 0;
+    WorldPoint from;
+    WorldPoint to;
+    double from_h = 0.0;
+    double to_h = 0.0;
+    double ride = 0.0;
+    size_t rec = 0;
+    uint32_t uid = 0;
+};
+
+struct SccLink
+{
+    uint32_t from = 0;
+    uint32_t to = 0;
+};
+
+struct RegionGraph
+{
+    std::vector<RegionHop> hops;
+    std::unordered_map<uint32_t, std::vector<uint32_t>> hops_from;
+    std::unordered_map<uint32_t, std::vector<SccLink>> links;
+};
+
+namespace
+{
+
+// 同一对分量的跳崖点在这么大的方格里只留一处, 格
+constexpr int64_t kDropBinCells = 128;
+// 核查跳崖点的窗口半宽, 格, 须盖住整个方格
+constexpr int64_t kDropCheckReach = kDropBinCells + 32;
+// 一次区域图搜索的核查与规划名额
+constexpr size_t kGraphCheckMax = 64;
+constexpr size_t kGraphPlanMax = 24;
+constexpr size_t kGoalTarget = std::numeric_limits<size_t>::max();
+constexpr size_t kNoState = std::numeric_limits<size_t>::max();
+
+struct ZoneData
+{
+    const GridPack* grid = nullptr;
+    const GridZoneDir* gz = nullptr;
+    const FieldsPack* fields = nullptr;
+    const FieldsZoneDir* fzd = nullptr;
+    const FieldsZone* fz = nullptr;
+    const ZoneClean* zc = nullptr;
+    const BaseNavZone* pz = nullptr;
+    std::shared_ptr<const OccluderScene> solid;
+    const std::vector<NoGoPoly>* nogo = nullptr;
+};
+
+struct GraphQuery
+{
+    ZoneData zone;
+    int64_t start_gx = 0;
+    int64_t start_gy = 0;
+    double start_h = 0.0;
+    uint32_t start_rid = 0;
+    std::optional<double> goal_deck;
+    double goal_h = 0.0;
+};
+
+struct SideQuery
+{
+    int64_t gx = 0;
+    int64_t gy = 0;
+    uint32_t rid = 0;
+    double h = 0.0;
+    uint32_t scc = 0;
+};
+
+struct PendingHop
+{
+    RegionHop hop;
+    size_t from_side = 0;
+    size_t to_side = 0;
+};
+
+struct PendingLink
+{
+    uint32_t rid = 0;
+    size_t lo_side = 0;
+    size_t hi_side = 0;
+    bool bidirectional = false;
+};
+
+struct RawDrop
+{
+    uint32_t take_rid = 0;
+    uint32_t take_scc = 0;
+    uint32_t land_rid = 0;
+    uint32_t land_scc = 0;
+    int64_t take_gx = 0;
+    int64_t take_gy = 0;
+    int64_t land_gx = 0;
+    int64_t land_gy = 0;
+    double take_h = 0.0;
+    double land_h = 0.0;
+};
+
+struct TileScratch
+{
+    GridTile tile;
+    FieldsTile ft;
+    std::vector<int32_t> head;
+    std::vector<int32_t> next;
+};
+
+struct TileScan
+{
+    std::atomic<int64_t> next { 0 };
+    std::atomic<bool> ok { true };
+    std::vector<std::vector<RawDrop>> drops;
+};
+
+struct RegionComp
+{
+    uint32_t rid = 0;
+    uint32_t scc = 0;
+};
+
+using ReachCache = std::unordered_map<uint64_t, std::vector<uint8_t>>;
+
+WorldPoint grid_cell_centre(int64_t gx, int64_t gy)
+{
+    return { .x = (static_cast<double>(gx) + 0.5) * kCS, .y = (static_cast<double>(gy) + 0.5) * kCS };
+}
+
+size_t add_side(std::vector<SideQuery>* sides, const FieldsLinkSide& s)
+{
+    sides->push_back({ .gx = s.gx, .gy = s.gy, .rid = s.rid, .h = static_cast<double>(s.h) });
+    return sides->size() - 1;
+}
+
+PendingHop pending_hop(std::vector<SideQuery>* sides, HopKind kind, const FieldsLinkSide& from, const FieldsLinkSide& to)
+{
+    const size_t from_side = add_side(sides, from);
+    const size_t to_side = add_side(sides, to);
+    return PendingHop {
+        .hop = RegionHop { .kind = kind,
+                           .from_rid = from.rid,
+                           .to_rid = to.rid,
+                           .from = link_side_centre(from),
+                           .to = link_side_centre(to),
+                           .from_h = static_cast<double>(from.h),
+                           .to_h = static_cast<double>(to.h) },
+        .from_side = from_side,
+        .to_side = to_side,
+    };
+}
+
+std::vector<PendingHop> mechanism_hops(std::vector<SideQuery>* sides, const FieldsPack& fp, uint16_t zone_id)
+{
+    std::vector<PendingHop> out;
+    const std::span<const FieldsRopeRec> ropes = FieldsRopesOfZone(fp, zone_id);
+    for (size_t i = 0; i < ropes.size(); ++i) {
+        PendingHop p = pending_hop(sides, HopKind::Rope, ropes[i].bottom, ropes[i].top);
+        p.hop.ride = static_cast<double>(ropes[i].cost_px);
+        p.hop.rec = i;
+        p.hop.uid = ropes[i].uid_bottom;
+        out.push_back(p);
     }
-    const int64_t qrec = pick_start_rec(
-        pq.gw,
-        pq.nx,
-        pq.ny,
-        static_cast<int64_t>((goal.x - pq.x0) / kCS),
-        static_cast<int64_t>((goal.y - pq.y0) / kCS),
-        tri_height_of(zc.mesh, gs.tri));
-    return qrec >= 0 ? pq.gw.rec[static_cast<size_t>(qrec)].rid : fallback_region;
+    const std::span<const FieldsBoatRec> boats = FieldsBoatsOfZone(fp, zone_id);
+    for (size_t i = 0; i < boats.size(); ++i) {
+        PendingHop p = pending_hop(sides, HopKind::Boat, boats[i].from_shore, boats[i].to_shore);
+        p.hop.ride = static_cast<double>(boats[i].cost_px);
+        p.hop.rec = i;
+        p.hop.uid = boats[i].raft_uid;
+        out.push_back(p);
+    }
+    const std::span<const FieldsLifterRec> lifters = FieldsLiftersOfZone(fp, zone_id);
+    for (size_t i = 0; i < lifters.size(); ++i) {
+        const FieldsLifterRec& l = lifters[i];
+        const WorldPoint button = link_side_centre(l.button_stand);
+        const WorldPoint door = link_side_centre(l.board_shore);
+        PendingHop p = pending_hop(sides, HopKind::Lifter, l.button_stand, l.landing);
+        p.hop.ride = static_cast<double>(l.cost_px) + std::hypot(door.x - button.x, door.y - button.y);
+        p.hop.rec = i;
+        p.hop.uid = l.lifter_uid;
+        out.push_back(p);
+    }
+    const std::span<const FieldsJumpPadRec> pads = FieldsJumpPadsOfZone(fp, zone_id);
+    for (size_t i = 0; i < pads.size(); ++i) {
+        const FieldsJumpPadRec& r = pads[i];
+        if (std::hypot(r.landing_x - r.pad_anchor_x, r.landing_y - r.pad_anchor_y) < kJumpPadMinTravelPx) {
+            continue;
+        }
+        PendingHop p = pending_hop(sides, HopKind::JumpPad, r.pad_stand, r.landing);
+        p.hop.ride = static_cast<double>(r.cost_px);
+        p.hop.rec = i;
+        p.hop.uid = r.pad_uid;
+        out.push_back(p);
+    }
+    return out;
+}
+
+std::vector<PendingLink> zone_links(std::vector<SideQuery>* sides, const FieldsPack& fp, uint16_t zone_id)
+{
+    std::vector<PendingLink> out;
+    for (const FieldsLinkRec& r : FieldsLinksOfZone(fp, zone_id)) {
+        if (r.valid != 3 || r.lo.rid != r.hi.rid) {
+            continue;
+        }
+        const size_t lo = add_side(sides, r.lo);
+        const size_t hi = add_side(sides, r.hi);
+        out.push_back({ .rid = r.lo.rid, .lo_side = lo, .hi_side = hi, .bidirectional = r.bidirectional != 0 });
+    }
+    return out;
+}
+
+std::vector<std::vector<uint32_t>> sides_by_tile(const GridZoneDir& gz, const std::vector<SideQuery>& sides)
+{
+    std::vector<std::vector<uint32_t>> out(gz.tiles.size());
+    for (size_t i = 0; i < sides.size(); ++i) {
+        const SideQuery& q = sides[i];
+        for (size_t ti = 0; ti < gz.tiles.size(); ++ti) {
+            const GridTileRef& t = gz.tiles[ti];
+            if (q.gx >= t.gx0 + t.px0 && q.gx <= t.gx0 + t.px1 && q.gy >= t.gy0 + t.py0 && q.gy <= t.gy0 + t.py1) {
+                out[ti].push_back(static_cast<uint32_t>(i));
+                break;
+            }
+        }
+    }
+    return out;
+}
+
+void index_tile(TileScratch* s, const GridTileRef& t)
+{
+    s->head.assign(static_cast<size_t>(t.nx) * static_cast<size_t>(t.ny), -1);
+    s->next.assign(s->tile.rec.size(), -1);
+    for (size_t i = s->tile.rec.size(); i-- > 0;) {
+        const size_t c = static_cast<size_t>(s->tile.rec[i].cell);
+        s->next[i] = s->head[c];
+        s->head[c] = static_cast<int32_t>(i);
+    }
+}
+
+bool layer_member(const GridSpanRec& r, uint32_t window_rid)
+{
+    return (r.flags & kGridFlagFill) == 0 && ((r.flags & kGridFlagGhost) == 0 || r.rid == window_rid);
+}
+
+bool tile_level_near(const TileScratch& s, int64_t cell, const GridSpanRec& take)
+{
+    for (int32_t j = s.head[static_cast<size_t>(cell)]; j >= 0; j = s.next[static_cast<size_t>(j)]) {
+        const GridSpanRec& q = s.tile.rec[static_cast<size_t>(j)];
+        if (layer_member(q, take.rid) && std::fabs(static_cast<double>(q.h) - static_cast<double>(take.h)) <= kClimb) {
+            return true;
+        }
+    }
+    return false;
+}
+
+int64_t tile_landing(const TileScratch& s, int64_t cell, const GridSpanRec& take)
+{
+    int64_t best = -1;
+    for (int32_t j = s.head[static_cast<size_t>(cell)]; j >= 0; j = s.next[static_cast<size_t>(j)]) {
+        const GridSpanRec& q = s.tile.rec[static_cast<size_t>(j)];
+        if ((q.flags & (kGridFlagGhost | kGridFlagFill)) != 0 || s.ft.scc[static_cast<size_t>(j)] == 0
+            || static_cast<double>(q.h) >= static_cast<double>(take.h) - kClimb) {
+            continue;
+        }
+        if (best < 0 || q.h > s.tile.rec[static_cast<size_t>(best)].h) {
+            best = j;
+        }
+    }
+    return best;
+}
+
+void scan_tile_drops(std::vector<RawDrop>* out, const TileScratch& s, const GridTileRef& t)
+{
+    const std::vector<GridSpanRec>& rec = s.tile.rec;
+    for (size_t i = 0; i < rec.size(); ++i) {
+        const GridSpanRec& r = rec[i];
+        const int64_t ix = r.cell % t.nx;
+        const int64_t iy = r.cell / t.nx;
+        if (ix < t.px0 || ix > t.px1 || iy < t.py0 || iy > t.py1 || (r.flags & kGridFlagCore) == 0 || (r.flags & kGridFlagFill) != 0
+            || s.ft.scc[i] == 0) {
+            continue;
+        }
+        for (const std::pair<int, int>& d : { std::pair { 1, 0 }, std::pair { -1, 0 }, std::pair { 0, 1 }, std::pair { 0, -1 } }) {
+            const int64_t dx = d.first;
+            const int64_t dy = d.second;
+            if (ix + dx < 0 || ix + dx >= t.nx || iy + dy < 0 || iy + dy >= t.ny) {
+                continue;
+            }
+            bool seam = false;
+            for (int64_t k = 1; k <= kSeamCells && !seam; ++k) {
+                const int64_t qx = ix + dx * k;
+                const int64_t qy = iy + dy * k;
+                if (qx < 0 || qx >= t.nx || qy < 0 || qy >= t.ny) {
+                    break;
+                }
+                seam = tile_level_near(s, qy * t.nx + qx, r);
+            }
+            if (seam) {
+                continue;
+            }
+            const int64_t j = tile_landing(s, (iy + dy) * t.nx + ix + dx, r);
+            if (j < 0 || rec[static_cast<size_t>(j)].rid == r.rid) {
+                continue;
+            }
+            const GridSpanRec& land = rec[static_cast<size_t>(j)];
+            out->push_back(
+                { .take_rid = r.rid,
+                  .take_scc = s.ft.scc[i],
+                  .land_rid = land.rid,
+                  .land_scc = s.ft.scc[static_cast<size_t>(j)],
+                  .take_gx = t.gx0 + ix,
+                  .take_gy = t.gy0 + iy,
+                  .land_gx = t.gx0 + ix + dx,
+                  .land_gy = t.gy0 + iy + dy,
+                  .take_h = static_cast<double>(r.h),
+                  .land_h = static_cast<double>(land.h) });
+        }
+    }
+}
+
+void resolve_tile_sides(std::vector<SideQuery>* sides, const TileScratch& s, const GridTileRef& t, const std::vector<uint32_t>& owned)
+{
+    for (const uint32_t qi : owned) {
+        SideQuery& q = (*sides)[qi];
+        const int64_t cell = (q.gy - t.gy0) * t.nx + (q.gx - t.gx0);
+        double best = std::numeric_limits<double>::infinity();
+        for (int32_t j = s.head[static_cast<size_t>(cell)]; j >= 0; j = s.next[static_cast<size_t>(j)]) {
+            const GridSpanRec& r = s.tile.rec[static_cast<size_t>(j)];
+            const double dh = std::fabs(static_cast<double>(r.h) - q.h);
+            if (r.rid != q.rid || (r.flags & kGridFlagFill) != 0 || s.ft.scc[static_cast<size_t>(j)] == 0 || dh > kMcHBand || dh >= best) {
+                continue;
+            }
+            best = dh;
+            q.scc = s.ft.scc[static_cast<size_t>(j)];
+        }
+    }
+}
+
+std::vector<RegionHop> binned_drops(const std::vector<std::vector<RawDrop>>& tile_drops)
+{
+    std::vector<RegionHop> out;
+    std::set<std::tuple<uint32_t, uint32_t, uint32_t, uint32_t, int64_t, int64_t>> seen;
+    for (const std::vector<RawDrop>& bin : tile_drops) {
+        for (const RawDrop& d : bin) {
+            const int64_t bx = static_cast<int64_t>(std::floor(static_cast<double>(d.take_gx) / static_cast<double>(kDropBinCells)));
+            const int64_t by = static_cast<int64_t>(std::floor(static_cast<double>(d.take_gy) / static_cast<double>(kDropBinCells)));
+            const bool fresh = seen.emplace(d.take_rid, d.take_scc, d.land_rid, d.land_scc, bx, by).second;
+            if (!fresh) {
+                continue;
+            }
+            out.push_back(
+                { .kind = HopKind::Drop,
+                  .from_rid = d.take_rid,
+                  .from_scc = d.take_scc,
+                  .to_rid = d.land_rid,
+                  .to_scc = d.land_scc,
+                  .from = grid_cell_centre(d.take_gx, d.take_gy),
+                  .to = grid_cell_centre(d.land_gx, d.land_gy),
+                  .from_h = d.take_h,
+                  .to_h = d.land_h });
+        }
+    }
+    return out;
+}
+
+void scan_tiles(TileScan* scan, std::vector<SideQuery>* sides, const ZoneData& z, const std::vector<std::vector<uint32_t>>& owned)
+{
+    const int64_t nt = static_cast<int64_t>(z.gz->tiles.size());
+    TileScratch s;
+    for (int64_t i = scan->next.fetch_add(1); i < nt && scan->ok.load(); i = scan->next.fetch_add(1)) {
+        const size_t ti = static_cast<size_t>(i);
+        const GridTileRef& t = z.gz->tiles[ti];
+        if (t.records == 0) {
+            continue;
+        }
+        if (!DecodeGridPackTile(&s.tile, *z.grid, t) || ti >= z.fzd->tiles.size() || !DecodeFieldsTile(&s.ft, z.fzd->tiles[ti])
+            || s.ft.scc.size() != s.tile.rec.size()) {
+            scan->ok.store(false);
+            return;
+        }
+        index_tile(&s, t);
+        scan_tile_drops(&scan->drops[ti], s, t);
+        resolve_tile_sides(sides, s, t, owned[ti]);
+    }
+}
+
+void add_mechanism_hops(RegionGraph* graph, const std::vector<PendingHop>& pending, const std::vector<SideQuery>& sides)
+{
+    for (const PendingHop& p : pending) {
+        RegionHop hop = p.hop;
+        hop.from_scc = sides[p.from_side].scc;
+        hop.to_scc = sides[p.to_side].scc;
+        if (hop.from_scc == 0 || hop.to_scc == 0) {
+            continue;
+        }
+        graph->hops.push_back(hop);
+    }
+}
+
+void add_links(RegionGraph* graph, const std::vector<PendingLink>& links, const std::vector<SideQuery>& sides)
+{
+    for (const PendingLink& l : links) {
+        const uint32_t lo = sides[l.lo_side].scc;
+        const uint32_t hi = sides[l.hi_side].scc;
+        if (lo == 0 || hi == 0) {
+            continue;
+        }
+        graph->links[l.rid].push_back({ .from = lo, .to = hi });
+        if (l.bidirectional) {
+            graph->links[l.rid].push_back({ .from = hi, .to = lo });
+        }
+    }
+}
+
+RegionGraph build_region_graph(const ZoneData& z, const std::string& zone_name)
+{
+    const double t0 = now_ms();
+    const uint16_t zone_id = z.zc->zone_id;
+    std::vector<SideQuery> sides;
+    const std::vector<PendingHop> pending = mechanism_hops(&sides, *z.fields, zone_id);
+    const std::vector<PendingLink> links = zone_links(&sides, *z.fields, zone_id);
+    const std::vector<std::vector<uint32_t>> owned = sides_by_tile(*z.gz, sides);
+    TileScan scan;
+    scan.drops.resize(z.gz->tiles.size());
+    const int64_t nt = static_cast<int64_t>(z.gz->tiles.size());
+    const size_t nw = NavWorkerCountForBlocks(nt);
+    ParallelChunks(static_cast<int64_t>(nw), nw, [&scan, &sides, &z, &owned](size_t, int64_t, int64_t) {
+        scan_tiles(&scan, &sides, z, owned);
+    });
+    RegionGraph graph;
+    if (!scan.ok.load()) {
+        LogError << "Region graph tile decode failed." << VAR(zone_name);
+        return graph;
+    }
+    size_t raw_drops = 0;
+    for (const std::vector<RawDrop>& bin : scan.drops) {
+        raw_drops += bin.size();
+    }
+    graph.hops = binned_drops(scan.drops);
+    const size_t drops = graph.hops.size();
+    add_mechanism_hops(&graph, pending, sides);
+    add_links(&graph, links, sides);
+    const size_t mechanisms = graph.hops.size() - drops;
+    const size_t unresolved = pending.size() - mechanisms;
+    for (size_t i = 0; i < graph.hops.size(); ++i) {
+        graph.hops_from[graph.hops[i].from_rid].push_back(static_cast<uint32_t>(i));
+    }
+    const double ms = now_ms() - t0;
+    LogInfo << "Region graph built." << VAR(zone_name) << VAR(drops) << VAR(raw_drops) << VAR(mechanisms) << VAR(unresolved) << VAR(ms);
+    return graph;
+}
+
+std::shared_ptr<const RegionGraph>
+    zone_graph(RecastNavEngine* engine, const PlanScope& scope, const std::string& zone_name, const ZoneData& zone)
+{
+    RecastZoneEntry& ze = zone_entry(engine, *scope.pack, *scope.planner, zone_name);
+    if (ze.graph == nullptr) {
+        ze.graph = std::make_shared<const RegionGraph>(build_region_graph(zone, zone_name));
+    }
+    return ze.graph;
+}
+
+enum class HopState : uint8_t
+{
+    Unchecked,
+    Ok,
+    Bad,
+};
+
+// 起点 x, y, 面高, 终点 x, y, 面高
+using LegEnds = std::tuple<double, double, double, double, double, double>;
+
+// 状态 0 是起点, i + 1 是坐完第 i 条边
+struct GraphSearch
+{
+    RecastNavEngine* engine = nullptr;
+    PlanScope leg_scope;
+    const RecastPlanRequest* req = nullptr;
+    ZoneData zone;
+    std::shared_ptr<const RegionGraph> graph;
+    std::shared_ptr<FallCache> fall_cache;
+    RegionComp start;
+    RegionComp goal;
+    std::vector<RegionHop> hops;
+    std::vector<HopState> hop_state;
+    std::unordered_map<size_t, RecastPlanResult> doors;
+    std::map<LegEnds, RecastPlanResult> legs;
+    size_t plans = 0;
+    size_t checks = 0;
+    bool frozen = false;
+};
+
+bool tool_off(const std::vector<uint32_t>* off, uint32_t uid)
+{
+    return off == nullptr || listed_uid(*off, uid);
+}
+
+HopState initial_hop_state(const PlanScope& scope, const RegionHop& hop)
+{
+    const bool nested = scope.roping || scope.boating || scope.lifting || scope.jumping;
+    switch (hop.kind) {
+    case HopKind::Drop:
+        return HopState::Unchecked;
+    case HopKind::Rope:
+        return tool_off(scope.rope_off, hop.uid) || scope.roping || scope.lifting || scope.jumping ? HopState::Bad : HopState::Unchecked;
+    case HopKind::Boat:
+        return tool_off(scope.boat_off, hop.uid) || nested ? HopState::Bad : HopState::Ok;
+    case HopKind::Lifter:
+        return tool_off(scope.lifter_off, hop.uid) || nested ? HopState::Bad : HopState::Unchecked;
+    case HopKind::JumpPad:
+        return tool_off(scope.jump_pad_off, hop.uid) || nested ? HopState::Bad : HopState::Unchecked;
+    }
+    return HopState::Bad;
+}
+
+WorldPoint state_point(const GraphSearch& g, size_t state)
+{
+    return state == 0 ? g.req->start : g.hops[state - 1].to;
+}
+
+WorldPoint target_point(const GraphSearch& g, size_t target)
+{
+    return target == kGoalTarget ? g.req->goal : g.hops[target].from;
+}
+
+LegEnds leg_ends(const GraphSearch& g, size_t state, size_t target)
+{
+    const WorldPoint a = state_point(g, state);
+    const WorldPoint b = target_point(g, target);
+    const double ah = state == 0 ? g.req->start_deck_y : g.hops[state - 1].to_h;
+    const double bh = target == kGoalTarget ? g.req->goal_deck_y : g.hops[target].from_h;
+    return { a.x, a.y, ah, b.x, b.y, bh };
+}
+
+double leg_cost(const GraphSearch& g, size_t state, size_t target)
+{
+    const LegEnds ends = leg_ends(g, state, target);
+    if (g.legs.contains(ends)) {
+        const RecastPlanResult& leg = g.legs.at(ends);
+        return leg.ok ? leg.length : std::numeric_limits<double>::infinity();
+    }
+    if (g.frozen) {
+        return std::numeric_limits<double>::infinity();
+    }
+    const WorldPoint a = state_point(g, state);
+    const WorldPoint b = target_point(g, target);
+    return std::hypot(b.x - a.x, b.y - a.y);
+}
+
+bool hop_usable(const GraphSearch& g, size_t i)
+{
+    return g.hop_state[i] == HopState::Ok || (g.hop_state[i] == HopState::Unchecked && !g.frozen);
+}
+
+bool reaches(const std::vector<uint8_t>& reach, uint32_t scc)
+{
+    return scc < reach.size() && reach[scc] != 0;
+}
+
+void spread_over_links(std::vector<uint8_t>* hit, const FieldsZone& fz, uint32_t rid, const std::vector<SccLink>& links)
+{
+    bool grew = true;
+    while (grew) {
+        grew = false;
+        for (const SccLink& link : links) {
+            if (!reaches(*hit, link.from) || reaches(*hit, link.to)) {
+                continue;
+            }
+            const std::vector<uint8_t> more = FieldsZoneReachFrom(fz, rid, link.to);
+            for (size_t c = 0; c < more.size() && c < hit->size(); ++c) {
+                if (more[c] != 0 && (*hit)[c] == 0) {
+                    (*hit)[c] = 1;
+                    grew = true;
+                }
+            }
+        }
+    }
+}
+
+const std::vector<uint8_t>& comp_reach(ReachCache* cache, const GraphSearch& g, RegionComp from)
+{
+    const uint64_t key = (static_cast<uint64_t>(from.rid) << 32) | from.scc;
+    if (cache->contains(key)) {
+        return cache->at(key);
+    }
+    std::vector<uint8_t> hit = FieldsZoneReachFrom(*g.zone.fz, from.rid, from.scc);
+    if (g.graph->links.contains(from.rid)) {
+        spread_over_links(&hit, *g.zone.fz, from.rid, g.graph->links.at(from.rid));
+    }
+    return cache->emplace(key, std::move(hit)).first->second;
+}
+
+RegionComp state_comp(const GraphSearch& g, size_t state)
+{
+    if (state == 0) {
+        return g.start;
+    }
+    return { .rid = g.hops[state - 1].to_rid, .scc = g.hops[state - 1].to_scc };
+}
+
+std::optional<std::vector<size_t>> cheapest_chain(ReachCache* cache, const GraphSearch& g)
+{
+    const size_t n = g.hops.size();
+    std::vector<double> dist(n + 1, std::numeric_limits<double>::infinity());
+    std::vector<size_t> prev(n + 1, kNoState);
+    using Node = std::pair<double, size_t>;
+    std::priority_queue<Node, std::vector<Node>, std::greater<>> open;
+    dist[0] = 0.0;
+    open.emplace(0.0, 0);
+    double best = g.leg_scope.cost_cap;
+    size_t best_state = kNoState;
+    while (!open.empty()) {
+        const double d = open.top().first;
+        const size_t s = open.top().second;
+        open.pop();
+        if (d > dist[s]) {
+            continue;
+        }
+        if (d >= best) {
+            break;
+        }
+        const RegionComp at = state_comp(g, s);
+        const std::vector<uint8_t>& reach = comp_reach(cache, g, at);
+        if (at.rid == g.goal.rid && reaches(reach, g.goal.scc)) {
+            const double total = d + leg_cost(g, s, kGoalTarget);
+            if (total < best) {
+                best = total;
+                best_state = s;
+            }
+        }
+        if (!g.graph->hops_from.contains(at.rid)) {
+            continue;
+        }
+        for (const uint32_t i : g.graph->hops_from.at(at.rid)) {
+            if (!hop_usable(g, i) || !reaches(reach, g.hops[i].from_scc)) {
+                continue;
+            }
+            const double nd = d + leg_cost(g, s, i) + g.hops[i].ride;
+            if (nd < dist[i + 1]) {
+                dist[i + 1] = nd;
+                prev[i + 1] = s;
+                open.emplace(nd, i + 1);
+            }
+        }
+    }
+    if (best_state == kNoState) {
+        return std::nullopt;
+    }
+    std::vector<size_t> chain;
+    for (size_t s = best_state; s != 0; s = prev[s]) {
+        chain.push_back(s - 1);
+    }
+    std::reverse(chain.begin(), chain.end());
+    return chain;
+}
+
+std::optional<DropHop> verify_drop(const GraphSearch& g, const RegionHop& hop)
+{
+    const ZoneData& z = g.zone;
+    const int64_t gx = cell_of(hop.from.x);
+    const int64_t gy = cell_of(hop.from.y);
+    const int64_t gx0 = gx - kDropCheckReach;
+    const int64_t gy0 = gy - kDropCheckReach;
+    const int64_t n = 2 * kDropCheckReach + 1;
+    std::optional<FallGate> fall_gate;
+    if (z.pz != nullptr) {
+        fall_gate = make_fall_gate(z.solid, *z.zc, z.pz->transform, gx0, gy0, n, n, g.fall_cache);
+    }
+    FallGate* const fall = fall_gate.has_value() ? &*fall_gate : nullptr;
+    const RegionSeed seed { .region = hop.from_rid, .start_region = hop.from_rid, .gx = gx, .gy = gy, .h = hop.from_h };
+    RouteFailure failure = RouteFailure::None;
+    std::optional<WindowInfo> info = build_window(
+        &failure,
+        fall,
+        *z.grid,
+        *z.gz,
+        *z.fields,
+        *z.fzd,
+        *z.fz,
+        *z.zc,
+        seed,
+        hop.from_h,
+        static_cast<double>(gx0) * kCS,
+        static_cast<double>(gy0) * kCS,
+        static_cast<double>(gx0 + n) * kCS,
+        static_cast<double>(gy0 + n) * kCS,
+        z.nogo,
+        g.req->no_go_discs);
+    if (!info.has_value()) {
+        return std::nullopt;
+    }
+    if (z.pz != nullptr) {
+        info->st3.fall = fall;
+        info->fall_r = kFallRadius * std::fabs(static_cast<double>(z.pz->transform[0]));
+    }
+    std::vector<uint32_t> peer3 = peer_spans(*z.grid, *z.gz, *z.fields, *z.fzd, z.zc->zone_id, *info, hop.to_rid);
+    for (uint32_t& c : peer3) {
+        c = c == hop.to_scc ? c : 0;
+    }
+    if (std::all_of(peer3.begin(), peer3.end(), [](uint32_t c) { return c == 0; })) {
+        return std::nullopt;
+    }
+    const std::vector<DropHop> found = cross_drop_hops(*info, peer3, g.req->start, g.req->goal);
+    if (found.empty()) {
+        return std::nullopt;
+    }
+    return found.front();
+}
+
+void check_drop_hop(GraphSearch* g, size_t i)
+{
+    RegionHop& hop = g->hops[i];
+    const std::optional<DropHop> drop = verify_drop(*g, hop);
+    if (!drop.has_value()) {
+        g->hop_state[i] = HopState::Bad;
+        return;
+    }
+    hop.from = drop->take;
+    hop.from_h = drop->take_h;
+    hop.to = drop->land;
+    hop.to_h = drop->land_h;
+    g->hop_state[i] = HopState::Ok;
+}
+
+void check_lifter_hop(GraphSearch* g, size_t i)
+{
+    const FieldsLifterRec& lifter = FieldsLiftersOfZone(*g->zone.fields, g->zone.zc->zone_id)[g->hops[i].rec];
+    RecastPlanRequest to_door = *g->req;
+    to_door.start = link_side_centre(lifter.button_stand);
+    to_door.start_floor_y = kBaseNavFloorYNone;
+    to_door.start_deck_y = lifter.button_stand.h;
+    to_door.goal = link_side_centre(lifter.board_shore);
+    to_door.goal_floor_y = kBaseNavFloorYNone;
+    to_door.goal_deck_y = lifter.board_shore.h;
+    RecastPlanResult door = plan_locked(g->engine, g->leg_scope, to_door);
+    if (!door.ok) {
+        g->hop_state[i] = HopState::Bad;
+        return;
+    }
+    g->hops[i].ride = door.length + static_cast<double>(lifter.cost_px);
+    g->doors.emplace(i, std::move(door));
+    g->hop_state[i] = HopState::Ok;
+}
+
+void check_rope_hop(GraphSearch* g, size_t i)
+{
+    const uint16_t zone_id = g->zone.zc->zone_id;
+    const FieldsRopeRec& rope = FieldsRopesOfZone(*g->zone.fields, zone_id)[g->hops[i].rec];
+    const bool saves = rope_walk_px(g->engine, g->leg_scope, g->req->zone_name, zone_id, rope) > rope.cost_px;
+    g->hop_state[i] = saves ? HopState::Ok : HopState::Bad;
+}
+
+void check_jump_pad_hop(GraphSearch* g, size_t i)
+{
+    const uint16_t zone_id = g->zone.zc->zone_id;
+    const FieldsJumpPadRec& pad = FieldsJumpPadsOfZone(*g->zone.fields, zone_id)[g->hops[i].rec];
+    const bool saves = jump_pad_walk_px(g->engine, g->leg_scope, g->req->zone_name, zone_id, pad) > pad.cost_px;
+    g->hop_state[i] = saves ? HopState::Ok : HopState::Bad;
+}
+
+void check_hop(GraphSearch* g, size_t i)
+{
+    switch (g->hops[i].kind) {
+    case HopKind::Drop:
+        check_drop_hop(g, i);
+        return;
+    case HopKind::Rope:
+        check_rope_hop(g, i);
+        return;
+    case HopKind::Boat:
+        g->hop_state[i] = HopState::Ok;
+        return;
+    case HopKind::Lifter:
+        check_lifter_hop(g, i);
+        return;
+    case HopKind::JumpPad:
+        check_jump_pad_hop(g, i);
+        return;
+    }
+}
+
+bool check_budget_spent(const GraphSearch& g, HopKind kind)
+{
+    return kind == HopKind::Lifter ? g.plans >= kGraphPlanMax : g.checks >= kGraphCheckMax;
+}
+
+void spend_check_budget(GraphSearch* g, HopKind kind)
+{
+    if (kind == HopKind::Lifter) {
+        ++g->plans;
+        return;
+    }
+    ++g->checks;
+}
+
+void plan_leg(GraphSearch* g, size_t state, size_t target)
+{
+    RecastPlanRequest leg = *g->req;
+    if (state != 0) {
+        const RegionHop& in = g->hops[state - 1];
+        leg.start = in.to;
+        leg.start_floor_y = kBaseNavFloorYNone;
+        leg.start_deck_y = static_cast<float>(in.to_h);
+    }
+    if (target != kGoalTarget) {
+        const RegionHop& out = g->hops[target];
+        leg.goal = out.from;
+        leg.goal_floor_y = kBaseNavFloorYNone;
+        leg.goal_deck_y = static_cast<float>(out.from_h);
+    }
+    g->legs.emplace(leg_ends(*g, state, target), plan_locked(g->engine, g->leg_scope, leg));
+}
+
+enum class ChainStep
+{
+    Refined,
+    Verified,
+};
+
+ChainStep advance_chain(GraphSearch* g, const std::vector<size_t>& chain)
+{
+    for (const size_t i : chain) {
+        if (g->hop_state[i] != HopState::Unchecked) {
+            continue;
+        }
+        if (check_budget_spent(*g, g->hops[i].kind)) {
+            g->frozen = true;
+            return ChainStep::Refined;
+        }
+        spend_check_budget(g, g->hops[i].kind);
+        check_hop(g, i);
+        return ChainStep::Refined;
+    }
+    size_t state = 0;
+    for (size_t k = 0; k <= chain.size(); ++k) {
+        const size_t target = k < chain.size() ? chain[k] : kGoalTarget;
+        if (!g->legs.contains(leg_ends(*g, state, target))) {
+            if (g->plans >= kGraphPlanMax) {
+                g->frozen = true;
+                return ChainStep::Refined;
+            }
+            ++g->plans;
+            plan_leg(g, state, target);
+            return ChainStep::Refined;
+        }
+        state = target + 1;
+    }
+    return ChainStep::Verified;
+}
+
+enum class ChainState
+{
+    Open,
+    Dead,
+    Complete,
+};
+
+ChainState chain_state(const GraphSearch& g, const std::vector<size_t>& chain)
+{
+    bool open = false;
+    for (const size_t i : chain) {
+        if (g.hop_state[i] == HopState::Bad) {
+            return ChainState::Dead;
+        }
+        open = open || g.hop_state[i] == HopState::Unchecked;
+    }
+    size_t state = 0;
+    for (size_t k = 0; k <= chain.size(); ++k) {
+        const size_t target = k < chain.size() ? chain[k] : kGoalTarget;
+        const LegEnds ends = leg_ends(g, state, target);
+        if (!g.legs.contains(ends)) {
+            open = true;
+        }
+        else if (!g.legs.at(ends).ok) {
+            return ChainState::Dead;
+        }
+        state = target + 1;
+    }
+    return open ? ChainState::Open : ChainState::Complete;
+}
+
+void finish_chain(GraphSearch* g, const std::vector<size_t>& chain)
+{
+    while (!g->frozen && chain_state(*g, chain) == ChainState::Open) {
+        advance_chain(g, chain);
+    }
+}
+
+std::optional<std::vector<size_t>> search_chain(GraphSearch* g, ReachCache* reach)
+{
+    // 先核实完一条链, 名额用完冻结后还能退回它
+    bool fallback_ready = false;
+    while (!plan_stopping(g->leg_scope.stop_context)) {
+        const std::optional<std::vector<size_t>> chain = cheapest_chain(reach, *g);
+        if (!chain.has_value()) {
+            return std::nullopt;
+        }
+        if (advance_chain(g, *chain) == ChainStep::Verified) {
+            return chain;
+        }
+        if (!fallback_ready) {
+            finish_chain(g, *chain);
+            fallback_ready = chain_state(*g, *chain) == ChainState::Complete;
+        }
+    }
+    return std::nullopt;
+}
+
+RecastPlanResult join_hop(RecastPlanResult a, const RecastPlanResult& b, const GraphSearch& g, size_t i)
+{
+    const RegionHop& hop = g.hops[i];
+    const FieldsPack& fp = *g.zone.fields;
+    const uint16_t zone_id = g.zone.zc->zone_id;
+    switch (hop.kind) {
+    case HopKind::Drop:
+        return join_drop_hop(std::move(a), b, hop.to_h);
+    case HopKind::Rope:
+        return join_rope_hop(std::move(a), b, FieldsRopesOfZone(fp, zone_id)[hop.rec]);
+    case HopKind::Boat:
+        return join_boat_hop(std::move(a), b, FieldsBoatsOfZone(fp, zone_id)[hop.rec]);
+    case HopKind::Lifter:
+        return join_lifter_hop(std::move(a), g.doors.at(i), b, FieldsLiftersOfZone(fp, zone_id)[hop.rec]);
+    case HopKind::JumpPad:
+        return join_jump_pad_hop(std::move(a), b, FieldsJumpPadsOfZone(fp, zone_id)[hop.rec]);
+    }
+    return a;
+}
+
+RecastPlanResult assemble_chain(GraphSearch* g, const std::vector<size_t>& chain)
+{
+    RecastPlanResult r = std::move(g->legs.at(leg_ends(*g, 0, chain.front())));
+    for (size_t k = 0; k < chain.size(); ++k) {
+        const size_t target = k + 1 < chain.size() ? chain[k + 1] : kGoalTarget;
+        r = join_hop(std::move(r), g->legs.at(leg_ends(*g, chain[k] + 1, target)), *g, chain[k]);
+    }
+    return r;
+}
+
+const char* hop_kind_name(HopKind kind)
+{
+    switch (kind) {
+    case HopKind::Drop:
+        return "drop";
+    case HopKind::Rope:
+        return "rope";
+    case HopKind::Boat:
+        return "boat";
+    case HopKind::Lifter:
+        return "lifter";
+    case HopKind::JumpPad:
+        return "jump_pad";
+    }
+    return "";
+}
+
+bool load_fields_patch(GridPatch* p, const ZoneData& z, const WorldPoint& at, int64_t r)
+{
+    const int64_t gx0 = cell_of(at.x) - r;
+    const int64_t gy0 = cell_of(at.y) - r;
+    p->nx = 2 * r + 1;
+    p->ny = 2 * r + 1;
+    p->x0 = static_cast<double>(gx0) * kCS;
+    p->y0 = static_cast<double>(gy0) * kCS;
+    const std::span<const FieldsOpenRec> opn = FieldsOpensOfZone(*z.fields, z.zc->zone_id);
+    return load_grid_window(&p->gw, *z.grid, *z.gz, z.fzd, opn.data(), opn.size(), gx0, gy0, p->nx, p->ny);
+}
+
+uint32_t start_component(const GraphQuery& q)
+{
+    GridPatch p;
+    if (!load_fields_patch(&p, q.zone, grid_cell_centre(q.start_gx, q.start_gy), 0)) {
+        return 0;
+    }
+    uint32_t scc = 0;
+    double best = std::numeric_limits<double>::infinity();
+    for (int32_t i = p.gw.head[0]; i >= 0; i = p.gw.next[static_cast<size_t>(i)]) {
+        const GridSpanRec& r = p.gw.rec[static_cast<size_t>(i)];
+        const double dh = std::fabs(static_cast<double>(r.h) - q.start_h);
+        if (r.rid != q.start_rid || (r.flags & kGridFlagFill) != 0 || dh >= best) {
+            continue;
+        }
+        best = dh;
+        scc = p.gw.scc[static_cast<size_t>(i)];
+    }
+    return scc;
+}
+
+std::optional<RegionComp> goal_component(const GraphQuery& q, const WorldPoint& goal)
+{
+    GridPatch p;
+    const int64_t r = static_cast<int64_t>(std::ceil(kSnapRadius / kCS));
+    if (!load_fields_patch(&p, q.zone, goal, r)) {
+        return std::nullopt;
+    }
+    const int64_t rec =
+        q.goal_deck.has_value() ? pick_deck_rec(p.gw, p.nx, p.ny, r, r, *q.goal_deck) : pick_start_rec(p.gw, p.nx, p.ny, r, r, q.goal_h);
+    if (rec < 0 || p.gw.scc[static_cast<size_t>(rec)] == 0) {
+        return std::nullopt;
+    }
+    return RegionComp { .rid = p.gw.rec[static_cast<size_t>(rec)].rid, .scc = p.gw.scc[static_cast<size_t>(rec)] };
+}
+
+std::optional<RecastPlanResult>
+    plan_by_graph(RecastNavEngine* engine, const PlanScope& scope, const RecastPlanRequest& req, const GraphQuery& q)
+{
+    const double t0 = now_ms();
+    const uint32_t start_scc = start_component(q);
+    const std::optional<RegionComp> goal = goal_component(q, req.goal);
+    if (start_scc == 0 || !goal.has_value()) {
+        LogDebug << "Region graph endpoints have no component." << VAR(req.zone_name) << VAR(start_scc) << VAR(goal.has_value());
+        return std::nullopt;
+    }
+    const std::shared_ptr<const RegionGraph> graph = zone_graph(engine, scope, req.zone_name, q.zone);
+    GraphSearch g {
+        .engine = engine,
+        .leg_scope = scope,
+        .req = &req,
+        .zone = q.zone,
+        .graph = graph,
+        .fall_cache = std::make_shared<FallCache>(),
+        .start = { .rid = q.start_rid, .scc = start_scc },
+        .goal = *goal,
+    };
+    g.leg_scope.hopping = true;
+    g.hops = graph->hops;
+    g.hop_state.reserve(g.hops.size());
+    for (const RegionHop& hop : g.hops) {
+        g.hop_state.push_back(initial_hop_state(scope, hop));
+    }
+    // 直达这段调用方刚规划过, 不通
+    g.legs.emplace(leg_ends(g, 0, kGoalTarget), RecastPlanResult {});
+    ReachCache reach;
+    const std::optional<std::vector<size_t>> chain = search_chain(&g, &reach);
+    std::optional<RecastPlanResult> out;
+    std::vector<std::string> kinds;
+    if (chain.has_value()) {
+        for (const size_t i : *chain) {
+            kinds.emplace_back(hop_kind_name(g.hops[i].kind));
+        }
+        out = assemble_chain(&g, *chain);
+    }
+    const bool found = out.has_value();
+    const size_t plans = g.plans;
+    const size_t checks = g.checks;
+    const double ms = now_ms() - t0;
+    LogInfo << "Region graph search." << VAR(req.zone_name) << VAR(found) << VAR(kinds) << VAR(plans) << VAR(checks) << VAR(ms);
+    return out;
+}
+
+bool top_level_scope(const PlanScope& scope)
+{
+    return !scope.hopping && !scope.roping && !scope.boating && !scope.lifting && !scope.jumping;
 }
 
 double plan_cost(const std::optional<RecastPlanResult>& plan, double fallback)
@@ -4176,6 +5200,23 @@ RecastPlanResult plan_locked(RecastNavEngine* engine, const PlanScope& scope, co
     const uint32_t region = seed->region;
     ps = GridPatch {};
     pg = GridPatch {};
+    const GraphQuery graph_query {
+        .zone = ZoneData { .grid = &engine->grid,
+                           .gz = gz,
+                           .fields = engine->fields.get(),
+                           .fzd = fzd,
+                           .fz = fz,
+                           .zc = &zc,
+                           .pz = pz,
+                           .solid = solid,
+                           .nogo = nogo },
+        .start_gx = seed->gx,
+        .start_gy = seed->gy,
+        .start_h = seed->h,
+        .start_rid = seed->start_region,
+        .goal_deck = gdk,
+        .goal_h = tri_height_of(zc.mesh, gs->tri),
+    };
 
     const int64_t bx0 = std::min({ cell_of(start.x), cell_of(ss->point.x), cell_of(goal.x) });
     const int64_t bx1 = std::max({ cell_of(start.x), cell_of(ss->point.x), cell_of(goal.x) });
@@ -4283,20 +5324,9 @@ RecastPlanResult plan_locked(RecastNavEngine* engine, const PlanScope& scope, co
                 last_resort = true;
                 continue;
             }
-            // 终点按声明面定了类, 起点在另一类时只能坐船、升降梯或踩跳台过去
-            if (gdk.has_value() && seed->start_region != region) {
-                const double unbounded = std::numeric_limits<double>::infinity();
-                std::optional<RecastPlanResult> best =
-                    try_lifters(engine, scope, req, zone_id, seed->start_region, region, unbounded, false, 4);
-                if (std::optional<RecastPlanResult> boated =
-                        try_boats(engine, scope, req, zone_id, seed->start_region, region, plan_cost(best, unbounded), 4)) {
-                    best = std::move(boated);
-                }
-                if (std::optional<RecastPlanResult> jumped =
-                        try_jump_pads(engine, scope, req, zone_id, seed->start_region, region, plan_cost(best, unbounded), 4)) {
-                    best = std::move(jumped);
-                }
-                if (best) {
+            // 终点按声明面定了类, 起点在另一类时只能跳崖或坐机关过去
+            if (seed->start_region != region && top_level_scope(scope)) {
+                if (std::optional<RecastPlanResult> best = plan_by_graph(engine, scope, req, graph_query)) {
                     best->debug.timing.total_ms = now_ms() - t_all0;
                     return std::move(*best);
                 }
@@ -4335,22 +5365,11 @@ RecastPlanResult plan_locked(RecastNavEngine* engine, const PlanScope& scope, co
             continue;
         }
         if (!line.has_value()) {
-            if (!scope.hopping && !scope.boating && !scope.lifting && !scope.jumping
+            if (top_level_scope(scope)
                 && (dg.failure == RouteFailure::Disconnected || dg.failure == RouteFailure::GoalUnreachable
                     || dg.failure == RouteFailure::NoUnblockedDeckNearGoal || dg.failure == RouteFailure::TargetDeckUnreachable)) {
-                const uint32_t peer = gdk.has_value() ? region : resolve_goal_region(engine->grid, *gz, zone_opens, zc, goal, *gs, region);
                 info.reset();
-                const double unbounded = std::numeric_limits<double>::infinity();
-                std::optional<RecastPlanResult> best = try_lifters(engine, scope, req, zone_id, region, peer, unbounded, false, 4);
-                if (std::optional<RecastPlanResult> boated =
-                        try_boats(engine, scope, req, zone_id, region, peer, plan_cost(best, unbounded), 4)) {
-                    best = std::move(boated);
-                }
-                if (std::optional<RecastPlanResult> jumped =
-                        try_jump_pads(engine, scope, req, zone_id, region, peer, plan_cost(best, unbounded), 4)) {
-                    best = std::move(jumped);
-                }
-                if (best) {
+                if (std::optional<RecastPlanResult> best = plan_by_graph(engine, scope, req, graph_query)) {
                     best->debug.timing.total_ms = now_ms() - t_all0;
                     return std::move(*best);
                 }
@@ -4360,51 +5379,15 @@ RecastPlanResult plan_locked(RecastNavEngine* engine, const PlanScope& scope, co
             return res;
         }
         if (std::max(dg.snap_start, dg.snap_goal) > kSnapRadius || dg.hop_barrier) {
-            if (!scope.hopping && !dg.hop_barrier && dg.snap_start <= kSnapRadius && !gdk.has_value()) {
-                const uint32_t peer = resolve_goal_region(engine->grid, *gz, zone_opens, zc, goal, *gs, region);
-                std::vector<DropHop> hops;
-                if (peer != region) {
-                    const std::vector<uint32_t> peer3 = peer_spans(engine->grid, *gz, *engine->fields, *fzd, zone_id, *info, peer);
-                    if (!peer3.empty()) {
-                        hops = cross_drop_hops(*info, peer3, start, goal);
-                    }
-                }
-                const std::vector<uint32_t> far_ropes = ropes_out_of_reach(*engine->fields, zone_id, region, *info, cur);
+            if (!scope.hopping && !dg.hop_barrier && dg.snap_start <= kSnapRadius && (!gdk.has_value() || top_level_scope(scope))) {
                 info.reset();
-
-                std::optional<RecastPlanResult> best = plan_drop_hops(engine, scope, req, hops);
-                if (!best && plan_stopping(scope.stop_context)) {
-                    res.failure = RouteFailure::Cancelled;
-                    return res;
-                }
-                const double unbounded = std::numeric_limits<double>::infinity();
-                if (std::optional<RecastPlanResult> roped =
-                        try_ropes(engine, scope, req, zone_id, region, peer, plan_cost(best, unbounded), kDropHopTries, far_ropes)) {
-                    best = std::move(roped);
-                }
-                if (std::optional<RecastPlanResult> lifted = try_lifters(
-                        engine,
-                        scope,
-                        req,
-                        zone_id,
-                        region,
-                        peer,
-                        plan_cost(best, unbounded),
-                        best.has_value() && !best->drops.empty(),
-                        4)) {
-                    best = std::move(lifted);
-                }
-                if (std::optional<RecastPlanResult> boated =
-                        try_boats(engine, scope, req, zone_id, region, peer, plan_cost(best, unbounded), 4)) {
-                    best = std::move(boated);
-                }
-                if (std::optional<RecastPlanResult> jumped =
-                        try_jump_pads(engine, scope, req, zone_id, region, peer, plan_cost(best, unbounded), 4)) {
-                    best = std::move(jumped);
-                }
-                if (best) {
+                if (std::optional<RecastPlanResult> best = plan_by_graph(engine, scope, req, graph_query)) {
                     best->debug.timing.total_ms = now_ms() - t_all0;
                     return std::move(*best);
+                }
+                if (plan_stopping(scope.stop_context)) {
+                    res.failure = RouteFailure::Cancelled;
+                    return res;
                 }
             }
             LogDebug << "Goal is unreachable from the start." << VAR(dg.hop_barrier) << VAR(dg.snap_start) << VAR(dg.snap_goal);

@@ -89,12 +89,15 @@ inline bool ZoneBoundsEmpty(const ZoneBoundsPx& bounds)
     return bounds.x1 < bounds.x0 || bounds.y1 < bounds.y0;
 }
 
+struct RegionGraph;
+
 struct RecastZoneEntry
 {
     std::unique_ptr<ZoneClean> zc;
     std::unique_ptr<FieldsZone> fz;
     uint64_t used_at = 0; // 取用条目的序号, 淘汰时先丢最久没用的
     std::unordered_map<uint32_t, ZoneBoundsPx> bounds;
+    std::shared_ptr<const RegionGraph> graph;
 };
 
 // 跨规划保留的包数据与缓存, 每次规划全程持锁
