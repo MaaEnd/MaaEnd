@@ -109,6 +109,7 @@
     "essencefilter.focus.init.slot_label": "詞條 %d:",
     "essencefilter.focus.no_match_skip": "未匹配到目標技能組合，跳過該物品",
     "essencefilter.focus.ocr_skills": "OCR到技能：%s(+%d) | %s(+%d) | %s(+%d)",
+    "essencefilter.focus.plan.html_generated_at": "產生時間：",
     "essencefilter.focus.plan.html_notice": "與上方日誌內容相同，每次執行會覆寫本檔。",
     "essencefilter.focus.plan.html_save_failed": "<span style=\"color:#ff4d4f;font-weight:700;\">儲存 EssencePlan.html 失敗</span><br/>路徑：%s<br/>錯誤：%s",
     "essencefilter.focus.plan.html_saved": "同內容已寫入 debug/record 下的 EssencePlan.html。",
