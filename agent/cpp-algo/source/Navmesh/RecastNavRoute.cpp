@@ -4583,9 +4583,11 @@ void spread_over_links(std::vector<uint8_t>* hit, const FieldsZone& fz, uint32_t
             }
             const std::vector<uint8_t> more = FieldsZoneReachFrom(fz, rid, link.to);
             for (size_t c = 0; c < more.size() && c < hit->size(); ++c) {
-                (*hit)[c] = static_cast<uint8_t>((*hit)[c] | more[c]);
+                if (more[c] != 0 && (*hit)[c] == 0) {
+                    (*hit)[c] = 1;
+                    grew = true;
+                }
             }
-            grew = true;
         }
     }
 }
