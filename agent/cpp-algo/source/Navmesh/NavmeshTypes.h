@@ -46,7 +46,8 @@ struct BoatRide
     double ride_s = 0.0;
 };
 
-// 坐升降梯从一层到另一层: index 是到达层落脚点在 points 里的下标, 出发站位是它前一个点(button_uid 为 0 时就是出发层门口), door_path 从出发站位走到出发层门口
+// 坐升降梯从一层到另一层: index 是到达层落脚点在 points 里的下标, 出发站位是它前一个点(button_uid 为 0 时就是出发层门口), door_path
+// 从出发站位走到出发层门口
 struct LifterRide
 {
     size_t index = 0;

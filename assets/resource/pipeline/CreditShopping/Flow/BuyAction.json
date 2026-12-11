@@ -1,6 +1,7 @@
 {
     "CreditShoppingBuyPriority1": {
         "desc": "优先购买1（选项：优先购买物品、折扣设置、是否检测信用点阈值）",
+        "enabled": false,
         "recognition": "And",
         "all_of": [
             "CreditShoppingPriority1Item",
@@ -24,6 +25,7 @@
     },
     "CreditShoppingBuyPriority2": {
         "desc": "优先购买2（选项：普通购买3物品、折扣设置、是否检测信用点阈值）",
+        "enabled": false,
         "recognition": "And",
         "all_of": [
             "CreditShoppingPriority2Item",
@@ -47,6 +49,7 @@
     },
     "CreditShoppingBuyPriority3": {
         "desc": "优先购买3（选项：优先购买3物品、折扣设置、是否检测信用点阈值）",
+        "enabled": false,
         "recognition": "And",
         "all_of": [
             "CreditShoppingPriority3Item",

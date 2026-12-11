@@ -1388,7 +1388,13 @@ double OccluderGroundHeight(const OccluderScene& scene, const OccluderPoint& bas
     return std::fmin(std::fmax(ground, base.y - kSettleClamp), base.y + kSettleClamp);
 }
 
-bool OccluderDropBlocked(const OccluderScene& scene, const OccluderPoint& take, const OccluderPoint& land, double climb, double height, double radius)
+bool OccluderDropBlocked(
+    const OccluderScene& scene,
+    const OccluderPoint& take,
+    const OccluderPoint& land,
+    double climb,
+    double height,
+    double radius)
 {
     const std::vector<Level> at_take = column_levels(scene, take, take.y - climb - kColumnEdge, take.y + climb + kColumnEdge);
     const std::vector<Level> at_land =

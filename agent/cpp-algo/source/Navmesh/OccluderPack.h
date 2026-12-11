@@ -96,7 +96,13 @@ std::vector<OccluderHit> OccluderLineHits(const OccluderScene& scene, const Occl
 double OccluderGroundHeight(const OccluderScene& scene, const OccluderPoint& base);
 
 // 只挡下跳的实例不在 navmesh 里, 按人体半径 radius 判; 其余已被 navmesh 腐蚀过, 按零宽帘幕判
-bool OccluderDropBlocked(const OccluderScene& scene, const OccluderPoint& take, const OccluderPoint& land, double climb, double height, double radius);
+bool OccluderDropBlocked(
+    const OccluderScene& scene,
+    const OccluderPoint& take,
+    const OccluderPoint& land,
+    double climb,
+    double height,
+    double radius);
 
 // at 离会动的机关不到 radius 时为真, 下跳的起跳点与落点不许在这里
 bool OccluderNoLandNear(const OccluderScene& scene, const OccluderPoint& at, double radius);
