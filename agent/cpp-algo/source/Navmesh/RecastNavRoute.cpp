@@ -3301,11 +3301,11 @@ struct PlanScope
     const std::vector<uint32_t>* boat_off = nullptr;
     const std::vector<uint32_t>* lifter_off = nullptr;
     const std::vector<uint32_t>* jump_pad_off = nullptr;
-    bool hopping = false; // 正在规划区域图拆出的腿, 它们自己不再往下接
-    bool roping = false;  // 正在规划升降索的两段, 它们自己不再接升降索
-    bool boating = false; // 正在规划竹筏链的步行腿, 不再嵌套接竹筏
-    bool lifting = false; // 正在规划升降梯的步行腿, 不再接升降梯、升降索和竹筏
-    bool jumping = false; // 正在规划跳台的步行腿, 不再接跳台、升降梯、升降索和竹筏
+    bool hopping = false;                                      // 正在规划区域图拆出的腿, 它们自己不再往下接
+    bool roping = false;                                       // 正在规划升降索的两段, 它们自己不再接升降索
+    bool boating = false;                                      // 正在规划竹筏链的步行腿, 不再嵌套接竹筏
+    bool lifting = false;                                      // 正在规划升降梯的步行腿, 不再接升降梯、升降索和竹筏
+    bool jumping = false;                                      // 正在规划跳台的步行腿, 不再接跳台、升降梯、升降索和竹筏
     double cost_cap = std::numeric_limits<double>::infinity(); // 区域图只找比它短的链
 };
 
