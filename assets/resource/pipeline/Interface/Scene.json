@@ -21,7 +21,7 @@
             "[JumpBack]__ScenePrivateWorldStorySkip",
             "[JumpBack]__ScenePrivateLoggedOutConfirm",
             "[JumpBack]SceneWaitLoadingExit",
-            "[JumpBack]__ScenePrivateScreenshotStableAbnormal",
+            "[JumpBack]__ScenePrivateWhiteScreen1",
             "[JumpBack]__ScenePrivateAnyExit"
         ]
     },
@@ -45,6 +45,19 @@
             "__ScenePrivateWorldFactoryDisableEnterFactoryActive",
             "__ScenePrivateWorldFactoryNotActiveEnterFactoryActive",
             "__ScenePrivateWorldDijiangEnterFactoryActive",
+            "[JumpBack]SceneAnyEnterWorld"
+        ]
+    },
+    "SceneEnterWorldExplore": {
+        "desc": "从任意界面进入大世界探索模式",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateAnyEnterWorldExploreSuccess",
+            "__ScenePrivateWorldFactoryDisableEnterExplore",
+            "__ScenePrivateWorldFactoryActiveEnterExplore",
+            "__ScenePrivateWorldDijiangEnterExplore",
             "[JumpBack]SceneAnyEnterWorld"
         ]
     },
@@ -288,9 +301,9 @@
                 "recognition": "TemplateMatch",
                 "roi": [
                     0,
-                    -200,
+                    -400,
                     250,
-                    200
+                    400
                 ],
                 "template": [
                     "SceneManager/MapLayersOther.png"

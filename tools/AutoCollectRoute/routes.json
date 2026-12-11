@@ -264,6 +264,27 @@
             "items": [
                 "item_plant_mushroom_2_2"
             ]
+        },
+        {
+            "id": "WulingLoquaciousShroom1",
+            "region": "Wuling",
+            "items": [
+                "item_plant_grass_spmushroom_1"
+            ]
+        },
+        {
+            "id": "WulingLoquaciousShroom2",
+            "region": "Wuling",
+            "items": [
+                "item_plant_grass_spmushroom_1"
+            ]
+        },
+        {
+            "id": "WulingLoquaciousShroom3",
+            "region": "Wuling",
+            "items": [
+                "item_plant_grass_spmushroom_1"
+            ]
         }
     ]
 }

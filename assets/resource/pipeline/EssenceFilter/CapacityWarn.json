@@ -1,0 +1,153 @@
+{
+    "EssenceFilterCapacityColor": {
+        // 左上角「当前数量/上限」是灰白数字：低饱和 + 高亮，避开黄色页签文字和深色底。
+        // 实测 Win32 数字 S≤3、V≈143~193，云/ADB 数字 S≤21、V≈158~199，故取 S≤40、V≥110。
+        // 数量节点与上限节点共用这条颜色子识别，只有后半段 OCR 不同。
+        "desc": "识别左上角基质数量文字的颜色块",
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [
+                    94,
+                    46,
+                    90,
+                    22
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    0,
+                    110
+                ],
+                "upper": [
+                    180,
+                    40,
+                    255
+                ],
+                "count": 30
+            }
+        },
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "EssenceFilterCapacityCount": {
+        // 颜色框出数字后 only_rec OCR，replace 掉「/上限」只留当前数量（如 804/2000 -> 804）。
+        // 节点自包含：颜色子识别由 And 自己跑，不依赖前序节点缓存，单独 run_task 也能命中。
+        "desc": "读取当前数量（「当前/上限」斜杠左侧数字）",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "EssenceFilterCapacityColor",
+                    {
+                        "recognition": "OCR",
+                        "roi": "EssenceFilterCapacityColor",
+                        "roi_offset": [
+                            -4,
+                            -4,
+                            8,
+                            8
+                        ],
+                        "expected": [
+                            "\\d+"
+                        ],
+                        "replace": [
+                            [
+                                "\\s*/\\s*\\d+",
+                                ""
+                            ]
+                        ],
+                        "only_rec": true
+                    }
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "EssenceFilterCapacityLimit",
+            "EssenceFilterCapacityEnough"
+        ]
+    },
+    "EssenceFilterCapacityLimit": {
+        // 同一条颜色子识别，replace 掉「当前/」只留上限（如 804/2000 -> 2000）。
+        // 与数量节点同构且自包含，供 ExpressionRecognition 在任何上下文里直接取数。
+        "desc": "读取上限（「当前/上限」斜杠右侧数字）",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "EssenceFilterCapacityColor",
+                    {
+                        "recognition": "OCR",
+                        "roi": "EssenceFilterCapacityColor",
+                        "roi_offset": [
+                            -4,
+                            -4,
+                            8,
+                            8
+                        ],
+                        "expected": [
+                            "\\d+"
+                        ],
+                        "replace": [
+                            [
+                                "^\\d+\\s*/\\s*",
+                                ""
+                            ]
+                        ],
+                        "only_rec": true
+                    }
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "EssenceFilterCapacityNearLimit",
+            "EssenceFilterCapacityEnough"
+        ]
+    },
+    "EssenceFilterCapacityNearLimit": {
+        // 只提示不改变流程：任务收尾时距上限不足 200 就 Focus 一次。
+        "desc": "数量距上限不足 200 时提示",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "ExpressionRecognition",
+                "custom_recognition_param": {
+                    "expression": "0 < {EssenceFilterCapacityLimit} && {EssenceFilterCapacityLimit} - {EssenceFilterCapacityCount} <= 200"
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "EssenceFilterScanCompleted"
+        ],
+        "focus": {
+            "Node.Recognition.Succeeded": "$task.EssenceFilter.focus.capacity_near_limit"
+        }
+    },
+    "EssenceFilterCapacityEnough": {
+        "desc": "距上限充足或未读到数量，正常结束",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "EssenceFilterScanCompleted"
+        ]
+    }
+}

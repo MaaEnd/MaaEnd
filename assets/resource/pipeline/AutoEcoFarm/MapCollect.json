@@ -22,7 +22,7 @@
                     "zone": "Wuling",
                     "icon": "FarmTerminal",
                     "at": [
-                        699.101,
+                        795.101,
                         1251.929
                     ]
                 }
@@ -100,7 +100,7 @@
                     "zone": "Wuling",
                     "icon": "FarmTerminal",
                     "at": [
-                        2159.866,
+                        2255.866,
                         400.073
                     ]
                 }
@@ -159,15 +159,7 @@
         "desc": "开始处理祀的画 - 牧场",
         "pre_delay": 0,
         "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "SubTask",
-                "custom_action_param": {
-                    "sub": [
-                        "SceneEnterWorldWulingWulingCityFangxingAvenue"
-                    ]
-                }
-            }
+            "type": "DoNothing"
         },
         "anchor": {
             "__AutoEcoFarmFindFacilityAnchor": "__AutoEcoFarmFindRanch",
@@ -189,7 +181,7 @@
                     "zone": "Wuling",
                     "icon": "Ranch",
                     "at": [
-                        2150.75,
+                        2246.75,
                         425.5
                     ]
                 }
@@ -531,6 +523,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
+            "__AutoEcoFarmRewardConfirm",
             "__AutoEcoFarmCollectPanel"
         ],
         "focus": {

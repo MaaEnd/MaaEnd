@@ -49,10 +49,7 @@
             ]
         },
         "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "StashBackpackResetUsableItemsLimitedHitCount"
-        ]
+        "rate_limit": 0
     },
     "StashBackpackStashQuickSubTask": {
         "desc": "一键存放背包任务入口",
@@ -80,13 +77,19 @@
         "order_by": "Score",
         "pre_delay": 0,
         "action": "Click",
-        "post_wait_freezes": 200,
-        "post_delay": 0,
+        "post_delay": 200,
         "rate_limit": 0
     },
     "StashBackpackUsableItemsLimitedSubTask": {
         "desc": "少量可用物品存放背包任务入口",
         "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "ClearHitCount",
+        "custom_action_param": {
+            "nodes": [
+                "StashBackpackUsableItemsLimitedDrag"
+            ]
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -108,9 +111,8 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "StashBackpackUsableItemsStoreFull",
-            "[JumpBack]StashBackpackUsableItemsLimitedDrag",
-            "StashBackpackSort"
+            "StashBackpackUsableItemsLimitedDrag",
+            "EmptyNode"
         ]
     },
     "StashBackpackSort": {
@@ -127,72 +129,185 @@
         ],
         "pre_delay": 0,
         "action": "Click",
-        "post_wait_freezes": {
-            "time": 200,
-            "target": [
-                741,
-                116,
-                385,
-                416
-            ]
-        },
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "EmptyNode"
-        ]
+        "post_delay": 600
     },
     "StashBackpackUsableItemsStoreFull": {
         "desc": "仓库已满",
         "recognition": "OCR",
         "roi": [
             319,
-            0,
+            80,
             601,
-            122
+            70
         ],
         "expected": [
-            "目标空间已满，部分物品未能完全移动",
-            "目標空間已滿，部分物品未能完全移動",
-            "(?i)Target\\s*space\\s*is\\s*full\\. Not every item could be moved\\.",
-            "空きがないため、一部のアイテムは移動できません"
+            "部分物品未能完全移动",
+            "部分物品未能完全移動",
+            "Not every item could be moved\\.",
+            "一部のアイテムは移動できません"
         ],
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0
+        "rate_limit": 0,
+        "next": [
+            "StashBackpackUsableItemsStoreFullDiscardEnter"
+        ]
     },
-    "StashBackpackUsableItemsLimitedDrag": {
-        "desc": "按住 Shift 准备快速移动物品",
-        "max_hit": 10, //防止重复拖动物品导致卡住
+    "StashBackpackUsableItemsStoreFullDiscardEnter": {
+        "desc": "进入背包丢弃模式",
+        "recognition": "TemplateMatch",
+        "roi": [
+            1030,
+            495,
+            60,
+            45
+        ],
+        "template": [
+            "StashBackpack/DiscardEntry.png"
+        ],
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 400,
+        "rate_limit": 0,
+        "next": [
+            "StashBackpackUsableItemsStoreFullDiscardSelect"
+        ]
+    },
+    "StashBackpackUsableItemsStoreFullDiscardSelect": {
+        "desc": "选中刚才存不进仓库的物品",
+        "recognition": "TemplateMatch",
+        "roi": [
+            1080,
+            450,
+            55,
+            50
+        ],
+        "template": [
+            "StashBackpack/DiscardBack.png"
+        ],
+        "pre_delay": 0,
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": "StashBackpackUsableItemsLimitedDrag",
+                "target_offset": [
+                    0,
+                    -23,
+                    0,
+                    0
+                ] // 从数量角标往上移到格子中心
+            }
+        },
+        "post_delay": 400,
+        "rate_limit": 0,
+        "next": [
+            "StashBackpackUsableItemsStoreFullDiscardConfirm"
+        ]
+    },
+    "StashBackpackUsableItemsStoreFullDiscardConfirm": {
+        "desc": "确认目标物品已选中后丢弃",
         "recognition": "And",
         "all_of": [
             {
-                "sub_name": "icon",
                 "recognition": "TemplateMatch",
-                "roi": [
-                    761,
-                    174,
-                    474,
-                    356
+                "roi": "StashBackpackUsableItemsLimitedDrag",
+                "roi_offset": [
+                    16,
+                    -53,
+                    13,
+                    14
                 ],
                 "template": [
-                    "StashBackpack/UsableItems.png"
+                    "StashBackpack/DiscardSelected.png"
                 ]
             },
             {
                 "recognition": "OCR",
-                "roi": "icon",
-                "roi_offset": [
-                    20,
-                    44,
-                    4,
-                    -2
+                "roi": [
+                    880,
+                    500,
+                    120,
+                    36
                 ],
                 "expected": [
-                    "(?<!\\d)[0-4](?!\\d)"
-                ],
-                "only_rec": true
+                    "丢弃",
+                    "丟棄",
+                    "(?i)Discard",
+                    "捨てる",
+                    "버리기"
+                ]
             }
+        ],
+        "box_index": 1,
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 400,
+        "rate_limit": 0,
+        "next": [
+            "StashBackpackUsableItemsStoreFullDiscardDone"
+        ]
+    },
+    "StashBackpackUsableItemsStoreFullDiscardDone": {
+        "desc": "已回到存取界面",
+        "recognition": "TemplateMatch",
+        "roi": [
+            1030,
+            495,
+            60,
+            45
+        ],
+        "template": [
+            "StashBackpack/DiscardEntry.png"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "StashBackpackUsableItemsLimitedDrag",
+            "EmptyNode"
+        ]
+    },
+    "StashBackpackUsableItemsLimitedIcon": {
+        "desc": "识别背包中的可用物品格子",
+        "recognition": "Custom",
+        "custom_recognition": "IconRecognition",
+        "custom_recognition_param": {
+            "grid_type": "transfer",
+            "item_filters": [
+                "Normal:Usable"
+            ]
+        },
+        "roi": [
+            739,
+            202,
+            398,
+            218
+        ] // 只识别前三行，第四行在丢弃模式下被遮挡
+    },
+    "StashBackpackUsableItemsLimitedQuantity": {
+        "desc": "识别格子底部数量不超过 4 的物品",
+        "recognition": "OCR",
+        "roi": "StashBackpackUsableItemsLimitedIcon",
+        "roi_offset": [
+            20,
+            47,
+            -41,
+            -48
+        ],
+        // 格子底部堆叠数量角标（如 "1"～"4"）
+        "expected": [
+            // @i18n-skip
+            "^[1-4]$"
+        ],
+        "only_rec": true
+    },
+    "StashBackpackUsableItemsLimitedDrag": {
+        "desc": "按住 Shift 准备快速移动物品",
+        "max_hit": 20, //旧：防止重复拖动物品导致卡住，新：无法拖动的物品会直接销毁应该不会出问题，先留着
+        "recognition": "And",
+        "all_of": [
+            "StashBackpackUsableItemsLimitedIcon",
+            "StashBackpackUsableItemsLimitedQuantity"
         ],
         "box_index": 1,
         "pre_delay": 0,
@@ -218,7 +333,7 @@
                 "target": "StashBackpackUsableItemsLimitedDrag",
                 "target_offset": [
                     0,
-                    -24,
+                    -25,
                     0,
                     0
                 ]
@@ -239,22 +354,16 @@
                 "key": 16
             }
         },
-        "post_wait_freezes": {
-            "time": 200,
-            "target": "StashBackpackUsableItemsLimitedDrag"
+        "anchor": {
+            "MouseMoveResetAnchor": "MouseMoveReset"
         },
-        "post_delay": 0,
-        "rate_limit": 0
-    },
-    "StashBackpackResetUsableItemsLimitedHitCount": {
-        "desc": "清空少量可用物品拖动次数",
-        "recognition": "DirectHit",
-        "action": "Custom",
-        "custom_action": "ClearHitCount",
-        "custom_action_param": {
-            "nodes": [
-                "StashBackpackUsableItemsLimitedDrag"
-            ]
-        }
+        "post_delay": 400, // 等待是否会出现背包已满提示
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack][Anchor]MouseMoveResetAnchor",
+            "StashBackpackUsableItemsStoreFull",
+            "StashBackpackUsableItemsLimitedDrag",
+            "StashBackpackSort"
+        ]
     }
 }

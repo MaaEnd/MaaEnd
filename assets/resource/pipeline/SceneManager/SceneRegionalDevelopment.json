@@ -111,6 +111,34 @@
             "Node.Recognition.Succeeded": "环境监测菜单未解锁"
         }
     },
+    "__ScenePrivateMenuRegionalDevelopmentWulingExclusionZoneRebuildingLocked": {
+        "desc": "重建禁区菜单未解锁",
+        "recognition": "And",
+        "all_of": [
+            "InRegionalDevelopmentWuling",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    752,
+                    500,
+                    485,
+                    150
+                ],
+                "expected": [
+                    "暂未解锁",
+                    "尚未解鎖",
+                    "Not Yet Unlocked",
+                    "未解放",
+                    "미해제"
+                ]
+            }
+        ],
+        "action": "Custom",
+        "custom_action": "FalseAction",
+        "focus": {
+            "Node.Recognition.Succeeded": "重建禁区菜单未解锁"
+        }
+    },
     "__ScenePrivateMenuRegionalDevelopmentView2EnterMenuRegionalDevelopment": {
         "desc": "从地区建设二级菜单退出到地区建设菜单",
         "recognition": "And",
@@ -166,8 +194,23 @@
         "rate_limit": 0,
         "next": [
             "__ScenePrivateAnyEnterMenuRegionalDevelopmentWulingSuccess",
-            "__ScenePrivateMenuRegionalDevelopmentAnyEnterMenuRegionalDevelopmentRegionChange"
+            "__ScenePrivateMenuRegionalDevelopmentAnyEnterMenuRegionalDevelopmentRegionChange",
+            "__ScenePrivateMenuRegionalDevelopmentWulingLocked"
         ]
+    },
+    "__ScenePrivateMenuRegionalDevelopmentWulingLocked": {
+        "desc": "武陵地区未解锁，当前在四号谷地",
+        "recognition": "And",
+        "all_of": [
+            "InRegionalDevelopmentValleyIV"
+        ],
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "FalseAction",
+        "post_delay": 0,
+        "focus": {
+            "Node.Recognition.Succeeded": "$task.SceneManager.focus.wuling_regional_development_locked"
+        }
     },
     "__ScenePrivateMenuRegionalDevelopmentAnyEnterMenuRegionalDevelopmentRegionChange": {
         "desc": "在地区建设菜单界面，进入更改地区界面",
@@ -594,6 +637,55 @@
             ]
         }
     },
+    "__ScenePrivateMenuRegionalDevelopmentWulingEnterExclusionZoneRebuilding": {
+        "desc": "在武陵地区建设界面，点击进入重建禁区",
+        "recognition": "And",
+        "all_of": [
+            "InRegionalDevelopmentWuling",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    752,
+                    500,
+                    485,
+                    150
+                ],
+                "expected": [
+                    "重建禁区",
+                    "重建禁區",
+                    "(?i)Exclusion\\s*Zone\\s*Rebuilding",
+                    "封鎖区域再建"
+                ]
+            }
+        ],
+        "box_index": 1,
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "__ScenePrivateMenuRegionalDevelopmentWulingEnterExclusionZoneRebuildingSuccess"
+        ]
+    },
+    "__ScenePrivateMenuRegionalDevelopmentWulingEnterExclusionZoneRebuildingSuccess": {
+        "desc": "在武陵地区建设界面，点击进入重建禁区成功",
+        "recognition": "And",
+        "all_of": [
+            "InRegionalDevelopmentWulingExclusionZoneRebuilding"
+        ],
+        "pre_wait_freezes": {
+            "time": 100,
+            "target": [
+                -400,
+                0,
+                400,
+                0
+            ],
+            "threshold": 0.95
+        },
+        "pre_delay": 0,
+        "post_delay": 0
+    },
     "__ScenePrivateMenuRegionalDevelopmentValleyIVEnterOverview": {
         "desc": "在四号谷地地区建设界面，进入事务总览界面",
         "recognition": "And",
@@ -604,7 +696,7 @@
         "pre_delay": 0,
         "action": "Click",
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateMenuRegionalDevelopmentValleyIVEnterOverviewSuccess"
         ]
@@ -621,8 +713,7 @@
             "target": "__ScenePrivateMenuRegionalOverviewFullRegion"
         },
         "pre_delay": 0,
-        "post_delay": 0,
-        "rate_limit": 0
+        "post_delay": 0
     },
     "__ScenePrivateMenuRegionalDevelopmentWulingEnterOverview": {
         "desc": "在武陵地区建设界面，进入事务总览界面",
@@ -634,7 +725,7 @@
         "pre_delay": 0,
         "action": "Click",
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateMenuRegionalDevelopmentWulingEnterOverviewSuccess"
         ]
@@ -651,7 +742,6 @@
             "target": "__ScenePrivateMenuRegionalOverviewFullRegion"
         },
         "pre_delay": 0,
-        "post_delay": 0,
-        "rate_limit": 0
+        "post_delay": 0
     }
 }

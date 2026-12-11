@@ -28,7 +28,7 @@ struct NaviParam
     // 为真时实时定位换算到 navmesh 基础像素坐标
     bool normalize_position_via_navmesh = false;
     bool zipline_enabled = false;
-    // 伪匿名账号标识, 滑索记录先按它隔离再按地图筛选, 为空则不用滑索
+    // 掩码账号标识, 滑索记录先按它隔离再按地图筛选, 为空则不用滑索
     std::string zipline_account_id;
     // 展开前的作者路线, path 是展开后的
     std::vector<Waypoint> authored_path;
@@ -39,6 +39,17 @@ struct NaviParam
     std::vector<std::string> rope_interact_text;
     // 本次导航中认不出提示的升降索底端 uid, 后续规划不再选
     std::vector<uint32_t> rope_off;
+    bool boat_enabled = true;
+    std::vector<std::string> boat_call_text;
+    // 本次导航中不可用的竹筏实体 uid, 后续规划不再选
+    std::vector<uint32_t> boat_off;
+    bool lifter_enabled = true;
+    std::vector<std::string> lifter_call_text;
+    // 本次导航中不可用的升降梯实体 uid, 后续规划不再选
+    std::vector<uint32_t> lifter_off;
+    bool jump_pad_enabled = true;
+    // 本次导航中不可用的跳台实体 uid, 后续规划不再选
+    std::vector<uint32_t> jump_pad_off;
 };
 
 } // namespace mapnavigator

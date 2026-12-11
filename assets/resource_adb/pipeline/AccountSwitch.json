@@ -1,0 +1,15 @@
+{
+    // ADB 登出确认弹窗比 PC 低，确认按钮位于 y≈437~459，下移 ROI 避免截断模板
+    "__AccountSwitchLogoutConfirmButton": {
+        "recognition": {
+            "param": {
+                "roi": [
+                    350,
+                    400,
+                    550,
+                    120
+                ]
+            }
+        }
+    }
+}

@@ -89,7 +89,8 @@
                         "GotoTriggerPointSetAnchor_WLYinglungPass",
                         "GotoTriggerPointSetAnchor_WLNorthWulingExclusionZone",
                         "GotoTriggerPointSetAnchor_WLSnowyForest",
-                        "GotoTriggerPointSetAnchor_WLSisPainting"
+                        "GotoTriggerPointSetAnchor_WLSisPainting",
+                        "GotoTriggerPointSetAnchor_WLOldDam"
                     ],
                     "continue": false,
                     "strict": true,
@@ -202,6 +203,7 @@
                         "GotoTriggerPointMaybeTeleport_VFTheHub",
                         "GotoTriggerPointMaybeTeleport_WLMarkerStone",
                         "GotoTriggerPointMaybeTeleport_WLNorthWulingExclusionZone",
+                        "GotoTriggerPointMaybeTeleport_WLOldDam",
                         "GotoTriggerPointMaybeTeleport_WLQingboStockade",
                         "GotoTriggerPointMaybeTeleport_WLSisPainting",
                         "GotoTriggerPointMaybeTeleport_WLSnowyForest",
@@ -362,8 +364,13 @@
             "type": "And",
             "param": {
                 "all_of": [
-                    "AutoEssenceEngraveCondition1Matched",
-                    "AutoEssenceEngraveCondition2Matched"
+                    "__AutoEssenceEngraveConditionRowHighlightColor",
+                    "AutoEssenceEngraveCondition1Base_s1_1",
+                    "AutoEssenceEngraveCondition1Base_s1_2",
+                    "AutoEssenceEngraveCondition1Base_s1_3",
+                    "AutoEssenceEngraveCondition1Base_s1_4",
+                    "AutoEssenceEngraveCondition1Base_s1_5",
+                    "AutoEssenceEngraveCondition2OCR"
                 ]
             }
         },
@@ -378,15 +385,17 @@
             "Node.Recognition.Succeeded": "✅预刻写条件正确"
         }
     },
-    "__AutoEssenceEngraveCondition1HighlightColor": {
-        "desc": "预刻写基础条件高亮颜色",
+    // 预刻写条件行会随两段文字长度整体左右挪动，两段之间没有固定分界，
+    // 因此整行一起找高亮、一起 OCR，靠 expected 子串区分条件 1 和条件 2。
+    "__AutoEssenceEngraveConditionRowHighlightColor": {
+        "desc": "预刻写条件整行高亮范围",
         "recognition": {
             "type": "ColorMatch",
             "param": {
                 "roi": [
                     820,
                     545,
-                    286,
+                    410,
                     97
                 ],
                 "method": 40,
@@ -404,56 +413,13 @@
             }
         }
     },
-    "__AutoEssenceEngraveCondition2HighlightColor": {
-        "desc": "预刻写附加/武器条件高亮颜色",
-        "recognition": {
-            "type": "ColorMatch",
-            "param": {
-                "roi": [
-                    1066,
-                    546,
-                    162,
-                    103
-                ],
-                "method": 40,
-                "lower": [
-                    37,
-                    140,
-                    140
-                ],
-                "upper": [
-                    38,
-                    200,
-                    230
-                ],
-                "count": 50
-            }
-        }
-    },
-    "AutoEssenceEngraveCondition1Matched": {
-        "desc": "预刻写条件 1：高亮颜色 + 五项基础属性（默认 OCR 全部，勾选后收窄）",
-        "recognition": {
-            "type": "And",
-            "param": {
-                "all_of": [
-                    "__AutoEssenceEngraveCondition1HighlightColor",
-                    "AutoEssenceEngraveCondition1Base_s1_1",
-                    "AutoEssenceEngraveCondition1Base_s1_2",
-                    "AutoEssenceEngraveCondition1Base_s1_3",
-                    "AutoEssenceEngraveCondition1Base_s1_4",
-                    "AutoEssenceEngraveCondition1Base_s1_5"
-                ]
-            }
-        }
-    },
     "AutoEssenceEngraveCondition1Base_s1_1": {
         "desc": "预刻写条件 1：基础属性 s1_1（默认识别全部文字）",
         "recognition": {
             "type": "OCR",
             "param": {
-                "roi": "__AutoEssenceEngraveCondition1HighlightColor",
+                "roi": "__AutoEssenceEngraveConditionRowHighlightColor",
                 "expected": [
-                    // @i18n-skip
                     ""
                 ],
                 "only_rec": true
@@ -465,9 +431,8 @@
         "recognition": {
             "type": "OCR",
             "param": {
-                "roi": "__AutoEssenceEngraveCondition1HighlightColor",
+                "roi": "__AutoEssenceEngraveConditionRowHighlightColor",
                 "expected": [
-                    // @i18n-skip
                     ""
                 ],
                 "only_rec": true
@@ -479,9 +444,8 @@
         "recognition": {
             "type": "OCR",
             "param": {
-                "roi": "__AutoEssenceEngraveCondition1HighlightColor",
+                "roi": "__AutoEssenceEngraveConditionRowHighlightColor",
                 "expected": [
-                    // @i18n-skip
                     ""
                 ],
                 "only_rec": true
@@ -493,9 +457,8 @@
         "recognition": {
             "type": "OCR",
             "param": {
-                "roi": "__AutoEssenceEngraveCondition1HighlightColor",
+                "roi": "__AutoEssenceEngraveConditionRowHighlightColor",
                 "expected": [
-                    // @i18n-skip
                     ""
                 ],
                 "only_rec": true
@@ -507,24 +470,11 @@
         "recognition": {
             "type": "OCR",
             "param": {
-                "roi": "__AutoEssenceEngraveCondition1HighlightColor",
+                "roi": "__AutoEssenceEngraveConditionRowHighlightColor",
                 "expected": [
-                    // @i18n-skip
                     ""
                 ],
                 "only_rec": true
-            }
-        }
-    },
-    "AutoEssenceEngraveCondition2Matched": {
-        "desc": "预刻写条件 2：高亮颜色 + 对应文字",
-        "recognition": {
-            "type": "And",
-            "param": {
-                "all_of": [
-                    "__AutoEssenceEngraveCondition2HighlightColor",
-                    "AutoEssenceEngraveCondition2OCR"
-                ]
             }
         }
     },
@@ -533,9 +483,8 @@
         "recognition": {
             "type": "OCR",
             "param": {
-                "roi": "__AutoEssenceEngraveCondition2HighlightColor",
+                "roi": "__AutoEssenceEngraveConditionRowHighlightColor",
                 "expected": [
-                    // @i18n-skip
                     ""
                 ],
                 "replace": [
@@ -837,7 +786,6 @@
                     540
                 ],
                 "expected": [
-                    // @i18n-skip
                     "a^"
                 ],
                 "replace": [
@@ -1030,7 +978,6 @@
                     200
                 ],
                 "expected": [
-                    // @i18n-skip
                     "当前未进行基质预刻写",
                     "目前未預刻寫基質",
                     "(?i)No\\s*essence\\s*pre\\s*-?\\s*engraving",
@@ -1062,7 +1009,6 @@
                     1280,
                     200
                 ],
-                // @i18n-skip
                 "expected": [
                     "当前理智不足",
                     "目前理智不足",
@@ -1090,7 +1036,6 @@
                     1280,
                     200
                 ],
-                // @i18n-skip
                 "expected": [
                     "当前理智不足",
                     "目前理智不足",
@@ -1141,7 +1086,6 @@
                     1280,
                     200
                 ],
-                // @i18n-skip
                 "expected": [
                     "当前理智不足",
                     "目前理智不足",
@@ -1282,7 +1226,11 @@
         "action": {
             "type": "Custom",
             "param": {
-                "custom_action": "AutoAltClickAction"
+                "custom_action": "RepeatUntilNotFoundAction",
+                "custom_action_param": {
+                    "custom_action": "AutoAltClickAction",
+                    "wait_node": "AutoEssenceClickObtainButtonRecheck"
+                }
             }
         },
         "next": [
@@ -1473,7 +1421,9 @@
         "post_delay": 1000,
         "next": [
             "AutoEssenceLowSp",
-            "EssenceFilterAfterBattleStart"
+            "EssenceFilterAfterBattleStart",
+            // 战后筛选未开启（随机、地区模式）时直接离开战利品界面
+            "EssenceFilterAfterBattleExit"
         ],
         "on_error": [
             "EssenceFilterAfterBattleFailed"
@@ -1594,7 +1544,8 @@
         "post_delay": 1000,
         "next": [
             "AutoEssenceLowSpFallbackLowSp",
-            "EssenceFilterAfterBattleStart"
+            "EssenceFilterAfterBattleStart",
+            "EssenceFilterAfterBattleExit"
         ],
         "on_error": [
             "EssenceFilterAfterBattleFailed"
@@ -1669,7 +1620,8 @@
         }
     },
     "AutoEssenceAfterBattleRunEndLootReport": {
-        "desc": "战后筛选整次任务汇总：EssenceFilterFinishAction；max_hit=1 全任务仅输出一次；须由父节点以 [JumpBack] 引用以便继续后续结束流程或体力不足 StopTask",
+        "desc": "战后筛选整次任务汇总：EssenceFilterFinishAction；max_hit=1 全任务仅输出一次；须由父节点以 [JumpBack] 引用以便继续后续结束流程或体力不足 StopTask；默认关闭，只有目标模式开启",
+        "enabled": false,
         "max_hit": 1,
         "pre_delay": 0,
         "action": {

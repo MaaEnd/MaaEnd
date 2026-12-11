@@ -574,7 +574,16 @@ double authored_snap_radius(const json::value& custom_action_param, const NaviPa
     return fallback;
 }
 
-NaviParam build_navi_param(const json::value& custom_action_param, const NaviParamInput& input)
+struct NaviTransitInput
+{
+    bool boat_ = true;
+    bool lifter_ = true;
+    bool jump_pad_ = true;
+
+    MEO_FROMJSON(MEO_OPT MEO_KEY("boat") boat_, MEO_OPT MEO_KEY("lifter") lifter_, MEO_OPT MEO_KEY("jump_pad") jump_pad_)
+};
+
+NaviParam build_navi_param(const json::value& custom_action_param, const NaviParamInput& input, const NaviTransitInput& transit)
 {
     NaviParam param;
     param.map_name = input.map_name_;
@@ -584,6 +593,9 @@ NaviParam build_navi_param(const json::value& custom_action_param, const NaviPar
     param.enable_sprint = input.enable_sprint_;
     param.enable_local_driver = input.enable_local_driver_;
     param.zipline_enabled = input.zip_;
+    param.boat_enabled = transit.boat_;
+    param.lifter_enabled = transit.lifter_;
+    param.jump_pad_enabled = transit.jump_pad_;
     param.enable_bootstrap_navmesh = input.enable_bootstrap_navmesh_;
     param.navmesh_file = authored_navmesh_file(custom_action_param, input, param.navmesh_file);
     param.navmesh_snap_radius = authored_snap_radius(custom_action_param, input, param.navmesh_snap_radius);
@@ -955,13 +967,14 @@ bool append_parsed_waypoints(
 
 bool read_route_header(
     NaviParamInput* input,
+    NaviTransitInput* transit,
     NaviInteractSpec* route_interact,
     NaviFindSpec* route_find,
     const json::value& custom_action_param,
     const std::string& caller_name_text)
 {
     std::string error_key;
-    if (!input->from_json(custom_action_param, error_key)) {
+    if (!input->from_json(custom_action_param, error_key) || !transit->from_json(custom_action_param, error_key)) {
         LogError << "Failed to deserialize " << caller_name_text << " param." << VAR(error_key) << VAR(custom_action_param);
         return false;
     }
@@ -1030,13 +1043,14 @@ bool TryParseNaviParam(NaviParam* out_param, const json::value& custom_action_pa
 {
     const std::string caller_name_text(caller_name);
     NaviParamInput input;
+    NaviTransitInput transit;
     NaviInteractSpec route_interact;
     NaviFindSpec route_find;
-    if (!read_route_header(&input, &route_interact, &route_find, custom_action_param, caller_name_text)) {
+    if (!read_route_header(&input, &transit, &route_interact, &route_find, custom_action_param, caller_name_text)) {
         return false;
     }
 
-    NaviParam param = build_navi_param(custom_action_param, input);
+    NaviParam param = build_navi_param(custom_action_param, input, transit);
     if (!append_route_waypoints(&param, custom_action_param, input, caller_name_text)
         || !apply_route_defaults(&param.path, route_interact, route_find, caller_name_text)) {
         return false;

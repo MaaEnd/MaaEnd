@@ -189,6 +189,186 @@ bool parse_ropes(std::vector<FieldsRopeRec>* recs, std::vector<FieldsLinkZone>* 
     return true;
 }
 
+// FBOT 段: 头 16 B, 区索引 zone_count × 12 B, 记录 count × 104 B
+constexpr size_t kBoatHeaderSize = 16;
+constexpr size_t kBoatZoneSize = 12;
+constexpr size_t kBoatRecSize = 104;
+constexpr uint16_t kBoatRecVersion = 1;
+
+bool parse_boats(std::vector<FieldsBoatRec>* recs, std::vector<FieldsLinkZone>* zones, const uint8_t* p, size_t len)
+{
+    if (len < kBoatHeaderSize) {
+        LogError << "Fields boat section is truncated." << VAR(len);
+        return false;
+    }
+    const uint32_t count = peek_u32(p);
+    const uint16_t ver = peek_u16(p + 4);
+    const uint32_t zone_count = peek_u32(p + 8);
+    if (ver != kBoatRecVersion) {
+        LogError << "Fields boat record version mismatch." << VAR(ver) << VAR(kBoatRecVersion);
+        return false;
+    }
+    const uint64_t want = kBoatHeaderSize + static_cast<uint64_t>(zone_count) * kBoatZoneSize + static_cast<uint64_t>(count) * kBoatRecSize;
+    if (want != len) {
+        LogError << "Fields boat section size does not match its record count." << VAR(len) << VAR(want);
+        return false;
+    }
+    const uint8_t* zp = p + kBoatHeaderSize;
+    const uint8_t* rp = zp + static_cast<size_t>(zone_count) * kBoatZoneSize;
+    zones->resize(zone_count);
+    for (uint32_t i = 0; i < zone_count; ++i) {
+        const uint8_t* e = zp + static_cast<size_t>(i) * kBoatZoneSize;
+        FieldsLinkZone& z = (*zones)[i];
+        z.zone_id = peek_u16(e);
+        z.first = peek_u32(e + 4);
+        z.len = peek_u32(e + 8);
+        if (z.first > count || z.len > count - z.first) {
+            LogError << "Fields boat zone index is out of bounds." << VAR(z.zone_id) << VAR(z.first) << VAR(z.len) << VAR(count);
+            return false;
+        }
+    }
+    recs->resize(count);
+    for (uint32_t i = 0; i < count; ++i) {
+        const uint8_t* e = rp + static_cast<size_t>(i) * kBoatRecSize;
+        FieldsBoatRec& r = (*recs)[i];
+        r.raft_uid = peek_u32(e);
+        r.dock_from_uid = peek_u32(e + 4);
+        r.dock_to_uid = peek_u32(e + 8);
+        r.flags = peek_u32(e + 12);
+        r.from_shore = peek_link_side(e + 16);
+        r.to_shore = peek_link_side(e + 40);
+        r.board_shore_x = peek_f32(e + 64);
+        r.board_shore_y = peek_f32(e + 68);
+        r.board_anchor_x = peek_f32(e + 72);
+        r.board_anchor_y = peek_f32(e + 76);
+        r.arrive_anchor_x = peek_f32(e + 80);
+        r.arrive_anchor_y = peek_f32(e + 84);
+        r.disembark_deck_x = peek_f32(e + 88);
+        r.disembark_deck_y = peek_f32(e + 92);
+        r.cost_px = peek_f32(e + 96);
+        r.ride_s = peek_f32(e + 100);
+    }
+    return true;
+}
+
+// FLFT 段: 头 16 B, 区索引 zone_count × 12 B, 记录 count × 120 B
+constexpr size_t kLifterHeaderSize = 16;
+constexpr size_t kLifterZoneSize = 12;
+constexpr size_t kLifterRecSize = 120;
+constexpr uint16_t kLifterRecVersion = 2;
+
+bool parse_lifters(std::vector<FieldsLifterRec>* recs, std::vector<FieldsLinkZone>* zones, const uint8_t* p, size_t len)
+{
+    if (len < kLifterHeaderSize) {
+        LogError << "Fields lifter section is truncated." << VAR(len);
+        return false;
+    }
+    const uint32_t count = peek_u32(p);
+    const uint16_t ver = peek_u16(p + 4);
+    const uint32_t zone_count = peek_u32(p + 8);
+    if (ver != kLifterRecVersion) {
+        LogError << "Fields lifter record version mismatch." << VAR(ver) << VAR(kLifterRecVersion);
+        return false;
+    }
+    const uint64_t want =
+        kLifterHeaderSize + static_cast<uint64_t>(zone_count) * kLifterZoneSize + static_cast<uint64_t>(count) * kLifterRecSize;
+    if (want != len) {
+        LogError << "Fields lifter section size does not match its record count." << VAR(len) << VAR(want);
+        return false;
+    }
+    const uint8_t* zp = p + kLifterHeaderSize;
+    const uint8_t* rp = zp + static_cast<size_t>(zone_count) * kLifterZoneSize;
+    zones->resize(zone_count);
+    for (uint32_t i = 0; i < zone_count; ++i) {
+        const uint8_t* e = zp + static_cast<size_t>(i) * kLifterZoneSize;
+        FieldsLinkZone& z = (*zones)[i];
+        z.zone_id = peek_u16(e);
+        z.first = peek_u32(e + 4);
+        z.len = peek_u32(e + 8);
+        if (z.first > count || z.len > count - z.first) {
+            LogError << "Fields lifter zone index is out of bounds." << VAR(z.zone_id) << VAR(z.first) << VAR(z.len) << VAR(count);
+            return false;
+        }
+    }
+    recs->resize(count);
+    for (uint32_t i = 0; i < count; ++i) {
+        const uint8_t* e = rp + static_cast<size_t>(i) * kLifterRecSize;
+        FieldsLifterRec& r = (*recs)[i];
+        r.lifter_uid = peek_u32(e);
+        r.button_uid = peek_u32(e + 4);
+        r.flags = peek_u32(e + 8);
+        r.from_key = e[12];
+        r.to_key = e[13];
+        r.button_stand = peek_link_side(e + 16);
+        r.landing = peek_link_side(e + 40);
+        r.board_shore = peek_link_side(e + 64);
+        r.board_anchor_x = peek_f32(e + 88);
+        r.board_anchor_y = peek_f32(e + 92);
+        r.arrive_anchor_x = peek_f32(e + 96);
+        r.arrive_anchor_y = peek_f32(e + 100);
+        r.box_r_px = peek_f32(e + 104);
+        r.cost_px = peek_f32(e + 108);
+        r.call_s = peek_f32(e + 112);
+        r.ride_s = peek_f32(e + 116);
+    }
+    return true;
+}
+
+// FJMP 段: 头 16 B, 区索引 zone_count × 12 B, 记录 count × 72 B
+constexpr size_t kJumpPadHeaderSize = 16;
+constexpr size_t kJumpPadZoneSize = 12;
+constexpr size_t kJumpPadRecSize = 72;
+constexpr uint16_t kJumpPadRecVersion = 1;
+
+bool parse_jump_pads(std::vector<FieldsJumpPadRec>* recs, std::vector<FieldsLinkZone>* zones, const uint8_t* p, size_t len)
+{
+    if (len < kJumpPadHeaderSize) {
+        LogError << "Fields jump pad section is truncated." << VAR(len);
+        return false;
+    }
+    const uint32_t count = peek_u32(p);
+    const uint16_t ver = peek_u16(p + 4);
+    const uint32_t zone_count = peek_u32(p + 8);
+    if (ver != kJumpPadRecVersion) {
+        LogError << "Fields jump pad record version mismatch." << VAR(ver) << VAR(kJumpPadRecVersion);
+        return false;
+    }
+    const uint64_t want =
+        kJumpPadHeaderSize + static_cast<uint64_t>(zone_count) * kJumpPadZoneSize + static_cast<uint64_t>(count) * kJumpPadRecSize;
+    if (want != len) {
+        LogError << "Fields jump pad section size does not match its record count." << VAR(len) << VAR(want);
+        return false;
+    }
+    const uint8_t* zp = p + kJumpPadHeaderSize;
+    const uint8_t* rp = zp + static_cast<size_t>(zone_count) * kJumpPadZoneSize;
+    zones->resize(zone_count);
+    for (uint32_t i = 0; i < zone_count; ++i) {
+        const uint8_t* e = zp + static_cast<size_t>(i) * kJumpPadZoneSize;
+        FieldsLinkZone& z = (*zones)[i];
+        z.zone_id = peek_u16(e);
+        z.first = peek_u32(e + 4);
+        z.len = peek_u32(e + 8);
+        if (z.first > count || z.len > count - z.first) {
+            LogError << "Fields jump pad zone index is out of bounds." << VAR(z.zone_id) << VAR(z.first) << VAR(z.len) << VAR(count);
+            return false;
+        }
+    }
+    recs->resize(count);
+    for (uint32_t i = 0; i < count; ++i) {
+        const uint8_t* e = rp + static_cast<size_t>(i) * kJumpPadRecSize;
+        FieldsJumpPadRec& r = (*recs)[i];
+        r.pad_uid = peek_u32(e);
+        r.pad_stand = peek_link_side(e + 4);
+        r.landing = peek_link_side(e + 28);
+        r.pad_anchor_x = peek_f32(e + 52);
+        r.pad_anchor_y = peek_f32(e + 56);
+        r.landing_x = peek_f32(e + 60);
+        r.landing_y = peek_f32(e + 64);
+        r.cost_px = peek_f32(e + 68);
+    }
+    return true;
+}
+
 // FOPN 段: 头 16 B, 区索引 zone_count × 12 B, 记录 count × 16 B, 区内按 (gy, gx, h 位模式) 升序
 constexpr size_t kOpenHeaderSize = 16;
 constexpr size_t kOpenZoneSize = 12;
@@ -493,6 +673,27 @@ bool LoadFieldsPack(FieldsPack* pack, const std::filesystem::path& path, const B
             return false;
         }
     }
+    pack->boats.clear();
+    pack->boat_zones.clear();
+    if (const auto it = secs.find("FBOT"); it != secs.end()) {
+        if (!parse_boats(&pack->boats, &pack->boat_zones, it->second.p, it->second.len)) {
+            return false;
+        }
+    }
+    pack->lifters.clear();
+    pack->lifter_zones.clear();
+    if (const auto it = secs.find("FLFT"); it != secs.end()) {
+        if (!parse_lifters(&pack->lifters, &pack->lifter_zones, it->second.p, it->second.len)) {
+            return false;
+        }
+    }
+    pack->jump_pads.clear();
+    pack->jump_pad_zones.clear();
+    if (const auto it = secs.find("FJMP"); it != secs.end()) {
+        if (!parse_jump_pads(&pack->jump_pads, &pack->jump_pad_zones, it->second.p, it->second.len)) {
+            return false;
+        }
+    }
     const Sec con = secs["FCON"];
     const std::vector<uint8_t> want = expected_const();
     if (con.len != kConstSize || std::memcmp(con.p, want.data(), kConstSize) != 0) {
@@ -657,6 +858,38 @@ std::span<const FieldsRopeRec> FieldsRopesOfZone(const FieldsPack& pack, uint16_
     for (const FieldsLinkZone& z : pack.rope_zones) {
         if (z.zone_id == zone_id) {
             return z.len == 0 ? std::span<const FieldsRopeRec> {} : std::span<const FieldsRopeRec>(pack.ropes.data() + z.first, z.len);
+        }
+    }
+    return {};
+}
+
+std::span<const FieldsBoatRec> FieldsBoatsOfZone(const FieldsPack& pack, uint16_t zone_id)
+{
+    for (const FieldsLinkZone& z : pack.boat_zones) {
+        if (z.zone_id == zone_id) {
+            return z.len == 0 ? std::span<const FieldsBoatRec> {} : std::span<const FieldsBoatRec>(pack.boats.data() + z.first, z.len);
+        }
+    }
+    return {};
+}
+
+std::span<const FieldsLifterRec> FieldsLiftersOfZone(const FieldsPack& pack, uint16_t zone_id)
+{
+    for (const FieldsLinkZone& z : pack.lifter_zones) {
+        if (z.zone_id == zone_id) {
+            return z.len == 0 ? std::span<const FieldsLifterRec> {}
+                              : std::span<const FieldsLifterRec>(pack.lifters.data() + z.first, z.len);
+        }
+    }
+    return {};
+}
+
+std::span<const FieldsJumpPadRec> FieldsJumpPadsOfZone(const FieldsPack& pack, uint16_t zone_id)
+{
+    for (const FieldsLinkZone& z : pack.jump_pad_zones) {
+        if (z.zone_id == zone_id) {
+            return z.len == 0 ? std::span<const FieldsJumpPadRec> {}
+                              : std::span<const FieldsJumpPadRec>(pack.jump_pads.data() + z.first, z.len);
         }
     }
     return {};
@@ -866,4 +1099,4 @@ bool LoadFieldsZone(FieldsZone* out, const FieldsPack& pack, const FieldsZoneDir
     return true;
 }
 
-}
+} // namespace navmesh::recast

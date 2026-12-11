@@ -1,0 +1,105 @@
+{
+    "InnkeepingMain": {
+        "desc": "客栈经营入口",
+        "enabled": true,
+        "max_hit": 1,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "YuanyuanManorEnterMenuInnkeeping"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "next": [
+            "InnkeepingPatronInsufficient",
+            "InnkeepingResetListComplete"
+        ]
+    },
+    "InnkeepingPatronInsufficient": {
+        "desc": "判断客源不足，结束客栈经营",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "ExpressionRecognition",
+                "custom_recognition_param": {
+                    "expression": "{InnkeepingPatronCount}<60"
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "InnkeepingMain": {
+                            "enabled": false
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "focus": {
+            "Node.Action.Starting": "$task.YuanyuanManor.focus.patronage_insufficient"
+        }
+    },
+    "InnkeepingResetListComplete": {
+        "desc": "重置所有 ListComplete 识别的 ready 状态",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "InnkeepingThemeListComplete": {
+                            "attach": {
+                                "ready": false
+                            }
+                        },
+                        "InnkeepingMenuFilterListComplete": {
+                            "attach": {
+                                "ready": false
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "next": [
+            "InnkeepingResetMaxHit"
+        ]
+    },
+    "InnkeepingResetMaxHit": {
+        "desc": "重置所有子任务内的 max_hit",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "InnkeepingMenuSwitchTabEntree",
+                        "InnkeepingMenuSwitchTabSide",
+                        "InnkeepingMenuSwitchTabDessert",
+                        "InnkeepingMenuSwitchTabSoup",
+                        "InnkeepingMenuSwitchTabDrinks"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "next": [
+            "InnkeepingThemeScan"
+        ]
+    }
+}

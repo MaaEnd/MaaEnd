@@ -121,22 +121,19 @@
                             "enabled": true
                         }
                     }
+                },
+                {
+                    "name": "WLOldDam",
+                    "label": "$global.region.OldDam",
+                    "pipeline_override": {
+                        "GotoTriggerPointSetAnchor_WLOldDam": {
+                            "enabled": true
+                        }
+                    }
                 }
             ],
             "default_case": [
-                "VFTheHub",
-                "VFOriginiumSciencePark",
-                "VFOriginLodespring",
-                "VFPowerPlateau",
-                "WLWulingCity",
-                "WLQingboStockade",
-                "WLMarkerStone",
-                "WLTestArea",
-                "WLSwordVaultDale",
-                "WLYinglungPass",
-                "WLNorthWulingExclusionZone",
-                "WLSnowyForest",
-                "WLSisPainting"
+                "VFTheHub"
             ]
         }
     }

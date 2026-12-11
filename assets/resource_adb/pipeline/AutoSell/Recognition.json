@@ -1,10 +1,11 @@
 {
     // 移动端画面缩放后黄色竖条的蓝色通道在 10~15 之间，PC 的上限 10 只剩零星像素
+    // 区域只框名字前的黄色竖条那一列，不含头像，避免黄色头像被当成竖条而点偏
     "AutoSellFriendsPricesExpectedGoToHighlightRecognition": {
         "roi_offset": [
-            -394,
+            -316,
             -29,
-            136,
+            -4,
             55
         ],
         "upper": [

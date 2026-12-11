@@ -11,18 +11,6 @@
             "SeizeDeliveryJobsEnterValleyIVJobList"
         ]
     },
-    "SeizeDeliveryJobsGuard": {
-        "desc": "自动送委托的风险知悉拦截节点（此节点在 tasks 中跟随全自动送货选项默认开启）",
-        "enabled": false,
-        "recognition": "DirectHit",
-        "pre_delay": 0,
-        "action": "Custom",
-        "custom_action": "FalseAction",
-        "post_delay": 0,
-        "focus": {
-            "Node.Recognition.Succeeded": "您需要同意知悉可能的后果才能使用自动走路送货功能"
-        }
-    },
     "SeizeDeliveryJobsCheckOngoingJob": {
         "desc": "任务入口门控：开始执行任务时确认身上是否已有送货委托，再决定抢单还是走后处理",
         "pre_delay": 0,

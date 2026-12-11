@@ -57,6 +57,7 @@ MaaEnd 基于 [MaaFramework](https://github.com/MaaXYZ/MaaFramework)，主体流
 | IconRecognition | C++ 物品图标识别、固定 ROI 和 Maa Custom Recognition | [components/icon-recognition.md](./components/icon-recognition.md) |
 | IMS | 物品管理系统：A2 同步 / A1 加减 / A3 累加 / A4 设值，R1 数量 / R2 就绪 | [components/ims.md](./components/ims.md) |
 | EveryNthHit / EveryNthHitReset | 每 N 次评估命中一次 / 清零计数 | [custom.md](./custom.md) |
+| RunOnce / RunOnceReset | 整个运行只命中一次 / 重置后再命中一次 | [custom.md](./custom.md) |
 
 ## 任务维护文档
 

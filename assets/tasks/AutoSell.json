@@ -19,23 +19,78 @@
                 "Win32-Front"
             ],
             "option": [
+                "AutoSellIgnoreTicketCap",
                 "AutoSellValleyIV",
                 "AutoSellWuling",
-                "AutoSellPriceType",
-                "AutoSellMaxSellQuantity"
+                "AutoSellPriceType"
             ]
         }
     ],
     "option": {
+        "AutoSellIgnoreTicketCap": {
+            "type": "switch",
+            "label": "$option.AutoSellIgnoreTicketCap.label",
+            "description": "$option.AutoSellIgnoreTicketCap.description",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        // 不再拦下「调度券已达上限」的地区与物资
+                        "AutoSellTicketValleyIVOverflow": {
+                            "enabled": false
+                        },
+                        "AutoSellTicketWulingOverflow": {
+                            "enabled": false
+                        },
+                        // 上限不再从游戏采集，清 0 的动作改写成 JS 安全整数上限，分档链就会按库存全量出售
+                        "AutoSellScanValleyIVTicketCap": {
+                            "enabled": false
+                        },
+                        "AutoSellScanWulingTicketCap": {
+                            "enabled": false
+                        },
+                        "AutoSellScanValleyIVClearCap": {
+                            "action": {
+                                "type": "Custom",
+                                "param": {
+                                    "custom_action": "SetItemQuantity",
+                                    "custom_action_param": {
+                                        "item": "scratch_autosell_ticket_cap",
+                                        // 2^53-1 是 JS 能精确表示的最大整数，视为无限上限；
+                                        // int64 上限 9223372036854775807 经前端 JSON 往返会被舍入成 2^63，Go 侧 int 解析随即溢出
+                                        "value": 9007199254740991
+                                    }
+                                }
+                            }
+                        },
+                        "AutoSellScanWulingClearCap": {
+                            "action": {
+                                "type": "Custom",
+                                "param": {
+                                    "custom_action": "SetItemQuantity",
+                                    "custom_action_param": {
+                                        "item": "scratch_autosell_ticket_cap",
+                                        // 2^53-1 是 JS 能精确表示的最大整数，视为无限上限；
+                                        // int64 上限 9223372036854775807 经前端 JSON 往返会被舍入成 2^63，Go 侧 int 解析随即溢出
+                                        "value": 9007199254740991
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "No"
+                }
+            ],
+            "default_case": "No"
+        },
         "AutoSellValleyIV": {
             "type": "switch",
             "label": "$global.region.ValleyIV",
             "cases": [
                 {
                     "name": "Yes",
-                    "option": [
-                        "AutoSellTicketOverflowValleyIV"
-                    ],
                     "pipeline_override": {
                         "AutoSellScanValleyIVMain": {
                             "enabled": true
@@ -65,9 +120,6 @@
             "cases": [
                 {
                     "name": "Yes",
-                    "option": [
-                        "AutoSellTicketOverflowWuling"
-                    ],
                     "pipeline_override": {
                         "AutoSellScanWulingMain": {
                             "enabled": true
@@ -111,68 +163,6 @@
                 }
             ],
             "default_case": "AutoSellPriceTypePerCategory"
-        },
-        "AutoSellTicketOverflowValleyIV": {
-            "type": "input",
-            "label": "$option.AutoSellTicketOverflow.label",
-            "inputs": [
-                {
-                    "name": "AutoSellTicketOverflowValleyIVValue",
-                    "label": "$option.inputs.AutoSellTicketOverflowValue.label",
-                    "default": "30000000",
-                    "pipeline_type": "int",
-                    "verify": "^\\d+$"
-                }
-            ],
-            "pipeline_override": {
-                "AutoSellTicketValleyIVOverflow": {
-                    "custom_recognition_param": {
-                        "expression": "{AutoSellTicketOverflowValleyIVValue} < {AutoSellOwnTicketCountRecognition}",
-                        "focus_matched_resolved_expression": true
-                    }
-                }
-            }
-        },
-        "AutoSellTicketOverflowWuling": {
-            "type": "input",
-            "label": "$option.AutoSellTicketOverflow.label",
-            "inputs": [
-                {
-                    "name": "AutoSellTicketOverflowWulingValue",
-                    "label": "$option.inputs.AutoSellTicketOverflowValue.label",
-                    "default": "30000000",
-                    "pipeline_type": "int",
-                    "verify": "^\\d+$"
-                }
-            ],
-            "pipeline_override": {
-                "AutoSellTicketWulingOverflow": {
-                    "custom_recognition_param": {
-                        "expression": "{AutoSellTicketOverflowWulingValue} < {AutoSellOwnTicketCountRecognition}",
-                        "focus_matched_resolved_expression": true
-                    }
-                }
-            }
-        },
-        "AutoSellMaxSellQuantity": {
-            "type": "input",
-            "label": "$option.AutoSellMaxSellQuantity.label",
-            "inputs": [
-                {
-                    "name": "AutoSellMaxSellQuantityValue",
-                    "label": "$option.AutoSellMaxSellQuantity.inputs.AutoSellMaxSellQuantityValue.label",
-                    "default": "320",
-                    "pipeline_type": "int",
-                    "verify": "^[1-9]\\d{0,17}$"
-                }
-            ],
-            "pipeline_override": {
-                "AutoSellFriendsPricesExpectedBuySlide": {
-                    "attach": {
-                        "TargetQuantity": "{AutoSellMaxSellQuantityValue}"
-                    }
-                }
-            }
         },
         "AutoSellPriceGlobal": {
             "type": "input",

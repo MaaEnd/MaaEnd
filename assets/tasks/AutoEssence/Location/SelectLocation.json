@@ -9,8 +9,7 @@
                     "name": "VFTheHub",
                     "label": "$global.region.TheHub",
                     "option": [
-                        "AutoEssenceLocationSlot1",
-                        "AutoEssenceLocationSecondary_VFTheHub"
+                        "AutoEssenceUseEngraveTicket_VFTheHub"
                     ],
                     "pipeline_override": {
                         "GotoTriggerPointSetAnchor_VFTheHub": {
@@ -22,8 +21,7 @@
                     "name": "VFOriginiumSciencePark",
                     "label": "$global.region.OriginiumSciencePark",
                     "option": [
-                        "AutoEssenceLocationSlot1",
-                        "AutoEssenceLocationSecondary_VFOriginiumSciencePark"
+                        "AutoEssenceUseEngraveTicket_VFOriginiumSciencePark"
                     ],
                     "pipeline_override": {
                         "GotoTriggerPointSetAnchor_VFOriginiumSciencePark": {
@@ -35,8 +33,7 @@
                     "name": "VFOriginLodespring",
                     "label": "$global.region.OriginLodespring",
                     "option": [
-                        "AutoEssenceLocationSlot1",
-                        "AutoEssenceLocationSecondary_VFOriginLodespring"
+                        "AutoEssenceUseEngraveTicket_VFOriginLodespring"
                     ],
                     "pipeline_override": {
                         "GotoTriggerPointSetAnchor_VFOriginLodespring": {
@@ -48,8 +45,7 @@
                     "name": "VFPowerPlateau",
                     "label": "$global.region.PowerPlateau",
                     "option": [
-                        "AutoEssenceLocationSlot1",
-                        "AutoEssenceLocationSecondary_VFPowerPlateau"
+                        "AutoEssenceUseEngraveTicket_VFPowerPlateau"
                     ],
                     "pipeline_override": {
                         "GotoTriggerPointSetAnchor_VFPowerPlateau": {
@@ -61,8 +57,7 @@
                     "name": "WLWulingCity",
                     "label": "$global.region.WulingCity",
                     "option": [
-                        "AutoEssenceLocationSlot1",
-                        "AutoEssenceLocationSecondary_WLWulingCity"
+                        "AutoEssenceUseEngraveTicket_WLWulingCity"
                     ],
                     "pipeline_override": {
                         "GotoTriggerPointSetAnchor_WLWulingCity": {
@@ -74,8 +69,7 @@
                     "name": "WLQingboStockade",
                     "label": "$global.region.QingboStockade",
                     "option": [
-                        "AutoEssenceLocationSlot1",
-                        "AutoEssenceLocationSecondary_WLQingboStockade"
+                        "AutoEssenceUseEngraveTicket_WLQingboStockade"
                     ],
                     "pipeline_override": {
                         "GotoTriggerPointSetAnchor_WLQingboStockade": {
@@ -87,8 +81,7 @@
                     "name": "WLMarkerStone",
                     "label": "$global.region.MarkerStone",
                     "option": [
-                        "AutoEssenceLocationSlot1",
-                        "AutoEssenceLocationSecondary_WLMarkerStone"
+                        "AutoEssenceUseEngraveTicket_WLMarkerStone"
                     ],
                     "pipeline_override": {
                         "GotoTriggerPointSetAnchor_WLMarkerStone": {
@@ -100,8 +93,7 @@
                     "name": "WLTestArea",
                     "label": "$global.region.TestArea",
                     "option": [
-                        "AutoEssenceLocationSlot1",
-                        "AutoEssenceLocationSecondary_WLTestArea"
+                        "AutoEssenceUseEngraveTicket_WLTestArea"
                     ],
                     "pipeline_override": {
                         "GotoTriggerPointSetAnchor_WLTestArea": {
@@ -113,8 +105,7 @@
                     "name": "WLSwordVaultDale",
                     "label": "$global.region.SwordVaultDale",
                     "option": [
-                        "AutoEssenceLocationSlot1",
-                        "AutoEssenceLocationSecondary_WLSwordVaultDale"
+                        "AutoEssenceUseEngraveTicket_WLSwordVaultDale"
                     ],
                     "pipeline_override": {
                         "GotoTriggerPointSetAnchor_WLSwordVaultDale": {
@@ -126,8 +117,7 @@
                     "name": "WLYinglungPass",
                     "label": "$global.region.YinglungPass",
                     "option": [
-                        "AutoEssenceLocationSlot1",
-                        "AutoEssenceLocationSecondary_WLYinglungPass"
+                        "AutoEssenceUseEngraveTicket_WLYinglungPass"
                     ],
                     "pipeline_override": {
                         "GotoTriggerPointSetAnchor_WLYinglungPass": {
@@ -139,8 +129,7 @@
                     "name": "WLNorthWulingExclusionZone",
                     "label": "$global.region.NorthWulingExclusionZone",
                     "option": [
-                        "AutoEssenceLocationSlot1",
-                        "AutoEssenceLocationSecondary_WLNorthWulingExclusionZone"
+                        "AutoEssenceUseEngraveTicket_WLNorthWulingExclusionZone"
                     ],
                     "pipeline_override": {
                         "GotoTriggerPointSetAnchor_WLNorthWulingExclusionZone": {
@@ -152,8 +141,7 @@
                     "name": "WLSnowyForest",
                     "label": "$global.region.SnowyForest",
                     "option": [
-                        "AutoEssenceLocationSlot1",
-                        "AutoEssenceLocationSecondary_WLSnowyForest"
+                        "AutoEssenceUseEngraveTicket_WLSnowyForest"
                     ],
                     "pipeline_override": {
                         "GotoTriggerPointSetAnchor_WLSnowyForest": {
@@ -165,11 +153,22 @@
                     "name": "WLSisPainting",
                     "label": "$global.region.SisPainting",
                     "option": [
-                        "AutoEssenceLocationSlot1",
-                        "AutoEssenceLocationSecondary_WLSisPainting"
+                        "AutoEssenceUseEngraveTicket_WLSisPainting"
                     ],
                     "pipeline_override": {
                         "GotoTriggerPointSetAnchor_WLSisPainting": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "WLOldDam",
+                    "label": "$global.region.OldDam",
+                    "option": [
+                        "AutoEssenceUseEngraveTicket_WLOldDam"
+                    ],
+                    "pipeline_override": {
+                        "GotoTriggerPointSetAnchor_WLOldDam": {
                             "enabled": true
                         }
                     }

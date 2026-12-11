@@ -21,7 +21,7 @@ struct ZiplineMark
 // map_id 与 navmesh 的 zone_name 无关, 对应关系由 ZiplineFrames 给出
 struct ZiplineMapRecord
 {
-    // 由 HashUidForAccount 生成, 为空表示待 claimLegacyRecords 认领的无主记录
+    // 由 MaskUidForAccount 生成, 为空表示待 claimLegacyRecords 认领的无主记录
     std::string account_id;
     std::string map_id;
     std::string fetched_at;

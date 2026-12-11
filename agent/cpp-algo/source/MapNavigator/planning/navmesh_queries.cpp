@@ -160,6 +160,14 @@ std::optional<navmesh::WorldPoint> ProjectToMapBase(const NaviParam& param, cons
     return navmesh::WorldPoint { .x = projection->x, .y = projection->y };
 }
 
+std::optional<navmesh::WorldPoint> AuthoredPointOnBase(const NaviParam& param, const Waypoint& waypoint)
+{
+    if (waypoint.target_tier.empty()) {
+        return navmesh::WorldPoint { .x = waypoint.x, .y = waypoint.y };
+    }
+    return ProjectToMapBase(param, waypoint.target_tier, waypoint.x, waypoint.y);
+}
+
 std::optional<NavmeshSnap> NavmeshSnapAt(
     const NaviParam& param,
     const std::string& locator_zone,
@@ -188,11 +196,11 @@ std::optional<NavmeshSnap> NavmeshSnapAt(
     return NavmeshSnap { .distance = entry->distance, .height = navmesh::TriangleHeight(zone.mesh->pack, entry->triangle) };
 }
 
-std::vector<std::vector<navmesh::OccluderHit>>
-    NavmeshLineGroupBlocks(const NaviParam& param, const std::string& locator_zone, const std::vector<std::vector<NavmeshAirLine>>& groups)
+std::vector<std::optional<navmesh::OccluderHit>>
+    NavmeshLineBlocks(const NaviParam& param, const std::string& locator_zone, const std::vector<NavmeshAirLine>& lines)
 {
-    std::vector<std::vector<navmesh::OccluderHit>> blocks(groups.size());
-    if (groups.empty()) {
+    std::vector<std::optional<navmesh::OccluderHit>> blocks(lines.size());
+    if (lines.empty()) {
         return blocks;
     }
     const std::string navmesh_zone = InferBaseNavZone(locator_zone, param.map_name);
@@ -202,34 +210,24 @@ std::vector<std::vector<navmesh::OccluderHit>>
     const std::filesystem::path occluder_path = navmesh::OccluderSidecarPath(ResolveNavmeshFilePath(param.navmesh_file));
     const auto scene = navmesh::LoadOccluderScene(occluder_path, navmesh_zone);
     if (!scene) {
-        LogWarn << "No occluder scene, every air line passes." << VAR(occluder_path) << VAR(navmesh_zone) << VAR(groups.size());
+        LogWarn << "No occluder scene, every air line passes." << VAR(occluder_path) << VAR(navmesh_zone) << VAR(lines.size());
         return blocks;
     }
-    for (size_t index = 0; index < groups.size(); ++index) {
-        std::vector<navmesh::OccluderHit> hits;
-        for (const NavmeshAirLine& line : groups[index]) {
-            const std::vector<navmesh::OccluderHit> line_hits = navmesh::OccluderLineHits(*scene, line.a, line.b);
-            if (line_hits.empty()) {
-                hits.clear();
-                break;
-            }
-            hits.push_back(line_hits.front());
+    for (size_t index = 0; index < lines.size(); ++index) {
+        const std::vector<navmesh::OccluderHit> hits = navmesh::OccluderLineHits(*scene, lines[index].a, lines[index].b);
+        if (!hits.empty()) {
+            blocks[index] = hits.front();
         }
-        blocks[index] = std::move(hits);
     }
     return blocks;
 }
 
-std::vector<std::vector<double>> NavmeshGroundHeights(
-    const NaviParam& param,
-    const std::string& locator_zone,
-    const std::vector<std::vector<navmesh::OccluderPoint>>& bases)
+std::vector<double>
+    NavmeshGroundHeights(const NaviParam& param, const std::string& locator_zone, const std::vector<navmesh::OccluderPoint>& bases)
 {
-    std::vector<std::vector<double>> heights(bases.size());
-    for (size_t index = 0; index < bases.size(); ++index) {
-        for (const navmesh::OccluderPoint& base : bases[index]) {
-            heights[index].push_back(base.y);
-        }
+    std::vector<double> heights;
+    for (const navmesh::OccluderPoint& base : bases) {
+        heights.push_back(base.y);
     }
     const std::string navmesh_zone = InferBaseNavZone(locator_zone, param.map_name);
     if (navmesh_zone.empty()) {
@@ -240,9 +238,7 @@ std::vector<std::vector<double>> NavmeshGroundHeights(
         return heights;
     }
     for (size_t index = 0; index < bases.size(); ++index) {
-        for (size_t k = 0; k < bases[index].size(); ++k) {
-            heights[index][k] = navmesh::OccluderGroundHeight(*scene, bases[index][k]);
-        }
+        heights[index] = navmesh::OccluderGroundHeight(*scene, bases[index]);
     }
     return heights;
 }
@@ -255,6 +251,49 @@ std::vector<std::vector<uint32_t>>
         return std::vector<std::vector<uint32_t>>(points.size());
     }
     return navmesh::recast::RecastRegionsNear(&zone.mesh->engine, zone.navmesh_zone, points);
+}
+
+std::vector<double>
+    NavmeshDecksNear(const NaviParam& param, const std::string& locator_zone, const navmesh::WorldPoint& point, double radius)
+{
+    const ZoneNavmesh zone = LoadZoneNavmesh(param, locator_zone);
+    if (!zone.mesh) {
+        return {};
+    }
+    const auto proj = navmesh::ProjectToBase(zone.mesh->pack, zone.navmesh_zone, point.x, point.y);
+    if (!proj || proj->geometry_zone == nullptr) {
+        return {};
+    }
+    return navmesh::recast::RecastDecksNear(
+        &zone.mesh->engine,
+        zone.mesh->pack,
+        zone.mesh->planner,
+        proj->geometry_zone->name,
+        { .x = proj->x, .y = proj->y },
+        radius);
+}
+
+std::optional<double>
+    NavmeshSpawnHeightNear(const NaviParam& param, const std::string& locator_zone, const navmesh::WorldPoint& point, double radius)
+{
+    const ZoneNavmesh zone = LoadZoneNavmesh(param, locator_zone);
+    if (!zone.mesh) {
+        return std::nullopt;
+    }
+    const auto proj = navmesh::ProjectToBase(zone.mesh->pack, zone.navmesh_zone, point.x, point.y);
+    if (!proj || proj->geometry_zone == nullptr) {
+        return std::nullopt;
+    }
+    std::optional<double> height;
+    double best = radius;
+    for (const navmesh::BaseNavTeleportSpawn& spawn : zone.mesh->pack.teleport_spawns) {
+        const double distance = std::hypot(spawn.u - proj->x, spawn.v - proj->y);
+        if (spawn.zone_id == proj->geometry_zone->zone_id && distance <= best) {
+            best = distance;
+            height = spawn.height;
+        }
+    }
+    return height;
 }
 
 double NavmeshOffMeshFraction(

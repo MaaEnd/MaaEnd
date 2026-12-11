@@ -43,7 +43,7 @@ Go 只通过 `ctx.OverrideNext` 选择 Pipeline 分支：
 
 ## 运行流程
 
-1. `EssenceFilterInitAction` 先读当前 Init 节点 `attach.mode` 决定分支：`filter` 自定义筛选、`screen_and_report` 只读盘点并生成报告、`inventory` 只读盘点、`after_battle` 战后（同一任务内重复进入只清本轮状态），未知值直接判失败。随后从界面 OCR 探测游戏语言（`__EssenceFilterDetectLang*`），或尊重 `attach.input_language` 显式覆盖；再从当前 Init 节点 `attach` 读取其余选项并加载 `data/EssenceFilter`。
+1. `EssenceFilterInitAction` 先读当前 Init 节点 `attach.mode` 决定分支：`filter` 自定义筛选、`screen_and_report` 只读盘点并生成报告、`inventory` 只读盘点、`after_battle` 战后（同一任务内重复进入只清本轮状态），未知值直接判失败。游戏语言默认简中，`attach.input_language` 可以显式覆盖；再从当前 Init 节点 `attach` 读取其余选项并加载 `data/EssenceFilter`。
 2. Pipeline 对 C++ 选中的格子依次 OCR 三个技能和等级。
 3. `decideSkillMark` 调用 `matchapi.Engine.MatchOCR`。
 4. Go 根据 `MatchResult` 覆盖下一 Pipeline 节点。
@@ -58,17 +58,17 @@ Agent 回调按当前框架模型串行执行，因此 `currentRun` 不加锁。
 
 | 入口 | 读取和标记 | 库存更新 |
 | --- | --- | --- |
-| 生成基质报告 | 从开头扫描已锁或已装备的格位，对全部已锁无瑕和高纯基质读取词条，包括暂无适配武器的基质。 | 以全部已锁明细重建账号库存；目标计数只使用适配五星、六星武器的已锁无瑕基质。 |
+| 生成基质报告 | 从开头扫描，对全部已锁无瑕和高纯基质读取词条，包括暂无适配武器的基质；未锁定的格位不点开。 | 以全部已锁明细重建账号库存；目标计数只使用适配五星、六星武器的已锁无瑕基质。 |
 | 目标模式首次盘点或「开始前重新盘点基质库存」 | 复用生成报告的只读扫描流程。 | 按当前账号已锁定的适配件数计算缺口。 |
 | 目标、地区、随机刷取实际领取奖励 | 保留已有标记，无瑕按五星、六星武器匹配。「弃置其他基质」默认开启，对未标记的高纯和未适配无瑕执行弃置，关闭后跳过这些基质。 | 保留原有全部明细，确认标记后一次性追加本批已锁的适配无瑕基质；不扩大本批识别范围。 |
 
-同图标、同词条的不同格位分别计件。已装备且未锁定的基质只影响扫描边界。遇到第一枚既未锁定也未装备的基质，核对已处理的前段并结束。
+同图标、同词条的不同格位分别计件。仓库按带愿望单角标、已装备、其余三段排列，每段内已锁定的在前。最近看到的连续三整行都没有锁、装备标记和愿望单角标时，核对已处理的前段并结束，不必走到列表末尾。
 
 库存文件位于用户数据目录的 `debug/record/EssenceInventory/` 下。
 
 | 文件 | 用途 |
 | --- | --- |
-| `<账号哈希>.json` | 当前账号的公开库存文件，也是任务读取的缓存。 |
+| `<账号标识>.json` | 当前账号的公开库存文件，也是任务读取的缓存。 |
 | `unverified.json` | 无法确认 UID 时，「生成基质报告」写出的匿名报告，省略 `account_id`。匿名任务只复用本次任务的内存库存。 |
 
 协议第 1 版以 `format` 和 `version` 标识文件。写入方整份替换快照，用 UTC 时间 `updated_at` 记录最近一次提交。每个 `items` 条目记录一枚实物的品质、实际标记、按显示顺序排列的三条游戏词条 ID 和等级。武器适配、分组与可用数量由读取方按自己的数据计算。见[协议 Schema](../../../tools/schema/essence_inventory.schema.json)。
@@ -87,7 +87,7 @@ Agent 回调按当前框架模型串行执行，因此 `currentRun` 不加锁。
 
 ## 战后更新与锁定名额
 
-随机、地区和目标模式都在领奖后逐枚处理基质，并保留已有标记。只有无瑕基质读取词条并匹配五星、六星武器。未标记的无瑕基质匹配成功时上锁，目标模式中对应名额已满时跳过。「弃置其他基质」默认开启，对未标记的高纯和未适配无瑕执行弃置，关闭后跳过这些基质。开关通过战后初始化的 `attach.discard_unmatched` 传入。
+随机、地区和目标模式都在领奖后逐枚处理基质，并保留已有标记。只有无瑕基质读取词条并匹配五星、六星武器；词条查不到时这枚基质保持原标记、不计入库存，其余奖励照常处理。未标记的无瑕基质匹配成功时上锁，目标模式中对应名额已满时跳过。「弃置其他基质」默认开启，对未标记的高纯和未适配无瑕执行弃置，关闭后跳过这些基质。开关通过战后初始化的 `attach.discard_unmatched` 传入。
 
 仓库盘点开始时把旧库存标为待复核。领奖时保留上次提交的库存，逐格识别奖励和品质，核对整批后再一次性追加。只锁定已确认的匹配基质。每格在读取详情时直接执行标记。两把勾选武器若共用同一组词条，需要两枚实物才能同时满足。
 
@@ -99,18 +99,16 @@ Agent 回调按当前框架模型串行执行，因此 `currentRun` 不加锁。
 
 资源位于 `assets/data/EssenceFilter/`，运行目录下对应 `data/EssenceFilter/`：
 
-- `matcher_config.json`：多语言归一化、相似字和停用后缀；
+- `matcher_config.json`：词条别名 `essenceAliases`，以及加载武器时把技能名对到技能池用的停用后缀；
 - `skill_pools.json`：三槽技能池；
 - `weapons_output.json`：武器、稀有度和技能组合（由 `tools/essence_filter/sync_zmdmap.py` 从 zmdmap 的 `tools/zmdmap/data/weapons.json` 同步）；
 - `locations.json`：预刻写地点数据。
 
-OCR 文本会先按探测到的（或 attach 强制的）`input_language` 归一化。中文、繁中、日文和韩文会过滤无关标点；英文会进行小写化和常见缩写归一。
-
-Init 语言探测节点见 Pipeline `EssenceFilter/DetectLanguage.json`（库存「愿望单」与战后「离开」锚点）。
+OCR 文本会先按 `input_language` 归一化。中文、繁中、日文和韩文会过滤无关标点；英文会进行小写化和常见缩写归一。之后按词条名查表、不做模糊匹配，查不到的基质不锁定也不废弃，规则见 [matchapi README](matchapi/README.md#词条识别)。
 
 ## 运行选项
 
-`EssenceFilterOptions` 来自 MaaFramework 已合并的 Init 节点 `attach`（`EssenceFilterInit` / `EssenceFilterInventoryInit` / `EssenceFilterAfterBattleInit`），包括 `mode`、武器稀有度、基质品质、扩展规则、未匹配废弃、导出选项。`mode` 由节点显式声明，Go 不再按节点名推断：`filter` 自定义筛选、`screen_and_report` 只读盘点并生成报告、`inventory` 只读盘点、`after_battle` 战后。`input_language` 可选：省略或 `AUTO` 时由屏幕 OCR 探测；显式 `CN|TC|EN|JP|KR` 则强制该语言。
+`EssenceFilterOptions` 来自 MaaFramework 已合并的 Init 节点 `attach`（`EssenceFilterInit` / `EssenceFilterInventoryInit` / `EssenceFilterAfterBattleInit`），包括 `mode`、武器稀有度、基质品质、扩展规则、未匹配废弃、导出选项。`mode` 由节点显式声明，Go 不再按节点名推断：`filter` 自定义筛选、`screen_and_report` 只读盘点并生成报告、`inventory` 只读盘点、`after_battle` 战后。`input_language` 可选：省略或 `AUTO` 时为简中；显式 `CN|TC|EN|JP|KR` 则使用该语言。
 
 `flawless_essence` / `pure_essence` / `skip_thumb_lock` / `skip_thumb_discard` 属于 C++ `EssenceGridAdvance.attach`，默认值即库存盘点口径，不在 Go 状态中重复保存；普通筛选通过选项覆盖。
 

@@ -50,12 +50,22 @@ struct Navigator
     int consecutive_prior_uses = 0;
     // 本次导航封禁的升降索底端 uid
     std::vector<uint32_t> rope_off {};
+    // 本次导航封禁的动力竹筏实体 uid
+    std::vector<uint32_t> boat_off {};
+    // 本次导航封禁的升降梯实体 uid
+    std::vector<uint32_t> lifter_off {};
+    // 本次导航封禁的跳台实体 uid
+    std::vector<uint32_t> jump_pad_off {};
+    // 走过换路、恢复、丢定位或落水的导航不记到达面
+    bool recovered = false;
 
     AsyncPromptAction collect_prompt {};
     AsyncPromptAction interact_prompt {};
 
     ObstacleDeviceRecovery device_recovery {};
     std::unique_ptr<RoiTemplateScanner> zipline_mount_scanner {};
+    std::unique_ptr<RoiTemplateScanner> boat_board_scanner {};
+    std::unique_ptr<RoiTemplateScanner> lifter_prompt_scanner {};
     std::optional<FrameSinks> frame_sinks {};
 };
 
@@ -70,6 +80,7 @@ Navigator MakeNavigator(
     ZiplineOutcome* zipline_outcome,
     MaaContext* maa_context);
 CaptureParts CapturePartsOf(const Navigator& nav);
+void MarkRecovered(Navigator* nav);
 bool RunNavigator(Navigator* nav);
 void AdvanceHeadingEpochOnPhaseChange(Navigator* nav, NaviPhase phase);
 bool TickPhase(Navigator* nav, NaviPhase phase);

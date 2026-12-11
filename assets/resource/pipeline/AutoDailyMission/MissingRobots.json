@@ -11,7 +11,6 @@
         // 完整文本："日常·寻机启事" / "日常·尋機啟事" / "Daily: Missing Robots" / "日常・ロボット探索" / "일상 · 로봇을 찾습니다"
         // 中点常被 OCR 认成别的点号或漏掉，去掉「日常」和中点只认后半段
         "expected": [
-            // @i18n-skip
             "寻机启事",
             "尋機啟事",
             "(?i)Missing\\s*Robots",
@@ -67,7 +66,6 @@
         // 完整文本："日常·寻机启事" / "日常·尋機啟事" / "Daily: Missing Robots" / "日常・ロボット探索" / "일상 · 로봇을 찾습니다"
         // 中点常被 OCR 认成别的点号或漏掉，去掉「日常」和中点只认后半段
         "expected": [
-            // @i18n-skip
             "寻机启事",
             "尋機啟事",
             "(?i)Missing\\s*Robots",
@@ -84,6 +82,15 @@
         ],
         "box_index": 1,
         "action": "Click",
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                -320,
+                -180,
+                320,
+                180
+            ]
+        },
         "next": [
             "AutoDailyMissionSnsTracked",
             "AutoDailyMissionSnsUntracked",
@@ -594,7 +601,7 @@
             ]
         },
         "next": [
-            "AutoDailyMissionCheckFinished"
+            "AutoDailyMissionWaitSnsPopup"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -782,7 +789,7 @@
             ]
         },
         "next": [
-            "AutoDailyMissionCheckFinished"
+            "AutoDailyMissionWaitSnsPopup"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -934,7 +941,7 @@
             ]
         },
         "next": [
-            "AutoDailyMissionCheckFinished"
+            "AutoDailyMissionWaitSnsPopup"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -1089,7 +1096,7 @@
             ]
         },
         "next": [
-            "AutoDailyMissionCheckFinished"
+            "AutoDailyMissionWaitSnsPopup"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -1224,7 +1231,7 @@
             ]
         },
         "next": [
-            "AutoDailyMissionCheckFinished"
+            "AutoDailyMissionWaitSnsPopup"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"

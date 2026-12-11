@@ -1,31 +1,4 @@
 {
-    "SoldOut": {
-        "desc": "识别到已售罄区域,需要退出",
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    0,
-                    0,
-                    274,
-                    720
-                ],
-                "expected": [
-                    "已售罄",
-                    "已售完",
-                    "(?i)Sold\\s*Out",
-                    "完売"
-                ],
-                "replace": [
-                    "馨",
-                    "罄"
-                ]
-            }
-        },
-        "pre_delay": 0,
-        "post_delay": 0,
-        "rate_limit": 0
-    },
     "ConfirmBuyText": {
         "desc": "识别当前确认购买按钮文本",
         "recognition": {
@@ -85,6 +58,85 @@
                 ],
                 "only_rec": true,
                 "color_filter": "CurrentStockBillColor"
+            }
+        }
+    },
+    "CurrentStockBillCapColor": {
+        "desc": "识别调度券上限文字颜色（「余额/上限」斜杠右侧的灰色数字）",
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [
+                    1116,
+                    15,
+                    99,
+                    31
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    0,
+                    145
+                ],
+                "upper": [
+                    90,
+                    23,
+                    167
+                ]
+            }
+        }
+    },
+    "CurrentStockBillCapText": {
+        "desc": "识别右上角调度券上限（当前/上限 中斜杠右侧）",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": "CurrentStockBillCapColor",
+                "roi_offset": [
+                    -2,
+                    -2,
+                    4,
+                    4
+                ],
+                "expected": [
+                    "^[0-9][0-9.,]*\\s*(?:[KkMmBb]|万|萬|亿|億|만|억)$"
+                ],
+                "replace": [
+                    [
+                        "^[^/]*/",
+                        ""
+                    ],
+                    [
+                        "^[^0-9]*",
+                        ""
+                    ]
+                ]
+            }
+        }
+    },
+    "AutoStockCurrentStockBillCap": {
+        "desc": "识别当前调度券上限，用于和余额比较是否溢出",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "CurrentStockBillCapColor",
+                    "CurrentStockBillCapText"
+                ],
+                "box_index": 1
+            }
+        }
+    },
+    "AutoStockCurrentStockBill": {
+        "desc": "识别当前库存票据，用于获取当前库存",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "CurrentStockBillColor",
+                    "CurrentStockBillText"
+                ],
+                "box_index": 1
             }
         }
     }

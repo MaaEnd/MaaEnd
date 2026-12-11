@@ -80,6 +80,9 @@
             "patch": {
                 "VisitFriendsQuickVisitNext": {
                     "enabled": true
+                },
+                "VisitFriendsQuickVisitUnavailable": {
+                    "enabled": true
                 }
             }
         },
@@ -708,6 +711,7 @@
         "action": "Click",
         "next": [
             "VisitFriendsShipEnterStockRedistribution",
+            "VisitFriendsQuickVisitUnavailable",
             "VisitFriendsQuickVisitNext",
             "VisitFriendsWorldShipExitToMenuFriends"
         ]
@@ -747,6 +751,31 @@
             "[JumpBack]SceneWaitLoadingExit",
             "VisitFriendsEnterShipSuccess"
         ]
+    },
+    "VisitFriendsQuickVisitUnavailable": {
+        "desc": "快速拜访按钮置灰（次数耗尽或无符合条件好友），拜访完成",
+        "enabled": false,
+        "recognition": "OCR",
+        "roi": [
+            -400,
+            70,
+            400,
+            90
+        ],
+        "expected": [
+            "暂无下位可拜访",
+            "尚無下一位可拜訪",
+            "No more friends to visit",
+            "次に訪問できるフレンドがいません",
+            "방문 가능한 다음 친구가 없습니다"
+        ],
+        "pre_wait_freezes": 100,
+        "pre_delay": 0,
+        "action": "StopTask",
+        "post_delay": 0,
+        "focus": {
+            "Node.Recognition.Succeeded": "快速拜访不可用，拜访完成"
+        }
     },
     "VisitFriendsShipEnterStockRedistribution": {
         "desc": "从好友飞船走向物资调度终端",

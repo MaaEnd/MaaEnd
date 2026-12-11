@@ -20,7 +20,7 @@ agent/go-service/
 ├── logger.go                   # zerolog 初始化
 ├── pkg/                        # 公共工具包（详见 docs/zh_cn/developers/go-service-pkg.md）
 │                               # recogtarget / boolexpr / ocrnum / jsonclean / pienv /
-│                               # i18n / maafocus / resource / control / minicv / …
+│                               # i18n / maafocus / resource / control / …
 ├── common/                     # 通用 Custom 组件（subtask、clearhitcount 等）
 ├── taskersink/                 # TaskerEventSink / ContextEventSink 实现
 └── <business>/                 # 业务子包（resell、essencefilter、autofight 等）

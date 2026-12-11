@@ -55,7 +55,7 @@
                     "type": "string"
                 },
                 "uid": {
-                    "description": "玩家标识。由游戏内 UID 数字部分经 SHA256 加盐哈希后取前 16 位十六进制。不可逆。",
+                    "description": "玩家标识。游戏内 UID 数字的第 4–6 位换成 xxx，其余位不变。",
                     "maxLength": 16,
                     "minLength": 7,
                     "type": "string"

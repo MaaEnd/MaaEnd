@@ -8,6 +8,9 @@
     },
     "__AccountSwitchAtLoginScreen": {
         "desc": "已在登录界面，等待加载完成",
+        // 100 次上限在弱网/编译着色器等边界情况下会偶发任务失败，但后续任务的万能跳转又成功点击进入了游戏，从而导致在错误的账号上执行任务
+        // 此处修改 maxhit 为 300 (约三分钟)，超过三分钟仍未加载完成则判断卡死，任务失败
+        "max_hit": 300,
         "recognition": {
             "type": "TemplateMatch",
             "param": {
@@ -26,8 +29,52 @@
             "[JumpBack]__ScenePrivateCloseLoginAnnouncement",
             "__AccountSwitchClickLogout",
             "__AccountSwitchAtLoginScreenDialogShow",
+            "[JumpBack]__AccountSwitchNetworkErrorConfirm",
             "__AccountSwitchAtLoginScreen"
         ]
+    },
+    "__AccountSwitchNetworkErrorConfirm": {
+        "desc": "登录界面网络错误弹窗，点确认重试",
+        "max_hit": 10,
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [
+                    300,
+                    290,
+                    680,
+                    110
+                ],
+                // 获取游戏配置失败，请检查网络状态后重试
+                "expected": [
+                    // @i18n-skip
+                    "请检查网络状态后重试",
+                    "請檢查網路狀態後重試",
+                    "(?i)Please\\s*check\\s*network\\s*connection\\s*and\\s*try\\s*again",
+                    "ネットワークの接続状態を確認して再試行してください",
+                    "네트워크\\s*상태를\\s*확인한\\s*후\\s*다시\\s*시도해\\s*주세요"
+                ]
+            },
+            {
+                "recognition": "OCR",
+                "roi": [
+                    540,
+                    400,
+                    200,
+                    60
+                ],
+                "expected": [
+                    "确认",
+                    "確定",
+                    "(?i)Confirm",
+                    "확인"
+                ]
+            }
+        ],
+        "box_index": 1,
+        "pre_wait_freezes": 100,
+        "action": "Click"
     },
     "__AccountSwitchAtLoginScreenDialogShow": {
         "desc": "在登陆界面，显示对话框",
@@ -44,7 +91,7 @@
         "pre_delay": 0,
         "post_delay": 0,
         "next": [
-            "__AccountSwitchFocusFormBeforeDropdown"
+            "__AccountSwitchClickDropdown"
         ]
     },
     "__AccountSwitchClickLogout": {
@@ -89,23 +136,7 @@
                     "로그아웃하시겠"
                 ]
             },
-            {
-                "recognition": {
-                    "type": "TemplateMatch",
-                    "param": {
-                        "roi": [
-                            350,
-                            350,
-                            550,
-                            100
-                        ],
-                        "template": [
-                            "AccountSwitch/ConfirmButton.png"
-                        ],
-                        "threshold": 0.9
-                    }
-                }
-            }
+            "__AccountSwitchLogoutConfirmButton"
         ],
         "box_index": 1,
         "pre_wait_freezes": 200,
@@ -118,23 +149,26 @@
             "__AccountSwitchAtLoginScreenDialogShow"
         ]
     },
-    "__AccountSwitchFocusFormBeforeDropdown": {
-        "desc": "聚焦账号登录窗口后准备点击下拉",
-        "recognition": "DirectHit",
-        "action": "Custom",
-        "custom_action": "AccountSwitchWindowAction",
-        "custom_action_param": {
-            "op": "focus",
-            "window": "form",
-            "optional": false
-        },
-        "next": [
-            "__AccountSwitchClickDropdown"
-        ]
+    "__AccountSwitchLogoutConfirmButton": {
+        "desc": "确认登出弹窗的确认按钮",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    350,
+                    350,
+                    550,
+                    100
+                ],
+                "template": [
+                    "AccountSwitch/ConfirmButton.png"
+                ],
+                "threshold": 0.9
+            }
+        }
     },
     "__AccountSwitchClickDropdown": {
-        "desc": "点击账号下拉按钮,maafw在前台截图时5秒内会置顶一次游戏窗口，导致下拉框消失，因此需要重试",
-        "max_hit": 5,
+        "desc": "点击账号下拉按钮",
         "recognition": {
             "type": "OCR",
             "param": {
@@ -145,7 +179,6 @@
                     495
                 ],
                 "expected": [
-                    // @i18n-skip
                     ".*[*\\d]\\s*\\d{4}\\s*(?:最近)?.*",
                     ".*\\d{4}\\s*(?:最近)?.*",
                     "\\d{4}",
@@ -154,16 +187,10 @@
                 ]
             }
         },
-        "action": "Custom",
-        "custom_action": "AccountSwitchWindowAction", //目前是PostMessage，需要管理员运行，手动启动agent需要注意
-        "custom_action_param": {
-            "op": "click",
-            "window": "form"
-        },
+        "action": "Click",
         "post_wait_freezes": 500,
         "next": [
-            "__AccountSwitchClickDropdownSuccess",
-            "__AccountSwitchClickDropdown"
+            "__AccountSwitchClickDropdownSuccess"
         ]
     },
     "__AccountSwitchClickDropdownSuccess": {
@@ -180,19 +207,11 @@
                 ],
                 "expected": [
                     // 完整文本示例："上次登录：7分钟前"
-                    // @i18n-skip
                     "次登录"
                 ]
             }
         },
         "pre_delay": 0,
-        "action": "Custom",
-        "custom_action": "ClearHitCount",
-        "custom_action_param": {
-            "nodes": [
-                "__AccountSwitchClickDropdown"
-            ]
-        },
         "post_delay": 0,
         "next": [
             "__AccountSwitchConfigureEmailPattern",
@@ -213,8 +232,7 @@
             "substring": true
         },
         "next": [
-            "__AccountSwitchOCRSelectAccount",
-            "__AccountSwitchClickDropdown"
+            "__AccountSwitchOCRSelectAccount"
         ]
     },
     "__AccountSwitchOCRSelectAccount": {
@@ -230,47 +248,13 @@
                     300
                 ],
                 "expected": [
-                    // @i18n-skip
                     ".*[*\\d]\\s*\\d{4}\\s*(?:最近)?.*",
                     ".*\\d{4}\\s*(?:最近)?.*",
                     "\\d{4}"
                 ]
             }
         },
-        "action": "Custom",
-        "custom_action": "AccountSwitchWindowAction",
-        "custom_action_param": {
-            "op": "click",
-            "window": "combo"
-        },
-        "next": [
-            "__AccountSwitchCloseCombo"
-        ]
-    },
-    "__AccountSwitchCloseCombo": {
-        "desc": "关闭账号下拉列表窗口",
-        "recognition": "DirectHit",
-        "action": "Custom",
-        "custom_action": "AccountSwitchWindowAction",
-        "custom_action_param": {
-            "op": "close",
-            "window": "combo",
-            "optional": true
-        },
-        "next": [
-            "__AccountSwitchFocusForm"
-        ]
-    },
-    "__AccountSwitchFocusForm": {
-        "desc": "聚焦账号登录窗口",
-        "recognition": "DirectHit",
-        "action": "Custom",
-        "custom_action": "AccountSwitchWindowAction",
-        "custom_action_param": {
-            "op": "focus",
-            "window": "form",
-            "optional": true
-        },
+        "action": "Click",
         "next": [
             "__AccountSwitchCheckAccount"
         ]
@@ -289,7 +273,6 @@
                     40
                 ],
                 "expected": [
-                    // @i18n-skip
                     ".*[*\\d]\\s*\\d{4}\\s*(?:最近)?.*",
                     ".*\\d{4}\\s*(?:最近)?.*",
                     "\\d{4}",
@@ -301,7 +284,7 @@
         },
         "next": [
             "__AccountSwitchVerifySelected",
-            "__AccountSwitchFocusFormBeforeDropdown"
+            "__AccountSwitchClickDropdown"
         ]
     },
     "__AccountSwitchVerifySelected": {
@@ -317,7 +300,6 @@
                     40
                 ],
                 "expected": [
-                    // @i18n-skip
                     ".*[*\\d]\\s*\\d{4}\\s*(?:最近)?.*",
                     ".*\\d{4}\\s*(?:最近)?.*",
                     "\\d{4}",
@@ -341,7 +323,6 @@
                     400
                 ],
                 "expected": [
-                    // @i18n-skip
                     "^\\s*登录\\s*$",
                     "^\\s*登入\\s*$",
                     "(?i)^\\s*Log\\s*in\\s*$",
@@ -367,7 +348,6 @@
                     400
                 ],
                 "expected": [
-                    // @i18n-skip
                     "^\\s*登录\\s*$",
                     "^\\s*登入\\s*$",
                     "(?i)^\\s*Log\\s*in\\s*$",
@@ -398,9 +378,9 @@
         "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
-        "custom_action": "ImageCheckSetResultAction",
+        "custom_action": "RunOnceReset",
         "custom_action_param": {
-            "result": false
+            "node": "__SceneImageCheckRunOnce"
         },
         "post_delay": 0,
         "rate_limit": 0,

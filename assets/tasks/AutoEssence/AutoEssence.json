@@ -147,7 +147,6 @@
                     "option": [
                         "AutoEssenceChooseLocation",
                         "AutoEssenceObtainMode",
-                        "AutoEssenceDiscardOthers",
                         "AutoEssenceRepeatCount"
                     ],
                     // 随机模式不配置预刻写词条：跳过条件检查/调整，直接开刷；
@@ -167,7 +166,6 @@
                     "option": [
                         "AutoEssenceSelectLocation",
                         "AutoEssenceObtainModeClaimOnly",
-                        "AutoEssenceDiscardOthers",
                         "AutoEssenceRepeatCount"
                     ]
                 },
@@ -204,6 +202,13 @@
                             "focus": {
                                 "Node.Action.Starting": "🎉**目标模式：基质目标已满足或任务结束**"
                             }
+                        },
+                        // 只有目标模式扫描战利品
+                        "EssenceFilterAfterBattleStart": {
+                            "enabled": true
+                        },
+                        "AutoEssenceAfterBattleRunEndLootReport": {
+                            "enabled": true
                         }
                     }
                 }
@@ -213,7 +218,6 @@
         "AutoEssenceObtainMode": {
             "type": "select",
             "label": "$option.AutoEssenceObtainMode.label",
-            "description": "$option.AutoEssenceObtainMode.description",
             "cases": [
                 {
                     "name": "Discard",
@@ -233,6 +237,12 @@
                         },
                         "AutoEssenceDismissWarningSanityLowContinue": {
                             "enabled": true
+                        },
+                        "AutoEssenceDismissWarningEngravePermitInsufficientContinue": {
+                            "enabled": true
+                        },
+                        "AutoEssenceDismissWarningEngravePermitInsufficientCancel": {
+                            "enabled": false
                         }
                     }
                 },
@@ -292,13 +302,12 @@
         "AutoEssenceObtainModeClaimOnly": {
             "type": "select",
             "label": "$option.AutoEssenceObtainMode.label",
-            "description": "$option.AutoEssenceObtainMode.description",
             "cases": [
                 {
                     "name": "ObtainScaling1",
                     "label": "$option.AutoEssenceObtainMode.cases.ObtainScaling1.label",
+                    // 刻写券的使用由指定地区模式的「使用刻写券」开关控制，这里不再重复提供
                     "option": [
-                        "AutoEssenceDoOverride",
                         "AutoUseSpMedication"
                     ],
                     "pipeline_override": {
@@ -323,7 +332,6 @@
                     "name": "ObtainScaling2",
                     "label": "$option.AutoEssenceObtainMode.cases.ObtainScaling2.label",
                     "option": [
-                        "AutoEssenceDoOverride",
                         "AutoUseSpMedication"
                     ],
                     "pipeline_override": {
@@ -527,7 +535,6 @@
                         "__AutoUseSpMedicationOCRRecognitionEmergencySanityBoosterRemainingTime": {
                             "expected": [
                                 // 剩余时间 OCR：行首锚定，避免匹配「剩余23小时」「剩余1天」等带前缀文本
-                                // @i18n-skip
                                 "^(\\d+小时|([1-9]|1[0-3])天)"
                             ]
                         }
@@ -540,7 +547,6 @@
                         "__AutoUseSpMedicationOCRRecognitionEmergencySanityBoosterRemainingTime": {
                             "expected": [
                                 // 剩余时间 OCR：行首锚定，避免匹配「剩余23小时」「剩余1天」等带前缀文本
-                                // @i18n-skip
                                 "^(\\d+小时|([1-9]|10)天)"
                             ]
                         }
@@ -553,7 +559,6 @@
                         "__AutoUseSpMedicationOCRRecognitionEmergencySanityBoosterRemainingTime": {
                             "expected": [
                                 // 剩余时间 OCR：行首锚定，避免匹配「剩余23小时」「剩余1天」等带前缀文本
-                                // @i18n-skip
                                 "^(\\d+小时|[1-7]天)"
                             ]
                         }
@@ -566,7 +571,6 @@
                         "__AutoUseSpMedicationOCRRecognitionEmergencySanityBoosterRemainingTime": {
                             "expected": [
                                 // 剩余时间 OCR：行首锚定，避免匹配「剩余23小时」「剩余1天」等带前缀文本
-                                // @i18n-skip
                                 "^(\\d+小时|[1-3]天)"
                             ]
                         }
@@ -579,7 +583,6 @@
                         "__AutoUseSpMedicationOCRRecognitionEmergencySanityBoosterRemainingTime": {
                             "expected": [
                                 // 剩余时间 OCR：行首锚定，避免匹配「剩余23小时」「剩余1天」等带前缀文本
-                                // @i18n-skip
                                 "^(\\d+小时|1天)"
                             ]
                         }

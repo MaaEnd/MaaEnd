@@ -11,8 +11,7 @@
             "controller": [
                 "ADB",
                 "CloudADB",
-                // TODO: CloudWeb 下制造舱等红点颜色匹配（HSV 饱和度 255）不命中，基建流程会被跳过，修复后再启用
-                // "CloudWeb",
+                "CloudWeb",
                 "Linux-Gamescope",
                 "Linux-ScreenCast",
                 "Linux-Wlroots",
@@ -846,6 +845,24 @@
             "description": "$option.SelectToGrowItems.description",
             "cases": [
                 {
+                    "name": "Protocolith",
+                    "label": "$item.Protocolith",
+                    "icon": "resource/image/UI/Item/item_plant_spcstone_2_3.png",
+                    "pipeline_override": {
+                        "GrowthChamberSelectTarget": {
+                            "attach": {
+                                "protocolith": [
+                                    "协议纹石",
+                                    "Protocolith",
+                                    "協約紋石",
+                                    "協議紋石",
+                                    "프로토콜 문양석"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
                     "name": "Wulingstone",
                     "label": "$item.Wulingstone",
                     "icon": "resource/image/UI/Item/item_plant_spcstone_2_2.png",
@@ -882,6 +899,24 @@
                     }
                 },
                 {
+                    "name": "CrimsonSpearleaf",
+                    "label": "$item.CrimsonSpearleaf",
+                    "icon": "resource/image/UI/Item/item_plant_crylplant_2_3.png",
+                    "pipeline_override": {
+                        "GrowthChamberSelectTarget": {
+                            "attach": {
+                                "crimson_spearleaf": [
+                                    "红矛叶",
+                                    "Crimson Spearleaf",
+                                    "赤槍葉",
+                                    "紅矛葉",
+                                    "붉은 창 잎"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
                     "name": "FalseAggela",
                     "label": "$item.FalseAggela",
                     "icon": "resource/image/UI/Item/item_plant_crylplant_2_2.png",
@@ -912,6 +947,24 @@
                                     "侵蝕玉化葉",
                                     "受蝕玉化葉",
                                     "침식된 옥 잎"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "TalosCap",
+                    "label": "$item.TalosCap",
+                    "icon": "resource/image/UI/Item/item_plant_mushroom_2_3.png",
+                    "pipeline_override": {
+                        "GrowthChamberSelectTarget": {
+                            "attach": {
+                                "talos_cap": [
+                                    "塔罗斯菌",
+                                    "Talos Cap",
+                                    "タロス茸",
+                                    "塔羅斯菌",
+                                    "탈로스 버섯"
                                 ]
                             }
                         }
@@ -1114,67 +1167,16 @@
                             }
                         }
                     }
-                },
-                {
-                    "name": "TalosCap",
-                    "label": "$item.TalosCap",
-                    "icon": "resource/image/UI/Item/item_plant_mushroom_2_3.png",
-                    "pipeline_override": {
-                        "GrowthChamberSelectTarget": {
-                            "attach": {
-                                "talos_cap": [
-                                    "塔罗斯菌",
-                                    "Talos Cap",
-                                    "タロス茸",
-                                    "塔羅斯菌",
-                                    "탈로스 버섯"
-                                ]
-                            }
-                        }
-                    }
-                },
-                {
-                    "name": "CrimsonSpearleaf",
-                    "label": "$item.CrimsonSpearleaf",
-                    "icon": "resource/image/UI/Item/item_plant_crylplant_2_3.png",
-                    "pipeline_override": {
-                        "GrowthChamberSelectTarget": {
-                            "attach": {
-                                "crimson_spearleaf": [
-                                    "红矛叶",
-                                    "Crimson Spearleaf",
-                                    "赤槍葉",
-                                    "紅矛葉",
-                                    "붉은 창 잎"
-                                ]
-                            }
-                        }
-                    }
-                },
-                {
-                    "name": "Protocolith",
-                    "label": "$item.Protocolith",
-                    "icon": "resource/image/UI/Item/item_plant_spcstone_2_3.png",
-                    "pipeline_override": {
-                        "GrowthChamberSelectTarget": {
-                            "attach": {
-                                "protocolith": [
-                                    "协议纹石",
-                                    "Protocolith",
-                                    "協約紋石",
-                                    "協議紋石",
-                                    "프로토콜 문양석"
-                                ]
-                            }
-                        }
-                    }
                 }
             ],
             "default_case": [
+                "Protocolith",
                 "Wulingstone",
                 "Igneosite",
+                "CrimsonSpearleaf",
                 "FalseAggela",
                 "BlightedJadeleaf",
+                "TalosCap",
                 "Cosmagaric",
                 "Bloodcap",
                 "Umbronyx",
@@ -1185,10 +1187,7 @@
                 "Kalkodendra",
                 "RubyBolete",
                 "RedBolete",
-                "PinkBolete",
-                "TalosCap",
-                "CrimsonSpearleaf",
-                "Protocolith"
+                "PinkBolete"
             ]
         },
         "AutoExtractSeed": {

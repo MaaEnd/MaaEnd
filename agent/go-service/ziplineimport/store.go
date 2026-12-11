@@ -27,7 +27,7 @@ type ziplineMark struct {
 // ziplineMapRecord 是一张森空岛地图在某个账号下的全部滑索，按 (account_id, map_id) 整张替换，
 // 不做逐条合并。
 //
-// account_id 是网页 roleId 经 captureuid 同款加盐哈希得到的伪匿名标识；空值表示旧版本遗留记录。
+// account_id 是网页 roleId 经 captureuid 同款掩码得到的账号标识；空值表示旧版本遗留记录。
 // 遗留记录不能自动归入当前账号，否则换号后仍会静默使用错误坐标。
 type ziplineMapRecord struct {
 	AccountID string        `json:"account_id,omitempty"`

@@ -14,7 +14,7 @@
         ],
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateMenuListEnterWorld"
         ]
@@ -25,6 +25,7 @@
         "all_of": [
             "InMenuList"
         ],
+        "pre_delay": 200,
         "action": "Click",
         "target": [
             -60,
@@ -32,8 +33,8 @@
             20,
             20
         ],
-        "post_delay": 1500, // 3D动画菜单会一直动无法用wait_freeze
-        "rate_limit": 0,
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "[JumpBack]SceneNoticeRewardsUpgrade",
             "__ScenePrivateAnyEnterWorldSuccess"
@@ -47,8 +48,15 @@
             "CloseButtonType1"
         ],
         "box_index": 1,
-        "pre_wait_freezes": 100,
-        "action": "Click",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "RepeatUntilNotFoundAction", // 选剑演武任务惯用
+        "custom_action_param": {
+            "action": "Click",
+            "wait_node": "CheckTrialOfSwordmancyText"
+        },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateTrialOfSwordmancyEnterWorldConfirm",
             "__ScenePrivateAnyEnterWorldSuccess"
@@ -60,8 +68,10 @@
         "all_of": [
             "YellowConfirmButtonType1"
         ],
-        "pre_wait_freezes": 100,
+        "pre_delay": 100,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterWorldSuccess"
         ]
@@ -83,10 +93,7 @@
                 "green_mask": true
             }
         },
-        "pre_wait_freezes": {
-            "time": 100,
-            "timeout": 1000
-        },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -107,9 +114,8 @@
             }
         },
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
-            "__SceneImageCheck",
             "__ScenePrivateAnyEnterMenuListSuccess"
         ]
     },
@@ -119,8 +125,12 @@
         "all_of": [
             "InMenuList"
         ],
-        "pre_delay": 0,
-        "post_delay": 1500 // 3D动画菜单会一直动无法用wait_freeze
+        "pre_delay": 200,
+        "post_delay": 0,
+        "next": [
+            "__SceneImageCheck",
+            "EmptyNode"
+        ]
     },
     "__ScenePrivateWorldEnterMenuMission": {
         "desc": "从大世界进入任务界面",
@@ -180,7 +190,7 @@
                         "expected": [
                             "任务",
                             "任務",
-                            "(?i)Missions",
+                            "(?i)Mission",
                             "任務",
                             "임무"
                         ]
@@ -228,7 +238,15 @@
                 "end_hold": 500
             }
         },
-        "post_wait_freezes": 500,
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                -400,
+                150,
+                400,
+                570
+            ]
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -713,16 +731,6 @@
                 "custom_action": "AutoAltClickAction"
             }
         },
-        "post_wait_freezes": {
-            "time": 200,
-            "target": [
-                1200,
-                313,
-                27,
-                13
-            ],
-            "timeout": 1000
-        },
         "post_delay": 200,
         "rate_limit": 0
     },
@@ -770,12 +778,15 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuOperatorSuccess"
         ]
@@ -797,6 +808,7 @@
                 "green_mask": true
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -809,6 +821,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuOperatorSuccess"
         ]
@@ -876,9 +890,12 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Click"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuHeadhuntSuccess"
         ]
@@ -936,6 +953,7 @@
             "SceneManager/MenuAICPlan.png",
             "SceneManager/MenuAICPlan2.png"
         ],
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -948,6 +966,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuAICPlanSuccess"
         ]
@@ -1006,21 +1026,26 @@
                         "expected": [
                             "地区建设",
                             "地區建設",
-                            "(?i)Regional\\s*Development",
                             "地域建設",
-                            "지역 건설"
+                            "지역 건설",
+                            // "Regional Development"
+                            "(?i)Regional",
+                            "(?i)Development"
                         ]
                     }
                 }
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateMenuRegionalDevelopmentUnlockClose",
             "__ScenePrivateAnyEnterMenuRegionalDevelopmentSuccess"
@@ -1036,6 +1061,7 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -1049,6 +1075,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateMenuRegionalDevelopmentUnlockClose",
             "__ScenePrivateAnyEnterMenuRegionalDevelopmentSuccess"
@@ -1096,7 +1124,10 @@
                 180
             ]
         },
+        "pre_delay": 200,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuRegionalDevelopmentSuccess"
         ]
@@ -1168,6 +1199,7 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -1177,6 +1209,8 @@
         "anchor": {
             "MouseMoveResetAnchor": "MouseMoveReset"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "[JumpBack][Anchor]MouseMoveResetAnchor",
             "__ScenePrivateMenuEventOpenedClose",
@@ -1200,6 +1234,7 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -1213,6 +1248,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateMenuEventOpenedClose",
             "__ScenePrivateAnyEnterMenuEventWaitOpened"
@@ -1239,8 +1276,10 @@
             "CloseButtonType1"
         ],
         "box_index": 1,
-        "pre_wait_freezes": 100,
+        "pre_delay": 200,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuEventSuccess"
         ]
@@ -1360,12 +1399,15 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateValuablesItemsExpired",
             "__ScenePrivateAnyEnterMenuValuablesWaitExpired"
@@ -1391,6 +1433,7 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -1404,6 +1447,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateValuablesItemsExpired",
             "__ScenePrivateAnyEnterMenuValuablesWaitExpired"
@@ -1427,7 +1472,6 @@
                 // 以下到期理智药剂已最大化自动使用，超出上限部分已销毁
                 // 以下到期理智藥劑已最大化自動使用，超出上限部分已銷毀
                 "expected": [
-                    // @i18n-skip
                     "以下限时道具已过期",
                     "以下限時道具已過期",
                     "These limited-time items have expired",
@@ -1442,7 +1486,7 @@
             "YellowConfirmButtonType1"
         ],
         "box_index": 1,
-        "pre_wait_freezes": 100,
+        "pre_delay": 200,
         "action": "Click",
         "post_wait_freezes": {
             "time": 100,
@@ -1453,8 +1497,11 @@
                 100
             ]
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
-            "__ScenePrivateAnyEnterMenuValuablesSuccess"
+            "__ScenePrivateValuablesItemsExpired",
+            "__ScenePrivateAnyEnterMenuValuablesWaitExpired"
         ]
     },
     "__ScenePrivateAnyEnterMenuValuablesWaitExpired": {
@@ -1543,9 +1590,12 @@
                 "template": "SceneManager/ValuablesTabNotChoose.png"
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Click"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterValuableTabSuccess"
         ]
@@ -1585,10 +1635,12 @@
                 "template": "SceneManager/ProgressionTabNotChoose.png"
             }
         },
-        "pre_wait_freezes": 100,
+        "pre_delay": 200,
         "action": {
             "type": "Click"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterProgressionTabSuccess"
         ]
@@ -1650,21 +1702,26 @@
                         "expected": [
                             "行动手册",
                             "行動手",
-                            "(?i)Operational\\s*Manual",
                             "案内所",
-                            "작전 매뉴얼"
+                            "작전 매뉴얼",
+                            // "Operational Manual"
+                            "(?i)Operational",
+                            "(?i)Manual"
                         ]
                     }
                 }
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuOperationalManualSuccess"
         ]
@@ -1686,6 +1743,7 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -1698,6 +1756,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuOperationalManualSuccess"
         ]
@@ -1759,7 +1819,10 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuOperationalManualIndexSuccess"
         ]
@@ -1793,6 +1856,7 @@
             "InOperationalManual",
             "__ScenePrivateMenuOperationalManualIndexTabSelected"
         ],
+        "pre_delay": 200,
         "post_wait_freezes": {
             "time": 200,
             "target": [
@@ -1801,7 +1865,8 @@
                 960,
                 430
             ]
-        }
+        },
+        "post_delay": 0
     },
     "__ScenePrivateMenuOperationalManualEnterDailyTab": {
         "desc": "在行动手册界面，切换到日常标签页",
@@ -1827,7 +1892,10 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuOperationalManualDailySuccess"
         ]
@@ -1861,6 +1929,7 @@
             "InOperationalManual",
             "__ScenePrivateMenuOperationalManualDailyTabSelected"
         ],
+        "pre_delay": 200,
         "post_wait_freezes": {
             "time": 200,
             "target": [
@@ -1869,7 +1938,8 @@
                 960,
                 430
             ]
-        }
+        },
+        "post_delay": 0
     },
     "__ScenePrivateMenuOperationalManualEnterSimulationTab": {
         "desc": "在行动手册界面，切换到模拟标签页",
@@ -1896,7 +1966,10 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuOperationalManualSimulationSuccess"
         ]
@@ -1930,6 +2003,7 @@
             "InOperationalManual",
             "__ScenePrivateMenuOperationalManualSimulationTabSelected"
         ],
+        "pre_delay": 200,
         "post_wait_freezes": {
             "time": 200,
             "target": [
@@ -1938,7 +2012,8 @@
                 960,
                 430
             ]
-        }
+        },
+        "post_delay": 0
     },
     "__ScenePrivateMenuOperationalManualEnterPermanentTab": {
         "desc": "在行动手册界面，切换到常驻标签页",
@@ -1967,9 +2042,12 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Click"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateMenuOperationalManualPermanentTabSelected"
         ]
@@ -2000,6 +2078,7 @@
                 "count": 2000
             }
         },
+        "pre_delay": 200,
         "post_wait_freezes": {
             "time": 200,
             "target": [
@@ -2008,7 +2087,8 @@
                 960,
                 430
             ]
-        }
+        },
+        "post_delay": 0
     },
     "__ScenePrivateMenuOperationalManualEnterUmbralMonument": {
         "desc": "在行动手册常驻标签页，进入影拓丰碑",
@@ -2037,9 +2117,12 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Click"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuOperationalManualUmbralMonumentSuccess"
         ]
@@ -2087,9 +2170,12 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Click"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuOperationalManualWarEchoSuccess"
         ]
@@ -2148,12 +2234,15 @@
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuTeamSuccess"
         ]
@@ -2215,23 +2304,26 @@
                         "expected": [
                             "通行证",
                             "通行證",
-                            "(?i)Protocol\\s*Pass",
-                            "(?i)Battle\\s*Pass",
-                            "(?i)Supply\\s*Pass",
                             "プロトコルパス",
-                            "프로토콜 패스"
+                            "프로토콜 패스",
+                            // "Protocol Pass"
+                            "(?i)Protocol",
+                            "(?i)Pass"
                         ]
                     }
                 }
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuProtocolPassSuccess",
             "[JumpBack]__ScenePrivateAnyEnterMenuProtocolPassNew",
@@ -2255,6 +2347,7 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -2269,6 +2362,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuProtocolPassSuccess",
             "[JumpBack]__ScenePrivateAnyEnterMenuProtocolPassNew",
@@ -2331,7 +2426,9 @@
                 100
             ]
         },
-        "action": "Click"
+        "pre_delay": 200,
+        "action": "Click",
+        "post_delay": 200
     },
     "__ScenePrivateAnyEnterMenuProtocolPassAdvancedSupply": {
         "desc": "确认新协议通行证高级配给",
@@ -2364,7 +2461,9 @@
                 100
             ]
         },
-        "action": "Click"
+        "pre_delay": 200,
+        "action": "Click",
+        "post_delay": 200
     },
     "__ScenePrivateWorldEnterMenuFriendsAdd": {
         "desc": "从大世界进入好友添加菜单",
@@ -2376,9 +2475,12 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "anchor": {
             "__ScenePrivateMenuListEnterMenuFriendsNextAnchor": "__ScenePrivateMenuFriendsEnterMenuFriendsAdd"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateMenuListEnterMenuFriends",
             "[JumpBack]__ScenePrivateWorldEnterMenuList"
@@ -2394,9 +2496,12 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "anchor": {
             "__ScenePrivateMenuListEnterMenuFriendsNextAnchor": "__ScenePrivateMenuFriendsEnterMenuFriendsList"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateMenuListEnterMenuFriends",
             "[JumpBack]__ScenePrivateWorldEnterMenuList"
@@ -2438,12 +2543,15 @@
                 400
             ]
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateMenuFriendsEnterMenuFriendsAnchor"
         ]
@@ -2496,8 +2604,10 @@
             "SceneManager/FriendsList2.png"
         ],
         "order_by": "Score",
-        "pre_wait_freezes": 100,
+        "pre_delay": 200,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateMenuFriendsEnterMenuFriendsListSuccess"
         ]
@@ -2548,8 +2658,10 @@
         ],
         "threshold": 0.8,
         "order_by": "Score",
-        "pre_wait_freezes": 100,
+        "pre_delay": 200,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateMenuFriendsEnterMenuFriendsAddSuccess"
         ]
@@ -2621,12 +2733,15 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuWikiSuccess"
         ]
@@ -2696,18 +2811,23 @@
                 "expected": [
                     "装备加工",
                     "裝備加工",
-                    "(?i)Gear\\s*Assembly",
                     "装備加工",
-                    "장비 가공"
+                    "장비 가공",
+                    // "Gear Assembly"
+                    "(?i)Gear",
+                    "(?i)Assembly"
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuGearAssemblyUnlock",
             "__ScenePrivateAnyEnterMenuGearAssemblySuccess"
@@ -2733,8 +2853,10 @@
             "YellowConfirmButtonType1"
         ],
         "box_index": 1,
-        "pre_wait_freezes": 100,
+        "pre_delay": 200,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuGearAssemblySuccess"
         ]
@@ -2772,26 +2894,52 @@
     "__ScenePrivateWorldEnterMenuEmail": {
         "desc": "从大世界进入邮箱菜单",
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "And",
             "param": {
-                "roi": [
-                    -200,
-                    0,
-                    200,
-                    200
-                ],
-                "template": [
-                    "SceneManager/WorldMenu.png"
-                ],
-                "green_mask": true
+                "all_of": [
+                    "InWorld"
+                ]
             }
         },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMenuListEnterMenuEmail",
+            "[JumpBack]__ScenePrivateWorldEnterMenuList"
+        ]
+    },
+    "__ScenePrivateMenuListEnterMenuEmail": {
+        "desc": "从菜单列表点击左上角邮件图标",
+        "recognition": "And",
+        "all_of": [
+            "InMenuList"
+        ],
+        "pre_wait_freezes": {
+            "time": 100,
+            "target": [
+                150,
+                0,
+                250,
+                130
+            ]
+        },
+        "pre_delay": 0,
+        // 菜单视角跟随鼠标，图标不便识别：PC 先悬停到目标再点，视角固定后该点落在图标内；ADB 菜单不动，直接点
         "action": {
-            "type": "ClickKey",
+            "type": "Custom",
             "param": {
-                "key": 75 // K
+                "custom_action": "AutoSwipeClickAction",
+                "target": [
+                    302,
+                    63,
+                    8,
+                    8
+                ]
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuEmailSuccess"
         ]
@@ -2834,12 +2982,15 @@
         "all_of": [
             "InWorldFactory"
         ],
+        "pre_delay": 200,
         "action": {
             "type": "ClickKey",
             "param": {
                 "key": 112 // F1
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuBluePrintSuccess"
         ]
@@ -2911,18 +3062,19 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
-                "custom_action": "RepeatUntilFoundAction",
+                "custom_action": "RepeatUntilNotFoundAction",
                 "custom_action_param": {
                     "custom_action": "AutoAltClickAction",
-                    "wait_nodes": [
-                        "__ScenePrivateAnyEnterMenuBackpackSuccess"
-                    ]
+                    "wait_node": "__ScenePrivateWorldEnterMenuBackpackClick"
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuBackpackSuccess"
         ]
@@ -2976,6 +3128,120 @@
         "rate_limit": 0,
         "next": [
             "[Anchor]__ScenePrivateMenuBackpackWithDepotTargetItemCategory"
+        ]
+    },
+    "__ScenePrivateAnyEnterMenuBackpackWithDepotValleyIVSuccess": {
+        "desc": "成功进入四号谷地帝江号仓库",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__DijiangDepotInValleyIV"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateAnyEnterMenuBackpackWithDepotWulingSuccess": {
+        "desc": "成功进入武陵帝江号仓库",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__DijiangDepotInWuling"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__ScenePrivateMenuBackpackWithDepotAnyEnterMenuBackpackWithDepotValleyIV": {
+        "desc": "在帝江号仓库主界面切换至四号谷地",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InDijiangDepot"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateAnyEnterMenuBackpackWithDepotValleyIVSuccess",
+            "[Anchor]__ScenePrivateMenuBackpackWithDepotTargetSwitchRegion",
+            "[JumpBack]__ScenePrivateMenuBackpackWithDepotFieldEnterWorldDijiang"
+        ]
+    },
+    "__ScenePrivateMenuBackpackWithDepotAnyEnterMenuBackpackWithDepotWuling": {
+        "desc": "在帝江号仓库主界面切换至武陵",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InDijiangDepot"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateAnyEnterMenuBackpackWithDepotWulingSuccess",
+            "[Anchor]__ScenePrivateMenuBackpackWithDepotTargetSwitchRegion",
+            "[JumpBack]__ScenePrivateMenuBackpackWithDepotFieldEnterWorldDijiang",
+            "__ScenePrivateMenuBackpackWithDepotWulingLocked"
+        ]
+    },
+    "__ScenePrivateMenuBackpackWithDepotWulingLocked": {
+        "desc": "武陵仓库未解锁",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InDijiangDepot"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "FalseAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "focus": {
+            "Node.Recognition.Succeeded": "$task.SceneManager.focus.wuling_depot_locked"
+        }
+    },
+    "__ScenePrivateMenuBackpackWithDepotFieldEnterWorldDijiang": {
+        "desc": "从野外仓库回到帝江号重新打开仓库",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    260,
+                    590,
+                    140,
+                    100
+                ],
+                "template": [
+                    "SceneManager/DeviceList.png"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateWorldDijiangEnterMenuBackpackWithDepot",
+            "[JumpBack]SceneEnterWorldDijiang"
         ]
     },
     "__ScenePrivateWorldDijiangEnterMenuBackpackWithDepot": {
@@ -3032,18 +3298,19 @@
                 160
             ]
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
-                "custom_action": "RepeatUntilFoundAction",
+                "custom_action": "RepeatUntilNotFoundAction",
                 "custom_action_param": {
                     "custom_action": "AutoAltClickAction",
-                    "wait_nodes": [
-                        "InDijiangDepot"
-                    ]
+                    "wait_node": "__ScenePrivateWorldDijiangEnterMenuBackpackWithDepot"
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "InDijiangDepot"
         ]
@@ -3054,6 +3321,9 @@
         "all_of": [
             "InMenuList"
         ],
+        "pre_delay": 200,
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "[JumpBack]__ScenePrivateMenuListScrollToBottom",
             "__ScenePrivateMenuListBottomEnterMenuBackpack"
@@ -3072,6 +3342,7 @@
             "Baker/BakerIcon.png",
             "Baker/BakerIcon2.png"
         ],
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -3084,6 +3355,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuBakerSuccess"
         ]
@@ -3136,6 +3409,7 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Swipe",
             "param": {
@@ -3150,7 +3424,16 @@
                 "end_hold": 200
             }
         },
-        "post_wait_freezes": 500
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                -400,
+                150,
+                400,
+                570
+            ]
+        },
+        "post_delay": 0
     },
     "__ScenePrivateMenuListBottomEnterMenuBackpack": {
         "desc": "从菜单列表底部进入背包界面",
@@ -3171,9 +3454,12 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Click"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuBackpackSuccess"
         ]
@@ -3184,8 +3470,7 @@
         "all_of": [
             "InBackpack"
         ],
-        "pre_wait_freezes": 200,
-        "pre_delay": 0,
+        "pre_delay": 200,
         "post_delay": 0
     },
     "__ScenePrivateWorldEnterMenuShop": {
@@ -3224,21 +3509,26 @@
                         "expected": [
                             "采购中心",
                             "採購中心",
-                            "(?i)Acquisition\\s*Center",
                             "購買部",
-                            "구매 센터"
+                            "구매 센터",
+                            // "Acquisition Center"
+                            "(?i)Acquisition",
+                            "(?i)Center"
                         ]
                     }
                 }
             }
         ],
         "box_index": 1,
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuShopSuccess"
         ],
@@ -3263,6 +3553,7 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -3275,6 +3566,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuShopSuccess"
         ],
@@ -3342,12 +3635,15 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateLoginConfirm"
         ]
@@ -3375,8 +3671,10 @@
             "YellowConfirmButtonType1"
         ],
         "box_index": 1,
-        "pre_wait_freezes": 100,
+        "pre_delay": 200,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateLoginScreen"
         ]
@@ -3396,7 +3694,9 @@
                     "SceneManager/LoginExit.png"
                 ]
             }
-        }
+        },
+        "pre_delay": 200,
+        "post_delay": 0
     },
     "__ScenePrivateWorldEnterMenuIntelArchive": {
         "desc": "从大世界进入档案库",
@@ -3430,19 +3730,21 @@
                 "expected": [
                     "档案库",
                     "檔案庫",
-                    "(?i)Intel\\s*Archives",
-                    "(?i)Archives",
+                    "(?i)Archive",
                     "アーカイブ",
                     "아카이브"
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "SceneManagerMenuListClickItemAction"
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterMenuIntelArchiveSuccess"
         ]

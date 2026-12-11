@@ -1176,7 +1176,15 @@ class CollectApp {
     const token = ++this.expandToken;
     this.expandState = "pending";
     this.renderResult();
-    const merged = {points: [], walk_segments: [], zipline_segments: [], rope_segments: []};
+    const merged = {
+      points: [],
+      walk_segments: [],
+      zipline_segments: [],
+      rope_segments: [],
+      boat_segments: [],
+      lifter_segments: [],
+      jump_pad_segments: [],
+    };
     let count = 0;
     let length = 0;
     try {

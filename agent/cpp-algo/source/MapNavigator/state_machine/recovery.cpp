@@ -268,6 +268,7 @@ bool climb_recovery_ladder(Navigator* nav, const NavigateTick& tick)
     const Waypoint& waypoint = tick.waypoint;
     const RouteMeasurement& route = tick.route;
     RecoveryEscalationState& escalation = nav->runtime_state.recovery_escalation;
+    MarkRecovered(nav);
     if (const std::optional<bool> done = run_stray_tower_step(nav)) {
         return *done;
     }
@@ -356,11 +357,26 @@ std::optional<TickStep> recovery_timeout_step(Navigator* nav, const NavigateTick
                                             ? kDynamicRecoveryTotalTimeoutMs
                                             : kNearTargetRecoveryBudgetMs + kDynamicRecoveryTotalTimeoutMs;
     if (recovery_elapsed_ms > recovery_timeout_ms) {
-        if (waypoint.action == ActionType::ZIPLINE) {
+        if (waypoint.zipline_hop) {
             LogWarn << "Recovery timed out at a zipline tower; dropping the chain and walking." << VAR(recovery_elapsed_ms)
                     << VAR(waypoint.x) << VAR(waypoint.y) << VAR(nav->position->x) << VAR(nav->position->y);
             semantic_nodes::AbandonZipline(nav, "zipline_recovery_timeout", "stuck at the tower after recovery ran out");
             return TickStep::EndTick;
+        }
+        if (waypoint.boat_ride) {
+            LogWarn << "Recovery timed out approaching a boat dock; dropping this raft and replanning." << VAR(recovery_elapsed_ms)
+                    << VAR(waypoint.boat_ride->raft_uid) << VAR(waypoint.x) << VAR(waypoint.y);
+            return EndTickWith(AbandonBoat(nav, waypoint.boat_ride->raft_uid));
+        }
+        if (waypoint.lifter_ride) {
+            LogWarn << "Recovery timed out approaching a lifter button; dropping this lifter and replanning." << VAR(recovery_elapsed_ms)
+                    << VAR(waypoint.lifter_ride->lifter_uid) << VAR(waypoint.x) << VAR(waypoint.y);
+            return EndTickWith(AbandonLifter(nav, waypoint.lifter_ride->lifter_uid));
+        }
+        if (waypoint.jump_pad_uid != 0) {
+            LogWarn << "Recovery timed out approaching a planned jump pad; dropping this pad and replanning." << VAR(recovery_elapsed_ms)
+                    << VAR(waypoint.jump_pad_uid) << VAR(waypoint.x) << VAR(waypoint.y);
+            return EndTickWith(AbandonJumpPad(nav, waypoint.jump_pad_uid));
         }
         return EndTickWith(FailNavigation(
             nav,
@@ -380,7 +396,7 @@ TickStep RunObstacleRecovery(Navigator* nav, const NavigateTick& tick)
     const Waypoint& waypoint = tick.waypoint;
     const bool forward_hold_futile = nav->runtime_state.flow.futile_forward_reasserts >= kForwardHoldFutileReassertsBeforeRecovery;
     const bool pinned_without_own_fallback = forward_hold_futile && tick.stalled_ms >= kObstacleRecoveryMinTriggerMs
-                                             && !StopsOnPromptDetection(waypoint) && waypoint.action != ActionType::ZIPLINE;
+                                             && !StopsOnPromptDetection(waypoint) && !waypoint.zipline_hop;
     const bool far_or_strict = far_or_strict_target(tick.effective_progress, waypoint);
     const bool stalled =
         nav->session->phase == NaviPhase::Navigate && (tick.stalled_ms >= kObstacleRecoveryMinTriggerMs || forward_hold_futile);

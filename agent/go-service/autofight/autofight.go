@@ -144,7 +144,9 @@ func switchOffDisplacingOperator(ctx *maa.Context) {
 }
 
 func screencapImage(ctx *maa.Context) (image.Image, bool) {
-	ctx.GetTasker().GetController().PostScreencap().Wait()
+	if job, err := ctx.GetTasker().GetController().PostScreencap(); err == nil {
+		job.Wait()
+	}
 	img, err := ctx.GetTasker().GetController().CacheImage()
 	if err != nil {
 		log.Error().Err(err).Str("component", "AutoFight").Msg("failed to cache image")
@@ -254,7 +256,9 @@ func captureAndUpdateScreenDetail(ctx *maa.Context) (image.Image, bool) {
 		}
 	}()
 
-	ctx.GetTasker().GetController().PostScreencap().Wait()
+	if job, err := ctx.GetTasker().GetController().PostScreencap(); err == nil {
+		job.Wait()
+	}
 	img, err := ctx.GetTasker().GetController().CacheImage()
 	if err != nil {
 		log.Error().Err(err).Str("component", "AutoFight").Msg("failed to cache image")
@@ -300,7 +304,9 @@ func (r *AutoFightEntryRecognition) Run(ctx *maa.Context, arg *maa.CustomRecogni
 		if ctrl == nil {
 			ctrl = ctx.GetTasker().GetController()
 		}
-		ctrl.PostScreencap().Wait()
+		if job, err := ctrl.PostScreencap(); err == nil {
+			job.Wait()
+		}
 		img, err := ctrl.CacheImage()
 		if err != nil || img == nil || !screenAnalyzer.UpdateScreenDetail(ctx, img) {
 			return nil, false
@@ -347,6 +353,9 @@ const (
 	lockRetryInterval       = 1 * time.Second // 两次锁定尝试的最小间隔
 	lockMoveAfter           = 3 * time.Second // 仍未锁定则按 EnemyFacing 移动找敌
 	lockCycleDuration       = 5 * time.Second
+	// 上次锁定后至少连续这么多帧未锁定才重试。按键后紧接着截的帧还看不到锁定，
+	// 识别慢时 1 秒内可能只有这一帧，只按时间判断会据此重按，把刚锁上的目标按掉
+	lockRetryMinFrames = 3
 )
 
 // attackReassertInterval 是 ADB 普攻的补按周期。ADB 的普攻靠整场按住的触点流维持，
@@ -479,8 +488,12 @@ func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 	var lastLevelShowCheck time.Time
 	var noLockStart time.Time
 	var lastLockAttempt time.Time
+	// 上次锁定（看到锁定或按下锁定）之后连续未锁定的帧数
+	noLockFrames := 0
 	var lastAttackReassert time.Time
 	var lockTargetStage lockStage
+	// 上一场可能从中断、暂停超时等出口直接 break，队列里过期的动作会在本场开局被误执行，进场前清空
+	actionQueue = nil
 	lastDodgeAt = time.Now()
 	lastAttackReassert = time.Now()
 	firstNoLockIteration := true
@@ -601,7 +614,7 @@ func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 			}
 			if screenAnalyzer.GetEnemyAttackGroundDodge() || dodgeCheck() {
 				enqueueAction(fightAction{
-					executeAt: time.Now().Add(time.Millisecond),
+					executeAt: time.Now(),
 					action:    ActionDodge,
 				})
 			}
@@ -611,7 +624,8 @@ func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 			// 锁定目标时序状态机（按距上次检测到 EnemyLocked 的累计时长划分）：
 			//   开局第一帧未锁定                         -> 立即发一次 ActionLockTarget
 			//   [0, lockLostConfirmDuration)             -> 等待确认，过滤单帧识别抖动
-			//   [lockLostConfirmDuration, lockMoveAfter) -> 每隔 lockRetryInterval 发一次 ActionLockTarget
+			//   [lockLostConfirmDuration, lockMoveAfter) -> 每隔 lockRetryInterval 发一次 ActionLockTarget，
+			//                                               且上次锁定后已连续 lockRetryMinFrames 帧未锁定
 			//   [lockMoveAfter, lockCycleDuration)       -> 进入时根据 EnemyFacing 方向移动一次：
 			//                                               左/右/后 -> 对应方向移动 + Sleep + Sleep（阻塞队列）+ ActionLockTarget
 			//                                               无 facing -> 前进 + ActionLockTarget
@@ -623,16 +637,18 @@ func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 				lockTargetStage = lockStageLocked
 			} else if screenAnalyzer.GetEnemyLocked() {
 				noLockStart = time.Now()
+				noLockFrames = 0
 				lockTargetStage = lockStageLocked
 				firstNoLockIteration = false
 				// 5秒内没有闪避/冲刺则向前冲刺一次，防止怪跑远
 				if time.Since(lastDodgeAt) >= 5*time.Second {
 					enqueueAction(fightAction{
-						executeAt: time.Now().Add(time.Millisecond),
+						executeAt: time.Now(),
 						action:    ActionMoveForward,
 					})
 				}
 			} else {
+				noLockFrames++
 				now := time.Now()
 				if noLockStart.IsZero() || now.Sub(noLockStart) >= lockCycleDuration {
 					noLockStart = now
@@ -645,17 +661,21 @@ func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 					if firstNoLockIteration {
 						maafocus.Print(ctx, i18n.T("autofight.start_combat_lock_target"))
 						enqueueAction(fightAction{
-							executeAt: now.Add(time.Millisecond),
+							executeAt: now,
 							action:    ActionLockTarget,
 						})
 						lastLockAttempt = now
+						noLockFrames = 0
 						firstNoLockIteration = false
-					} else if elapsed >= lockLostConfirmDuration && now.Sub(lastLockAttempt) >= lockRetryInterval {
+					} else if elapsed >= lockLostConfirmDuration &&
+						now.Sub(lastLockAttempt) >= lockRetryInterval &&
+						noLockFrames >= lockRetryMinFrames {
 						enqueueAction(fightAction{
-							executeAt: now.Add(time.Millisecond),
+							executeAt: now,
 							action:    ActionLockTarget,
 						})
 						lastLockAttempt = now
+						noLockFrames = 0
 					}
 				default:
 					if lockTargetStage < lockStageRecover {
@@ -703,6 +723,7 @@ func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 							action:    ActionLockTarget,
 						})
 						lastLockAttempt = lockAt
+						noLockFrames = 0
 						lockTargetStage = lockStageRecover
 					}
 				}
@@ -868,7 +889,7 @@ func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 
 	if !ctx.GetTasker().Stopping() && screenAnalyzer.GetEnemyLockedReliable() {
 		enqueueAction(fightAction{
-			executeAt: time.Now().Add(time.Millisecond),
+			executeAt: time.Now(),
 			action:    ActionLockTarget,
 		})
 		drainActionQueue(ctx)

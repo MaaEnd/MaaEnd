@@ -162,6 +162,7 @@
         }
     },
     "GiftOperatorClickGiftColorNumber": {
+        "desc": "礼物数量文字（OCR 数字），作为点击礼物格的锚点",
         "recognition": {
             "type": "OCR",
             "param": {
@@ -180,6 +181,7 @@
         }
     },
     "GiftOperatorClickGiftColor": {
+        "desc": "礼物栏可点击项的高亮底色（HSV 黄，取连通域）",
         "recognition": {
             "type": "ColorMatch",
             "param": {
@@ -259,7 +261,7 @@
                 "expected": [
                     "确认赠送",
                     "確定贈送",
-                    "Confirm",
+                    "(?i)Confirm",
                     "贈る"
                 ]
             }
@@ -475,9 +477,9 @@
                     130
                 ],
                 "expected": [
-                    // @i18n-skip 请明天再来吧
+                    // 完整原文：请明天再来吧
                     "明天",
-                    "tomorrow",
+                    "(?i)tomorrow",
                     "明日",
                     "내일"
                 ]
@@ -527,6 +529,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
+            "GiftOperatorSendALLSuccess",
             "GiftOperatorGiftFullRetry",
             "GiftOperatorGiftFullFail"
         ]
@@ -582,6 +585,11 @@
             "timeout": 2000
         },
         "next": [
+            // 只收礼物 + 接受全部礼物：回到任务开头，继续找下一名有礼物的干员
+            "GiftOperatorNextRound",
+            // 只收礼物：领到礼物即结束
+            "GiftOperatorReceiveEnd",
+            // 送礼 + 收礼：继续对话，处理送礼 / 再收礼 / 离开
             "GiftOperatorWaitChat",
             "[JumpBack]GiftOperatorMoveAhead",
             "GiftOperatorSkipDialog",
@@ -590,6 +598,23 @@
             // "GiftOperatorMoveRetry",
             "GiftOperatorMoveFail"
         ]
+    },
+    "GiftOperatorNextRound": {
+        "desc": "接受全部礼物：回到任务开头，继续找下一名有礼物的干员",
+        "enabled": false,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorMain"
+        ]
+    },
+    "GiftOperatorReceiveEnd": {
+        "desc": "只收礼物：领到礼物后结束，不再继续对话",
+        "enabled": false,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
     },
     "GiftOperatorSkipDialog": {
         "desc": "跳过对话，然后判断赠送 / 收礼分支。next 含自身以便未跳转时重试一次点击",

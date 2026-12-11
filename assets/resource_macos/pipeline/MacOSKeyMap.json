@@ -282,14 +282,6 @@
             }
         }
     },
-    "RestaurantRuntimeNextKitchen": {
-        "action": {
-            "type": "ClickKey",
-            "param": {
-                "key": 14
-            }
-        }
-    },
     "SeizeDeliveryJobsPressEscAfterMatch": {
         "action": {
             "type": "ClickKey",
@@ -799,14 +791,6 @@
             "type": "ClickKey",
             "param": {
                 "key": 53
-            }
-        }
-    },
-    "__ScenePrivateWorldEnterMenuEmail": {
-        "action": {
-            "type": "ClickKey",
-            "param": {
-                "key": 40
             }
         }
     },

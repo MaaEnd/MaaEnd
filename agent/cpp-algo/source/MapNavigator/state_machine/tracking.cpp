@@ -219,6 +219,12 @@ TickStep pass_arrived_waypoints(Navigator* nav, NavigateTick* tick)
         if (arrival_result.rope_unavailable != 0) {
             return EndTickWith(AbandonRope(nav, arrival_result.rope_unavailable));
         }
+        if (arrival_result.boat_unavailable != 0) {
+            return EndTickWith(AbandonBoat(nav, arrival_result.boat_unavailable));
+        }
+        if (arrival_result.lifter_unavailable != 0) {
+            return EndTickWith(AbandonLifter(nav, arrival_result.lifter_unavailable));
+        }
         if (arrival_result.request_failure) {
             return EndTickWith(FailNavigation(
                 nav,
@@ -321,8 +327,7 @@ double ResolveArrivalDistance(const Navigator& nav, const NavigateTick& tick)
         }
         arrival_distance = std::max(arrival_distance, relaxed);
     }
-    if (waypoint.action == ActionType::ZIPLINE && !IsZiplineMounted(nav.runtime_state)
-        && HardStalledMs(*nav.session, tick.now) <= kCollectArrivalRelaxMs) {
+    if (waypoint.zipline_hop && !IsZiplineMounted(nav.runtime_state) && HardStalledMs(*nav.session, tick.now) <= kCollectArrivalRelaxMs) {
         arrival_distance = std::min(arrival_distance, kCollectArrivalBandWu);
         if (nav.runtime_state.zipline_approach.press_missed) {
             arrival_distance = std::min(arrival_distance, kZiplineRestandBandWu);

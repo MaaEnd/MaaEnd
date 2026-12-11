@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <functional>
 #include <numeric>
 #include <utility>
 
@@ -589,6 +590,24 @@ std::optional<ZoneSnapHit> ZoneSnapOnDeck(const ZoneClean& zc, const WorldPoint&
         }
     }
     return std::nullopt;
+}
+
+std::vector<double> ZoneDecksNear(const ZoneClean& zc, const WorldPoint& p, double radius)
+{
+    std::vector<double> heights;
+    for (const int32_t t : TrisNear(zc.mesh, p, radius)) {
+        if (snap_hit(zc, p, radius, t).has_value()) {
+            heights.push_back(tri_height(zc.mesh, t));
+        }
+    }
+    std::sort(heights.begin(), heights.end(), std::greater<>());
+    std::vector<double> decks;
+    for (const double height : heights) {
+        if (decks.empty() || decks.back() - height > kDeckBand) {
+            decks.push_back(height);
+        }
+    }
+    return decks;
 }
 
 }

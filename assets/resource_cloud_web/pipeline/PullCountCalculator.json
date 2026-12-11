@@ -1,0 +1,20 @@
+{
+    // 云终末地每次 Scroll 只滚一格，不看 dy；电脑端 dy -360 一次滚三格，4 次共 12 格
+    // 滚 12 次才扫到和电脑端一样远；列表到底后多出的几次只是重扫最后一页，记过的券按详情标题去重，不会重复计数
+    "PullCountCalculatorWarehouseScrollDown": {
+        "max_hit": 12
+    },
+    // 云终末地画面压缩后数量数字变浅：笔画实测 V 85～157、S 最高 127（电脑端 V 52～134），原范围只框到零到四个像素，1 会读成 4
+    // 放宽到 S≤110、V≤140 就能框住整个数字：数量带底色最暗 V 164，带子最下面一行的深色描边 S 255，都框不进来
+    "PullCountCalculatorCarryToNextVoucherQuantityTextArea": {
+        "recognition": {
+            "param": {
+                "upper": [
+                    179,
+                    110,
+                    140
+                ]
+            }
+        }
+    }
+}

@@ -1,0 +1,225 @@
+{
+    "MapNavigatorLifterCallText": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    755,
+                    330,
+                    297,
+                    312
+                ],
+                "expected": [
+                    "^呼叫$",
+                    "(?i)^Call$",
+                    "^呼び出し$",
+                    "^호출$"
+                ]
+            }
+        }
+    },
+    "MapNavigatorLifterFloorText": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    755,
+                    330,
+                    297,
+                    312
+                ],
+                // 由 MapNavigator 换成要认的那层楼名
+                "expected": [
+                    "__MapNavigatorLifterFloorTextNotInjected__"
+                ]
+            }
+        }
+    },
+    // 楼层名表, MapNavigator 只读 expected, 不派发
+    "MapNavigatorLifterFloorGText": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "expected": [
+                    "^G层$",
+                    "^G層$",
+                    "(?i)^Ground Floor$",
+                    "^G階$",
+                    "^0층$"
+                ]
+            }
+        }
+    },
+    "MapNavigatorLifterFloor1Text": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "expected": [
+                    "^1层$",
+                    "^1層$",
+                    "(?i)^1F$",
+                    "^1階$",
+                    "^1층$"
+                ]
+            }
+        }
+    },
+    "MapNavigatorLifterFloor2Text": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "expected": [
+                    "^2层$",
+                    "^2層$",
+                    "(?i)^2F$",
+                    "^2階$",
+                    "^2층$"
+                ]
+            }
+        }
+    },
+    "MapNavigatorLifterFloor3Text": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "expected": [
+                    "^3层$",
+                    "^3層$",
+                    "(?i)^3F$",
+                    "^3階$",
+                    "^3층$"
+                ]
+            }
+        }
+    },
+    "MapNavigatorLifterFloorB1Text": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "expected": [
+                    "^负1层$",
+                    "^地下1層$",
+                    "(?i)^B1$",
+                    "^地下1階$",
+                    "^지하 ?1층$"
+                ]
+            }
+        }
+    },
+    "MapNavigatorLifterFloorB2Text": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "expected": [
+                    "^负2层$",
+                    "^地下2層$",
+                    "(?i)^B2$",
+                    "^地下2階$",
+                    "^지하 ?2층$"
+                ]
+            }
+        }
+    },
+    "MapNavigatorLifterCallStart": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "MapNavigatorLifterCallWaitFreezes",
+            "MapNavigatorLifterEnd"
+        ]
+    },
+    "MapNavigatorLifterCallWaitFreezes": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "MapNavigatorLifterCallText"
+                ]
+            }
+        },
+        "pre_wait_freezes": {
+            "time": 250,
+            "target": true
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "MapNavigatorLifterCall",
+            "MapNavigatorLifterEnd"
+        ]
+    },
+    "MapNavigatorLifterCall": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "MapNavigatorLifterCallText"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "AutoAltClickAction"
+            }
+        },
+        "post_delay": 0,
+        "next": [
+            "MapNavigatorLifterEnd"
+        ]
+    },
+    "MapNavigatorLifterRideStart": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "MapNavigatorLifterRideWaitFreezes",
+            "MapNavigatorLifterEnd"
+        ]
+    },
+    "MapNavigatorLifterRideWaitFreezes": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "MapNavigatorLifterFloorText"
+                ]
+            }
+        },
+        "pre_wait_freezes": {
+            "time": 250,
+            "target": true
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "MapNavigatorLifterRide",
+            "MapNavigatorLifterEnd"
+        ]
+    },
+    "MapNavigatorLifterRide": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "MapNavigatorLifterFloorText"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "AutoAltClickAction"
+            }
+        },
+        "post_delay": 0,
+        "next": [
+            "MapNavigatorLifterEnd"
+        ]
+    },
+    "MapNavigatorLifterEnd": {
+        "pre_delay": 0,
+        "post_delay": 0
+    }
+}

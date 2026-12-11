@@ -13,39 +13,38 @@
         },
         "post_delay": 3000 // 等待 3 秒再继续，手表动画展开需要几秒钟时间，防止错过识别信息
     },
-    "__ScenePrivateScreenshotStableAbnormal": {
-        "desc": "连续画面不变时判定环境识别异常强制失败,部分用户vulcan全屏游戏时，所有截图api截取到的画面都是不动的",
-        "recognition": {
-            "type": "Custom",
-            "param": {
-                "custom_recognition": "ScreenshotStableRecognition"
-            }
-        },
+    "__ScenePrivateWhiteScreen1": {
+        "desc": "Win32-Front 下首次检测到整个画面为白色",
+        "recognition": "And",
+        "all_of": [
+            "IsWin32FrontController",
+            "__ScenePrivateWhiteScreenRunOnce",
+            "__ScenePrivateWhiteScreenColor"
+        ],
+        "post_delay": 3000, // 间隔 3 秒再确认，排除短暂的白色过场
         "next": [
-            "__ScenePrivateScreenshotStableAbnormalWhite",
-            "__ScenePrivateScreenshotStableAbnormalDefault"
+            "__ScenePrivateWhiteScreen2",
+            "__ScenePrivateNextTrue"
         ]
     },
-    "__ScenePrivateScreenshotStableAbnormalWhite": {
-        "desc": "画面不变且大面积为白色，通常是通过前置程序直接启动游戏导致",
-        "recognition": "ColorMatch",
-        "roi": [
-            540,
-            310,
-            200,
-            100
+    "__ScenePrivateWhiteScreen2": {
+        "desc": "第二次确认整个画面仍为白色",
+        "recognition": "And",
+        "all_of": [
+            "__ScenePrivateWhiteScreenColor"
         ],
-        "lower": [
-            240,
-            240,
-            240
+        "post_delay": 3000, // 间隔 3 秒再确认，排除短暂的白色过场
+        "next": [
+            "__ScenePrivateWhiteScreen3",
+            "__ScenePrivateNextTrue"
+        ]
+    },
+    "__ScenePrivateWhiteScreen3": {
+        "desc": "第三次确认整个画面仍为白色",
+        "recognition": "And",
+        "all_of": [
+            "__ScenePrivateWhiteScreenColor"
         ],
-        "upper": [
-            255,
-            255,
-            255
-        ],
-        "count": 18000,
         "action": "Custom",
         "custom_action": "FalseAction",
         "focus": {
@@ -55,16 +54,116 @@
             }
         }
     },
-    "__ScenePrivateScreenshotStableAbnormalDefault": {
-        "desc": "画面不变的其他情况",
-        "action": "Custom",
-        "custom_action": "FalseAction",
-        "focus": {
-            "Node.Recognition.Succeeded": {
-                "content": "$task.SceneManager.focus.screenshot_stable_abnormal",
-                "display": "modal"
+    "__ScenePrivateWhiteScreenRunOnce": {
+        "desc": "整个运行只做一次白屏检测",
+        "recognition": "Custom",
+        "custom_recognition": "RunOnce"
+    },
+    "__ScenePrivateWhiteScreenColor": {
+        "desc": "画面中央和四边都为白色",
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "ColorMatch",
+                "roi": [
+                    540,
+                    310,
+                    200,
+                    100
+                ],
+                "lower": [
+                    240,
+                    240,
+                    240
+                ],
+                "upper": [
+                    255,
+                    255,
+                    255
+                ],
+                "count": 18000
+            },
+            {
+                "recognition": "ColorMatch",
+                "roi": [
+                    320,
+                    0,
+                    640,
+                    40
+                ],
+                "lower": [
+                    240,
+                    240,
+                    240
+                ],
+                "upper": [
+                    255,
+                    255,
+                    255
+                ],
+                "count": 23000
+            },
+            {
+                "recognition": "ColorMatch",
+                "roi": [
+                    320,
+                    680,
+                    640,
+                    40
+                ],
+                "lower": [
+                    240,
+                    240,
+                    240
+                ],
+                "upper": [
+                    255,
+                    255,
+                    255
+                ],
+                "count": 23000
+            },
+            {
+                "recognition": "ColorMatch",
+                "roi": [
+                    0,
+                    260,
+                    60,
+                    200
+                ],
+                "lower": [
+                    240,
+                    240,
+                    240
+                ],
+                "upper": [
+                    255,
+                    255,
+                    255
+                ],
+                "count": 10800
+            },
+            {
+                "recognition": "ColorMatch",
+                "roi": [
+                    1220,
+                    260,
+                    60,
+                    200
+                ],
+                "lower": [
+                    240,
+                    240,
+                    240
+                ],
+                "upper": [
+                    255,
+                    255,
+                    255
+                ],
+                "count": 10800
             }
-        }
+        ]
     },
     "__ScenePrivateLoggedOutConfirm": {
         "desc": "确认自动登出 / 重连失败 / 登录认证失效弹窗",
@@ -83,7 +182,6 @@
                 // 與伺服器重連失敗，無法連接伺服器 / 嘗試次數過多 / 間隔時間過久 / 伺服器要求重新登入
                 // 登录认证失效弹窗完整原文：登录认证已失效，请重新登录 / 登入認證已失效，請重新登入
                 "expected": [
-                    // @i18n-skip
                     "自动登出",
                     "自動登出",
                     "数据即将更新",
@@ -153,6 +251,7 @@
             "按下空白處繼續",
             "Click to continue",
             "クリックして続ける",
+            "タップして続ける",
             "빈 곳을 눌러 계속하기"
         ],
         "pre_wait_freezes": 200,
@@ -171,7 +270,6 @@
                     220
                 ],
                 "expected": [
-                    // @i18n-skip
                     "是否退出游戏",
                     "是否退出遊戲",
                     "(?i)Exit\\s*the\\s*game",

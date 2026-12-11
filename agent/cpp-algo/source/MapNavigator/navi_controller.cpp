@@ -1,3 +1,4 @@
+#include <chrono>
 #include <optional>
 #include <string>
 #include <utility>
@@ -16,6 +17,7 @@
 #include "planning/navigation_session.h"
 #include "planning/navmesh_path_expander.h"
 #include "planning/navmesh_queries.h"
+#include "planning/start_floor_hint.h"
 #include "process_state.h"
 #include "sensing/position_provider.h"
 #include "sensing/task_stop.h"
@@ -59,6 +61,8 @@ bool navigate_with_backend(
     InputBackend* input_backend,
     MaaContext* ctx)
 {
+    MaaTasker* tasker = MaaContextGetTasker(ctx);
+    const std::optional<ArrivalDeck> arrival = TakeArrivalDeck(&process->arrival_decks, tasker);
     PositionSensor position_provider = MakePositionSensor(input_backend->ctrl, maplocator::getOrInitLocator(), param->heading_source);
     ResetSensorTracking(&position_provider);
     const char* controller_type = input_backend->controller_type.c_str();
@@ -101,8 +105,10 @@ bool navigate_with_backend(
     const double position_y = pos.y;
     LogInfo << "Initial Pos fixed:" << VAR(position_x) << VAR(position_y);
 
+    NaviPosition plan_pos = pos;
+    plan_pos.floor_y = ResolveStartFloorHint(*param, arrival, pos, std::chrono::steady_clock::now());
     std::vector<Waypoint> expanded_path;
-    const std::optional<size_t> resume_index = expand_route(&expanded_path, zipline_outcome, *param, pos, ctx);
+    const std::optional<size_t> resume_index = expand_route(&expanded_path, zipline_outcome, *param, plan_pos, ctx);
     if (!resume_index) {
         return false;
     }
@@ -130,6 +136,9 @@ bool navigate_with_backend(
 
     const bool succeeded = RunNavigator(&navigator);
     StopScanners(&navigator);
+    if (succeeded && !navigator.recovered) {
+        StoreArrivalDeck(&process->arrival_decks, tasker, ArrivalDeckOf(expanded_param, pos, std::chrono::steady_clock::now()));
+    }
     return succeeded;
 }
 

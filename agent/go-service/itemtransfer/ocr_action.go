@@ -96,7 +96,9 @@ func (a *ItemTransferOCRAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) 
 		return false
 	}
 
-	ctrl.PostScreencap().Wait()
+	if job, err := ctrl.PostScreencap(); err == nil {
+		job.Wait()
+	}
 	img, err := ctrl.CacheImage()
 	if err != nil {
 		log.Error().Err(err).Str("component", componentName).Msg("failed to cache image")

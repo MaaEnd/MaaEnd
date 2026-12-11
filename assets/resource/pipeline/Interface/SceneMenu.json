@@ -267,7 +267,7 @@
         ]
     },
     "SceneEnterMenuEmail": {
-        "desc": "从任意界面进入邮箱界面，无未读邮箱时会任务失败，不建议使用",
+        "desc": "从任意界面进入邮箱界面",
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0,
@@ -418,22 +418,26 @@
     "SceneEnterMenuBackpackWithDepotValleyIV": {
         "desc": "从任意界面进入帝江号仓库，并切换至四号谷地",
         "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMenuBackpackWithDepotTargetSwitchRegion": "__DijiangDepotSwitchToValleyIV"
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "__DijiangDepotInValleyIV",
-            "[JumpBack]__DijiangDepotSwitchToValleyIV",
+            "__ScenePrivateMenuBackpackWithDepotAnyEnterMenuBackpackWithDepotValleyIV",
             "[JumpBack]SceneEnterMenuBackpackWithDepot"
         ]
     },
     "SceneEnterMenuBackpackWithDepotWuling": {
         "desc": "从任意界面进入帝江号仓库，并切换至武陵",
         "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMenuBackpackWithDepotTargetSwitchRegion": "__DijiangDepotSwitchToWuling"
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "__DijiangDepotInWuling",
-            "[JumpBack]__DijiangDepotSwitchToWuling",
+            "__ScenePrivateMenuBackpackWithDepotAnyEnterMenuBackpackWithDepotWuling",
             "[JumpBack]SceneEnterMenuBackpackWithDepot"
         ]
     },

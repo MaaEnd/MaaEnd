@@ -34,6 +34,7 @@ var htmlTemplates = map[string]string{
 	"tasker.task_failed_feedback_hint":        "HTML/task-failed-feedback.html",
 	"tasker.hdr_warning":                      "HTML/hdr-warning.html",
 	"tasker.aspect_ratio_warning":             "HTML/aspect-ratio-warning.html",
+	"tasker.window_hang_warning":              "HTML/window-hang-warning.html",
 	"essencefilter.loot_summary":              "HTML/essencefilter-loot-summary.html",
 	"essencefilter.progress":                  "HTML/essencefilter-progress.html",
 	"essencefilter.init_weapons":              "HTML/essencefilter-init-weapons.html",

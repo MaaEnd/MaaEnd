@@ -250,7 +250,9 @@ func recognizeWaitNodes(
 	if ctx.GetTasker().Stopping() {
 		return nil
 	}
-	ctrl.PostScreencap().Wait()
+	if job, err := ctrl.PostScreencap(); err == nil {
+		job.Wait()
+	}
 	if ctx.GetTasker().Stopping() {
 		return nil
 	}

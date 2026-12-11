@@ -17,6 +17,22 @@
             }
         ]
     },
+    "StashBackpackUsableItemsLimitedIcon": {
+        "roi": [
+            800,
+            178,
+            430,
+            258
+        ] // 只识别前三行，第四行在丢弃模式下被遮挡
+    },
+    "StashBackpackUsableItemsLimitedQuantity": {
+        "roi_offset": [
+            25,
+            61,
+            -51,
+            -62
+        ]
+    },
     "StashBackpackUsableItemsLimitedDrag": {
         "desc": "ADB 触点 4 按住背包中的目标可用物品",
         "action": "TouchDown",
@@ -52,7 +68,89 @@
         "contact": 4,
         "post_wait_freezes": {
             "time": 200,
-            "target": "StashBackpackUsableItemsLimitedDrag"
+            "target": [
+                319,
+                80,
+                911,
+                442
+            ]
         }
+    },
+    "StashBackpackUsableItemsStoreFull": {
+        "roi": [
+            319,
+            130,
+            601,
+            50
+        ]
+    },
+    "StashBackpackUsableItemsStoreFullDiscardEnter": {
+        "roi": [
+            1130,
+            525,
+            75,
+            65
+        ]
+    },
+    "StashBackpackUsableItemsStoreFullDiscardSelect": {
+        "roi": [
+            1185,
+            465,
+            75,
+            75
+        ],
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": "StashBackpackUsableItemsLimitedDrag",
+                "target_offset": [
+                    0,
+                    -30,
+                    0,
+                    0
+                ] // 从数量角标往上移到格子中心
+            }
+        }
+    },
+    "StashBackpackUsableItemsStoreFullDiscardConfirm": {
+        "all_of": [
+            {
+                "recognition": "TemplateMatch",
+                "roi": "StashBackpackUsableItemsLimitedDrag",
+                "roi_offset": [
+                    23,
+                    -65,
+                    5,
+                    16
+                ],
+                "template": [
+                    "StashBackpack/DiscardSelected.png"
+                ]
+            },
+            {
+                "recognition": "OCR",
+                "roi": [
+                    940,
+                    535,
+                    150,
+                    45
+                ],
+                "expected": [
+                    "丢弃",
+                    "丟棄",
+                    "(?i)Discard",
+                    "捨てる",
+                    "버리기"
+                ]
+            }
+        ]
+    },
+    "StashBackpackUsableItemsStoreFullDiscardDone": {
+        "roi": [
+            1130,
+            525,
+            75,
+            65
+        ]
     }
 }

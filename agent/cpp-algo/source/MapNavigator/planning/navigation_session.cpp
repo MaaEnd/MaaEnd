@@ -158,6 +158,10 @@ const char* navi_phase_name(NaviPhase phase)
         return "WaitJumpPad";
     case NaviPhase::WaitRope:
         return "WaitRope";
+    case NaviPhase::WaitBoat:
+        return "WaitBoat";
+    case NaviPhase::WaitLifter:
+        return "WaitLifter";
     case NaviPhase::Finished:
         return "Finished";
     case NaviPhase::Failed:
@@ -245,15 +249,22 @@ std::optional<size_t> CanonicalIndexAtCurrentPath(const Session& session, size_t
     return canonical_index_of(session, index);
 }
 
-std::optional<double> LandedTowerDeckY(const Session& session, const NaviPosition& position)
+std::optional<double> LandedDeckY(const Session& session, const NaviPosition& position)
 {
     if (session.visit.left_landed_deck) {
         return std::nullopt;
     }
+    if (session.visit.lifter_deck) {
+        const LifterDeck& deck = *session.visit.lifter_deck;
+        if (std::hypot(position.x - deck.x, position.y - deck.y) >= kLifterDeckBandWu) {
+            return std::nullopt;
+        }
+        return deck.height;
+    }
     const ZiplineNodeRef* tower = session.visit.standing_tower ? &*session.visit.standing_tower : nullptr;
     if (tower == nullptr && session.current_node_idx != 0 && session.current_node_idx <= session.current_path.size()) {
         const Waypoint& hop = session.current_path[session.current_node_idx - 1];
-        if (hop.action == ActionType::ZIPLINE && hop.zipline_hop) {
+        if (hop.zipline_hop) {
             tower = &hop.zipline_hop->landing;
         }
     }
@@ -261,6 +272,33 @@ std::optional<double> LandedTowerDeckY(const Session& session, const NaviPositio
         return std::nullopt;
     }
     return tower->height;
+}
+
+bool RouteAheadHasBoatRide(const Session& session)
+{
+    const size_t begin = std::min(session.current_node_idx, session.current_path.size());
+    return std::any_of(
+        session.current_path.begin() + static_cast<std::ptrdiff_t>(begin),
+        session.current_path.end(),
+        [](const Waypoint& waypoint) { return waypoint.boat_ride.has_value(); });
+}
+
+bool RouteAheadHasLifterRide(const Session& session)
+{
+    const size_t begin = std::min(session.current_node_idx, session.current_path.size());
+    return std::any_of(
+        session.current_path.begin() + static_cast<std::ptrdiff_t>(begin),
+        session.current_path.end(),
+        [](const Waypoint& waypoint) { return waypoint.lifter_ride.has_value(); });
+}
+
+bool RouteAheadHasPlannedJumpPad(const Session& session)
+{
+    const size_t begin = std::min(session.current_node_idx, session.current_path.size());
+    return std::any_of(
+        session.current_path.begin() + static_cast<std::ptrdiff_t>(begin),
+        session.current_path.end(),
+        [](const Waypoint& waypoint) { return waypoint.jump_pad_uid != 0; });
 }
 
 bool FinalSuccessReady(const Session& session, const NaviPosition& position)
@@ -403,7 +441,7 @@ void ExcludeFromStallClocks(Session* session, Duration paused)
     pause_clock(&session->visit.hard_progress, paused);
 }
 
-void LeaveLandedTowerDeck(Session* session)
+void LeaveLandedDeck(Session* session)
 {
     session->visit.left_landed_deck = true;
 }
@@ -411,6 +449,11 @@ void LeaveLandedTowerDeck(Session* session)
 void NoteStandingTower(Session* session, const std::optional<ZiplineNodeRef>& tower)
 {
     session->visit.standing_tower = tower;
+}
+
+void NoteLifterDeck(Session* session, const LifterDeck& deck)
+{
+    session->visit.lifter_deck = deck;
 }
 
 void ApplyDynamicOverlay(Session* session, std::vector<Waypoint> generated_prefix, size_t continue_index, const NaviPosition& pos)

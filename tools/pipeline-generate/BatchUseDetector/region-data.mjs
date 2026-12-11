@@ -16,11 +16,7 @@ export default regions.map((region) => {
         ...region,
         ItemNext: [
             ...findItems,
-            "BatchUseDetectorFindNoItem",
-        ],
-        // ADB 当前页找不到时先往下翻页再找
-        ItemNextAdb: [
-            ...findItems,
+            // 当前页找不到时先往上滑一屏再找；ADB 只覆盖坐标，不另起节点
             "[JumpBack]BatchUseDetectorSwipeNextPage",
             "BatchUseDetectorFindNoItem",
         ],

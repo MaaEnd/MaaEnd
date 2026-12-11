@@ -35,6 +35,9 @@ void FlattenWaypointZones(std::vector<Waypoint>* path, const NaviParam& param);
 // zone_id 那张图上的点换成所在地图底图的坐标, 包里查不到时为空
 std::optional<navmesh::WorldPoint> ProjectToMapBase(const NaviParam& param, const std::string& zone_id, double x, double y);
 
+// 作者路点在底图上的坐标, 声明的 target_tier 包里查不到时为空
+std::optional<navmesh::WorldPoint> AuthoredPointOnBase(const NaviParam& param, const Waypoint& waypoint);
+
 // distance 是平面距离, height 与 BaseNavRouteRequest::floor_y 同一量纲
 struct NavmeshSnap
 {
@@ -57,19 +60,25 @@ struct NavmeshAirLine
     navmesh::OccluderPoint b;
 };
 
-// 空结果表示有线通畅或无从判断, 调用方一律当通过, 被挡的组每条线给一个离起点最近的命中
-std::vector<std::vector<navmesh::OccluderHit>>
-    NavmeshLineGroupBlocks(const NaviParam& param, const std::string& locator_zone, const std::vector<std::vector<NavmeshAirLine>>& groups);
+// 空结果表示通畅或无从判断, 调用方一律当通过, 被挡的线给离起点最近的命中
+std::vector<std::optional<navmesh::OccluderHit>>
+    NavmeshLineBlocks(const NaviParam& param, const std::string& locator_zone, const std::vector<NavmeshAirLine>& lines);
 
 // 结果与 bases 同形, 无从判断时保留原 y
-std::vector<std::vector<double>> NavmeshGroundHeights(
-    const NaviParam& param,
-    const std::string& locator_zone,
-    const std::vector<std::vector<navmesh::OccluderPoint>>& bases);
+std::vector<double>
+    NavmeshGroundHeights(const NaviParam& param, const std::string& locator_zone, const std::vector<navmesh::OccluderPoint>& bases);
 
 // 两点的连通类集合不相交就必然规划不通, 空集表示无从判断, 应当允许尝试
 std::vector<std::vector<uint32_t>>
     NavmeshRegionsNear(const NaviParam& param, const std::string& locator_zone, const std::vector<navmesh::WorldPoint>& points);
+
+// point 周围 radius 内各层可走面的高度, 从高到低, 与 NavmeshSnap::height 同一量纲
+std::vector<double>
+    NavmeshDecksNear(const NaviParam& param, const std::string& locator_zone, const navmesh::WorldPoint& point, double radius);
+
+// radius 内最近的传送落点高度, 包里没有落点表时为空
+std::optional<double>
+    NavmeshSpawnHeightNear(const NaviParam& param, const std::string& locator_zone, const navmesh::WorldPoint& point, double radius);
 
 // 不在 navmesh 上的采样比例, zone 解析不了或线为空时返回 0
 double NavmeshOffMeshFraction(

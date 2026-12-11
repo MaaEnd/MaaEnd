@@ -37,6 +37,13 @@ const NAVIGATION_REASON_TEXT = Object.freeze({
   heading_turn_failed: "调整朝向失败",
   dig_context_missing: "缺少执行挖掘所需的 Pipeline 上下文",
   dig_dispatch_failed: "挖掘子任务派发失败",
+  boat_unavailable: "竹筏不可用，绕开它后也无法重新规划剩余路线",
+  boat_cruise_timeout: "坐竹筏超时，没有到达对岸码头",
+  boat_cruise_black_screen: "坐竹筏途中黑屏",
+  boat_disembark_deck_timeout: "走到下船点超时",
+  boat_disembark_deck_black_screen: "走到下船点时黑屏",
+  boat_disembark_timeout: "下船上岸超时",
+  boat_disembark_black_screen: "下船上岸时黑屏",
 });
 
 const ZIPLINE_INCIDENT_TEXT = Object.freeze({
@@ -52,6 +59,18 @@ const ZIPLINE_INCIDENT_TEXT = Object.freeze({
   zipline_unreachable: "多次重规划后仍无法抵达上索点",
   zipline_recovery_timeout: "卡在滑索架旁，解卡超时后放弃滑索链",
   zipline_replan_requested: "滑索阶段机请求重新规划路线",
+});
+
+const START_FLOOR_SOURCE_TEXT = Object.freeze({
+  arrival: "上次到达面",
+  spawn: "传送落点",
+});
+
+const START_FLOOR_VERDICT_TEXT = Object.freeze({
+  accepted: "已采用",
+  single_deck: "脚下只有一层，未采用",
+  no_matching_deck: "脚下没有对应的层，未采用",
+  tier_floor_conflict: "与小地图分层冲突，未采用",
 });
 
 function timestampOf(line) {
@@ -393,6 +412,16 @@ function addDecision(run, kind, line, detail = {}) {
   appendLogItem(run, "decisions", {kind, timestamp: timestampOf(line), ...detail});
 }
 
+function addStartFloorHint(run, line) {
+  const source = valueOf(line, "source") || "";
+  const verdict = valueOf(line, "gated.verdict") || "";
+  const height = numberValue(line, "*hint");
+  const value = Number.isFinite(height) ? ` ${height.toFixed(3)}` : "";
+  addDecision(run, "start-floor", line, {
+    text: `起跑层提示：${START_FLOOR_SOURCE_TEXT[source] || source}${value}，${START_FLOOR_VERDICT_TEXT[verdict] || verdict}`,
+  });
+}
+
 function addZiplineIncident(run, line) {
   const reason = valueOf(line, "reason") || "";
   const position = [numberValue(line, "ctx.position->x"), numberValue(line, "ctx.position->y")];
@@ -700,7 +729,8 @@ export function parseMapNavigatorLog(text, sourceName = "maafw.log") {
       current.zone ||= valueOf(line, "navmesh_zone") || "";
     } else if (line.includes("Global authored route unavailable; replaying authored hints.")) {
       addDecision(current, "authored-replay", line, {text: "整段直达失败，回放作者路径并逐段规划"});
-    } else if (line.includes("NavRunController soft replan.")) markObservedReplan(current, line);
+    } else if (line.includes("Start floor hint.")) addStartFloorHint(current, line);
+    else if (line.includes("NavRunController soft replan.")) markObservedReplan(current, line);
     else if (line.includes("zipline/begin ")) rememberZiplineHop(current, line);
     else if (line.includes("zipline/fired ")) fireZipline(current, line);
     else if (line.includes("zipline/classified ")) classifyZiplineRide(current, line);
@@ -717,10 +747,70 @@ export function parseMapNavigatorLog(text, sourceName = "maafw.log") {
       addLanding(current, line);
     } else if (line.includes("Action: ZIPLINE given up, recovering from a fresh position.")) {
       addZiplineIncident(current, line);
+    } else if (line.includes("Boat ride abandoned; handing off to replan without this raft.")) {
+      const reason = valueOf(line, "reason") || "";
+      appendLogItem(current, "incidents", {
+        kind: "boat-abandoned",
+        timestamp: timestampOf(line),
+        reason,
+        text: reason ? `放弃竹筏航段（${reason}）` : "运行时放弃了竹筏航段",
+        detail: valueOf(line, "raft_uid") ? `raft_uid=${valueOf(line, "raft_uid")}` : "",
+        dropped: null,
+        position: null,
+      });
+    } else if (line.includes("Lifter ride abandoned; handing off to replan without this lifter.")) {
+      const reason = valueOf(line, "reason") || "";
+      appendLogItem(current, "incidents", {
+        kind: "lifter-abandoned",
+        timestamp: timestampOf(line),
+        reason,
+        text: reason ? `放弃升降梯（${reason}）` : "运行时放弃了升降梯",
+        detail: valueOf(line, "lifter_uid") ? `lifter_uid=${valueOf(line, "lifter_uid")}` : "",
+        dropped: null,
+        position: null,
+      });
+    } else if (line.includes("Recovery timed out approaching a lifter button; dropping this lifter and replanning.")) {
+      const lifterUid = valueOf(line, "waypoint.lifter_ride->lifter_uid");
+      appendLogItem(current, "incidents", {
+        kind: "lifter-abandoned",
+        timestamp: timestampOf(line),
+        reason: "recovery_timeout",
+        text: "放弃升降梯（走向按钮时脱困超时）",
+        detail: lifterUid ? `lifter_uid=${lifterUid}` : "",
+        dropped: null,
+        position: null,
+      });
+    } else if (line.includes("Jump pad abandoned; handing off to replan without this pad.")) {
+      const reason = valueOf(line, "reason") || "";
+      appendLogItem(current, "incidents", {
+        kind: "jump-pad-abandoned",
+        timestamp: timestampOf(line),
+        reason,
+        text: reason ? `放弃跳台（${reason}）` : "运行时放弃了跳台",
+        detail: valueOf(line, "pad_uid") ? `pad_uid=${valueOf(line, "pad_uid")}` : "",
+        dropped: null,
+        position: null,
+      });
+    } else if (line.includes("Recovery timed out approaching a planned jump pad; dropping this pad and replanning.")) {
+      const padUid = valueOf(line, "waypoint.jump_pad_uid");
+      appendLogItem(current, "incidents", {
+        kind: "jump-pad-abandoned",
+        timestamp: timestampOf(line),
+        reason: "recovery_timeout",
+        text: "放弃跳台（走向跳台时脱困超时）",
+        detail: padUid ? `pad_uid=${padUid}` : "",
+        dropped: null,
+        position: null,
+      });
     }
 
     if (line.includes("Phase transition.")) {
-      if (line.includes("[to_phase_name=Navigate]") || line.includes("[to_phase_name=WaitZipline]"))
+      if (
+        line.includes("[to_phase_name=Navigate]") ||
+        line.includes("[to_phase_name=WaitZipline]") ||
+        line.includes("[to_phase_name=WaitBoat]") ||
+        line.includes("[to_phase_name=WaitLifter]")
+      )
         current._executionStarted = true;
       current._planning = false;
       current._planBatch = null;

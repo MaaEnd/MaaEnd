@@ -1376,5 +1376,96 @@
             "__ScenePrivateMapWulingSisPaintingEnterWorldAnchorWithPick",
             "[JumpBack]SceneEnterMapWulingSisPainting"
         ]
+    },
+    "SceneEnterWorldWulingOldDamAbandonedWorkShacks": {
+        "desc": "从任意界面进入武陵-旧水坝-废弃工棚大世界",
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamAbandonedWorkShacks"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapWulingOldDamEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingOldDam"
+        ]
+    },
+    "SceneEnterWorldWulingOldDamMaintenanceCorridor": {
+        "desc": "从任意界面进入武陵-旧水坝-检修通道大世界",
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamMaintenanceCorridor"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapWulingOldDamEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingOldDam"
+        ]
+    },
+    "SceneEnterWorldWulingOldDamEnergyFloorTop": {
+        "desc": "从任意界面进入武陵-旧水坝-能源层上层大世界",
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamEnergyFloorTop"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapWulingOldDamEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingOldDam"
+        ]
+    },
+    "SceneEnterWorldWulingOldDamFunctionalAreaUF": {
+        "desc": "从任意界面进入武陵-旧水坝-功能区上层大世界",
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamFunctionalAreaUF"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapWulingOldDamEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingOldDam"
+        ]
+    },
+    "SceneEnterWorldWulingOldDamOfficesUF": {
+        "desc": "从任意界面进入武陵-旧水坝-办公区上层大世界",
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamOfficesUF"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapWulingOldDamEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingOldDam"
+        ]
+    },
+    "SceneEnterWorldWulingOldDamConstructionFloorInteriors": {
+        "desc": "从任意界面进入武陵-旧水坝-建设层深处大世界",
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamConstructionFloorInteriors"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapWulingOldDamEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingOldDam"
+        ]
+    },
+    "SceneEnterWorldWulingOldDamDamCrest": {
+        "desc": "从任意界面进入武陵-旧水坝-大坝顶层大世界",
+        "pre_delay": 0,
+        "anchor": {
+            "__ScenePrivateMapTeleportPickAnchor": "__ScenePrivateMapWulingOldDamEnterWorldWulingOldDamDamCrest"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMapWulingOldDamEnterWorldAnchorWithPick",
+            "[JumpBack]SceneEnterMapWulingOldDam"
+        ]
     }
 }

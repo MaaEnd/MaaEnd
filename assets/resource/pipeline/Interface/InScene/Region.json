@@ -108,7 +108,6 @@
                 ],
                 //避免将“首墩内部”视为首墩地图
                 "expected": [
-                    // @i18n-skip
                     "^.*首墩\\s*$",
                     "(?i)^.*Marker\\s*Stone\\s*$",
                     "^.*首礎\\s*$"
@@ -244,6 +243,36 @@
                     "Si's Painting",
                     "スーの絵",
                     "사의 그림"
+                ]
+            }
+        ]
+    },
+    "InMapWulingOldDam": {
+        "desc": "在武陵-旧水坝地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "旧水坝",
+                    "舊水壩",
+                    "Old Dam",
+                    "廃ダム",
+                    "옛 댐"
+                ],
+                // 标题「// 武陵 / 旧水坝」的「旧」常被 OCR 读成「日」
+                "replace": [
+                    [
+                        "日",
+                        "旧"
+                    ]
                 ]
             }
         ]
@@ -463,10 +492,10 @@
         "desc": "检查菜单列表界面 权限等阶 探索等级 文字",
         "recognition": "OCR",
         "roi": [
-            0,
-            -300,
-            500,
-            300
+            220,
+            460,
+            280,
+            220
         ],
         "expected": [
             "权限等阶",
@@ -484,26 +513,27 @@
         "post_delay": 0,
         "rate_limit": 0
     },
-    "CheckMenuListExitButtonColor": {
-        "desc": "检查菜单列表界面左下角退出登陆按钮",
-        "recognition": "ColorMatch",
+    "CheckMenuListIndustryText": {
+        "desc": "检查菜单列表界面 工业计划 工业简报 文字",
+        "recognition": "OCR",
         "roi": [
-            0,
-            -200,
-            200,
+            480,
+            480,
+            420,
             200
         ],
-        "lower": [
-            90,
-            35,
-            35
+        "expected": [
+            "工业计划",
+            "工業計劃",
+            "AIC Plan",
+            "工業計画",
+            "공업 계획",
+            "工业简报",
+            "工業簡報",
+            "AIC Report",
+            "レポート",
+            "공업 보고서"
         ],
-        "upper": [
-            191,
-            83,
-            85
-        ],
-        "count": 100,
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0
@@ -512,9 +542,14 @@
         "desc": "在菜单列表界面",
         "recognition": "And",
         "all_of": [
-            "CheckMenuListText",
             "CheckMenuListText2",
-            "CheckMenuListExitButtonColor"
+            {
+                "recognition": "Or",
+                "any_of": [
+                    "CheckMenuListText",
+                    "CheckMenuListIndustryText"
+                ]
+            }
         ]
     },
     "InNoticeRewards": {
@@ -622,7 +657,9 @@
                     "환경 관측"
                 ]
             },
-            "CheckLocalDepotNodeText"
+            "CheckLocalDepotNodeText",
+            "InRegionalOverview",
+            "InRegionalDevelopmentWulingExclusionZoneRebuilding"
         ]
     },
     "InWorld": {
@@ -695,6 +732,25 @@
         "all_of": [
             "InRegionalDevelopment",
             "CheckRegionalDevelopmentWulingText"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "InRegionalDevelopmentWulingExclusionZoneRebuilding": {
+        "desc": "在武陵重建禁区界面",
+        "recognition": "OCR",
+        "roi": [
+            0,
+            0,
+            420,
+            60
+        ],
+        "expected": [
+            "重建禁区",
+            "重建禁區",
+            "(?i)Exclusion\\s*Zone\\s*Rebuilding",
+            "封鎖区域再建"
         ],
         "pre_delay": 0,
         "post_delay": 0,

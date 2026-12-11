@@ -30,12 +30,6 @@
                 96,
                 96
             ],
-            "scrollbar_track": [
-                967,
-                87,
-                2,
-                550
-            ],
             "row_pitch": 103.5,
             "preview_quality": [
                 984,
@@ -53,7 +47,7 @@
                 18,
                 72,
                 956,
-                570
+                558
             ],
             "normalized_size": [
                 1280,
@@ -190,7 +184,6 @@
                 ],
                 // 显示格式：当前数量/容量，例如 536/2000
                 "expected": [
-                    // @i18n-skip
                     "[0-9]+\\s*/\\s*[0-9]+\\s*$"
                 ]
             }
@@ -228,21 +221,26 @@
             "EssenceGridAdvance"
         ]
     },
-    "EssenceGridSwipeToTop": {
+    "EssenceGridSwipeBottomCheck": {
+        // 末行已填满，空位无法证明到底：按 SwipeNext 再滑一次，网格不动才算到底。
+        "recognition": {
+            "type": "DirectHit",
+            "param": {}
+        },
         "pre_delay": 0,
         "action": {
             "type": "Swipe",
             "param": {
                 "begin": [
-                    405,
-                    154
+                    135,
+                    291
                 ],
                 "end": [
-                    405,
-                    556
+                    135,
+                    76
                 ],
-                "end_hold": 500,
-                "duration": 420
+                "end_hold": 700,
+                "duration": 101
             }
         },
         "post_wait_freezes": {
@@ -255,9 +253,8 @@
             ]
         },
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
-            "EssenceGridAdvance"
+            "EssenceGridVerifyComplete"
         ]
     },
     "EssenceGridSwipeBack": {
@@ -309,32 +306,6 @@
         "post_delay": 0,
         "next": [
             "EssenceFilterFinish"
-        ]
-    },
-    "EssenceGridEquipSlotOccupied": {
-        "recognition": {
-            "type": "ColorMatch",
-            "param": {
-                "roi": [
-                    999,
-                    598,
-                    35,
-                    35
-                ],
-                "method": 6,
-                "lower": [
-                    125
-                ],
-                "upper": [
-                    255
-                ],
-                "count": 4
-            }
-        },
-        "pre_delay": 0,
-        "post_delay": 0,
-        "next": [
-            "EssenceGridAdvance"
         ]
     }
 }

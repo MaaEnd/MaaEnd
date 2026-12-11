@@ -26,9 +26,32 @@
             "[JumpBack]__ScenePrivateCloseErrorDialog",
             "[JumpBack]__ScenePrivateCloseLoginAnnouncement",
             "__ScenePrivateLoginAgreementUpdate",
+            "[JumpBack]__ScenePrivateLoginAccountConfirm",
             "__ScenePrivateLoginContinue",
             "__ScenePrivateLogin"
         ]
+    },
+    "__ScenePrivateLoginAccountConfirm": {
+        "desc": "登录界面弹出账号登录框，点击登录",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    471,
+                    309,
+                    328,
+                    400
+                ],
+                "expected": [
+                    "^\\s*登录\\s*$",
+                    "^\\s*登入\\s*$",
+                    "(?i)^\\s*Log\\s*in\\s*$",
+                    "^\\s*ログイン\\s*$",
+                    "^\\s*로그인\\s*$"
+                ]
+            }
+        },
+        "action": "Click"
     },
     "__ScenePrivateLoginAgreementUpdate": {
         "desc": "登录界面弹出协议更新，提示用户手动同意并停止任务",
@@ -89,6 +112,7 @@
                     "Click to continue",
                     "Tap to continue",
                     "クリックして続ける",
+                    "タップして続ける",
                     "아무 곳이나 눌러 계속하기"
                 ]
             }
@@ -122,6 +146,7 @@
                     "Click to continue",
                     "Tap to continue",
                     "クリックして続ける",
+                    "タップして続ける",
                     "아무 곳이나 눌러 계속하기"
                 ]
             }
@@ -177,7 +202,6 @@
                     // "サーバーは現在メンテナンス中です。終了予定時刻：2026/09/02 12:00 (UTC+8)。詳細は公式のお知らせをご確認ください。"
                     // "서버가 점검 중입니다. 이번 점검은 2026. 09. 02 12:00 (UTC+8)에 종료될 예정입니다. 자세한 내용은 공식 공지를 확인해 주세요."
                     // 维护时间动态变化且长文本会被 OCR 分行，使用各语言首句稳定部分匹配
-                    // @i18n-skip
                     "服务器正在维护中",
                     "伺服器正在維護中",
                     "(?i)Server\\s*is\\s*under\\s*maintenance",

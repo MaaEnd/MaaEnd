@@ -4,10 +4,7 @@
         "recognition": "And",
         "all_of": [
             "InMenuList",
-            {
-                "recognition": "Custom",
-                "custom_recognition": "ImageCheckNotPassedRecognition"
-            }
+            "__SceneImageCheckRunOnce"
         ],
         "pre_delay": 0,
         "action": "Click",
@@ -25,6 +22,11 @@
         "focus": {
             "Node.Recognition.Succeeded": "正在检查画面，提示登出账号是正常现象，会自动取消"
         }
+    },
+    "__SceneImageCheckRunOnce": {
+        "desc": "整个运行只做一次画面检查，切换账号后重置",
+        "recognition": "Custom",
+        "custom_recognition": "RunOnce"
     },
     "__SceneImageCheckDialogIn": {
         "desc": "在菜单列表界面",
@@ -72,30 +74,13 @@
         "rate_limit": 0,
         "next": [
             "[JumpBack]__SceneCheckOSD",
+            "[JumpBack]__SceneCheckWindowOcclusion",
             "[JumpBack]__SceneImageCheckWindowsActivation",
             "[JumpBack]__SceneImageCheckAICPlanColor",
-            "[JumpBack]__SceneImageCheckMod",
             "[JumpBack]__SceneImageCheckLanguage",
             "[JumpBack]__SceneImageCaptureUid",
-            "__SceneImageCheckFinishSave"
-        ]
-    },
-    "__SceneImageCheckFinishSave": {
-        "desc": "场景图像检查完成保存状态",
-        "pre_delay": 0,
-        "action": "Custom",
-        "custom_action": "ImageCheckSetResultAction",
-        "custom_action_param": {
-            "result": true
-        },
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
             "__SceneImageCheckFinishExit"
-        ],
-        "focus": {
-            "Node.Recognition.Succeeded": "画面检查通过"
-        }
+        ]
     },
     "__SceneImageCheckFinishExit": {
         "desc": "场景图像检查完成退出到原界面",
@@ -108,7 +93,10 @@
         "rate_limit": 0,
         "next": [
             "__SceneImageCheckFinishExitSuccess"
-        ]
+        ],
+        "focus": {
+            "Node.Recognition.Succeeded": "画面检查通过"
+        }
     },
     "__SceneImageCheckFinishExitSuccess": {
         "desc": "场景图像检查完成退出到原界面成功",
@@ -117,7 +105,6 @@
             "GrayCancelButton"
         ],
         "inverse": true,
-        "pre_wait_freezes": 120,
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0
@@ -144,7 +131,6 @@
         ],
         // 激活 Windows
         "expected": [
-            // @i18n-skip
             "[Ww]indows"
         ],
         "pre_delay": 0,
@@ -183,7 +169,6 @@
         ],
         "expected": [
             // 是否退出至登录界面
-            // @i18n-skip
             "是否退出至登录界面"
         ],
         "pre_delay": 0,
@@ -238,50 +223,6 @@
         "focus": {
             "Node.Action.Starting": {
                 "content": "$task.SceneManager.focus.color_match_failed_prefix",
-                "display": "modal"
-            }
-        }
-    },
-    "__SceneImageCheckMod": {
-        "desc": "检查是否启用隐藏uid的mod，会挡住左上角文字影响ocr",
-        "max_hit": 1,
-        "pre_delay": 0,
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "__SceneImageCheckModSuccess",
-            "__SceneImageCheckModFailedFinish"
-        ]
-    },
-    "__SceneImageCheckModSuccess": {
-        "desc": "检查mod成功",
-        "recognition": "OCR",
-        "roi": [
-            0,
-            -30,
-            200,
-            30
-        ],
-        "expected": [
-            // UID，怕I正确率低，只识别D
-            // @i18n-skip
-            "D"
-        ],
-        "pre_delay": 0,
-        "post_delay": 0
-    },
-    "__SceneImageCheckModFailedFinish": {
-        "desc": "检查mod失败,截图保存到 debug 目录",
-        "pre_delay": 0,
-        "action": "Screencap",
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "__SceneCheckAbortPipeline"
-        ],
-        "focus": {
-            "Node.Action.Starting": {
-                "content": "$task.SceneManager.focus.mod_check_failed_prefix",
                 "display": "modal"
             }
         }
