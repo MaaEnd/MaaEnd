@@ -5,6 +5,7 @@ import (
 )
 
 func Register() {
+	maa.AgentServerRegisterCustomRecognition(transferItemRecognitionName, &transferItemRecognition{})
 	maa.AgentServerRegisterCustomRecognition(
 		"ItemTransferSameItemRecognition",
 		&SameItemRecognition{},
