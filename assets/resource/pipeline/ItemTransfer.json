@@ -551,7 +551,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "IconRecognition",
+                "custom_recognition": "ItemTransferItemRecognition",
                 "custom_recognition_param": {
                     "grid_type": "transfer"
                 },
@@ -581,7 +581,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "IconRecognition",
+                "custom_recognition": "ItemTransferItemRecognition",
                 "custom_recognition_param": {
                     "grid_type": "transfer"
                 },
@@ -939,7 +939,7 @@
     "ItemTransferBagToRepo": {
         "anchor": {
             "MouseMoveResetAnchor": "MouseMoveReset",
-            "ItemTransferCurrentBagFind": "ItemTransferFindForwardItemInBag",
+            "ItemTransferCurrentBagFind": "ItemTransferFindVerifiedForwardItemInBag",
             "ItemTransferCurrentBagNotFound": "ItemTransferStoreUnverified",
             "ItemTransferCurrentBagTransfer": "ItemTransferTransferForwardToRepo",
             "ItemTransferAfterBagTransfer": "ItemTransferVerifyForwardStored"
@@ -952,7 +952,7 @@
     "ItemTransferReturnBagToRepo": {
         "anchor": {
             "MouseMoveResetAnchor": "MouseMoveReset",
-            "ItemTransferCurrentBagFind": "ItemTransferFindReturnItemInBag",
+            "ItemTransferCurrentBagFind": "ItemTransferFindVerifiedReturnItemInBag",
             "ItemTransferCurrentBagNotFound": "ItemTransferStoreUnverified",
             "ItemTransferCurrentBagTransfer": "ItemTransferTransferReturnToRepo",
             "ItemTransferAfterBagTransfer": "ItemTransferVerifyReturnStored"
@@ -999,6 +999,68 @@
                 "custom_recognition": "IconRecognition",
                 "custom_recognition_param": {
                     "grid_type": "transfer"
+                },
+                "roi": [
+                    739,
+                    202,
+                    398,
+                    291
+                ]
+            }
+        },
+        "pre_wait_freezes": {
+            "time": 400,
+            "target": [
+                739,
+                202,
+                398,
+                291
+            ],
+            "timeout": 3000
+        },
+        "next": [
+            "[Anchor]ItemTransferCurrentBagTransfer"
+        ]
+    },
+    "ItemTransferFindVerifiedForwardItemInBag": {
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "ItemTransferItemRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "transfer",
+                    "item_node": "ItemTransferFindForwardItemInBag"
+                },
+                "roi": [
+                    739,
+                    202,
+                    398,
+                    291
+                ]
+            }
+        },
+        "pre_wait_freezes": {
+            "time": 400,
+            "target": [
+                739,
+                202,
+                398,
+                291
+            ],
+            "timeout": 3000
+        },
+        "next": [
+            "[Anchor]ItemTransferCurrentBagTransfer"
+        ]
+    },
+    "ItemTransferFindVerifiedReturnItemInBag": {
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "ItemTransferItemRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "transfer",
+                    "item_node": "ItemTransferFindReturnItemInBag"
                 },
                 "roi": [
                     739,
@@ -1174,7 +1236,7 @@
     "ItemTransferTransferForwardToRepo": {
         "action": "Custom",
         "custom_action": "AutoCtrlClickAction",
-        "target": "ItemTransferFindForwardItemInBag",
+        "target": "ItemTransferFindVerifiedForwardItemInBag",
         "target_offset": [
             26,
             25,
@@ -1198,7 +1260,7 @@
     "ItemTransferTransferReturnToRepo": {
         "action": "Custom",
         "custom_action": "AutoCtrlClickAction",
-        "target": "ItemTransferFindReturnItemInBag",
+        "target": "ItemTransferFindVerifiedReturnItemInBag",
         "target_offset": [
             26,
             25,
@@ -1378,7 +1440,7 @@
     "ItemTransferForwardReturnToOriginRepo": {
         "anchor": {
             "MouseMoveResetAnchor": "MouseMoveReset",
-            "ItemTransferCurrentBagFind": "ItemTransferFindForwardItemInBag",
+            "ItemTransferCurrentBagFind": "ItemTransferFindVerifiedForwardItemInBag",
             "ItemTransferCurrentBagNotFound": "ItemTransferStoreUnverified",
             "ItemTransferCurrentBagTransfer": "ItemTransferTransferForwardToRepo",
             "ItemTransferAfterBagTransfer": "ItemTransferVerifyForwardReturned"
@@ -1391,7 +1453,7 @@
     "ItemTransferReturnReturnToDestinationRepo": {
         "anchor": {
             "MouseMoveResetAnchor": "MouseMoveReset",
-            "ItemTransferCurrentBagFind": "ItemTransferFindReturnItemInBag",
+            "ItemTransferCurrentBagFind": "ItemTransferFindVerifiedReturnItemInBag",
             "ItemTransferCurrentBagNotFound": "ItemTransferStoreUnverified",
             "ItemTransferCurrentBagTransfer": "ItemTransferTransferReturnToRepo",
             "ItemTransferAfterBagTransfer": "ItemTransferVerifyReturnReturned"

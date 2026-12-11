@@ -31,6 +31,7 @@
                 "IsWin32FrontController",
                 "ItemDataReady",
                 "ItemQuantitySatisfied",
+                "ItemTransferItemRecognition",
                 "ItemTransferSameItemRecognition",
                 "ListCompleteRecognition",
                 "MapFind",
@@ -244,7 +245,10 @@
                 "required": ["custom_recognition"],
                 "properties": {
                     "custom_recognition": {
-                        "const": "IconRecognition"
+                        "enum": [
+                            "IconRecognition",
+                            "ItemTransferItemRecognition"
+                        ]
                     }
                 }
             },
@@ -260,6 +264,11 @@
                         "additionalProperties": false,
                         "required": ["grid_type"],
                         "properties": {
+                            "item_node": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "ItemTransfer item selection node whose icon parameters are reused."
+                            },
                             "grid_type": {
                                 "type": "string",
                                 "enum": [
