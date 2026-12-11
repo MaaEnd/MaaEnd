@@ -1559,7 +1559,8 @@
         "desc": "路线 纯晶多齿叶 存量检查：详情面板存量为 0，停用本轮执行",
         "recognition": "And",
         "all_of": [
-            "AutoCollectStockPanelEmpty"
+            "AutoCollectStockPanelEmpty",
+            "AutoCollectStockPanelRareCollectArea"
         ],
         "pre_delay": 0,
         "action": {
@@ -1727,7 +1728,8 @@
         "desc": "路线 轻黯石 存量检查：详情面板存量为 0，停用本轮执行",
         "recognition": "And",
         "all_of": [
-            "AutoCollectStockPanelEmpty"
+            "AutoCollectStockPanelEmpty",
+            "AutoCollectStockPanelRareMineralArea"
         ],
         "pre_delay": 0,
         "action": {
@@ -1895,7 +1897,8 @@
         "desc": "路线 轻红柱状菌 存量检查：详情面板存量为 0，停用本轮执行",
         "recognition": "And",
         "all_of": [
-            "AutoCollectStockPanelEmpty"
+            "AutoCollectStockPanelEmpty",
+            "AutoCollectStockPanelRareCollectArea"
         ],
         "pre_delay": 0,
         "action": {
@@ -2063,7 +2066,8 @@
         "desc": "路线 中黯石 存量检查：详情面板存量为 0，停用本轮执行",
         "recognition": "And",
         "all_of": [
-            "AutoCollectStockPanelEmpty"
+            "AutoCollectStockPanelEmpty",
+            "AutoCollectStockPanelRareMineralArea"
         ],
         "pre_delay": 0,
         "action": {
@@ -2231,7 +2235,8 @@
         "desc": "路线 晶化多齿叶 存量检查：详情面板存量为 0，停用本轮执行",
         "recognition": "And",
         "all_of": [
-            "AutoCollectStockPanelEmpty"
+            "AutoCollectStockPanelEmpty",
+            "AutoCollectStockPanelRareCollectArea"
         ],
         "pre_delay": 0,
         "action": {
@@ -2463,7 +2468,8 @@
         "desc": "路线 受蚀玉化叶 存量检查：详情面板存量为 0，停用本轮执行",
         "recognition": "And",
         "all_of": [
-            "AutoCollectStockPanelEmpty"
+            "AutoCollectStockPanelEmpty",
+            "AutoCollectStockPanelRareCollectArea"
         ],
         "pre_delay": 0,
         "action": {
@@ -2631,7 +2637,8 @@
         "desc": "路线 岩天使叶 存量检查：详情面板存量为 0，停用本轮执行",
         "recognition": "And",
         "all_of": [
-            "AutoCollectStockPanelEmpty"
+            "AutoCollectStockPanelEmpty",
+            "AutoCollectStockPanelRareCollectArea"
         ],
         "pre_delay": 0,
         "action": {
@@ -2799,7 +2806,8 @@
         "desc": "路线 至晶多齿叶（路线1） 存量检查：详情面板存量为 0，停用本轮执行",
         "recognition": "And",
         "all_of": [
-            "AutoCollectStockPanelEmpty"
+            "AutoCollectStockPanelEmpty",
+            "AutoCollectStockPanelRareCollectArea"
         ],
         "pre_delay": 0,
         "action": {
@@ -2999,7 +3007,8 @@
         "desc": "路线 星门菌（路线1） 存量检查：详情面板存量为 0，停用本轮执行",
         "recognition": "And",
         "all_of": [
-            "AutoCollectStockPanelEmpty"
+            "AutoCollectStockPanelEmpty",
+            "AutoCollectStockPanelRareCollectArea"
         ],
         "pre_delay": 0,
         "action": {
@@ -3167,7 +3176,8 @@
         "desc": "路线 燎石（路线1） 存量检查：详情面板存量为 0，停用本轮执行",
         "recognition": "And",
         "all_of": [
-            "AutoCollectStockPanelEmpty"
+            "AutoCollectStockPanelEmpty",
+            "AutoCollectStockPanelRareMineralArea"
         ],
         "pre_delay": 0,
         "action": {
@@ -3367,7 +3377,8 @@
         "desc": "路线 重黯石 存量检查：详情面板存量为 0，停用本轮执行",
         "recognition": "And",
         "all_of": [
-            "AutoCollectStockPanelEmpty"
+            "AutoCollectStockPanelEmpty",
+            "AutoCollectStockPanelRareMineralArea"
         ],
         "pre_delay": 0,
         "action": {
@@ -3535,7 +3546,8 @@
         "desc": "路线 中红柱状菌 存量检查：详情面板存量为 0，停用本轮执行",
         "recognition": "And",
         "all_of": [
-            "AutoCollectStockPanelEmpty"
+            "AutoCollectStockPanelEmpty",
+            "AutoCollectStockPanelRareCollectArea"
         ],
         "pre_delay": 0,
         "action": {
@@ -3703,7 +3715,8 @@
         "desc": "路线 红矛叶 存量检查：详情面板存量为 0，停用本轮执行",
         "recognition": "And",
         "all_of": [
-            "AutoCollectStockPanelEmpty"
+            "AutoCollectStockPanelEmpty",
+            "AutoCollectStockPanelRareCollectArea"
         ],
         "pre_delay": 0,
         "action": {
@@ -3903,7 +3916,8 @@
         "desc": "路线 塔罗斯菌 存量检查：详情面板存量为 0，停用本轮执行",
         "recognition": "And",
         "all_of": [
-            "AutoCollectStockPanelEmpty"
+            "AutoCollectStockPanelEmpty",
+            "AutoCollectStockPanelRareCollectArea"
         ],
         "pre_delay": 0,
         "action": {
@@ -4359,7 +4373,8 @@
         "desc": "路线 协议纹石（路线2） 存量检查：详情面板存量为 0，停用本轮执行",
         "recognition": "And",
         "all_of": [
-            "AutoCollectStockPanelEmpty"
+            "AutoCollectStockPanelEmpty",
+            "AutoCollectStockPanelRareMineralArea"
         ],
         "pre_delay": 0,
         "action": {
@@ -4559,7 +4574,8 @@
         "desc": "路线 至晶多齿叶（路线2） 存量检查：详情面板存量为 0，停用本轮执行",
         "recognition": "And",
         "all_of": [
-            "AutoCollectStockPanelEmpty"
+            "AutoCollectStockPanelEmpty",
+            "AutoCollectStockPanelRareCollectArea"
         ],
         "pre_delay": 0,
         "action": {
@@ -4727,7 +4743,8 @@
         "desc": "路线 燎石（路线2） 存量检查：详情面板存量为 0，停用本轮执行",
         "recognition": "And",
         "all_of": [
-            "AutoCollectStockPanelEmpty"
+            "AutoCollectStockPanelEmpty",
+            "AutoCollectStockPanelRareMineralArea"
         ],
         "pre_delay": 0,
         "action": {
@@ -4895,7 +4912,8 @@
         "desc": "路线 星门菌（路线2） 存量检查：详情面板存量为 0，停用本轮执行",
         "recognition": "And",
         "all_of": [
-            "AutoCollectStockPanelEmpty"
+            "AutoCollectStockPanelEmpty",
+            "AutoCollectStockPanelRareCollectArea"
         ],
         "pre_delay": 0,
         "action": {
@@ -4964,6 +4982,42 @@
                     "^0/\\d+$"
                 ],
                 "threshold": 0.9
+            }
+        }
+    },
+    "AutoCollectStockPanelRareCollectArea": {
+        "desc": "稀有采集物区详情面板标题图标",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    940,
+                    45,
+                    50,
+                    40
+                ],
+                "template": [
+                    "AutoCollect/RareCollectListEntry.png"
+                ],
+                "threshold": 0.85
+            }
+        }
+    },
+    "AutoCollectStockPanelRareMineralArea": {
+        "desc": "稀有矿物区详情面板标题图标",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    940,
+                    45,
+                    50,
+                    40
+                ],
+                "template": [
+                    "AutoCollect/RareMineralListEntry.png"
+                ],
+                "threshold": 0.85
             }
         }
     },

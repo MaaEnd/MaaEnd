@@ -52,6 +52,7 @@ STOCK_PANEL_EXIT = ["AutoCollectStockPanelClose", "AutoCollectStockPanelLeave"]
 STOCK_ABORTED = "AutoCollectStockCheckAborted"
 HAND_WRITTEN_KEYS = (
     "option.AutoCollectMode.",
+    "option.AutoCollectSkipEmptyStock.label",
     "option.AutoCollectTargetInventory.description",
     "option.AutoCollectTargetInventory.label",
     "option.AutoCollectTargetInventory.pattern_msg",
@@ -111,11 +112,11 @@ SKIPPED_TEXTS = {
     "ko_kr": "{name} 재고가 목표에 도달하여 이번에는 건너뜁니다",
 }
 STOCK_EMPTY_TEXTS = {
-    "zh_cn": "{name} 存量为 0，本次跳过",
-    "zh_tw": "{name} 存量為 0，本次跳過",
-    "en_us": "{name} — area stock is 0, skipped this run",
-    "ja_jp": "{name} エリアの在庫が0のため、今回はスキップします",
-    "ko_kr": "{name} 구역 재고가 0이라 이번에는 건너뜁니다",
+    "zh_cn": "{name}跳过",
+    "zh_tw": "{name}跳過",
+    "en_us": "Skipped: {name}",
+    "ja_jp": "スキップ：{name}",
+    "ko_kr": "건너뜀: {name}",
 }
 
 
@@ -581,6 +582,10 @@ def stock_panel_list_node(template: str) -> str:
     return f"AutoCollectStockPanel{Path(template).stem}"
 
 
+def stock_panel_type_node(icon: str) -> str:
+    return f"AutoCollectStockPanel{icon}"
+
+
 def stock_panel_shared_nodes() -> dict[str, Any]:
     """各路线共用的详情面板、重叠列表项识别与退出流程。"""
     return {
@@ -591,6 +596,28 @@ def stock_panel_shared_nodes() -> dict[str, Any]:
         "AutoCollectStockPanelEmpty": {
             "desc": "详情面板存量为 0，低置信度时继续轮询",
             "recognition": stock_panel_count(r"^0/\d+$", threshold=0.9),
+        },
+        "AutoCollectStockPanelRareCollectArea": {
+            "desc": "稀有采集物区详情面板标题图标",
+            "recognition": {
+                "type": "TemplateMatch",
+                "param": {
+                    "roi": [940, 45, 50, 40],
+                    "template": ["AutoCollect/RareCollectListEntry.png"],
+                    "threshold": 0.85,
+                },
+            },
+        },
+        "AutoCollectStockPanelRareMineralArea": {
+            "desc": "稀有矿物区详情面板标题图标",
+            "recognition": {
+                "type": "TemplateMatch",
+                "param": {
+                    "roi": [940, 45, 50, 40],
+                    "template": ["AutoCollect/RareMineralListEntry.png"],
+                    "threshold": 0.85,
+                },
+            },
         },
         "AutoCollectStockPanelStocked": {
             "desc": "详情面板存量不为 0，照常执行路线",
@@ -710,7 +737,10 @@ def stock_nodes(route: Route, name: str, region: str, stock: StockArea) -> dict[
         f"{node}StockPanelEmpty": {
             "desc": f"路线 {name} 存量检查：详情面板存量为 0，停用本轮执行",
             "recognition": "And",
-            "all_of": ["AutoCollectStockPanelEmpty"],
+            "all_of": [
+                "AutoCollectStockPanelEmpty",
+                stock_panel_type_node(stock.icon),
+            ],
             "pre_delay": 0,
             "action": {
                 "type": "Custom",
