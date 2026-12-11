@@ -91,6 +91,7 @@ CreditShopping/
 | 购买物品选项3 | 关 | 关 | 同上，更低优先级 |
 
 每档可独立配置：勾选商品（每档至少 1 件）、最低折扣、是否跳过保留阈值、买不起时是否允许补信用。  
+三档的 `CreditShoppingBuyPriority{N}` 在 Pipeline 里默认 `enabled: false`，只由该档开关 `Yes` 分支的 `pipeline_override` 打开；关掉档位后不会留下仍可命中的购买链，改开关时不要删掉 `Yes` 分支的 `enabled: true`。  
 三档都未命中后，才由统一的保留阈值节点负责兜底退出。
 
 ### 保留信用点阈值
