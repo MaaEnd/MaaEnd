@@ -266,7 +266,7 @@ PersistResult PersistCaptured(const std::vector<CapturedResponse>& captured, con
         return result;
     }
     const std::string role_id = *role_ids.begin();
-    const auto account_id = HashUidForAccount(role_id);
+    const auto account_id = MaskUidForAccount(role_id);
     if (!account_id) {
         LogError << "ZiplineImport: failed to derive account identity; refuse to persist";
         return result;

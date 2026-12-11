@@ -25,7 +25,6 @@
 | [`levenshtein`](#levenshtein编辑距离) | rune 级编辑距离 | OCR / 名称模糊匹配 |
 | [`iconrecognition`](#iconrecognition--iconqty) | IconRecognition 参数与 detail 的公共结构 | IMS（经 `iconqty`）、据点交易商品识别 |
 | [`iconqty`](#iconrecognition--iconqty) | 扫格 + 格内数量 OCR | IMS A2 / A3 |
-| [`minicv`](#minicv轻量-cv) | 模板匹配、圆形掩码等纯 Go CV | 需要本地匹配且不想走 Pipeline 模板节点时 |
 | [`gamesetting`](#gamesetting游戏设置注册表) | 读写游戏设置注册表、判定区服、定位启动器安装目录（仅 Windows） | `LaunchGamePC`、`CloseGamePC`、分辨率 / HDR 检查 |
 | [`parentwatch`](#parentwatch父进程监视) | 父进程退出则结束自身，避免孤儿 Agent | 仅 `main` 启动期 |
 
@@ -266,7 +265,7 @@ resource := fsutil.InstallPath("resource")
 
 - 写文件、以及读回自己写出的文件，都走 `UserDataPath`，保证读写同一位置；不要再写 `filepath.Join("debug", ...)` 这类相对路径。
 - 读随包发布的 `data/`、`locales/` 优先用上面的 `resource` 包，其余用 `InstallPath`；临时文件用系统临时目录。
-- cpp-algo 侧一一对应：`common::InstallPath` / `common::UserDataPath`（`source/Common/paths.h`），共用文件（如 `debug/record/random_salt.txt`、`Ziplines.json`）因此天然对齐。
+- cpp-algo 侧一一对应：`common::InstallPath` / `common::UserDataPath`（`source/Common/paths.h`），共用文件（如 `debug/record/Ziplines.json`）因此天然对齐。
 - MaaFW 动态库默认从安装根目录的 `maafw/` 加载，宿主可用 `MAAFW_BINARY_PATH` 覆盖。
 
 **原子写**：`WriteFileAtomic(path, content, perm)`：同目录临时文件写完再 rename。适合 debug 落盘、可覆盖的缓存；**不保证掉电持久性**（不做目录 fsync）。
@@ -299,12 +298,6 @@ resource := fsutil.InstallPath("resource")
 | `iconqty` | 在格子上跑 IconRecognition，再按 `cell_box` OCR 数量（IMS 默认 ROI / 过滤器） |
 
 详细协议与 Pipeline 用法见 [IconRecognition](./components/icon-recognition.md)、[IMS](./components/ims.md)。
-
-### `minicv`：轻量 CV
-
-路径：`pkg/minicv/`
-
-纯 Go 模板匹配（含 SIMD 加速路径）、积分图、圆形掩码模板、圆内统计与实心圆绘制等。适合 Agent 内本地匹配；能用 Pipeline `TemplateMatch` 表达的优先仍写 Pipeline。
 
 ### `parentwatch`：父进程监视
 

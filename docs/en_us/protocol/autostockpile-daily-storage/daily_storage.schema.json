@@ -55,7 +55,7 @@
                     "type": "string"
                 },
                 "uid": {
-                    "description": "Player identifier. Derived from in-game UID digits via SHA256 salted hash, first 16 hex characters. Irreversible.",
+                    "description": "Player identifier. In-game UID digits with digits 4–6 replaced by xxx and the rest unchanged.",
                     "maxLength": 16,
                     "minLength": 7,
                     "type": "string"

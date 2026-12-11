@@ -25,7 +25,6 @@ Roughly sorted by how often they are reused day to day:
 | [`levenshtein`](#levenshtein-edit-distance) | Rune-level edit distance | OCR / fuzzy name matching |
 | [`iconrecognition`](#iconrecognition--iconqty) | Shared structures for IconRecognition parameters and detail | IMS (via `iconqty`), Outpost Trading goods recognition |
 | [`iconqty`](#iconrecognition--iconqty) | Grid scanning + in-cell quantity OCR | IMS A2 / A3 |
-| [`minicv`](#minicv-lightweight-cv) | Pure-Go CV such as template matching and circle masks | When you need local matching and do not want to go through a Pipeline template node |
 | [`gamesetting`](#gamesetting-game-settings-registry) | Read and write the game settings registry, detect the server region, and locate the launcher install directory (Windows only) | `LaunchGamePC`, `CloseGamePC`, resolution / HDR checks |
 | [`parentwatch`](#parentwatch-parent-process-monitoring) | Exit when the parent process exits, to avoid an orphaned Agent | Only at `main` startup |
 
@@ -266,7 +265,7 @@ resource := fsutil.InstallPath("resource")
 
 - Both writing files and reading back files you wrote go through `UserDataPath`, so reads and writes hit the same location; do not write relative paths like `filepath.Join("debug", ...)` anymore.
 - Prefer the `resource` package above for the bundled `data/` and `locales/`, use `InstallPath` for everything else, and the system temporary directory for temporary files.
-- The cpp-algo counterparts are `common::InstallPath` / `common::UserDataPath` (`source/Common/paths.h`), so shared files (such as `debug/record/random_salt.txt` and `Ziplines.json`) line up by construction.
+- The cpp-algo counterparts are `common::InstallPath` / `common::UserDataPath` (`source/Common/paths.h`), so shared files (such as `debug/record/Ziplines.json`) line up by construction.
 - The MaaFW libraries load from `maafw/` under the install root by default; the host can override it with `MAAFW_BINARY_PATH`.
 
 **Atomic writes**: `WriteFileAtomic(path, content, perm)`: writes a temporary file in the same directory, then renames it. Suitable for debug dumps and overwritable caches; **durability across power loss is not guaranteed** (no directory fsync).
@@ -299,12 +298,6 @@ Path: `pkg/levenshtein/`
 | `iconqty` | Runs IconRecognition on the grid cells, then OCRs the quantity by `cell_box` (IMS default ROI / filters) |
 
 For the detailed protocol and Pipeline usage, see [IconRecognition](./components/icon-recognition.md) and [IMS](./components/ims.md).
-
-### `minicv`: Lightweight CV
-
-Path: `pkg/minicv/`
-
-Pure-Go template matching (with a SIMD-accelerated path), integral images, circle-mask templates, in-circle statistics, filled-circle drawing, etc. Suitable for local matching inside the Agent; anything that can be expressed with a Pipeline `TemplateMatch` should still be written in Pipeline first.
 
 ### `parentwatch`: Parent process monitoring
 

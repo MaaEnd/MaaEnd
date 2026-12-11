@@ -3872,8 +3872,10 @@ std::optional<RecastPlanResult> try_lifters(
             continue;
         }
         const WorldPoint b = link_side_centre(r.button_stand);
+        const WorldPoint d = link_side_centre(r.board_shore);
         const WorldPoint t = link_side_centre(r.landing);
-        const double bound = std::hypot(b.x - start.x, b.y - start.y) + r.cost_px + std::hypot(goal.x - t.x, goal.y - t.y);
+        const double bound = std::hypot(b.x - start.x, b.y - start.y) + std::hypot(d.x - b.x, d.y - b.y) + r.cost_px
+                             + std::hypot(goal.x - t.x, goal.y - t.y);
         if (bound < best_cost) {
             cands.push_back({ .bound = bound, .lifter = &r });
         }
@@ -4284,7 +4286,8 @@ RecastPlanResult plan_locked(RecastNavEngine* engine, const PlanScope& scope, co
             // 终点按声明面定了类, 起点在另一类时只能坐船、升降梯或踩跳台过去
             if (gdk.has_value() && seed->start_region != region) {
                 const double unbounded = std::numeric_limits<double>::infinity();
-                std::optional<RecastPlanResult> best = try_lifters(engine, scope, req, zone_id, seed->start_region, region, unbounded, false, 4);
+                std::optional<RecastPlanResult> best =
+                    try_lifters(engine, scope, req, zone_id, seed->start_region, region, unbounded, false, 4);
                 if (std::optional<RecastPlanResult> boated =
                         try_boats(engine, scope, req, zone_id, seed->start_region, region, plan_cost(best, unbounded), 4)) {
                     best = std::move(boated);
@@ -4380,7 +4383,15 @@ RecastPlanResult plan_locked(RecastNavEngine* engine, const PlanScope& scope, co
                     best = std::move(roped);
                 }
                 if (std::optional<RecastPlanResult> lifted = try_lifters(
-                        engine, scope, req, zone_id, region, peer, plan_cost(best, unbounded), best.has_value() && !best->drops.empty(), 4)) {
+                        engine,
+                        scope,
+                        req,
+                        zone_id,
+                        region,
+                        peer,
+                        plan_cost(best, unbounded),
+                        best.has_value() && !best->drops.empty(),
+                        4)) {
                     best = std::move(lifted);
                 }
                 if (std::optional<RecastPlanResult> boated =
@@ -4450,7 +4461,8 @@ bool FallClear(FallGate* gate, int64_t a, int64_t b, float ha, float hb)
     }
     const OccluderPoint pa = fall_point(gate, a, ka);
     const OccluderPoint pb = fall_point(gate, b, kb);
-    const bool ok = !fall_ends_near_moving(gate, a, b, ha, hb) && !OccluderDropBlocked(*gate->solid, pa, pb, kFallClimb, kFallHeight, kFallRadius);
+    const bool ok =
+        !fall_ends_near_moving(gate, a, b, ha, hb) && !OccluderDropBlocked(*gate->solid, pa, pb, kFallClimb, kFallHeight, kFallRadius);
     gate->cache->memo.emplace(key, ok);
     return ok;
 }

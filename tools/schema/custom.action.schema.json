@@ -219,7 +219,6 @@
                             "allow_unknown": {"type": "boolean"},
                             "clear_cache": {"type": "boolean"},
                             "output_type": {"enum": [
-                                    "hashed",
                                     "masked",
                                     "raw"
                                 ]}

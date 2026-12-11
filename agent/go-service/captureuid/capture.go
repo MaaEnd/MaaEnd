@@ -1,17 +1,11 @@
 package captureuid
 
 import (
-	"crypto/rand"
-	"crypto/sha256"
-	"encoding/hex"
 	"fmt"
-	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"sync"
 
-	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/fsutil"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/gamesetting"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/pienv"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
@@ -20,13 +14,17 @@ import (
 
 const component = "captureuid"
 
+// 掩码保留 UID 原长度，只把第 4–6 位换成 xxx。
+const (
+	maskStart = 3
+	maskFill  = "xxx"
+)
+
 // OutputType 表示 CaptureUid 捕获结果的输出格式。
 type OutputType string
 
 const (
-	// OutputTypeHashed 输出加盐 SHA-256 哈希的前 16 位十六进制（默认）。
-	OutputTypeHashed OutputType = "hashed"
-	// OutputTypeMasked 输出仅保留开头与末尾各 3 位、中间以 * 打码的形式。
+	// OutputTypeMasked 输出第 4–6 位换成 xxx 的账号标识（默认）。
 	OutputTypeMasked OutputType = "masked"
 	// OutputTypeRaw 输出原始 UID 数字。
 	OutputTypeRaw OutputType = "raw"
@@ -64,7 +62,7 @@ func Capture(ctx *maa.Context, ctrl *maa.Controller, useCache, stayOnCurrentScre
 	if err != nil {
 		return captureErr(allowUnknown, "gamesetting GetCachedUID failed: %w", err)
 	}
-	return cacheAndFormat(raw, allowUnknown, outputType)
+	return cacheAndFormat(ctx, raw, allowUnknown, outputType)
 }
 
 // useRegistryUID 仅本地 Win32 客户端从注册表读 UID；CloudWeb 本机没有游戏客户端，走 OCR。
@@ -84,7 +82,7 @@ func captureByOCR(ctx *maa.Context, ctrl *maa.Controller, ctrlKind string, stayO
 	if err != nil || !IsValidRawUID(raw) {
 		return raw, err
 	}
-	return cacheAndFormat(raw, allowUnknown, outputType)
+	return cacheAndFormat(ctx, raw, allowUnknown, outputType)
 }
 
 // Observe reads identity without publishing OCR noise into the shared login-session cache.
@@ -103,6 +101,7 @@ func Observe(ctx *maa.Context, ctrl *maa.Controller, outputType OutputType) (str
 	if !IsValidRawUID(raw) {
 		return "", fmt.Errorf("unverified account identity")
 	}
+	runRawUIDHook(ctx, raw)
 	return formatUID(raw, outputType)
 }
 
@@ -145,7 +144,7 @@ func readUIDByOCR(ctx *maa.Context, ctrl *maa.Controller, ctrlKind string, stayO
 	return digits, nil
 }
 
-func cacheAndFormat(raw string, allowUnknown bool, outputType OutputType) (string, error) {
+func cacheAndFormat(ctx *maa.Context, raw string, allowUnknown bool, outputType OutputType) (string, error) {
 	if !IsValidRawUID(raw) {
 		return captureErr(allowUnknown, "uid is not a valid 8-12 digit uid (len=%d)", len(raw))
 	}
@@ -155,6 +154,7 @@ func cacheAndFormat(raw string, allowUnknown bool, outputType OutputType) (strin
 	}
 	capturedUid = raw
 	capturedUidMu.Unlock()
+	runRawUIDHook(ctx, raw)
 	uid, err := formatUID(raw, outputType)
 	if err != nil {
 		return captureErr(allowUnknown, "format uid: %w", err)
@@ -207,50 +207,53 @@ func IsValidRawUID(uid string) bool {
 	return true
 }
 
-// AccountIDFromRawUID validates a raw UID / roleId and returns the pseudonymous account
-// identity SHA-256(uid + salt)[:16]. The salt is the shared debug/record/random_salt.txt,
-// so CaptureUid (in-game UID) and ZiplineImport (web roleId) derive the same identity for
-// the same account.
+// AccountIDFromRawUID validates a raw UID / roleId and returns the masked account identity.
+// CaptureUid (in-game UID) and ZiplineImport (web roleId) derive the same identity for the
+// same account on any device, so records can be copied between installations.
 func AccountIDFromRawUID(uid string) (string, error) {
 	if !IsValidRawUID(uid) {
 		return "", fmt.Errorf("raw uid must be 8-12 digits")
 	}
-	salt, err := loadOrCreateSalt()
-	if err != nil {
-		return "", fmt.Errorf("salt load/create failed: %w", err)
-	}
-	hash := sha256.Sum256([]byte(uid + salt))
-	return hex.EncodeToString(hash[:])[:16], nil
+	return maskUID(uid), nil
 }
 
 // formatUID 将原始 UID 数字按 outputType 转换为输出格式。
-// hashed 保持原算法 SHA-256(uid+盐) 前 16 位十六进制；masked 保留首尾各 3 位；
-// raw 原样返回；空字符串与 "unknown" 在所有模式下原样透传。
+// masked 把第 4–6 位换成 xxx；raw 原样返回；空字符串与 "unknown" 在所有模式下原样透传。
 func formatUID(raw string, outputType OutputType) (string, error) {
 	switch outputType {
-	case OutputTypeHashed, OutputTypeMasked, OutputTypeRaw:
+	case OutputTypeMasked, OutputTypeRaw:
 	default:
-		return "", fmt.Errorf("unsupported output_type %q, want hashed|masked|raw", outputType)
+		return "", fmt.Errorf("unsupported output_type %q, want masked|raw", outputType)
 	}
 	if raw == "" || raw == "unknown" {
 		return raw, nil
 	}
-	switch outputType {
-	case OutputTypeHashed:
-		return AccountIDFromRawUID(raw)
-	case OutputTypeMasked:
+	if outputType == OutputTypeMasked {
 		return maskUID(raw), nil
-	default:
-		return raw, nil
 	}
+	return raw, nil
 }
 
-// maskUID 保留开头 3 位与末尾 3 位，中间以 * 打码；长度不足 7 位时原样返回。
+// IsAccountID 判断 id 是否为 AccountIDFromRawUID 产出的掩码标识：8–12 位，第 4–6 位为 xxx，其余为数字。
+func IsAccountID(id string) bool {
+	if len(id) < 8 || len(id) > 12 || id[maskStart:maskStart+len(maskFill)] != maskFill {
+		return false
+	}
+	for _, c := range id[:maskStart] + id[maskStart+len(maskFill):] {
+		if c < '0' || c > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+// maskUID 把第 4–6 位换成 xxx，其余位原样保留；长度不足 7 位时原样返回。
+// 结果会直接用作文件名，打码字符不能用 Windows 文件名不允许的 *。
 func maskUID(uid string) string {
-	if len(uid) <= 6 {
+	if len(uid) <= maskStart+len(maskFill) {
 		return uid
 	}
-	return uid[:3] + strings.Repeat("*", len(uid)-6) + uid[len(uid)-3:]
+	return uid[:maskStart] + maskFill + uid[maskStart+len(maskFill):]
 }
 
 func safeUIDForLog(uid string, outputType OutputType) string {
@@ -260,17 +263,17 @@ func safeUIDForLog(uid string, outputType OutputType) string {
 	return uid
 }
 
-// normalizeOutputType 校验并规范化 output_type 参数；空字符串按 hashed 处理。
+// normalizeOutputType 校验并规范化 output_type 参数；空字符串按 masked 处理。
 func normalizeOutputType(s string) (OutputType, error) {
 	if s == "" {
-		return OutputTypeHashed, nil
+		return OutputTypeMasked, nil
 	}
 	ot := OutputType(s)
 	switch ot {
-	case OutputTypeHashed, OutputTypeMasked, OutputTypeRaw:
+	case OutputTypeMasked, OutputTypeRaw:
 		return ot, nil
 	default:
-		return "", fmt.Errorf("unsupported output_type %q, want hashed|masked|raw", s)
+		return "", fmt.Errorf("unsupported output_type %q, want masked|raw", s)
 	}
 }
 
@@ -301,28 +304,6 @@ func extractAllDigits(s string) string {
 		b.WriteString(p)
 	}
 	return b.String()
-}
-
-func loadOrCreateSalt() (string, error) {
-	path := fsutil.UserDataPath("debug", "record", "random_salt.txt")
-	data, err := os.ReadFile(path)
-	if err == nil && len(strings.TrimSpace(string(data))) > 0 {
-		return strings.TrimSpace(string(data)), nil
-	}
-
-	saltBytes := make([]byte, 16)
-	if _, err := rand.Read(saltBytes); err != nil {
-		return "", fmt.Errorf("generate salt: %w", err)
-	}
-	salt := hex.EncodeToString(saltBytes)
-
-	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
-		return "", fmt.Errorf("create salt dir: %w", err)
-	}
-	if err := os.WriteFile(path, []byte(salt), 0644); err != nil {
-		return "", fmt.Errorf("write salt file: %w", err)
-	}
-	return salt, nil
 }
 
 func captureErr(allowUnknown bool, format string, args ...any) (string, error) {
