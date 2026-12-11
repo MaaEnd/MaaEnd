@@ -15,7 +15,8 @@ const componentName = "WindowOcclusion"
 
 // blacklist 为会触发识别命中的进程名，不区分大小写。
 var blacklist = []string{
-	"QQMusic.exe", // QQ 音乐桌面歌词
+	"QQMusic.exe",    // QQ 音乐桌面歌词
+	"cloudmusic.exe", // 网易云音乐桌面歌词
 }
 
 // WindowOcclusionRecognition 查找 Z 序在游戏窗口之上且与游戏客户区重叠的窗口，
