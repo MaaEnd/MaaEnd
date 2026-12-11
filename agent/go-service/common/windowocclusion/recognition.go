@@ -17,6 +17,7 @@ const componentName = "WindowOcclusion"
 var blacklist = []string{
 	"QQMusic.exe",    // QQ 音乐桌面歌词
 	"cloudmusic.exe", // 网易云音乐桌面歌词
+	"wuwatappo.exe",  // 鸣潮桌宠
 }
 
 // WindowOcclusionRecognition 查找 Z 序在游戏窗口之上且与游戏客户区重叠的窗口，
