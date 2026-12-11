@@ -52,7 +52,6 @@ STOCK_PANEL_EXIT = ["AutoCollectStockPanelClose", "AutoCollectStockPanelLeave"]
 STOCK_ABORTED = "AutoCollectStockCheckAborted"
 HAND_WRITTEN_KEYS = (
     "option.AutoCollectMode.",
-    "option.AutoCollectSkipEmptyStock.label",
     "option.AutoCollectTargetInventory.description",
     "option.AutoCollectTargetInventory.label",
     "option.AutoCollectTargetInventory.pattern_msg",
