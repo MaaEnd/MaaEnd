@@ -477,9 +477,27 @@
                     "target": [
                         1063.1,
                         1547.3
-                    ]
+                    ],
+                    // 机器人旁有琼叶参，F 会落在采集上，只认提示不按键
+                    "interact_rec": true
                 }
             ]
+        },
+        "next": [
+            "AutoDailyMissionEmergencyRepairsMaintenanceZoneRobotAltClick"
+        ]
+    },
+    "AutoDailyMissionEmergencyRepairsMaintenanceZoneRobotAltClick": {
+        "desc": "按住 Alt 点选修复，直到提示消失",
+        "recognition": "And",
+        "all_of": [
+            "AutoDailyMissionRepairRobotInteractText"
+        ],
+        "action": "Custom",
+        "custom_action": "RepeatUntilNotFoundAction",
+        "custom_action_param": {
+            "custom_action": "AutoAltClickAction",
+            "wait_node": "AutoDailyMissionRepairRobotInteractText"
         },
         "next": [
             "AutoDailyMissionRepairRobotPuzzle"
