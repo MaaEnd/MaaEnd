@@ -344,6 +344,9 @@
             "wait_node": "AutoDailyMissionPlaceBeaconText"
         }
     },
+    "AutoDailyMissionPlaceBeaconSkip": {
+        "desc": "信标点认不到放置提示，跳过这个点"
+    },
     "AutoDailyMissionRepairRobotPuzzle": {
         "desc": "修复故障机器人的电路拼图，有第二盘时再解一次",
         // 一个机器人最多两盘，解不出时别无限重试

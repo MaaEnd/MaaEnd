@@ -498,7 +498,7 @@
             "AutoDailyMissionMissingRobotsRouteOriginiumByproductProcessingCenterBeacon2"
         ],
         "on_error": [
-            "AutoDailyMissionMissingRobotsRouteOriginiumByproductProcessingCenterBeacon2"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -561,7 +561,7 @@
             "AutoDailyMissionMissingRobotsRouteOriginiumByproductProcessingCenterBeacon3"
         ],
         "on_error": [
-            "AutoDailyMissionMissingRobotsRouteOriginiumByproductProcessingCenterBeacon3"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -604,7 +604,7 @@
             "AutoDailyMissionWaitSnsPopup"
         ],
         "on_error": [
-            "AutoDailyMissionWaitSnsPopup"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -655,7 +655,7 @@
             "AutoDailyMissionMissingRobotsRouteSouthernMeadowsBeacon2"
         ],
         "on_error": [
-            "AutoDailyMissionMissingRobotsRouteSouthernMeadowsBeacon2"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -699,7 +699,7 @@
             "AutoDailyMissionMissingRobotsRouteSouthernMeadowsBeacon3"
         ],
         "on_error": [
-            "AutoDailyMissionMissingRobotsRouteSouthernMeadowsBeacon3"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -760,7 +760,7 @@
             "AutoDailyMissionWaitSnsPopup"
         ],
         "on_error": [
-            "AutoDailyMissionWaitSnsPopup"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -811,7 +811,7 @@
             "AutoDailyMissionMissingRobotsRouteRoute5Beacon2"
         ],
         "on_error": [
-            "AutoDailyMissionMissingRobotsRouteRoute5Beacon2"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -872,7 +872,7 @@
             "AutoDailyMissionMissingRobotsRouteRoute5Beacon3"
         ],
         "on_error": [
-            "AutoDailyMissionMissingRobotsRouteRoute5Beacon3"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -915,7 +915,7 @@
             "AutoDailyMissionWaitSnsPopup"
         ],
         "on_error": [
-            "AutoDailyMissionWaitSnsPopup"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -967,7 +967,7 @@
             "AutoDailyMissionMissingRobotsRouteMiningAreaClinicBeacon2"
         ],
         "on_error": [
-            "AutoDailyMissionMissingRobotsRouteMiningAreaClinicBeacon2"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -1029,7 +1029,7 @@
             "AutoDailyMissionMissingRobotsRouteMiningAreaClinicBeacon3"
         ],
         "on_error": [
-            "AutoDailyMissionMissingRobotsRouteMiningAreaClinicBeacon3"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -1073,7 +1073,7 @@
             "AutoDailyMissionWaitSnsPopup"
         ],
         "on_error": [
-            "AutoDailyMissionWaitSnsPopup"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -1124,7 +1124,7 @@
             "AutoDailyMissionMissingRobotsRouteUnitedParkingLotBeacon2"
         ],
         "on_error": [
-            "AutoDailyMissionMissingRobotsRouteUnitedParkingLotBeacon2"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -1168,7 +1168,7 @@
             "AutoDailyMissionMissingRobotsRouteUnitedParkingLotBeacon3"
         ],
         "on_error": [
-            "AutoDailyMissionMissingRobotsRouteUnitedParkingLotBeacon3"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -1211,7 +1211,7 @@
             "AutoDailyMissionWaitSnsPopup"
         ],
         "on_error": [
-            "AutoDailyMissionWaitSnsPopup"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"

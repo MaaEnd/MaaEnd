@@ -403,7 +403,7 @@
             "AutoDailyMissionTianshiPillarRouteTianshiBureauAcademyBeacon2"
         ],
         "on_error": [
-            "AutoDailyMissionTianshiPillarRouteTianshiBureauAcademyBeacon2"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -446,7 +446,7 @@
             "AutoDailyMissionTianshiPillarRouteTianshiBureauAcademyBeacon3"
         ],
         "on_error": [
-            "AutoDailyMissionTianshiPillarRouteTianshiBureauAcademyBeacon3"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -489,7 +489,7 @@
             "AutoDailyMissionCheckFinished"
         ],
         "on_error": [
-            "AutoDailyMissionCheckFinished"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -540,7 +540,7 @@
             "AutoDailyMissionTianshiPillarRouteFieldLogisticsDepotBeacon2"
         ],
         "on_error": [
-            "AutoDailyMissionTianshiPillarRouteFieldLogisticsDepotBeacon2"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -583,7 +583,7 @@
             "AutoDailyMissionTianshiPillarRouteFieldLogisticsDepotBeacon3"
         ],
         "on_error": [
-            "AutoDailyMissionTianshiPillarRouteFieldLogisticsDepotBeacon3"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -626,7 +626,7 @@
             "AutoDailyMissionCheckFinished"
         ],
         "on_error": [
-            "AutoDailyMissionCheckFinished"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -677,7 +677,7 @@
             "AutoDailyMissionTianshiPillarRouteFangxingAvenueBeacon2"
         ],
         "on_error": [
-            "AutoDailyMissionTianshiPillarRouteFangxingAvenueBeacon2"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -720,7 +720,7 @@
             "AutoDailyMissionTianshiPillarRouteFangxingAvenueBeacon3"
         ],
         "on_error": [
-            "AutoDailyMissionTianshiPillarRouteFangxingAvenueBeacon3"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -763,7 +763,7 @@
             "AutoDailyMissionCheckFinished"
         ],
         "on_error": [
-            "AutoDailyMissionCheckFinished"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -814,7 +814,7 @@
             "AutoDailyMissionTianshiPillarRouteZhailingIsletBeacon2"
         ],
         "on_error": [
-            "AutoDailyMissionTianshiPillarRouteZhailingIsletBeacon2"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -857,7 +857,7 @@
             "AutoDailyMissionTianshiPillarRouteZhailingIsletBeacon3"
         ],
         "on_error": [
-            "AutoDailyMissionTianshiPillarRouteZhailingIsletBeacon3"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -900,7 +900,7 @@
             "AutoDailyMissionCheckFinished"
         ],
         "on_error": [
-            "AutoDailyMissionCheckFinished"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -943,7 +943,7 @@
             "AutoDailyMissionTianshiPillarRouteTreasureGrottoBeacon2"
         ],
         "on_error": [
-            "AutoDailyMissionTianshiPillarRouteTreasureGrottoBeacon2"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -986,7 +986,7 @@
             "AutoDailyMissionTianshiPillarRouteTreasureGrottoBeacon3"
         ],
         "on_error": [
-            "AutoDailyMissionTianshiPillarRouteTreasureGrottoBeacon3"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
@@ -1038,7 +1038,7 @@
             "AutoDailyMissionCheckFinished"
         ],
         "on_error": [
-            "AutoDailyMissionCheckFinished"
+            "[JumpBack]AutoDailyMissionPlaceBeaconSkip"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
