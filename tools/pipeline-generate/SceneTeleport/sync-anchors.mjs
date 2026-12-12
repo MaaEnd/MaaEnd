@@ -1,22 +1,34 @@
 import {writeFileSync} from "node:fs";
-import {ANCHORS_CONFIG_PATH, englishNames, readAnchorsConfig, readTeleportAnchors} from "./model.mjs";
+import {overviewLevels} from "./map-levels.mjs";
+import {
+    ANCHORS_CONFIG_PATH,
+    englishNames,
+    readAnchorsConfig,
+    readMapOverview,
+    readTeleportAnchors,
+    readTeleportCores,
+    readTeleportExtras,
+} from "./model.mjs";
 
 const data = readTeleportAnchors();
 const config = readAnchorsConfig();
-const regionMaps = new Set(Object.values(config.regions).map((region) => region.map));
+const newLevels = [];
+const {links} = readTeleportExtras();
+for (const {levelId, level} of overviewLevels(readMapOverview(), data, readTeleportCores(), config, links)) {
+    if (!config.levels[levelId]) {
+        config.levels[levelId] = level;
+        newLevels.push(levelId);
+    }
+}
 
 const added = [];
-const unbound = new Map();
-for (const [levelId, levelAnchors] of Map.groupBy(
-    data.anchors.filter((anchor) => regionMaps.has(anchor.map)),
-    (anchor) => anchor.level,
-)) {
-    const levelConfig = config.levels[levelId];
-    if (!levelConfig) {
-        unbound.set(levelId, levelAnchors.length);
-        continue;
-    }
-    const known = {...levelConfig.anchors, ...levelConfig.manual};
+const anchorsByLevel = Map.groupBy(data.anchors, (anchor) => anchor.level);
+for (const [
+    levelId,
+    levelConfig,
+] of Object.entries(config.levels)) {
+    const levelAnchors = anchorsByLevel.get(levelId) ?? [];
+    const known = levelConfig.anchors;
     const knownIds = new Set(Object.values(known));
     const names = englishNames(levelAnchors);
     for (const anchor of [...levelAnchors].sort((a, b) => Number(a.id) - Number(b.id))) {
@@ -28,23 +40,15 @@ for (const [levelId, levelAnchors] of Map.groupBy(
         for (let ordinal = 2; name in known; ordinal++) {
             name = `${base}${ordinal}`;
         }
-        levelConfig.anchors[name] = anchor.id;
         known[name] = anchor.id;
         added.push(`${levelId} ${levelConfig.sub_region}${name} <- ${anchor.id}`);
     }
 }
 
-for (const [levelId, count] of unbound) {
-    const levelName = data.levels[levelId]?.names?.zh_cn ?? levelId;
-    console.warn(
-        `[SceneTeleport] ${levelId}（${levelName}）有 ${count} 个营地，但 anchors.json 没登记它的子区域；` +
-            "补上子区域的地图节点后在 levels 里登记，营地才会生成",
-    );
-}
-
-if (added.length > 0) {
-    writeFileSync(ANCHORS_CONFIG_PATH, `${JSON.stringify(config, null, 4)}\n`, "utf8");
-    console.log(`[SceneTeleport] 新增 ${added.length} 个营地：\n  ${added.join("\n  ")}`);
+if (newLevels.length > 0 || added.length > 0) {
+    writeFileSync(ANCHORS_CONFIG_PATH, `${JSON.stringify({levels: config.levels}, null, 4)}\n`, "utf8");
+    if (newLevels.length > 0) console.log(`[SceneTeleport] 新增地图：${newLevels.join("、")}`);
+    if (added.length > 0) console.log(`[SceneTeleport] 新增 ${added.length} 个协议传送点：\n  ${added.join("\n  ")}`);
 } else {
     console.log("[SceneTeleport] anchors.json 无变化");
 }

@@ -1,6 +1,6 @@
 {
     "version": "1.7.2+12026241-3",
-    "sha256": "c6f8020c136699720fd6eb9cce444fa4112dd2f2e638f6725852f37b6438a25a",
+    "sha256": "61d0d80c83b72895378ab2699695353e0e731fd353afe3f63dbac6407bffbdde",
     "levels": {
         "base01_lv001": {
             "names": {
@@ -198,6 +198,7 @@
             "teleport_id": "TpForMap_ent_200001237",
             "map": "map01",
             "level": "map01_lv002",
+            "tier": 0,
             "u": 249.117,
             "v": 684.359,
             "area_names": {
@@ -213,6 +214,7 @@
             "teleport_id": "TpForMap_ent_200001239",
             "map": "map01",
             "level": "map01_lv002",
+            "tier": 119,
             "u": 161.67,
             "v": 545.688,
             "area_names": {
@@ -228,6 +230,7 @@
             "teleport_id": "TpForMap_ent_200001240",
             "map": "map01",
             "level": "map01_lv002",
+            "tier": 0,
             "u": 129.6,
             "v": 542.784,
             "area_names": {
@@ -243,6 +246,7 @@
             "teleport_id": "TpForMap_ent_300001865",
             "map": "map01",
             "level": "map01_lv003",
+            "tier": 0,
             "u": 886.191,
             "v": 1031.984,
             "area_names": {
@@ -258,6 +262,7 @@
             "teleport_id": "TpForMap_ent_300001874",
             "map": "map01",
             "level": "map01_lv003",
+            "tier": 0,
             "u": 965.96,
             "v": 1113.884,
             "area_names": {
@@ -273,6 +278,7 @@
             "teleport_id": "TpForMap_ent_300002538",
             "map": "map01",
             "level": "map01_lv003",
+            "tier": 8,
             "u": 1001.566,
             "v": 1067.224,
             "area_names": {
@@ -288,6 +294,7 @@
             "teleport_id": "TpForMap_ent_300002665",
             "map": "map01",
             "level": "map01_lv003",
+            "tier": 0,
             "u": 958.746,
             "v": 1217.714,
             "area_names": {
@@ -303,6 +310,7 @@
             "teleport_id": "TpForMap_ent_2100000031",
             "map": "map01",
             "level": "map01_lv001",
+            "tier": 0,
             "u": 452.381,
             "v": 910.308,
             "area_names": {
@@ -318,6 +326,7 @@
             "teleport_id": "TpForMap_ent_2100000073",
             "map": "map01",
             "level": "map01_lv001",
+            "tier": 0,
             "u": 713.228,
             "v": 965.647,
             "area_names": {
@@ -333,6 +342,7 @@
             "teleport_id": "TpForMap_ent_2100000086",
             "map": "map01",
             "level": "map01_lv001",
+            "tier": 0,
             "u": 527.991,
             "v": 695.115,
             "area_names": {
@@ -348,6 +358,7 @@
             "teleport_id": "TpForMap_ent_2100000093",
             "map": "map01",
             "level": "map01_lv001",
+            "tier": 0,
             "u": 373.486,
             "v": 984.635,
             "area_names": {
@@ -363,6 +374,7 @@
             "teleport_id": "TpForMap_ent_2100000284",
             "map": "map01",
             "level": "map01_lv001",
+            "tier": 0,
             "u": 635.713,
             "v": 900.137,
             "area_names": {
@@ -378,6 +390,7 @@
             "teleport_id": "TpForMap_ent_2100000322",
             "map": "map01",
             "level": "map01_lv001",
+            "tier": 0,
             "u": 612.78,
             "v": 968.098,
             "area_names": {
@@ -393,6 +406,7 @@
             "teleport_id": "TpForMap_ent_2100010282",
             "map": "map01",
             "level": "map01_lv001",
+            "tier": 0,
             "u": 591.116,
             "v": 660.79,
             "area_names": {
@@ -408,6 +422,7 @@
             "teleport_id": "TpForMap_ent_2800001292",
             "map": "map01",
             "level": "map01_lv007",
+            "tier": 0,
             "u": 772.966,
             "v": 148.338,
             "area_names": {
@@ -423,6 +438,7 @@
             "teleport_id": "TpForMap_ent_2800001338",
             "map": "map01",
             "level": "map01_lv007",
+            "tier": 76,
             "u": 561.804,
             "v": 287.951,
             "area_names": {
@@ -438,6 +454,7 @@
             "teleport_id": "TpForMap_ent_2800001509",
             "map": "map01",
             "level": "map01_lv007",
+            "tier": 0,
             "u": 677.039,
             "v": 225.534,
             "area_names": {
@@ -453,6 +470,7 @@
             "teleport_id": "TpForMap_ent_2800001519",
             "map": "map01",
             "level": "map01_lv007",
+            "tier": 0,
             "u": 649.772,
             "v": 382.092,
             "area_names": {
@@ -468,6 +486,7 @@
             "teleport_id": "TpForMap_ent_3400010189",
             "map": "map01",
             "level": "map01_lv005",
+            "tier": 0,
             "u": 1223.379,
             "v": 667.185,
             "area_names": {
@@ -483,6 +502,7 @@
             "teleport_id": "TpForMap_ent_3400020743",
             "map": "map01",
             "level": "map01_lv005",
+            "tier": 0,
             "u": 1296.45,
             "v": 764.747,
             "area_names": {
@@ -498,6 +518,7 @@
             "teleport_id": "TpForMap_ent_3400020746",
             "map": "map01",
             "level": "map01_lv005",
+            "tier": 0,
             "u": 959.178,
             "v": 830.325,
             "area_names": {
@@ -513,6 +534,7 @@
             "teleport_id": "TpForMap_ent_3400020747",
             "map": "map01",
             "level": "map01_lv005",
+            "tier": 122,
             "u": 1147.859,
             "v": 737.663,
             "area_names": {
@@ -528,6 +550,7 @@
             "teleport_id": "TpForMap_ent_3400021048",
             "map": "map01",
             "level": "map01_lv005",
+            "tier": 0,
             "u": 1156.711,
             "v": 869.337,
             "area_names": {
@@ -543,6 +566,7 @@
             "teleport_id": "TpForMap_ent_3500031058",
             "map": "map01",
             "level": "map01_lv006",
+            "tier": 0,
             "u": 882.059,
             "v": 162.424,
             "area_names": {
@@ -558,6 +582,7 @@
             "teleport_id": "TpForMap_ent_3500031059",
             "map": "map01",
             "level": "map01_lv006",
+            "tier": 0,
             "u": 926.965,
             "v": 289.294,
             "area_names": {
@@ -573,6 +598,7 @@
             "teleport_id": "TpForMap_ent_3500031060",
             "map": "map01",
             "level": "map01_lv006",
+            "tier": 85,
             "u": 1100.637,
             "v": 457.249,
             "area_names": {
@@ -588,6 +614,7 @@
             "teleport_id": "TpForMap_ent_3500031061",
             "map": "map01",
             "level": "map01_lv006",
+            "tier": 0,
             "u": 1170.239,
             "v": 320.231,
             "area_names": {
@@ -603,6 +630,7 @@
             "teleport_id": "TpForMap_ent_3500031199",
             "map": "map01",
             "level": "map01_lv006",
+            "tier": 0,
             "u": 1226.595,
             "v": 562.809,
             "area_names": {
@@ -618,6 +646,7 @@
             "teleport_id": "TpForMap_ent_9800000001",
             "map": "base01",
             "level": "base01_lv001",
+            "tier": 0,
             "u": 192.0,
             "v": 229.5,
             "area_names": {
@@ -633,6 +662,7 @@
             "teleport_id": "TpForMap_ent_9800000002",
             "map": "base01",
             "level": "base01_lv001",
+            "tier": 0,
             "u": 192.0,
             "v": 149.147,
             "area_names": {
@@ -648,6 +678,7 @@
             "teleport_id": "TpForMap_ent_10100020314",
             "map": "map02",
             "level": "map02_lv001",
+            "tier": 0,
             "u": 786.21,
             "v": 2653.943,
             "area_names": {
@@ -663,6 +694,7 @@
             "teleport_id": "TpForMap_ent_10100020315",
             "map": "map02",
             "level": "map02_lv001",
+            "tier": 0,
             "u": 699.327,
             "v": 2828.06,
             "area_names": {
@@ -678,6 +710,7 @@
             "teleport_id": "TpForMap_ent_10100020319",
             "map": "map02",
             "level": "map02_lv001",
+            "tier": 0,
             "u": 910.35,
             "v": 2772.983,
             "area_names": {
@@ -693,6 +726,7 @@
             "teleport_id": "TpForMap_ent_10100020350",
             "map": "map02",
             "level": "map02_lv001",
+            "tier": 0,
             "u": 849.893,
             "v": 2595.405,
             "area_names": {
@@ -708,6 +742,7 @@
             "teleport_id": "TpForMap_ent_10100020646",
             "map": "map02",
             "level": "map02_lv001",
+            "tier": 0,
             "u": 1072.92,
             "v": 2502.0,
             "area_names": {
@@ -723,6 +758,7 @@
             "teleport_id": "TpForMap_ent_10100030017",
             "map": "map02",
             "level": "map02_lv001",
+            "tier": 0,
             "u": 887.835,
             "v": 2324.505,
             "area_names": {
@@ -738,6 +774,7 @@
             "teleport_id": "TpForMap_ent_10100030018",
             "map": "map02",
             "level": "map02_lv001",
+            "tier": 0,
             "u": 1068.371,
             "v": 2197.521,
             "area_names": {
@@ -753,6 +790,7 @@
             "teleport_id": "TpForMap_ent_10100030027",
             "map": "map02",
             "level": "map02_lv001",
+            "tier": 0,
             "u": 910.583,
             "v": 2138.903,
             "area_names": {
@@ -768,6 +806,7 @@
             "teleport_id": "TpForMap_ent_10100030048",
             "map": "map02",
             "level": "map02_lv001",
+            "tier": 0,
             "u": 1080.555,
             "v": 2355.682,
             "area_names": {
@@ -783,6 +822,7 @@
             "teleport_id": "TpForMap_ent_10100030146",
             "map": "map02",
             "level": "map02_lv001",
+            "tier": 0,
             "u": 1059.86,
             "v": 2424.951,
             "area_names": {
@@ -798,6 +838,7 @@
             "teleport_id": "TpForMap_ent_10100030179",
             "map": "map02",
             "level": "map02_lv001",
+            "tier": 0,
             "u": 837.87,
             "v": 2411.812,
             "area_names": {
@@ -813,6 +854,7 @@
             "teleport_id": "TpForMap_ent_10200030151",
             "map": "map02",
             "level": "map02_lv007",
+            "tier": 0,
             "u": 1308.142,
             "v": 910.14,
             "area_names": {
@@ -828,6 +870,7 @@
             "teleport_id": "TpForMap_ent_10200030153",
             "map": "map02",
             "level": "map02_lv007",
+            "tier": 0,
             "u": 1264.057,
             "v": 1036.837,
             "area_names": {
@@ -843,6 +886,7 @@
             "teleport_id": "TpForMap_ent_10200030160",
             "map": "map02",
             "level": "map02_lv007",
+            "tier": 0,
             "u": 977.835,
             "v": 874.507,
             "area_names": {
@@ -858,6 +902,7 @@
             "teleport_id": "TpForMap_ent_10200030168",
             "map": "map02",
             "level": "map02_lv007",
+            "tier": 0,
             "u": 1208.551,
             "v": 980.07,
             "area_names": {
@@ -873,6 +918,7 @@
             "teleport_id": "TpForMap_ent_10200030169",
             "map": "map02",
             "level": "map02_lv007",
+            "tier": 0,
             "u": 1229.303,
             "v": 798.832,
             "area_names": {
@@ -888,6 +934,7 @@
             "teleport_id": "TpForMap_ent_10200030255",
             "map": "map02",
             "level": "map02_lv007",
+            "tier": 0,
             "u": 1306.425,
             "v": 773.82,
             "area_names": {
@@ -903,6 +950,7 @@
             "teleport_id": "TpForMap_ent_22800030004",
             "map": "map02",
             "level": "map02_lv002",
+            "tier": 0,
             "u": 593.435,
             "v": 1563.724,
             "area_names": {
@@ -918,6 +966,7 @@
             "teleport_id": "TpForMap_ent_22800030005",
             "map": "map02",
             "level": "map02_lv002",
+            "tier": 0,
             "u": 801.128,
             "v": 1622.955,
             "area_names": {
@@ -933,6 +982,7 @@
             "teleport_id": "TpForMap_ent_22800030007",
             "map": "map02",
             "level": "map02_lv002",
+            "tier": 0,
             "u": 625.253,
             "v": 1743.233,
             "area_names": {
@@ -948,6 +998,7 @@
             "teleport_id": "TpForMap_ent_22800030008",
             "map": "map02",
             "level": "map02_lv002",
+            "tier": 0,
             "u": 800.033,
             "v": 1891.979,
             "area_names": {
@@ -963,6 +1014,7 @@
             "teleport_id": "TpForMap_ent_22800030009",
             "map": "map02",
             "level": "map02_lv002",
+            "tier": 0,
             "u": 1010.332,
             "v": 1586.58,
             "area_names": {
@@ -978,6 +1030,7 @@
             "teleport_id": "TpForMap_ent_22800030016",
             "map": "map02",
             "level": "map02_lv002",
+            "tier": 256,
             "u": 1038.689,
             "v": 1781.185,
             "area_names": {
@@ -993,6 +1046,7 @@
             "teleport_id": "TpForMap_ent_22800031002",
             "map": "map02",
             "level": "map02_lv002",
+            "tier": 252,
             "u": 1069.162,
             "v": 1959.338,
             "area_names": {
@@ -1008,6 +1062,7 @@
             "teleport_id": "TpForMap_ent_22800060089",
             "map": "map02",
             "level": "map02_lv002",
+            "tier": 0,
             "u": 1017.743,
             "v": 1309.733,
             "area_names": {
@@ -1023,6 +1078,7 @@
             "teleport_id": "TpForMap_ent_22800060090",
             "map": "map02",
             "level": "map02_lv002",
+            "tier": 0,
             "u": 962.085,
             "v": 1868.82,
             "area_names": {
@@ -1038,6 +1094,7 @@
             "teleport_id": "TpForMap_ent_22801120001",
             "map": "map02",
             "level": "map02_lv002",
+            "tier": 0,
             "u": 1004.34,
             "v": 1182.825,
             "area_names": {
@@ -1053,6 +1110,7 @@
             "teleport_id": "TpForMap_ent_22801140001",
             "map": "map02",
             "level": "map02_lv002",
+            "tier": 0,
             "u": 1146.24,
             "v": 1271.078,
             "area_names": {
@@ -1068,6 +1126,7 @@
             "teleport_id": "TpForMap_ent_22801140002",
             "map": "map02",
             "level": "map02_lv002",
+            "tier": 0,
             "u": 604.935,
             "v": 1967.062,
             "area_names": {
@@ -1083,6 +1142,7 @@
             "teleport_id": "TpForMap_ent_22801140057",
             "map": "map02",
             "level": "map02_lv002",
+            "tier": 0,
             "u": 521.026,
             "v": 1375.818,
             "area_names": {
@@ -1098,6 +1158,7 @@
             "teleport_id": "TpForMap_ent_23100010219",
             "map": "map02",
             "level": "map02_lv008",
+            "tier": 374,
             "u": 1217.077,
             "v": 597.96,
             "area_names": {
@@ -1113,6 +1174,7 @@
             "teleport_id": "TpForMap_ent_23100010220",
             "map": "map02",
             "level": "map02_lv008",
+            "tier": 0,
             "u": 1298.048,
             "v": 432.652,
             "area_names": {
@@ -1128,6 +1190,7 @@
             "teleport_id": "TpForMap_ent_23100010221",
             "map": "map02",
             "level": "map02_lv008",
+            "tier": 0,
             "u": 1491.007,
             "v": 320.88,
             "area_names": {
@@ -1143,6 +1206,7 @@
             "teleport_id": "TpForMap_ent_23100010222",
             "map": "map02",
             "level": "map02_lv008",
+            "tier": 0,
             "u": 1682.91,
             "v": 380.58,
             "area_names": {
@@ -1158,6 +1222,7 @@
             "teleport_id": "TpForMap_ent_23100010223",
             "map": "map02",
             "level": "map02_lv008",
+            "tier": 382,
             "u": 1550.408,
             "v": 529.762,
             "area_names": {
@@ -1173,6 +1238,7 @@
             "teleport_id": "TpForMap_ent_23100010640",
             "map": "map02",
             "level": "map02_lv008",
+            "tier": 378,
             "u": 1376.213,
             "v": 325.605,
             "area_names": {
@@ -1188,6 +1254,7 @@
             "teleport_id": "TpForMap_ent_23100010670",
             "map": "map02",
             "level": "map02_lv008",
+            "tier": 386,
             "u": 1263.187,
             "v": 316.244,
             "area_names": {
@@ -1203,6 +1270,7 @@
             "teleport_id": "TpForMap_ent_23100010671",
             "map": "map02",
             "level": "map02_lv008",
+            "tier": 382,
             "u": 1678.89,
             "v": 443.01,
             "area_names": {
@@ -1218,6 +1286,7 @@
             "teleport_id": "TpForMap_ent_23100010733",
             "map": "map02",
             "level": "map02_lv008",
+            "tier": 384,
             "u": 1641.165,
             "v": 323.287,
             "area_names": {
@@ -1233,6 +1302,7 @@
             "teleport_id": "TpForMap_ent_23100010740",
             "map": "map02",
             "level": "map02_lv008",
+            "tier": 0,
             "u": 1686.27,
             "v": 465.3,
             "area_names": {
@@ -1248,6 +1318,7 @@
             "teleport_id": "TpForMap_ent_23100031242",
             "map": "map02",
             "level": "map02_lv008",
+            "tier": 388,
             "u": 1489.005,
             "v": 502.523,
             "area_names": {
@@ -1263,6 +1334,7 @@
             "teleport_id": "TpForMap_ent_23100031243",
             "map": "map02",
             "level": "map02_lv008",
+            "tier": 388,
             "u": 1388.618,
             "v": 611.28,
             "area_names": {
@@ -1278,6 +1350,7 @@
             "teleport_id": "TpForMap_ent_23200010005",
             "map": "map02",
             "level": "map02_lv005",
+            "tier": 0,
             "u": 1216.5,
             "v": 1564.65,
             "area_names": {
@@ -1293,6 +1366,7 @@
             "teleport_id": "TpForMap_ent_23200013087",
             "map": "map02",
             "level": "map02_lv005",
+            "tier": 320,
             "u": 1440.661,
             "v": 1634.012,
             "area_names": {
@@ -1308,6 +1382,7 @@
             "teleport_id": "TpForMap_ent_23200013265",
             "map": "map02",
             "level": "map02_lv005",
+            "tier": 320,
             "u": 1387.129,
             "v": 1757.67,
             "area_names": {
@@ -1323,6 +1398,7 @@
             "teleport_id": "TpForMap_ent_23200013375",
             "map": "map02",
             "level": "map02_lv005",
+            "tier": 322,
             "u": 1441.598,
             "v": 1700.903,
             "area_names": {
@@ -1338,6 +1414,7 @@
             "teleport_id": "TpForMap_ent_23200013376",
             "map": "map02",
             "level": "map02_lv005",
+            "tier": 317,
             "u": 1396.455,
             "v": 1517.797,
             "area_names": {
@@ -1353,6 +1430,7 @@
             "teleport_id": "TpForMap_ent_23300000095",
             "map": "map02",
             "level": "map02_lv003",
+            "tier": 290,
             "u": 1494.997,
             "v": 2440.98,
             "area_names": {
@@ -1368,6 +1446,7 @@
             "teleport_id": "TpForMap_ent_23300000096",
             "map": "map02",
             "level": "map02_lv003",
+            "tier": 0,
             "u": 1353.195,
             "v": 2359.267,
             "area_names": {
@@ -1383,6 +1462,7 @@
             "teleport_id": "TpForMap_ent_23300000097",
             "map": "map02",
             "level": "map02_lv003",
+            "tier": 0,
             "u": 1268.092,
             "v": 2283.338,
             "area_names": {
@@ -1398,6 +1478,7 @@
             "teleport_id": "TpForMap_ent_23300000098",
             "map": "map02",
             "level": "map02_lv003",
+            "tier": 0,
             "u": 1230.87,
             "v": 2137.298,
             "area_names": {
@@ -1413,6 +1494,7 @@
             "teleport_id": "TpForMap_ent_23300000102",
             "map": "map02",
             "level": "map02_lv003",
+            "tier": 292,
             "u": 1459.05,
             "v": 2187.052,
             "area_names": {
@@ -1428,6 +1510,7 @@
             "teleport_id": "TpForMap_ent_23400083018",
             "map": "map02",
             "level": "map02_lv004",
+            "tier": 329,
             "u": 587.28,
             "v": 2116.791,
             "area_names": {
@@ -1443,6 +1526,7 @@
             "teleport_id": "TpForMap_ent_23400083106",
             "map": "map02",
             "level": "map02_lv004",
+            "tier": 0,
             "u": 687.361,
             "v": 2243.69,
             "area_names": {
@@ -1458,6 +1542,7 @@
             "teleport_id": "TpForMap_ent_23400083248",
             "map": "map02",
             "level": "map02_lv004",
+            "tier": 0,
             "u": 508.584,
             "v": 2232.165,
             "area_names": {
@@ -1473,6 +1558,7 @@
             "teleport_id": "TpForMap_ent_23400083315",
             "map": "map02",
             "level": "map02_lv004",
+            "tier": 0,
             "u": 600.281,
             "v": 2582.465,
             "area_names": {
@@ -1488,6 +1574,7 @@
             "teleport_id": "TpForMap_ent_25000000343",
             "map": "map02",
             "level": "map02_lv006",
+            "tier": 0,
             "u": 1678.275,
             "v": 2718.113,
             "area_names": {
@@ -1503,6 +1590,7 @@
             "teleport_id": "TpForMap_ent_25000000345",
             "map": "map02",
             "level": "map02_lv006",
+            "tier": 0,
             "u": 1913.662,
             "v": 2777.314,
             "area_names": {
@@ -1518,6 +1606,7 @@
             "teleport_id": "TpForMap_ent_25000000461",
             "map": "map02",
             "level": "map02_lv006",
+            "tier": 0,
             "u": 1694.37,
             "v": 2692.673,
             "area_names": {
@@ -1533,6 +1622,7 @@
             "teleport_id": "TpForMap_ent_25000000462",
             "map": "map02",
             "level": "map02_lv006",
+            "tier": 0,
             "u": 1936.425,
             "v": 2871.952,
             "area_names": {
@@ -1548,6 +1638,7 @@
             "teleport_id": "TpForMap_ent_25600040000",
             "map": "indie_dg005",
             "level": "indie_dg005",
+            "tier": 0,
             "u": 96.521,
             "v": 146.748,
             "area_names": {}
@@ -1557,6 +1648,7 @@
             "teleport_id": "TpForMap_ent_26200000061",
             "map": "indie_dg007",
             "level": "indie_dg007",
+            "tier": 337,
             "u": 458.012,
             "v": 375.765,
             "area_names": {
@@ -1572,6 +1664,7 @@
             "teleport_id": "TpForMap_ent_26200000062",
             "map": "indie_dg007",
             "level": "indie_dg007",
+            "tier": 336,
             "u": 364.837,
             "v": 409.515,
             "area_names": {
@@ -1587,6 +1680,7 @@
             "teleport_id": "TpForMap_ent_26200000130",
             "map": "indie_dg007",
             "level": "indie_dg007",
+            "tier": 338,
             "u": 435.92,
             "v": 377.535,
             "area_names": {
@@ -1602,6 +1696,7 @@
             "teleport_id": "TpForMap_ent_26200000193",
             "map": "indie_dg007",
             "level": "indie_dg007",
+            "tier": 337,
             "u": 348.495,
             "v": 329.733,
             "area_names": {
@@ -1617,6 +1712,7 @@
             "teleport_id": "TpForMap_ent_26200000204",
             "map": "indie_dg007",
             "level": "indie_dg007",
+            "tier": 337,
             "u": 353.775,
             "v": 441.577,
             "area_names": {
@@ -1632,6 +1728,7 @@
             "teleport_id": "TpForMap_ent_36100010006",
             "map": "map02",
             "level": "map02_lv009",
+            "tier": 394,
             "u": 1461.487,
             "v": 987.712,
             "area_names": {
@@ -1647,6 +1744,7 @@
             "teleport_id": "TpForMap_ent_36100010007",
             "map": "map02",
             "level": "map02_lv009",
+            "tier": 0,
             "u": 1605.78,
             "v": 990.57,
             "area_names": {
@@ -1662,6 +1760,7 @@
             "teleport_id": "TpForMap_ent_36100010365",
             "map": "map02",
             "level": "map02_lv009",
+            "tier": 400,
             "u": 1689.098,
             "v": 934.53,
             "area_names": {
@@ -1677,6 +1776,7 @@
             "teleport_id": "TpForMap_ent_36100010458",
             "map": "map02",
             "level": "map02_lv009",
+            "tier": 0,
             "u": 1691.925,
             "v": 1075.5,
             "area_names": {
@@ -1692,6 +1792,7 @@
             "teleport_id": "TpForMap_ent_36100010460",
             "map": "map02",
             "level": "map02_lv009",
+            "tier": 395,
             "u": 1509.0,
             "v": 993.54,
             "area_names": {
@@ -1707,6 +1808,7 @@
             "teleport_id": "TpForMap_ent_36100010467",
             "map": "map02",
             "level": "map02_lv009",
+            "tier": 404,
             "u": 1816.483,
             "v": 994.983,
             "area_names": {
@@ -1722,6 +1824,7 @@
             "teleport_id": "TpForMap_ent_36100010474",
             "map": "map02",
             "level": "map02_lv009",
+            "tier": 0,
             "u": 1694.535,
             "v": 993.795,
             "area_names": {
@@ -1737,6 +1840,7 @@
             "teleport_id": "TpForMap_ent_37900000002",
             "map": "map02",
             "level": "map02_lv010",
+            "tier": 0,
             "u": 1910.078,
             "v": 484.102,
             "area_names": {
@@ -1752,6 +1856,7 @@
             "teleport_id": "TpForMap_ent_37900000003",
             "map": "map02",
             "level": "map02_lv010",
+            "tier": 466,
             "u": 2297.1,
             "v": 512.97,
             "area_names": {
@@ -1767,6 +1872,7 @@
             "teleport_id": "TpForMap_ent_37900000004",
             "map": "map02",
             "level": "map02_lv010",
+            "tier": 0,
             "u": 2396.835,
             "v": 527.97,
             "area_names": {
@@ -1782,6 +1888,7 @@
             "teleport_id": "TpForMap_ent_37900000005",
             "map": "map02",
             "level": "map02_lv010",
+            "tier": 455,
             "u": 2457.488,
             "v": 527.025,
             "area_names": {
@@ -1797,6 +1904,7 @@
             "teleport_id": "TpForMap_ent_37900000006",
             "map": "map02",
             "level": "map02_lv010",
+            "tier": 0,
             "u": 2480.37,
             "v": 760.29,
             "area_names": {
@@ -1812,6 +1920,7 @@
             "teleport_id": "TpForMap_ent_37900000007",
             "map": "map02",
             "level": "map02_lv010",
+            "tier": 0,
             "u": 2529.615,
             "v": 460.162,
             "area_names": {
@@ -1827,6 +1936,7 @@
             "teleport_id": "TpForMap_ent_37900000013",
             "map": "map02",
             "level": "map02_lv010",
+            "tier": 0,
             "u": 2554.665,
             "v": 420.173,
             "area_names": {
@@ -1842,6 +1952,7 @@
             "teleport_id": "TpForMap_ent_37900000014",
             "map": "map02",
             "level": "map02_lv010",
+            "tier": 0,
             "u": 2481.576,
             "v": 267.003,
             "area_names": {
@@ -1857,6 +1968,7 @@
             "teleport_id": "TpForMap_ent_37900000015",
             "map": "map02",
             "level": "map02_lv010",
+            "tier": 0,
             "u": 2763.128,
             "v": 534.622,
             "area_names": {
@@ -1872,6 +1984,7 @@
             "teleport_id": "TpForMap_ent_37900000291",
             "map": "map02",
             "level": "map02_lv010",
+            "tier": 456,
             "u": 2417.43,
             "v": 717.832,
             "area_names": {
@@ -1887,6 +2000,7 @@
             "teleport_id": "TpForMap_ent_37900000296",
             "map": "map02",
             "level": "map02_lv010",
+            "tier": 454,
             "u": 2490.96,
             "v": 594.825,
             "area_names": {
@@ -1902,6 +2016,7 @@
             "teleport_id": "TpForMap_ent_42200020002",
             "map": "map02",
             "level": "map02_lv011",
+            "tier": 0,
             "u": 392.637,
             "v": 2534.67,
             "area_names": {
@@ -1917,6 +2032,7 @@
             "teleport_id": "TpForMap_ent_42200020006",
             "map": "map02",
             "level": "map02_lv011",
+            "tier": 0,
             "u": 489.813,
             "v": 2754.492,
             "area_names": {
@@ -1932,6 +2048,7 @@
             "teleport_id": "TpForMap_ent_42200020059",
             "map": "map02",
             "level": "map02_lv011",
+            "tier": 513,
             "u": 338.783,
             "v": 2825.693,
             "area_names": {
@@ -1947,6 +2064,7 @@
             "teleport_id": "TpForMap_ent_42200020060",
             "map": "map02",
             "level": "map02_lv011",
+            "tier": 523,
             "u": 239.648,
             "v": 2694.593,
             "area_names": {
@@ -1962,6 +2080,7 @@
             "teleport_id": "TpForMap_ent_42200020063",
             "map": "map02",
             "level": "map02_lv011",
+            "tier": 519,
             "u": 214.395,
             "v": 2798.783,
             "area_names": {
@@ -1977,6 +2096,7 @@
             "teleport_id": "TpForMap_ent_42200021014",
             "map": "map02",
             "level": "map02_lv011",
+            "tier": 526,
             "u": 415.497,
             "v": 2723.467,
             "area_names": {
@@ -1992,6 +2112,7 @@
             "teleport_id": "TpForMap_ent_42200021156",
             "map": "map02",
             "level": "map02_lv011",
+            "tier": 522,
             "u": 299.738,
             "v": 2766.33,
             "area_names": {
@@ -2007,6 +2128,7 @@
             "teleport_id": "TpForMap_ent_46300000019",
             "map": "indie_dg016",
             "level": "indie_dg016",
+            "tier": 419,
             "u": 290.1,
             "v": 372.233,
             "area_names": {
@@ -2022,6 +2144,7 @@
             "teleport_id": "TpForMap_ent_46300000135",
             "map": "indie_dg016",
             "level": "indie_dg016",
+            "tier": 0,
             "u": 222.063,
             "v": 293.811,
             "area_names": {
@@ -2037,6 +2160,7 @@
             "teleport_id": "TpForMap_ent_46300000166",
             "map": "indie_dg016",
             "level": "indie_dg016",
+            "tier": 0,
             "u": 161.28,
             "v": 380.438,
             "area_names": {

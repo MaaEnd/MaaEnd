@@ -50,6 +50,19 @@
             "../AutoEcoFarm/Ranch.png"
         ]
     },
+    "ShipReception": {
+        // 大地图传送台的游戏图标 icon_map_ship_teleport。
+        "templates": [
+            "MapShipReception.png"
+        ],
+        "scale": [
+            0.8,
+            1.8
+        ],
+        "scale_step": 0.025,
+        "threshold": 0.6,
+        "gate": 10.0
+    },
     "MissionTrack": {
         "templates": [
             "../AutoDailyMission/MissionTrack.png",
