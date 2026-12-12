@@ -109,6 +109,7 @@
     "essencefilter.focus.init.slot_label": "Slot %d:",
     "essencefilter.focus.no_match_skip": "No target skill combination matched, skip this item",
     "essencefilter.focus.ocr_skills": "OCR skills: %s(+%d) | %s(+%d) | %s(+%d)",
+    "essencefilter.focus.plan.html_generated_at": "Generated at:",
     "essencefilter.focus.plan.html_notice": "Same as the log above; this file is overwritten each run.",
     "essencefilter.focus.plan.html_save_failed": "<span style=\"color:#ff4d4f;font-weight:700;\">Failed to save EssencePlan.html</span><br/>Path: %s<br/>Error: %s",
     "essencefilter.focus.plan.html_saved": "Also saved the same content to debug/record/EssencePlan.html.",
