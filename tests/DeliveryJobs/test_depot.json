@@ -15,7 +15,7 @@
             "name": "四号谷地的仓储节点",
             "image": "四号谷地_仓储节点_货物装箱.png",
             "hits": [
-                "DeliveryJobsInValleyIVLocalDepotNode",
+                "InValleyIVLocalDepotNode",
                 "DeliveryJobsEnterPowerPlateauCargo"
             ]
         },
@@ -23,7 +23,7 @@
             "name": "武陵的仓储节点",
             "image": "武陵_仓储节点_货物装箱.png",
             "hits": [
-                "DeliveryJobsInWulingLocalDepotNode",
+                "InWulingLocalDepotNode",
                 "DeliveryJobsEnterWulingCityCargo"
             ]
         },
@@ -31,7 +31,7 @@
             "name": "转交委托后回到武陵的仓储节点",
             "image": "转交后仓储节点.png",
             "hits": [
-                "DeliveryJobsInWulingLocalDepotNode"
+                "InWulingLocalDepotNode"
             ]
         }
     ]

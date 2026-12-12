@@ -12,8 +12,7 @@
         "desc": "已经在四号谷地仓储管理页面",
         "recognition": "And",
         "all_of": [
-            "InLocalDepotNode",
-            "DeliveryJobsCheckLocalDepotNodeOriginiumScienceParkText"
+            "InValleyIVLocalDepotNode"
         ],
         "pre_delay": 0,
         "post_delay": 0,
@@ -104,8 +103,7 @@
         "desc": "已经在武陵仓储管理页面",
         "recognition": "And",
         "all_of": [
-            "InLocalDepotNode",
-            "DeliveryJobsCheckLocalDepotNodeWulingCityText"
+            "InWulingLocalDepotNode"
         ],
         "pre_delay": 0,
         "post_delay": 0,

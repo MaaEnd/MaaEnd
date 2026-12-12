@@ -1,7 +1,7 @@
 # 开发手册 - DeliveryJobs 转交委托
 
 `DeliveryJobs`（任务名「转交委托」）按用户配置的地区与仓储节点遍历全部仓储节点，完成送货委托的装箱、接取与转交，可选把货物交给 [AutoDelivery](../components/auto-delivery.md) 全自动送掉。  
-该文档更新于 2026 年 10 月 29 日。
+该文档更新于 2026 年 12 月 12 日。
 
 本任务的三条结构性约定：
 
@@ -31,7 +31,7 @@ flowchart TD
     Loop --> Auto(["DeliveryJobsAuto\n首次进入：按当前所在地区选起始地区"])
     Loop --> RTask(["DeliveryJobs{Region}\nSubTask 进入本地区地区建设"])
     Loop --> Fin(["DeliveryJobsFinished"])
-    Auto --> RAuto["DeliveryJobsAuto{Region}\nOr(InRegionalDevelopment{Region}, DeliveryJobsIn{Region}LocalDepotNode)"]
+    Auto --> RAuto["DeliveryJobsAuto{Region}\nOr(InRegionalDevelopment{Region}, In{Region}LocalDepotNode)"]
     RAuto --> RTask
     RAuto --> Loop
     RTask --> RLoop(["DeliveryJobs{Region}Loop\nSubTask 进入本地区仓储节点场景\n设 DeliveryJobsGoToDepot / DeliveryJobsReturnToDepotNode / DeliveryJobsAfterAutoDelivery"])
@@ -40,6 +40,8 @@ flowchart TD
     RLoop --> Next(["DeliveryJobsLoop\n下一个地区"])
     RLoop --> Menu
 ```
+
+`In{Region}LocalDepotNode` 是「站在本地仓储节点界面」的判定，由 `And(InLocalDepotNode, DeliveryJobsCheckLocalDepotNode{Region}Text)` 组成。同一地区有多个仓储节点时（如武陵的武陵城与试验园区），后一个名称文本节点用 `Or` 覆盖本地区全部仓储节点，站在其中任何一个都算命中。
 
 ### 图 2：装箱 → 调度申请界面 → 按处理方式分派
 

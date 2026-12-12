@@ -33,7 +33,7 @@ flow = Flow("转交委托")
 def 回装箱界面(c: Capture) -> None:
     """从仓储节点点进货物、选好类型，回到「装满」的状态。"""
     c.goto(
-        Nodes.DeliveryJobsInWulingLocalDepotNode,
+        Nodes.InWulingLocalDepotNode,
         Nodes.SceneEnterMenuRegionalDevelopmentWulingDepotNode,
     )
     c.run(Nodes.DeliveryJobsEnterWulingCityCargo)
@@ -47,7 +47,7 @@ def 回装箱界面(c: Capture) -> None:
 def 回调度申请(c: Capture) -> None:
     """从仓储节点点「查看报价」进调度申请；货装满了、报价也还在的时候才到得了。"""
     c.goto(
-        Nodes.DeliveryJobsInWulingLocalDepotNode,
+        Nodes.InWulingLocalDepotNode,
         Nodes.SceneEnterMenuRegionalDevelopmentWulingDepotNode,
     )
     c.run(Nodes.DeliveryJobsEnterWulingCityCargo)
@@ -64,7 +64,7 @@ def 回快速转交确认(c: Capture) -> None:
 def 回我转交的委托(c: Capture) -> None:
     """从仓储节点点开「我转交的委托」标签页。"""
     c.goto(
-        Nodes.DeliveryJobsInWulingLocalDepotNode,
+        Nodes.InWulingLocalDepotNode,
         Nodes.SceneEnterMenuRegionalDevelopmentWulingDepotNode,
     )
     c.run(Nodes.ClaimDeliveryJobsClickMyTransferredTab)
@@ -79,7 +79,7 @@ def 回不去(c: Capture) -> None:
 
 
 @flow.step(
-    enter=Nodes.DeliveryJobsInValleyIVLocalDepotNode,
+    enter=Nodes.InValleyIVLocalDepotNode,
     route=Nodes.SceneEnterMenuRegionalDevelopmentValleyIVDepotNode,
     stop=False,
 )
@@ -88,7 +88,7 @@ def 四号谷地仓储节点(c: Capture) -> None:
 
 
 @flow.step(
-    enter=Nodes.DeliveryJobsInWulingLocalDepotNode,
+    enter=Nodes.InWulingLocalDepotNode,
     route=Nodes.SceneEnterMenuRegionalDevelopmentWulingDepotNode,
     stop=False,
 )
@@ -97,7 +97,7 @@ def 武陵仓储节点(c: Capture) -> None:
 
 
 @flow.step(
-    enter=Nodes.DeliveryJobsInWulingLocalDepotNode,
+    enter=Nodes.InWulingLocalDepotNode,
     route=Nodes.SceneEnterMenuRegionalDevelopmentWulingDepotNode,
 )
 def 武陵城货物装箱(c: Capture) -> None:
@@ -180,9 +180,9 @@ def 武陵城我转交的委托(c: Capture) -> None:
 
 
 @flow.step(
-    enter=Nodes.DeliveryJobsInWulingLocalDepotNode,
+    enter=Nodes.InWulingLocalDepotNode,
     route=Nodes.SceneEnterMenuRegionalDevelopmentWulingDepotNode,
 )
 def 武陵城回仓储节点(c: Capture) -> None:
     """点回「本地仓储节点」标签页，回到仓储节点界面再截一张转交后的样子。"""
-    c.shot_when(Nodes.DeliveryJobsInWulingLocalDepotNode, "转交后仓储节点")
+    c.shot_when(Nodes.InWulingLocalDepotNode, "转交后仓储节点")
