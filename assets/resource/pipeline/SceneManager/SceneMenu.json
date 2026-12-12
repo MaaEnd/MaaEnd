@@ -3331,29 +3331,55 @@
     },
     "__ScenePrivateWorldEnterMenuBaker": {
         "desc": "从大世界进入Baker界面",
-        "recognition": "TemplateMatch",
-        "roi": [
-            168,
-            113,
-            101,
-            95
-        ],
-        "template": [
-            "Baker/BakerIcon.png",
-            "Baker/BakerIcon2.png"
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InWorld"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMenuListEnterMenuBaker",
+            "[JumpBack]__ScenePrivateWorldEnterMenuList"
+        ]
+    },
+    "__ScenePrivateMenuListEnterMenuBaker": {
+        "desc": "从菜单列表进入Baker界面",
+        "recognition": "And",
+        "all_of": [
+            "InMenuList"
         ],
         "pre_delay": 200,
-        "action": {
-            "type": "Custom",
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "[JumpBack]__ScenePrivateMenuListScrollToBottom",
+            "__ScenePrivateMenuListBottomEnterMenuBaker"
+        ]
+    },
+    "__ScenePrivateMenuListBottomEnterMenuBaker": {
+        "desc": "从菜单列表底部进入Baker界面",
+        "recognition": {
+            "type": "OCR",
             "param": {
-                "custom_action": "RepeatUntilFoundAction",
-                "custom_action_param": {
-                    "custom_action": "AutoAltClickAction",
-                    "wait_nodes": [
-                        "__ScenePrivateAnyEnterMenuBakerSuccess"
-                    ]
-                }
+                "roi": [
+                    -400,
+                    0,
+                    400,
+                    720
+                ],
+                "expected": [
+                    "Baker"
+                ]
             }
+        },
+        "pre_delay": 200,
+        "action": {
+            "type": "Click"
         },
         "post_delay": 0,
         "rate_limit": 100,
