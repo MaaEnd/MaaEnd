@@ -418,13 +418,20 @@
                     "target": [
                         536.7,
                         1738.0
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionRepairRobotAltClick",
             "AutoDailyMissionRepairRobotPuzzle"
-        ]
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            }
+        }
     },
     "AutoDailyMissionEmergencyRepairsRouteMaintenanceZone": {
         "desc": "走到待修缮区机器人附近的怪物处，有敌人时先自动战斗",
@@ -484,24 +491,14 @@
             ]
         },
         "next": [
-            "AutoDailyMissionEmergencyRepairsMaintenanceZoneRobotAltClick"
-        ]
-    },
-    "AutoDailyMissionEmergencyRepairsMaintenanceZoneRobotAltClick": {
-        "desc": "按住 Alt 点选修复，直到提示消失",
-        "recognition": "And",
-        "all_of": [
-            "AutoDailyMissionRepairRobotInteractText"
-        ],
-        "action": "Custom",
-        "custom_action": "RepeatUntilNotFoundAction",
-        "custom_action_param": {
-            "custom_action": "AutoAltClickAction",
-            "wait_node": "AutoDailyMissionRepairRobotInteractText"
-        },
-        "next": [
+            "[JumpBack]AutoDailyMissionRepairRobotAltClick",
             "AutoDailyMissionRepairRobotPuzzle"
-        ]
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            }
+        }
     },
     "AutoDailyMissionEmergencyRepairsRouteBureauOfAppliedTechnologies": {
         "desc": "走到技术开发局附近的故障机器人并修复",
@@ -529,13 +526,20 @@
                     "target": [
                         716.7,
                         1403.1
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionRepairRobotAltClick",
             "AutoDailyMissionRepairRobotPuzzle"
-        ]
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            }
+        }
     },
     "AutoDailyMissionEmergencyRepairsRouteBurdosnoutHill": {
         "desc": "走到驮鼻山附近的故障机器人并修复",
@@ -563,13 +567,20 @@
                     "target": [
                         993.938,
                         2581.35
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionRepairRobotAltClick",
             "AutoDailyMissionRepairRobotPuzzle"
-        ]
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            }
+        }
     },
     "AutoDailyMissionEmergencyRepairsRouteZhailingIslet": {
         "desc": "坐滑索到摘菱屿的故障机器人旁，有敌人时先自动战斗",
@@ -620,12 +631,19 @@
                     "target": [
                         779.993,
                         2531.303
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionRepairRobotAltClick",
             "AutoDailyMissionRepairRobotPuzzle"
-        ]
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            }
+        }
     }
 }

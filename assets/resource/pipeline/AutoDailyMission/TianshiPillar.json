@@ -364,13 +364,9 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
+            "interact_text": {
+                "node": "AutoDailyMissionPlaceBeaconText"
+            },
             "path": [
                 {
                     "action": "ZONE",
@@ -397,11 +393,16 @@
                     "target": [
                         531.329,
                         1822.455
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionPlaceBeaconAltClick",
+            "AutoDailyMissionTianshiPillarRouteTianshiBureauAcademyBeacon2"
+        ],
+        "on_error": [
             "AutoDailyMissionTianshiPillarRouteTianshiBureauAcademyBeacon2"
         ],
         "focus": {
@@ -414,13 +415,9 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
+            "interact_text": {
+                "node": "AutoDailyMissionPlaceBeaconText"
+            },
             "path": [
                 {
                     "action": "ZONE",
@@ -439,11 +436,16 @@
                     "target": [
                         490.852,
                         1816.207
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionPlaceBeaconAltClick",
+            "AutoDailyMissionTianshiPillarRouteTianshiBureauAcademyBeacon3"
+        ],
+        "on_error": [
             "AutoDailyMissionTianshiPillarRouteTianshiBureauAcademyBeacon3"
         ],
         "focus": {
@@ -456,13 +458,9 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
+            "interact_text": {
+                "node": "AutoDailyMissionPlaceBeaconText"
+            },
             "path": [
                 {
                     "action": "ZONE",
@@ -481,11 +479,16 @@
                     "target": [
                         522.142,
                         1869.713
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionPlaceBeaconAltClick",
+            "AutoDailyMissionCheckFinished"
+        ],
+        "on_error": [
             "AutoDailyMissionCheckFinished"
         ],
         "focus": {
@@ -498,13 +501,9 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
+            "interact_text": {
+                "node": "AutoDailyMissionPlaceBeaconText"
+            },
             "path": [
                 {
                     "action": "ZONE",
@@ -531,11 +530,16 @@
                     "target": [
                         997.627,
                         1956.25
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionPlaceBeaconAltClick",
+            "AutoDailyMissionTianshiPillarRouteFieldLogisticsDepotBeacon2"
+        ],
+        "on_error": [
             "AutoDailyMissionTianshiPillarRouteFieldLogisticsDepotBeacon2"
         ],
         "focus": {
@@ -548,13 +552,9 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
+            "interact_text": {
+                "node": "AutoDailyMissionPlaceBeaconText"
+            },
             "path": [
                 {
                     "action": "ZONE",
@@ -573,11 +573,16 @@
                     "target": [
                         974.28,
                         1916.43
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionPlaceBeaconAltClick",
+            "AutoDailyMissionTianshiPillarRouteFieldLogisticsDepotBeacon3"
+        ],
+        "on_error": [
             "AutoDailyMissionTianshiPillarRouteFieldLogisticsDepotBeacon3"
         ],
         "focus": {
@@ -590,13 +595,9 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
+            "interact_text": {
+                "node": "AutoDailyMissionPlaceBeaconText"
+            },
             "path": [
                 {
                     "action": "ZONE",
@@ -615,11 +616,16 @@
                     "target": [
                         1008.398,
                         1910.565
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionPlaceBeaconAltClick",
+            "AutoDailyMissionCheckFinished"
+        ],
+        "on_error": [
             "AutoDailyMissionCheckFinished"
         ],
         "focus": {
@@ -632,13 +638,9 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
+            "interact_text": {
+                "node": "AutoDailyMissionPlaceBeaconText"
+            },
             "path": [
                 {
                     "action": "ZONE",
@@ -665,11 +667,16 @@
                     "target": [
                         757.953,
                         1712.539
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionPlaceBeaconAltClick",
+            "AutoDailyMissionTianshiPillarRouteFangxingAvenueBeacon2"
+        ],
+        "on_error": [
             "AutoDailyMissionTianshiPillarRouteFangxingAvenueBeacon2"
         ],
         "focus": {
@@ -682,13 +689,9 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
+            "interact_text": {
+                "node": "AutoDailyMissionPlaceBeaconText"
+            },
             "path": [
                 {
                     "action": "ZONE",
@@ -707,11 +710,16 @@
                     "target": [
                         749.483,
                         1704.45
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionPlaceBeaconAltClick",
+            "AutoDailyMissionTianshiPillarRouteFangxingAvenueBeacon3"
+        ],
+        "on_error": [
             "AutoDailyMissionTianshiPillarRouteFangxingAvenueBeacon3"
         ],
         "focus": {
@@ -724,13 +732,9 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
+            "interact_text": {
+                "node": "AutoDailyMissionPlaceBeaconText"
+            },
             "path": [
                 {
                     "action": "ZONE",
@@ -749,11 +753,16 @@
                     "target": [
                         793.845,
                         1722.832
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionPlaceBeaconAltClick",
+            "AutoDailyMissionCheckFinished"
+        ],
+        "on_error": [
             "AutoDailyMissionCheckFinished"
         ],
         "focus": {
@@ -766,13 +775,9 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
+            "interact_text": {
+                "node": "AutoDailyMissionPlaceBeaconText"
+            },
             "path": [
                 {
                     "action": "ZONE",
@@ -799,11 +804,16 @@
                     "target": [
                         855.99,
                         2574.938
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionPlaceBeaconAltClick",
+            "AutoDailyMissionTianshiPillarRouteZhailingIsletBeacon2"
+        ],
+        "on_error": [
             "AutoDailyMissionTianshiPillarRouteZhailingIsletBeacon2"
         ],
         "focus": {
@@ -816,13 +826,9 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
+            "interact_text": {
+                "node": "AutoDailyMissionPlaceBeaconText"
+            },
             "path": [
                 {
                     "action": "ZONE",
@@ -841,11 +847,16 @@
                     "target": [
                         866.975,
                         2550.178
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionPlaceBeaconAltClick",
+            "AutoDailyMissionTianshiPillarRouteZhailingIsletBeacon3"
+        ],
+        "on_error": [
             "AutoDailyMissionTianshiPillarRouteZhailingIsletBeacon3"
         ],
         "focus": {
@@ -858,13 +869,9 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
+            "interact_text": {
+                "node": "AutoDailyMissionPlaceBeaconText"
+            },
             "path": [
                 {
                     "action": "ZONE",
@@ -883,11 +890,16 @@
                     "target": [
                         887.442,
                         2604.778
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionPlaceBeaconAltClick",
+            "AutoDailyMissionCheckFinished"
+        ],
+        "on_error": [
             "AutoDailyMissionCheckFinished"
         ],
         "focus": {
@@ -900,13 +912,9 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
+            "interact_text": {
+                "node": "AutoDailyMissionPlaceBeaconText"
+            },
             "path": [
                 {
                     "action": "ZONE",
@@ -925,11 +933,16 @@
                     "target": [
                         962.885,
                         2292.184
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionPlaceBeaconAltClick",
+            "AutoDailyMissionTianshiPillarRouteTreasureGrottoBeacon2"
+        ],
+        "on_error": [
             "AutoDailyMissionTianshiPillarRouteTreasureGrottoBeacon2"
         ],
         "focus": {
@@ -942,13 +955,9 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
+            "interact_text": {
+                "node": "AutoDailyMissionPlaceBeaconText"
+            },
             "path": [
                 {
                     "action": "ZONE",
@@ -967,11 +976,16 @@
                     "target": [
                         1015.921,
                         2265.062
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionPlaceBeaconAltClick",
+            "AutoDailyMissionTianshiPillarRouteTreasureGrottoBeacon3"
+        ],
+        "on_error": [
             "AutoDailyMissionTianshiPillarRouteTreasureGrottoBeacon3"
         ],
         "focus": {
@@ -984,13 +998,9 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
+            "interact_text": {
+                "node": "AutoDailyMissionPlaceBeaconText"
+            },
             "path": [
                 {
                     "action": "ZONE",
@@ -1018,11 +1028,16 @@
                     "target": [
                         964.064,
                         2263.012
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionPlaceBeaconAltClick",
+            "AutoDailyMissionCheckFinished"
+        ],
+        "on_error": [
             "AutoDailyMissionCheckFinished"
         ],
         "focus": {

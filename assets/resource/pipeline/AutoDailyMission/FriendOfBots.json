@@ -469,13 +469,20 @@
                     "target": [
                         648.442,
                         961.065
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionRepairRobotAltClick",
             "AutoDailyMissionFriendOfBotsRepairPuzzle"
-        ]
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            }
+        }
     },
     "AutoDailyMissionFriendOfBotsRouteWorkerDorms": {
         "desc": "走到工人之家附近的故障机器人并修复",
@@ -503,13 +510,20 @@
                     "target": [
                         746.339,
                         1043.826
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionRepairRobotAltClick",
             "AutoDailyMissionFriendOfBotsRepairPuzzle"
-        ]
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            }
+        }
     },
     "AutoDailyMissionFriendOfBotsRouteCliffsideTrail": {
         "desc": "走到崖边山道附近的故障机器人并修复",
@@ -537,13 +551,20 @@
                     "target": [
                         1215.386,
                         724.154
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionRepairRobotAltClick",
             "AutoDailyMissionFriendOfBotsRepairPuzzle"
-        ]
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            }
+        }
     },
     "AutoDailyMissionFriendOfBotsElevatorCallText": {
         "desc": "电梯呼叫按钮的交互提示",
@@ -738,13 +759,20 @@
                     "target": [
                         892.737,
                         266.651
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionRepairRobotAltClick",
             "AutoDailyMissionFriendOfBotsRepairPuzzle"
-        ]
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            }
+        }
     },
     "AutoDailyMissionFriendOfBotsRouteEvacuationZone": {
         "desc": "走到疏散区附近的台沿跳下去",
@@ -809,13 +837,20 @@
                     "target": [
                         706.713,
                         329.687
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
+            "[JumpBack]AutoDailyMissionRepairRobotAltClick",
             "AutoDailyMissionFriendOfBotsRepairPuzzle"
-        ]
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            }
+        }
     },
     "AutoDailyMissionFriendOfBotsRepairPuzzle": {
         "desc": "修复故障机器人的电路拼图，有第二盘时再解一次",

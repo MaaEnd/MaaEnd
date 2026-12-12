@@ -301,6 +301,49 @@
             "^수리$"
         ]
     },
+    "AutoDailyMissionRepairRobotAltClick": {
+        "desc": "按住 Alt 点选修复，直到提示消失",
+        "recognition": "And",
+        "all_of": [
+            "AutoDailyMissionRepairRobotInteractText"
+        ],
+        "action": "Custom",
+        "custom_action": "RepeatUntilNotFoundAction",
+        "custom_action_param": {
+            "custom_action": "AutoAltClickAction",
+            "wait_node": "AutoDailyMissionRepairRobotInteractText"
+        }
+    },
+    "AutoDailyMissionPlaceBeaconText": {
+        "desc": "放置定位信标的交互提示",
+        "recognition": "OCR",
+        "roi": [
+            755,
+            330,
+            297,
+            312
+        ],
+        "expected": [
+            "^放置定位信标$",
+            "^放置定位信標$",
+            "(?i)^Place\\s*positioning\\s*beacon$",
+            "^ビーコンを設置$",
+            "^위치\\s*신호기\\s*배치$"
+        ]
+    },
+    "AutoDailyMissionPlaceBeaconAltClick": {
+        "desc": "按住 Alt 点选放置定位信标，直到提示消失",
+        "recognition": "And",
+        "all_of": [
+            "AutoDailyMissionPlaceBeaconText"
+        ],
+        "action": "Custom",
+        "custom_action": "RepeatUntilNotFoundAction",
+        "custom_action_param": {
+            "custom_action": "AutoAltClickAction",
+            "wait_node": "AutoDailyMissionPlaceBeaconText"
+        }
+    },
     "AutoDailyMissionRepairRobotPuzzle": {
         "desc": "修复故障机器人的电路拼图，有第二盘时再解一次",
         // 一个机器人最多两盘，解不出时别无限重试
