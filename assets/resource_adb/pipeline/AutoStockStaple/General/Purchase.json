@@ -1,0 +1,58 @@
+{
+    "AutoStockStapleBalance": {
+        "roi": [
+            1131,
+            21,
+            135,
+            31
+        ]
+    },
+    "AutoStockStapleDiscountTag": {
+        "roi": [
+            1130,
+            201,
+            68,
+            37
+        ]
+    },
+    "AutoStockStapleDiscountPriceColor": {
+        "roi": [
+            994,
+            205,
+            132,
+            30
+        ]
+    },
+    "AutoStockStapleTotalPayment": {
+        "roi": [
+            1015,
+            551,
+            135,
+            33
+        ]
+    },
+    "AutoStockStapleSelectedQuantity": {
+        "roi": [
+            304,
+            540,
+            54,
+            39
+        ]
+    },
+    "AutoStockStapleSliderMaximum": {
+        "roi": [
+            693,
+            554,
+            29,
+            27
+        ]
+    },
+    "AutoStockStapleNormalPrice": {
+        "roi": [
+            1086,
+            205,
+            121,
+            30
+        ]
+    }
+}

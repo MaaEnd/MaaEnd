@@ -1,0 +1,175 @@
+{
+    "AutoStockStapleBalance": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    1092,
+                    18,
+                    102,
+                    22
+                ],
+                "expected": [
+                    "^[0-9]+$"
+                ],
+                "only_rec": true
+            }
+        }
+    },
+    "AutoStockStapleDiscountTag": {
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [
+                    1034,
+                    233,
+                    56,
+                    31
+                ],
+                "method": 40,
+                "lower": [
+                    22,
+                    180,
+                    200
+                ],
+                "upper": [
+                    35,
+                    255,
+                    255
+                ],
+                "count": 350
+            }
+        }
+    },
+    "AutoStockStapleDiscountPrice": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": "AutoStockStapleDiscountPriceColor",
+                "roi_offset": [
+                    -2,
+                    -2,
+                    4,
+                    4
+                ],
+                "expected": [
+                    "^[0-9]+$"
+                ],
+                "only_rec": true
+            }
+        }
+    },
+    "AutoStockStapleNormalPrice": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    999,
+                    237,
+                    96,
+                    23
+                ],
+                "expected": [
+                    "^[0-9]+$"
+                ],
+                "only_rec": true
+            }
+        }
+    },
+    "AutoStockStapleUnitPrice": {
+        "recognition": {
+            "type": "Or",
+            "param": {
+                "any_of": [
+                    {
+                        "recognition": {
+                            "type": "And",
+                            "param": {
+                                "all_of": [
+                                    "AutoStockStapleDiscountTag",
+                                    "AutoStockStapleDiscountPriceColor",
+                                    "AutoStockStapleDiscountPrice"
+                                ],
+                                "box_index": 2
+                            }
+                        }
+                    },
+                    "AutoStockStapleNormalPrice"
+                ]
+            }
+        }
+    },
+    "AutoStockStapleTotalPayment": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    941,
+                    513,
+                    108,
+                    25
+                ],
+                "expected": [
+                    "^[0-9]+$"
+                ],
+                "only_rec": true
+            }
+        }
+    },
+    "AutoStockStapleSelectedQuantity": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    373,
+                    512,
+                    43,
+                    27
+                ],
+                "expected": [
+                    "^[0-9]+$"
+                ],
+                "only_rec": true
+            }
+        }
+    },
+    "AutoStockStapleSliderMaximum": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    678,
+                    517,
+                    28,
+                    18
+                ],
+                "expected": [
+                    "^[0-9]+$"
+                ],
+                "only_rec": true
+            }
+        }
+    },
+    "AutoStockStapleDiscountPriceColor": {
+        "desc": "仅取深色折后单价，滤除灰色划线原价",
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [
+                    924,
+                    237,
+                    106,
+                    23
+                ],
+                "method": 6,
+                "lower": [
+                    0
+                ],
+                "upper": [
+                    130
+                ],
+                "count": 10
+            }
+        }
+    }
+}

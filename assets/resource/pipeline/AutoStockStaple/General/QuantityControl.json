@@ -4743,7 +4743,7 @@
         }
     },
     "AutoStockStapleCheckSliding": {
-        "desc": "检查滑条是否存在，当购买数量为1时滑条会隐藏",
+        "desc": "识别无滑条时的灰色背景，排除空滑条和已填满的亮色滑条",
         "recognition": {
             "type": "ColorMatch",
             "param": {
@@ -4758,7 +4758,7 @@
                     80
                 ],
                 "upper": [
-                    255
+                    115
                 ],
                 "connected": true,
                 "count": 2000
@@ -4768,8 +4768,44 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "AutoStockStapleQuantityControlConfirmBuy"
+            "AutoStockStapleReviewPurchase"
         ]
+    },
+    "AutoStockStapleReviewPurchase": {
+        "desc": "调量完成或无需调量，复核本次购买",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoStockStapleQuantityControlConfirmBuy",
+            "AutoStockStapleCancelBuy"
+        ]
+    },
+    "AutoStockStapleCancelBuy": {
+        "desc": "购买校验或调量失败时取消本次购买",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "AutoStockStapleQuantityControl"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoStockStapleQuantityControlCloseBuyWindow"
+        ]
+    },
+    "AutoStockStaplePaymentCheck": {
+        "desc": "同帧复核商品、数量、实付金额及调度券保留额",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "AutoStockStaplePaymentCheck"
+            }
+        }
     },
     "AutoStockStapleQuantityControlConfirmBuy": {
         "desc": "确认购买",
@@ -4777,9 +4813,9 @@
             "type": "And",
             "param": {
                 "all_of": [
-                    //这里只是确认仍然还在购买商品的界面
                     "AutoStockStapleQuantityControl",
-                    "YellowConfirmButtonType1"
+                    "YellowConfirmButtonType1",
+                    "AutoStockStaplePaymentCheck"
                 ],
                 "box_index": 1
             }

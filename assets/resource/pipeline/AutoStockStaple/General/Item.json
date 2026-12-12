@@ -579,44 +579,17 @@
                     "IncreaseButton": {
                         "template": "AutoStockpile/IncreaseButton.png"
                     },
-                    "SliderQuantity": {
-                        "roi": [
-                            375,
-                            508,
-                            36,
-                            24
-                        ],
-                        "only_rec": true
-                    }
-                    //"SliderQuantity": {
-                    //    "roi": [
-                    //        375,
-                    //        508,
-                    //        36,
-                    //        24
-                    //    ],
-                    //    "only_rec": true
-                    //},
-                    //"SliderQuantityFilter": {
-                    //    "lower": [
-                    //        28,
-                    //        100,
-                    //        100
-                    //    ],
-                    //    "upper": [
-                    //        28,
-                    //        255,
-                    //        255
-                    //    ],
-                    //    "method": 40
-                    //}
+                    "SliderQuantity": "AutoStockStapleSelectedQuantity"
                 }
             }
         },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "AutoStockStapleQuantityControlConfirmBuy"
+            "AutoStockStapleReviewPurchase"
+        ],
+        "on_error": [
+            "AutoStockStapleCancelBuy"
         ],
         "focus": {
             "Node.Action.Failed": "$task.AutoStockStaple.focus.quantity_control.better_sliding_failed"
