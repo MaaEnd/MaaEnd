@@ -478,7 +478,6 @@ struct LegCache
 {
     LegSide side = LegSide::Approach;
     std::unordered_map<size_t, std::optional<PlannedLeg>> legs;
-    // 本轮重放问过的站点, 只有这些计过预算
     std::unordered_set<size_t> asked;
 };
 
@@ -936,7 +935,6 @@ LegLookup first_leg(LegCache* cache, LegBudget* budget, const std::vector<size_t
     return lookup;
 }
 
-// first_leg 在这串站点上会先去规划的那个, 前面有已缓存且规划通的就不缺
 std::optional<size_t> next_uncached_spot(const LegCache& cache, const std::vector<size_t>& spots)
 {
     for (const size_t spot : spots) {
@@ -976,7 +974,6 @@ struct LegPicker
     std::optional<PickedLegs> best;
     bool truncated = false;
     bool interrupted = false;
-    // 本轮重放缺的腿, 补齐后从头重放
     std::vector<LegKey> missing;
 };
 
@@ -992,7 +989,6 @@ void start_pass(LegPicker* picker, double best_cost)
     picker->missing.clear();
 }
 
-// 从缺腿的候选起按串行次序猜后面要规划的腿, 不超过剩余预算和线程数
 void queue_missing_legs(LegPicker* picker, const TowerSites& sites, const std::vector<Candidate>& candidates, size_t from)
 {
     const size_t limit = std::min(picker->budget.remaining, navmesh::NavThreadBudget());
@@ -1094,7 +1090,6 @@ void pick_legs(LegPicker* picker, const PlanInputs& in, const TowerSites& sites,
             uncertain.push_back(candidate);
         }
     }
-    // 缺腿就补齐后从头重放, 预算只在重放里记, 结果与逐条串行规划一致
     do {
         plan_missing_legs(picker, in, sites);
         start_pass(picker, in.gain_threshold);

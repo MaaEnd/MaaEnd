@@ -192,7 +192,7 @@ struct ZoneFallMemo
 namespace
 {
 
-// 超过就整张清掉再并, 判定结果与缓存里有什么无关
+// 超过就整张清空
 constexpr size_t kZoneFallMemoMax = 1 << 21;
 
 std::optional<OccluderPoint> shared_fall_point(ZoneFallMemo* zone, const FallPointKey& pk)
@@ -5233,7 +5233,6 @@ std::optional<RecastPlanResult> try_machine(RecastNavEngine* engine, const Machi
     return std::nullopt;
 }
 
-// 顶层规划按步行代价同时试四类机关再按原次序取, 前面某类压低了代价时后面的按新代价重试
 std::optional<RecastPlanResult> try_machines(RecastNavEngine* engine, const MachineAttempt& at, double walk_cost)
 {
     std::array<std::optional<RecastPlanResult>, kMachineOrder.size()> found;

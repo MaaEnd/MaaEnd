@@ -107,7 +107,6 @@ struct RecastZoneEntry
     std::shared_ptr<const RegionGraph> graph;
 };
 
-// 同时在建的规划窗口格数, 先到先得
 struct WindowCellGate
 {
     std::mutex mutex;

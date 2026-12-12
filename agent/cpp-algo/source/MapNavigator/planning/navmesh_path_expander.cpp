@@ -163,7 +163,6 @@ bool same_route_request(const navmesh::BaseNavRouteRequest& a, const navmesh::Ba
            && std::equal(a.no_go_discs.begin(), a.no_go_discs.end(), b.no_go_discs.begin(), b.no_go_discs.end(), same_disc);
 }
 
-// 按每腿都走到作者目标点预先算好的腿
 struct PrefetchedLeg
 {
     navmesh::BaseNavRouteRequest request;

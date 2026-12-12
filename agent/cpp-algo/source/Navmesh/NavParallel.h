@@ -41,7 +41,6 @@ inline std::atomic<size_t>& NavBusyWorkers()
     return value;
 }
 
-// 不等待, 借到几个算几个
 inline size_t AcquireNavWorkers(size_t want)
 {
     const size_t cap = NavThreadBudget() - 1;
