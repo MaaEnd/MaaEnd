@@ -283,9 +283,13 @@
     "visitfriends.no_assist_enabled": "支援方式を1つ以上選択してください",
     "windowocclusion.detected": "<span style=\"color: red; font-weight: bold;\">次のプログラムのウィンドウがゲーム画面を覆っています：%s。画面認識に影響します。そのウィンドウを閉じるか移動してから、再度お試しください。</span>",
     "yuanyuanmanor.order_stop_dispatch": "営業終了が近づいたため、配膳を停止します",
-    "ziplineimport.android_unsupported": "Android 版はジップライン座標の取込にまだ対応していません。",
     "ziplineimport.captured_done": "UID %s：ジップライン取込完了：%d マップ、%d 本のジップライン架台を取得",
+    "ziplineimport.export_mobile_desktop": "開いたフォルダー内の Ziplines.json をスマホの「ダウンロード」フォルダーに置き、モバイル版でこのタスクを実行してください。",
     "ziplineimport.login_ok": "ログインに成功しました。ジップラインをインポート／更新しています",
+    "ziplineimport.mobile_import_account": "UID %s：ジップライン座標をインポートしました（%d 件）。",
+    "ziplineimport.mobile_import_done": "「ダウンロード」フォルダーから %d アカウント分のジップライン座標をインポートしました。",
+    "ziplineimport.mobile_import_invalid": "「ダウンロード」フォルダーの Ziplines.json が無効です。PC 版で再度エクスポートしてください。",
+    "ziplineimport.mobile_import_missing": "モバイル版では直接インポートできません。PC 版で「モバイル版へエクスポート」をオンにしてインポートし、Ziplines.json をスマホの「ダウンロード」フォルダーに置いてから、このタスクを再実行してください。",
     "ziplineimport.region_required": "このプラットフォームではサーバーを自動判定できません。手動で選択してください。",
     "ziplineimport.sign_in_hint": "開いたブラウザーウィンドウで、マップページ右上の「ログイン」をクリックし、ジップライン座標をインポート／更新したいゲームアカウントでログインしてください。"
 }

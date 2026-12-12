@@ -19,7 +19,8 @@
             ],
             "option": [
                 "ZiplineImportRegion",
-                "ZiplineImportClearLogin"
+                "ZiplineImportClearLogin",
+                "ZiplineImportExportMobile"
             ]
         }
     ],
@@ -74,6 +75,24 @@
                             "attach": {
                                 "clear_login": true
                             }
+                        }
+                    }
+                },
+                {
+                    "name": "No"
+                }
+            ],
+            "default_case": "No"
+        },
+        "ZiplineImportExportMobile": {
+            "type": "switch",
+            "label": "$option.ZiplineImportExportMobile.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "ZiplineMobileGuide": {
+                            "enabled": true
                         }
                     }
                 },

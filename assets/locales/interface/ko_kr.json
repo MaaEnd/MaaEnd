@@ -2153,6 +2153,7 @@
     "option.Zipline.description": "경로 탐색 시 집라인을 타러 우회할지 여부",
     "option.Zipline.label": "집라인",
     "option.ZiplineImportClearLogin.label": "다른 계정 가져오기",
+    "option.ZiplineImportExportMobile.label": "모바일 버전으로 내보내기",
     "option.ZiplineImportRegion.cases.Auto.label": "자동 판단",
     "option.ZiplineImportRegion.cases.CN.label": "CN(Skland)",
     "option.ZiplineImportRegion.cases.Global.label": "글로벌(SKPORT)",

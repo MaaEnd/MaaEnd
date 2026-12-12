@@ -2153,6 +2153,7 @@
     "option.Zipline.description": "控制寻路时要不要绕去坐滑索",
     "option.Zipline.label": "滑索",
     "option.ZiplineImportClearLogin.label": "导入另一个账号",
+    "option.ZiplineImportExportMobile.label": "导出到手机版",
     "option.ZiplineImportRegion.cases.Auto.label": "自动判断",
     "option.ZiplineImportRegion.cases.CN.label": "国服（森空岛）",
     "option.ZiplineImportRegion.cases.Global.label": "国际服（SKPORT）",
