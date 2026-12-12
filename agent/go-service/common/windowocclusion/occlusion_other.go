@@ -2,6 +2,6 @@
 
 package windowocclusion
 
-func findOccluders(_ uintptr) ([]string, error) {
+func findOccluders(_ uintptr) ([]occluder, error) {
 	return nil, nil
 }
