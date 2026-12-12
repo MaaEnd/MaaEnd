@@ -208,6 +208,42 @@
             "Node.Recognition.Succeeded": "跳过未支持的活动"
         }
     },
+    "DailyEventClaimProbe": {
+        "desc": "活动领取失败探针（动作恒失败，供 FailureCollector 记录失败）",
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "FalseAction"
+    },
+    "DailyEventClaimEntryNotFound": {
+        "desc": "未识别到活动领取入口：记录失败（可能已领取/无可领取入口，也可能识别失败）",
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "FailureCollectorRunTask",
+        "custom_action_param": {
+            "key": "DailyRewards",
+            "task": "DailyEventClaimProbe",
+            "failure_task": "DailyEventClaimEntryNotFoundNotice"
+        }
+    },
+    "DailyEventClaimEntryNotFoundNotice": {
+        "desc": "活动领取入口未识别的失败提示（记录名用于日志定位）",
+        "recognition": "DirectHit"
+    },
+    "DailyEventClaimUnconfirmed": {
+        "desc": "已点击领取但未出现奖励界面：记录失败",
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "FailureCollectorRunTask",
+        "custom_action_param": {
+            "key": "DailyRewards",
+            "task": "DailyEventClaimProbe",
+            "failure_task": "DailyEventClaimUnconfirmedNotice"
+        }
+    },
+    "DailyEventClaimUnconfirmedNotice": {
+        "desc": "已点击领取但未确认奖励界面的失败提示（记录名用于日志定位）",
+        "recognition": "DirectHit"
+    },
     "DailyEventRecognitionRedDot": {
         "desc": "识别活动界面红点",
         "recognition": {
