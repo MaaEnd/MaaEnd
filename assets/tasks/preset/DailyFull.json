@@ -27,6 +27,12 @@
                     "name": "SellProduct"
                 },
                 {
+                    "name": "AutoStockpile"
+                },
+                {
+                    "name": "AutoSell"
+                },
+                {
                     "name": "AutoStockStaple",
                     "enabled": false,
                     "option": {
@@ -75,12 +81,6 @@
                             "item_plant_grass_spc_2"
                         ]
                     }
-                },
-                {
-                    "name": "AutoStockpile"
-                },
-                {
-                    "name": "AutoSell"
                 },
                 {
                     "name": "EnvironmentMonitoring"
