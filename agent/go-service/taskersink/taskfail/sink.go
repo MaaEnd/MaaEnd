@@ -42,13 +42,14 @@ type Sink struct{}
 
 // OnTaskerTask handles tasker task lifecycle events.
 func (s *Sink) OnTaskerTask(_ *maa.Tasker, event maa.EventStatus, detail maa.TaskerTaskDetail) {
-	if event != maa.EventStatusFailed {
+	// 停止任务时被取消的任务也以 Failed 事件投递，需按 detail.Status 排除。
+	if event != maa.EventStatusFailed || detail.Status.Cancelled() {
 		return
 	}
 
 	if _, ok := feedbackHintEntries[detail.Entry]; !ok {
 		log.Debug().
-			Uint64("task_id", detail.TaskID).
+			Int64("task_id", detail.TaskID).
 			Str("entry", detail.Entry).
 			Msg("Task failed but entry is not in feedback hint list, skip feedback hint")
 		return
@@ -56,7 +57,7 @@ func (s *Sink) OnTaskerTask(_ *maa.Tasker, event maa.EventStatus, detail maa.Tas
 
 	if pienv.ControllerName() != "Win32-Front" {
 		log.Debug().
-			Uint64("task_id", detail.TaskID).
+			Int64("task_id", detail.TaskID).
 			Str("entry", detail.Entry).
 			Str("controller", pienv.ControllerName()).
 			Msg("Task failed but controller is not Win32-Front, skip feedback hint")
@@ -64,7 +65,7 @@ func (s *Sink) OnTaskerTask(_ *maa.Tasker, event maa.EventStatus, detail maa.Tas
 	}
 
 	log.Info().
-		Uint64("task_id", detail.TaskID).
+		Int64("task_id", detail.TaskID).
 		Str("entry", detail.Entry).
 		Msg("Task failed, showing feedback hint")
 

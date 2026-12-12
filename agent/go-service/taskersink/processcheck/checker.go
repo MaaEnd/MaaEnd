@@ -64,7 +64,7 @@ func (c *ProcessChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventStatus,
 	}
 
 	log.Debug().
-		Uint64("task_id", detail.TaskID).
+		Int64("task_id", detail.TaskID).
 		Str("entry", detail.Entry).
 		Msg("Checking processes before task execution")
 

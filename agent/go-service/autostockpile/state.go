@@ -112,6 +112,6 @@ func (s *taskStateResetSink) OnTaskerTask(_ *maa.Tasker, event maa.EventStatus, 
 
 	log.Info().
 		Str("component", autoStockpileComponent).
-		Uint64("task_id", detail.TaskID).
+		Int64("task_id", detail.TaskID).
 		Msg("AutoStockpile task started, min buy region cache reset")
 }

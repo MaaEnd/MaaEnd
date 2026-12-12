@@ -59,7 +59,7 @@ func (s *CursorMoveSink) OnNodeAction(ctx *maa.Context, event maa.EventStatus, d
 		return
 	}
 
-	ad, err := ctx.GetTasker().GetActionDetail(int64(detail.ActionID))
+	ad, err := ctx.GetTasker().GetActionDetail(detail.ActionID)
 	if err != nil || ad == nil {
 		return
 	}
