@@ -2,7 +2,7 @@
 
 使用 `MAA-pipeline-generate` 从地区、仓储节点与可装箱物品模型生成转交委托的 Pipeline 和任务配置。
 
-该文档更新于 2026 年 10 月 29 日。
+该文档更新于 2026 年 12 月 12 日。
 
 本文只覆盖生成侧。任务的流程结构、六种仓储节点处理方式的语义、anchor 规则与各选项的作用，见[转交委托任务维护文档](../../../docs/zh_cn/developers/tasks/delivery-jobs-maintain.md)。
 
@@ -38,7 +38,7 @@ uv run --no-default-groups zmdmap generate --only delivery_jobs --no-sync --vers
 生成内容：
 
 - `assets/resource/pipeline/DeliveryJobs.json`：通用任务入口与地区调度；
-- `assets/resource/pipeline/DeliveryJobs/Region/*.json`：各地区入口、循环与界面判定；
+- `assets/resource/pipeline/DeliveryJobs/Region/*.json`：各地区入口、循环与界面判定，其中 `In{Region}LocalDepotNode` 用 `Or` 覆盖本地区全部仓储节点的名称文本，站在任一仓储节点界面都算命中；
 - `assets/resource/pipeline/DeliveryJobs/Depot/**/*.json`：每个仓储节点的任务、货物识别和进入节点；
 - `assets/resource/pipeline/DeliveryJobs/PriorityItems.json`：各地区四级装箱货物选择与回退入口；
 - `assets/resource_adb/pipeline/DeliveryJobs/PriorityItems.json`：同名节点的 ADB 坐标变体；

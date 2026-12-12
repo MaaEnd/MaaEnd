@@ -296,7 +296,7 @@ deliver_target_map01_lv006_03
 新地图需要逐项接入，建议按以下顺序检查：
 
 1. 确认 zmdmap 数据提供区域名称、所属仓储、地图 `u`/`v` 坐标和五种语言文本。
-2. 在 `tools/pipeline-generate/SeizeDeliveryJobs/commission-data.mjs` 的 `mapNames`、`mapLabels` 和 `depotTextNodes` 中补充新地图映射；每行会导出 `MapId`、`MapName`、`AreaName`、`DepotTextNode` 和 `Labels`。
+2. 在 `tools/pipeline-generate/SeizeDeliveryJobs/commission-data.mjs` 的 `mapNames` 与 `mapLabels` 中补充新地图映射；每行会导出 `MapId`、`MapName`、`AreaName` 和 `Labels`。
 3. 在 `task-template.jsonc` 中按现有地区级选项补一个新地图的「指定送货点」选项块（命名 `<地区名>Unlimited`，如 `ValleyIVUnlimited`），再在 `task-data.mjs` 的 `taskRows` 中补上该块引用的占位符 `<地区名>DeliveryPointOptions: deliveryPointOptionsOfMap("<MapId>")`——没人提供的占位符会以字面量留在产物里。来源 case、地区级 case 顺序和 locale 键序都会由数据源自动带上新地图，地区名从 `commission-data.mjs` 读取。该 case 的文案 `task.SeizeDeliveryJobsCommissionSource.cases.<地区名>Unlimited.label` **不会自动生成**，要手工补进五个 locale 文件。
 4. 确认 `Filter${MapName}.png` 存在，并**为新地图单独截一张调度券图**，放到 `assets/resource/image/SeizeDeliveryJobs/DepotNodePage/${MapName}Token.png`（并按第 5 步追加到 `template`）。尺寸与现有两张对齐（47×33，从 720p 截图原样裁剪），另外：
    - **锚点与现有模板一致**：Go 以调度券 box 为锚点、按固定偏移推导后续 roi，所以新模板的匹配 y 必须落在相同的行内相对位置。可用调度券卡片底边那条黄色横线的中心标定——现有两张图在各自匹配行的偏移都是 41.5~42.5px，裁偏几像素该行的奖励 roi 就会跟着偏。
@@ -304,7 +304,7 @@ deliver_target_map01_lv006_03
 5. 在手工 Pipeline 中接入新地图：
    - `SeizeDeliveryJobsCommon.json` 的 `__SeizeDeliveryJobsRecoCommissionToken.template` 追加新地图的调度券图；
    - `SeizeDeliveryJobs.json` 的默认 `Main.next` 和 `ReadyToSeize.next` 也补上新地图入口/筛选节点，让默认列表保持完整；运行时实际生效的是 `task-data.mjs` 按 case 覆盖后的 `next`；
-   - 确认对应 `SceneManager` 仓储入口和 `DeliveryJobsCheckLocalDepotNode${DepotTextNode}`（如 `DeliveryJobsCheckLocalDepotNodeWulingCityText`）已存在；`DepotTextNode` 的值本身已带 `Text` 后缀。
+   - 确认对应 `SceneManager` 仓储入口和 `DeliveryJobs` 生成的 `In{MapName}LocalDepotNode`（如 `InWulingLocalDepotNode`）已存在；它按本地区全部仓储节点判定，新地图的仓储节点由 `DeliveryJobs` 生成器按数据自动纳入。
 6. 执行 `pnpm generate:AutoDelivery`，再执行 `pnpm generate:SeizeDeliveryJobs`。
 7. 检查生成的区域门控、`MapFind zone` 和候选节点。如果同一区域的终点跨多个 `MapFind zone`，当前生成器会主动报错；需要先扩展区域分组模型和模板，不能把不同 zone 强行放进同一个候选（`candidates`）节点。
 
