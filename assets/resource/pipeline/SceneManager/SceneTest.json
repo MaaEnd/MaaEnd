@@ -162,5 +162,251 @@
         "next": [
             "SceneEnterMenuSettingOthers"
         ]
+    },
+    "SceneTestMapTransitionOcclusion": {
+        "desc": "进入四号谷地总览并检测打开枢纽区地图时的遮挡",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "__SceneTestMapTransitionOcclusionRetry"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__SceneTestMapTransitionOcclusionAttempt"
+        ]
+    },
+    "__SceneTestMapTransitionOcclusionAttempt": {
+        "desc": "进入四号谷地总览并开始一次遮挡检测",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewValleyIV",
+            "__SceneTestMapTransitionOcclusionClickTheHub",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview",
+            "[JumpBack]SceneEnterMapAny"
+        ]
+    },
+    "__SceneTestMapTransitionOcclusionClickTheHub": {
+        "desc": "在四号谷地总览点击枢纽区，立即轮询近黑帧",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__ScenePrivateMapOverviewEnterMapValleyIVTheHub"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click",
+            "param": {
+                // 与 SceneMapOverview.json 中的枢纽区入口坐标一致。
+                "target": [
+                    455,
+                    478
+                ]
+            }
+        },
+        // 避免默认等待消耗录屏中约 267 ms 的最短近黑窗口。
+        "post_delay": 0,
+        "timeout": 2000,
+        "rate_limit": 60,
+        "next": [
+            "__SceneTestMapTransitionOcclusionSuspected",
+            "__SceneTestMapTransitionOcclusionClear",
+            "__SceneTestMapTransitionOcclusionMissed"
+        ],
+        "on_error": [
+            "__SceneTestMapTransitionOcclusionTimedOut"
+        ]
+    },
+    "__SceneTestMapTransitionOcclusionNearBlack": {
+        "desc": "识别地图切换时亮起之前的近黑帧",
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [
+                    0,
+                    0,
+                    1280,
+                    720
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    0,
+                    0
+                ],
+                "upper": [
+                    179,
+                    255,
+                    12
+                ],
+                // 720p 全屏至少 95% 近黑，排除后半段的中央亮区。
+                "count": 875520
+            }
+        }
+    },
+    "__SceneTestMapTransitionOcclusionSuspected": {
+        "desc": "抓到近黑帧，同帧存在异常亮区，疑似有遮挡",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__SceneTestMapTransitionOcclusionNearBlack",
+                    {
+                        "recognition": {
+                            "type": "Or",
+                            "param": {
+                                "any_of": [
+                                    {
+                                        "recognition": {
+                                            "type": "ColorMatch",
+                                            "param": {
+                                                "roi": [
+                                                    0,
+                                                    0,
+                                                    1280,
+                                                    680
+                                                ],
+                                                "method": 40,
+                                                "lower": [
+                                                    0,
+                                                    0,
+                                                    40
+                                                ],
+                                                "upper": [
+                                                    179,
+                                                    255,
+                                                    255
+                                                ],
+                                                "count": 600
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "recognition": {
+                                            "type": "ColorMatch",
+                                            "param": {
+                                                // 给左下角小字留边距，在右侧保留对分散亮点的检测。
+                                                "roi": [
+                                                    176,
+                                                    680,
+                                                    1104,
+                                                    40
+                                                ],
+                                                "method": 40,
+                                                "lower": [
+                                                    0,
+                                                    0,
+                                                    40
+                                                ],
+                                                "upper": [
+                                                    179,
+                                                    255,
+                                                    255
+                                                ],
+                                                "count": 100
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "recognition": {
+                                            "type": "ColorMatch",
+                                            "param": {
+                                                // 连通块覆盖整条底边。录屏里小字虽然合计最多有 670 个亮像素，最大单块只有 278 个。
+                                                "roi": [
+                                                    0,
+                                                    680,
+                                                    1280,
+                                                    40
+                                                ],
+                                                "method": 40,
+                                                "lower": [
+                                                    0,
+                                                    0,
+                                                    40
+                                                ],
+                                                "upper": [
+                                                    179,
+                                                    255,
+                                                    255
+                                                ],
+                                                "connected": true,
+                                                "count": 400
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "__SceneTestMapTransitionOcclusionClear": {
+        "desc": "抓到近黑帧，未见遮挡",
+        // next 按顺序使用同一张截图。疑似分支先检查亮区，剩余近黑帧才会到达此处。
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__SceneTestMapTransitionOcclusionNearBlack"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "__SceneTestMapTransitionOcclusionMissed": {
+        "desc": "地图已打开，但本次未抓到合格近黑帧",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InMapAny"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__SceneTestMapTransitionOcclusionRetry",
+            "__SceneTestMapTransitionOcclusionUndetermined"
+        ]
+    },
+    "__SceneTestMapTransitionOcclusionRetry": {
+        "desc": "重新进入总览并点击枢纽区，再采样一次",
+        // 首次尝试由入口发起，后续最多补采两次。
+        "max_hit": 2,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__SceneTestMapTransitionOcclusionAttempt"
+        ]
+    },
+    "__SceneTestMapTransitionOcclusionUndetermined": {
+        "desc": "三次点击后均未抓到合格近黑帧，无法判断遮挡",
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "__SceneTestMapTransitionOcclusionTimedOut": {
+        "desc": "等待近黑帧或地图打开超时，无法判断遮挡",
+        "pre_delay": 0,
+        "post_delay": 0
     }
 }
