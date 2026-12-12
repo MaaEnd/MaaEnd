@@ -13,6 +13,9 @@ import (
 
 const (
 	gaRoot = 2
+	// 在游戏客户区内按 gridCols x gridRows 均匀取点做命中测试
+	gridCols = 64
+	gridRows = 36
 	// DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
 	dpiAwarenessContextPerMonitorAwareV2 = ^uintptr(3)
 )
@@ -26,9 +29,9 @@ var (
 	procSetThreadDpiAwarenessContext = user32.NewProc("SetThreadDpiAwarenessContext")
 )
 
-// findOccluders 在游戏客户区内取点做命中测试，返回会拦截点击的其他进程。
+// findOccluders 在游戏客户区内取点做命中测试，返回会拦截点击的其他进程名，每个被拦截的点各一条。
 // 命中测试遵循系统的点击规则，可穿透窗口和分层窗口的透明像素不会被计入。
-func findOccluders(gameHwnd uintptr) ([]occluder, error) {
+func findOccluders(gameHwnd uintptr) ([]string, error) {
 	// 线程级 DPI 设置需固定在同一个系统线程上，保证坐标统一为物理像素
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -46,8 +49,8 @@ func findOccluders(gameHwnd uintptr) ([]occluder, error) {
 
 	width := gameRect.Right - gameRect.Left
 	height := gameRect.Bottom - gameRect.Top
-	names := map[uint32]string{}
-	var occluders []occluder
+	seen := map[uint32]string{}
+	var names []string
 	for row := range int32(gridRows) {
 		for col := range int32(gridCols) {
 			x := gameRect.Left + (2*col+1)*width/(2*gridCols)
@@ -64,15 +67,15 @@ func findOccluders(gameHwnd uintptr) ([]occluder, error) {
 			if _, err := windows.GetWindowThreadProcessId(windows.HWND(root), &pid); err != nil || pid == gamePid {
 				continue
 			}
-			name, ok := names[pid]
+			name, ok := seen[pid]
 			if !ok {
 				name = processName(pid)
-				names[pid] = name
+				seen[pid] = name
 			}
-			occluders = addHit(occluders, name, int(col), int(row))
+			names = append(names, name)
 		}
 	}
-	return occluders, nil
+	return names, nil
 }
 
 func setDPIAware() func() {

@@ -8,7 +8,6 @@ import (
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/i18n"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/maafocus"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
-	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 )
 
@@ -33,7 +32,7 @@ func (r *WindowOcclusionRecognition) Run(ctx *maa.Context, _ *maa.CustomRecognit
 		return nil, false
 	}
 
-	occluders, err := findOccluders(hwnd)
+	processes, err := findOccluders(hwnd)
 	if err != nil {
 		log.Warn().
 			Err(err).
@@ -41,24 +40,21 @@ func (r *WindowOcclusionRecognition) Run(ctx *maa.Context, _ *maa.CustomRecognit
 			Msg("failed to find occluding windows")
 		return nil, false
 	}
-	slices.SortFunc(occluders, func(a, b occluder) int { return strings.Compare(a.Process, b.Process) })
-	arr := zerolog.Arr()
-	for _, o := range occluders {
-		arr.Dict(zerolog.Dict().
-			Str("process", o.Process).
-			Int("points", o.Points).
-			Ints("box", o.Box[:]))
+	points := map[string]int{}
+	for _, p := range processes {
+		points[p]++
 	}
 	log.Info().
 		Str("component", componentName).
-		Int("total_points", gridCols*gridRows).
-		Array("occluders", arr).
+		Any("points", points).
 		Msg("occluding windows")
 
+	slices.Sort(processes)
+	processes = slices.Compact(processes)
 	var hits []string
-	for _, o := range occluders {
-		if slices.ContainsFunc(blacklist, func(b string) bool { return strings.EqualFold(o.Process, b) }) {
-			hits = append(hits, o.Process)
+	for _, p := range processes {
+		if slices.ContainsFunc(blacklist, func(b string) bool { return strings.EqualFold(p, b) }) {
+			hits = append(hits, p)
 		}
 	}
 	if len(hits) == 0 {
