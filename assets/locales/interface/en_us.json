@@ -2153,6 +2153,7 @@
     "option.Zipline.description": "Whether navigation may take a detour to ride a zipline",
     "option.Zipline.label": "Zipline",
     "option.ZiplineImportClearLogin.label": "Import another account",
+    "option.ZiplineImportExportMobile.label": "Export to mobile version",
     "option.ZiplineImportRegion.cases.Auto.label": "Auto detect",
     "option.ZiplineImportRegion.cases.CN.label": "CN (Skland)",
     "option.ZiplineImportRegion.cases.Global.label": "Global (SKPORT)",
