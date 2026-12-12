@@ -20,7 +20,7 @@ var blacklist = []string{
 	"wuwatappo.exe",  // 鸣潮桌宠
 }
 
-// WindowOcclusionRecognition 查找 Z 序在游戏窗口之上且与游戏客户区重叠的窗口，
+// WindowOcclusionRecognition 对游戏客户区做命中测试，查找会拦截点击的其他进程窗口，
 // 所属进程名写入日志；仅当其中有黑名单进程时命中，并弹窗提示命中的进程名。
 type WindowOcclusionRecognition struct{}
 
