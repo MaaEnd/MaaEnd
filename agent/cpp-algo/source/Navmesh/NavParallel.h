@@ -61,6 +61,13 @@ inline void ReleaseNavWorkers(size_t count)
     NavBusyWorkers().fetch_sub(count);
 }
 
+struct ReleaseNavWorkersOnExit
+{
+    size_t count;
+
+    ~ReleaseNavWorkersOnExit() { ReleaseNavWorkers(count); }
+};
+
 void LowerNavThreadPriority();
 
 inline size_t NavWorkerCount(int64_t n)
@@ -109,6 +116,7 @@ void ParallelChunks(int64_t n, size_t chunks, F&& fn)
     const int64_t step = (n + nc - 1) / nc;
     const ChunkSplit split { n, step, static_cast<size_t>((n + step - 1) / step) };
     const size_t extra = AcquireNavWorkers(split.count - 1);
+    const ReleaseNavWorkersOnExit release_on_exit { extra };
     std::vector<std::jthread> pool;
     pool.reserve(extra);
     for (size_t t = 1; t <= extra; ++t) {
@@ -121,7 +129,6 @@ void ParallelChunks(int64_t n, size_t chunks, F&& fn)
     for (std::jthread& th : pool) {
         th.join();
     }
-    ReleaseNavWorkers(extra);
 }
 
 template <class F>
@@ -138,6 +145,7 @@ void ParallelTasks(size_t n, F&& fn)
 {
     std::atomic<size_t> next { 0 };
     const size_t extra = n > 1 ? AcquireNavWorkers(n - 1) : 0;
+    const ReleaseNavWorkersOnExit release_on_exit { extra };
     std::vector<std::jthread> pool;
     pool.reserve(extra);
     for (size_t t = 0; t < extra; ++t) {
@@ -150,7 +158,6 @@ void ParallelTasks(size_t n, F&& fn)
     for (std::jthread& th : pool) {
         th.join();
     }
-    ReleaseNavWorkers(extra);
 }
 
 // 按块序拼接各桶, 结果与线程数无关
