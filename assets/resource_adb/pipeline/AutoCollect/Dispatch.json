@@ -1,0 +1,91 @@
+{
+    "AutoCollectStockPanelCount": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    1120,
+                    208,
+                    88,
+                    32
+                ]
+            }
+        }
+    },
+    "AutoCollectStockPanelEmpty": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    1120,
+                    208,
+                    88,
+                    32
+                ]
+            }
+        }
+    },
+    "AutoCollectStockPanelStocked": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    1120,
+                    208,
+                    88,
+                    32
+                ]
+            }
+        }
+    },
+    "AutoCollectStockPanelRareCollectArea": {
+        "recognition": {
+            "param": {
+                "roi": [
+                    860,
+                    58,
+                    50,
+                    42
+                ]
+            }
+        }
+    },
+    "AutoCollectStockPanelRareMineralArea": {
+        "recognition": {
+            "param": {
+                "roi": [
+                    860,
+                    58,
+                    50,
+                    42
+                ]
+            }
+        }
+    },
+    "AutoCollectStockPanelRareCollectListEntry": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    955,
+                    300,
+                    65,
+                    360
+                ]
+            }
+        }
+    },
+    "AutoCollectStockPanelRareMineralListEntry": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    955,
+                    300,
+                    65,
+                    360
+                ]
+            }
+        }
+    }
+}
