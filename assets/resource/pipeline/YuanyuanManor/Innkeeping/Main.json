@@ -92,7 +92,8 @@
                         "InnkeepingMenuSwitchTabSide",
                         "InnkeepingMenuSwitchTabDessert",
                         "InnkeepingMenuSwitchTabSoup",
-                        "InnkeepingMenuSwitchTabDrinks"
+                        "InnkeepingMenuSwitchTabDrinks",
+                        "InnkeepingMenuFilterSelectQTY"
                     ]
                 }
             }

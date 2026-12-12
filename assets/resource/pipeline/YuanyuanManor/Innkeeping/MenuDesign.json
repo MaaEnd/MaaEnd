@@ -45,6 +45,8 @@
         "pre_delay": 0,
         "post_delay": 0,
         "next": [
+            // 已选中则跳过点击：筛选项是开关，重复点击会把已选中的项点掉
+            "InnkeepingMenuFilterQTYAlreadySelected",
             "InnkeepingMenuFilterSelectQTY",
             "InnkeepingMenuFilterListComplete",
             "[JumpBack]InnkeepingMenuFilterListScroll"
@@ -89,20 +91,45 @@
                 "dy": -120
             }
         },
+        // 滚动后列表仍会惯性滑动约 0.7s，此时识别到的坐标会在点击时失效（#7872）。
+        // 这里等标签列真正静止再交给下游识别，等待由窄区域模板匹配驱动，不是硬延迟。
         "post_wait_freezes": {
-            "time": 80,
+            "time": 700,
             "target": [
-                200,
-                190,
-                870,
-                325
+                193,
+                182,
+                315,
+                350
             ],
-            "threshold": 0.95
+            "threshold": 0.98,
+            "rate_limit": 100,
+            "timeout": 5000
         },
         "post_delay": 0
     },
+    "InnkeepingMenuFilterQTYAlreadySelected": {
+        "desc": "在筛选界面，「可烹饪数量」已是选中状态，无需点击",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InnkeepingMenuFilterQTY",
+                    "InnkeepingMenuFilterQTYSelected"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "InnkeepingCloseMenuFilter"
+        ]
+    },
     "InnkeepingMenuFilterSelectQTY": {
         "desc": "在筛选界面，选中「可烹饪数量」",
+        // 点击落空后重新识别坐标最多补点 2 次（共 3 次命中上限，见 InnkeepingResetMaxHit 每轮重置）。
+        // 3 次为奇数：即使某次点击其实已生效、只是选中判定未通过，多点的次数也会停在「已选中」。
+        // 重试前先走 InnkeepingMenuFilterQTYAlreadySelected 复查，已选中就不再点，避免把勾点掉。
+        "max_hit": 3,
         "recognition": {
             "type": "And",
             "param": {
@@ -111,14 +138,34 @@
                 ]
             }
         },
+        // 识别出坐标到点击之间列表可能还在惯性滑动，先等标签列静止再点
+        "pre_wait_freezes": {
+            "time": 350,
+            "target": [
+                193,
+                182,
+                315,
+                350
+            ],
+            "threshold": 0.99,
+            "rate_limit": 100,
+            "timeout": 3000
+        },
         "pre_delay": 0,
         "action": {
             "type": "Click"
         },
         "post_delay": 0,
+        // 选中判定轮询上限 5s，超时即进入 on_error，不让节点空转默认 20s
+        "timeout": 5000,
         "rate_limit": 100,
         "next": [
             "InnkeepingMenuFilterSelectQTYSuccess"
+        ],
+        "on_error": [
+            "InnkeepingMenuFilterQTYAlreadySelected",
+            "InnkeepingMenuFilterSelectQTY",
+            "FailedNode"
         ]
     },
     "InnkeepingMenuFilterSelectQTYSuccess": {
