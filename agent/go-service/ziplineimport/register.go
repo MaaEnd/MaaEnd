@@ -4,11 +4,7 @@ package ziplineimport
 
 import maa "github.com/MaaXYZ/maa-framework-go/v4"
 
-const (
-	componentName = "ziplineimport"
-
-	actionName = "ZiplineImport"
-)
+const actionName = "ZiplineImport"
 
 // Register 仅在 Linux 上注册 ZiplineImport 自定义动作。
 //
@@ -20,4 +16,5 @@ const (
 // 设备上都没有。Android 走 register_android.go 的占位动作。
 func Register() {
 	maa.AgentServerRegisterCustomAction(actionName, &Action{})
+	maa.AgentServerRegisterCustomAction(mobileGuideActionName, &mobileGuideAction{})
 }

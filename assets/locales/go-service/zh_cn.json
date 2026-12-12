@@ -283,9 +283,13 @@
     "visitfriends.no_assist_enabled": "需要至少选择一个助力方式",
     "windowocclusion.detected": "<span style=\"color: red; font-weight: bold;\">检测到以下程序的窗口遮挡了游戏画面：%s，会影响识别，请关闭或移开该窗口后重试</span>",
     "yuanyuanmanor.order_stop_dispatch": "经营即将结束，停止派单",
-    "ziplineimport.android_unsupported": "Android 端暂不支持导入/更新滑索坐标",
     "ziplineimport.captured_done": "UID %s：滑索导入完成：已捕获 %d 张地图、共 %d 处滑索架",
+    "ziplineimport.export_mobile_desktop": "请把打开的文件夹里的 Ziplines.json 放到手机的「下载」文件夹，再在手机版运行本任务",
     "ziplineimport.login_ok": "登录成功，正在导入/更新滑索",
+    "ziplineimport.mobile_import_account": "UID %s：滑索坐标已导入，共 %d 条",
+    "ziplineimport.mobile_import_done": "已从「下载」文件夹导入 %d 个账号的滑索坐标",
+    "ziplineimport.mobile_import_invalid": "「下载」文件夹里的 Ziplines.json 无效，请在电脑版重新导出",
+    "ziplineimport.mobile_import_missing": "手机版不能直接导入，请在电脑版开启「导出到手机版」导入滑索，把 Ziplines.json 放到手机的「下载」文件夹后重新运行本任务",
     "ziplineimport.region_required": "当前平台不支持自动判断区服，请手动选择",
     "ziplineimport.sign_in_hint": "请在弹出的浏览器窗口中，点击地图页面右上角「登录」，然后登录需要导入/更新滑索的游戏账号。"
 }

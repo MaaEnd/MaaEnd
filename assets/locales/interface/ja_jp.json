@@ -2153,6 +2153,7 @@
     "option.Zipline.description": "経路探索でジップラインに寄り道するかどうか",
     "option.Zipline.label": "ジップライン",
     "option.ZiplineImportClearLogin.label": "別のアカウントをインポート",
+    "option.ZiplineImportExportMobile.label": "モバイル版へエクスポート",
     "option.ZiplineImportRegion.cases.Auto.label": "自動判定",
     "option.ZiplineImportRegion.cases.CN.label": "CN（Skland）",
     "option.ZiplineImportRegion.cases.Global.label": "グローバル（SKPORT）",

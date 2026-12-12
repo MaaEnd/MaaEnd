@@ -283,9 +283,13 @@
     "visitfriends.no_assist_enabled": "최소 하나 이상의 지원 방식을 선택해야 합니다",
     "windowocclusion.detected": "<span style=\"color: red; font-weight: bold;\">다음 프로그램의 창이 게임 화면을 가리고 있습니다: %s. 화면 인식에 영향을 줍니다. 해당 창을 닫거나 옮긴 후 다시 시도하세요.</span>",
     "yuanyuanmanor.order_stop_dispatch": "영업이 곧 종료되어 배정을 중지합니다",
-    "ziplineimport.android_unsupported": "Android에서는 아직 짚라인 좌표 가져오기를 지원하지 않습니다.",
     "ziplineimport.captured_done": "UID %s: 짚라인 가져오기 완료: %d개 맵, %d개 짚라인 랙 캡처",
+    "ziplineimport.export_mobile_desktop": "열린 폴더의 Ziplines.json을 휴대폰의 「다운로드」 폴더에 넣은 뒤, 모바일 버전에서 이 작업을 실행하세요.",
     "ziplineimport.login_ok": "로그인 성공, 짚라인을 가져오는 중/갱신 중",
+    "ziplineimport.mobile_import_account": "UID %s: 짚라인 좌표를 가져왔습니다. 총 %d개.",
+    "ziplineimport.mobile_import_done": "「다운로드」 폴더에서 %d개 계정의 짚라인 좌표를 가져왔습니다.",
+    "ziplineimport.mobile_import_invalid": "「다운로드」 폴더의 Ziplines.json이 올바르지 않습니다. PC 버전에서 다시 내보내세요.",
+    "ziplineimport.mobile_import_missing": "모바일 버전에서는 직접 가져올 수 없습니다. PC 버전에서 「모바일 버전으로 내보내기」를 켜고 가져온 뒤, Ziplines.json을 휴대폰의 「다운로드」 폴더에 넣고 이 작업을 다시 실행하세요.",
     "ziplineimport.region_required": "현재 플랫폼에서는 서버를 자동으로 판단할 수 없습니다. 직접 선택하세요.",
     "ziplineimport.sign_in_hint": "방금 열린 브라우저 창에서 지도 페이지 오른쪽 상단의 「로그인」을 누른 뒤, 짚라인을 가져오거나 갱신할 게임 계정으로 로그인하십시오."
 }
