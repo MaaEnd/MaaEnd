@@ -4,6 +4,8 @@
     "controller.ADB.label": "安卓端",
     "controller.CloudADB.description": "用於雲終末地客戶端，透過安卓 ADB 連線。正在測試中。",
     "controller.CloudADB.label": "雲終末地(ADB)(測試版)",
+    "controller.CloudWeb-Linux.description": "用於雲終末地網頁版，在 Firefox + gamescope 組成的 Linux 網頁外殼中執行。\n\n請透過🚀啟動遊戲（網頁）預任務進行啟動，首次執行需要手動登入。",
+    "controller.CloudWeb-Linux.label": "Linux-雲終末地(網頁)",
     "controller.CloudWeb.description": "用於雲終末地網頁版，在 MaaEnd 內建的網頁外殼中執行，支援背景執行。需要先在外殼視窗中登入並進入遊戲。正在測試中。",
     "controller.CloudWeb.label": "雲終末地(網頁)(測試版)",
     "controller.Linux-Gamescope.description": "適用於 Gamescope",

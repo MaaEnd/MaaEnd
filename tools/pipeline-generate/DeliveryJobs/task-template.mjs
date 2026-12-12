@@ -639,6 +639,7 @@ export default function buildDeliveryJobsTask() {
                     "ADB",
                     "CloudADB",
                     "CloudWeb",
+                    "CloudWeb-Linux",
                     "Linux-Gamescope",
                     "Linux-ScreenCast",
                     "Linux-Wlroots",

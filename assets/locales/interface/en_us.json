@@ -4,6 +4,8 @@
     "controller.ADB.label": "Android",
     "controller.CloudADB.description": "For the Cloud Endfield client over Android ADB. Currently under testing.",
     "controller.CloudADB.label": "Cloud Endfield (ADB) (Beta)",
+    "controller.CloudWeb-Linux.description": "For the Cloud Endfield web version, running in MaaEnd's Linux web shell (Firefox + gamescope).\n\nStart it with the 🚀 Launch Game (Web) pre-task. Manual login is required on first launch.",
+    "controller.CloudWeb-Linux.label": "Linux - Cloud Endfield (Web)",
     "controller.CloudWeb.description": "For the Cloud Endfield web version, running in MaaEnd's built-in web shell; works in the background. Log in and enter the game in the shell window first. Currently under testing.",
     "controller.CloudWeb.label": "Cloud Endfield (Web) (Beta)",
     "controller.Linux-Gamescope.description": "For Gamescope.",
