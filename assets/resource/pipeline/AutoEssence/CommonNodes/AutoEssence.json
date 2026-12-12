@@ -1208,7 +1208,12 @@
         },
         "post_delay": 2000,
         "next": [
-            "AutoEssenceClickObtainButtonRecheck"
+            // 面板可能在等待期间就被消耗掉：按钮消失由 AutoEssenceObtainPanelClosed 的 inverse 识别确认，不等 20s 超时
+            "AutoEssenceClickObtainButtonRecheck",
+            "AutoEssenceObtainPanelClosed"
+        ],
+        "on_error": [
+            "AutoEssenceObtainFailed"
         ]
     },
     "AutoEssenceClickObtainButtonRecheck": {
@@ -1237,9 +1242,41 @@
             "AutoEssenceMistakeFactoryDevice",
             "AutoEssenceChooseScalingPre"
         ],
+        "on_error": [
+            "AutoEssenceObtainPanelClosed",
+            "AutoEssenceObtainFailed"
+        ],
         "focus": {
             "Node.Action.Starting": "👆点击领取奖励按钮"
         }
+    },
+    // 面板状态确认（仅识别）：只以领取按钮模板为准做逆识别，按钮不在了即认为面板已关闭。
+    // 不并入「领取」文字的 OCR：And 逆识别是「任一项未命中即命中」，文字抖动会把面板还在的情况误判成关闭
+    "AutoEssenceObtainPanelClosed": {
+        "desc": "确认领取奖励面板已关闭：领取按钮模板消失，视为本轮奖励交互结束",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__AutoEssenceRecoEssenceObtainButton"
+                ]
+            }
+        },
+        "inverse": true,
+        "next": [
+            "AutoEssenceMistakeFactoryDevice",
+            "AutoEssenceChooseScalingPre"
+        ],
+        "on_error": [
+            "AutoEssenceObtainFailed"
+        ]
+    },
+    // 面板仍在且无法确认交互结束时，以失败收尾；用 FalseAction 让任务状态真实显示为失败，避免奖励静默留在地图上被当成成功
+    "AutoEssenceObtainFailed": {
+        "desc": "无法确认领取奖励交互结束，以失败收尾，避免奖励静默留在地图上被当成成功",
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "FalseAction"
     },
     "AutoEssenceClickDiscardButton": {
         "desc": "识别并点击放弃奖励的大世界按钮（Alt 点击；此节点默认关闭）",
