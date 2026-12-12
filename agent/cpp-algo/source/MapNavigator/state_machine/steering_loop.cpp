@@ -116,37 +116,24 @@ void settle_pending_turn(
                                      : kSteeringPendingLifetimeMs,
         .walk_engaged = walkmode::Engaged(walk),
     };
-    if (drops_turn_sends) {
-        std::erase_if(steering_rate.in_flight, [&](const SteeringRateState::InFlightTurn& turn) {
-            return std::chrono::duration_cast<std::chrono::milliseconds>(now - turn.sent_at).count()
-                   >= pending_lifetime_ms(lifetime, turn.delta_deg);
-        });
-        if (steering_rate.pending_turn_deg != 0.0) {
-            if (steering_rate.in_flight.empty()) {
-                steering_rate.pending_turn_deg = 0.0;
-            }
-            else {
-                const double landed = NormalizeAngle(steer_heading - steering_rate.pending_ref_heading_deg);
-                const double owed = std::abs(steering_rate.pending_turn_deg);
-                double negative_sent_deg = 0.0;
-                double positive_sent_deg = 0.0;
-                for (const SteeringRateState::InFlightTurn& turn : steering_rate.in_flight) {
-                    (turn.delta_deg < 0.0 ? negative_sent_deg : positive_sent_deg) += turn.delta_deg;
-                }
-                steering_rate.pending_turn_deg =
-                    std::clamp(std::clamp(steering_rate.pending_turn_deg - landed, -owed, owed), negative_sent_deg, positive_sent_deg);
-            }
-        }
-    }
-    else if (steering_rate.pending_turn_deg != 0.0) {
-        const int64_t pending_age_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - steering_rate.cmd_at).count();
-        if (pending_age_ms >= pending_lifetime_ms(lifetime, steering_rate.cmd_delta_deg)) {
+    std::erase_if(steering_rate.in_flight, [&](const SteeringRateState::InFlightTurn& turn) {
+        return std::chrono::duration_cast<std::chrono::milliseconds>(now - turn.sent_at).count()
+               >= pending_lifetime_ms(lifetime, turn.delta_deg);
+    });
+    if (steering_rate.pending_turn_deg != 0.0) {
+        if (steering_rate.in_flight.empty()) {
             steering_rate.pending_turn_deg = 0.0;
         }
         else {
             const double landed = NormalizeAngle(steer_heading - steering_rate.pending_ref_heading_deg);
             const double owed = std::abs(steering_rate.pending_turn_deg);
-            steering_rate.pending_turn_deg = std::clamp(steering_rate.pending_turn_deg - landed, -owed, owed);
+            double negative_sent_deg = 0.0;
+            double positive_sent_deg = 0.0;
+            for (const SteeringRateState::InFlightTurn& turn : steering_rate.in_flight) {
+                (turn.delta_deg < 0.0 ? negative_sent_deg : positive_sent_deg) += turn.delta_deg;
+            }
+            steering_rate.pending_turn_deg =
+                std::clamp(std::clamp(steering_rate.pending_turn_deg - landed, -owed, owed), negative_sent_deg, positive_sent_deg);
         }
     }
     steering_rate.pending_ref_heading_deg = steer_heading;
@@ -242,8 +229,7 @@ std::pair<double, int64_t> SendSteering(
     const SteeringCommand& steering,
     int64_t tick_gap_ms,
     double steer_heading,
-    std::chrono::steady_clock::time_point now,
-    bool drops_turn_sends)
+    std::chrono::steady_clock::time_point now)
 {
     double issued_delta_deg = 0.0;
     int64_t steer_send_ms = 0;
@@ -262,9 +248,7 @@ std::pair<double, int64_t> SendSteering(
         steering_rate->cmd_at = now;
         steering_rate->has_cmd = true;
         steering_rate->pending_turn_deg += issued_delta_deg;
-        if (drops_turn_sends) {
-            steering_rate->in_flight.push_back({ .delta_deg = issued_delta_deg, .sent_at = steer_sent_at });
-        }
+        steering_rate->in_flight.push_back({ .delta_deg = issued_delta_deg, .sent_at = steer_sent_at });
     }
     return { issued_delta_deg, steer_send_ms };
 }
