@@ -177,6 +177,7 @@
     "ims.sync_item_summary.title": "認識したアイテム：",
     "intelarchive.item_not_found": "情報アーカイブで一致するアイテムなし：%s",
     "intelarchive.item_unlocked": "%s を解除しました",
+    "intelarchive.report_open_failed": "ブラウザを自動で開けませんでした。以下のリンクをコピーして Open Endfieldmap にインポートしてください：\n%s",
     "intelarchive.report_opened": "ブラウザで Open Endfieldmap を開きました",
     "outposttrading.runtime.item_adopted": "📦 現在の商品をそのまま使用：%s（%s）",
     "outposttrading.runtime.item_out_of_stock": "🚫 完売を確認して除外：%s（%s）",

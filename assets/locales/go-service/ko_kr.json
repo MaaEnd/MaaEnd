@@ -177,6 +177,7 @@
     "ims.sync_item_summary.title": "인식한 아이템:",
     "intelarchive.item_not_found": "정보 아카이브에서 일치하는 아이템 없음: %s",
     "intelarchive.item_unlocked": "%s 잠금 해제됨",
+    "intelarchive.report_open_failed": "브라우저를 자동으로 열지 못했습니다. 아래 링크를 복사하여 Open Endfieldmap으로 가져오세요:\n%s",
     "intelarchive.report_opened": "브라우저에서 Open Endfieldmap을 열었습니다",
     "outposttrading.runtime.item_adopted": "📦 현재 상품 유지: %s (%s)",
     "outposttrading.runtime.item_out_of_stock": "🚫 매진을 확인하여 제외: %s (%s)",
