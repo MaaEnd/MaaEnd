@@ -12,7 +12,10 @@ import (
 )
 
 const (
-	gaRoot = 2
+	gaRoot     = 2
+	gwHwndPrev = 3
+	// GetWindow 循环遍历时窗口可能被销毁，限制次数防止死循环
+	maxWindows = 1024
 	// 在游戏客户区内按 gridCols x gridRows 均匀取点做命中测试
 	gridCols = 64
 	gridRows = 36
@@ -24,14 +27,19 @@ var (
 	user32                           = windows.NewLazySystemDLL("user32.dll")
 	procWindowFromPoint              = user32.NewProc("WindowFromPoint")
 	procGetAncestor                  = user32.NewProc("GetAncestor")
+	procGetWindow                    = user32.NewProc("GetWindow")
+	procIsIconic                     = user32.NewProc("IsIconic")
+	procGetWindowRect                = user32.NewProc("GetWindowRect")
 	procGetClientRect                = user32.NewProc("GetClientRect")
 	procClientToScreen               = user32.NewProc("ClientToScreen")
 	procSetThreadDpiAwarenessContext = user32.NewProc("SetThreadDpiAwarenessContext")
 )
 
-// findOccluders 在游戏客户区内取点做命中测试，返回会拦截点击的其他进程名，每个被拦截的点各一条。
-// 命中测试遵循系统的点击规则，可穿透窗口和分层窗口的透明像素不会被计入。
-func findOccluders(gameHwnd uintptr) ([]string, error) {
+// findOccluders 返回两路检测结果：
+// hits 为在游戏客户区内取点做命中测试时拦截点击的其他进程名，每个被拦截的点各一条，
+// 命中测试遵循系统的点击规则，可穿透窗口和分层窗口的透明像素不会被计入；
+// overlapping 为沿 Z 序在游戏窗口之上、且与游戏客户区重叠的可见窗口所属进程名。
+func findOccluders(gameHwnd uintptr) (hits []string, overlapping []string, err error) {
 	// 线程级 DPI 设置需固定在同一个系统线程上，保证坐标统一为物理像素
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -40,17 +48,16 @@ func findOccluders(gameHwnd uintptr) ([]string, error) {
 	game := windows.HWND(gameHwnd)
 	gameRect, ok := clientScreenRect(game)
 	if !ok {
-		return nil, fmt.Errorf("failed to get game client rect")
+		return nil, nil, fmt.Errorf("failed to get game client rect")
 	}
 	var gamePid uint32
 	if _, err := windows.GetWindowThreadProcessId(game, &gamePid); err != nil {
-		return nil, fmt.Errorf("GetWindowThreadProcessId: %w", err)
+		return nil, nil, fmt.Errorf("GetWindowThreadProcessId: %w", err)
 	}
 
 	width := gameRect.Right - gameRect.Left
 	height := gameRect.Bottom - gameRect.Top
 	seen := map[uint32]string{}
-	var names []string
 	for row := range int32(gridRows) {
 		for col := range int32(gridCols) {
 			x := gameRect.Left + (2*col+1)*width/(2*gridCols)
@@ -72,10 +79,32 @@ func findOccluders(gameHwnd uintptr) ([]string, error) {
 				name = processName(pid)
 				seen[pid] = name
 			}
-			names = append(names, name)
+			hits = append(hits, name)
 		}
 	}
-	return names, nil
+
+	hwnd := game
+	for range maxWindows {
+		prev, _, _ := procGetWindow.Call(uintptr(hwnd), gwHwndPrev)
+		if prev == 0 {
+			break
+		}
+		hwnd = windows.HWND(prev)
+
+		if !windows.IsWindowVisible(hwnd) || isIconic(hwnd) || isCloaked(hwnd) {
+			continue
+		}
+		var pid uint32
+		if _, err := windows.GetWindowThreadProcessId(hwnd, &pid); err != nil || pid == gamePid {
+			continue
+		}
+		var rect windows.Rect
+		if ret, _, _ := procGetWindowRect.Call(uintptr(hwnd), uintptr(unsafe.Pointer(&rect))); ret == 0 || !intersects(rect, gameRect) {
+			continue
+		}
+		overlapping = append(overlapping, processName(pid))
+	}
+	return hits, overlapping, nil
 }
 
 func setDPIAware() func() {
@@ -104,6 +133,15 @@ func clientScreenRect(hwnd windows.HWND) (windows.Rect, bool) {
 	r.Top += pt.Y
 	r.Bottom += pt.Y
 	return r, r.Right > r.Left && r.Bottom > r.Top
+}
+
+func intersects(a, b windows.Rect) bool {
+	return a.Left < b.Right && b.Left < a.Right && a.Top < b.Bottom && b.Top < a.Bottom
+}
+
+func isIconic(hwnd windows.HWND) bool {
+	ret, _, _ := procIsIconic.Call(uintptr(hwnd))
+	return ret != 0
 }
 
 // isCloaked 判断窗口是否被 DWM 隐藏（如后台 UWP 窗口、其他虚拟桌面上的窗口）。
