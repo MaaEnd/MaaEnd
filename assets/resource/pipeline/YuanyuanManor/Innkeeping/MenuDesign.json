@@ -138,19 +138,9 @@
                 ]
             }
         },
-        // 识别出坐标到点击之间列表可能还在惯性滑动，先等标签列静止再点
-        "pre_wait_freezes": {
-            "time": 350,
-            "target": [
-                193,
-                182,
-                315,
-                350
-            ],
-            "threshold": 0.99,
-            "rate_limit": 100,
-            "timeout": 3000
-        },
+        // 惯性滚动由 InnkeepingMenuFilterListScroll 的 post_wait_freezes 抵消：识别发生在列表静止之后，
+        // 点击用的就是静止画面上的坐标。此处不再加 pre_wait_freezes —— 它执行在识别之后，
+        // 无法刷新 OCR 坐标，只会把一次正确点击拖到旧位置上。
         "pre_delay": 0,
         "action": {
             "type": "Click"
