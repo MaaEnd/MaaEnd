@@ -13,8 +13,7 @@
             "SceneManager/WorldSpaceExit1.png"
         ],
         "threshold": 0.8,
-        "pre_wait_freezes": 200,
-        "pre_delay": 0,
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -29,6 +28,7 @@
             }
         },
         "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateWorldSpaceExitConfirm",
             "__ScenePrivateEndVisit"
@@ -52,10 +52,11 @@
                 ]
             }
         },
-        "pre_wait_freezes": 300,
+        "pre_delay": 200,
         "action": {
             "type": "Click"
-        }
+        },
+        "post_delay": 200
     },
     "__ScenePrivateWorldStorySkip": {
         "desc": "大世界剧情跳过",
@@ -68,9 +69,11 @@
         ],
         "template": "RealTimeTask/AutoSkipEsc.png",
         "threshold": 0.7,
+        "pre_delay": 200,
         "action": "Custom",
         "custom_action": "AutoSwipeClickAction",
         "post_delay": 1000, // 在送礼界面会到其他地方，没有Confirm就交给上一层继续处理
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateWorldStorySkipConfirm",
             "__ScenePrivateNextTrue"
@@ -82,8 +85,7 @@
         "all_of": [
             "YellowConfirmButtonType1"
         ],
-        "pre_wait_freezes": 100,
-        "pre_delay": 0,
+        "pre_delay": 200,
         "action": "Click",
         "post_delay": 1000 // 点击后弹窗渐变消失，可能会重新识别成剧情跳过入口
     },
@@ -107,6 +109,7 @@
                 ]
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -119,6 +122,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateWorldSpaceExitConfirm"
         ]
@@ -129,8 +134,7 @@
         "all_of": [
             "YellowConfirmButtonType1"
         ],
-        "pre_wait_freezes": 200,
-        "pre_delay": 0,
+        "pre_delay": 200,
         "action": {
             "type": "Click"
         },
@@ -160,14 +164,14 @@
             }
         },
         "pre_wait_freezes": {
-            "time": 800,
+            "time": 100,
             "target": [
                 70,
                 80,
                 70,
                 60
             ],
-            "timeout": 2000
+            "timeout": 1000
         },
         "pre_delay": 0,
         "post_delay": 0
@@ -214,6 +218,8 @@
                 ]
             }
         },
+        "pre_delay": 0,
+        "post_delay": 0,
         "next": [
             "__ScenePrivateAnyEnterWorldFactorySuccess",
             "__ScenePrivateWorldFactoryNotActiveEnterFactoryActive",
@@ -263,6 +269,7 @@
                 "box_index": 0
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -275,6 +282,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterWorldFactorySuccess"
         ]
@@ -306,6 +315,8 @@
                 ]
             }
         },
+        "pre_delay": 0,
+        "post_delay": 0,
         "next": [
             "__ScenePrivateAnyEnterWorldFactorySuccess",
             "__ScenePrivateWorldFactoryNotActiveEnterFactoryActive",
@@ -331,6 +342,8 @@
             }
         },
         "inverse": true,
+        "pre_delay": 0,
+        "post_delay": 0,
         "next": [
             "__ScenePrivateMapValleyIVTheHubEnterTeleport",
             "[JumpBack]SceneEnterMapValleyIVTheHub"
@@ -388,6 +401,7 @@
                 "box_index": 0
             }
         },
+        "pre_delay": 200,
         "action": {
             "type": "Custom",
             "param": {
@@ -400,6 +414,8 @@
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "__ScenePrivateAnyEnterWorldExploreSuccess"
         ]
@@ -467,6 +483,8 @@
                 ]
             }
         },
+        "pre_delay": 0,
+        "post_delay": 0,
         "next": [
             "__ScenePrivateAnyEnterWorldExploreSuccess",
             "__ScenePrivateWorldFactoryActiveEnterExplore",
@@ -500,6 +518,8 @@
                 ]
             }
         },
+        "pre_delay": 0,
+        "post_delay": 0,
         "next": [
             "__ScenePrivateAnyEnterWorldExploreSuccess",
             "__ScenePrivateWorldFactoryActiveEnterExplore",
