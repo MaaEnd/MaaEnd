@@ -2807,5 +2807,9 @@
     "resource/image/SceneManager/DeviceList": "11c8229cc48e8d6faae28248128e1a571e4fffc0c6ff1e3c00bb11406c18427f",
     "resource/image/SceneManager/Depot/Main/BackpackIcon": "41657641de8a3c8e63a4d1a16497914ee23bf37eddf42d9ce9c712fade096545",
     "resource/image/SceneManager/Depot/Main/HeaderValleyIV": "9d9a3b04be5e893be74b91c8b2c8bb160722b2bc1d597a18bdfd8305e070e33f",
-    "resource/image/SceneManager/Depot/Main/HeaderWuling": "dc55b7124f7783afd0f7906032a26a9c0c44cc07fc46dc64e8e0e9e0ee9ad252"
+    "resource/image/SceneManager/Depot/Main/HeaderWuling": "dc55b7124f7783afd0f7906032a26a9c0c44cc07fc46dc64e8e0e9e0ee9ad252",
+    "resource/image/SceneManager/MapRareMineralArea": "731b49479966aecfb72c8daa807065788d9b50024cacd4a4eb30295bc427cd5f",
+    "resource/image/SceneManager/MapRareCollectArea": "a2422f59fef9e3a8efda644111206b78dd43c6545f480c51d2261e32d360b7aa",
+    "resource/image/AutoCollect/RareMineralListEntry": "584e71cc6fbbd4f92c7df6cd5a21c54ea99639290f59e623c187c1a25af4d10b",
+    "resource/image/AutoCollect/RareCollectListEntry": "e379dbfd9e61534c7110d2abba054205294e3f95956fa37a20c33339231de55d"
 }
