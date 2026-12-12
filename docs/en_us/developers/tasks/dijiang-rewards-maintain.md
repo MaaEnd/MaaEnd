@@ -2,7 +2,7 @@
 
 This document explains the file distribution and execution flow of `DijiangRewards`.  
 The core design is "Control Nexus dispatching + sub-stage jump-back": each sub-stage is independent, and options only modify stage entry points or branches without altering the main flow skeleton.  
-This document was updated on October 29, 2026.
+This document was updated on December 7, 2026.
 
 ## File Paths
 
@@ -35,18 +35,18 @@ This document was updated on October 29, 2026.
     - [Growth Chamber](#growth-chamber-options) (most option overrides)
 3. End the task when no stages are triggered.
 
-Each stage can be individually toggled via `StageTaskSetting`; by default, the recommended full process is followed.
+Each stage is controlled by its own task-level switch (`FastCollect`, `AssistSetting`, `ReceptionRoomStage`, `ManufacturingStage`, `GrowthChamberStage`), all on by default, so the recommended full process is followed by default. The sub-options under Use Assist, Reception Room and Growth Chamber appear and take effect only while their parent switch is on.
 
 ## Sub-stage Descriptions
 
 ### One-click Collect
 
 Implemented in `FastCollect.json`, directly clicks "products" and "clues" shortcuts at the Control Nexus for collection without entering the corresponding cabin.  
-Controlled by the `StageTaskSetting` → `FastCollect` switch, disabled by default. When enabled, under `FastCollect` the user is able to choose to enable `FastCollectClue` and `FastCollectProduction`, by default enabled, When disabled skips the `FastCollect` task
+Controlled by the `FastCollect` switch, enabled by default. Under `FastCollect` the user is able to choose to enable `FastCollectClue` and `FastCollectProduction`, by default enabled; when both are deselected, the `FastCollect` task is skipped
 
 ### Recover Mood
 
-`RecoveryEmotionCabins` defaults to all five cabins; deselecting all skips this stage. Following the game's ascending mood order, each page checks the fixed cabin labels of 12 operators from left to right, then top to bottom. Control Nexus, Reception Room, and Growth Chamber match by their color or full name. Manufacturing Cabins require yellow and the full cabin name containing I/II, checking II first. Unassigned cards are skipped while scanning continues.
+This stage is controlled by `Use Assist` → `Mood Recovery`; turning it off sets `RecoveryEmotionMain` to `enabled: false`. `RecoveryEmotionCabins` defaults to all five cabins; deselecting all skips this stage. Following the game's ascending mood order, each page checks the fixed cabin labels of 12 operators from left to right, then top to bottom. Control Nexus, Reception Room, and Growth Chamber match by their color or full name. Manufacturing Cabins require yellow and the full cabin name containing I/II, checking II first. Unassigned cards are skipped while scanning continues.
 
 The available assist points determine whether one or two operators are selected. After each click, a fixed offset from the current cabin label locates the top-right yellow selection marker. A match continues selection or proceeds to confirmation; otherwise, scanning continues with the next operator. The list scrolls only after the current page is exhausted. Each swipe holds the starting point, initiates dragging, moves past two rows, and holds the endpoint for 1 second. The right-side scrollbar's top position is compared before and after each scroll, treating a vertical shift of up to 3 px as unchanged. Three consecutive unchanged positions end the search; a larger shift resumes scanning on the new page and resets the count. Selected operators are confirmed before returning to the Control Nexus. If no first operator is found, the assist window is closed, the pipeline returns to the Control Nexus, and a not-found notice is shown.
 
@@ -55,13 +55,15 @@ The available assist points determine whether one or two operators are selected.
 Upon entering the Reception Room, attempt in order: handle exchange completion popup → collect clues → receive clues → place/replace clues → (optional) start clue exchange → exit.
 
 When clue inventory is full, follow the [clue gifting](#clue-gifting) branch, which is not an independent top-level stage.  
-Whether to actively "start clue exchange" is controlled by the task-level `AutoStartExchange` option, enabled by default and independent of `ClueSetting`.
+Whether to actively "start clue exchange" is controlled by the `AutoStartExchange` sub-option under the Reception Room stage, enabled by default and independent of `ClueSetting`.
 
 CustomizeClueSending, disabled by default, allows the user to choose which clues to send, the ones not choosen are kept. The gifting logic follows the old implementation of `ReceptionRoomSendCluesClickSend`
 
+Receiving clues gifted by friends is controlled by the `ReceiveClues` sub-option, on by default; when off the receive panel is never opened (the entry node `ReceptionRoomReceiveClues` is disabled). When on, `ReceiveCluesCount` decides how many clues to take: the default `All` keeps the original flow and clicks Receive All via `ReceptionRoomReceiveClickReceive`; `1`/`2`/`3` disable that node and use `ReceptionRoomReceiveCluesOne`, which recognizes the clue name on a card and clicks that card, with `max_hit` equal to the chosen count, then falls back to `ReceptionRoomReceiveExit`. Its `roi` covers the whole card list and is shared by win32 and ADB.
+
 ### Manufacturing Cabin
 
-Upon entry: claim output → restock → use assist → exit. Maintenance focus is on button recognition stability, with fewer option overrides.
+Upon entry: claim output → restock → use assist → exit. Maintenance focus is on button recognition stability, with fewer option overrides. MFG Cabin assist is controlled by `Use Assist` → `MFG Cabin Assist`; turning it off disables the entry node `MFGCabinAssist`, so the whole assist flow is skipped.
 
 ### Growth Chamber
 
@@ -79,7 +81,7 @@ Implemented in `ReceptionRoom.json`. When clues overflow, enter the gifting proc
 | Configuration | Behavior |
 | -------------------------------------- | ------------------------------------------------------------------------------------- |
 | `ClueSetting=No` (default) | Maximum of 3 gifts per session; send only if each clue inventory ≥ 3 (retain 2) |
-| `ClueSetting=Yes` | Expand `SendCluesDirect`, `ClueSend`, `ClueStockLimit` for customizing entry / attempts / inventory thresholds |
+| `ClueSetting=Yes` | Expand `QuickGiveDuplicateClues`, `SendCluesDirect`, `ClueOverflowSend`, `ClueSend`, `ClueStockLimit` and `CustomSendClues` for customizing entry / attempts / inventory thresholds |
 | `QuickGiveDuplicateClues=No` (default) | Do not click in-game "Give Away All Duplicates"; send one by one by stock threshold |
 | `QuickGiveDuplicateClues=Yes` | Prefer the one-click "Give Away All Duplicates" action after entering the Send Clues screen |
 
@@ -126,39 +128,43 @@ When maintaining Growth Chamber issues, first confirm the current `SelectToGrow`
 
 ```text
 DijiangRewards
-├── StageTaskSetting           # Expand stage sub-switches
-│   ├── FastCollect            # One-click collect
-│   │   └── FastCollectClue         # Sub-option that decides whether to collect clue
-│   │   └── FastCollectProduction   # Sub-option that decides whether to collect production
-│   ├── RecoveryEmotionStage
-│   │   └── RecoveryEmotionCabins  # Cabins to include; all five by default
-│   ├── ReceptionRoomStage
-│   ├── ManufacturingStage
-│   └── GrowthChamberStage
-├── AutoStartExchange          # Whether the Reception Room actively starts clue exchange; on by default
-│   └── WaitExchangeBeforeStart  # Wait when all clues are placed; Yes expands WaitExchangeBeforeStartThreshold
-├── ClueSetting                # Expands the sending rules (direct send / send excess / stock limit / clue types)
-│   ├── SendCluesDirect
-│   ├── ClueSend        # Max clue send limit
-│   ├── ClueStockLimit  # Max clue keep limit
-│   ├── QuickGiveDuplicateClues # Give Away All Duplicates; off by default
-│   ├── CustomSendClues
-│   │   └── Checkbox
-│   │       ├── ClueOne
-│   │       ├── ClueTwo
-│   │       ├── ClueThree
-│   │       ├── ClueFour
-│   │       ├── ClueFive
-│   │       ├── ClueSix
-│   │       └── ClueSeven
-└── SelectToGrow               # Growth Chamber main mode
-    ├── DoNothing
-    ├── GrowAgain
-    └── Any（界面显示「指定材料」）
-        ├── SelectToGrowItems   # Multi-select 18 materials; all selected by default
-        ├── AutoExtractSeed
-        ├── SortBy
-        └── SortOrder
+├── FastCollect                 # One-click collect
+│   ├── FastCollectClue            # Sub-option that decides whether to collect clue
+│   └── FastCollectProduction      # Sub-option that decides whether to collect production
+├── AssistSetting               # Use assist, on by default
+│   ├── RecoveryEmotionStage       # Mood Recovery; off disables RecoveryEmotionMain
+│   │   └── RecoveryEmotionCabins      # Cabins to include; all five by default
+│   └── ManufacturingAssist        # MFG Cabin assist; off disables MFGCabinAssist
+├── ReceptionRoomStage
+│   ├── AutoStartExchange          # Whether the Reception Room actively starts clue exchange; on by default
+│   │   └── WaitExchangeBeforeStart  # Wait for the current exchange once its remaining time is within the threshold; Yes expands WaitExchangeBeforeStartThreshold
+│   ├── ReceiveClues               # Receive gifted clues, on by default
+│   │   └── ReceiveCluesCount          # Receive count: All (default) / 1 / 2 / 3
+│   └── ClueSetting                # Enable Clue Sending
+│       ├── QuickGiveDuplicateClues # Use Quick Give Duplicates, off by default
+│       ├── SendCluesDirect         # Active Sending
+│       ├── ClueOverflowSend        # Send Clues on Overflow, on by default; when off the overflow send flow is skipped
+│       ├── ClueSend                # Max Send Count
+│       ├── ClueStockLimit          # Per-clue stock limit
+│       └── CustomSendClues         # Customize Clue Sending
+│           └── Checkbox
+│               ├── ClueOne
+│               ├── ClueTwo
+│               ├── ClueThree
+│               ├── ClueFour
+│               ├── ClueFive
+│               ├── ClueSix
+│               └── ClueSeven
+├── ManufacturingStage
+└── GrowthChamberStage
+    └── SelectToGrow               # Growth Chamber main mode
+        ├── DoNothing
+        ├── GrowAgain
+        └── Any（界面显示「指定材料」）
+            ├── SelectToGrowItems  # Multi-select 18 materials; all selected by default
+            ├── AutoExtractSeed
+            ├── SortBy
+            └── SortOrder
 ```
 
 ## Paths to Modify When Adding New Cultivation Materials
@@ -174,8 +180,9 @@ There is no need to modify `GrowthChamber.json` or add per-material `ColorMatch`
 | Symptom | Priority Check |
 | ---------------------------------- | ----------------------------------------------------------------- |
 | Cannot enter Control Nexus | `Entry.json`, SceneManager jump |
-| A stage not executing | Corresponding stage switch under `StageTaskSetting` |
+| A stage not executing, or its sub-options having no effect | The corresponding task-level stage switch (all on by default); a sub-option applies only while its case is selected |
 | Reception Room not gifting clues | Whether `ClueSetting=No` default override matches advanced items |
+| Only a fixed number of clues are received | `Receive Gifted Clues` → `Receive Count`; limited modes disable `ReceptionRoomReceiveClickReceive` and use `ReceptionRoomReceiveCluesOne` (`max_hit` = count) |
 | No Grow Again after claiming reward | `SelectToGrow=GrowAgain`; next chain after reward claiming closes |
 | Wrong material selected for growth | `SelectToGrowItems` selection, five-language `attach` values in each case, and the exact whitelist generated by `GrowthChamberInitSelectTarget` |
 | No material is ever matched | Whether no material is selected and `a^` was generated; whether target aliases are complete; whether the initialization action succeeded |

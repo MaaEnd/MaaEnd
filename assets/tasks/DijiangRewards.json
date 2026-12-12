@@ -21,10 +21,11 @@
                 "Win32-Front"
             ],
             "option": [
-                "StageTaskSetting",
-                "AutoStartExchange",
-                "ClueSetting",
-                "SelectToGrow"
+                "FastCollect",
+                "AssistSetting",
+                "ReceptionRoomStage",
+                "ManufacturingStage",
+                "GrowthChamberStage"
             ]
         }
     ],
@@ -32,7 +33,6 @@
         "AutoStartExchange": {
             "type": "switch",
             "label": "$option.AutoStartExchange.label",
-            "description": "$option.AutoStartExchange.description",
             "cases": [
                 {
                     "name": "Yes",
@@ -104,12 +104,10 @@
         "WaitExchangeBeforeStartThreshold": {
             "type": "input",
             "label": "$option.WaitExchangeBeforeStartThreshold.label",
-            "description": "$option.WaitExchangeBeforeStartThreshold.description",
             "inputs": [
                 {
                     "name": "WaitExchangeBeforeStartMinutes",
                     "label": "$option.WaitExchangeBeforeStartThreshold.label",
-                    "description": "$option.WaitExchangeBeforeStartThreshold.description",
                     "default": "5",
                     "pipeline_type": "int",
                     "verify": "^(?:[1-9]|[1-9]\\d|[1-9]\\d{2}|1[01]\\d{2}|1200)$",
@@ -137,57 +135,6 @@
                     }
                 }
             }
-        },
-        "StageTaskSetting": {
-            "type": "switch",
-            "label": "$option.StageTaskSetting.label",
-            "description": "$option.StageTaskSetting.description",
-            "cases": [
-                {
-                    "name": "Yes",
-                    "option": [
-                        "FastCollect",
-                        "RecoveryEmotionStage",
-                        "ReceptionRoomStage",
-                        "ManufacturingStage",
-                        "GrowthChamberStage"
-                    ]
-                },
-                {
-                    "name": "No",
-                    "pipeline_override": {
-                        "RecoveryEmotionMain": {
-                            "enabled": true
-                        },
-                        "RecoveryEmotionCabinControlNexus": {
-                            "next": [
-                                "RecoveryEmotionSelectCurrentOperator"
-                            ]
-                        },
-                        "RecoveryEmotionCabinReceptionRoom": {
-                            "next": [
-                                "RecoveryEmotionSelectCurrentOperator"
-                            ]
-                        },
-                        "RecoveryEmotionCabinGrowthChamberI": {
-                            "next": [
-                                "RecoveryEmotionSelectCurrentOperator"
-                            ]
-                        },
-                        "RecoveryEmotionCabinManufacturingI": {
-                            "next": [
-                                "RecoveryEmotionSelectCurrentOperator"
-                            ]
-                        },
-                        "RecoveryEmotionCabinManufacturingII": {
-                            "next": [
-                                "RecoveryEmotionSelectCurrentOperator"
-                            ]
-                        }
-                    }
-                }
-            ],
-            "default_case": "No"
         },
         "FastCollect": {
             "type": "switch",
@@ -256,6 +203,54 @@
                     "name": "No",
                     "pipeline_override": {
                         "DijiangRewardsFastCollectProduction": {
+                            "enabled": false
+                        }
+                    }
+                }
+            ],
+            "default_case": "Yes"
+        },
+        "AssistSetting": {
+            "type": "switch",
+            "label": "$option.AssistSetting.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "RecoveryEmotionStage",
+                        "ManufacturingAssist"
+                    ]
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "RecoveryEmotionMain": {
+                            "enabled": false
+                        },
+                        "MFGCabinAssist": {
+                            "enabled": false
+                        }
+                    }
+                }
+            ],
+            "default_case": "Yes"
+        },
+        "ManufacturingAssist": {
+            "type": "switch",
+            "label": "$option.ManufacturingAssist.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "MFGCabinAssist": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "MFGCabinAssist": {
                             "enabled": false
                         }
                     }
@@ -375,6 +370,11 @@
             "cases": [
                 {
                     "name": "Yes",
+                    "option": [
+                        "AutoStartExchange",
+                        "ReceiveClues",
+                        "ClueSetting"
+                    ],
                     "pipeline_override": {
                         "ReceptionRoomMain": {
                             "enabled": true
@@ -423,6 +423,9 @@
             "cases": [
                 {
                     "name": "Yes",
+                    "option": [
+                        "SelectToGrow"
+                    ],
                     "pipeline_override": {
                         "GrowthChamberMain": {
                             "enabled": true
@@ -440,18 +443,110 @@
             ],
             "default_case": "Yes"
         },
-        "ClueSetting": {
+        "ReceiveClues": {
             "type": "switch",
-            "label": "$option.ClueSetting.label",
-            "description": "$option.ClueSetting.description",
+            "label": "$option.ReceiveClues.label",
             "cases": [
                 {
                     "name": "Yes",
                     "option": [
+                        "ReceiveCluesCount"
+                    ]
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "ReceptionRoomReceiveClues": {
+                            "enabled": false
+                        }
+                    }
+                }
+            ],
+            "default_case": "Yes"
+        },
+        "ReceiveCluesCount": {
+            "type": "select",
+            "label": "$option.ReceiveCluesCount.label",
+            "cases": [
+                {
+                    "name": "All",
+                    "label": "$option.ReceiveCluesCount.cases.All.label"
+                },
+                {
+                    "name": "1",
+                    "label": "$option.ReceiveCluesCount.cases.1.label",
+                    "pipeline_override": {
+                        "ReceptionRoomReceiveClickReceive": {
+                            "enabled": false
+                        },
+                        "ReceptionRoomReceiveCluesOpen": {
+                            "next": [
+                                "[JumpBack]ReceptionRoomReceiveLoading",
+                                "ReceptionRoomReceiveCluesOne",
+                                "ReceptionRoomReceiveExit"
+                            ]
+                        },
+                        "ReceptionRoomReceiveCluesOne": {
+                            "enabled": true,
+                            "max_hit": 1
+                        }
+                    }
+                },
+                {
+                    "name": "2",
+                    "label": "$option.ReceiveCluesCount.cases.2.label",
+                    "pipeline_override": {
+                        "ReceptionRoomReceiveClickReceive": {
+                            "enabled": false
+                        },
+                        "ReceptionRoomReceiveCluesOpen": {
+                            "next": [
+                                "[JumpBack]ReceptionRoomReceiveLoading",
+                                "ReceptionRoomReceiveCluesOne",
+                                "ReceptionRoomReceiveExit"
+                            ]
+                        },
+                        "ReceptionRoomReceiveCluesOne": {
+                            "enabled": true,
+                            "max_hit": 2
+                        }
+                    }
+                },
+                {
+                    "name": "3",
+                    "label": "$option.ReceiveCluesCount.cases.3.label",
+                    "pipeline_override": {
+                        "ReceptionRoomReceiveClickReceive": {
+                            "enabled": false
+                        },
+                        "ReceptionRoomReceiveCluesOpen": {
+                            "next": [
+                                "[JumpBack]ReceptionRoomReceiveLoading",
+                                "ReceptionRoomReceiveCluesOne",
+                                "ReceptionRoomReceiveExit"
+                            ]
+                        },
+                        "ReceptionRoomReceiveCluesOne": {
+                            "enabled": true,
+                            "max_hit": 3
+                        }
+                    }
+                }
+            ],
+            "default_case": "All"
+        },
+        "ClueSetting": {
+            "type": "switch",
+            "label": "$option.ClueSetting.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "QuickGiveDuplicateClues",
                         "SendCluesDirect",
+                        "ClueOverflowSend",
                         "ClueSend",
                         "ClueStockLimit",
-                        "QuickGiveDuplicateClues",
                         "CustomSendClues"
                     ]
                 },
@@ -486,6 +581,30 @@
                 }
             ],
             "default_case": "No"
+        },
+        "ClueOverflowSend": {
+            "type": "switch",
+            "label": "$option.ClueOverflowSend.label",
+            "description": "$option.ClueOverflowSend.description",
+            "cases": [
+                {
+                    "name": "Yes"
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "ReceptionRoomSendCluesEntry": {
+                            "enabled": false
+                        },
+                        "ReceptionRoomSendCluesClueCollectionFullClose": {
+                            "next": [
+                                "InReceptionRoom"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "default_case": "Yes"
         },
         "SendCluesDirect": {
             "type": "switch",
@@ -691,11 +810,10 @@
         "ClueSend": {
             "type": "input",
             "label": "$option.ClueSend.label",
-            "description": "$option.ClueSend.description",
             "inputs": [
                 {
                     "name": "MaxClueSend",
-                    "label": "$option.ClueSend.MaxClueSend.label",
+                    "label": "$option.ClueSend.label",
                     "default": "3",
                     "pipeline_type": "int",
                     "verify": "^(?:0|[1-9]|1\\d|20)$",
@@ -711,7 +829,6 @@
         "ClueStockLimit": {
             "type": "select",
             "label": "$option.ClueStockLimit.label",
-            "description": "$option.ClueStockLimit.description",
             "cases": [
                 {
                     "name": "0",
