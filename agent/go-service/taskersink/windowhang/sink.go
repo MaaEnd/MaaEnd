@@ -50,7 +50,8 @@ func (s *Sink) OnTaskerTask(tasker *maa.Tasker, event maa.EventStatus, detail ma
 		return
 	}
 
-	if event != maa.EventStatusFailed {
+	// 停止任务时被取消的任务也以 Failed 事件投递，需按 detail.Status 排除。
+	if event != maa.EventStatusFailed || detail.Status.Cancelled() {
 		s.mu.Lock()
 		s.stopLocked()
 		s.mu.Unlock()
