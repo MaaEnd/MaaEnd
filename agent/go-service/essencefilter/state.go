@@ -56,9 +56,9 @@ func (*runStateResetSink) OnTaskerTask(_ *maa.Tasker, event maa.EventStatus, det
 	if event != maa.EventStatusSucceeded && event != maa.EventStatusFailed {
 		return
 	}
-	releaseInventoryTask(int64(detail.TaskID))
+	releaseInventoryTask(detail.TaskID)
 	st := currentRun
-	if st == nil || st.TaskID != int64(detail.TaskID) {
+	if st == nil || st.TaskID != detail.TaskID {
 		return
 	}
 	currentRun = nil
