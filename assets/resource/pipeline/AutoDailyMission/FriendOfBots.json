@@ -401,16 +401,20 @@
         ]
     },
     "AutoDailyMissionFriendOfBotsCliffsideTrail": {
-        "desc": "今天的机械之友在崖边山道附近",
+        "desc": "通过万能跳转传送到山道缓坡前往今天的机械之友",
+        // 前往传送会选崖边山道传送点，从那里走不过去，要坐滑索绕行，下塔后又被岩壁挡住到不了机器人；
+        // 改用万能跳转传送到山道缓坡传送点，从那里可以直接走到机器人
         "pre_delay": 0,
-        "anchor": {
-            "AutoDailyMissionRoute": "AutoDailyMissionFriendOfBotsRouteCliffsideTrail"
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldValleyIVOriginiumScienceParkMountainPathSlope"
+            ]
         },
-        "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "AutoDailyMissionQuickTeleport",
-            "AutoDailyMissionSelectTrackedMission"
+            "AutoDailyMissionFriendOfBotsRouteCliffsideTrail"
         ]
     },
     "AutoDailyMissionFriendOfBotsLogisticsArea": {
