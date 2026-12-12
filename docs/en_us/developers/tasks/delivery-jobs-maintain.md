@@ -1,7 +1,7 @@
 # Development Manual - DeliveryJobs
 
 `DeliveryJobs` (task name "Delivery Jobs") traverses all depot nodes according to the regions and depot nodes configured by the user, packing cargo for delivery jobs, accepting the jobs, and transferring them; optionally it hands the cargo to [AutoDelivery](../components/auto-delivery.md) for fully automatic delivery.  
-This document was updated on October 29, 2026.
+This document was updated on December 12, 2026.
 
 Three structural conventions of this task:
 
@@ -31,7 +31,7 @@ flowchart TD
     Loop --> Auto(["DeliveryJobsAuto\nFirst entry: pick the starting region from the current region"])
     Loop --> RTask(["DeliveryJobs{Region}\nSubTask: enter this region's Regional Development"])
     Loop --> Fin(["DeliveryJobsFinished"])
-    Auto --> RAuto["DeliveryJobsAuto{Region}\nOr(InRegionalDevelopment{Region}, DeliveryJobsIn{Region}LocalDepotNode)"]
+    Auto --> RAuto["DeliveryJobsAuto{Region}\nOr(InRegionalDevelopment{Region}, In{Region}LocalDepotNode)"]
     RAuto --> RTask
     RAuto --> Loop
     RTask --> RLoop(["DeliveryJobs{Region}Loop\nSubTask: enter this region's depot node scene\nsets DeliveryJobsGoToDepot / DeliveryJobsReturnToDepotNode / DeliveryJobsAfterAutoDelivery"])
@@ -40,6 +40,8 @@ flowchart TD
     RLoop --> Next(["DeliveryJobsLoop\nNext region"])
     RLoop --> Menu
 ```
+
+`In{Region}LocalDepotNode` is the check for "standing on the local depot node screen", built as `And(InLocalDepotNode, DeliveryJobsCheckLocalDepotNode{Region}Text)`. When a region has several depot nodes (such as Wuling City and Test Area in Wuling), the trailing name-text node uses `Or` over every depot node in that region, so standing on any of them counts as a hit.
 
 ### Figure 2: Packing → Redistribution Bid Screen → Dispatch by Handling Mode
 

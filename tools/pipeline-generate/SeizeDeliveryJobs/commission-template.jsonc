@@ -12,8 +12,7 @@
         "desc": "已经在${AreaName}仓储管理页面",
         "recognition": "And",
         "all_of": [
-            "InLocalDepotNode",
-            "DeliveryJobsCheckLocalDepotNode${DepotTextNode}"
+            "In${MapName}LocalDepotNode"
         ],
         "pre_delay": 0,
         "post_delay": 0,

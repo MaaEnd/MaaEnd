@@ -55,7 +55,7 @@ def 四号谷地据点(c: Capture) -> None:
 
 ```python
 def 回装箱界面(c: Capture) -> None:
-    c.goto(Nodes.DeliveryJobsInWulingLocalDepotNode, Nodes.SceneEnterMenuRegionalDevelopmentWulingDepotNode)
+    c.goto(Nodes.InWulingLocalDepotNode, Nodes.SceneEnterMenuRegionalDevelopmentWulingDepotNode)
     c.run(Nodes.DeliveryJobsEnterWulingCityCargo)
     c.wait(Nodes.DeliveryJobsInCargoPackGoods)
 
