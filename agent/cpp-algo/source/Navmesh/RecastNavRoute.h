@@ -1,10 +1,13 @@
 #pragma once
 
+#include <condition_variable>
 #include <cstdint>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <unordered_map>
 #include <vector>
 
@@ -90,21 +93,35 @@ inline bool ZoneBoundsEmpty(const ZoneBoundsPx& bounds)
 }
 
 struct RegionGraph;
+struct ZoneFallMemo;
 
 struct RecastZoneEntry
 {
     std::unique_ptr<ZoneClean> zc;
     std::unique_ptr<FieldsZone> fz;
+    std::shared_ptr<ZoneFallMemo> falls;
     uint64_t used_at = 0; // 取用条目的序号, 淘汰时先丢最久没用的
+    std::mutex mutex;     // 护 bounds
     std::unordered_map<uint32_t, ZoneBoundsPx> bounds;
+    std::once_flag graph_once;
     std::shared_ptr<const RegionGraph> graph;
 };
 
-// 跨规划保留的包数据与缓存, 每次规划全程持锁
+// 同时在建的规划窗口格数, 先到先得
+struct WindowCellGate
+{
+    std::mutex mutex;
+    std::condition_variable cv;
+    int64_t in_use = 0;
+    uint64_t next_ticket = 0;
+    uint64_t serving = 0;
+};
+
+// 跨规划保留的包数据与缓存, mutex 只护 zones、zone_clock 和三张备忘表
 struct RecastNavEngine
 {
     std::mutex mutex;
-    std::unordered_map<std::string, RecastZoneEntry> zones;
+    std::unordered_map<std::string, std::shared_ptr<RecastZoneEntry>> zones;
     uint64_t zone_clock = 0;
     GridPack grid;
     std::shared_ptr<const FieldsPack> fields = std::make_shared<const FieldsPack>();
@@ -113,6 +130,9 @@ struct RecastNavEngine
     std::unordered_map<uint64_t, double> rope_walk;
     // 每个跳台从台上站位走到落脚点的路程 px, 键是 区号 << 32 | 跳台 uid, 走不到记无穷
     std::unordered_map<uint64_t, double> jump_pad_walk;
+    // 每个点吸附半径内的类号, 键是 区名、点 x、点 y
+    std::map<std::tuple<std::string, double, double>, std::vector<uint32_t>> regions_near;
+    WindowCellGate cells;
 };
 
 // 场数据包按名从主包同目录读取 (base.nav.gz → base.fields.nav.gz), 读不到就无法规划
