@@ -122,9 +122,26 @@ jobs:
           changed_files=$(echo "$changed_files" | xargs)
           echo "msg=chore: update $changed_files schema files from MaaFramework" >> $GITHUB_OUTPUT
 
+      - name: Setup uv
+        if: steps.check_status.outputs.changes_detected == 'true'
+        uses: astral-sh/setup-uv@v10.3.0
+        with:
+          enable-cache: true
+          cache-python: true
+
+      # 上游 schema 变更可能让现有资源校验失败，直推会把 v2 推红，先过一遍校验闸门
+      - name: Validate resources against downloaded schemas
+        if: steps.check_status.outputs.changes_detected == 'true'
+        run: >-
+          uv run tools/validate_schema.py
+          --resource-dirs assets/resource
+          --overlay-dirs assets/resource_adb/pipeline assets/resource_cloud/pipeline assets/resource_cloud_web/pipeline assets/resource_linux/pipeline assets/resource_macos/pipeline
+          --exclude-dirs assets/resource/gamedata assets/resource/image assets/resource/model
+          --task-dirs assets/tasks
+
       - name: Commit and push changes
         if: steps.check_status.outputs.changes_detected == 'true'
-        uses: actions-js/push@master
+        uses: actions-js/push@968f4695ca558093eadb24ad83cc5891f47e0cdc
         with:
           author_name: "maaendbotapp[bot]"
           author_email: "305547419+maaendbotapp[bot]@users.noreply.github.com"
