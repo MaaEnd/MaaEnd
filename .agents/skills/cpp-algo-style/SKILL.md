@@ -26,12 +26,7 @@ cpp-algo 当前最严重的问题是 **命名风格不统一**，同一个项目
 | 模板参数 | 后缀 `_t` 或 PascalCase | `Item_t`, `OutT` |
 | 枚举值 | PascalCase | `TrackingLost`, `ScreenBlocked` |
 
-### 已知违规（修改时顺手修复）
-
-- `MapPosition` 中 `zoneId`、`sliceIndex` 等用了 camelCase 成员，应改为 `zone_id_`、`slice_index_`
-- `TrackingConfig` 中 `maxNormalSpeed`、`screenBlockedThreshold` 同理
-- `MatchStrategy` 中 `_isBase`（前导下划线）应改为 `is_base_`
-- 常量 `MinimapROIOriginX`、`MaxLostTrackingCount`、`MinMatchScore` 缺少 `k` 前缀
+只对本次新增或实际修改的符号应用命名规则；不把历史命名迁移捆绑到无关修复。命名对照见 [reference.md](reference.md)。
 
 ## 2. 头文件规范
 
@@ -53,46 +48,14 @@ cpp-algo 当前最严重的问题是 **命名风格不统一**，同一个项目
 
 **必须** 通过 `<MaaUtils/NoWarningCV.hpp>` 引入 OpenCV，禁止直接 `<opencv2/opencv.hpp>`。这是 MaaFramework 的统一做法，用于抑制编译器警告。
 
-当前违规文件：`MatchStrategy.h`、`MotionTracker.h`、`YoloPredictor.h` 直接引入了 `<opencv2/opencv.hpp>`。
-
 ### MaaFramework 头文件引号
 
 对外部依赖（MaaFramework、第三方库）统一使用尖括号 `<>`，对本项目内部头文件使用双引号 `""`。
 
-## 3. 公共工具复用（消除重复代码）
+## 3. 公共工具复用
 
-cpp-algo 中存在多处 **重复实现**，必须提取到公共头文件。
-
-### 必须提取的工具
-
-**`ScopedImageBuffer`** — 当前在 `MapLocateAction.cpp`、`position_provider.cpp`、`adb_input_backend.cpp` 三处重复定义，应提取到公共头文件（如 `source/common/scoped_buffer.h`）：
-
-```cpp
-class ScopedImageBuffer
-{
-public:
-    ScopedImageBuffer() : buffer_(MaaImageBufferCreate()) {}
-    ~ScopedImageBuffer() { MaaImageBufferDestroy(buffer_); }
-
-    ScopedImageBuffer(const ScopedImageBuffer&) = delete;
-    ScopedImageBuffer& operator=(const ScopedImageBuffer&) = delete;
-
-    MaaImageBuffer* Get() const { return buffer_; }
-
-private:
-    MaaImageBuffer* buffer_;
-};
-```
-
-**`DetectControllerType`** — 当前在 `MapLocateAction.cpp`、`position_provider.cpp`、`backend.cpp` 三处重复实现，应提取到 `controller_type_utils.h`。
-
-**`MAA_TRUE` / `MAA_FALSE` 宏** — 在多个 `.cpp` 中条件定义。应在一个公共头文件中统一处理，或直接使用 `MaaBool` 的 `1` / `0`。
-
-### 新增公共工具的原则
-
-- 在 `source/common/` 下建立公共头文件
-- 跨模块（MapLocator / MapNavigator）共用的工具放这里
-- 模块内部工具放在模块自己的匿名命名空间或 `detail` 命名空间中
+- 缓冲区与图像转换复用 `source/utils.h` 的 `ScopedImageBuffer`、`ScopedStringBuffer` 和 `to_mat`，不要复制旧实现。
+- 先找已有公共工具；仅在这次改动确实出现跨模块复用时按现有目录组织提取。模块内部工具放在本模块匿名命名空间或 `detail` 命名空间。
 
 ## 4. 命名空间
 
@@ -102,23 +65,16 @@ private:
 - 后端按层级嵌套：`mapnavigator::backend::adb`
 - 实现细节用匿名命名空间（`namespace { }` 在 `.cpp` 中）
 
-### 避免的问题
-
-`utils::SleepFor` 嵌套在 `mapnavigator` 命名空间中（`navi_math.h`），而 `source/utils.h` 是另一个全局工具头。这造成了命名空间语义冲突。应将通用工具统一放入 `source/common/`。
-
 ## 5. 类设计
 
 ### 推荐模式（参考 MaaFramework）
 
 - **PIMPL**：对外暴露的复杂类使用 PIMPL 隐藏实现（`MapLocator` 已正确使用）
-- **NonCopyable**：需要禁止拷贝的类应明确 `= delete` 拷贝构造和赋值（`ScopedImageBuffer` 已做到，但建议提取基类或用宏）
+- **NonCopyable**：需要禁止拷贝的类应明确 `= delete` 拷贝构造和赋值（例如 `ScopedImageBuffer`）
 - **Strategy 模式**：`IMatchStrategy` + Factory 的设计是好的，保持
 - **RAII**：资源获取即初始化，析构时释放（`ScopedImageBuffer` 是好例子）
 
-### 需要改进的点
-
-- `Navigator` 持有多个裸指针（`InputBackend*` 等），生命周期依赖调用者保证——应添加注释说明所有权语义，或使用 `std::shared_ptr` / `std::weak_ptr`
-- 全局单例 `getOrInitLocator()` 使用 `static std::shared_ptr`——可接受但应注意线程安全和测试性
+对非拥有指针明确生命周期；不要为本次无关改动改写所有权模型。
 
 ## 6. 日志规范
 
@@ -226,20 +182,9 @@ if (score < kGlobalSearchPassThreshold) { return false; }
 
 ## 10. CMake 规范
 
-### 禁止 `file(GLOB_RECURSE)`
+### 源文件收集
 
-当前 `source/CMakeLists.txt` 使用 `file(GLOB_RECURSE)` 自动收集源文件。CMake 官方文档明确不推荐此做法（新增/删除文件不会触发重新配置）。
-
-应改为显式列出源文件：
-
-```cmake
-target_sources(cpp-algo PRIVATE
-    main.cpp
-    MapLocator/MapLocator.cpp
-    MapLocator/MapLocateAction.cpp
-    # ...
-)
-```
+`source/CMakeLists.txt` 使用 `file(GLOB_RECURSE ... CONFIGURE_DEPENDS ...)` 收集常规 `.h` / `.hpp` / `.cpp`。按本仓配置验证新文件被相应目标收录；不为新增普通文件顺手改成全量手写列表。
 
 ### 清理未使用变量
 
@@ -272,9 +217,9 @@ target_sources(cpp-algo PRIVATE
 - [ ] 日志级别是否合理，是否避免了高频大量输出
 - [ ] 新常量是否有 `k` 前缀和注释
 - [ ] 错误路径是否有日志和合理返回值
-- [ ] 新文件是否加入了 CMakeLists.txt 的显式列表（如已迁移）
+- [ ] 新文件是否被相应 CMake 目标收录
 - [ ] Action 注册名变化是否已同步到 `tools/schema/custom.action.schema.json` 的 `enum`
 - [ ] Recognition 注册名变化是否已同步到 `tools/schema/custom.recognition.schema.json` 的 `enum`
 - [ ] 参数变化是否已同步到上述文件或 `tools/schema/components/`，删除内容是否已清理旧规则和 `$ref`
 
-详细的命名对照和重构示例见 [reference.md](reference.md)。
+详细的命名对照和历史重构示例见 [reference.md](reference.md)，当前实现优先。

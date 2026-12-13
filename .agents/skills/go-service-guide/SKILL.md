@@ -45,7 +45,7 @@ func Register() {
 }
 ```
 
-注册名称和参数必须与 Pipeline JSON 中 `custom_action` / `custom_recognition` 的 `name`、`param` 一致。
+注册名称必须与 Pipeline 的 `custom_action` / `custom_recognition` 值一致；参数须与对应 `custom_action_param` / `custom_recognition_param` 一致。
 
 ### main 聚合
 
@@ -269,7 +269,7 @@ func (s *MySink) OnTaskerTask(tasker *maa.Tasker, event maa.EventStatus, detail 
 
 ## 审查清单
 
-- [ ] 注册名与 Pipeline `name` / `param` 一致
+- [ ] 注册名与 Pipeline 自定义组件字段一致，参数符合对应 schema
 - [ ] `Register()` 已在 `registerAll()` 中调用
 - [ ] Action 注册名变化已同步到 `tools/schema/custom.action.schema.json` 的 `enum`
 - [ ] Recognition 注册名变化已同步到 `tools/schema/custom.recognition.schema.json` 的 `enum`
@@ -292,5 +292,5 @@ func (s *MySink) OnTaskerTask(tasker *maa.Tasker, event maa.EventStatus, detail 
 - Custom 节点文档：`docs/zh_cn/developers/custom.md`
 - 公共工具包：`docs/zh_cn/developers/go-service-pkg.md`（`pkg/recogtarget`、`boolexpr`、`ocrnum`、`i18n` 等）
 - Pipeline 协议：[MaaFramework PipelineProtocol](https://github.com/MaaXYZ/MaaFramework/blob/main/docs/en_us/3.1-PipelineProtocol.md)
-- Go binding：`vendor/github.com/MaaXYZ/maa-framework-go/v4/`
+- Go binding：以 `agent/go-service/go.mod` 锁定的 `github.com/MaaXYZ/maa-framework-go/v4` 版本为准；核对该版本的类型和事件定义。
 - Go binding beta.19 迁移指南：[v4.0.0-beta.19.md](https://github.com/MaaXYZ/maa-framework-go/blob/v4.0.0-beta.19/docs/migration/v4.0.0-beta.19.md)
