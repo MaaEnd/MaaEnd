@@ -74,6 +74,23 @@ const upgrade = normalAttack.levels["2"];
 const miminoMaterials = data.operators.chr_0039_mimino.stage_materials[stageId];
 ```
 
+按任意 `charId` 查询时，先取档位材料，再判断是否有 `growth`。前瞻干员只能查询累计材料，不能计算逐级消耗。遍历 `skills` 可以直接取得原表的技能组 ID，无需拼接。
+
+```js
+function showGrowth(data, charId, stageId) {
+    const operator = data.operators[charId];
+    const materials = operator?.stage_materials[stageId];
+    if (!materials) return;
+
+    console.log(materials.level, materials.skills);
+    if (!operator.growth) return;
+
+    for (const [groupId, skill] of Object.entries(operator.growth.skills)) {
+        console.log(groupId, skill.names.zh_cn, skill.levels);
+    }
+}
+```
+
 ## 材料副本索引
 
 `material_dungeons.json` 的顶层除 `version`、`sha256` 外是物品 ID。候选集取 `ForesightGrowthConfigTable` 中 `Gold`、`Exp`、`Nurture`、`Collect`、`Precious`、`PreciousItem` 六类，补入 `CharGrowthTable` 和 `ForesightCharGrowthTable` 的消耗物品。只收录存在匹配副本的物品。查不到某个 ID 时，可能需要采集、兑换或通过其他途径获得。

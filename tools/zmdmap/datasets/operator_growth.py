@@ -278,13 +278,22 @@ class OperatorGrowth(Dataset):
             char_id = row.char_id
             if not char_id:
                 raise DatasetError("ForesightCharGrowthTable 缺少 charId")
-            if char_id == IGNORED_OPERATOR or row.is_replica or char_id in characters or char_id in operators:
-                logger.warning(f"跳过前瞻干员 {char_id}：黑名单、复刻或已有记录")
+            if char_id == IGNORED_OPERATOR:
+                logger.warning(f"跳过前瞻记录 {char_id}：黑名单")
+                continue
+            if row.is_replica:
+                logger.warning(f"跳过前瞻记录 {char_id}：复刻干员（isReplica）")
+                continue
+            if char_id in characters:
+                logger.warning(f"跳过前瞻记录 {char_id}：正式干员表中已存在")
+                continue
+            if char_id in operators:
+                logger.warning(f"跳过前瞻记录 {char_id}：干员 ID 重复")
                 continue
             names = cls._names(row.name, table_cfg, f"前瞻干员 {char_id}")
             name_key = tuple(names.values())
             if name_key in seen_names:
-                logger.warning(f"跳过前瞻干员 {char_id}：五语名称与已有干员相同")
+                logger.warning(f"跳过前瞻记录 {char_id}：五语名称与已有干员相同")
                 continue
             if row.stage_materials.keys() != stages.keys():
                 raise DatasetError(f"前瞻干员 {char_id} 的材料档位与培养期望不一致")
