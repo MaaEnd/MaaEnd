@@ -177,6 +177,7 @@
     "ims.sync_item_summary.title": "Found items:",
     "intelarchive.item_not_found": "Intel Archive item not found: %s",
     "intelarchive.item_unlocked": "%s unlocked",
+    "intelarchive.report_open_failed": "Could not open the browser automatically. Copy the link below to import it into Open Endfieldmap:\n%s",
     "intelarchive.report_opened": "Opened Open Endfieldmap in your browser",
     "outposttrading.runtime.item_adopted": "📦 Keeping current goods: %s (%s)",
     "outposttrading.runtime.item_out_of_stock": "🚫 Confirmed sold out and excluded: %s (%s)",

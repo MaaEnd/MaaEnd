@@ -177,6 +177,7 @@
     "ims.sync_item_summary.title": "识别到以下物品：",
     "intelarchive.item_not_found": "未匹配到档案：%s",
     "intelarchive.item_unlocked": "%s 已解锁",
+    "intelarchive.report_open_failed": "无法自动打开浏览器，请手动复制以下链接导入 Open Endfieldmap：\n%s",
     "intelarchive.report_opened": "已在浏览器打开 Open Endfieldmap",
     "outposttrading.runtime.item_adopted": "📦 沿用当前货品：%s（%s）",
     "outposttrading.runtime.item_out_of_stock": "🚫 已确认售罄并排除：%s（%s）",
