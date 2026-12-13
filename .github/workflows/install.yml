@@ -99,12 +99,6 @@ jobs:
             echo "This is a pre-release version"
           fi
 
-          dependency_excludes=draft
-          if [[ $is_release == true && ( $is_prerelease == false || $tag == *-rc.* ) ]]; then
-            dependency_excludes="prerelease, draft"
-          fi
-          echo "dependency_excludes=$dependency_excludes" | tee -a $GITHUB_OUTPUT
-
           echo tag=$tag | tee -a $GITHUB_OUTPUT
           echo is_release=$is_release | tee -a $GITHUB_OUTPUT
           echo is_prerelease=$is_prerelease | tee -a $GITHUB_OUTPUT
@@ -114,19 +108,22 @@ jobs:
           # workflow_dispatch 指定 ref 时 github.sha 是默认分支 sha，这里取实际 checkout 的 commit
           echo "sha=$(git rev-parse HEAD)" | tee -a $GITHUB_OUTPUT
 
-      - id: maafw-latest-release
-        uses: step-security/github-action-get-latest-release@v0.8.2
-        with:
-          repository: MaaXYZ/MaaFramework
-          excludes: ${{ steps.set_tag.outputs.dependency_excludes }}
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - id: mxu-latest-release
-        uses: step-security/github-action-get-latest-release@v0.8.2
-        with:
-          repository: MistEO/MXU
-          excludes: ${{ steps.set_tag.outputs.dependency_excludes }}
-          token: ${{ secrets.GITHUB_TOKEN }}
+      - id: dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STABLE: ${{ steps.set_tag.outputs.is_release == 'true' && (steps.set_tag.outputs.is_prerelease == 'false' || contains(steps.set_tag.outputs.tag, '-rc.')) }}
+        run: |
+          # MXU 的 beta 标签也可能未标记 prerelease，正式版和 RC 需同时检查标签。
+          latest_release() {
+            gh api "repos/$1/releases?per_page=100" | jq -er --argjson stable "$STABLE" '
+              first(.[] | select(.draft == false)
+                | select(($stable | not) or (.prerelease == false and (.tag_name | test("^v[0-9]+[.][0-9]+[.][0-9]+$"))))
+                | .tag_name)'
+          }
+          maafw=$(latest_release MaaXYZ/MaaFramework)
+          mxu=$(latest_release MistEO/MXU)
+          echo "maafw_version=$maafw" | tee -a "$GITHUB_OUTPUT"
+          echo "mxu_version=$mxu" | tee -a "$GITHUB_OUTPUT"
 
       # 校验 MaaUtils submodule 是否落后/分叉于本次构建所用 maafw 版锁定的 commit，
       # 不同步则联动触发 sync_maautils 工作流开修复 PR，并终止全部构建
@@ -146,8 +143,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APP_TOKEN: ${{ steps.maautils-app-token.outputs.token }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          # 版本号来自第三方 action 输出，必须经环境变量传递，禁止直接内插进脚本
-          MAAFW_VERSION: ${{ steps.maafw-latest-release.outputs.release }}
+          # 版本号来自上游发布信息，必须经环境变量传递，禁止直接内插进脚本
+          MAAFW_VERSION: ${{ steps.dependencies.outputs.maafw_version }}
           FAIL_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set +e
@@ -204,8 +201,8 @@ jobs:
       tag: ${{ steps.set_tag.outputs.tag }}
       is_release: ${{ steps.set_tag.outputs.is_release }}
       is_prerelease: ${{ steps.set_tag.outputs.is_prerelease }}
-      maafw_version: ${{ steps.maafw-latest-release.outputs.release }}
-      mxu_version: ${{ steps.mxu-latest-release.outputs.release }}
+      maafw_version: ${{ steps.dependencies.outputs.maafw_version }}
+      mxu_version: ${{ steps.dependencies.outputs.mxu_version }}
       maautils_expected_sha: ${{ steps.maautils-sync-check.outputs.expected_sha }}
       commit_sha: ${{ steps.commit.outputs.sha }}
       icon_recognition_changed: ${{ steps.icon-recognition-changes.outputs.icon_recognition }}
