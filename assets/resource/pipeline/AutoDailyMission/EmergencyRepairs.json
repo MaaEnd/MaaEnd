@@ -418,12 +418,13 @@
                     "target": [
                         536.7,
                         1738.0
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
-            "AutoDailyMissionRepairRobotPuzzle"
+            "AutoDailyMissionEmergencyRepairsRobotAltClick"
         ]
     },
     "AutoDailyMissionEmergencyRepairsRouteMaintenanceZone": {
@@ -484,10 +485,10 @@
             ]
         },
         "next": [
-            "AutoDailyMissionEmergencyRepairsMaintenanceZoneRobotAltClick"
+            "AutoDailyMissionEmergencyRepairsRobotAltClick"
         ]
     },
-    "AutoDailyMissionEmergencyRepairsMaintenanceZoneRobotAltClick": {
+    "AutoDailyMissionEmergencyRepairsRobotAltClick": {
         "desc": "按住 Alt 点选修复，直到提示消失",
         "recognition": "And",
         "all_of": [
@@ -529,12 +530,13 @@
                     "target": [
                         716.7,
                         1403.1
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
-            "AutoDailyMissionRepairRobotPuzzle"
+            "AutoDailyMissionEmergencyRepairsRobotAltClick"
         ]
     },
     "AutoDailyMissionEmergencyRepairsRouteBurdosnoutHill": {
@@ -563,12 +565,13 @@
                     "target": [
                         993.938,
                         2581.35
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
-            "AutoDailyMissionRepairRobotPuzzle"
+            "AutoDailyMissionEmergencyRepairsRobotAltClick"
         ]
     },
     "AutoDailyMissionEmergencyRepairsRouteZhailingIslet": {
@@ -620,12 +623,13 @@
                     "target": [
                         779.993,
                         2531.303
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
-            "AutoDailyMissionRepairRobotPuzzle"
+            "AutoDailyMissionEmergencyRepairsRobotAltClick"
         ]
     }
 }
