@@ -166,7 +166,10 @@ func Run(args []string) bool {
 				Msg("game settings applied")
 		}
 		if err := gamesetting.ApplyMasterVolume(info.settingRegion, opts.MasterVolume); err != nil {
-			log.Warn().Err(err).Str("component", component).Msg("failed to apply game master volume")
+			log.Error().
+				Err(err).
+				Str("component", component).
+				Msg("总音量设置失败，将继续启动游戏 / Failed to apply game master volume, continue launching")
 		}
 	} else {
 		log.Info().
