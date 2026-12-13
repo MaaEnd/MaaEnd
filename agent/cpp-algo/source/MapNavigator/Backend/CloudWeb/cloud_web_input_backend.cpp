@@ -82,10 +82,10 @@ bool IsCloudWebController()
     return controller.name == kCloudWebControllerName;
 }
 
-InputBackend OpenCloudWebInputBackend(MaaController* ctrl, std::string controller_type)
+InputBackend OpenCloudWebInputBackend(MaaController* ctrl, std::string controller_type, const desktop::DesktopKeyCodes& key_codes)
 {
     LogInfo << "MapNavigator input backend selected." << VAR(controller_type) << " backend=cloud_web";
-    return desktop::MakeDesktopInputBackend(BackendKind::CloudWeb, ctrl, std::move(controller_type), "cloud_web");
+    return desktop::MakeDesktopInputBackend(BackendKind::CloudWeb, ctrl, std::move(controller_type), key_codes);
 }
 
 SteeringTransportProfile CloudWebSteeringProfile()
