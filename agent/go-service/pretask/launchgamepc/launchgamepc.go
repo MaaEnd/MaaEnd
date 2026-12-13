@@ -191,7 +191,7 @@ func Run(args []string) bool {
 	}
 
 	if info.launchURL != "" {
-		if err := openLaunchURL(info.launchURL); err != nil {
+		if err := openLaunchURLForRegion(opts.Region, info.launchURL); err != nil {
 			log.Error().
 				Err(err).
 				Str("component", component).
