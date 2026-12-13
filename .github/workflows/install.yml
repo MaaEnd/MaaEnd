@@ -99,6 +99,12 @@ jobs:
             echo "This is a pre-release version"
           fi
 
+          dependency_excludes=draft
+          if [[ $is_release == true && ( $is_prerelease == false || $tag == *-rc.* ) ]]; then
+            dependency_excludes="prerelease, draft"
+          fi
+          echo "dependency_excludes=$dependency_excludes" | tee -a $GITHUB_OUTPUT
+
           echo tag=$tag | tee -a $GITHUB_OUTPUT
           echo is_release=$is_release | tee -a $GITHUB_OUTPUT
           echo is_prerelease=$is_prerelease | tee -a $GITHUB_OUTPUT
@@ -112,14 +118,14 @@ jobs:
         uses: step-security/github-action-get-latest-release@v0.8.2
         with:
           repository: MaaXYZ/MaaFramework
-          excludes: "draft"
+          excludes: ${{ steps.set_tag.outputs.dependency_excludes }}
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - id: mxu-latest-release
         uses: step-security/github-action-get-latest-release@v0.8.2
         with:
           repository: MistEO/MXU
-          excludes: ${{ (steps.set_tag.outputs.is_release == 'true' && steps.set_tag.outputs.is_prerelease == 'false') && 'prerelease, draft' || 'draft' }}
+          excludes: ${{ steps.set_tag.outputs.dependency_excludes }}
           token: ${{ secrets.GITHUB_TOKEN }}
 
       # 校验 MaaUtils submodule 是否落后/分叉于本次构建所用 maafw 版锁定的 commit，
