@@ -82,7 +82,7 @@
 
 🔍 找不到交互点时，按固定绕圈路径微调位置并反复识别目标节点。任一 `wait_nodes` 命中即返回成功；走完整圈仍未命中或任务 Stopping 时返回失败。**起点先识别一次**，未命中后再进入「移动 → 等待 → 识别」循环。
 
-底层通过 `__CharacterControllerAxisLongPress*Action` 执行单步移动：默认资源为 WASD `LongPressKey`；ADB 资源覆盖为虚拟摇杆 `LongPress`（见上文 IMPORTANT）。
+底层通过 `__CharacterControllerAxisLongPress*Action` 执行单步移动：默认资源为 WASD `LongPressKey`，按键可在全局改键选项 `KeymapMove`（`assets/tasks/setting/Keymap.json`）中修改；ADB 资源覆盖为虚拟摇杆 `LongPress`（见上文 IMPORTANT）。
 
 #### 节点参数
 

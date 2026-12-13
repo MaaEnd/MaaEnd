@@ -82,7 +82,7 @@ Each time it is called, one of the following logics is executed based on the cur
 
 🔍 When an interact point cannot be found, walks a fixed circle path to fine-tune position and repeatedly recognizes target nodes. Returns success if any `wait_nodes` hits; returns failure after the full path with no hit, or when the task is Stopping. **Recognizes once at the starting position first**; if that misses, it enters the move → wait → recognize loop.
 
-Each step runs `__CharacterControllerAxisLongPress*Action`: default resource uses WASD `LongPressKey`; the ADB resource remaps them to virtual-joystick `LongPress` (see IMPORTANT above).
+Each step runs `__CharacterControllerAxisLongPress*Action`: default resource uses WASD `LongPressKey`, and the keys can be rebound in the global key option `KeymapMove` (`assets/tasks/setting/Keymap.json`); the ADB resource remaps them to virtual-joystick `LongPress` (see IMPORTANT above).
 
 #### Node Parameters
 

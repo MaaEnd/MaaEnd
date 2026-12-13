@@ -168,11 +168,88 @@
                     "key": "{KeymapFightSwitchOperator4.primary}"
                 }
             }
+        },
+        "KeymapMove": {
+            "type": "hotkey",
+            "label": "$option.KeymapMove.label",
+            "hotkeys": [
+                {
+                    "name": "KeymapMoveForward",
+                    "label": "$option.KeymapMove.inputs.KeymapMoveForward.label",
+                    "default": "W"
+                },
+                {
+                    "name": "KeymapMoveBackward",
+                    "label": "$option.KeymapMove.inputs.KeymapMoveBackward.label",
+                    "default": "S"
+                },
+                {
+                    "name": "KeymapMoveLeft",
+                    "label": "$option.KeymapMove.inputs.KeymapMoveLeft.label",
+                    "default": "A"
+                },
+                {
+                    "name": "KeymapMoveRight",
+                    "label": "$option.KeymapMove.inputs.KeymapMoveRight.label",
+                    "default": "D"
+                }
+            ],
+            "pipeline_override": {
+                "__CharacterControllerAxisLongPressForwardAction": {
+                    "key": "{KeymapMoveForward.primary}"
+                },
+                "__CharacterControllerAxisLongPressBackwardAction": {
+                    "key": "{KeymapMoveBackward.primary}"
+                },
+                "__CharacterControllerAxisLongPressLeftAction": {
+                    "key": "{KeymapMoveLeft.primary}"
+                },
+                "__CharacterControllerAxisLongPressRightAction": {
+                    "key": "{KeymapMoveRight.primary}"
+                },
+                "__AutoFightActionMoveForwardKeyDown": {
+                    "key": "{KeymapMoveForward.primary}"
+                },
+                "__AutoFightActionMoveForwardKeyUp": {
+                    "key": "{KeymapMoveForward.primary}"
+                },
+                "__AutoFightActionMoveBackKeyDown": {
+                    "key": "{KeymapMoveBackward.primary}"
+                },
+                "__AutoFightActionMoveBackKeyUp": {
+                    "key": "{KeymapMoveBackward.primary}"
+                },
+                "__AutoFightActionMoveLeftKeyDown": {
+                    "key": "{KeymapMoveLeft.primary}"
+                },
+                "__AutoFightActionMoveLeftKeyUp": {
+                    "key": "{KeymapMoveLeft.primary}"
+                },
+                "__AutoFightActionMoveRightKeyDown": {
+                    "key": "{KeymapMoveRight.primary}"
+                },
+                "__AutoFightActionMoveRightKeyUp": {
+                    "key": "{KeymapMoveRight.primary}"
+                },
+                "GiftOperatorMoveResetForward": {
+                    "key": "{KeymapMoveForward.primary}"
+                },
+                "GiftOperatorMoveResetBackward": {
+                    "key": "{KeymapMoveBackward.primary}"
+                },
+                "GiftOperatorMoveBackward": {
+                    "key": "{KeymapMoveBackward.primary}"
+                },
+                "GiftOperatorBack": {
+                    "key": "{KeymapMoveBackward.primary}"
+                }
+            }
         }
     },
     "global_option": [
         "KeymapGeneral",
-        "KeymapFight"
+        "KeymapFight",
+        "KeymapMove"
     ],
     "setting": [
         {
@@ -181,7 +258,8 @@
             "description": "$option.Keymap.description",
             "option": [
                 "KeymapGeneral",
-                "KeymapFight"
+                "KeymapFight",
+                "KeymapMove"
             ],
             "default_expand": false
         }
