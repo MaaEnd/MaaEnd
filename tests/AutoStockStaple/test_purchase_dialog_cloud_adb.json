@@ -1,0 +1,51 @@
+{
+    "configs": {
+        "name": "购买稳定物资-云安卓购买弹窗价格与数量识别",
+        "resource": "官服",
+        "controller": "CloudADB",
+        "imageRoot": "AutoStockStaple"
+    },
+    "cases": [
+        {
+            "name": "武陵精锻助剂选满 20 件，总计支付 6000000",
+            "image": "武陵_精锻助剂_20.png",
+            "hits": [
+                "AutoStockStapleBalance",
+                "AutoStockStapleDiscountTag",
+                {
+                    "node": "AutoStockStapleUnitPrice",
+                    "box": [
+                        1034,
+                        210,
+                        88,
+                        21
+                    ]
+                },
+                "AutoStockStapleSelectedQuantity",
+                "AutoStockStapleTotalPayment",
+                "AutoStockStapleGoodsCountValidate",
+                "AutoStockStapleSliderMaximum"
+            ]
+        },
+        {
+            "name": "二色环流灯持有量为 0，原价 12000000，无滑条",
+            "image": "武陵_二色环流灯_1.png",
+            "hits": [
+                "AutoStockStapleBalance",
+                {
+                    "node": "AutoStockStapleUnitPrice",
+                    "box": [
+                        1086,
+                        205,
+                        121,
+                        30
+                    ]
+                },
+                "AutoStockStapleSelectedQuantity",
+                "AutoStockStapleTotalPayment",
+                "AutoStockStapleGoodsCountValidate",
+                "AutoStockStapleCheckSliding"
+            ]
+        }
+    ]
+}
