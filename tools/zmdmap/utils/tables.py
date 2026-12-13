@@ -820,8 +820,6 @@ class DungeonRow(msgspec.Struct, frozen=True, rename="camel"):
     reward_id: str = ""
     custom_reward_id: str = ""
     hunter_mode_reward_id: str = ""
-    first_pass_reward_id: str = ""
-    extra_reward_id: str = ""
 
 
 class RewardRow(msgspec.Struct, frozen=True, rename="camel"):

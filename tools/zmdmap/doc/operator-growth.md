@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | `version`、`sha256` | 客户端版本与数据构建号、原始数据的内容指纹 | `zmdmap generate` |
 | `stages[stage_id]` | 所有干员共用的培养目标 | `ForesightGrowthStageTable` |
-| `level_up[current_level]` | 干员从当前等级升一级的 `{ exp, gold }`，单位为经验点、折金票 | `CharLevelUpTable`，去掉满级哨兵行 |
+| `level_up[current_level]` | 干员从当前等级升一级的 `{ exp, gold }`，单位为经验点、折金票 | `CharLevelUpTable`，过滤 `exp == -1` 或 `gold < 0` 的占位行后检查等级连续性 |
 | `experience.level_bands` | 经验类型对应的目标等级范围，两端均包含 | `CharBreakTable.maxLevel`、`expType`，合并相邻同类型区间 |
 | `experience.cards_by_exp_type[exp_type][item_id]` | 单张经验卡提供的经验点数 | `ExpItemDataMap.expType`、`expGain` |
 | `operators[char_id]` | 干员身份、培养明细和按档累计的材料 | `CharacterTable`、`CharGrowthTable` 或 `ForesightCharGrowthTable` |
@@ -107,7 +107,7 @@ function showGrowth(data, charId, stageId) {
 | `levels[].count` | 当前物品的单次固定产量。仅概率掉落或狩猎表用零占位时为 `null`，不能用来计算次数。 |
 | `levels[].via_exp_group` | 仅匹配到同类替代经验卡时为 `true`，当前物品产量为 `0`。干员经验按 `ExpItemDataMap.expType` 分组，武器经验按 `WeaponExpItemTable` 单独分组。 |
 
-`ItemTable.obtainWayIds` 指向 `SystemJumpTable` 的跳转记录。只解析 `DungeonEntry` 的 `phaseArgs`，以 `dungeonSeriesId` 查系列，指定 `dungeonId` 时只取该关。再根据 `DungeonTable` 引用的 `RewardTable` 核实掉落，过滤同系列中不产出该物品的选项。常规奖励未匹配时，依次选择狩猎、首通、额外奖励中的首个匹配项，避免将首通奖励当成狩猎产量。
+`ItemTable.obtainWayIds` 指向 `SystemJumpTable` 的跳转记录。只解析 `DungeonEntry` 的 `phaseArgs`，以 `dungeonSeriesId` 查系列，指定 `dungeonId` 时只取该关。再根据 `DungeonTable` 引用的 `RewardTable` 核实掉落，过滤同系列中不产出该物品的选项。优先匹配常规奖励，未匹配时只查狩猎奖励 `hunterModeRewardId`。首通和额外奖励不计入可重复刷取的来源。
 
 客户端 `DungeonRewardSelectPopupCtrl` 依次把 `rewardId`、`customRewardId` 绑定到 A、B 两个槽位。不要按奖励 ID 尾缀推断。以协议圆盘为例，三级 A 产出 20 个，四级 A 产出 27 个，五级 B 产出 34 个。五级 B 对应的奖励 ID 实际是 `reward_dung01_charbreak05_A`。
 

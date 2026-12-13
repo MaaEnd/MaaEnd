@@ -96,14 +96,10 @@ def _choices(dungeon: DungeonRow, rewards: dict[str, RewardRow], item: str, elig
             options.append({"stamina": dungeon.cost_stamina, **drop})
     if options:
         return options
-    # 同关只展示一次，优先使用可重复狩猎的消耗和产量，避免把首通数量当成每次产量。
-    for key, hunting in (
-        (dungeon.hunter_mode_reward_id, True),
-        (dungeon.first_pass_reward_id, False),
-        (dungeon.extra_reward_id, False),
-    ):
-        if key and (drop := _drops(_require(rewards, key, "RewardTable"), item, eligible, hunting)):
-            return [{"stamina": dungeon.hunter_mode_cost_stamina if hunting else dungeon.cost_stamina, **drop}]
+    # 常规奖励未命中时只查狩猎，首通和额外奖励不计入可重复刷取的产量。
+    key = dungeon.hunter_mode_reward_id
+    if key and (drop := _drops(_require(rewards, key, "RewardTable"), item, eligible, True)):
+        return [{"stamina": dungeon.hunter_mode_cost_stamina, **drop}]
     return []
 
 

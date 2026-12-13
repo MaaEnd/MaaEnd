@@ -60,7 +60,7 @@ def level_experience(
     target_types: dict[int, str] = {}
     cap = 1
     for row in sorted(break_rows.values(), key=lambda row: row.max_level):
-        if row.max_level <= cap or not row.exp_type:
+        if not cap < row.max_level <= max_level or not row.exp_type:
             raise DatasetError(f"CharBreakTable 的等级或经验类型无效：{row}")
         for target in range(cap + 1, row.max_level + 1):
             target_types[target] = row.exp_type
@@ -102,7 +102,7 @@ class OperatorGrowth(Dataset):
         level_up = {
             level: {"exp": row.exp, "gold": row.gold}
             for level, row in sorted(level_rows.items(), key=lambda pair: int(pair[0]))
-            if row.exp != -1
+            if row.exp != -1 and row.gold >= 0
         }
         max_level = len(level_up) + 1
         if not level_up or set(level_up) != {str(level) for level in range(1, max_level)}:
