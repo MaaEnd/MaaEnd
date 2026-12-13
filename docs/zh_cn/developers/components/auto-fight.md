@@ -70,7 +70,7 @@
 ### 已实现内容
 
 - **动作队列结构**：`fightAction` 包含 `executeAt`（执行时间）与 `action`（动作类型，干员编号已编入类型，如 `ActionSkill1`–`ActionSkill4`）。队列按 `executeAt` 排序，每帧末尾由 `drainActionQueue` 取出已到期的动作，依次 `RunAction` 对应的 `__AutoFightAction*` 节点。
-- **动作类型**：锁定目标、连携（E 键）、战技（1–4 键）、终结技（长按 1–4 键）、闪避、切换干员（F1–F4）、向前/后/左/右冲刺（WASD + 闪避）、等待 1 秒，以及 ADB 下的普攻补按；连携、战技与终结技、切换干员的按键可在全局改键选项 `KeymapFight`（`assets/tasks/setting/Keymap.json`）中修改。普攻不入队：开启 `enable_attack` 时整场按住（`__AutoFightActionAttackTouchDown`），结束时松开。
+- **动作类型**：锁定目标、连携（E 键）、战技（1–4 键）、终结技（长按 1–4 键）、闪避、切换干员（F1–F4）、向前/后/左/右冲刺（WASD + 闪避）、等待 1 秒，以及 ADB 下的普攻补按；连携、战技与终结技、切换干员的按键可在全局改键选项 `KeymapFight`（`assets/tasks/setting/Keymap.json`）中修改，冲刺方向键可在 `KeymapMove` 中修改。普攻不入队：开启 `enable_attack` 时整场按住（`__AutoFightActionAttackTouchDown`），结束时松开。
 - **入队逻辑**（在 `AutoFightMainAction` 的循环内，每帧依次判断）：
     - 开启 `enable_dodge` 且识别到敌人攻击 → 入队「闪避」，`executeAt = now + 1ms`；`enable_dodge_compat` 为 `true` 时忽略中心落在画面中部的攻击提示，地面攻击仍会闪避。
     - 开启 `enable_lock_target` 时：未锁定敌人则战斗开始时先锁定一次，之后未锁定满 3 秒再次锁定、满 6 秒朝敌人所在方向冲刺（无方向提示时向前）后锁定、满 9 秒重新计时；已锁定但 5 秒内没有闪避或冲刺则向前冲刺一次，防止敌人跑远。关闭时，下文「已锁定敌人」的条件视为始终满足。
