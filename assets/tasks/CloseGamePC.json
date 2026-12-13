@@ -62,6 +62,7 @@
                     "name": "Yes",
                     "option": [
                         "CloseGamePCGameSettingRegion",
+                        "CloseGamePCMasterVolume",
                         "CloseGamePCGameSettingLanguage",
                         "CloseGamePCGameSettingDisplayType",
                         "CloseGamePCGameSettingGraphicsQuality",
@@ -96,9 +97,6 @@
                 {
                     "name": "CN",
                     "label": "$option.GameSettingRegion.cases.CN.label",
-                    "option": [
-                        "CloseGamePCMasterVolume"
-                    ],
                     "pipeline_override": {
                         "CloseGamePC": {
                             "attach": {
