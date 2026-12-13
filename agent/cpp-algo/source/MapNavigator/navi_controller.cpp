@@ -156,7 +156,7 @@ bool RunNavigation(NavProcessState* process, ZiplineOutcome* zipline_outcome, Ma
 
     NaviParam param = requested_param;
 
-    InputBackend input_backend = OpenInputBackend(MaaTaskerGetController(MaaContextGetTasker(context)));
+    InputBackend input_backend = OpenInputBackend(context);
 
     // 异常退出也须恢复按键和鼠标锁定、松开摇杆
     struct CloseInputBackendOnExit

@@ -242,6 +242,18 @@
                 },
                 "GiftOperatorBack": {
                     "key": "{KeymapMoveBackward.primary}"
+                },
+                "MapNavigatorMoveForwardKey": {
+                    "key": "{KeymapMoveForward.primary}"
+                },
+                "MapNavigatorMoveBackwardKey": {
+                    "key": "{KeymapMoveBackward.primary}"
+                },
+                "MapNavigatorMoveLeftKey": {
+                    "key": "{KeymapMoveLeft.primary}"
+                },
+                "MapNavigatorMoveRightKey": {
+                    "key": "{KeymapMoveRight.primary}"
                 }
             }
         }
