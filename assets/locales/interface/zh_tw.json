@@ -2986,6 +2986,7 @@
     "task.ResourceRecycleStation.focus.WulingStart": "開始收取武陵資源回收站",
     "task.ResourceRecycleStation.label": "🦉資源回收站",
     "task.SanityExtractor.description": "在貴重品庫使用理智萃取器，把理智保存為理智精粹藥劑",
+    "task.SanityExtractor.focus.carried_full": "攜帶的理智精粹藥劑已達上限，結束萃取",
     "task.SanityExtractor.focus.confirm_failed": "已點擊但無法確認選中物品為理智萃取器，終止任務",
     "task.SanityExtractor.focus.inject_failed": "萃取介面辨識失敗，正在嘗試關閉面板",
     "task.SanityExtractor.focus.no_item": "未找到理智萃取器",

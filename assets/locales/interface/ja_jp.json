@@ -2986,6 +2986,7 @@
     "task.ResourceRecycleStation.focus.WulingStart": "武陵の資源回収ステーションを収集中",
     "task.ResourceRecycleStation.label": "🦉資源回収ステーション",
     "task.SanityExtractor.description": "貴重品庫で理性抽出器を使い、理性を精粋理性回復剤として保存します",
+    "task.SanityExtractor.focus.carried_full": "携帯中の精粋理性回復剤が上限に達したため、抽出を終了します",
     "task.SanityExtractor.focus.confirm_failed": "クリックしましたが、選択したアイテムが理性抽出器であると確認できないため、タスクを終了します",
     "task.SanityExtractor.focus.inject_failed": "抽出画面の認識に失敗しました。画面を閉じようとしています",
     "task.SanityExtractor.focus.no_item": "理性抽出器が見つかりません",
