@@ -164,9 +164,9 @@ func Run(args []string) bool {
 			log.Info().
 				Str("component", component).
 				Msg("game settings applied")
-			if err := gamesetting.ApplyMasterVolume(info.settingRegion, opts.MasterVolume); err != nil {
-				log.Warn().Err(err).Str("component", component).Msg("failed to apply game master volume")
-			}
+		}
+		if err := gamesetting.ApplyMasterVolume(info.settingRegion, opts.MasterVolume); err != nil {
+			log.Warn().Err(err).Str("component", component).Msg("failed to apply game master volume")
 		}
 	} else {
 		log.Info().
