@@ -1,6 +1,6 @@
 ---
 name: environment-monitoring-add-route
-description: "新增、补全或改写 MaaEnd EnvironmentMonitoring 环境监测观察点路线配置。凡是用户要求适配 environment_monitoring 新观察点、补充 routes.json、配置传送后直拍、填写 NavZoneId / NavAssert / NavPath、配置 Heading / Replace，或重新生成环境监测 Pipeline 时都应使用。会先同步 zmdmap 精简游戏数据和 metadata-only 条目，按 MissionId 原位更新，验证传送点与路线字段，并自动同步五语言失败提示。"
+description: "新增、补全或改写 MaaEnd EnvironmentMonitoring 环境监测观察点路线配置。凡是用户要求适配 environment_monitoring 新观察点、补充 routes.json、配置传送后直拍、填写 NavZoneId / NavAssert / NavPath、配置 Heading / Replace，或重新生成环境监测 Pipeline 时都应使用。需要时同步环境监测精简数据和 metadata-only 条目，按 MissionId 原位更新，验证传送点与路线字段，并自动同步五语言失败提示。"
 argument-hint: "可选：观察点名称，以及录制好的 EnterMap、NavZoneId、NavAssert、NavPath 等路线数据"
 ---
 
@@ -80,10 +80,10 @@ argument-hint: "可选：观察点名称，以及录制好的 EnterMap、NavZone
 
 ### 1. 同步数据并列出待适配条目
 
-在仓库根目录运行：
+查看已有 `tools/zmdmap/data/environment_monitoring.json` 是否能覆盖目标任务。需要刷新数据和元数据时，在仓库根目录运行：
 
 ```bash
-pnpm fetch:zmdmap
+pnpm fetch:zmdmap --only environment_monitoring
 node tools/pipeline-generate/EnvironmentMonitoring/generator/sync-routes.mjs
 node .agents/skills/environment-monitoring-add-route/check_missing.mjs
 ```
@@ -98,7 +98,7 @@ node .agents/skills/environment-monitoring-add-route/check_missing.mjs
 
 ### 2. 收集真实路线数据
 
-用户没有一次性提供全部数据时，每次只询问一个字段，按以下顺序进行：
+从用户提供的录制、现有路线和观察点信息中核对下列适用字段。只询问缺少且会影响当前路线的证据，可以一次列出：
 
 1. 传送入口：真实 `EnterMap`，或已实测任务地图支持的 `QuickTeleport: true`
 2. 路线方式：已实测可传送后直拍，或 `NavPath`
@@ -155,14 +155,7 @@ pnpm exec maa-pipeline-generate
 pnpm exec maa-pipeline-generate --config terminals-config.json
 ```
 
-随后运行：
-
-```bash
-node .agents/skills/environment-monitoring-add-route/check_missing.mjs
-pnpm format
-pnpm check
-pnpm test
-```
+运行 `node .agents/skills/environment-monitoring-add-route/check_missing.mjs` 并核对目标生成 diff。仅格式化本次改动的 JSON；全量 `pnpm check` / `pnpm test` 按根 `AGENTS.md` 的验证约定执行。
 
 检查：
 
@@ -171,7 +164,7 @@ pnpm test
 - `EnterMap`、`NavPath`、可选的 `FightAfterMove`、普通传送的 `NavZoneId` / `NavAssert` 和方向仍与用户提供的数据一致；
 - 生成目录包含对应 `{Station}/{Id}.json`，终端列表已接线；
 - 五语言存在对应 `.failed`，且已有人工文案未被覆盖；
-- `git diff` 只包含预期的 routes、生成 Pipeline、locale 和文档变更；格式化命令产生的无关改动应排除。
+- `git diff` 只包含预期的 routes、生成 Pipeline、locale 和文档变更。
 
 ## 交付说明
 

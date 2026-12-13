@@ -8,8 +8,8 @@ description: MaaEnd Pipeline JSON 编写指南。基于 MaaFramework Pipeline �
 ## 核心原则
 
 1. **状态驱动**：遵循"识别 → 操作 → 识别"循环。每次操作必须基于识别结果，禁止假设操作后画面状态。
-2. **高命中率**：扩充 `next` 列表，覆盖当前操作后所有可能画面，力争一次截图命中。
-3. **避免硬延迟**：尽量不用 `pre_delay` / `post_delay` / `timeout`，优先通过增加中间识别节点解决；只在必须等画面稳定时才用 `pre_wait_freezes` / `post_wait_freezes`。当确实不需要延迟时，要在节点上显式将 `rate_limit` / `pre_delay` / `post_delay` 设为 0（协议默认 `rate_limit=1000ms`、`pre_delay/post_delay=200ms`，省略字段会引入隐式等待；仓库的 `tools/add_node_defaults.py` 会为 Common 节点补齐这些 0 值字段）。
+2. **高命中率**：让 `next` 覆盖这一步有证据的正常去向和可处理的阻塞画面，力争一次截图命中。不要预加不相关的全局兜底。
+3. **避免硬延迟**：避免盲加或延长 `pre_delay` / `post_delay` / `timeout`，优先通过识别实际中间状态解决；只在必须等画面稳定时才用 `pre_wait_freezes` / `post_wait_freezes`。当确实不需要延迟时，要在节点上显式将 `rate_limit` / `pre_delay` / `post_delay` 设为 0（协议默认 `rate_limit=1000ms`、`pre_delay/post_delay=200ms`，省略字段会引入隐式等待；仓库的 `tools/add_node_defaults.py` 会为 Common 节点补齐这些 0 值字段）。
 4. **720p 基准**：所有坐标、ROI、图片必须基于 **1280×720**。
 5. **格式化**：JSON 遵循 `.prettierrc`（4 空格缩进，数组元素换行）。
 
@@ -145,7 +145,7 @@ MaaEnd 使用 v2 格式，recognition 和 action 放入二级字典：
 | `Click` | 点击 | `target`, `target_offset` |
 | `LongPress` | 长按 | `target`, `duration` |
 | `Swipe` | 滑动 | `begin`, `end`, `duration` |
-| `Scroll` | 滚轮（仅Win32） | `target`, `dx`, `dy` |
+| `Scroll` | 滚轮（需控制器支持） | `target`, `dx`, `dy` |
 | `ClickKey` | 按键 | `key`（虚拟键码） |
 | `InputText` | 输入文本 | `input_text` |
 | `StartApp` / `StopApp` | 启停应用 | `package` |
@@ -159,15 +159,15 @@ MaaEnd 使用 v2 格式，recognition 和 action 放入二级字典：
 
 ### next 列表
 
-按序识别，首个命中的节点执行其 action 后成为当前节点。`next` 为空或全部超时则任务结束。
+按序循环识别，首个命中的节点成为当前节点并执行其 action。`next` 为空时正常收尾（有待执行的 `[JumpBack]` 则先回跳）；非空但未命中且超时，先进入当前节点的 `on_error`。
 
 ### on_error
 
-识别超时或动作失败时执行的节点列表。
+当前节点的动作失败或其 `next` 识别超时后，尝试该节点的 `on_error`，未恢复则失败。候选节点自己还没识别到时，应调整前驱节点的 `timeout` 和 `on_error`，不是未命中的候选。
 
 ### Node Attributes（节点属性）
 
-**`[JumpBack]`**：命中后执行完该节点链，自动返回父节点继续识别 next。适用于处理弹窗、加载等中断场景。
+**`[JumpBack]`**：子链正常收尾后，返回父节点从头识别 `next`。错误未恢复时不回跳；可用于实际存在的弹窗或加载分支。
 
 ```jsonc
 "next": [
@@ -290,7 +290,7 @@ MaaEnd 使用 v2 格式，recognition 和 action 放入二级字典：
 
 - [ ] 字段名拼写正确、类型合法（核对 Pipeline 协议）
 - [ ] 无不必要的 `pre_delay` / `post_delay` / `timeout`
-- [ ] `next` 列表覆盖所有可能画面，含弹窗/加载/异常
+- [ ] `next` 覆盖本步骤相关、有证据的去向与阻塞画面
 - [ ] 每次点击后有识别验证，不假设操作后状态
 - [ ] ROI / target 坐标基于 1280×720
 - [ ] JSON 格式化符合 `.prettierrc`
