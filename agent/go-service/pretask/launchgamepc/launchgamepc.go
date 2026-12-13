@@ -14,6 +14,7 @@ import (
 
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/fsutil"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/gamesetting"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/openurl"
 	"github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/MaaXYZ/maa-framework-go/v4/controller/win32"
 	"github.com/bytedance/sonic"
@@ -415,17 +416,16 @@ func startLauncher(installDir string) error {
 	return cmd.Process.Release()
 }
 
-// openLaunchURL 交给系统的协议处理程序打开链接；不经过 cmd，避免 & 被解析。
+// openLaunchURL 交给系统的协议处理程序打开链接。
 func openLaunchURL(url string) error {
-	cmd := exec.Command("rundll32", "url.dll,FileProtocolHandler", url)
-	if err := cmd.Start(); err != nil {
+	if err := openurl.Open(url); err != nil {
 		return err
 	}
 	log.Info().
 		Str("component", component).
 		Str("url", url).
 		Msg("launch url opened")
-	return cmd.Process.Release()
+	return nil
 }
 
 func initMaa() error {
