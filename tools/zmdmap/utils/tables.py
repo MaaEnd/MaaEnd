@@ -71,6 +71,8 @@ class ItemRow(msgspec.Struct, frozen=True, rename="camel"):
     """页签内的排序"""
     sort_id2: int = 0
     """次级排序，sortId1 相同时再比它"""
+    obtain_way_ids: list[str] = msgspec.field(default_factory=list[str])
+    """获取途径，关联 SystemJumpTable。"""
 
 
 class InnItemRow(msgspec.Struct, frozen=True, rename="camel"):
@@ -639,23 +641,37 @@ class DomainDepotDeliverItemTypeRow(msgspec.Struct, frozen=True, rename="camel")
 # ── 干员培养 ────────────────────────────────────────────────────────────────
 
 
-class GrowthNode(msgspec.Struct, frozen=True, rename="camel"):
-    """``CharGrowthTable`` 里的一个培养节点。
+class TalentNodeInfo(msgspec.Struct, frozen=True, rename="camel"):
+    """属性、被动或基建节点内的解锁条件。"""
 
-    ``node_type`` 有两种写法：1–5 的整数，或名字（``CharBreak`` 等）；两种都收，统一由
-    :func:`tools.zmdmap.datasets.operator_growth.node_type` 转成数字再比较。
-    """
+    break_stage: int = -1
+
+
+class GrowthNode(msgspec.Struct, frozen=True, rename="camel"):
+    """``CharGrowthTable`` 的培养节点，``nodeType`` 可为整数或枚举名。"""
 
     node_id: str = ""
     """节点 id，如 charBreak20"""
     node_type: str | int = 0
-    """节点类型：1 突破 / 2 装备档位突破 / 3 潜能 / 4 被动 / 5 基建，有的版本写名字"""
+    """节点类型：1 突破 / 2 装备档位突破 / 3 属性 / 4 被动 / 5 基建，有的版本写名字"""
     break_stage: int = 0
     """突破阶段"""
     equip_tier_limit: int = 0
     """这一阶段解锁的装备档位"""
     required_item: list[ItemStack] = msgspec.field(default_factory=list[ItemStack], name="requiredItem")
     """消耗的素材"""
+
+    attribute_node_info: TalentNodeInfo | None = None
+    passive_skill_node_info: TalentNodeInfo | None = None
+    factory_skill_node_info: TalentNodeInfo | None = None
+
+
+class CharSkillGroup(msgspec.Struct, frozen=True, rename="camel"):
+    """``CharGrowthTable.skillGroupMap`` 的技能组名称与类型。"""
+
+    skill_group_id: str = ""
+    skill_group_type: str = ""
+    name: TextRef = TextRef()
 
 
 class SkillLevelUp(msgspec.Struct, frozen=True, rename="camel"):
@@ -677,9 +693,77 @@ class CharGrowthRow(msgspec.Struct, frozen=True, rename="camel"):
     char_break_cost_map: dict[str, GrowthNode] = msgspec.field(default_factory=dict[str, GrowthNode])
     """突破与装备档位节点，key 是节点 id"""
     talent_node_map: dict[str, GrowthNode] = msgspec.field(default_factory=dict[str, GrowthNode])
-    """天赋节点（潜能 / 被动 / 基建），key 是节点 id"""
+    """天赋树节点（含突破、装备、属性、被动、基建），key 是节点 id"""
     skill_level_up: list[SkillLevelUp] = msgspec.field(default_factory=list[SkillLevelUp])
     """技能逐级消耗"""
+
+    skill_group_map: dict[str, CharSkillGroup] = msgspec.field(default_factory=dict[str, CharSkillGroup])
+
+
+class CharBreakRow(msgspec.Struct, frozen=True, rename="camel"):
+    """``CharBreakTable`` 的一行，每个等级上限对应一种经验。"""
+
+    max_level: int = 0
+    exp_type: str = ""
+
+
+class ExpItemRow(msgspec.Struct, frozen=True, rename="camel"):
+    """``ExpItemDataMap`` 的一行，经验卡的经验类型和单张点数。"""
+
+    exp_type: str = ""
+    exp_gain: int = 0
+
+
+class ForesightGrowthStageRow(msgspec.Struct, frozen=True, rename="camel"):
+    """``ForesightGrowthStageTable`` 的公共培养期望。"""
+
+    stage_id: int = 0
+    name: TextRef = TextRef()
+    level: int = 0
+    break_stage: int = 0
+    skill_level: list[int] = msgspec.field(default_factory=list[int])
+    contain_talent: bool = False
+    weapon_level: int = 0
+
+
+class ForesightStageMaterials(msgspec.Struct, frozen=True, rename="camel"):
+    """前瞻培养总览一档的原始物品 ID 和数量平行数组。"""
+
+    stage_id: int = 0
+    up_adv_ids: list[str] = msgspec.field(default_factory=list[str])
+    up_adv_cnt: list[int] = msgspec.field(default_factory=list[int])
+    up_col_ids: list[str] = msgspec.field(default_factory=list[str])
+    up_col_cnt: list[int] = msgspec.field(default_factory=list[int])
+    up_exp_ids: list[str] = msgspec.field(default_factory=list[str])
+    up_exp_cnt: list[int] = msgspec.field(default_factory=list[int])
+    up_gold_ids: list[str] = msgspec.field(default_factory=list[str])
+    up_gold_cnt: list[int] = msgspec.field(default_factory=list[int])
+    up_pre_ids: list[str] = msgspec.field(default_factory=list[str])
+    up_pre_cnt: list[int] = msgspec.field(default_factory=list[int])
+    sk_col_ids: list[str] = msgspec.field(default_factory=list[str])
+    sk_col_cnt: list[int] = msgspec.field(default_factory=list[int])
+    sk_gold_ids: list[str] = msgspec.field(default_factory=list[str])
+    sk_gold_cnt: list[int] = msgspec.field(default_factory=list[int])
+    sk_nur_ids: list[str] = msgspec.field(default_factory=list[str])
+    sk_nur_cnt: list[int] = msgspec.field(default_factory=list[int])
+    sk_pre_itm_ids: list[str] = msgspec.field(default_factory=list[str])
+    sk_pre_itm_cnt: list[int] = msgspec.field(default_factory=list[int])
+    sk_pre_mat_ids: list[str] = msgspec.field(default_factory=list[str])
+    sk_pre_mat_cnt: list[int] = msgspec.field(default_factory=list[int])
+
+
+class ForesightCharGrowthRow(msgspec.Struct, frozen=True, rename="camel"):
+    """``ForesightCharGrowthTable`` 的一行，含身份及各档累计消耗。"""
+
+    char_id: str = ""
+    name: TextRef = TextRef()
+    rarity: int = 0
+    profession: str = ""
+    char_type_id: str = ""
+    is_replica: bool = False
+    stage_materials: dict[str, ForesightStageMaterials] = msgspec.field(
+        default_factory=dict[str, ForesightStageMaterials]
+    )
 
 
 class CharLevelUpRow(msgspec.Struct, frozen=True, rename="camel"):
@@ -692,6 +776,52 @@ class CharLevelUpRow(msgspec.Struct, frozen=True, rename="camel"):
 
 
 # ── 奖励与商店 ──────────────────────────────────────────────────────────────
+
+
+class GrowthConfigRow(msgspec.Struct, frozen=True, rename="camel"):
+    """ForesightGrowthConfigTable 的培养材料分类使用物品 ID 列表。"""
+
+    string_list: list[str] = msgspec.field(default_factory=list[str])
+
+
+class WeaponExpItemRow(msgspec.Struct, frozen=True, rename="camel"):
+    exp_item_id: str = ""
+    item_exp: int = 0
+
+
+class SystemJumpRow(msgspec.Struct, frozen=True, rename="camel"):
+    phase_id: str = ""
+    phase_args: str = ""
+
+
+class DungeonEntryArgs(msgspec.Struct, frozen=True, rename="camel"):
+    """只有 DungeonEntry 的 phaseArgs 使用这一结构。"""
+
+    dungeon_series_id: str = ""
+    dungeon_id: str = ""
+
+
+class DungeonSeriesRow(msgspec.Struct, frozen=True, rename="camel"):
+    name: TextRef = TextRef()
+    game_category: str = ""
+    include_dungeon_ids: list[str] = msgspec.field(default_factory=list[str])
+
+
+class DungeonTypeRow(msgspec.Struct, frozen=True, rename="camel"):
+    enemy_info_title: TextRef = TextRef()
+
+
+class DungeonRow(msgspec.Struct, frozen=True, rename="camel"):
+    dungeon_series_id: str = ""
+    dungeon_name: TextRef = TextRef()
+    dungeon_level_desc: TextRef = TextRef()
+    cost_stamina: int = 0
+    hunter_mode_cost_stamina: int = 0
+    reward_id: str = ""
+    custom_reward_id: str = ""
+    hunter_mode_reward_id: str = ""
+    first_pass_reward_id: str = ""
+    extra_reward_id: str = ""
 
 
 class RewardRow(msgspec.Struct, frozen=True, rename="camel"):
