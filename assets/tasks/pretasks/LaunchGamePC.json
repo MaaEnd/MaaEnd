@@ -75,10 +75,10 @@
                     "name": "LauncherExe",
                     "label": "$option.LaunchGamePCLauncherExe.LauncherExe.label",
                     "default": "",
-                    "input_type": "file",
                     "pipeline_type": "string",
                     "verify": "^\"?.+[\\\\/][Ll]auncher\\.exe\"?$",
-                    "pattern_msg": "$option.LaunchGamePCLauncherExe.LauncherExe.pattern_msg"
+                    "pattern_msg": "$option.LaunchGamePCLauncherExe.LauncherExe.pattern_msg",
+                    "input_type": "file"
                 }
             ]
         },
@@ -94,7 +94,8 @@
                         "LaunchGamePCDisplayType",
                         "LaunchGamePCGraphicsQuality",
                         "LaunchGamePCFrameRate",
-                        "LaunchGamePCAutoHDR"
+                        "LaunchGamePCAutoHDR",
+                        "LaunchGamePCMasterVolume"
                     ]
                 },
                 {
@@ -258,6 +259,31 @@
                     "name": "Fps120",
                     "label": "$option.LaunchGamePCFrameRate.cases.Fps120.label"
                 }
+            ],
+            "default_case": "Unchanged"
+        },
+        "LaunchGamePCMasterVolume": {
+            "type": "select",
+            "label": "$option.GameSettingMasterVolume.label",
+            "cases": [
+                {
+                    "name": "Unchanged",
+                    "label": "$option.GameSettingMasterVolume.cases.Unchanged.label"
+                },
+                {
+                    "name": "0",
+                    "label": "$option.GameSettingMasterVolume.cases.0.label"
+                },
+                {"name": "1"},
+                {"name": "2"},
+                {"name": "3"},
+                {"name": "4"},
+                {"name": "5"},
+                {"name": "6"},
+                {"name": "7"},
+                {"name": "8"},
+                {"name": "9"},
+                {"name": "10"}
             ],
             "default_case": "Unchanged"
         },

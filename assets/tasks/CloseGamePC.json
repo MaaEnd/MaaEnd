@@ -96,6 +96,9 @@
                 {
                     "name": "CN",
                     "label": "$option.GameSettingRegion.cases.CN.label",
+                    "option": [
+                        "CloseGamePCMasterVolume"
+                    ],
                     "pipeline_override": {
                         "CloseGamePC": {
                             "attach": {
@@ -117,6 +120,33 @@
                 }
             ],
             "default_case": "CN"
+        },
+        "CloseGamePCMasterVolume": {
+            "type": "select",
+            "label": "$option.GameSettingMasterVolume.label",
+            "cases": [
+                {
+                    "name": "Unchanged",
+                    "label": "$option.GameSettingMasterVolume.cases.Unchanged.label",
+                    "pipeline_override": {"CloseGamePC": {"attach": {"MasterVolume": "Unchanged"}}}
+                },
+                {
+                    "name": "0",
+                    "label": "$option.GameSettingMasterVolume.cases.0.label",
+                    "pipeline_override": {"CloseGamePC": {"attach": {"MasterVolume": "0"}}}
+                },
+                {"name": "1", "pipeline_override": {"CloseGamePC": {"attach": {"MasterVolume": "1"}}}},
+                {"name": "2", "pipeline_override": {"CloseGamePC": {"attach": {"MasterVolume": "2"}}}},
+                {"name": "3", "pipeline_override": {"CloseGamePC": {"attach": {"MasterVolume": "3"}}}},
+                {"name": "4", "pipeline_override": {"CloseGamePC": {"attach": {"MasterVolume": "4"}}}},
+                {"name": "5", "pipeline_override": {"CloseGamePC": {"attach": {"MasterVolume": "5"}}}},
+                {"name": "6", "pipeline_override": {"CloseGamePC": {"attach": {"MasterVolume": "6"}}}},
+                {"name": "7", "pipeline_override": {"CloseGamePC": {"attach": {"MasterVolume": "7"}}}},
+                {"name": "8", "pipeline_override": {"CloseGamePC": {"attach": {"MasterVolume": "8"}}}},
+                {"name": "9", "pipeline_override": {"CloseGamePC": {"attach": {"MasterVolume": "9"}}}},
+                {"name": "10", "pipeline_override": {"CloseGamePC": {"attach": {"MasterVolume": "10"}}}}
+            ],
+            "default_case": "Unchanged"
         },
         "CloseGamePCGameSettingLanguage": {
             "type": "select",

@@ -34,6 +34,7 @@ type closeGameSettingParam struct {
 	GraphicsQuality        int             `json:"GraphicsQuality"`
 	FrameRate              int             `json:"FrameRate"`
 	AutoHDR                string          `json:"AutoHDR,omitempty"`
+	MasterVolume           string          `json:"MasterVolume,omitempty"`
 }
 
 func parseUint32FromRaw(raw json.RawMessage) (uint32, bool) {
@@ -104,6 +105,7 @@ func loadAttach(ctx *maa.Context, nodeName string) closeGameSettingParam {
 	if wrapper.Attach.FrameRate != 0 {
 		params.FrameRate = wrapper.Attach.FrameRate
 	}
+	params.MasterVolume = wrapper.Attach.MasterVolume
 	if wrapper.Attach.AutoHDR != "" {
 		params.AutoHDR = wrapper.Attach.AutoHDR
 	}
@@ -148,7 +150,8 @@ func (a *CloseGameAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	if !killByName(gameProcessName, false) {
 		return false
 	}
-	if !waitEndfieldExit(ctx, 5*time.Second) {
+	exited, ok := waitEndfieldExit(ctx, 5*time.Second)
+	if !ok {
 		return false
 	}
 
@@ -217,35 +220,39 @@ func (a *CloseGameAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 		Str("auto_hdr", params.AutoHDR).
 		Msg("CloseGameAction: applied game settings")
 
+	if exited {
+		if err := gamesetting.ApplyMasterVolume(params.GameSettingRegion, params.MasterVolume); err != nil {
+			log.Warn().Err(err).Msg("CloseGameAction: failed to apply game master volume")
+		}
+	}
 	return true
 }
 
-// waitEndfieldExit 轮询等待 Endfield.exe 退出；超时 5s，每秒检查 Stopping。
-// 返回 false 表示任务已要求停止，调用方应立即结束。
-func waitEndfieldExit(ctx *maa.Context, timeout time.Duration) bool {
+// waitEndfieldExit 返回是否确认游戏退出和任务是否应继续；超时仍保留既有设置流程。
+func waitEndfieldExit(ctx *maa.Context, timeout time.Duration) (exited, ok bool) {
 	const pollInterval = time.Second
 	deadline := time.Now().Add(timeout)
 
 	for {
 		if ctx != nil && ctx.GetTasker() != nil && ctx.GetTasker().Stopping() {
 			log.Info().Msg("CloseGameAction: task stopping while waiting for Endfield.exe exit")
-			return false
+			return false, false
 		}
 
 		running, err := isEndfieldRunning()
 		if err != nil {
 			log.Error().Err(err).Msg("CloseGameAction: failed to check Endfield.exe while waiting")
-			return false
+			return false, false
 		}
 		if !running {
 			log.Info().Msg("CloseGameAction: Endfield.exe exited")
-			return true
+			return true, true
 		}
 
 		remaining := time.Until(deadline)
 		if remaining <= 0 {
 			log.Warn().Dur("timeout", timeout).Msg("CloseGameAction: timed out waiting for Endfield.exe exit")
-			return true
+			return false, true
 		}
 
 		sleep := pollInterval
