@@ -26,6 +26,7 @@
 | [`iconrecognition`](#iconrecognition--iconqty) | IconRecognition 参数与 detail 的公共结构 | IMS（经 `iconqty`）、据点交易商品识别 |
 | [`iconqty`](#iconrecognition--iconqty) | 扫格 + 格内数量 OCR | IMS A2 / A3 |
 | [`gamesetting`](#gamesetting游戏设置注册表) | 读写游戏设置注册表、判定区服、定位启动器安装目录（仅 Windows） | `LaunchGamePC`、`CloseGamePC`、分辨率 / HDR 检查 |
+| [`openurl`](#openurl用默认程序打开链接) | 用系统默认程序打开网页或自定义协议链接，不依赖 PATH | `IntelArchiveShowInventoryAction`、`LaunchGamePC` |
 | [`parentwatch`](#parentwatch父进程监视) | 父进程退出则结束自身，避免孤儿 Agent | 仅 `main` 启动期 |
 
 ---
@@ -299,6 +300,14 @@ resource := fsutil.InstallPath("resource")
 
 详细协议与 Pipeline 用法见 [IconRecognition](./components/icon-recognition.md)、[IMS](./components/ims.md)。
 
+### `openurl`：用默认程序打开链接
+
+路径：`pkg/openurl/`
+
+`Open(url)` 交给系统默认的协议处理程序打开链接，只负责发起，不等待目标程序退出。Windows 上直接调用 `ShellExecuteW`，不经过 `cmd` / `rundll32`，所以 agent 进程的 `PATH` 异常时也能打开，链接里的 `&` 等字符也不会被命令行解析；macOS 用 `/usr/bin/open`，其他平台用 `xdg-open`。
+
+要打开链接时用本包，不要在业务侧自己 `exec.Command("cmd", "/c", "start", ...)`。
+
 ### `parentwatch`：父进程监视
 
 路径：`pkg/parentwatch/`
@@ -321,6 +330,7 @@ resource := fsutil.InstallPath("resource")
 | 读随包发布的 `data/`、`locales/` | `resource.ReadResource` / `fsutil.InstallPath` |
 | 决定日志 / 记录 / 导出文件写到哪 | `fsutil.UserDataPath` |
 | 写文件不留半截内容 | `fsutil.WriteFileAtomic` |
+| 用默认浏览器 / 协议处理程序打开链接 | `openurl.Open` |
 
 ## 相关文档
 
