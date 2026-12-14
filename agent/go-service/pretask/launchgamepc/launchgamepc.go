@@ -117,6 +117,7 @@ type launchGamePCOptions struct {
 	GraphicsQuality string `json:"LaunchGamePCGraphicsQuality"`
 	FrameRate       string `json:"LaunchGamePCFrameRate"`
 	AutoHDR         string `json:"LaunchGamePCAutoHDR"`
+	MasterVolume    string `json:"LaunchGamePCMasterVolume"`
 }
 
 // Run 对应 assets/tasks/pretasks/LaunchGamePC.json 的 pretask 入口。
@@ -163,6 +164,12 @@ func Run(args []string) bool {
 			log.Info().
 				Str("component", component).
 				Msg("game settings applied")
+		}
+		if err := gamesetting.ApplyMasterVolume(info.settingRegion, opts.MasterVolume); err != nil {
+			log.Error().
+				Err(err).
+				Str("component", component).
+				Msg("总音量设置失败，将继续启动游戏 / Failed to apply game master volume, continue launching")
 		}
 	} else {
 		log.Info().
