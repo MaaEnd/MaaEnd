@@ -38,7 +38,6 @@ const NAVIGATION_REASON_TEXT = Object.freeze({
   dig_context_missing: "缺少执行挖掘所需的 Pipeline 上下文",
   dig_dispatch_failed: "挖掘子任务派发失败",
   boat_unavailable: "竹筏不可用，绕开它后也无法重新规划剩余路线",
-  boat_missing_plan: "竹筏路点缺少规划好的航段",
   boat_cruise_timeout: "坐竹筏超时，没有到达对岸码头",
   boat_cruise_black_screen: "坐竹筏途中黑屏",
   boat_disembark_deck_timeout: "走到下船点超时",
@@ -759,13 +758,58 @@ export function parseMapNavigatorLog(text, sourceName = "maafw.log") {
         dropped: null,
         position: null,
       });
+    } else if (line.includes("Lifter ride abandoned; handing off to replan without this lifter.")) {
+      const reason = valueOf(line, "reason") || "";
+      appendLogItem(current, "incidents", {
+        kind: "lifter-abandoned",
+        timestamp: timestampOf(line),
+        reason,
+        text: reason ? `放弃升降梯（${reason}）` : "运行时放弃了升降梯",
+        detail: valueOf(line, "lifter_uid") ? `lifter_uid=${valueOf(line, "lifter_uid")}` : "",
+        dropped: null,
+        position: null,
+      });
+    } else if (line.includes("Recovery timed out approaching a lifter button; dropping this lifter and replanning.")) {
+      const lifterUid = valueOf(line, "waypoint.lifter_ride->lifter_uid");
+      appendLogItem(current, "incidents", {
+        kind: "lifter-abandoned",
+        timestamp: timestampOf(line),
+        reason: "recovery_timeout",
+        text: "放弃升降梯（走向按钮时脱困超时）",
+        detail: lifterUid ? `lifter_uid=${lifterUid}` : "",
+        dropped: null,
+        position: null,
+      });
+    } else if (line.includes("Jump pad abandoned; handing off to replan without this pad.")) {
+      const reason = valueOf(line, "reason") || "";
+      appendLogItem(current, "incidents", {
+        kind: "jump-pad-abandoned",
+        timestamp: timestampOf(line),
+        reason,
+        text: reason ? `放弃跳台（${reason}）` : "运行时放弃了跳台",
+        detail: valueOf(line, "pad_uid") ? `pad_uid=${valueOf(line, "pad_uid")}` : "",
+        dropped: null,
+        position: null,
+      });
+    } else if (line.includes("Recovery timed out approaching a planned jump pad; dropping this pad and replanning.")) {
+      const padUid = valueOf(line, "waypoint.jump_pad_uid");
+      appendLogItem(current, "incidents", {
+        kind: "jump-pad-abandoned",
+        timestamp: timestampOf(line),
+        reason: "recovery_timeout",
+        text: "放弃跳台（走向跳台时脱困超时）",
+        detail: padUid ? `pad_uid=${padUid}` : "",
+        dropped: null,
+        position: null,
+      });
     }
 
     if (line.includes("Phase transition.")) {
       if (
         line.includes("[to_phase_name=Navigate]") ||
         line.includes("[to_phase_name=WaitZipline]") ||
-        line.includes("[to_phase_name=WaitBoat]")
+        line.includes("[to_phase_name=WaitBoat]") ||
+        line.includes("[to_phase_name=WaitLifter]")
       )
         current._executionStarted = true;
       current._planning = false;

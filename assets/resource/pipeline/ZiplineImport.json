@@ -6,6 +6,23 @@
             "param": {
                 "custom_action": "ZiplineImport"
             }
+        },
+        "next": [
+            "ZiplineMobileGuide",
+            "ZiplineImportDone"
+        ]
+    },
+    "ZiplineImportDone": {
+        "desc": "导入完成"
+    },
+    "ZiplineMobileGuide": {
+        "desc": "导入成功后定位滑索文件，引导拷到手机版",
+        "enabled": false,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ZiplineMobileGuide"
+            }
         }
     }
 }

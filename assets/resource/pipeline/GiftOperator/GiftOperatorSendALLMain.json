@@ -1,0 +1,363 @@
+{
+    //本文件为批量送礼主流程文件
+    "GiftOperatorSendAllMain": {
+        "desc": "依次调用每名干员的单人赠礼流程；max_hit 只记录本次名单进度，不在单人入口清零",
+        "enabled": false,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSelect_Kay",
+            "GiftOperatorSendSelect_ArgentFlow",
+            "GiftOperatorSendSelect_Perlica",
+            "GiftOperatorSendSelect_Yvonne",
+            "GiftOperatorSendSelect_Ardelia",
+            "GiftOperatorSendSelect_Gilberta",
+            "GiftOperatorSendSelect_ChenQianyu",
+            "GiftOperatorSendSelect_Wulfgard",
+            "GiftOperatorSendSelect_Antal",
+            "GiftOperatorSendSelect_Xaihi",
+            "GiftOperatorSendSelect_Lifeng",
+            "GiftOperatorSendSelect_Catcher",
+            "GiftOperatorSendSelect_Arclight",
+            "GiftOperatorSendSelect_Avywenna",
+            "GiftOperatorSendSelect_Laevatain",
+            "GiftOperatorSendSelect_Alesh",
+            "GiftOperatorSendSelect_Pogranichnik",
+            "GiftOperatorSendSelect_LastRite",
+            "GiftOperatorSendSelect_Ember",
+            "GiftOperatorSendSelect_Snowshine",
+            "GiftOperatorSendSelect_DaPan",
+            "GiftOperatorSendSelect_Fluorite",
+            "GiftOperatorSendSelect_Akekuri",
+            "GiftOperatorSendSelect_Estella",
+            "GiftOperatorSendSelect_Rossi",
+            "GiftOperatorSendSelect_Tangtang",
+            "GiftOperatorSendSelect_ZhuangFangyi",
+            "GiftOperatorSendSelect_MiFu",
+            "GiftOperatorSendSelect_Camille",
+            "GiftOperatorSendSelect_Arcane",
+            "GiftOperatorSendSelect_Liino",
+            "GiftOperatorSendSelect_Typhoeus",
+            "GiftOperatorSendSelect_Purrchena",
+            "GiftOperatorSendSelect_Si",
+            "GiftOperatorSendFinished"
+        ]
+    },
+    "GiftOperatorSendALLSearchFail": {
+        "desc": "搜索失败后关闭联络界面，下一名干员重新打开界面查找",
+        "enabled": false,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "allow_next": true,
+                    "patch": {
+                        "GiftOperatorSendALLSelectNext": {
+                            "next": [
+                                "GiftOperatorClickContact"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendALLCloseContact"
+        ]
+    },
+    "GiftOperatorSendALLCloseContact": {
+        "desc": "批量：关闭联络界面",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "GiftOperatorTrustCloseContact"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendALLContactClosed"
+        ]
+    },
+    "GiftOperatorSendALLContactClosed": {
+        "desc": "批量：确认已回到大世界，清空联络入口与滑动计数后继续名单",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InDijiangWorld"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "GiftOperatorClickContact",
+                        "GiftOperatorClickContact_reply",
+                        "GiftOperatorSwipe"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendAllMain"
+        ]
+    },
+    "GiftOperatorSendALLSuccess": {
+        "desc": "确认离开对话后，下一名干员从单人入口开始",
+        "enabled": false,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "allow_next": true,
+                    "patch": {
+                        "GiftOperatorSendALLSelectNext": {
+                            "next": [
+                                "GiftOperatorEntry"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendAllMain"
+        ]
+    },
+    "GiftOperatorSendALLSelectNext": {
+        "desc": "完成覆写后，选择下一个节点。返回干员界面重新选择，或者重新执行主流程",
+        "pre_delay": 0,
+        "next": [
+            "GiftOperatorEntry"
+        ]
+    },
+    "GiftOperatorSendFinished": {
+        "desc": "名单中的节点均已执行一次，正常结束，避免全部 max_hit 后等待超时",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendALLEnableOperatorNodesMain": {
+        "desc": "批量送礼执行前，激活干员节点。为了避免识别时重复执行节点识别，增加一级缓存让识别时间线性增长",
+        "enabled": false,
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]GiftOperatorSendEnable_Kay",
+            "[JumpBack]GiftOperatorSendEnable_Purrchena",
+            "[JumpBack]GiftOperatorSendEnable_ArgentFlow",
+            "[JumpBack]GiftOperatorSendEnable_Si",
+            "[JumpBack]GiftOperatorSendEnable_Liino",
+            "[JumpBack]GiftOperatorSendEnable_Typhoeus",
+            "[JumpBack]GiftOperatorSendEnable_Camille",
+            "[JumpBack]GiftOperatorSendEnable_Arcane",
+            "[JumpBack]GiftOperatorSendEnable_MiFu",
+            "[JumpBack]GiftOperatorSendEnable_ZhuangFangyi",
+            "[JumpBack]GiftOperatorSendEnable_Pogranichnik",
+            "[JumpBack]GiftOperatorSendEnable_Rossi",
+            "[JumpBack]GiftOperatorSendEnable_Tangtang",
+            "[JumpBack]GiftOperatorSendEnable_LastRite",
+            "[JumpBack]GiftOperatorSendEnable_Ardelia",
+            "[JumpBack]GiftOperatorSendEnable_Alesh",
+            "[JumpBack]GiftOperatorSendEnable_Antal",
+            "[JumpBack]GiftOperatorSendEnable_Fluorite",
+            "[JumpBack]GiftOperatorSendEnable_Estella",
+            "[JumpBack]GiftOperatorSendEnable_Catcher",
+            "[JumpBack]GiftOperatorSendEnable_Akekuri",
+            "[JumpBack]GiftOperatorSendEnable_DaPan",
+            "[JumpBack]GiftOperatorSendEnable_Yvonne",
+            "[JumpBack]GiftOperatorSendEnable_Laevatain",
+            "[JumpBack]GiftOperatorSendEnable_Lifeng",
+            "[JumpBack]GiftOperatorSendEnable_Snowshine",
+            "[JumpBack]GiftOperatorSendEnable_Gilberta",
+            "[JumpBack]GiftOperatorSendEnable_Avywenna",
+            "[JumpBack]GiftOperatorSendEnable_Xaihi",
+            "[JumpBack]GiftOperatorSendEnable_Ember",
+            "[JumpBack]GiftOperatorSendEnable_Arclight",
+            "[JumpBack]GiftOperatorSendEnable_Wulfgard",
+            "[JumpBack]GiftOperatorSendEnable_ChenQianyu",
+            "[JumpBack]GiftOperatorSendEnable_Perlica",
+            "GiftOperatorSendALLEnableOperatorEndReached",
+            "[JumpBack]GiftOperatorSendALLEnableOperatorScrollEnd",
+            "GiftOperatorContactScanFail"
+        ]
+    },
+    "GiftOperatorContactScanFail": {
+        "desc": "未完成干员扫描",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "focus": {
+            "Node.Action.Starting": "$task.GiftOperator.focus.scan_fail"
+        }
+    },
+    "GiftOperatorContactListComplete": {
+        "desc": "检测干员联络是否处在底部",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "ListCompleteRecognition",
+                "custom_recognition_param": {
+                    "threshold": 0.98
+                },
+                "roi": [
+                    533,
+                    159,
+                    570,
+                    398
+                ]
+            }
+        },
+        "attach": {
+            "ready": false
+        }
+    },
+    "GiftOperatorSendALLEnableOperatorEndReached": {
+        "desc": "先判底：干员联络列表已到底则结束预扫描，未到底再交给滑动节点",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "GiftOperatorCheckContact",
+                    "GiftOperatorContactListComplete"
+                ]
+            }
+        },
+        "next": [
+            "GiftOperatorSendALLSuccess"
+        ],
+        "focus": {
+            "Node.Action.Starting": "$task.GiftOperator.focus.scan_done"
+        }
+    },
+    "GiftOperatorSendALLClearEnableHitCount": {
+        "desc": "清除GiftOperatorSendEnable_Name的缓存计数",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "GiftOperatorSendEnable_Purrchena",
+                        "GiftOperatorSendEnable_ArgentFlow",
+                        "GiftOperatorSendEnable_Si",
+                        "GiftOperatorSendEnable_Liino",
+                        "GiftOperatorSendEnable_Typhoeus",
+                        "GiftOperatorSendEnable_Camille",
+                        "GiftOperatorSendEnable_Arcane",
+                        "GiftOperatorSendEnable_MiFu",
+                        "GiftOperatorSendEnable_ZhuangFangyi",
+                        "GiftOperatorSendEnable_Pogranichnik",
+                        "GiftOperatorSendEnable_Rossi",
+                        "GiftOperatorSendEnable_Tangtang",
+                        "GiftOperatorSendEnable_LastRite",
+                        "GiftOperatorSendEnable_Ardelia",
+                        "GiftOperatorSendEnable_Alesh",
+                        "GiftOperatorSendEnable_Antal",
+                        "GiftOperatorSendEnable_Fluorite",
+                        "GiftOperatorSendEnable_Estella",
+                        "GiftOperatorSendEnable_Catcher",
+                        "GiftOperatorSendEnable_Akekuri",
+                        "GiftOperatorSendEnable_DaPan",
+                        "GiftOperatorSendEnable_Yvonne",
+                        "GiftOperatorSendEnable_Laevatain",
+                        "GiftOperatorSendEnable_Lifeng",
+                        "GiftOperatorSendEnable_Snowshine",
+                        "GiftOperatorSendEnable_Gilberta",
+                        "GiftOperatorSendEnable_Avywenna",
+                        "GiftOperatorSendEnable_Xaihi",
+                        "GiftOperatorSendEnable_Ember",
+                        "GiftOperatorSendEnable_Arclight",
+                        "GiftOperatorSendEnable_Wulfgard",
+                        "GiftOperatorSendEnable_ChenQianyu",
+                        "GiftOperatorSendEnable_Perlica",
+                        "GiftOperatorSendEnable_Kay"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "focus": {
+            "Node.Action.Starting": "$task.GiftOperator.focus.scan_screen"
+        }
+    },
+    "GiftOperatorSendALLEnableOperatorScrollEnd": {
+        "desc": "列表未到底时向下滑动一屏，等待画面静止后清空启用节点计数，回到扫描继续判底",
+        "max_hit": 10,
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "GiftOperatorCheckContact"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [
+                    600,
+                    400
+                ],
+                "end": [
+                    [
+                        600,
+                        300
+                    ],
+                    [
+                        300,
+                        300
+                    ]
+                ],
+                "end_hold": 200
+            }
+        },
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                533,
+                159,
+                570,
+                398
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendALLClearEnableHitCount"
+        ]
+    },
+    "GiftOperatorSendALLEnableOperatorFail": {
+        "desc": "未搜索到指定干员",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    }
+}

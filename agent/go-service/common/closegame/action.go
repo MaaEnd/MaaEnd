@@ -34,6 +34,7 @@ type closeGameSettingParam struct {
 	GraphicsQuality        int             `json:"GraphicsQuality"`
 	FrameRate              int             `json:"FrameRate"`
 	AutoHDR                string          `json:"AutoHDR,omitempty"`
+	MasterVolume           string          `json:"MasterVolume,omitempty"`
 }
 
 func parseUint32FromRaw(raw json.RawMessage) (uint32, bool) {
@@ -104,6 +105,7 @@ func loadAttach(ctx *maa.Context, nodeName string) closeGameSettingParam {
 	if wrapper.Attach.FrameRate != 0 {
 		params.FrameRate = wrapper.Attach.FrameRate
 	}
+	params.MasterVolume = wrapper.Attach.MasterVolume
 	if wrapper.Attach.AutoHDR != "" {
 		params.AutoHDR = wrapper.Attach.AutoHDR
 	}
@@ -207,6 +209,11 @@ func (a *CloseGameAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 		return false
 	}
 
+	if err := gamesetting.ApplyMasterVolume(params.GameSettingRegion, params.MasterVolume); err != nil {
+		log.Error().Err(err).Str("master_volume", params.MasterVolume).Msg("CloseGameAction: failed to apply game master volume")
+		return false
+	}
+
 	log.Info().
 		Str("region", params.GameSettingRegion).
 		Str("language", params.GameSettingLanguage).
@@ -215,6 +222,7 @@ func (a *CloseGameAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 		Int("graphics_quality", params.GraphicsQuality).
 		Int("frame_rate", params.FrameRate).
 		Str("auto_hdr", params.AutoHDR).
+		Str("master_volume", params.MasterVolume).
 		Msg("CloseGameAction: applied game settings")
 
 	return true

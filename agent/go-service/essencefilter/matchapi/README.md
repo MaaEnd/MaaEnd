@@ -48,10 +48,11 @@ if err != nil {
 
 ## 规则开关怎么对应你描述的需求？
 
-1. “总数大于 x（6）”
+1. “等效总等级不低于 x（6）”
 
 - 使用 `KeepFuturePromising=true`
 - 设置 `FuturePromisingMinTotal=x`（例如 6）
+- 比较的是等效总等级：按游戏 `GemEnhanceTable` 里每升一级的冷却脂（词条 1、2 依次为 30、60、120、250、450，词条 3 为 120、300），算出三条词条从 1 级升到当前等级要多少冷却脂，再看它够得上哪个总等级里最便宜的组合。例如 1-1-2 和 3-2-1 都要 120，都算 6。等效总等级不会低于等级之和，同一个阈值下，按等级之和会保留的基质照样保留
 - `LockFuturePromising` 决定是否命中后应该锁定
 
 1. “slot3 大于（3）”
@@ -82,7 +83,7 @@ OCR 文本按基质面板上显示的词条名查表，不做模糊匹配。词�
 - `Weapons`：精确匹配时为候选武器列表（可能多把同名组合）；扩展规则下多为空或少量关联武器
 - `SkillIDs` / `SkillsChinese`：槽位技能 ID 与中文名（exact 为池内规范名；扩展规则可能为 OCR 原文）
 - `ShouldLock` / `ShouldDiscard`：由引擎根据规则与选项给出的操作建议；实际是否锁定/废弃由调用方决定
-- `ExtLevelSum` / `ExtMinTotal`：`MatchFuturePromising` 时提供
+- `ExtEquivTotal` / `ExtMinTotal`：`MatchFuturePromising` 时提供，分别是等效总等级和阈值
 - `ExtSlot3Lv` / `ExtMinLevel`：`MatchSlot3Level3Practical` 时提供
 - `Unresolved`：`MatchUnresolved` 时列出无法识别的 OCR 文本
 
@@ -91,7 +92,7 @@ OCR 文本按基质面板上显示的词条名查表，不做模糊匹配。词�
 | `Kind` | `Weapons` | `SkillIDs` / `SkillsChinese` | `ShouldLock` | `ShouldDiscard` | 额外字段 / 说明 |
 | --------------------------- | ---------------- | -------------------------------------------------------- | --------------------- | ------------------ | ----------------------------------------------------- |
 | `MatchExact` | 非空（可能多把） | 长度 3，对应目标组合 | `true` | `false` | 无扩展字段 |
-| `MatchFuturePromising` | 通常为空 | 三槽为 OCR 技能文本；`SkillIDs` 为按槽池尽力解析后的结果 | `LockFuturePromising` | `false` | 使用 `ExtLevelSum` / `ExtMinTotal` 供上层组装提示文案 |
+| `MatchFuturePromising` | 通常为空 | 三槽为 OCR 技能文本；`SkillIDs` 为按槽池尽力解析后的结果 | `LockFuturePromising` | `false` | 使用 `ExtEquivTotal` / `ExtMinTotal` 供上层组装提示文案 |
 | `MatchSlot3Level3Practical` | 视规则而定 | 规范槽位技能 | `LockSlot3Practical` | `false` | 使用 `ExtSlot3Lv` / `ExtMinLevel` 供上层组装提示文案 |
 | `MatchNone` | 空 | `SkillIDs` 空；`SkillsChinese` 仍为 OCR 三槽文本 | `false` | `DiscardUnmatched` | 无内置 `Reason`；是否废弃只看 `ShouldDiscard` |
 | `MatchUnresolved` | 空 | `SkillIDs` 空；`SkillsChinese` 为 OCR 三槽文本 | `false` | `false` | `Unresolved` 列出无法识别的文本 |

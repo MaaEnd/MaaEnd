@@ -364,8 +364,13 @@
             "type": "And",
             "param": {
                 "all_of": [
-                    "AutoEssenceEngraveCondition1Matched",
-                    "AutoEssenceEngraveCondition2Matched"
+                    "__AutoEssenceEngraveConditionRowHighlightColor",
+                    "AutoEssenceEngraveCondition1Base_s1_1",
+                    "AutoEssenceEngraveCondition1Base_s1_2",
+                    "AutoEssenceEngraveCondition1Base_s1_3",
+                    "AutoEssenceEngraveCondition1Base_s1_4",
+                    "AutoEssenceEngraveCondition1Base_s1_5",
+                    "AutoEssenceEngraveCondition2OCR"
                 ]
             }
         },
@@ -380,15 +385,17 @@
             "Node.Recognition.Succeeded": "✅预刻写条件正确"
         }
     },
-    "__AutoEssenceEngraveCondition1HighlightColor": {
-        "desc": "预刻写基础条件高亮颜色",
+    // 预刻写条件行会随两段文字长度整体左右挪动，两段之间没有固定分界，
+    // 因此整行一起找高亮、一起 OCR，靠 expected 子串区分条件 1 和条件 2。
+    "__AutoEssenceEngraveConditionRowHighlightColor": {
+        "desc": "预刻写条件整行高亮范围",
         "recognition": {
             "type": "ColorMatch",
             "param": {
                 "roi": [
                     820,
                     545,
-                    286,
+                    410,
                     97
                 ],
                 "method": 40,
@@ -406,54 +413,12 @@
             }
         }
     },
-    "__AutoEssenceEngraveCondition2HighlightColor": {
-        "desc": "预刻写附加/武器条件高亮颜色",
-        "recognition": {
-            "type": "ColorMatch",
-            "param": {
-                "roi": [
-                    1066,
-                    546,
-                    162,
-                    103
-                ],
-                "method": 40,
-                "lower": [
-                    37,
-                    140,
-                    140
-                ],
-                "upper": [
-                    38,
-                    200,
-                    230
-                ],
-                "count": 50
-            }
-        }
-    },
-    "AutoEssenceEngraveCondition1Matched": {
-        "desc": "预刻写条件 1：高亮颜色 + 五项基础属性（默认 OCR 全部，勾选后收窄）",
-        "recognition": {
-            "type": "And",
-            "param": {
-                "all_of": [
-                    "__AutoEssenceEngraveCondition1HighlightColor",
-                    "AutoEssenceEngraveCondition1Base_s1_1",
-                    "AutoEssenceEngraveCondition1Base_s1_2",
-                    "AutoEssenceEngraveCondition1Base_s1_3",
-                    "AutoEssenceEngraveCondition1Base_s1_4",
-                    "AutoEssenceEngraveCondition1Base_s1_5"
-                ]
-            }
-        }
-    },
     "AutoEssenceEngraveCondition1Base_s1_1": {
         "desc": "预刻写条件 1：基础属性 s1_1（默认识别全部文字）",
         "recognition": {
             "type": "OCR",
             "param": {
-                "roi": "__AutoEssenceEngraveCondition1HighlightColor",
+                "roi": "__AutoEssenceEngraveConditionRowHighlightColor",
                 "expected": [
                     ""
                 ],
@@ -466,7 +431,7 @@
         "recognition": {
             "type": "OCR",
             "param": {
-                "roi": "__AutoEssenceEngraveCondition1HighlightColor",
+                "roi": "__AutoEssenceEngraveConditionRowHighlightColor",
                 "expected": [
                     ""
                 ],
@@ -479,7 +444,7 @@
         "recognition": {
             "type": "OCR",
             "param": {
-                "roi": "__AutoEssenceEngraveCondition1HighlightColor",
+                "roi": "__AutoEssenceEngraveConditionRowHighlightColor",
                 "expected": [
                     ""
                 ],
@@ -492,7 +457,7 @@
         "recognition": {
             "type": "OCR",
             "param": {
-                "roi": "__AutoEssenceEngraveCondition1HighlightColor",
+                "roi": "__AutoEssenceEngraveConditionRowHighlightColor",
                 "expected": [
                     ""
                 ],
@@ -505,23 +470,11 @@
         "recognition": {
             "type": "OCR",
             "param": {
-                "roi": "__AutoEssenceEngraveCondition1HighlightColor",
+                "roi": "__AutoEssenceEngraveConditionRowHighlightColor",
                 "expected": [
                     ""
                 ],
                 "only_rec": true
-            }
-        }
-    },
-    "AutoEssenceEngraveCondition2Matched": {
-        "desc": "预刻写条件 2：高亮颜色 + 对应文字",
-        "recognition": {
-            "type": "And",
-            "param": {
-                "all_of": [
-                    "__AutoEssenceEngraveCondition2HighlightColor",
-                    "AutoEssenceEngraveCondition2OCR"
-                ]
             }
         }
     },
@@ -530,7 +483,7 @@
         "recognition": {
             "type": "OCR",
             "param": {
-                "roi": "__AutoEssenceEngraveCondition2HighlightColor",
+                "roi": "__AutoEssenceEngraveConditionRowHighlightColor",
                 "expected": [
                     ""
                 ],

@@ -1,7 +1,7 @@
 {
     // 购买页确认 / 失败；强制购买另在弹窗内用价格做保留阈值检查
     "CreditShoppingBuyItemPriceOCR": {
-        "desc": "购买弹窗内物品价格（供强制购买的保留阈值表达式引用）",
+        "desc": "购买弹窗内物品价格（供强制购买的保留阈值表达式引用；只要求含数字，千位缩写由 ocrnum 换算）",
         "recognition": "OCR",
         "roi": [
             921,
@@ -10,7 +10,7 @@
             95
         ],
         "expected": [
-            "^\\d+$"
+            "\\d"
         ],
         "pre_delay": 0,
         "post_delay": 0,

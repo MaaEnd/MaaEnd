@@ -126,5 +126,18 @@
                 "box_index": 1
             }
         }
+    },
+    "AutoStockCurrentStockBill": {
+        "desc": "识别当前库存票据，用于获取当前库存",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "CurrentStockBillColor",
+                    "CurrentStockBillText"
+                ],
+                "box_index": 1
+            }
+        }
     }
 }

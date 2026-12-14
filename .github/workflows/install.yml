@@ -255,7 +255,9 @@ jobs:
           CCACHE_ARCH=x86_64
           mkdir -p .cache/ccache-bin
           curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors -o .cache/ccache.zip "https://github.com/ccache/ccache/releases/download/v4.14/ccache-4.14-windows-${CCACHE_ARCH}.zip"
-          unzip -o .cache/ccache.zip -d .cache/ccache-bin
+          # 部分 Windows runner 的 Git Bash 没有 unzip；用系统自带的 bsdtar 解压 zip
+          # （Git Bash 里的 tar 是 GNU tar，不支持 zip，必须写全路径）
+          /c/Windows/System32/tar.exe -xf .cache/ccache.zip -C .cache/ccache-bin
           find .cache/ccache-bin -name 'ccache.exe' -exec cp -f {} .cache/ccache-bin/ccache.exe \;
           ./.cache/ccache-bin/ccache.exe --version | head -1
           # 把官方 4.14 前置到 PATH：CMake 的 find_program(ccache)、ccache -sv 统计

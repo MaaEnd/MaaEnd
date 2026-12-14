@@ -113,6 +113,7 @@
                 "WebEvent202605Action",
                 "WorldToolSprayScanAction",
                 "ZiplineImport",
+                "ZiplineMobileGuide",
                 "autoEcoFarmInterruptibleSleep",
                 "autoEcoFarmOverrideTargetTemplate",
                 "autoEcoFarmResetSwipeState"
@@ -219,7 +220,6 @@
                             "allow_unknown": {"type": "boolean"},
                             "clear_cache": {"type": "boolean"},
                             "output_type": {"enum": [
-                                    "hashed",
                                     "masked",
                                     "raw"
                                 ]}
@@ -492,6 +492,14 @@
                                 "default": "character"
                             },
                             "boat": {
+                                "type": "boolean",
+                                "default": true
+                            },
+                            "lifter": {
+                                "type": "boolean",
+                                "default": true
+                            },
+                            "jump_pad": {
                                 "type": "boolean",
                                 "default": true
                             }

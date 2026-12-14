@@ -15,8 +15,9 @@
 namespace mapnavigator
 {
 
-InputBackend OpenInputBackend(MaaController* ctrl)
+InputBackend OpenInputBackend(MaaContext* context)
 {
+    MaaController* ctrl = MaaTaskerGetController(MaaContextGetTasker(context));
     std::string controller_type = DetectControllerType(ctrl);
     if (controller_type.empty()) {
         controller_type = "unknown";
@@ -26,15 +27,16 @@ InputBackend OpenInputBackend(MaaController* ctrl)
         return backend::adb::OpenAdbInputBackend(ctrl, std::move(controller_type), maplocator::getOrInitLocator());
     }
 
+    const backend::desktop::DesktopKeyCodes key_codes = backend::desktop::ReadDesktopKeyCodes(context);
     if (IsLinuxControllerType(controller_type)) {
-        return backend::Linux::OpenLinuxInputBackend(ctrl, std::move(controller_type));
+        return backend::Linux::OpenLinuxInputBackend(ctrl, std::move(controller_type), key_codes);
     }
 
     if (backend::cloudweb::IsCloudWebController()) {
-        return backend::cloudweb::OpenCloudWebInputBackend(ctrl, std::move(controller_type));
+        return backend::cloudweb::OpenCloudWebInputBackend(ctrl, std::move(controller_type), key_codes);
     }
 
-    return backend::desktop::OpenDesktopInputBackend(ctrl, std::move(controller_type), "win32");
+    return backend::desktop::OpenDesktopInputBackend(ctrl, std::move(controller_type), key_codes);
 }
 
 void CloseInputBackend(InputBackend* backend)

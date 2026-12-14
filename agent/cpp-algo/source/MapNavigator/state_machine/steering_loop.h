@@ -58,8 +58,7 @@ std::pair<double, int64_t> SendSteering(
     const SteeringCommand& steering,
     int64_t tick_gap_ms,
     double steer_heading,
-    std::chrono::steady_clock::time_point now,
-    bool drops_turn_sends);
+    std::chrono::steady_clock::time_point now);
 // 前进键被吞时补按; recovering 为真时按键归恢复流程管
 void UpdateForwardHold(
     FlowState* flow,

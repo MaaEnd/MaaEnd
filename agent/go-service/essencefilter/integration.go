@@ -314,7 +314,7 @@ func applySkillMark(ctx *maa.Context, st *RunState, ocr matchapi.OCRInput, match
 		if matchResult.Kind == matchapi.MatchFuturePromising {
 			st.ExtFuturePromisingCount++
 			reason = i18n.T("essencefilter.reason.future_promising",
-				matchResult.ExtLevelSum, matchResult.ExtMinTotal)
+				matchResult.ExtEquivTotal, matchResult.ExtMinTotal)
 		} else {
 			st.ExtSlot3PracticalCount++
 			reason = i18n.T("essencefilter.reason.slot3_practical",

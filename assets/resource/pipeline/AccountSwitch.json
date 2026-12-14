@@ -8,7 +8,9 @@
     },
     "__AccountSwitchAtLoginScreen": {
         "desc": "已在登录界面，等待加载完成",
-        "max_hit": 100,
+        // 100 次上限在弱网/编译着色器等边界情况下会偶发任务失败，但后续任务的万能跳转又成功点击进入了游戏，从而导致在错误的账号上执行任务
+        // 此处修改 maxhit 为 300 (约三分钟)，超过三分钟仍未加载完成则判断卡死，任务失败
+        "max_hit": 300,
         "recognition": {
             "type": "TemplateMatch",
             "param": {
@@ -134,23 +136,7 @@
                     "로그아웃하시겠"
                 ]
             },
-            {
-                "recognition": {
-                    "type": "TemplateMatch",
-                    "param": {
-                        "roi": [
-                            350,
-                            350,
-                            550,
-                            100
-                        ],
-                        "template": [
-                            "AccountSwitch/ConfirmButton.png"
-                        ],
-                        "threshold": 0.9
-                    }
-                }
-            }
+            "__AccountSwitchLogoutConfirmButton"
         ],
         "box_index": 1,
         "pre_wait_freezes": 200,
@@ -162,6 +148,24 @@
             "[JumpBack][Anchor]MouseMoveResetAnchor",
             "__AccountSwitchAtLoginScreenDialogShow"
         ]
+    },
+    "__AccountSwitchLogoutConfirmButton": {
+        "desc": "确认登出弹窗的确认按钮",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    350,
+                    350,
+                    550,
+                    100
+                ],
+                "template": [
+                    "AccountSwitch/ConfirmButton.png"
+                ],
+                "threshold": 0.9
+            }
+        }
     },
     "__AccountSwitchClickDropdown": {
         "desc": "点击账号下拉按钮",
@@ -211,7 +215,8 @@
         "post_delay": 0,
         "next": [
             "__AccountSwitchConfigureEmailPattern",
-            "__AccountSwitchOCRSelectAccount"
+            "__AccountSwitchOCRSelectAccount",
+            "__AccountSwitchScrollAccountList"
         ]
     },
     "__AccountSwitchConfigureEmailPattern": {
@@ -228,7 +233,21 @@
             "substring": true
         },
         "next": [
-            "__AccountSwitchOCRSelectAccount"
+            "__AccountSwitchOCRSelectAccount",
+            "__AccountSwitchScrollAccountList"
+        ]
+    },
+    "__AccountSwitchScrollAccountList": {
+        "desc": "未找到目标账号时向下滚动账号列表",
+        "max_hit": 3,
+        "recognition": "DirectHit",
+        "action": "Scroll",
+        "target": "__AccountSwitchClickDropdownSuccess",
+        "dy": -120,
+        "post_delay": 200,
+        "next": [
+            "__AccountSwitchOCRSelectAccount",
+            "__AccountSwitchScrollAccountList"
         ]
     },
     "__AccountSwitchOCRSelectAccount": {
@@ -237,11 +256,12 @@
             "type": "OCR",
             "param": {
                 "roi": "__AccountSwitchClickDropdown",
+                // 高度超出画面，由框架裁到画面底边
                 "roi_offset": [
                     -30,
                     30,
                     150,
-                    300
+                    720
                 ],
                 "expected": [
                     ".*[*\\d]\\s*\\d{4}\\s*(?:最近)?.*",

@@ -43,6 +43,8 @@
             "name": "武陵仓库，矿物分类选中",
             "image": "帝江号仓库_武陵_物品分类_矿物.png",
             "hits": [
+                "InDijiangDepot",
+                "__DijiangDepotInWuling",
                 "__DijiangDepotItemCategoryOreSelected",
                 "__DijiangDepotItemCategoryAllNormal",
                 "__DijiangDepotItemCategoryPlantNormal",
@@ -58,6 +60,8 @@
             "name": "武陵仓库，植物分类选中",
             "image": "帝江号仓库_武陵_物品分类_植物.png",
             "hits": [
+                "InDijiangDepot",
+                "__DijiangDepotInWuling",
                 "__DijiangDepotItemCategoryPlantSelected",
                 "__DijiangDepotItemCategoryAllNormal",
                 "__DijiangDepotItemCategoryOreNormal",
@@ -90,6 +94,8 @@
             "name": "武陵仓库，采集材料分类选中",
             "image": "帝江号仓库_武陵_物品分类_采集材料.png",
             "hits": [
+                "InDijiangDepot",
+                "__DijiangDepotInWuling",
                 "__DijiangDepotItemCategoryDoodadSelected",
                 "__DijiangDepotItemCategoryAllNormal",
                 "__DijiangDepotItemCategoryOreNormal",
@@ -105,6 +111,8 @@
             "name": "武陵仓库，培养素材分类选中",
             "image": "帝江号仓库_武陵_物品分类_培养素材.png",
             "hits": [
+                "InDijiangDepot",
+                "__DijiangDepotInWuling",
                 "__DijiangDepotItemCategoryNurturanceSelected",
                 "__DijiangDepotItemCategoryAllNormal",
                 "__DijiangDepotItemCategoryOreNormal",
@@ -120,6 +128,8 @@
             "name": "武陵仓库，可用道具分类选中",
             "image": "帝江号仓库_武陵_物品分类_可用道具.png",
             "hits": [
+                "InDijiangDepot",
+                "__DijiangDepotInWuling",
                 "__DijiangDepotItemCategoryUsableSelected",
                 "__DijiangDepotItemCategoryAllNormal",
                 "__DijiangDepotItemCategoryOreNormal",
@@ -135,6 +145,8 @@
             "name": "武陵仓库，生产工具分类选中",
             "image": "帝江号仓库_武陵_物品分类_生产工具.png",
             "hits": [
+                "InDijiangDepot",
+                "__DijiangDepotInWuling",
                 "__DijiangDepotItemCategoryProducerSelected",
                 "__DijiangDepotItemCategoryAllNormal",
                 "__DijiangDepotItemCategoryOreNormal",
@@ -150,6 +162,8 @@
             "name": "武陵仓库，随身装置分类选中",
             "image": "帝江号仓库_武陵_物品分类_随身装置.png",
             "hits": [
+                "InDijiangDepot",
+                "__DijiangDepotInWuling",
                 "__DijiangDepotItemCategoryPortableDeviceSelected",
                 "__DijiangDepotItemCategoryAllNormal",
                 "__DijiangDepotItemCategoryOreNormal",
