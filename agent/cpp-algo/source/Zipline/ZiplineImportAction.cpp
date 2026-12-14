@@ -504,6 +504,7 @@ MaaBool MAA_CALL ZiplineImportActionRun(
     auto webview = std::make_shared<WebView2>();
     webview->SetContextMenuEnabled(false);
     webview->SetTouchEmulation(true);
+    webview->SetTopMost(true);
     webview->SetSize(param.width, param.height);
     webview->SetURL(param.url);
     webview->SetClearWebData(param.clear_login);
