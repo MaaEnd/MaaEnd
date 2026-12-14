@@ -3,14 +3,18 @@
 import re
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 from .generate import QUALITY_BAR_HEIGHT, RARITY_COLORS, TARGET_SIZE, _contain, _load_json
+
+# 切换栏头像四周有半透明渐变，按原图像素统一裁边，避免按透明度裁剪导致角色缩放不一致。
+PORTRAIT_CROP_PX = 8
 
 
 def compose_character_icon(portrait: Image.Image, rarity: int) -> Image.Image:
     canvas = Image.new("RGBA", (TARGET_SIZE, TARGET_SIZE))
-    face = _contain(portrait.convert("RGBA"), canvas.size)
+    cropped = ImageOps.crop(portrait, border=PORTRAIT_CROP_PX)
+    face = _contain(cropped.convert("RGBA"), canvas.size)
     # 先按整张画布居中。垂直方向多出的奇数像素留在顶部，避免底部渐隐处再多一行空隙。
     canvas.alpha_composite(face, ((TARGET_SIZE - face.width) // 2, (TARGET_SIZE - face.height + 1) // 2))
     # 色条直接覆盖底部两行，不预留高度，也不套用物品的圆角遮罩。
@@ -37,7 +41,7 @@ def generate_character_icons(assets: Path) -> None:
         target = output / f"{char_id}.png"
         if target.is_file():
             with Image.open(target) as existing:
-                if existing.convert("RGBA") == icon:
+                if existing.size == icon.size and existing.convert("RGBA").tobytes() == icon.tobytes():
                     continue
         icon.save(target)
         generated += 1

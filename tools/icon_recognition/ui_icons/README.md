@@ -12,7 +12,7 @@ uv run python -m tools.icon_recognition.ui_icons.character
 
 按 `assets/data/IconRecognition/recognition_characters.json` 顶层 ID 读取 `assets/resource/image/IconRecognition/char/charroundicon/icon_round_<char_id>.png`，输出到 `assets/resource/image/UI/Character/<char_id>.png`。包含前瞻干员，缺少切换栏头像时警告并跳过，已有图标像素不变时不重写。
 
-头像等比例缩放并居中放入 32×32 透明画布，再用稀有度颜色完整覆盖底部两行。颜色与物品共用，不叠加物品背景或圆角遮罩。
+头像先从原图四边各裁掉 8 像素，等比例缩放并居中放入 32×32 透明画布，再用稀有度颜色完整覆盖底部两行。颜色与物品共用，不叠加物品背景或圆角遮罩。
 
 ## 物品图标
 
