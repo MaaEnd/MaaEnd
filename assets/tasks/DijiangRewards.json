@@ -553,29 +553,11 @@
                 {
                     "name": "No",
                     "pipeline_override": {
-                        "ReceptionRoomSendCluesSendMain": {
-                            "max_hit": 3
+                        "ReceptionRoomSendCluesDirect": {
+                            "enabled": false
                         },
-                        "ClueOneCount": {
-                            "expected": "^(?:[3-9]|[1-9]\\d+)$"
-                        },
-                        "ClueTwoCount": {
-                            "expected": "^(?:[3-9]|[1-9]\\d+)$"
-                        },
-                        "ClueThreeCount": {
-                            "expected": "^(?:[3-9]|[1-9]\\d+)$"
-                        },
-                        "ClueFourCount": {
-                            "expected": "^(?:[3-9]|[1-9]\\d+)$"
-                        },
-                        "ClueFiveCount": {
-                            "expected": "^(?:[3-9]|[1-9]\\d+)$"
-                        },
-                        "ClueSixCount": {
-                            "expected": "^(?:[3-9]|[1-9]\\d+)$"
-                        },
-                        "ClueSevenCount": {
-                            "expected": "^(?:[3-9]|[1-9]\\d+)$"
+                        "ReceptionRoomSendCluesEntry": {
+                            "enabled": false
                         }
                     }
                 }
