@@ -2,6 +2,20 @@
 
 该目录保存从已发布 IconRecognition catalog 生成 UI 图标所需的配置、脚本和合成素材。
 
+## 角色图标
+
+角色发布时自动生成，也可只用本地已发布资源重新生成：
+
+```powershell
+uv run python -m tools.icon_recognition.ui_icons.character
+```
+
+按 `assets/data/IconRecognition/recognition_characters.json` 顶层 ID 读取 `assets/resource/image/IconRecognition/char/charroundicon/icon_round_<char_id>.png`，输出到 `assets/resource/image/UI/Character/<char_id>.png`。包含前瞻干员，缺少切换栏头像时警告并跳过，已有图标像素不变时不重写。
+
+头像等比例缩放并居中放入 32×32 透明画布，再用稀有度颜色完整覆盖底部两行。颜色与物品共用，不叠加物品背景或圆角遮罩。
+
+## 物品图标
+
 独立运行：
 
 ```powershell

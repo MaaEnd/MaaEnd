@@ -1,0 +1,2149 @@
+{
+    "version": "1.7.2+12286495-6",
+    "sha256": "1344e1a912d886a0b27e3a9008d1c9d3648a7b4d5314dc4aaa970c2eada49a89",
+    "item_char_break_stage_1_2": {
+        "name": "协议圆盘",
+        "sources": [
+            {
+                "id": "dung01_group_charbreak01",
+                "category": "dungeon_resource",
+                "category_name": {
+                    "zh_cn": "协议空间",
+                    "zh_tw": "協議空間",
+                    "en_us": "Protocol Space",
+                    "ja_jp": "協約空間",
+                    "ko_kr": "프로토콜 공간"
+                },
+                "name": {
+                    "zh_cn": "协议空间·干员进阶",
+                    "zh_tw": "協議空間·幹員進階",
+                    "en_us": "Protocol Space: Promotions",
+                    "ja_jp": "協約空間・昇進素材",
+                    "ko_kr": "프로토콜 공간 · 오퍼레이터 돌파"
+                },
+                "levels": [
+                    {
+                        "id": "dung01_charbreak01",
+                        "name": {
+                            "zh_cn": "心照涓流",
+                            "zh_tw": "心照涓流",
+                            "en_us": "Tacit Brook",
+                            "ja_jp": "印象細流",
+                            "ko_kr": "마음으로 본 개울"
+                        },
+                        "difficulty": {
+                            "zh_cn": "一级",
+                            "zh_tw": "一級",
+                            "en_us": "Level 1",
+                            "ja_jp": "Lv.1",
+                            "ko_kr": "1레벨"
+                        },
+                        "stamina": 40,
+                        "count": 8
+                    },
+                    {
+                        "id": "dung01_charbreak02",
+                        "name": {
+                            "zh_cn": "心照沟渎",
+                            "zh_tw": "心照溝瀆",
+                            "en_us": "Tacit Canal",
+                            "ja_jp": "印象深溝",
+                            "ko_kr": "마음으로 본 물길"
+                        },
+                        "difficulty": {
+                            "zh_cn": "二级",
+                            "zh_tw": "二級",
+                            "en_us": "Level 2",
+                            "ja_jp": "Lv.2",
+                            "ko_kr": "2레벨"
+                        },
+                        "stamina": 50,
+                        "count": 14
+                    },
+                    {
+                        "id": "dung01_charbreak03",
+                        "name": {
+                            "zh_cn": "心照静湖",
+                            "zh_tw": "心照靜湖",
+                            "en_us": "Tacit Mere",
+                            "ja_jp": "印象静湖",
+                            "ko_kr": "마음으로 본 호수"
+                        },
+                        "difficulty": {
+                            "zh_cn": "三级",
+                            "zh_tw": "三級",
+                            "en_us": "Level 3",
+                            "ja_jp": "Lv.3",
+                            "ko_kr": "3레벨"
+                        },
+                        "stamina": 60,
+                        "count": 20,
+                        "group": "A"
+                    },
+                    {
+                        "id": "dung01_charbreak04",
+                        "name": {
+                            "zh_cn": "心照暗潮",
+                            "zh_tw": "心照暗潮",
+                            "en_us": "Tacit Undercurrent",
+                            "ja_jp": "印象暗潮",
+                            "ko_kr": "마음으로 본 조류"
+                        },
+                        "difficulty": {
+                            "zh_cn": "四级",
+                            "zh_tw": "四級",
+                            "en_us": "Level 4",
+                            "ja_jp": "Lv.4",
+                            "ko_kr": "4레벨"
+                        },
+                        "stamina": 70,
+                        "count": 27,
+                        "group": "A"
+                    },
+                    {
+                        "id": "dung01_charbreak05",
+                        "name": {
+                            "zh_cn": "心照乱海",
+                            "zh_tw": "心照亂海",
+                            "en_us": "Tacit Maelstrom",
+                            "ja_jp": "印象乱海",
+                            "ko_kr": "마음으로 본 혼돈"
+                        },
+                        "difficulty": {
+                            "zh_cn": "五级",
+                            "zh_tw": "五級",
+                            "en_us": "Level 5",
+                            "ja_jp": "Lv.5",
+                            "ko_kr": "5레벨"
+                        },
+                        "stamina": 80,
+                        "count": 34,
+                        "group": "B"
+                    }
+                ]
+            }
+        ]
+    },
+    "item_char_break_stage_3_4": {
+        "name": "协议圆盘组",
+        "sources": [
+            {
+                "id": "dung01_group_charbreak01",
+                "category": "dungeon_resource",
+                "category_name": {
+                    "zh_cn": "协议空间",
+                    "zh_tw": "協議空間",
+                    "en_us": "Protocol Space",
+                    "ja_jp": "協約空間",
+                    "ko_kr": "프로토콜 공간"
+                },
+                "name": {
+                    "zh_cn": "协议空间·干员进阶",
+                    "zh_tw": "協議空間·幹員進階",
+                    "en_us": "Protocol Space: Promotions",
+                    "ja_jp": "協約空間・昇進素材",
+                    "ko_kr": "프로토콜 공간 · 오퍼레이터 돌파"
+                },
+                "levels": [
+                    {
+                        "id": "dung01_charbreak03",
+                        "name": {
+                            "zh_cn": "心照静湖",
+                            "zh_tw": "心照靜湖",
+                            "en_us": "Tacit Mere",
+                            "ja_jp": "印象静湖",
+                            "ko_kr": "마음으로 본 호수"
+                        },
+                        "difficulty": {
+                            "zh_cn": "三级",
+                            "zh_tw": "三級",
+                            "en_us": "Level 3",
+                            "ja_jp": "Lv.3",
+                            "ko_kr": "3레벨"
+                        },
+                        "stamina": 60,
+                        "count": 8,
+                        "group": "B"
+                    },
+                    {
+                        "id": "dung01_charbreak04",
+                        "name": {
+                            "zh_cn": "心照暗潮",
+                            "zh_tw": "心照暗潮",
+                            "en_us": "Tacit Undercurrent",
+                            "ja_jp": "印象暗潮",
+                            "ko_kr": "마음으로 본 조류"
+                        },
+                        "difficulty": {
+                            "zh_cn": "四级",
+                            "zh_tw": "四級",
+                            "en_us": "Level 4",
+                            "ja_jp": "Lv.4",
+                            "ko_kr": "4레벨"
+                        },
+                        "stamina": 70,
+                        "count": 11,
+                        "group": "B"
+                    },
+                    {
+                        "id": "dung01_charbreak05",
+                        "name": {
+                            "zh_cn": "心照乱海",
+                            "zh_tw": "心照亂海",
+                            "en_us": "Tacit Maelstrom",
+                            "ja_jp": "印象乱海",
+                            "ko_kr": "마음으로 본 혼돈"
+                        },
+                        "difficulty": {
+                            "zh_cn": "五级",
+                            "zh_tw": "五級",
+                            "en_us": "Level 5",
+                            "ja_jp": "Lv.5",
+                            "ko_kr": "5레벨"
+                        },
+                        "stamina": 80,
+                        "count": 14,
+                        "group": "A"
+                    }
+                ]
+            }
+        ]
+    },
+    "item_char_skill_level_1_6": {
+        "name": "协议棱柱",
+        "sources": [
+            {
+                "id": "dung01_group_skill01",
+                "category": "dungeon_resource",
+                "category_name": {
+                    "zh_cn": "协议空间",
+                    "zh_tw": "協議空間",
+                    "en_us": "Protocol Space",
+                    "ja_jp": "協約空間",
+                    "ko_kr": "프로토콜 공간"
+                },
+                "name": {
+                    "zh_cn": "协议空间·技能提升",
+                    "zh_tw": "協議空間·技能提升",
+                    "en_us": "Protocol Space: Skill Up",
+                    "ja_jp": "協約空間・スキル強化",
+                    "ko_kr": "프로토콜 공간 · 스킬 업그레이드"
+                },
+                "levels": [
+                    {
+                        "id": "dung01_skill01",
+                        "name": {
+                            "zh_cn": "高塔暗影",
+                            "zh_tw": "高塔暗影",
+                            "en_us": "Shadow of the Tower",
+                            "ja_jp": "高塔の影",
+                            "ko_kr": "고탑의 그림자"
+                        },
+                        "difficulty": {
+                            "zh_cn": "一级",
+                            "zh_tw": "一級",
+                            "en_us": "Level 1",
+                            "ja_jp": "Lv.1",
+                            "ko_kr": "1레벨"
+                        },
+                        "stamina": 40,
+                        "count": 21
+                    },
+                    {
+                        "id": "dung01_skill02",
+                        "name": {
+                            "zh_cn": "高塔残尘",
+                            "zh_tw": "高塔殘塵",
+                            "en_us": "Speck of the Tower",
+                            "ja_jp": "高塔遺塵",
+                            "ko_kr": "고탑의 잔재"
+                        },
+                        "difficulty": {
+                            "zh_cn": "二级",
+                            "zh_tw": "二級",
+                            "en_us": "Level 2",
+                            "ja_jp": "Lv.2",
+                            "ko_kr": "2레벨"
+                        },
+                        "stamina": 50,
+                        "count": 35
+                    },
+                    {
+                        "id": "dung01_skill03",
+                        "name": {
+                            "zh_cn": "高塔余念",
+                            "zh_tw": "高塔餘念",
+                            "en_us": "Remorse of the Tower",
+                            "ja_jp": "高塔未練",
+                            "ko_kr": "고탑의 흔적"
+                        },
+                        "difficulty": {
+                            "zh_cn": "三级",
+                            "zh_tw": "三級",
+                            "en_us": "Level 3",
+                            "ja_jp": "Lv.3",
+                            "ko_kr": "3레벨"
+                        },
+                        "stamina": 60,
+                        "count": 50,
+                        "group": "A"
+                    },
+                    {
+                        "id": "dung01_skill04",
+                        "name": {
+                            "zh_cn": "高塔遗声",
+                            "zh_tw": "高塔遺聲",
+                            "en_us": "Echoes of the Tower",
+                            "ja_jp": "高塔余韻",
+                            "ko_kr": "고탑의 메아리"
+                        },
+                        "difficulty": {
+                            "zh_cn": "四级",
+                            "zh_tw": "四級",
+                            "en_us": "Level 4",
+                            "ja_jp": "Lv.4",
+                            "ko_kr": "4레벨"
+                        },
+                        "stamina": 70,
+                        "count": 69,
+                        "group": "A"
+                    },
+                    {
+                        "id": "dung01_skill05",
+                        "name": {
+                            "zh_cn": "高塔幻景",
+                            "zh_tw": "高塔幻景",
+                            "en_us": "Mirage of the Tower",
+                            "ja_jp": "高塔幻影",
+                            "ko_kr": "고탑의 환영"
+                        },
+                        "difficulty": {
+                            "zh_cn": "五级",
+                            "zh_tw": "五級",
+                            "en_us": "Level 5",
+                            "ja_jp": "Lv.5",
+                            "ko_kr": "5레벨"
+                        },
+                        "stamina": 80,
+                        "count": 85,
+                        "group": "B"
+                    }
+                ]
+            }
+        ]
+    },
+    "item_char_skill_level_7_12": {
+        "name": "协议棱柱组",
+        "sources": [
+            {
+                "id": "dung01_group_skill01",
+                "category": "dungeon_resource",
+                "category_name": {
+                    "zh_cn": "协议空间",
+                    "zh_tw": "協議空間",
+                    "en_us": "Protocol Space",
+                    "ja_jp": "協約空間",
+                    "ko_kr": "프로토콜 공간"
+                },
+                "name": {
+                    "zh_cn": "协议空间·技能提升",
+                    "zh_tw": "協議空間·技能提升",
+                    "en_us": "Protocol Space: Skill Up",
+                    "ja_jp": "協約空間・スキル強化",
+                    "ko_kr": "프로토콜 공간 · 스킬 업그레이드"
+                },
+                "levels": [
+                    {
+                        "id": "dung01_skill03",
+                        "name": {
+                            "zh_cn": "高塔余念",
+                            "zh_tw": "高塔餘念",
+                            "en_us": "Remorse of the Tower",
+                            "ja_jp": "高塔未練",
+                            "ko_kr": "고탑의 흔적"
+                        },
+                        "difficulty": {
+                            "zh_cn": "三级",
+                            "zh_tw": "三級",
+                            "en_us": "Level 3",
+                            "ja_jp": "Lv.3",
+                            "ko_kr": "3레벨"
+                        },
+                        "stamina": 60,
+                        "count": 10,
+                        "group": "B"
+                    },
+                    {
+                        "id": "dung01_skill04",
+                        "name": {
+                            "zh_cn": "高塔遗声",
+                            "zh_tw": "高塔遺聲",
+                            "en_us": "Echoes of the Tower",
+                            "ja_jp": "高塔余韻",
+                            "ko_kr": "고탑의 메아리"
+                        },
+                        "difficulty": {
+                            "zh_cn": "四级",
+                            "zh_tw": "四級",
+                            "en_us": "Level 4",
+                            "ja_jp": "Lv.4",
+                            "ko_kr": "4레벨"
+                        },
+                        "stamina": 70,
+                        "count": 14,
+                        "group": "B"
+                    },
+                    {
+                        "id": "dung01_skill05",
+                        "name": {
+                            "zh_cn": "高塔幻景",
+                            "zh_tw": "高塔幻景",
+                            "en_us": "Mirage of the Tower",
+                            "ja_jp": "高塔幻影",
+                            "ko_kr": "고탑의 환영"
+                        },
+                        "difficulty": {
+                            "zh_cn": "五级",
+                            "zh_tw": "五級",
+                            "en_us": "Level 5",
+                            "ja_jp": "Lv.5",
+                            "ko_kr": "5레벨"
+                        },
+                        "stamina": 80,
+                        "count": 17,
+                        "group": "A"
+                    }
+                ]
+            }
+        ]
+    },
+    "item_char_skill_specialize_1": {
+        "name": "超距辉映管",
+        "sources": [
+            {
+                "id": "dung_group_ss01",
+                "category": "dungeon_ss",
+                "category_name": {
+                    "zh_cn": "危境预演",
+                    "zh_tw": "危境預演",
+                    "en_us": "Crisis Drills",
+                    "ja_jp": "危境演習",
+                    "ko_kr": "위험한 리허설"
+                },
+                "name": {
+                    "zh_cn": "协议空间·高阶培养Ⅱ",
+                    "zh_tw": "協議空間·高階培養II",
+                    "en_us": "Protocol Space: Advanced Progression Ⅱ",
+                    "ja_jp": "協約空間・上級育成強化Ⅱ",
+                    "ko_kr": "프로토콜 공간 · 고급 육성 II"
+                },
+                "levels": [
+                    {
+                        "id": "dung_ss01",
+                        "name": {
+                            "zh_cn": "高危材料填埋场",
+                            "zh_tw": "高危險材料掩埋場",
+                            "en_us": "Hazardous Material Landfill",
+                            "ja_jp": "危険素材処理場",
+                            "ko_kr": "고위험 재료 매립장"
+                        },
+                        "difficulty": {
+                            "zh_cn": "高危材料填埋场",
+                            "zh_tw": "高危險材料掩埋場",
+                            "en_us": "Hazardous Material Landfill",
+                            "ja_jp": "危険素材処理場",
+                            "ko_kr": "고위험 재료 매립장"
+                        },
+                        "stamina": 80,
+                        "count": null
+                    }
+                ]
+            },
+            {
+                "id": "dung01_group_bossrush01",
+                "category": "dungeon_bossrush",
+                "category_name": {
+                    "zh_cn": "危境再现",
+                    "zh_tw": "危境再現",
+                    "en_us": "RE-Crisis",
+                    "ja_jp": "危境再現",
+                    "ko_kr": "위험한 재현"
+                },
+                "name": {
+                    "zh_cn": "危境再现·罗丹",
+                    "zh_tw": "危境再現·羅丹",
+                    "en_us": "RE-Crisis: Rhodagn",
+                    "ja_jp": "危境再現 - ロダン",
+                    "ko_kr": "위험한 재현 · 로댄"
+                },
+                "levels": [
+                    {
+                        "id": "dung01_bossrush01_04",
+                        "name": {
+                            "zh_cn": "危境狂影·罗丹",
+                            "zh_tw": "危境狂影·羅丹",
+                            "en_us": "Crisis Pandemonium: Rhodagn",
+                            "ja_jp": "危機狂影・ロダン",
+                            "ko_kr": "위험한 그림자 · 로댄"
+                        },
+                        "difficulty": {
+                            "zh_cn": "四级",
+                            "zh_tw": "四級",
+                            "en_us": "Level 4",
+                            "ja_jp": "Lv.4",
+                            "ko_kr": "4레벨"
+                        },
+                        "stamina": 120,
+                        "count": null
+                    }
+                ]
+            }
+        ]
+    },
+    "item_char_skill_specialize_2": {
+        "name": "D96钢样品四",
+        "sources": [
+            {
+                "id": "dung_group_ss02",
+                "category": "dungeon_ss",
+                "category_name": {
+                    "zh_cn": "危境预演",
+                    "zh_tw": "危境預演",
+                    "en_us": "Crisis Drills",
+                    "ja_jp": "危境演習",
+                    "ko_kr": "위험한 리허설"
+                },
+                "name": {
+                    "zh_cn": "协议空间·高阶培养Ⅰ",
+                    "zh_tw": "協議空間·高階培養I",
+                    "en_us": "Protocol Space: Advanced Progression Ⅰ",
+                    "ja_jp": "協約空間・上級育成強化Ⅰ",
+                    "ko_kr": "프로토콜 공간 · 고급 육성 I"
+                },
+                "levels": [
+                    {
+                        "id": "dung_ss02",
+                        "name": {
+                            "zh_cn": "高危材料收集处",
+                            "zh_tw": "高危險材料收集處",
+                            "en_us": "Hazardous Material Collection Site",
+                            "ja_jp": "危険素材回収場",
+                            "ko_kr": "고위험 재료 수집소"
+                        },
+                        "difficulty": {
+                            "zh_cn": "高危材料收集处",
+                            "zh_tw": "高危險材料收集處",
+                            "en_us": "Hazardous Material Collection Site",
+                            "ja_jp": "危険素材回収場",
+                            "ko_kr": "고위험 재료 수집소"
+                        },
+                        "stamina": 80,
+                        "count": null
+                    }
+                ]
+            },
+            {
+                "id": "dung01_group_bossrush02",
+                "category": "dungeon_bossrush",
+                "category_name": {
+                    "zh_cn": "危境再现",
+                    "zh_tw": "危境再現",
+                    "en_us": "RE-Crisis",
+                    "ja_jp": "危境再現",
+                    "ko_kr": "위험한 재현"
+                },
+                "name": {
+                    "zh_cn": "危境再现·三位一体",
+                    "zh_tw": "危境再現·三位一體",
+                    "en_us": "RE-Crisis: Triaggelos",
+                    "ja_jp": "危境再現 - トリアンゲロス",
+                    "ko_kr": "위험한 재현 · 트리아겔로스"
+                },
+                "levels": [
+                    {
+                        "id": "dung01_bossrush02_03",
+                        "name": {
+                            "zh_cn": "危境祸影·三位一体",
+                            "zh_tw": "危境禍影·三位一體",
+                            "en_us": "Crisis Calamity: Triaggelos",
+                            "ja_jp": "危機禍影・トリアンゲロス",
+                            "ko_kr": "위험한 재앙 · 트리아겔로스"
+                        },
+                        "difficulty": {
+                            "zh_cn": "三级",
+                            "zh_tw": "三級",
+                            "en_us": "Level 3",
+                            "ja_jp": "Lv.3",
+                            "ko_kr": "3레벨"
+                        },
+                        "stamina": 120,
+                        "count": null
+                    }
+                ]
+            }
+        ]
+    },
+    "item_char_skill_specialize_3": {
+        "name": "快子遴捡晶格",
+        "sources": [
+            {
+                "id": "dung_group_ss03",
+                "category": "dungeon_ss",
+                "category_name": {
+                    "zh_cn": "危境预演",
+                    "zh_tw": "危境預演",
+                    "en_us": "Crisis Drills",
+                    "ja_jp": "危境演習",
+                    "ko_kr": "위험한 리허설"
+                },
+                "name": {
+                    "zh_cn": "协议空间·高阶培养Ⅲ",
+                    "zh_tw": "協議空間·高階培養III",
+                    "en_us": "Protocol Space: Advanced Progression Ⅲ",
+                    "ja_jp": "協約空間・上級育成強化Ⅲ",
+                    "ko_kr": "프로토콜 공간 · 고급 육성 III"
+                },
+                "levels": [
+                    {
+                        "id": "dung_ss03",
+                        "name": {
+                            "zh_cn": "高危材料管理室",
+                            "zh_tw": "高危險材料管理室",
+                            "en_us": "Hazardous Material Management Room",
+                            "ja_jp": "危険素材管理室",
+                            "ko_kr": "고위험 재료 관리실"
+                        },
+                        "difficulty": {
+                            "zh_cn": "高危材料管理室",
+                            "zh_tw": "高危險材料管理室",
+                            "en_us": "Hazardous Material Management Room",
+                            "ja_jp": "危険素材管理室",
+                            "ko_kr": "고위험 재료 관리실"
+                        },
+                        "stamina": 80,
+                        "count": null
+                    }
+                ]
+            },
+            {
+                "id": "dung01_group_bossrush03",
+                "category": "dungeon_bossrush",
+                "category_name": {
+                    "zh_cn": "危境再现",
+                    "zh_tw": "危境再現",
+                    "en_us": "RE-Crisis",
+                    "ja_jp": "危境再現",
+                    "ko_kr": "위험한 재현"
+                },
+                "name": {
+                    "zh_cn": "危境再现·白垩界卫",
+                    "zh_tw": "危境再現·白堊界衛",
+                    "en_us": "RE-Crisis: Marble Aggelomoirai",
+                    "ja_jp": "危境再現 - 白亜・アンゲロミラ",
+                    "ko_kr": "위험한 재현 · 마블 아겔로미레"
+                },
+                "levels": [
+                    {
+                        "id": "dung01_bossrush03_03",
+                        "name": {
+                            "zh_cn": "危境祸影·白垩界卫",
+                            "zh_tw": "危境禍影·白堊界衛",
+                            "en_us": "Crisis Calamity: Marble Aggelomoirai",
+                            "ja_jp": "危機禍影・白亜・アンゲロミラ",
+                            "ko_kr": "위험한 재앙 · 마블 아겔로미레"
+                        },
+                        "difficulty": {
+                            "zh_cn": "三级",
+                            "zh_tw": "三級",
+                            "en_us": "Level 3",
+                            "ja_jp": "Lv.3",
+                            "ko_kr": "3레벨"
+                        },
+                        "stamina": 120,
+                        "count": null
+                    }
+                ]
+            }
+        ]
+    },
+    "item_char_skill_specialize_4": {
+        "name": "象限拟合液",
+        "sources": [
+            {
+                "id": "dung_group_ss04",
+                "category": "dungeon_ss",
+                "category_name": {
+                    "zh_cn": "危境预演",
+                    "zh_tw": "危境預演",
+                    "en_us": "Crisis Drills",
+                    "ja_jp": "危境演習",
+                    "ko_kr": "위험한 리허설"
+                },
+                "name": {
+                    "zh_cn": "协议空间·高阶培养Ⅳ",
+                    "zh_tw": "協議空間·高階培養IV",
+                    "en_us": "Protocol Space: Advanced Progression Ⅳ",
+                    "ja_jp": "協約空間・上級育成強化Ⅳ",
+                    "ko_kr": "프로토콜 공간 · 고급 육성 IV"
+                },
+                "levels": [
+                    {
+                        "id": "dung_ss04",
+                        "name": {
+                            "zh_cn": "高危材料研究所",
+                            "zh_tw": "高危險材料研究所",
+                            "en_us": "Hazardous Material Institute",
+                            "ja_jp": "危険素材研究所",
+                            "ko_kr": "고위험 재료 연구소"
+                        },
+                        "difficulty": {
+                            "zh_cn": "高危材料研究所",
+                            "zh_tw": "高危險材料研究所",
+                            "en_us": "Hazardous Material Institute",
+                            "ja_jp": "危険素材研究所",
+                            "ko_kr": "고위험 재료 연구소"
+                        },
+                        "stamina": 80,
+                        "count": null
+                    }
+                ]
+            },
+            {
+                "id": "dung02_group_bossrush01",
+                "category": "dungeon_bossrush",
+                "category_name": {
+                    "zh_cn": "危境再现",
+                    "zh_tw": "危境再現",
+                    "en_us": "RE-Crisis",
+                    "ja_jp": "危境再現",
+                    "ko_kr": "위험한 재현"
+                },
+                "name": {
+                    "zh_cn": "危境再现·阮一",
+                    "zh_tw": "危境再現·阮一",
+                    "en_us": "RE-Crisis: Ruan Yi",
+                    "ja_jp": "危境再現 - ルアン・イー",
+                    "ko_kr": "위험한 재현 · 원일"
+                },
+                "levels": [
+                    {
+                        "id": "dung02_bossrush01_03",
+                        "name": {
+                            "zh_cn": "危境祸影·阮一",
+                            "zh_tw": "危境禍影·阮一",
+                            "en_us": "Crisis Calamity: Ruan Yi",
+                            "ja_jp": "危機禍影・ルアン・イー",
+                            "ko_kr": "위험한 재앙 · 원일"
+                        },
+                        "difficulty": {
+                            "zh_cn": "三级",
+                            "zh_tw": "三級",
+                            "en_us": "Level 3",
+                            "ja_jp": "Lv.3",
+                            "ko_kr": "3레벨"
+                        },
+                        "stamina": 120,
+                        "count": null
+                    }
+                ]
+            }
+        ]
+    },
+    "item_char_skill_specialize_5": {
+        "name": "三相纳米片",
+        "sources": [
+            {
+                "id": "dung_group_ss05",
+                "category": "dungeon_ss",
+                "category_name": {
+                    "zh_cn": "危境预演",
+                    "zh_tw": "危境預演",
+                    "en_us": "Crisis Drills",
+                    "ja_jp": "危境演習",
+                    "ko_kr": "위험한 리허설"
+                },
+                "name": {
+                    "zh_cn": "协议空间·高阶培养Ⅴ",
+                    "zh_tw": "協議空間·高階培養V",
+                    "en_us": "Protocol Space: Advanced Progression Ⅴ",
+                    "ja_jp": "協約空間・上級育成強化Ⅴ",
+                    "ko_kr": "프로토콜 공간 · 고급 육성 V"
+                },
+                "levels": [
+                    {
+                        "id": "dung_ss05",
+                        "name": {
+                            "zh_cn": "高危材料封存库",
+                            "zh_tw": "高危險材料封存庫",
+                            "en_us": "Hazardous Material Containment Vault",
+                            "ja_jp": "危険素材保存場",
+                            "ko_kr": "고위험 재료 보관 창고"
+                        },
+                        "difficulty": {
+                            "zh_cn": "高危材料封存库",
+                            "zh_tw": "高危險材料封存庫",
+                            "en_us": "Hazardous Material Containment Vault",
+                            "ja_jp": "危険素材保存場",
+                            "ko_kr": "고위험 재료 보관 창고"
+                        },
+                        "stamina": 80,
+                        "count": null
+                    }
+                ]
+            },
+            {
+                "id": "dung02_group_bossrush02",
+                "category": "dungeon_bossrush",
+                "category_name": {
+                    "zh_cn": "危境再现",
+                    "zh_tw": "危境再現",
+                    "en_us": "RE-Crisis",
+                    "ja_jp": "危境再現",
+                    "ko_kr": "위험한 재현"
+                },
+                "name": {
+                    "zh_cn": "危境再现·聂菲斯",
+                    "zh_tw": "危境再現·聶菲斯",
+                    "en_us": "RE-Crisis: Nefarith",
+                    "ja_jp": "危境再現 - ネファリス",
+                    "ko_kr": "위험한 재현 · 네파리스"
+                },
+                "levels": [
+                    {
+                        "id": "dung02_bossrush02_03",
+                        "name": {
+                            "zh_cn": "危境祸影·聂菲斯",
+                            "zh_tw": "危境禍影·聶菲斯",
+                            "en_us": "Crisis Calamity: Nefarith",
+                            "ja_jp": "危機禍影・ネファリス",
+                            "ko_kr": "위험한 재앙 · 네파리스"
+                        },
+                        "difficulty": {
+                            "zh_cn": "三级",
+                            "zh_tw": "三級",
+                            "en_us": "Level 3",
+                            "ja_jp": "Lv.3",
+                            "ko_kr": "3레벨"
+                        },
+                        "stamina": 120,
+                        "count": null
+                    }
+                ]
+            }
+        ]
+    },
+    "item_char_skill_specialize_6": {
+        "name": "跃迁浆体涂片",
+        "sources": [
+            {
+                "id": "dung_group_ss06",
+                "category": "dungeon_ss",
+                "category_name": {
+                    "zh_cn": "危境预演",
+                    "zh_tw": "危境預演",
+                    "en_us": "Crisis Drills",
+                    "ja_jp": "危境演習",
+                    "ko_kr": "위험한 리허설"
+                },
+                "name": {
+                    "zh_cn": "协议空间·高阶培养VI ",
+                    "zh_tw": "協議空間·高階培養VI",
+                    "en_us": "Protocol Space: Advanced Progression VI",
+                    "ja_jp": "協約空間・上級育成強化Ⅵ",
+                    "ko_kr": "프로토콜 공간 · 고급 육성 VI"
+                },
+                "levels": [
+                    {
+                        "id": "dung_ss06",
+                        "name": {
+                            "zh_cn": "高危材料溶解池",
+                            "zh_tw": "高危險材料溶解池",
+                            "en_us": "Hazardous Material Dissolving Pool",
+                            "ja_jp": "危険素材処理槽",
+                            "ko_kr": "고위험 재료 용해조"
+                        },
+                        "difficulty": {
+                            "zh_cn": "高危材料溶解池",
+                            "zh_tw": "高危險材料溶解池",
+                            "en_us": "Hazardous Material Dissolving Pool",
+                            "ja_jp": "危険素材処理槽",
+                            "ko_kr": "고위험 재료 용해조"
+                        },
+                        "stamina": 80,
+                        "count": null
+                    }
+                ]
+            },
+            {
+                "id": "dung02_group_bossrush04",
+                "category": "dungeon_bossrush",
+                "category_name": {
+                    "zh_cn": "危境再现",
+                    "zh_tw": "危境再現",
+                    "en_us": "RE-Crisis",
+                    "ja_jp": "危境再現",
+                    "ko_kr": "위험한 재현"
+                },
+                "name": {
+                    "zh_cn": "危境再现·祀",
+                    "zh_tw": "危境再現·祀",
+                    "en_us": "RE-Crisis: Si",
+                    "ja_jp": "危境再現 - スー",
+                    "ko_kr": "위험한 재현 · 사"
+                },
+                "levels": [
+                    {
+                        "id": "dung02_bossrush04_03",
+                        "name": {
+                            "zh_cn": "危境祸影·祀",
+                            "zh_tw": "危境禍影·祀",
+                            "en_us": "Crisis Calamity: Si",
+                            "ja_jp": "危機禍影・スー",
+                            "ko_kr": "위험한 재앙 · 사"
+                        },
+                        "difficulty": {
+                            "zh_cn": "三级",
+                            "zh_tw": "三級",
+                            "en_us": "Level 3",
+                            "ja_jp": "Lv.3",
+                            "ko_kr": "3레벨"
+                        },
+                        "stamina": 120,
+                        "count": null
+                    }
+                ]
+            }
+        ]
+    },
+    "item_expcard_stage1_high": {
+        "name": "高级作战记录",
+        "sources": [
+            {
+                "id": "dung01_group_exp01",
+                "category": "dungeon_resource",
+                "category_name": {
+                    "zh_cn": "协议空间",
+                    "zh_tw": "協議空間",
+                    "en_us": "Protocol Space",
+                    "ja_jp": "協約空間",
+                    "ko_kr": "프로토콜 공간"
+                },
+                "name": {
+                    "zh_cn": "协议空间·干员经验",
+                    "zh_tw": "協議空間·幹員經驗",
+                    "en_us": "Protocol Space: Operator EXP",
+                    "ja_jp": "協約空間・経験値",
+                    "ko_kr": "프로토콜 공간 · 오퍼레이터 경험치"
+                },
+                "levels": [
+                    {
+                        "id": "dung01_exp01",
+                        "name": {
+                            "zh_cn": "记忆衍化之地",
+                            "zh_tw": "記憶衍化之地",
+                            "en_us": "Derivative Memories",
+                            "ja_jp": "記憶変異",
+                            "ko_kr": "기억 변화의 대지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "一级",
+                            "zh_tw": "一級",
+                            "en_us": "Level 1",
+                            "ja_jp": "Lv.1",
+                            "ko_kr": "1레벨"
+                        },
+                        "stamina": 40,
+                        "count": 4
+                    },
+                    {
+                        "id": "dung01_exp02",
+                        "name": {
+                            "zh_cn": "试炼衍化之地",
+                            "zh_tw": "試煉衍化之地",
+                            "en_us": "Derivative Trials",
+                            "ja_jp": "試練変異",
+                            "ko_kr": "시련 변화의 대지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "二级",
+                            "zh_tw": "二級",
+                            "en_us": "Level 2",
+                            "ja_jp": "Lv.2",
+                            "ko_kr": "2레벨"
+                        },
+                        "stamina": 50,
+                        "count": 6
+                    },
+                    {
+                        "id": "dung01_exp03",
+                        "name": {
+                            "zh_cn": "苦难衍化之地",
+                            "zh_tw": "苦難衍化之地",
+                            "en_us": "Derivative Suffering",
+                            "ja_jp": "苦難変異",
+                            "ko_kr": "고난 변화의 대지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "三级",
+                            "zh_tw": "三級",
+                            "en_us": "Level 3",
+                            "ja_jp": "Lv.3",
+                            "ko_kr": "3레벨"
+                        },
+                        "stamina": 60,
+                        "count": 9,
+                        "group": "A"
+                    },
+                    {
+                        "id": "dung01_exp04",
+                        "name": {
+                            "zh_cn": "毁灭衍化之地",
+                            "zh_tw": "毀滅衍化之地",
+                            "en_us": "Derivative Destruction",
+                            "ja_jp": "破滅変異",
+                            "ko_kr": "파멸 변화의 대지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "四级",
+                            "zh_tw": "四級",
+                            "en_us": "Level 4",
+                            "ja_jp": "Lv.4",
+                            "ko_kr": "4레벨"
+                        },
+                        "stamina": 70,
+                        "count": 13,
+                        "group": "A"
+                    },
+                    {
+                        "id": "dung01_exp05",
+                        "name": {
+                            "zh_cn": "噩梦昭显之地",
+                            "zh_tw": "噩夢昭顯之地",
+                            "en_us": "Manifested Nightmares",
+                            "ja_jp": "悪夢顕現",
+                            "ko_kr": "악몽 구현의 대지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "五级",
+                            "zh_tw": "五級",
+                            "en_us": "Level 5",
+                            "ja_jp": "Lv.5",
+                            "ko_kr": "5레벨"
+                        },
+                        "stamina": 80,
+                        "count": 17,
+                        "group": "B"
+                    }
+                ]
+            }
+        ]
+    },
+    "item_expcard_stage1_low": {
+        "name": "初级作战记录",
+        "sources": [
+            {
+                "id": "dung01_group_exp01",
+                "category": "dungeon_resource",
+                "category_name": {
+                    "zh_cn": "协议空间",
+                    "zh_tw": "協議空間",
+                    "en_us": "Protocol Space",
+                    "ja_jp": "協約空間",
+                    "ko_kr": "프로토콜 공간"
+                },
+                "name": {
+                    "zh_cn": "协议空间·干员经验",
+                    "zh_tw": "協議空間·幹員經驗",
+                    "en_us": "Protocol Space: Operator EXP",
+                    "ja_jp": "協約空間・経験値",
+                    "ko_kr": "프로토콜 공간 · 오퍼레이터 경험치"
+                },
+                "levels": [
+                    {
+                        "id": "dung01_exp01",
+                        "name": {
+                            "zh_cn": "记忆衍化之地",
+                            "zh_tw": "記憶衍化之地",
+                            "en_us": "Derivative Memories",
+                            "ja_jp": "記憶変異",
+                            "ko_kr": "기억 변화의 대지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "一级",
+                            "zh_tw": "一級",
+                            "en_us": "Level 1",
+                            "ja_jp": "Lv.1",
+                            "ko_kr": "1레벨"
+                        },
+                        "stamina": 40,
+                        "count": 3
+                    },
+                    {
+                        "id": "dung01_exp02",
+                        "name": {
+                            "zh_cn": "试炼衍化之地",
+                            "zh_tw": "試煉衍化之地",
+                            "en_us": "Derivative Trials",
+                            "ja_jp": "試練変異",
+                            "ko_kr": "시련 변화의 대지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "二级",
+                            "zh_tw": "二級",
+                            "en_us": "Level 2",
+                            "ja_jp": "Lv.2",
+                            "ko_kr": "2레벨"
+                        },
+                        "stamina": 50,
+                        "count": 4
+                    },
+                    {
+                        "id": "dung01_exp03",
+                        "name": {
+                            "zh_cn": "苦难衍化之地",
+                            "zh_tw": "苦難衍化之地",
+                            "en_us": "Derivative Suffering",
+                            "ja_jp": "苦難変異",
+                            "ko_kr": "고난 변화의 대지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "三级",
+                            "zh_tw": "三級",
+                            "en_us": "Level 3",
+                            "ja_jp": "Lv.3",
+                            "ko_kr": "3레벨"
+                        },
+                        "stamina": 60,
+                        "count": 4,
+                        "group": "A"
+                    },
+                    {
+                        "id": "dung01_exp04",
+                        "name": {
+                            "zh_cn": "毁灭衍化之地",
+                            "zh_tw": "毀滅衍化之地",
+                            "en_us": "Derivative Destruction",
+                            "ja_jp": "破滅変異",
+                            "ko_kr": "파멸 변화의 대지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "四级",
+                            "zh_tw": "四級",
+                            "en_us": "Level 4",
+                            "ja_jp": "Lv.4",
+                            "ko_kr": "4레벨"
+                        },
+                        "stamina": 70,
+                        "count": 2,
+                        "group": "A"
+                    },
+                    {
+                        "id": "dung01_exp05",
+                        "name": {
+                            "zh_cn": "噩梦昭显之地",
+                            "zh_tw": "噩夢昭顯之地",
+                            "en_us": "Manifested Nightmares",
+                            "ja_jp": "悪夢顕現",
+                            "ko_kr": "악몽 구현의 대지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "五级",
+                            "zh_tw": "五級",
+                            "en_us": "Level 5",
+                            "ja_jp": "Lv.5",
+                            "ko_kr": "5레벨"
+                        },
+                        "stamina": 80,
+                        "count": 0,
+                        "via_exp_group": true,
+                        "group": "B"
+                    }
+                ]
+            }
+        ]
+    },
+    "item_expcard_stage1_mid": {
+        "name": "中级作战记录",
+        "sources": [
+            {
+                "id": "dung01_group_exp01",
+                "category": "dungeon_resource",
+                "category_name": {
+                    "zh_cn": "协议空间",
+                    "zh_tw": "協議空間",
+                    "en_us": "Protocol Space",
+                    "ja_jp": "協約空間",
+                    "ko_kr": "프로토콜 공간"
+                },
+                "name": {
+                    "zh_cn": "协议空间·干员经验",
+                    "zh_tw": "協議空間·幹員經驗",
+                    "en_us": "Protocol Space: Operator EXP",
+                    "ja_jp": "協約空間・経験値",
+                    "ko_kr": "프로토콜 공간 · 오퍼레이터 경험치"
+                },
+                "levels": [
+                    {
+                        "id": "dung01_exp01",
+                        "name": {
+                            "zh_cn": "记忆衍化之地",
+                            "zh_tw": "記憶衍化之地",
+                            "en_us": "Derivative Memories",
+                            "ja_jp": "記憶変異",
+                            "ko_kr": "기억 변화의 대지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "一级",
+                            "zh_tw": "一級",
+                            "en_us": "Level 1",
+                            "ja_jp": "Lv.1",
+                            "ko_kr": "1레벨"
+                        },
+                        "stamina": 40,
+                        "count": 2
+                    },
+                    {
+                        "id": "dung01_exp02",
+                        "name": {
+                            "zh_cn": "试炼衍化之地",
+                            "zh_tw": "試煉衍化之地",
+                            "en_us": "Derivative Trials",
+                            "ja_jp": "試練変異",
+                            "ko_kr": "시련 변화의 대지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "二级",
+                            "zh_tw": "二級",
+                            "en_us": "Level 2",
+                            "ja_jp": "Lv.2",
+                            "ko_kr": "2레벨"
+                        },
+                        "stamina": 50,
+                        "count": 9
+                    },
+                    {
+                        "id": "dung01_exp03",
+                        "name": {
+                            "zh_cn": "苦难衍化之地",
+                            "zh_tw": "苦難衍化之地",
+                            "en_us": "Derivative Suffering",
+                            "ja_jp": "苦難変異",
+                            "ko_kr": "고난 변화의 대지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "三级",
+                            "zh_tw": "三級",
+                            "en_us": "Level 3",
+                            "ja_jp": "Lv.3",
+                            "ko_kr": "3레벨"
+                        },
+                        "stamina": 60,
+                        "count": 9,
+                        "group": "A"
+                    },
+                    {
+                        "id": "dung01_exp04",
+                        "name": {
+                            "zh_cn": "毁灭衍化之地",
+                            "zh_tw": "毀滅衍化之地",
+                            "en_us": "Derivative Destruction",
+                            "ja_jp": "破滅変異",
+                            "ko_kr": "파멸 변화의 대지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "四级",
+                            "zh_tw": "四級",
+                            "en_us": "Level 4",
+                            "ja_jp": "Lv.4",
+                            "ko_kr": "4레벨"
+                        },
+                        "stamina": 70,
+                        "count": 7,
+                        "group": "A"
+                    },
+                    {
+                        "id": "dung01_exp05",
+                        "name": {
+                            "zh_cn": "噩梦昭显之地",
+                            "zh_tw": "噩夢昭顯之地",
+                            "en_us": "Manifested Nightmares",
+                            "ja_jp": "悪夢顕現",
+                            "ko_kr": "악몽 구현의 대지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "五级",
+                            "zh_tw": "五級",
+                            "en_us": "Level 5",
+                            "ja_jp": "Lv.5",
+                            "ko_kr": "5레벨"
+                        },
+                        "stamina": 80,
+                        "count": 0,
+                        "via_exp_group": true,
+                        "group": "B"
+                    }
+                ]
+            }
+        ]
+    },
+    "item_expcard_stage2_high": {
+        "name": "高级认知载体",
+        "sources": [
+            {
+                "id": "dung01_group_exp01",
+                "category": "dungeon_resource",
+                "category_name": {
+                    "zh_cn": "协议空间",
+                    "zh_tw": "協議空間",
+                    "en_us": "Protocol Space",
+                    "ja_jp": "協約空間",
+                    "ko_kr": "프로토콜 공간"
+                },
+                "name": {
+                    "zh_cn": "协议空间·干员经验",
+                    "zh_tw": "協議空間·幹員經驗",
+                    "en_us": "Protocol Space: Operator EXP",
+                    "ja_jp": "協約空間・経験値",
+                    "ko_kr": "프로토콜 공간 · 오퍼레이터 경험치"
+                },
+                "levels": [
+                    {
+                        "id": "dung01_exp03",
+                        "name": {
+                            "zh_cn": "苦难衍化之地",
+                            "zh_tw": "苦難衍化之地",
+                            "en_us": "Derivative Suffering",
+                            "ja_jp": "苦難変異",
+                            "ko_kr": "고난 변화의 대지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "三级",
+                            "zh_tw": "三級",
+                            "en_us": "Level 3",
+                            "ja_jp": "Lv.3",
+                            "ko_kr": "3레벨"
+                        },
+                        "stamina": 60,
+                        "count": 4,
+                        "group": "B"
+                    },
+                    {
+                        "id": "dung01_exp04",
+                        "name": {
+                            "zh_cn": "毁灭衍化之地",
+                            "zh_tw": "毀滅衍化之地",
+                            "en_us": "Derivative Destruction",
+                            "ja_jp": "破滅変異",
+                            "ko_kr": "파멸 변화의 대지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "四级",
+                            "zh_tw": "四級",
+                            "en_us": "Level 4",
+                            "ja_jp": "Lv.4",
+                            "ko_kr": "4레벨"
+                        },
+                        "stamina": 70,
+                        "count": 5,
+                        "group": "B"
+                    },
+                    {
+                        "id": "dung01_exp05",
+                        "name": {
+                            "zh_cn": "噩梦昭显之地",
+                            "zh_tw": "噩夢昭顯之地",
+                            "en_us": "Manifested Nightmares",
+                            "ja_jp": "悪夢顕現",
+                            "ko_kr": "악몽 구현의 대지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "五级",
+                            "zh_tw": "五級",
+                            "en_us": "Level 5",
+                            "ja_jp": "Lv.5",
+                            "ko_kr": "5레벨"
+                        },
+                        "stamina": 80,
+                        "count": 6,
+                        "group": "A"
+                    }
+                ]
+            }
+        ]
+    },
+    "item_expcard_stage2_low": {
+        "name": "初级认知载体",
+        "sources": [
+            {
+                "id": "dung01_group_exp01",
+                "category": "dungeon_resource",
+                "category_name": {
+                    "zh_cn": "协议空间",
+                    "zh_tw": "協議空間",
+                    "en_us": "Protocol Space",
+                    "ja_jp": "協約空間",
+                    "ko_kr": "프로토콜 공간"
+                },
+                "name": {
+                    "zh_cn": "协议空间·干员经验",
+                    "zh_tw": "協議空間·幹員經驗",
+                    "en_us": "Protocol Space: Operator EXP",
+                    "ja_jp": "協約空間・経験値",
+                    "ko_kr": "프로토콜 공간 · 오퍼레이터 경험치"
+                },
+                "levels": [
+                    {
+                        "id": "dung01_exp03",
+                        "name": {
+                            "zh_cn": "苦难衍化之地",
+                            "zh_tw": "苦難衍化之地",
+                            "en_us": "Derivative Suffering",
+                            "ja_jp": "苦難変異",
+                            "ko_kr": "고난 변화의 대지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "三级",
+                            "zh_tw": "三級",
+                            "en_us": "Level 3",
+                            "ja_jp": "Lv.3",
+                            "ko_kr": "3레벨"
+                        },
+                        "stamina": 60,
+                        "count": 0,
+                        "via_exp_group": true,
+                        "group": "B"
+                    },
+                    {
+                        "id": "dung01_exp04",
+                        "name": {
+                            "zh_cn": "毁灭衍化之地",
+                            "zh_tw": "毀滅衍化之地",
+                            "en_us": "Derivative Destruction",
+                            "ja_jp": "破滅変異",
+                            "ko_kr": "파멸 변화의 대지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "四级",
+                            "zh_tw": "四級",
+                            "en_us": "Level 4",
+                            "ja_jp": "Lv.4",
+                            "ko_kr": "4레벨"
+                        },
+                        "stamina": 70,
+                        "count": 5,
+                        "group": "B"
+                    },
+                    {
+                        "id": "dung01_exp05",
+                        "name": {
+                            "zh_cn": "噩梦昭显之地",
+                            "zh_tw": "噩夢昭顯之地",
+                            "en_us": "Manifested Nightmares",
+                            "ja_jp": "悪夢顕現",
+                            "ko_kr": "악몽 구현의 대지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "五级",
+                            "zh_tw": "五級",
+                            "en_us": "Level 5",
+                            "ja_jp": "Lv.5",
+                            "ko_kr": "5레벨"
+                        },
+                        "stamina": 80,
+                        "count": 8,
+                        "group": "A"
+                    }
+                ]
+            }
+        ]
+    },
+    "item_gold": {
+        "name": "折金票",
+        "sources": [
+            {
+                "id": "dung01_group_gold01",
+                "category": "dungeon_resource",
+                "category_name": {
+                    "zh_cn": "协议空间",
+                    "zh_tw": "協議空間",
+                    "en_us": "Protocol Space",
+                    "ja_jp": "協約空間",
+                    "ko_kr": "프로토콜 공간"
+                },
+                "name": {
+                    "zh_cn": "协议空间·钱币收集",
+                    "zh_tw": "協議空間·錢幣收集",
+                    "en_us": "Protocol Space: T-Creds",
+                    "ja_jp": "協約空間・通貨",
+                    "ko_kr": "프로토콜 공간 · 화폐 수집"
+                },
+                "levels": [
+                    {
+                        "id": "dung01_gold01",
+                        "name": {
+                            "zh_cn": "锡币之祝",
+                            "zh_tw": "錫幣之祝",
+                            "en_us": "Blessing of Tin",
+                            "ja_jp": "錫貨祝福",
+                            "ko_kr": "주석 화폐의 축복"
+                        },
+                        "difficulty": {
+                            "zh_cn": "一级",
+                            "zh_tw": "一級",
+                            "en_us": "Level 1",
+                            "ja_jp": "Lv.1",
+                            "ko_kr": "1레벨"
+                        },
+                        "stamina": 40,
+                        "count": 8500
+                    },
+                    {
+                        "id": "dung01_gold02",
+                        "name": {
+                            "zh_cn": "铁币之祝",
+                            "zh_tw": "鐵幣之祝",
+                            "en_us": "Blessing of Ferrium",
+                            "ja_jp": "鉄貨祝福",
+                            "ko_kr": "강철 화폐의 축복"
+                        },
+                        "difficulty": {
+                            "zh_cn": "二级",
+                            "zh_tw": "二級",
+                            "en_us": "Level 2",
+                            "ja_jp": "Lv.2",
+                            "ko_kr": "2레벨"
+                        },
+                        "stamina": 50,
+                        "count": 13500
+                    },
+                    {
+                        "id": "dung01_gold03",
+                        "name": {
+                            "zh_cn": "铜币之祝",
+                            "zh_tw": "銅幣之祝",
+                            "en_us": "Blessing of Cuprium",
+                            "ja_jp": "銅貨祝福",
+                            "ko_kr": "동전의 축복"
+                        },
+                        "difficulty": {
+                            "zh_cn": "三级",
+                            "zh_tw": "三級",
+                            "en_us": "Level 3",
+                            "ja_jp": "Lv.3",
+                            "ko_kr": "3레벨"
+                        },
+                        "stamina": 60,
+                        "count": 19500
+                    },
+                    {
+                        "id": "dung01_gold04",
+                        "name": {
+                            "zh_cn": "银币之祝",
+                            "zh_tw": "銀幣之祝",
+                            "en_us": "Blessing of Argenta",
+                            "ja_jp": "銀貨祝福",
+                            "ko_kr": "은전의 축복"
+                        },
+                        "difficulty": {
+                            "zh_cn": "四级",
+                            "zh_tw": "四級",
+                            "en_us": "Level 4",
+                            "ja_jp": "Lv.4",
+                            "ko_kr": "4레벨"
+                        },
+                        "stamina": 70,
+                        "count": 27500
+                    },
+                    {
+                        "id": "dung01_gold05",
+                        "name": {
+                            "zh_cn": "金币之祝",
+                            "zh_tw": "金幣之祝",
+                            "en_us": "Blessing of Oros",
+                            "ja_jp": "金貨祝福",
+                            "ko_kr": "금전의 축복"
+                        },
+                        "difficulty": {
+                            "zh_cn": "五级",
+                            "zh_tw": "五級",
+                            "en_us": "Level 5",
+                            "ja_jp": "Lv.5",
+                            "ko_kr": "5레벨"
+                        },
+                        "stamina": 80,
+                        "count": 34000
+                    }
+                ]
+            }
+        ]
+    },
+    "item_weapon_break_high": {
+        "name": "重型强固模具",
+        "sources": [
+            {
+                "id": "dung01_group_wpbreak01",
+                "category": "dungeon_resource",
+                "category_name": {
+                    "zh_cn": "协议空间",
+                    "zh_tw": "協議空間",
+                    "en_us": "Protocol Space",
+                    "ja_jp": "協約空間",
+                    "ko_kr": "프로토콜 공간"
+                },
+                "name": {
+                    "zh_cn": "协议空间·武器进阶",
+                    "zh_tw": "協議空間·武器進階",
+                    "en_us": "Protocol Space: Weapon Tune",
+                    "ja_jp": "協約空間・武器突破",
+                    "ko_kr": "프로토콜 공간 · 무기 돌파"
+                },
+                "levels": [
+                    {
+                        "id": "dung01_wpbreak03",
+                        "name": {
+                            "zh_cn": "锤锻检定Lv3",
+                            "zh_tw": "錘鍛檢定Lv.3",
+                            "en_us": "Forge Trials Lv.3",
+                            "ja_jp": "鍛造検定Lv.3",
+                            "ko_kr": "단조 검증 3레벨"
+                        },
+                        "difficulty": {
+                            "zh_cn": "三级",
+                            "zh_tw": "三級",
+                            "en_us": "Level 3",
+                            "ja_jp": "Lv.3",
+                            "ko_kr": "3레벨"
+                        },
+                        "stamina": 60,
+                        "count": 8,
+                        "group": "B"
+                    },
+                    {
+                        "id": "dung01_wpbreak04",
+                        "name": {
+                            "zh_cn": "锤锻检定Lv4",
+                            "zh_tw": "錘鍛檢定Lv.4",
+                            "en_us": "Forge Trials Lv.4",
+                            "ja_jp": "鍛造検定Lv.4",
+                            "ko_kr": "단조 검증 4레벨"
+                        },
+                        "difficulty": {
+                            "zh_cn": "四级",
+                            "zh_tw": "四級",
+                            "en_us": "Level 4",
+                            "ja_jp": "Lv.4",
+                            "ko_kr": "4레벨"
+                        },
+                        "stamina": 70,
+                        "count": 11,
+                        "group": "B"
+                    },
+                    {
+                        "id": "dung01_wpbreak05",
+                        "name": {
+                            "zh_cn": "锤锻检定Lv5",
+                            "zh_tw": "錘鍛檢定Lv.5",
+                            "en_us": "Forge Trials Lv.5",
+                            "ja_jp": "鍛造検定Lv.5",
+                            "ko_kr": "단조 검증 5레벨"
+                        },
+                        "difficulty": {
+                            "zh_cn": "五级",
+                            "zh_tw": "五級",
+                            "en_us": "Level 5",
+                            "ja_jp": "Lv.5",
+                            "ko_kr": "5레벨"
+                        },
+                        "stamina": 80,
+                        "count": 14,
+                        "group": "A"
+                    }
+                ]
+            }
+        ]
+    },
+    "item_weapon_break_low": {
+        "name": "强固模具",
+        "sources": [
+            {
+                "id": "dung01_group_wpbreak01",
+                "category": "dungeon_resource",
+                "category_name": {
+                    "zh_cn": "协议空间",
+                    "zh_tw": "協議空間",
+                    "en_us": "Protocol Space",
+                    "ja_jp": "協約空間",
+                    "ko_kr": "프로토콜 공간"
+                },
+                "name": {
+                    "zh_cn": "协议空间·武器进阶",
+                    "zh_tw": "協議空間·武器進階",
+                    "en_us": "Protocol Space: Weapon Tune",
+                    "ja_jp": "協約空間・武器突破",
+                    "ko_kr": "프로토콜 공간 · 무기 돌파"
+                },
+                "levels": [
+                    {
+                        "id": "dung01_wpbreak01",
+                        "name": {
+                            "zh_cn": "锤锻检定Lv1",
+                            "zh_tw": "錘鍛檢定Lv.1",
+                            "en_us": "Forge Trials Lv.1",
+                            "ja_jp": "鍛造検定Lv.1",
+                            "ko_kr": "단조 검증 1레벨"
+                        },
+                        "difficulty": {
+                            "zh_cn": "一级",
+                            "zh_tw": "一級",
+                            "en_us": "Level 1",
+                            "ja_jp": "Lv.1",
+                            "ko_kr": "1레벨"
+                        },
+                        "stamina": 40,
+                        "count": 8
+                    },
+                    {
+                        "id": "dung01_wpbreak02",
+                        "name": {
+                            "zh_cn": "锤锻检定Lv2",
+                            "zh_tw": "錘鍛檢定Lv.2",
+                            "en_us": "Forge Trials Lv.2",
+                            "ja_jp": "鍛造検定Lv.2",
+                            "ko_kr": "단조 검증 2레벨"
+                        },
+                        "difficulty": {
+                            "zh_cn": "二级",
+                            "zh_tw": "二級",
+                            "en_us": "Level 2",
+                            "ja_jp": "Lv.2",
+                            "ko_kr": "2레벨"
+                        },
+                        "stamina": 50,
+                        "count": 14
+                    },
+                    {
+                        "id": "dung01_wpbreak03",
+                        "name": {
+                            "zh_cn": "锤锻检定Lv3",
+                            "zh_tw": "錘鍛檢定Lv.3",
+                            "en_us": "Forge Trials Lv.3",
+                            "ja_jp": "鍛造検定Lv.3",
+                            "ko_kr": "단조 검증 3레벨"
+                        },
+                        "difficulty": {
+                            "zh_cn": "三级",
+                            "zh_tw": "三級",
+                            "en_us": "Level 3",
+                            "ja_jp": "Lv.3",
+                            "ko_kr": "3레벨"
+                        },
+                        "stamina": 60,
+                        "count": 20,
+                        "group": "A"
+                    },
+                    {
+                        "id": "dung01_wpbreak04",
+                        "name": {
+                            "zh_cn": "锤锻检定Lv4",
+                            "zh_tw": "錘鍛檢定Lv.4",
+                            "en_us": "Forge Trials Lv.4",
+                            "ja_jp": "鍛造検定Lv.4",
+                            "ko_kr": "단조 검증 4레벨"
+                        },
+                        "difficulty": {
+                            "zh_cn": "四级",
+                            "zh_tw": "四級",
+                            "en_us": "Level 4",
+                            "ja_jp": "Lv.4",
+                            "ko_kr": "4레벨"
+                        },
+                        "stamina": 70,
+                        "count": 27,
+                        "group": "A"
+                    },
+                    {
+                        "id": "dung01_wpbreak05",
+                        "name": {
+                            "zh_cn": "锤锻检定Lv5",
+                            "zh_tw": "錘鍛檢定Lv.5",
+                            "en_us": "Forge Trials Lv.5",
+                            "ja_jp": "鍛造検定Lv.5",
+                            "ko_kr": "단조 검증 5레벨"
+                        },
+                        "difficulty": {
+                            "zh_cn": "五级",
+                            "zh_tw": "五級",
+                            "en_us": "Level 5",
+                            "ja_jp": "Lv.5",
+                            "ko_kr": "5레벨"
+                        },
+                        "stamina": 80,
+                        "count": 34,
+                        "group": "B"
+                    }
+                ]
+            }
+        ]
+    },
+    "item_weapon_expcard_high": {
+        "name": "武器检查套组",
+        "sources": [
+            {
+                "id": "dung01_group_wpexp01",
+                "category": "dungeon_resource",
+                "category_name": {
+                    "zh_cn": "协议空间",
+                    "zh_tw": "協議空間",
+                    "en_us": "Protocol Space",
+                    "ja_jp": "協約空間",
+                    "ko_kr": "프로토콜 공간"
+                },
+                "name": {
+                    "zh_cn": "协议空间·武器经验",
+                    "zh_tw": "協議空間·武器經驗",
+                    "en_us": "Protocol Space: Weapon EXP",
+                    "ja_jp": "協約空間・武器経験値",
+                    "ko_kr": "프로토콜 공간 · 무기 경험치"
+                },
+                "levels": [
+                    {
+                        "id": "dung01_wpexp01",
+                        "name": {
+                            "zh_cn": "铳匠们的挖掘场",
+                            "zh_tw": "銃匠們的挖掘場",
+                            "en_us": "Gunsmith's Dig",
+                            "ja_jp": "銃匠発掘場",
+                            "ko_kr": "총기 장인들의 발굴지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "一级",
+                            "zh_tw": "一級",
+                            "en_us": "Level 1",
+                            "ja_jp": "Lv.1",
+                            "ko_kr": "1레벨"
+                        },
+                        "stamina": 40,
+                        "count": 4
+                    },
+                    {
+                        "id": "dung01_wpexp02",
+                        "name": {
+                            "zh_cn": "铳匠们的狩猎地",
+                            "zh_tw": "銃匠們的狩獵地",
+                            "en_us": "Gunsmith's Reserve",
+                            "ja_jp": "銃匠狩猟地",
+                            "ko_kr": "총기 장인들의 사냥터"
+                        },
+                        "difficulty": {
+                            "zh_cn": "二级",
+                            "zh_tw": "二級",
+                            "en_us": "Level 2",
+                            "ja_jp": "Lv.2",
+                            "ko_kr": "2레벨"
+                        },
+                        "stamina": 50,
+                        "count": 6
+                    },
+                    {
+                        "id": "dung01_wpexp03",
+                        "name": {
+                            "zh_cn": "铳匠们的隐居处",
+                            "zh_tw": "銃匠們的隱居處",
+                            "en_us": "Gunsmith's Hermitage",
+                            "ja_jp": "銃匠隠居処",
+                            "ko_kr": "총기 장인들의 은신처"
+                        },
+                        "difficulty": {
+                            "zh_cn": "三级",
+                            "zh_tw": "三級",
+                            "en_us": "Level 3",
+                            "ja_jp": "Lv.3",
+                            "ko_kr": "3레벨"
+                        },
+                        "stamina": 60,
+                        "count": 9
+                    },
+                    {
+                        "id": "dung01_wpexp04",
+                        "name": {
+                            "zh_cn": "铳匠们的理想国",
+                            "zh_tw": "銃匠們的理想國",
+                            "en_us": "Gunsmith's Utopia",
+                            "ja_jp": "銃匠理想郷",
+                            "ko_kr": "총기 장인들의 유토피아"
+                        },
+                        "difficulty": {
+                            "zh_cn": "四级",
+                            "zh_tw": "四級",
+                            "en_us": "Level 4",
+                            "ja_jp": "Lv.4",
+                            "ko_kr": "4레벨"
+                        },
+                        "stamina": 70,
+                        "count": 12
+                    },
+                    {
+                        "id": "dung01_wpexp05",
+                        "name": {
+                            "zh_cn": "铳匠们的埋骨冢",
+                            "zh_tw": "銃匠們的埋骨塚",
+                            "en_us": "Gunsmith's Mound",
+                            "ja_jp": "銃匠墓場",
+                            "ko_kr": "총기 장인들의 매장지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "五级",
+                            "zh_tw": "五級",
+                            "en_us": "Level 5",
+                            "ja_jp": "Lv.5",
+                            "ko_kr": "5레벨"
+                        },
+                        "stamina": 80,
+                        "count": 16
+                    }
+                ]
+            }
+        ]
+    },
+    "item_weapon_expcard_low": {
+        "name": "武器检查单元",
+        "sources": [
+            {
+                "id": "dung01_group_wpexp01",
+                "category": "dungeon_resource",
+                "category_name": {
+                    "zh_cn": "协议空间",
+                    "zh_tw": "協議空間",
+                    "en_us": "Protocol Space",
+                    "ja_jp": "協約空間",
+                    "ko_kr": "프로토콜 공간"
+                },
+                "name": {
+                    "zh_cn": "协议空间·武器经验",
+                    "zh_tw": "協議空間·武器經驗",
+                    "en_us": "Protocol Space: Weapon EXP",
+                    "ja_jp": "協約空間・武器経験値",
+                    "ko_kr": "프로토콜 공간 · 무기 경험치"
+                },
+                "levels": [
+                    {
+                        "id": "dung01_wpexp01",
+                        "name": {
+                            "zh_cn": "铳匠们的挖掘场",
+                            "zh_tw": "銃匠們的挖掘場",
+                            "en_us": "Gunsmith's Dig",
+                            "ja_jp": "銃匠発掘場",
+                            "ko_kr": "총기 장인들의 발굴지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "一级",
+                            "zh_tw": "一級",
+                            "en_us": "Level 1",
+                            "ja_jp": "Lv.1",
+                            "ko_kr": "1레벨"
+                        },
+                        "stamina": 40,
+                        "count": 7
+                    },
+                    {
+                        "id": "dung01_wpexp02",
+                        "name": {
+                            "zh_cn": "铳匠们的狩猎地",
+                            "zh_tw": "銃匠們的狩獵地",
+                            "en_us": "Gunsmith's Reserve",
+                            "ja_jp": "銃匠狩猟地",
+                            "ko_kr": "총기 장인들의 사냥터"
+                        },
+                        "difficulty": {
+                            "zh_cn": "二级",
+                            "zh_tw": "二級",
+                            "en_us": "Level 2",
+                            "ja_jp": "Lv.2",
+                            "ko_kr": "2레벨"
+                        },
+                        "stamina": 50,
+                        "count": 4
+                    },
+                    {
+                        "id": "dung01_wpexp03",
+                        "name": {
+                            "zh_cn": "铳匠们的隐居处",
+                            "zh_tw": "銃匠們的隱居處",
+                            "en_us": "Gunsmith's Hermitage",
+                            "ja_jp": "銃匠隠居処",
+                            "ko_kr": "총기 장인들의 은신처"
+                        },
+                        "difficulty": {
+                            "zh_cn": "三级",
+                            "zh_tw": "三級",
+                            "en_us": "Level 3",
+                            "ja_jp": "Lv.3",
+                            "ko_kr": "3레벨"
+                        },
+                        "stamina": 60,
+                        "count": 1
+                    },
+                    {
+                        "id": "dung01_wpexp04",
+                        "name": {
+                            "zh_cn": "铳匠们的理想国",
+                            "zh_tw": "銃匠們的理想國",
+                            "en_us": "Gunsmith's Utopia",
+                            "ja_jp": "銃匠理想郷",
+                            "ko_kr": "총기 장인들의 유토피아"
+                        },
+                        "difficulty": {
+                            "zh_cn": "四级",
+                            "zh_tw": "四級",
+                            "en_us": "Level 4",
+                            "ja_jp": "Lv.4",
+                            "ko_kr": "4레벨"
+                        },
+                        "stamina": 70,
+                        "count": 7
+                    },
+                    {
+                        "id": "dung01_wpexp05",
+                        "name": {
+                            "zh_cn": "铳匠们的埋骨冢",
+                            "zh_tw": "銃匠們的埋骨塚",
+                            "en_us": "Gunsmith's Mound",
+                            "ja_jp": "銃匠墓場",
+                            "ko_kr": "총기 장인들의 매장지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "五级",
+                            "zh_tw": "五級",
+                            "en_us": "Level 5",
+                            "ja_jp": "Lv.5",
+                            "ko_kr": "5레벨"
+                        },
+                        "stamina": 80,
+                        "count": 0,
+                        "via_exp_group": true
+                    }
+                ]
+            }
+        ]
+    },
+    "item_weapon_expcard_mid": {
+        "name": "武器检查装置",
+        "sources": [
+            {
+                "id": "dung01_group_wpexp01",
+                "category": "dungeon_resource",
+                "category_name": {
+                    "zh_cn": "协议空间",
+                    "zh_tw": "協議空間",
+                    "en_us": "Protocol Space",
+                    "ja_jp": "協約空間",
+                    "ko_kr": "프로토콜 공간"
+                },
+                "name": {
+                    "zh_cn": "协议空间·武器经验",
+                    "zh_tw": "協議空間·武器經驗",
+                    "en_us": "Protocol Space: Weapon EXP",
+                    "ja_jp": "協約空間・武器経験値",
+                    "ko_kr": "프로토콜 공간 · 무기 경험치"
+                },
+                "levels": [
+                    {
+                        "id": "dung01_wpexp01",
+                        "name": {
+                            "zh_cn": "铳匠们的挖掘场",
+                            "zh_tw": "銃匠們的挖掘場",
+                            "en_us": "Gunsmith's Dig",
+                            "ja_jp": "銃匠発掘場",
+                            "ko_kr": "총기 장인들의 발굴지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "一级",
+                            "zh_tw": "一級",
+                            "en_us": "Level 1",
+                            "ja_jp": "Lv.1",
+                            "ko_kr": "1레벨"
+                        },
+                        "stamina": 40,
+                        "count": 6
+                    },
+                    {
+                        "id": "dung01_wpexp02",
+                        "name": {
+                            "zh_cn": "铳匠们的狩猎地",
+                            "zh_tw": "銃匠們的狩獵地",
+                            "en_us": "Gunsmith's Reserve",
+                            "ja_jp": "銃匠狩猟地",
+                            "ko_kr": "총기 장인들의 사냥터"
+                        },
+                        "difficulty": {
+                            "zh_cn": "二级",
+                            "zh_tw": "二級",
+                            "en_us": "Level 2",
+                            "ja_jp": "Lv.2",
+                            "ko_kr": "2레벨"
+                        },
+                        "stamina": 50,
+                        "count": 9
+                    },
+                    {
+                        "id": "dung01_wpexp03",
+                        "name": {
+                            "zh_cn": "铳匠们的隐居处",
+                            "zh_tw": "銃匠們的隱居處",
+                            "en_us": "Gunsmith's Hermitage",
+                            "ja_jp": "銃匠隠居処",
+                            "ko_kr": "총기 장인들의 은신처"
+                        },
+                        "difficulty": {
+                            "zh_cn": "三级",
+                            "zh_tw": "三級",
+                            "en_us": "Level 3",
+                            "ja_jp": "Lv.3",
+                            "ko_kr": "3레벨"
+                        },
+                        "stamina": 60,
+                        "count": 9
+                    },
+                    {
+                        "id": "dung01_wpexp04",
+                        "name": {
+                            "zh_cn": "铳匠们的理想国",
+                            "zh_tw": "銃匠們的理想國",
+                            "en_us": "Gunsmith's Utopia",
+                            "ja_jp": "銃匠理想郷",
+                            "ko_kr": "총기 장인들의 유토피아"
+                        },
+                        "difficulty": {
+                            "zh_cn": "四级",
+                            "zh_tw": "四級",
+                            "en_us": "Level 4",
+                            "ja_jp": "Lv.4",
+                            "ko_kr": "4레벨"
+                        },
+                        "stamina": 70,
+                        "count": 16
+                    },
+                    {
+                        "id": "dung01_wpexp05",
+                        "name": {
+                            "zh_cn": "铳匠们的埋骨冢",
+                            "zh_tw": "銃匠們的埋骨塚",
+                            "en_us": "Gunsmith's Mound",
+                            "ja_jp": "銃匠墓場",
+                            "ko_kr": "총기 장인들의 매장지"
+                        },
+                        "difficulty": {
+                            "zh_cn": "五级",
+                            "zh_tw": "五級",
+                            "en_us": "Level 5",
+                            "ja_jp": "Lv.5",
+                            "ko_kr": "5레벨"
+                        },
+                        "stamina": 80,
+                        "count": 10
+                    }
+                ]
+            }
+        ]
+    }
+}
