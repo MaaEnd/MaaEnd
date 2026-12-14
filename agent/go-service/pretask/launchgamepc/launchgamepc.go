@@ -270,7 +270,7 @@ func runLauncher(windowRegex *regexp.Regexp) bool {
 			Msg("launcher window moved to primary monitor")
 	}
 
-	return runLauncherPipeline(hWnd)
+	return runLauncherPipeline(hWnd, windowRegex)
 }
 
 // startLauncherFromInstallDir 按任务设置或注册表找到安装目录并运行 Launcher.exe。
@@ -492,8 +492,8 @@ func waitGame(timeout time.Duration) bool {
 	return true
 }
 
-func runLauncherPipeline(hWnd unsafe.Pointer) bool {
-	if err := runPipeline(hWnd); err != nil {
+func runLauncherPipeline(hWnd unsafe.Pointer, windowRegex *regexp.Regexp) bool {
+	if err := runPipeline(hWnd, windowRegex); err != nil {
 		log.Error().
 			Err(err).
 			Str("component", component).
@@ -509,7 +509,8 @@ func runLauncherPipeline(hWnd unsafe.Pointer) bool {
 // runPipeline 分两个阶段执行启动器 pipeline：
 // 第一阶段与游戏的 Win32-Front 一致，用前台截图 + Seize（SendInput 真实输入），息屏时点击可唤醒显示器，直到识别到左侧终末地图标；
 // 第二阶段改用 PrintWindow + SendMessage，直接把点击发给启动器窗口，避免唤醒后真实输入被锁屏等前台界面拦截。
-func runPipeline(hWnd unsafe.Pointer) error {
+// 启动器自更新后会重开主窗口，pipeline 里重新绑定窗口的标题按区服覆盖。
+func runPipeline(hWnd unsafe.Pointer, windowRegex *regexp.Regexp) error {
 	res, err := maa.NewResource()
 	if err != nil {
 		return err
@@ -523,10 +524,17 @@ func runPipeline(hWnd unsafe.Pointer) error {
 	if err := runPipelinePhase(hWnd, res, win32.ScreencapScreenDC, win32.InputSeize, wakeEntry); err != nil {
 		return err
 	}
-	return runPipelinePhase(hWnd, res, win32.ScreencapPrintWindow, win32.InputSendMessage, pipelineEntry)
+	override := map[string]any{
+		"GameLauncherSelfUpdateWaitLauncher": map[string]any{
+			"win32": map[string]any{
+				"window_regex": windowRegex.String(),
+			},
+		},
+	}
+	return runPipelinePhase(hWnd, res, win32.ScreencapPrintWindow, win32.InputSendMessage, pipelineEntry, override)
 }
 
-func runPipelinePhase(hWnd unsafe.Pointer, res *maa.Resource, screencap win32.ScreencapMethod, input win32.InputMethod, entry string) error {
+func runPipelinePhase(hWnd unsafe.Pointer, res *maa.Resource, screencap win32.ScreencapMethod, input win32.InputMethod, entry string, override ...any) error {
 	log.Info().
 		Str("component", component).
 		Str("entry", entry).
@@ -553,7 +561,7 @@ func runPipelinePhase(hWnd unsafe.Pointer, res *maa.Resource, screencap win32.Sc
 		return err
 	}
 
-	if job, err := tasker.PostTask(entry); err != nil || !job.Wait().Success() {
+	if job, err := tasker.PostTask(entry, override...); err != nil || !job.Wait().Success() {
 		return fmt.Errorf("pipeline %s failed", entry)
 	}
 	return nil
