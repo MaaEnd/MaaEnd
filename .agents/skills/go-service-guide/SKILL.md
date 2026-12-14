@@ -62,15 +62,7 @@ func registerAll() {
 
 ## Schema 维护
 
-新增、修改、重命名或删除 Custom 组件时同步维护 Pipeline Schema：
-
-- Action 使用 `tools/schema/custom.action.schema.json`，Recognition 使用 `tools/schema/custom.recognition.schema.json`。
-- 注册名有变化时，更新对应 Custom Schema 的 `enum`；重命名或删除前先更新 Pipeline 中的用法。
-- 参数有变化时，更新对应的参数 Schema。
-- 删除组件或参数时，一并清理不再使用的 Schema 规则和 `$ref`。
-- 复杂参数放入 `tools/schema/components/` 并通过 `$ref` 引用。
-- 无参数或允许任意值透传时，不要创建空参数 Schema。
-- 不要修改 `tools/schema/pipeline.schema.json`；该文件已引用上述两个 Custom Schema。
+注册名或参数变化时同步 `tools/schema/custom.action.schema.json` / `custom.recognition.schema.json`，复杂参数放 `tools/schema/components/` 用 `$ref` 引用。细则见 `docs/zh_cn/developers/coding-standards.md` 的「维护 Custom Schema」。
 
 ## 编译期接口校验
 
@@ -158,55 +150,11 @@ log.Error().
 - **未导出但复杂的逻辑**：初始化、多分支错误处理、算法步骤等应有简要注释。
 - 判断标准：读者能否在不读实现的情况下理解何时/为何被调用。
 
-## CustomAction 模板
+## CustomRecognition 写法
+
+Action 的写法相同，`Run` 返回 `bool`，参数取 `arg.CustomActionParam`。EventSink 实现 `maa.TaskerEventSink` / `maa.ContextEventSink`，未用到的回调写空实现。
 
 ```go
-package mypkg
-
-import (
-    "encoding/json"
-
-    maa "github.com/MaaXYZ/maa-framework-go/v4"
-    "github.com/rs/zerolog/log"
-)
-
-var _ maa.CustomActionRunner = &MyAction{}
-
-type myActionParam struct {
-    Target string `json:"target"`
-}
-
-// MyAction does X when Pipeline calls custom_action "MyAction".
-type MyAction struct{}
-
-func (a *MyAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
-    var params myActionParam
-    if err := json.Unmarshal([]byte(arg.CustomActionParam), &params); err != nil {
-        log.Error().
-            Err(err).
-            Str("component", "MyAction").
-            Msg("failed to parse params")
-        return false
-    }
-
-    // ... 业务逻辑 ...
-
-    return true
-}
-```
-
-## CustomRecognition 模板
-
-```go
-package mypkg
-
-import (
-    "encoding/json"
-
-    maa "github.com/MaaXYZ/maa-framework-go/v4"
-    "github.com/rs/zerolog/log"
-)
-
 var _ maa.CustomRecognitionRunner = &MyRecognition{}
 
 type myRecognitionParam struct {
@@ -219,71 +167,17 @@ type MyRecognition struct{}
 func (r *MyRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitionArg) (*maa.CustomRecognitionResult, bool) {
     var params myRecognitionParam
     if err := json.Unmarshal([]byte(arg.CustomRecognitionParam), &params); err != nil {
-        log.Error().
-            Err(err).
-            Str("component", "MyRecognition").
-            Msg("failed to parse params")
+        log.Error().Err(err).Str("component", "MyRecognition").Msg("failed to parse params")
         return nil, false
     }
-
-    // ... 识别逻辑，使用 arg.Img ...
-
-    matched := true // 判断是否命中
-    if !matched {
-        return nil, false
-    }
-
-    return &maa.CustomRecognitionResult{
-        Box:    arg.Roi,
-        Detail: "...",
-    }, true
+    // ... 使用 arg.Img 识别；未命中返回 nil, false
+    return &maa.CustomRecognitionResult{Box: arg.Roi, Detail: "..."}, true
 }
 ```
-
-## EventSink 模板
-
-```go
-package mypkg
-
-import maa "github.com/MaaXYZ/maa-framework-go/v4"
-
-var _ maa.TaskerEventSink = &MySink{}
-
-// MySink does X on task lifecycle events.
-type MySink struct{}
-
-func (s *MySink) OnTaskerTask(tasker *maa.Tasker, event maa.EventStatus, detail maa.TaskerTaskDetail) {
-    if event != maa.EventStatusStarting {
-        return
-    }
-    // ...
-}
-```
-
-如需同时监听 Context 事件，实现 `maa.ContextEventSink` 并通过 `maa.AgentServerAddContextSink` 注册。未使用的回调方法写空实现。
 
 ## 错误处理
 
-- 错误合理返回或记录，便于上层分支处理。
-- 避免静默吞掉错误。
-
-## 审查清单
-
-- [ ] 注册名与 Pipeline 自定义组件字段一致，参数符合对应 schema
-- [ ] `Register()` 已在 `registerAll()` 中调用
-- [ ] Action 注册名变化已同步到 `tools/schema/custom.action.schema.json` 的 `enum`
-- [ ] Recognition 注册名变化已同步到 `tools/schema/custom.recognition.schema.json` 的 `enum`
-- [ ] 参数变化已同步到上述文件或 `tools/schema/components/`，删除内容已清理旧规则和 `$ref`
-- [ ] 编译期接口校验在类型定义文件中
-- [ ] 回调内 controller / resource 只取一次并已判空，辅助函数通过参数接收，不自行再取
-- [ ] 没有把 `ctx` / `tasker` / `controller` / `resource` 留到回调返回之后使用
-- [ ] 识别未命中返回 `nil, false`
-- [ ] zerolog 链式写法，无 `log.Printf`，上下文不拼进 Msg
-- [ ] 导出符号有注释
-- [ ] 无大规模流程代码——流程由 Pipeline 驱动
-- [ ] 坐标/图像基于 720p
-- [ ] 无多余 `time.Sleep`（有明确用途注释的除外）
-- [ ] 重复逻辑考虑抽取为共用函数或子包
+错误返回或记录，不静默吞掉。不加没有用途注释的 `time.Sleep`。
 
 ## 参考
 
