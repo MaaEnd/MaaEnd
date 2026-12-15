@@ -2,7 +2,7 @@
 
 This document explains the file distribution and execution flow of `AutoStockStaple`.  
 It takes **Valley IV** as the main line; the **Wuling** Pipeline structure is completely symmetrical, differing only in the regional suffix and scene recognition.  
-This document was updated on November 4, 2026.
+This document was updated on December 15, 2026.
 
 ## File Paths
 
@@ -14,13 +14,15 @@ This document was updated on November 4, 2026.
 | `assets/resource/pipeline/AutoStockStaple/ValleyIV.json` | Valley IV list scan loop |
 | `assets/resource/pipeline/AutoStockStaple/Wuling.json` | Wuling list scan loop |
 | `assets/resource/pipeline/AutoStockStaple/General/Item.json` | Item anchors, name/discount recognition, BetterSliding, purchase confirmation |
+| `assets/resource/pipeline/AutoStockStaple/General/Purchase.json` | Balance, unit price, selected quantity and total recognition with Android overrides in `resource_adb` |
 | `assets/resource/pipeline/AutoStockStaple/General/Goods.json` | Item OCR within the purchase popup |
 | `assets/resource/pipeline/AutoStockStaple/General/GoodsCountValidate.json` | OCR of held quantity in the top-right corner of the popup |
 | `assets/resource/pipeline/AutoStockStaple/General/QuantityControl.json` | Popup branch dispatch, item exclusion, purchase confirmation |
 | `assets/resource/pipeline/AutoStockStaple/General/Template.json` | Common templates for sold-out, stock bills, purchase confirmation, etc. |
 | `assets/resource/pipeline/Interface/InScene/StockStaple.json` | Region and staple goods interface scene recognition |
 | `assets/resource_adb/pipeline/AutoStockStaple/` | ADB ROI offset mirror (must be checked in sync with Win32) |
-| `agent/go-service/autostockstaple/action.go` | Calculates purchase quantity and drives BetterSliding |
+| `agent/go-service/autostockstaple/action.go` | Plan the purchase from the stock limit and available balance, then update the slider and routing |
+| `agent/go-service/autostockstaple/payment.go` | Read the purchase dialog and verify payment before confirmation |
 | `agent/go-service/common/attachregex/action.go` | Merges attach keywords into an OCR whitelist regex |
 | `assets/locales/interface/*.json` | Task, option, and focus text |
 
@@ -30,11 +32,11 @@ This document was updated on November 4, 2026.
 2. Read the user-selected purchase items, [merge them into per-group product name OCR whitelists](#attach-and-whitelist-initialization) (implementation in `Main.json` + `attachregex/action.go`).
 3. Sequentially enter enabled regions (Valley IV / Wuling) based on options, and jump to the staple goods interface for that region.
 4. Loop scan on the list page, judging sequentially each round:
-    - Whether remaining stock bills are [below the retention threshold](#stock-bill-retention-threshold) → stop scanning this region.
+    - Whether remaining stock bills are [at or below the retention threshold](#stock-bill-retention-threshold) → stop scanning this region.
     - Whether a [buyable target item is recognized](#item-recognition-chain-and-discount-groups) → click to enter the purchase popup; discount groups are tried in order within the same round.
     - Whether it is sold out → stop scanning this region.
     - Otherwise, swipe down the list to continue searching, at most 25 swipes per region (`AutoStockSwipe{Region}.max_hit`); still being on the staple page after the budget runs out means the list has reached its end.
-5. Handle the purchase popup according to the [three-branch quantity control](#quantity-control-three-branches): exit due to insufficient stock bills / purchase if under the limit / exclude if the limit is reached.
+5. Handle the purchase popup according to the [three-branch quantity control](#quantity-control-three-branches): exit due to insufficient stock bills / check the budget if under the limit / exclude if the limit is reached.
 6. End after all enabled regions are completed.
 
 > Recognizing and clicking an item in the list does not equal a successful purchase; an order is only placed when the quantity control reaches the confirmation step.
@@ -61,7 +63,7 @@ The exclusion action uses `PipelineOverride` to set `attach.{slug}` to `false` i
 Implemented in `ValleyIV.json` / `Wuling.json` (node names for Wuling have the suffix `Wuling`).
 
 The **first check** in the scan loop: the stock bill OCR reading in the top-right corner is compared using an expression with the user-configured retention threshold.  
-If "retention threshold > current remaining stock bills", it indicates there are not enough stock bills to continue, ending the region scan; otherwise, it continues searching for items.
+Stop scanning the region when `reserve >= balance`. The `AutoStockStapleReserve` anchor points to `AutoStockTargetCompareValleyIV` or `AutoStockTargetCompareWuling` for the active region. The purchase dialog reads the reserve from that same node.
 
 The list scan phase does **not** judge whether the unit price is affordable; affordability is handled within the purchase popup.
 
@@ -98,7 +100,8 @@ Only when the anchor, item name, and discount all match is the item clicked, ent
 
 ### Quantity Control Three-Branches
 
-Implementation distributed across `General/QuantityControl.json`, `Goods.json`, `GoodsCountValidate.json`, and `autostockstaple/action.go`.  
+See `General/QuantityControl.json`, `Goods.json`, `GoodsCountValidate.json` and `General/Purchase.json` for dialog recognition and routing. Purchase planning and verification are in `autostockstaple/action.go` and `autostockstaple/payment.go`.
+
 After the popup opens, it attempts the dedicated branch for each item sequentially; each item has a fixed three-way path:
 
 #### Branch 1: Insufficient Stock Bills
@@ -113,9 +116,9 @@ When the bottom red `调度券不足` (insufficient stock bills) prompt is ident
 
 Read the OCR of the current held quantity in the top-right corner of the popup, and compare it using an expression with the user-configured limit (matched when `limit > current held quantity`):
 
-1. The Go action calculates `quantity_to_buy = limit - current_held_quantity`.
-2. Write the result into BetterSliding's `TargetQuantity` to smoothly adjust the purchase quantity slider.
-3. Click confirm purchase to enter the reward popup: `AutoStockStapleQuantityControlCloseRewards` first uses IMS A3 (`AddItemData`) to add this purchase's items into the inventory cache and prints one HTML summary with icons, then goes through IMS's own `AddItemDataCloseRewards` to click the close button and returns to the list to continue scanning.
+1. Limit the purchase by the stock shortfall and the budget after reserving dispatch vouchers. Cancel if any reading is invalid or the budget cannot cover one item.
+2. Adjust the quantity with `BetterSliding` if a slider is present. Otherwise proceed directly to verification. Confirm only after the item, amounts and quantity pass verification.
+3. After purchase, `AutoStockStapleQuantityControlCloseRewards` first uses IMS A3 (`AddItemData`) to add this purchase's items into the inventory cache and prints one HTML summary with icons, then goes through IMS's own `AddItemDataCloseRewards` to click the close button and returns to the list to continue scanning.
 
 > [!NOTE]
 > The old “Buy X” Focus broadcast on each item's `{Item}Buy` node has been removed: purchase results are now announced once by IMS A3 on the reward popup with the items actually received (icons and quantities) instead of one line per item. A3's candidates are filtered to the categories stable materials actually use (`Normal:Usable` 16 food and buff items, `ValuableDepot:CommercialItem` 27 engraving permits / gifts / compasses / detectors / probes, `ValuableDepot:SpecialItem` 1 artificing catalyst, covering all 44 items); `item_ids` alone is not enough, because it would be intersected with the default rewards candidates and drop the food items. See [IMS](../components/ims.md#a3-additemdata).
@@ -137,7 +140,7 @@ Matched when `limit <= current_held_quantity`:
 | Task Entry | `AttachToExpectedRegexAction` | Merge attach per group → that group's item name OCR regex |
 | Task Entry | Option `pipeline_override` (category switch / group discount select) | When a category is off, its overrides are not collected; a group's numeric tier rewrites that group's discount OCR `expected`, and the "Any" tier replaces that group's discount recognition node with an always-matching `ColorMatch` |
 | After Item Exclusion | `PipelineOverride` + then `AttachToExpectedRegexAction` | Remove the attach key from its group and refresh all group whitelists |
-| Before Confirming Purchase | `AutoStockStapleQuantityControlAction` | Calculate difference and override BetterSliding target quantity |
+| Before Confirming Purchase | `AutoStockStapleQuantityControlAction` | Update the plan, `BetterSliding` target and enabled state, and subsequent branches |
 
 ## Data Source and Incremental Updates
 
@@ -229,8 +232,8 @@ Unlike the Credit Store, the staple goods list scan **does not** have a separate
 
 | Stage | Mechanism |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Before List Scan | `AutoStockTargetCanNotBuyValleyIV`: Whether remaining stock bills are still above the retention threshold |
-| Within Purchase Popup | `AutoStockStapleGoodsStockBillInsufficientValidate`: Recognizes the bottom red `调度券不足` (insufficient stock bills) prompt |
+| Before List Scan | `AutoStockTargetCanNotBuyValleyIV` ends the regional scan when the balance is at or below the reserve |
+| Within Purchase Popup | `AutoStockStapleGoodsStockBillInsufficientValidate` checks for the red `调度券不足` warning. `Buy` uses the actual price to calculate the budget, and `AutoStockStaplePaymentCheck` verifies payment before confirmation |
 
 Therefore, the `And` conditions for `AutoStockBuyItemValleyIVTask{Group}` are:
 
@@ -295,26 +298,30 @@ This ensures subsequent list scans do not repeatedly click unaffordable items.
 
 `AutoStockStapleQuantityControl{Item}Buy` matches when both item OCR + `Validate` expression conditions are met, executing the dedicated Custom action `AutoStockStapleQuantityControlAction` (`agent/go-service/autostockstaple/action.go`).
 
-Action logic:
+1. Read the stock limit from `AutoStockStapleGoods{Item}Validate` and the regional reserve from the comparison node selected by `AutoStockStapleReserve`.
+2. Verify the item and read the balance, actual unit price, owned quantity, selected quantity and total from one frame. The total must equal the unit price times the selected quantity.
+3. If the balance exceeds the reserve and stock is below the limit, calculate `target = min(limit - owned, floor((balance - reserve) / price))`. Otherwise the target is zero.
+4. On each visit to `Buy`, `OverridePipeline` replaces `AutoStockStaplePaymentCheck.attach.Plan`, the slider's `enabled` and `attach.TargetQuantity` values, and the subsequent routes. Invalid readings clear the plan. A zero target disables the slider and cancels the purchase.
 
-1. Read the corresponding `AutoStockStapleGoods{Item}Validate` node expression, parsing the **target limit** and **quantity OCR node name**.
-2. Run quantity OCR on the current screenshot to get the **current held quantity**.
-3. Calculate `target = target_limit - current_held_quantity`.
-4. If `target <= 0`, only log and return success without any override (`AutoStockStapleBetterSliding` keeps its current state).
-5. Otherwise, enable `AutoStockStapleBetterSliding` via `OverridePipeline` and write `target` into its `attach.TargetQuantity`.
-
-Go **no longer** executes `RunTask` to perform sliding; quantity adjustment is completed by the low-code branch:
+`General/Purchase.json` locates the dispatch voucher icon before reading the balance from the white digits and the total from the dark payment bar. Regular and discounted unit prices each use the digit color to locate the region for `only_rec` OCR. `ADB` and `CloudADB` share the region overrides in `resource_adb`. `BetterSliding` reads OCR parameters directly from `AutoStockStapleSliderQuantity`, while payment verification uses `AutoStockStapleSelectedQuantity`.
 
 ```text
-{Item}Buy (Go: calculate target + OverridePipeline)
-  ├ AutoStockStapleCheckSliding              (Skip sliding when slider is hidden and default quantity is 1)
-  └ AutoStockStapleBetterSliding             (Execute BetterSliding after Go enables it)
-  -> AutoStockStapleQuantityControlConfirmBuy
+{Item}Buy
+  ├ target <= 0 → AutoStockStapleCancelBuy
+  └ target > 0
+      ├ AutoStockStapleCheckSliding → AutoStockStapleReviewPurchase
+      └ AutoStockStapleBetterSliding → AutoStockStapleReviewPurchase
+
+AutoStockStapleReviewPurchase
+  ├ AutoStockStapleQuantityControlConfirmBuy
+  └ AutoStockStapleCancelBuy
 ```
 
-`AutoStockStapleBetterSliding` is defined in `General/Item.json`, with `enabled: false` by default; it is only enabled after Go override; the default value of `attach.TargetQuantity` is just a placeholder.
+Skip adjustment when the slider is absent. `AutoStockStapleBetterSliding` proceeds to verification only after successful adjustment. On failure the dialog remains open for the standard recovery flow.
 
-After the purchase quantity adjustment is complete, `next` enters `AutoStockStapleQuantityControlConfirmBuy` to click the yellow confirm button; then `AutoStockStapleQuantityControlCloseRewards` uses IMS A3 to add and announce the items received, and goes through IMS's own `AddItemDataCloseRewards` to close the reward popup and return to the list.
+`AutoStockStapleQuantityControlConfirmBuy` requires the purchase dialog, `YellowConfirmButtonType1` and `AutoStockStaplePaymentCheck` to match in one frame. The region, reserve, item, balance, unit price and owned quantity must match the plan. The total must equal the unit price times the selected quantity and satisfy `balance - total >= reserve`. The selected quantity cannot exceed the target. A smaller quantity is accepted only if the same frame confirms the maximum (one item without a slider or `AutoStockStapleSliderMaximum` with a slider).
+
+If confirmation fails while the dialog is still visible, `AutoStockStapleCancelBuy` excludes the item for this scan via `{Item}RemoveFilter` and closes the dialog. After a successful purchase, `AutoStockStapleQuantityControlCloseRewards` uses IMS A3 to record and announce the rewards, then `AddItemDataCloseRewards` closes the rewards dialog.
 
 ### Branch 3: Quantity Reached or Exceeded Target, Exclude and Re-initialize
 
@@ -337,7 +344,7 @@ This task involves several types of runtime overrides; do not confuse them durin
 | Option `pipeline_override` (declared in `interface.json`) | Task option collection (MXU render stage) | When a category is off, its overrides are not collected; a group's numeric tier rewrites that group's discount OCR `expected`, and the "Any" tier replaces that group's discount recognition node with `ColorMatch` |
 | `AttachToExpectedRegexAction` | `AutoStockStapleMain` entry; Exclude → Reset node | Merge attach keywords per group → that group's OCR whitelist regex |
 | `PipelineOverride` | Each item's `{Item}RemoveFilter` | Set the specified attach key to `false` in its group, excluding the item |
-| `AutoStockStapleQuantityControlAction` | Each item's `{Item}Buy` | Calculate difference and override BetterSliding's `TargetQuantity` / `enabled` |
+| `AutoStockStapleQuantityControlAction` | Each item's `{Item}Buy` | Update the plan, `BetterSliding` target and enabled state, and subsequent branches |
 
 `attach` semantics (see `attachregex/action.go`):
 
@@ -377,9 +384,9 @@ The existing Wuling implementation is a mirror of Valley IV; you can directly di
 | Only one category is never bought | Whether that category switch is on; whether the tier selected in `AutoStockMinDiscount{Region}{Group}` covers the actual discount in that group's discount node `expected` |
 | Scanning stops before the list ends | Whether `AutoStockSwipe{Region}.max_hit` is too small (long list, short travel per swipe); whether `AutoStockNoMoreTarget{Region}` matched early |
 | Keeps swiping without ending | Whether `AutoStockSwipe{Region}.max_hit` was removed or raised too much; whether `AutoStockNoMoreTarget{Region}` exists and sits after the swipe node |
-| Item recognized but not purchased | Whether quantity control went to `Exclude` or `StockBillInsufficient`; `AutoStockStapleQuantityControl{Item}Buy/Exclude` in `maafw*.log` |
-| Purchase quantity is incorrect | `threshold/current_count/target` in `AutoStockStapleQuantityControlAction` log; BetterSliding ROI |
-| Scanning stops even though stock bills seem sufficient | `AutoStockTargetCompareValleyIV` expression and user input `{ReserveValleyIV}` |
+| Item recognized but not purchased | Check `maafw*.log` for `Exclude`, `StockBillInsufficient`, `AutoStockStapleCancelBuy` and the reason logged with `purchase blocked` |
+| Purchase quantity is incorrect | Check `balance`, `reserve`, `price`, `current_count` and `target` in `purchase plan resolved`, then inspect the slider quantity ROI |
+| Scanning stops even though stock bills seem sufficient | Check the region selected by `AutoStockStapleReserve` and its reserve. Scanning also stops at equality. |
 | Repeatedly clicking the same reached-target item | Whether `{Item}RemoveFilter` and `ResetRecognitionParams` executed after Exclude |
 
 Log analysis can reference the skill: `.agents/skills/autostockstaple-log-analysis/SKILL.md`.

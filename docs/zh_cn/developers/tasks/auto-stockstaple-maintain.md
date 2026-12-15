@@ -2,7 +2,7 @@
 
 本文说明 `AutoStockStaple` 的文件分布与执行流程。  
 以 **四号谷地** 为主线；**武陵** Pipeline 结构完全对称，仅地区后缀与场景识别不同。  
-该文档更新于 2026 年 11 月 4 日。
+该文档更新于 2026 年 12 月 15 日。
 
 ## 文件路径
 
@@ -14,13 +14,15 @@
 | `assets/resource/pipeline/AutoStockStaple/ValleyIV.json` | 四号谷地列表扫描循环 |
 | `assets/resource/pipeline/AutoStockStaple/Wuling.json` | 武陵列表扫描循环 |
 | `assets/resource/pipeline/AutoStockStaple/General/Item.json` | 商品锚点、名称/折扣识别、BetterSliding、确认购买 |
+| `assets/resource/pipeline/AutoStockStaple/General/Purchase.json` | 余额、单价、选中数量和总价识别，安卓位置覆盖见 `resource_adb` |
 | `assets/resource/pipeline/AutoStockStaple/General/Goods.json` | 购买弹窗内物品 OCR |
 | `assets/resource/pipeline/AutoStockStaple/General/GoodsCountValidate.json` | 弹窗右上角持有数量 OCR |
 | `assets/resource/pipeline/AutoStockStaple/General/QuantityControl.json` | 弹窗分支调度、排除物品、确认购买 |
 | `assets/resource/pipeline/AutoStockStaple/General/Template.json` | 售罄、调度券、确认购买等通用模板 |
 | `assets/resource/pipeline/Interface/InScene/StockStaple.json` | 地区与稳定物资界面场景识别 |
 | `assets/resource_adb/pipeline/AutoStockStaple/` | ADB ROI 偏移镜像（需与 Win32 同步检查） |
-| `agent/go-service/autostockstaple/action.go` | 计算购买数量并驱动 BetterSliding |
+| `agent/go-service/autostockstaple/action.go` | 按持有上限与可用余额制定计划，更新滑条和后续分支 |
+| `agent/go-service/autostockstaple/payment.go` | 读取弹窗数值并在确认前复核付款 |
 | `agent/go-service/common/attachregex/action.go` | attach 关键词合并为 OCR 白名单正则 |
 | `assets/locales/interface/*.json` | 任务、选项与 focus 文案 |
 
@@ -30,11 +32,11 @@
 2. 读取用户勾选的购买物品，[合并为各分组的商品名 OCR 白名单](#attach-与白名单初始化)（实现见 `Main.json` + `attachregex/action.go`）。
 3. 按选项依次进入已启用的地区（四号谷地 / 武陵），跳转到该地区稳定物资界面。
 4. 在列表页循环扫描，每轮按顺序判断：
-    - 剩余调度券是否[低于保留阈值](#调度券保留阈值) → 停止本地区扫描。
+    - 剩余调度券是否[低于或等于保留阈值](#调度券保留阈值) → 停止本地区扫描。
     - 是否[识别到可买目标商品](#商品识别链与折扣分组) → 点击进入购买弹窗；同一轮按折扣分组顺序依次判定。
     - 是否已售罄 → 停止本地区扫描。
     - 否则向下滑动列表继续找，单地区最多滑 25 次（`AutoStockSwipe{Region}.max_hit`）；次数用完仍在物资调度页即视为列表已到底。
-5. 购买弹窗内按[数量控制三分支](#数量控制三分支)处理：券不足退出 / 未达上限则购买 / 已达上限则排除。
+5. 购买弹窗内按[数量控制三分支](#数量控制三分支)处理：券不足退出 / 未达上限则核算预算 / 已达上限则排除。
 6. 所有启用地区完成后结束。
 
 > 列表里「识别到商品并点击」不等于「购买成功」；只有数量控制走到确认购买才算下单。
@@ -61,7 +63,7 @@ Exclude 分支（物品已达标或券不足被剔除）也会触发重新初始
 实现位于 `ValleyIV.json` / `Wuling.json`（武陵节点名后缀为 `Wuling`）。
 
 扫描循环的**第一项**判断：右上角调度券 OCR 读数，与用户配置的保留阈值做表达式比较。  
-若「保留阈值 > 当前剩余券」，表示券已不够继续买，结束本地区扫描；否则继续找商品。
+当 `保留额 >= 余额` 时停止扫描本地区。`AutoStockStapleReserve` 锚点指向当前地区的 `AutoStockTargetCompareValleyIV` 或 `AutoStockTargetCompareWuling`，购买弹窗沿用该节点的保留额。
 
 列表扫描阶段**不**判断单价是否买得起；买得起与否留到购买弹窗内处理。
 
@@ -98,7 +100,8 @@ Exclude 分支（物品已达标或券不足被剔除）也会触发重新初始
 
 ### 数量控制三分支
 
-实现分布在 `General/QuantityControl.json`、`Goods.json`、`GoodsCountValidate.json` 与 `autostockstaple/action.go`。  
+弹窗识别和分支见 `General/QuantityControl.json`、`Goods.json`、`GoodsCountValidate.json` 和 `General/Purchase.json`。购买计划与复核见 `autostockstaple/action.go` 和 `autostockstaple/payment.go`。
+
 弹窗打开后，依次尝试各物品的专用分支，每个物品固定三路：
 
 #### 分支 1：调度券不足
@@ -113,9 +116,9 @@ Exclude 分支（物品已达标或券不足被剔除）也会触发重新初始
 
 读取弹窗右上角当前持有数量 OCR，与用户配置的上限做表达式比较（`上限 > 当前持有量` 时命中）：
 
-1. Go 动作计算 `需购数量 = 上限 − 当前持有量`。
-2. 将结果写入 BetterSliding 的 `TargetQuantity`，平滑调节购买数量滑条。
-3. 点击确认购买，进入奖励弹窗：`AutoStockStapleQuantityControlCloseRewards` 先用 IMS A3（`AddItemData`）把本次获得的物品累加进库存缓存并播报一条带图标的汇总，再走 IMS 自带的 `AddItemDataCloseRewards` 点击关闭按钮，回到列表继续扫描。
+1. 按持有缺口和扣除保留额后的预算计算可购数量。读数异常或不足 1 件时取消购买。
+2. 有滑条时用 `BetterSliding` 调量，无滑条时直接复核。只有商品、金额和数量均通过复核才点击确认。
+3. 购买成功后，`AutoStockStapleQuantityControlCloseRewards` 先用 IMS A3（`AddItemData`）把本次获得的物品累加进库存缓存并播报一条带图标的汇总，再走 IMS 自带的 `AddItemDataCloseRewards` 点击关闭按钮，回到列表继续扫描。
 
 > [!NOTE]
 > 各物品 `{Item}Buy` 节点上原有的「购买 XXX」Focus 播报已取消：购买结果统一由 IMS A3 在奖励弹窗按本局实际获得的物品播报（带图标与数量），不再逐件刷屏。A3 的候选按稳定物资实际所在分类过滤（`Normal:Usable` 16 件食物与增益、`ValuableDepot:CommercialItem` 27 件刻写券/礼物/罗盘/探物器/探针、`ValuableDepot:SpecialItem` 1 件精锻助剂，覆盖全部 44 件）；不能只传 `item_ids`，否则会与默认 rewards 候选取交集而漏掉食物类。详见 [IMS](../components/ims.md#a3additemdata)。
@@ -137,7 +140,7 @@ Exclude 分支（物品已达标或券不足被剔除）也会触发重新初始
 | 任务入口 | `AttachToExpectedRegexAction` | 逐个分组合并 attach → 该分组商品名 OCR 正则 |
 | 任务入口 | 类目 switch / 分组折扣 select 的 `pipeline_override` | 类目关闭时不收集该类 override；分组折扣数值档改写该分组折扣 OCR 的 `expected`，「任意」档把该分组折扣识别节点替换为恒定命中的 `ColorMatch` |
 | 物品被排除后 | `PipelineOverride` + 再次 `AttachToExpectedRegexAction` | 在所属分组剔除 attach 键并刷新全部分组白名单 |
-| 确认购买前 | `AutoStockStapleQuantityControlAction` | 算差值并 override BetterSliding 目标数量 |
+| 确认购买前 | `AutoStockStapleQuantityControlAction` | 更新购买计划、`BetterSliding` 目标数量和启用状态，以及后续分支 |
 
 ## 数据来源与增量更新
 
@@ -229,8 +232,8 @@ node tools/pipeline-generate/AutoStockStaple/generate.mjs
 
 | 阶段 | 机制 |
 | ---------- | --------------------------------------------------------------------------------- |
-| 列表扫描前 | `AutoStockTargetCanNotBuyValleyIV`：剩余调度券是否仍高于保留阈值 |
-| 购买弹窗内 | `AutoStockStapleGoodsStockBillInsufficientValidate`：识别底部红色“调度券不足”提示 |
+| 列表扫描前 | `AutoStockTargetCanNotBuyValleyIV` 在余额不高于保留额时结束本地区扫描 |
+| 购买弹窗内 | `AutoStockStapleGoodsStockBillInsufficientValidate` 检查红色「调度券不足」提示。进入 `Buy` 后按实价核算预算，确认前再由 `AutoStockStaplePaymentCheck` 复核 |
 
 因此，`AutoStockBuyItemValleyIVTask{Group}` 的 `And` 条件为：
 
@@ -295,26 +298,30 @@ Exclude: {ValleyEngravingPermitLimit} <= {AutoStockStapleGoodsCountValidate}
 
 `AutoStockStapleQuantityControl{Item}Buy` 在物品 OCR + `Validate` 表达式同时成立时命中，执行专用 Custom 动作 `AutoStockStapleQuantityControlAction`（`agent/go-service/autostockstaple/action.go`）。
 
-动作逻辑：
+1. 从 `AutoStockStapleGoods{Item}Validate` 解析持有上限，从 `AutoStockStapleReserve` 指向的比较节点读取本地区保留额。
+2. 在同一帧核对商品并读取余额、实际单价、持有量、选中数量和总价。总价必须等于单价乘以选中数量。
+3. 余额高于保留额且持有量低于上限时，计算 `target = min(limit - owned, floor((balance - reserve) / price))`。否则目标为零。
+4. 每次进入 `Buy` 都通过 `OverridePipeline` 覆盖 `AutoStockStaplePaymentCheck.attach.Plan`、滑条的 `enabled` 和 `attach.TargetQuantity` 以及后续分支。读数异常时清空计划。目标为零时禁用滑条并取消购买。
 
-1. 读取对应 `AutoStockStapleGoods{Item}Validate` 节点表达式，解析 **目标上限** 与 **数量 OCR 节点名**。
-2. 对当前截图运行数量 OCR，得到 **当前持有数量**。
-3. 计算 `target = 目标上限 - 当前持有数量`。
-4. 若 `target <= 0`，只记日志并返回成功，不做 override（`AutoStockStapleBetterSliding` 保持原状态）。
-5. 否则通过 `OverridePipeline` 启用 `AutoStockStapleBetterSliding`，并将 `target` 写入其 `attach.TargetQuantity`。
-
-Go **不再** `RunTask` 执行滑动；数量调节由低代码分支完成：
+`General/Purchase.json` 先定位调度券图标，再从白色数字区域读取余额，从深色支付栏读取总价。普通单价和折后单价分别按数字颜色定位，再用 `only_rec` 识别。`ADB` 和 `CloudADB` 共用 `resource_adb` 的区域配置。`BetterSliding` 直接读取 `AutoStockStapleSliderQuantity` 的 OCR 参数，付款复核则使用 `AutoStockStapleSelectedQuantity`。
 
 ```text
-{Item}Buy (Go: 计算 target + OverridePipeline)
-  ├ AutoStockStapleCheckSliding              （滑条隐藏且默认数量为 1 时跳过滑动）
-  └ AutoStockStapleBetterSliding             （Go 启用后执行 BetterSliding）
-  → AutoStockStapleQuantityControlConfirmBuy
+{Item}Buy
+  ├ target <= 0 → AutoStockStapleCancelBuy
+  └ target > 0
+      ├ AutoStockStapleCheckSliding → AutoStockStapleReviewPurchase
+      └ AutoStockStapleBetterSliding → AutoStockStapleReviewPurchase
+
+AutoStockStapleReviewPurchase
+  ├ AutoStockStapleQuantityControlConfirmBuy
+  └ AutoStockStapleCancelBuy
 ```
 
-`AutoStockStapleBetterSliding` 定义在 `General/Item.json`，默认 `enabled: false`，仅在 Go override 后启用；`attach.TargetQuantity` 的默认值只是占位。
+无滑条时跳过调量。`AutoStockStapleBetterSliding` 仅在调量成功后进入复核，失败时保留弹窗，交给通用故障恢复流程处理。
 
-购买数量调节完成后，`next` 进入 `AutoStockStapleQuantityControlConfirmBuy` 点击黄色确认按钮；随后 `AutoStockStapleQuantityControlCloseRewards` 用 IMS A3 累加并播报本次获得的物品，再走 IMS 自带的 `AddItemDataCloseRewards` 关闭奖励弹窗回到列表。
+`AutoStockStapleQuantityControlConfirmBuy` 要求同一帧命中购买弹窗、`YellowConfirmButtonType1` 和 `AutoStockStaplePaymentCheck`。复核时地区、保留额、商品、余额、单价和持有量必须与计划一致，总价必须等于单价乘以选中数量，且 `余额 - 总价 >= 保留额`。选中数量不得超过目标，低于目标时必须在同一帧证实已达上限（无滑条时为 1 件，有滑条时为 `AutoStockStapleSliderMaximum`）。
+
+确认条件不满足且仍在购买弹窗时，`AutoStockStapleCancelBuy` 经 `{Item}RemoveFilter` 排除本轮商品并关闭弹窗。购买成功后，`AutoStockStapleQuantityControlCloseRewards` 用 IMS A3 记录并播报奖励，再由 `AddItemDataCloseRewards` 关闭奖励弹窗。
 
 ### 分支 3：数量已达到或超过目标，排除并重新初始化
 
@@ -337,7 +344,7 @@ Exclude 分支 **不会** 购买，仅把“已达标”的物品从本轮扫描
 | 选项的 `pipeline_override`（`interface.json` 声明） | 任务选项收集（MXU 渲染阶段） | 类目关闭时不收集该类 override；分组折扣数值档改写该分组折扣 OCR 的 `expected`；「任意」档把该分组折扣识别节点替换为 `ColorMatch` |
 | `AttachToExpectedRegexAction` | `AutoStockStapleMain` 入口；Exclude 后 Reset 节点 | 逐个分组合并 attach 关键词 → 该分组 OCR 白名单正则 |
 | `PipelineOverride` | 各物品 `{Item}RemoveFilter` | 在所属分组将指定 attach 键设为 `false`，排除该物品 |
-| `AutoStockStapleQuantityControlAction` | 各物品 `{Item}Buy` | 计算差值并 override BetterSliding 的 `TargetQuantity` / `enabled` |
+| `AutoStockStapleQuantityControlAction` | 各物品 `{Item}Buy` | 更新购买计划、`BetterSliding` 目标数量和启用状态，以及后续分支 |
 
 `attach` 语义（见 `attachregex/action.go`）：
 
@@ -377,9 +384,9 @@ Exclude 分支 **不会** 购买，仅把“已达标”的物品从本轮扫描
 | 只有某一类物资不买 | 该类目 switch 是否开启；`AutoStockMinDiscount{Region}{Group}` 所选档位与该分组折扣节点 `expected` 是否覆盖实际折扣 |
 | 列表没到底就停止扫描 | `AutoStockSwipe{Region}.max_hit` 是否太小（列表长、单次行程小）；`AutoStockNoMoreTarget{Region}` 是否被提前命中 |
 | 一直滑动不结束 | `AutoStockSwipe{Region}.max_hit` 是否被删掉或改得过大；`AutoStockNoMoreTarget{Region}` 是否存在且排在滑动节点之后 |
-| 识别到商品但未购买 | 数量控制是否走 `Exclude` 或 `StockBillInsufficient`；`maafw*.log` 中 `AutoStockStapleQuantityControl{Item}Buy/Exclude` |
-| 购买数量不对 | `AutoStockStapleQuantityControlAction` 日志中的 `threshold/current_count/target`；BetterSliding ROI |
-| 调度券明明够却停止扫描 | `AutoStockTargetCompareValleyIV` 表达式与用户输入的 `{ReserveValleyIV}` |
+| 识别到商品但未购买 | 在 `maafw*.log` 中检查 `Exclude`、`StockBillInsufficient`、`AutoStockStapleCancelBuy` 及 `purchase blocked` 的原因 |
+| 购买数量不对 | 核对 `purchase plan resolved` 的 `balance`、`reserve`、`price`、`current_count`、`target`，再检查滑条数量识别区域 |
+| 调度券明明够却停止扫描 | 检查 `AutoStockStapleReserve` 指向的地区及该地区的保留额，余额等于保留额时也会停止 |
 | 反复点击同一已达标商品 | Exclude 后 `{Item}RemoveFilter` 与 `ResetRecognitionParams` 是否执行 |
 
 日志分析可参考 skill：`.agents/skills/autostockstaple-log-analysis/SKILL.md`。
