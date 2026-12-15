@@ -105,6 +105,60 @@
                 "AutoStockStapleCloudConfirmButton",
                 "AutoStockStapleCloudConfirmButtonText"
             ]
+        },
+        {
+            "name": "二色环流灯持有量为 0，无滑条，余额 19690681，单价和总计支付均为 12000000，网络差提示遮挡确认图标",
+            "image": "武陵_二色环流灯_1_实机.png",
+            "hits": [
+                {
+                    "node": "AutoStockStapleBalance",
+                    "box": [
+                        1019,
+                        22,
+                        95,
+                        26
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleUnitPrice",
+                    "box": [
+                        1086,
+                        205,
+                        121,
+                        30
+                    ]
+                },
+                "AutoStockStapleSelectedQuantity",
+                {
+                    "node": "AutoStockStapleTotalPayment",
+                    "box": [
+                        1029,
+                        559,
+                        115,
+                        19
+                    ]
+                },
+                "AutoStockStapleGoodsCountValidate",
+                "AutoStockStapleCheckSliding",
+                {
+                    "node": "AutoStockStapleCloudConfirmButton",
+                    "box": [
+                        1067,
+                        624,
+                        85,
+                        35
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleCloudConfirmButtonText",
+                    "box": [
+                        1067,
+                        624,
+                        85,
+                        35
+                    ]
+                }
+            ]
         }
     ]
 }
