@@ -178,10 +178,10 @@
     "ItemTransferRepoSwitchButton": {
         "recognition": "OCR",
         "roi": [
-            607,
-            128,
-            65,
-            24
+            520,
+            21,
+            246,
+            179
         ],
         "expected": [
             "仓库切换",
@@ -217,7 +217,7 @@
             481,
             393
         ],
-        "expected": "ORIGIN_REGION",
+        "expected": "ORIGIN_REGION", // 进入起点仓库(四号谷地/武陵)
         "action": "Click",
         "post_wait_freezes": {
             "time": 400,
@@ -230,29 +230,21 @@
     "ItemTransferClickOriginClicked": {
         "recognition": "OCR",
         "roi": [
-            596,
+            590,
             346,
             213,
             23
         ],
-        "expected": "ORIGIN_REGION",
+        "expected": "ORIGIN_REGION", // 进入起点仓库(四号谷地/武陵)
         "next": [
             "ItemTransferClickConfirmOrigin",
             "ItemTransferAtOrigin"
         ]
     },
     "ItemTransferClickConfirmOrigin": {
-        "recognition": "OCR",
-        "roi": [
-            991,
-            560,
-            117,
-            41
-        ],
-        "expected": [
-            "确认",
-            "確定",
-            "Confirm"
+        "recognition": "And",
+        "all_of": [
+            "YellowConfirmButtonType1"
         ],
         "action": "Click",
         "post_wait_freezes": {
@@ -266,10 +258,10 @@
     "ItemTransferAtOrigin": {
         "recognition": "OCR",
         "roi": [
-            991,
-            560,
-            117,
-            41
+            970,
+            547,
+            310,
+            173
         ],
         "expected": [
             "已连接",
@@ -282,8 +274,11 @@
         ]
     },
     "ItemTransferClickEscOrigin": {
-        "action": "ClickKey",
-        "key": 27,
+        "recognition": "And",
+        "all_of": [
+            "CloseButtonType1"
+        ],
+        "action": "Click",
         "next": [
             "[Anchor]ItemTransferOriginArrivedNext"
         ]
@@ -447,10 +442,10 @@
     "ItemTransferClickSortAscending": {
         "recognition": "OCR",
         "roi": [
-            371,
-            505,
-            48,
-            26
+            281,
+            478,
+            186,
+            130
         ],
         "expected": [
             "升序",
@@ -474,10 +469,10 @@
     "ItemTransferClickForwardItemCategory": {
         "recognition": "TemplateMatch",
         "roi": [
-            168,
-            171,
-            531,
-            35
+            150,
+            132,
+            549,
+            74
         ],
         "template": "ItemTransfer/All.png",
         "threshold": 0.8,
