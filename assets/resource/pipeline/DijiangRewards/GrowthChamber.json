@@ -967,7 +967,11 @@
         },
         "pre_delay": 0,
         "action": {
-            "type": "Click"
+            "type": "Click",
+            "param": {
+                // OCR 框左侧会越过分隔线压到“默认”下拉框，随机取点可能误开排序面板
+                "target_method": "Center"
+            }
         },
         "post_wait_freezes": {
             "time": 200,
