@@ -11,5 +11,21 @@
                 ]
             }
         }
+    },
+    // ADB 没有滚轮，从 PC 滚动的起点向上拖动账号列表
+    "__AccountSwitchScrollAccountList": {
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": "__AccountSwitchClickDropdownSuccess",
+                "end": "__AccountSwitchClickDropdownSuccess",
+                "end_offset": [
+                    0,
+                    -120,
+                    0,
+                    0
+                ]
+            }
+        }
     }
 }

@@ -1,11 +1,11 @@
 ---
 name: docs-guide
-description: MaaEnd 文档与 Markdown 编写指南：中英文文档要一起改、GitHub 渲染陷阱、markdownlint 格式化与检查、修复被格式化工具改坏的 Markdown。在新增、修改、翻译、审查任何 .md 文件，或处理 markdownlint 报错时使用。
+description: 用于维护 MaaEnd 中英配对的文档或 README，以及排查 Markdown 渲染、markdownlint 和自动格式化问题。仅改内部 skill 的普通文字，不需要加载整套文档流程。
 ---
 
 # MaaEnd 文档编写指南
 
-适用于仓库里所有 Markdown：`docs/`、`.agents/skills/`、`README*.md` 和各目录的 `README.md`。
+配对文档改动看「中英文同步」；渲染、lint 或格式化故障只读相关章节。内部 skill 的文字修改不做双语镜像，仍按仓库 Markdown 格式检查。
 
 ## 中英文同步
 
@@ -87,7 +87,7 @@ lint 只检查同一文件内的锚点（MD051），跨文件的 `xxx.md#锚点`
 
 ## 提交前
 
-1. 中英文都改了。
+1. 有中英配对的文档，中英文都改了。
 2. 跑 `pnpm format:md`，用 `git diff` 看它改了什么。
 3. `pnpm format:md:check` 为 0 条。
 4. 只调格式的改动，在 GitHub 上（PR 的 rich diff 或文件页面）确认显示没变；提示块、锚点也在那里确认。

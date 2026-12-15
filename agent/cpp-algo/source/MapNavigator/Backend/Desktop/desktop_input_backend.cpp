@@ -6,6 +6,7 @@
 #include "../../control/controller_info_utils.h"
 #include "../../navi_config.h"
 #include "../../navi_time.h"
+#include "../../sensing/pipeline_node_reader.h"
 #include "../backend.h"
 #include "desktop_input_backend.h"
 
@@ -71,18 +72,19 @@ ViewScale compute_view_scale(MaaController* ctrl, const std::string& backend_nam
     return ViewScale { units_per_degree, pitch_range_units };
 }
 
-// Win32 虚拟键码, Linux 控制器开 use_win32_vk_code 后由 MaaFramework 转成 evdev 码
-DesktopKeyCodes make_desktop_key_codes()
+const char* backend_name_of(BackendKind kind)
 {
-    return DesktopKeyCodes {
-        .move_forward = 'W',
-        .move_left = 'A',
-        .move_backward = 'S',
-        .move_right = 'D',
-        .interact = 'F',
-        .jump = 0x20,        // VK_SPACE
-        .walk_toggle = 0x11, // VK_CONTROL
-    };
+    switch (kind) {
+    case BackendKind::Desktop:
+        return "win32";
+    case BackendKind::Linux:
+        return "linux";
+    case BackendKind::Adb:
+        return "adb";
+    case BackendKind::CloudWeb:
+        return "cloud_web";
+    }
+    return "unknown";
 }
 
 bool* find_movement_key_state(DesktopBackend* desktop, int key_code)
@@ -183,15 +185,29 @@ void apply_movement_key_state(InputBackend* backend, int key_code, bool pressed)
 
 } // namespace
 
-InputBackend MakeDesktopInputBackend(BackendKind kind, MaaController* ctrl, std::string controller_type, std::string backend_name)
+// Win32 虚拟键码, Linux 控制器开 use_win32_vk_code 后由 MaaFramework 转成 evdev 码
+DesktopKeyCodes ReadDesktopKeyCodes(MaaContext* context)
+{
+    return DesktopKeyCodes {
+        .move_forward = ReadNodeClickKey(context, kMoveForwardKeyNode).value_or('W'),
+        .move_left = ReadNodeClickKey(context, kMoveLeftKeyNode).value_or('A'),
+        .move_backward = ReadNodeClickKey(context, kMoveBackwardKeyNode).value_or('S'),
+        .move_right = ReadNodeClickKey(context, kMoveRightKeyNode).value_or('D'),
+        .interact = ReadNodeClickKey(context, kInteractRecognitionNode).value_or('F'),
+        .jump = 0x20,        // VK_SPACE
+        .walk_toggle = 0x11, // VK_CONTROL
+    };
+}
+
+InputBackend MakeDesktopInputBackend(BackendKind kind, MaaController* ctrl, std::string controller_type, const DesktopKeyCodes& key_codes)
 {
     InputBackend backend;
     backend.kind = kind;
     backend.ctrl = ctrl;
     backend.controller_type = std::move(controller_type);
     DesktopBackend& desktop = backend.desktop;
-    desktop.backend_name = std::move(backend_name);
-    desktop.key_codes = make_desktop_key_codes();
+    desktop.backend_name = backend_name_of(kind);
+    desktop.key_codes = key_codes;
     desktop.hover_x = kDesktopDefaultHoverAnchorX;
     desktop.hover_y = kDesktopDefaultHoverAnchorY;
 
@@ -226,10 +242,10 @@ void EnableDesktopBackgroundInput(InputBackend* backend)
             << VAR(desktop.background_managed_keys_enabled);
 }
 
-InputBackend OpenDesktopInputBackend(MaaController* ctrl, std::string controller_type, std::string backend_name)
+InputBackend OpenDesktopInputBackend(MaaController* ctrl, std::string controller_type, const DesktopKeyCodes& key_codes)
 {
-    LogInfo << "MapNavigator input backend selected." << VAR(controller_type) << VAR(backend_name);
-    InputBackend backend = MakeDesktopInputBackend(BackendKind::Desktop, ctrl, std::move(controller_type), std::move(backend_name));
+    LogInfo << "MapNavigator input backend selected." << VAR(controller_type) << " backend=win32";
+    InputBackend backend = MakeDesktopInputBackend(BackendKind::Desktop, ctrl, std::move(controller_type), key_codes);
     EnableDesktopBackgroundInput(&backend);
     return backend;
 }

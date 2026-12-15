@@ -459,13 +459,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -488,11 +481,12 @@
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
                         296.845,
                         939.628
-                    ]
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -537,24 +531,18 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
                     "zone_id": "ValleyIV_Base"
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
                         316.877,
                         917.53
-                    ]
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -571,13 +559,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -592,11 +573,12 @@
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
                         261.206,
                         908.422
-                    ]
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -613,13 +595,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -642,11 +617,12 @@
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
                         668.275,
                         1009.802
-                    ]
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -663,13 +639,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -684,56 +653,21 @@
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
                         628.704,
                         972.609
                     ],
-                    // 信标旁有升降索，F 会落在「使用」上，只认提示不按键
-                    "interact_rec": true
+                    "strict": true
                 }
             ]
         },
         "next": [
-            "AutoDailyMissionMissingRobotsPlaceBeaconAltClick",
             "AutoDailyMissionMissingRobotsRouteSouthernMeadowsBeacon3"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
         }
-    },
-    "AutoDailyMissionMissingRobotsPlaceBeaconAltClick": {
-        "desc": "按住 Alt 点选放置定位信标，直到提示消失",
-        "recognition": "And",
-        "all_of": [
-            "AutoDailyMissionMissingRobotsPlaceBeaconText"
-        ],
-        "action": "Custom",
-        "custom_action": "RepeatUntilNotFoundAction",
-        "custom_action_param": {
-            "custom_action": "AutoAltClickAction",
-            "wait_node": "AutoDailyMissionMissingRobotsPlaceBeaconText"
-        },
-        "next": [
-            "AutoDailyMissionMissingRobotsRouteSouthernMeadowsBeacon3"
-        ]
-    },
-    "AutoDailyMissionMissingRobotsPlaceBeaconText": {
-        "desc": "交互提示里有放置定位信标",
-        "recognition": "OCR",
-        "roi": [
-            755,
-            330,
-            297,
-            312
-        ],
-        "expected": [
-            "^放置定位信标$",
-            "^放置定位信標$",
-            "(?i)^Place\\s*positioning\\s*beacon$",
-            "^ビーコンを設置$",
-            "^위치\\s*신호기\\s*배치$"
-        ]
     },
     "AutoDailyMissionMissingRobotsRouteSouthernMeadowsBeacon3": {
         "desc": "走到南部草甸附近的第三个定位信标，有敌人时先自动战斗",
@@ -767,24 +701,18 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
                     "zone_id": "ValleyIV_Base"
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
                         612.32,
                         1010.373
-                    ]
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -801,13 +729,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -830,11 +751,12 @@
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
                         1038.227,
                         869.536
-                    ]
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -877,24 +799,18 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
                     "zone_id": "ValleyIV_Base"
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
                         1036.952,
                         901.79
-                    ]
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -911,13 +827,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -932,11 +841,12 @@
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
                         1006.291,
                         860.171
-                    ]
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -953,13 +863,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -983,11 +886,12 @@
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
                         1061.708,
                         508.802
-                    ]
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -1031,24 +935,18 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
                     "zone_id": "ValleyIV_Base"
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
                         1040.261,
                         535.245
-                    ]
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -1065,13 +963,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -1087,11 +978,12 @@
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
                         1042.038,
                         476.283
-                    ]
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -1108,13 +1000,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -1137,11 +1022,12 @@
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
                         538.889,
                         198.281
-                    ]
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -1158,13 +1044,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -1180,11 +1059,12 @@
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
                         543.203,
                         183.052
-                    ]
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -1201,13 +1081,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -1222,11 +1095,12 @@
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
                         527.554,
                         219.057
-                    ]
+                    ],
+                    "strict": true
                 }
             ]
         },

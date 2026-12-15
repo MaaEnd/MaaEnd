@@ -357,6 +357,10 @@ constexpr const char* kInteractRecognitionNode = "MapNavigatorInteract";
 constexpr const char* kInteractExitNode = "MapNavigatorInteractEnd";
 // 绳底交互点的识别文字取自该 OCR 节点的 expected
 constexpr const char* kRopeInteractTextNode = "MapNavigatorRopeUseText";
+constexpr const char* kMoveForwardKeyNode = "MapNavigatorMoveForwardKey";
+constexpr const char* kMoveLeftKeyNode = "MapNavigatorMoveLeftKey";
+constexpr const char* kMoveBackwardKeyNode = "MapNavigatorMoveBackwardKey";
+constexpr const char* kMoveRightKeyNode = "MapNavigatorMoveRightKey";
 // 确认上索要的是认不出, 必须走 Start 节点, 直接派发识别节点会耗满超时
 constexpr const char* kZiplineMountEntryNode = "MapNavigatorZiplineMountStart";
 constexpr const char* kZiplineMountRecognitionNode = "MapNavigatorZiplineMount";
