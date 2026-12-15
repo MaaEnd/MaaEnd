@@ -1,0 +1,261 @@
+{
+    "chr_0002_endminm": {
+        "name": "管理员",
+        "rarity": 6,
+        "profession": "GUARD",
+        "char_type": "Physical",
+        "weapon_type": "Sword"
+    },
+    "chr_0003_endminf": {
+        "name": "管理员",
+        "rarity": 6,
+        "profession": "GUARD",
+        "char_type": "Physical",
+        "weapon_type": "Sword"
+    },
+    "chr_0004_pelica": {
+        "name": "佩丽卡",
+        "rarity": 5,
+        "profession": "CASTER",
+        "char_type": "Pulse",
+        "weapon_type": "Wand"
+    },
+    "chr_0005_chen": {
+        "name": "陈千语",
+        "rarity": 5,
+        "profession": "GUARD",
+        "char_type": "Physical",
+        "weapon_type": "Sword"
+    },
+    "chr_0006_wolfgd": {
+        "name": "狼卫",
+        "rarity": 5,
+        "profession": "CASTER",
+        "char_type": "Fire",
+        "weapon_type": "Pistol"
+    },
+    "chr_0007_ikut": {
+        "name": "弧光",
+        "rarity": 5,
+        "profession": "VANGUARD",
+        "char_type": "Pulse",
+        "weapon_type": "Sword"
+    },
+    "chr_0009_azrila": {
+        "name": "余烬",
+        "rarity": 6,
+        "profession": "DEFENDER",
+        "char_type": "Fire",
+        "weapon_type": "Claymores"
+    },
+    "chr_0011_seraph": {
+        "name": "赛希",
+        "rarity": 5,
+        "profession": "SUPPORTER",
+        "char_type": "Cryst",
+        "weapon_type": "Wand"
+    },
+    "chr_0012_avywen": {
+        "name": "艾维文娜",
+        "rarity": 5,
+        "profession": "ASSAULT",
+        "char_type": "Pulse",
+        "weapon_type": "Lance"
+    },
+    "chr_0013_aglina": {
+        "name": "洁尔佩塔",
+        "rarity": 6,
+        "profession": "SUPPORTER",
+        "char_type": "Natural",
+        "weapon_type": "Wand"
+    },
+    "chr_0014_aurora": {
+        "name": "昼雪",
+        "rarity": 5,
+        "profession": "DEFENDER",
+        "char_type": "Cryst",
+        "weapon_type": "Claymores"
+    },
+    "chr_0015_lifeng": {
+        "name": "黎风",
+        "rarity": 6,
+        "profession": "GUARD",
+        "char_type": "Physical",
+        "weapon_type": "Lance"
+    },
+    "chr_0016_laevat": {
+        "name": "莱万汀",
+        "rarity": 6,
+        "profession": "ASSAULT",
+        "char_type": "Fire",
+        "weapon_type": "Sword"
+    },
+    "chr_0017_yvonne": {
+        "name": "伊冯",
+        "rarity": 6,
+        "profession": "ASSAULT",
+        "char_type": "Cryst",
+        "weapon_type": "Pistol"
+    },
+    "chr_0018_dapan": {
+        "name": "大潘",
+        "rarity": 5,
+        "profession": "ASSAULT",
+        "char_type": "Physical",
+        "weapon_type": "Claymores"
+    },
+    "chr_0019_karin": {
+        "name": "秋栗",
+        "rarity": 4,
+        "profession": "VANGUARD",
+        "char_type": "Fire",
+        "weapon_type": "Sword"
+    },
+    "chr_0020_meurs": {
+        "name": "卡契尔",
+        "rarity": 4,
+        "profession": "DEFENDER",
+        "char_type": "Physical",
+        "weapon_type": "Claymores"
+    },
+    "chr_0021_whiten": {
+        "name": "埃特拉",
+        "rarity": 4,
+        "profession": "GUARD",
+        "char_type": "Cryst",
+        "weapon_type": "Lance"
+    },
+    "chr_0022_bounda": {
+        "name": "萤石",
+        "rarity": 4,
+        "profession": "CASTER",
+        "char_type": "Natural",
+        "weapon_type": "Pistol"
+    },
+    "chr_0023_antal": {
+        "name": "安塔尔",
+        "rarity": 4,
+        "profession": "SUPPORTER",
+        "char_type": "Pulse",
+        "weapon_type": "Wand"
+    },
+    "chr_0024_deepfin": {
+        "name": "阿列什",
+        "rarity": 5,
+        "profession": "VANGUARD",
+        "char_type": "Cryst",
+        "weapon_type": "Sword"
+    },
+    "chr_0025_ardelia": {
+        "name": "艾尔黛拉",
+        "rarity": 6,
+        "profession": "SUPPORTER",
+        "char_type": "Natural",
+        "weapon_type": "Wand"
+    },
+    "chr_0026_lastrite": {
+        "name": "别礼",
+        "rarity": 6,
+        "profession": "ASSAULT",
+        "char_type": "Cryst",
+        "weapon_type": "Claymores"
+    },
+    "chr_0027_tangtang": {
+        "name": "汤汤",
+        "rarity": 6,
+        "profession": "CASTER",
+        "char_type": "Cryst",
+        "weapon_type": "Pistol"
+    },
+    "chr_0028_wulfa": {
+        "name": "洛茜",
+        "rarity": 6,
+        "profession": "GUARD",
+        "char_type": "Physical",
+        "weapon_type": "Sword"
+    },
+    "chr_0029_pograni": {
+        "name": "骏卫",
+        "rarity": 6,
+        "profession": "VANGUARD",
+        "char_type": "Physical",
+        "weapon_type": "Sword"
+    },
+    "chr_0030_zhuangfy": {
+        "name": "庄方宜",
+        "rarity": 6,
+        "profession": "ASSAULT",
+        "char_type": "Pulse",
+        "weapon_type": "Wand"
+    },
+    "chr_0031_mifu": {
+        "name": "弭弗",
+        "rarity": 6,
+        "profession": "GUARD",
+        "char_type": "Physical",
+        "weapon_type": "Claymores"
+    },
+    "chr_0032_lizhiyan": {
+        "name": "诀",
+        "rarity": 6,
+        "profession": "CASTER",
+        "char_type": "Natural",
+        "weapon_type": "Wand"
+    },
+    "chr_0033_camille": {
+        "name": "卡缪",
+        "rarity": 6,
+        "profession": "VANGUARD",
+        "char_type": "Fire",
+        "weapon_type": "Lance"
+    },
+    "chr_0034_typhoea": {
+        "name": "提弗洛斯",
+        "rarity": 6,
+        "profession": "ASSAULT",
+        "char_type": "Natural",
+        "weapon_type": "Wand"
+    },
+    "chr_0035_liino": {
+        "name": "梨诺",
+        "rarity": 6,
+        "profession": "SUPPORTER",
+        "char_type": "Pulse",
+        "weapon_type": "Lance"
+    },
+    "chr_0036_jsspsi": {
+        "name": "祀",
+        "rarity": 6,
+        "profession": "SUPPORTER",
+        "char_type": "Cryst",
+        "weapon_type": "Claymores"
+    },
+    "chr_0037_minghe": {
+        "name": "明河",
+        "rarity": 6,
+        "profession": "GUARD",
+        "char_type": "Pulse",
+        "weapon_type": "Sword"
+    },
+    "chr_0038_purrche": {
+        "name": "噗切娜",
+        "rarity": 5,
+        "profession": "DEFENDER",
+        "char_type": "Physical",
+        "weapon_type": "Sword"
+    },
+    "chr_0039_mimino": {
+        "name": "米米诺",
+        "rarity": 5,
+        "profession": "SUPPORTER",
+        "char_type": "Physical",
+        "weapon_type": null
+    },
+    "chr_0040_sweetpie": {
+        "name": "小刻",
+        "rarity": 6,
+        "profession": "VANGUARD",
+        "char_type": "Natural",
+        "weapon_type": "Lance"
+    }
+}

@@ -35,8 +35,9 @@ ZMDMAP_DATA_DIR = REPO_ROOT / "tools" / "zmdmap" / "data"
 ITEM_TABLE_NAME = "item_mini_table.json"
 WEAPON_TABLE_NAME = "weapons.json"
 # 图标与 zmdmap 数据一样从 voice.fz.wiki 取：同一个源站，但前置的 EdgeOne 有海外节点。
-IMAGE_BASE_URL = "https://voice.fz.wiki/output_image/itemicon"
-BIG_IMAGE_BASE_URL = "https://voice.fz.wiki/output_image/itemiconbig"
+IMAGE_ROOT_URL = "https://voice.fz.wiki/output_image"
+IMAGE_BASE_URL = f"{IMAGE_ROOT_URL}/itemicon"
+BIG_IMAGE_BASE_URL = f"{IMAGE_ROOT_URL}/itemiconbig"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 DEFAULT_CACHE_ROOT = REPO_ROOT / "tools" / "icon_recognition" / ".cache" / "downloads"
 DEFAULT_BLACKLIST_PATH = Path(__file__).with_name("blacklist.json")
@@ -125,6 +126,7 @@ class DownloadJob:
     rarity: int
     url: str
     destination: Path
+    validate: Callable[[bytes], object] = validate_icon_png_bytes
 
 
 def _category_name(storage_kind: str, category_type: str) -> str:
@@ -592,24 +594,24 @@ def relocate_rarity_changed_icons(
     return moved
 
 
-def is_valid_png(path: Path) -> bool:
+def is_valid_png(path: Path, validate: Callable[[bytes], object] = validate_icon_png_bytes) -> bool:
     if not path.is_file():
         return False
     try:
-        validate_icon_png_bytes(path.read_bytes())
+        validate(path.read_bytes())
         return True
     except (OSError, ValueError):
         return False
 
 
 def _download_icon(job: DownloadJob, timeout: float) -> str:
-    previous = job.destination.read_bytes() if is_valid_png(job.destination) else None
+    previous = job.destination.read_bytes() if is_valid_png(job.destination, job.validate) else None
     download(
         job.url,
         job.destination,
         timeout=timeout,
-        validate=validate_icon_png_bytes,
-        reuse_existing=is_valid_png,
+        validate=job.validate,
+        reuse_existing=lambda _: previous is not None,
     )
     return "skipped" if previous == job.destination.read_bytes() else "downloaded"
 

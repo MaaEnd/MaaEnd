@@ -1,6 +1,17 @@
 # IconRecognition 资源下载与发布
 
-本目录维护物品数据、各语言名称和图标下载工具。最终运行资源发布到 `assets`，生产代码与测试均不读取工具缓存。
+本目录维护物品和角色数据、各语言名称和图标下载工具。最终运行资源发布到 `assets`，生产代码与测试均不读取工具缓存。
+
+## 角色资源
+
+```powershell
+uv run zmdmap fetch --only operator_growth
+uv run tools/icon_recognition/character.py --workers 16
+```
+
+`character.py` 按 `operator_growth.operators` 的干员 ID 下载 `charicon`、`charbattleicon` 和 `charroundicon` 三类 Sprite（`.spr.png@raw`），以 `.png` 发布到 `assets/resource/image/IconRecognition/char/` 对应子目录。单张 404 不移除角色，整类缺失或其他下载错误会中止发布。
+
+发布时生成 `assets/data/IconRecognition/recognition_characters.json`、五语 `iconRecognition.character.name.<char_id>` 和[角色 UI 图标](ui_icons/README.md#角色图标)。前瞻干员缺少武器类型时 `weapon_type` 为 `null`。
 
 ## 数据来源
 
