@@ -2,37 +2,9 @@
     "ItemTransfer": {
         "recognition": "DirectHit",
         "next": [
-            "ItemTransferSkipSameRegionValleyIV",
-            "ItemTransferSkipSameRegionWuling",
             "ItemTransferSkipSameItem",
             "ItemTransferStart"
         ]
-    },
-    "ItemTransferSkipSameRegionValleyIV": {
-        "enabled": false,
-        "recognition": "DirectHit",
-        "pre_delay": 0,
-        "post_delay": 0,
-        "next": [
-            "ItemTransferSkipSameRegionStop"
-        ]
-    },
-    "ItemTransferSkipSameRegionWuling": {
-        "enabled": false,
-        "recognition": "DirectHit",
-        "pre_delay": 0,
-        "post_delay": 0,
-        "next": [
-            "ItemTransferSkipSameRegionStop"
-        ]
-    },
-    "ItemTransferSkipSameRegionStop": {
-        "pre_delay": 0,
-        "action": "StopTask",
-        "post_delay": 0,
-        "focus": {
-            "Node.Action.Succeeded": "$task.ItemTransfer.same_region_skipped"
-        }
     },
     "ItemTransferSkipSameItem": {
         "enabled": false,

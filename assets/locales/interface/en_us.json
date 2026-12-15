@@ -2807,7 +2807,6 @@
     "task.ItemTransfer.return_store_unverified": "Could not verify whether the return item was stored in the source warehouse; return transfer ended and the item will be returned",
     "task.ItemTransfer.return_target_full": "Source warehouse is full; return transfer ended and the item will be returned",
     "task.ItemTransfer.same_item_skipped": "Outbound and return items are the same; bidirectional transfer was skipped",
-    "task.ItemTransfer.same_region_skipped": "Destination and source warehouses are the same; skipped",
     "task.ItemTransfer.store_unverified": "Could not verify whether the current item was stored; the task was stopped",
     "task.Keymap.focus.interact_failed": "Interaction failed. Please confirm  Game-Settings-Controls  matches  MaaEnd-Settings-Task Settings-Key Binding Settings.",
     "task.LaunchGameLinux.description": "Only clicks the Start Game button inside the Hypergryph Launcher window. Starting the Hypergryph Launcher itself should be done by a pretask or your own script.",
