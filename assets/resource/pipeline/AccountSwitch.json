@@ -266,6 +266,8 @@
         "action": "Scroll",
         "dy": -120,
         "post_delay": 200,
+        // 滚动次数用完后只剩 OCR 重试，缩短超时以尽快绑回游戏窗口
+        "timeout": 2000,
         "next": [
             "__AccountSwitchOCRSelectAccount",
             "__AccountSwitchScrollAccountList"
