@@ -25,8 +25,22 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
+            "AutoMissionWorldChatChoice",
             "AutoMissionTrackingIcon",
             "AutoMissionNoTracking"
+        ]
+    },
+    "AutoMissionWorldChatChoice": {
+        "desc": "大世界右侧的联络对话停在选项上时整个界面的按钮和左上任务栏都会隐藏，点不开任务界面；点最上面的选项让对话继续，之后可能还有选项，没有了就打开任务界面",
+        "recognition": "And",
+        "all_of": [
+            "AutoMissionWorldChatOption"
+        ],
+        "pre_wait_freezes": 100,
+        "action": "Click",
+        "next": [
+            "AutoMissionWorldChatChoice",
+            "AutoMissionTrackFinishOpenJournal"
         ]
     },
     "AutoMissionTrackingIcon": {
@@ -82,6 +96,9 @@
         "rate_limit": 0,
         "next": [
             "AutoMissionJournalOpen"
+        ],
+        "on_error": [
+            "AutoMissionWorldChatChoice" // 点的过程中弹出联络对话挡住了任务栏
         ]
     },
     "AutoMissionJournalOpen": {
@@ -131,6 +148,7 @@
         "rate_limit": 0,
         "next": [
             "AutoMissionTrackFinishExitToWorld",
+            "AutoMissionWorldChatChoice",
             "AutoMissionTrackFinishOpenJournal"
         ]
     },
@@ -156,6 +174,9 @@
         ],
         "next": [
             "AutoMissionJournalOpen"
+        ],
+        "on_error": [
+            "AutoMissionWorldChatChoice" // 点的过程中弹出联络对话挡住了任务栏
         ]
     },
     "AutoMissionTrackFinishExitToWorld": {

@@ -1,0 +1,47 @@
+{
+    "configs": {
+        "name": "自动做任务，大世界联络对话选项识别",
+        "resource": "官服",
+        "controller": "Win32"
+    },
+    "cases": [
+        {
+            "name": "联络员菲奥娜对话停在两个选项上",
+            "image": "大世界_联络对话_两个选项.png",
+            "hits": [
+                "AutoMissionWorldChatOption"
+            ]
+        },
+        {
+            "name": "联络员菲奥娜对话停在两个选项上，背景不同",
+            "image": "大世界_联络对话_两个选项_2.png",
+            "hits": [
+                "AutoMissionWorldChatOption"
+            ]
+        },
+        {
+            "name": "帝江号大世界，没有对话",
+            "image": "帝江号_大世界.png",
+            "hits": [
+                "InWorld"
+            ]
+        },
+        {
+            "name": "NPC 送礼对话，白色大块不是选项按钮",
+            "image": "帝江号_大潘_收礼失败对话.png",
+            "hits": []
+        },
+        {
+            "name": "送货任务大世界，没有对话",
+            "image": "送货任务_大世界_NPC可交货.png",
+            "hits": [
+                "InWorld"
+            ]
+        },
+        {
+            "name": "拍照模式画面较亮，没有对话",
+            "image": "武陵_拍照模式.png",
+            "hits": []
+        }
+    ]
+}
