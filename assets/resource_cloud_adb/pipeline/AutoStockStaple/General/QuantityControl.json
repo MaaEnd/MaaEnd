@@ -1,0 +1,74 @@
+{
+    "AutoStockStapleQuantityControlConfirmBuy": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "AutoStockStapleQuantityControl",
+                    "AutoStockStapleCloudConfirmButton",
+                    "AutoStockStaplePaymentCheck"
+                ],
+                "box_index": 1
+            }
+        }
+    },
+    "AutoStockStapleCloudConfirmButton": {
+        "recognition": {
+            "type": "Or",
+            "param": {
+                "any_of": [
+                    "YellowConfirmButtonType1",
+                    "AutoStockStapleCloudConfirmButtonText"
+                ]
+            }
+        }
+    },
+    "AutoStockStapleCloudConfirmButtonText": {
+        "desc": "云端网络提示可能遮挡右侧图标，校验按钮黄底后点击确认购买文字",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    {
+                        "recognition": "ColorMatch",
+                        "roi": [
+                            968,
+                            623,
+                            180,
+                            42
+                        ],
+                        "method": 40,
+                        "lower": [
+                            28,
+                            100,
+                            100
+                        ],
+                        "upper": [
+                            30,
+                            255,
+                            255
+                        ],
+                        "connected": true,
+                        "count": 3000
+                    },
+                    {
+                        "recognition": "OCR",
+                        "roi": [
+                            1056,
+                            623,
+                            100,
+                            42
+                        ],
+                        "expected": [
+                            "^确认购买$",
+                            "^確定購買$",
+                            "(?i)^Purchase$",
+                            "^確定$"
+                        ]
+                    }
+                ],
+                "box_index": 1
+            }
+        }
+    }
+}

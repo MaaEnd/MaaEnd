@@ -7,6 +7,61 @@
     },
     "cases": [
         {
+            "name": "武陵精锻助剂选中 1 件，余额 19690681，折后单价和总计支付均为 60000，网络提示遮挡确认图标",
+            "image": "武陵_精锻助剂_1.png",
+            "hits": [
+                {
+                    "node": "AutoStockStapleBalance",
+                    "box": [
+                        1019,
+                        22,
+                        95,
+                        26
+                    ]
+                },
+                "AutoStockStapleDiscountTag",
+                {
+                    "node": "AutoStockStapleUnitPrice",
+                    "box": [
+                        1048,
+                        210,
+                        75,
+                        21
+                    ]
+                },
+                "AutoStockStapleSelectedQuantity",
+                {
+                    "node": "AutoStockStapleTotalPayment",
+                    "box": [
+                        1068,
+                        554,
+                        78,
+                        26
+                    ]
+                },
+                "AutoStockStapleGoodsCountValidate",
+                "AutoStockStapleSliderMaximum",
+                {
+                    "node": "AutoStockStapleCloudConfirmButton",
+                    "box": [
+                        1056,
+                        623,
+                        100,
+                        42
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleCloudConfirmButtonText",
+                    "box": [
+                        1056,
+                        623,
+                        100,
+                        42
+                    ]
+                }
+            ]
+        },
+        {
             "name": "武陵精锻助剂选满 20 件，总计支付 6000000",
             "image": "武陵_精锻助剂_20.png",
             "hits": [
@@ -24,7 +79,9 @@
                 "AutoStockStapleSelectedQuantity",
                 "AutoStockStapleTotalPayment",
                 "AutoStockStapleGoodsCountValidate",
-                "AutoStockStapleSliderMaximum"
+                "AutoStockStapleSliderMaximum",
+                "AutoStockStapleCloudConfirmButton",
+                "AutoStockStapleCloudConfirmButtonText"
             ]
         },
         {
@@ -44,7 +101,9 @@
                 "AutoStockStapleSelectedQuantity",
                 "AutoStockStapleTotalPayment",
                 "AutoStockStapleGoodsCountValidate",
-                "AutoStockStapleCheckSliding"
+                "AutoStockStapleCheckSliding",
+                "AutoStockStapleCloudConfirmButton",
+                "AutoStockStapleCloudConfirmButtonText"
             ]
         }
     ]
