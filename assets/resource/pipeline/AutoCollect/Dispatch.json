@@ -1608,7 +1608,7 @@
         ]
     },
     "__AutoCollectValleyIVChrysodendra1StockPanelEmpty": {
-        "desc": "路线 纯晶多齿叶 存量检查：详情面板存量为 0，停用本轮执行",
+        "desc": "路线 纯晶多齿叶 存量检查：存量不足，停用本轮执行",
         "recognition": "And",
         "all_of": [
             "AutoCollectStockPanelEmpty",
@@ -1777,7 +1777,7 @@
         ]
     },
     "__AutoCollectValleyIVKalkonyx1StockPanelEmpty": {
-        "desc": "路线 轻黯石 存量检查：详情面板存量为 0，停用本轮执行",
+        "desc": "路线 轻黯石 存量检查：存量不足，停用本轮执行",
         "recognition": "And",
         "all_of": [
             "AutoCollectStockPanelEmpty",
@@ -1946,7 +1946,7 @@
         ]
     },
     "__AutoCollectValleyIVPinkBolete1StockPanelEmpty": {
-        "desc": "路线 轻红柱状菌 存量检查：详情面板存量为 0，停用本轮执行",
+        "desc": "路线 轻红柱状菌 存量检查：存量不足，停用本轮执行",
         "recognition": "And",
         "all_of": [
             "AutoCollectStockPanelEmpty",
@@ -2115,7 +2115,7 @@
         ]
     },
     "__AutoCollectValleyIVAuronyx1StockPanelEmpty": {
-        "desc": "路线 中黯石 存量检查：详情面板存量为 0，停用本轮执行",
+        "desc": "路线 中黯石 存量检查：存量不足，停用本轮执行",
         "recognition": "And",
         "all_of": [
             "AutoCollectStockPanelEmpty",
@@ -2284,7 +2284,7 @@
         ]
     },
     "__AutoCollectValleyIVKalkodendra1StockPanelEmpty": {
-        "desc": "路线 晶化多齿叶 存量检查：详情面板存量为 0，停用本轮执行",
+        "desc": "路线 晶化多齿叶 存量检查：存量不足，停用本轮执行",
         "recognition": "And",
         "all_of": [
             "AutoCollectStockPanelEmpty",
@@ -2517,7 +2517,7 @@
         ]
     },
     "__AutoCollectWulingBlightedJadeleaf1StockPanelEmpty": {
-        "desc": "路线 受蚀玉化叶 存量检查：详情面板存量为 0，停用本轮执行",
+        "desc": "路线 受蚀玉化叶 存量检查：存量不足，停用本轮执行",
         "recognition": "And",
         "all_of": [
             "AutoCollectStockPanelEmpty",
@@ -2686,7 +2686,7 @@
         ]
     },
     "__AutoCollectWulingFalseAggela1StockPanelEmpty": {
-        "desc": "路线 岩天使叶 存量检查：详情面板存量为 0，停用本轮执行",
+        "desc": "路线 岩天使叶 存量检查：存量不足，停用本轮执行",
         "recognition": "And",
         "all_of": [
             "AutoCollectStockPanelEmpty",
@@ -2855,7 +2855,7 @@
         ]
     },
     "__AutoCollectWulingVitrodendra1StockPanelEmpty": {
-        "desc": "路线 至晶多齿叶（路线1） 存量检查：详情面板存量为 0，停用本轮执行",
+        "desc": "路线 至晶多齿叶（路线1） 存量检查：存量不足，停用本轮执行",
         "recognition": "And",
         "all_of": [
             "AutoCollectStockPanelEmpty",
@@ -3056,7 +3056,7 @@
         ]
     },
     "__AutoCollectWulingCosmagaric1StockPanelEmpty": {
-        "desc": "路线 星门菌（路线1） 存量检查：详情面板存量为 0，停用本轮执行",
+        "desc": "路线 星门菌（路线1） 存量检查：存量不足，停用本轮执行",
         "recognition": "And",
         "all_of": [
             "AutoCollectStockPanelEmpty",
@@ -3225,7 +3225,7 @@
         ]
     },
     "__AutoCollectWulingIgneosite1StockPanelEmpty": {
-        "desc": "路线 燎石（路线1） 存量检查：详情面板存量为 0，停用本轮执行",
+        "desc": "路线 燎石（路线1） 存量检查：存量不足，停用本轮执行",
         "recognition": "And",
         "all_of": [
             "AutoCollectStockPanelEmpty",
@@ -3426,7 +3426,7 @@
         ]
     },
     "__AutoCollectWulingUmbronyx1StockPanelEmpty": {
-        "desc": "路线 重黯石 存量检查：详情面板存量为 0，停用本轮执行",
+        "desc": "路线 重黯石 存量检查：存量不足，停用本轮执行",
         "recognition": "And",
         "all_of": [
             "AutoCollectStockPanelEmpty",
@@ -3595,7 +3595,7 @@
         ]
     },
     "__AutoCollectWulingRedBolete1StockPanelEmpty": {
-        "desc": "路线 中红柱状菌 存量检查：详情面板存量为 0，停用本轮执行",
+        "desc": "路线 中红柱状菌 存量检查：存量不足，停用本轮执行",
         "recognition": "And",
         "all_of": [
             "AutoCollectStockPanelEmpty",
@@ -3764,7 +3764,7 @@
         ]
     },
     "__AutoCollectWulingCrimsonSpearleaf1StockPanelEmpty": {
-        "desc": "路线 红矛叶 存量检查：详情面板存量为 0，停用本轮执行",
+        "desc": "路线 红矛叶 存量检查：存量不足，停用本轮执行",
         "recognition": "And",
         "all_of": [
             "AutoCollectStockPanelEmpty",
@@ -3965,7 +3965,7 @@
         ]
     },
     "__AutoCollectWulingTalosCap1StockPanelEmpty": {
-        "desc": "路线 塔罗斯菌 存量检查：详情面板存量为 0，停用本轮执行",
+        "desc": "路线 塔罗斯菌 存量检查：存量不足，停用本轮执行",
         "recognition": "And",
         "all_of": [
             "AutoCollectStockPanelEmpty",
@@ -4422,7 +4422,7 @@
         ]
     },
     "__AutoCollectWulingProtocolith2StockPanelEmpty": {
-        "desc": "路线 协议纹石（路线2） 存量检查：详情面板存量为 0，停用本轮执行",
+        "desc": "路线 协议纹石（路线2） 存量检查：存量不足，停用本轮执行",
         "recognition": "And",
         "all_of": [
             "AutoCollectStockPanelEmpty",
@@ -4623,7 +4623,7 @@
         ]
     },
     "__AutoCollectWulingVitrodendra2StockPanelEmpty": {
-        "desc": "路线 至晶多齿叶（路线2） 存量检查：详情面板存量为 0，停用本轮执行",
+        "desc": "路线 至晶多齿叶（路线2） 存量检查：存量不足，停用本轮执行",
         "recognition": "And",
         "all_of": [
             "AutoCollectStockPanelEmpty",
@@ -4792,7 +4792,7 @@
         ]
     },
     "__AutoCollectWulingIgneosite2StockPanelEmpty": {
-        "desc": "路线 燎石（路线2） 存量检查：详情面板存量为 0，停用本轮执行",
+        "desc": "路线 燎石（路线2） 存量检查：存量不足，停用本轮执行",
         "recognition": "And",
         "all_of": [
             "AutoCollectStockPanelEmpty",
@@ -4961,7 +4961,7 @@
         ]
     },
     "__AutoCollectWulingCosmagaric2StockPanelEmpty": {
-        "desc": "路线 星门菌（路线2） 存量检查：详情面板存量为 0，停用本轮执行",
+        "desc": "路线 星门菌（路线2） 存量检查：存量不足，停用本轮执行",
         "recognition": "And",
         "all_of": [
             "AutoCollectStockPanelEmpty",
@@ -5098,25 +5098,8 @@
             "Node.Recognition.Succeeded": "$task.AutoCollect.route.WulingLoquaciousShroom3.failed"
         }
     },
-    "AutoCollectStockPanelCount": {
-        "desc": "稀有采集物区 / 稀有矿物区详情面板：右上角的「存量/上限」",
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    1120,
-                    160,
-                    105,
-                    40
-                ],
-                "expected": [
-                    "^\\d+/\\d+$"
-                ]
-            }
-        }
-    },
     "AutoCollectStockPanelEmpty": {
-        "desc": "详情面板存量为 0，低置信度时继续轮询",
+        "desc": "存量低于采集要求，低置信度时继续轮询",
         "recognition": {
             "type": "OCR",
             "param": {
@@ -5127,7 +5110,7 @@
                     40
                 ],
                 "expected": [
-                    "^0/\\d+$"
+                    "^0/.*$"
                 ],
                 "threshold": 0.9
             }
@@ -5170,7 +5153,7 @@
         }
     },
     "AutoCollectStockPanelStocked": {
-        "desc": "详情面板存量不为 0，照常执行路线",
+        "desc": "存量达到采集要求，照常执行路线",
         "recognition": {
             "type": "OCR",
             "param": {
@@ -5181,7 +5164,7 @@
                     40
                 ],
                 "expected": [
-                    "^[1-9]\\d*/\\d+$"
+                    "^[1-9]\\d*/.*$"
                 ]
             }
         },
@@ -5234,7 +5217,13 @@
         "desc": "关闭稀有采集物区 / 稀有矿物区详情面板：面板仍开着时才点右上角 X，避免误关地图",
         "recognition": "And",
         "all_of": [
-            "AutoCollectStockPanelCount",
+            {
+                "recognition": "Or",
+                "any_of": [
+                    "AutoCollectStockPanelRareCollectArea",
+                    "AutoCollectStockPanelRareMineralArea"
+                ]
+            },
             "CloseButtonType1"
         ],
         "box_index": 1,

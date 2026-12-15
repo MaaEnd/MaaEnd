@@ -1,17 +1,4 @@
 {
-    "AutoCollectStockPanelCount": {
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    1120,
-                    208,
-                    88,
-                    32
-                ]
-            }
-        }
-    },
     "AutoCollectStockPanelEmpty": {
         "recognition": {
             "type": "OCR",

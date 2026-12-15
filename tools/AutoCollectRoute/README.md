@@ -112,12 +112,13 @@ uv run autocollect-route generate
 
 ## 稀有采集物区存量检查
 
-打开「跳过存量为 0 的稀有采集物区与稀有矿物区」后，符合条件的路线会在传送前从区域详情面板读取一次存量。
+「跳过无存量的路线」和「存量至少 7 时才采集」默认关闭。打开任一开关后，符合条件的路线会在传送前读取区域详情面板上 `/` 左侧的存量，右侧上限漏读不影响判断。前者只跳过存量为 0 的路线，后者跳过存量低于 7 的路线，`7/8`、`8/8`、`9/8` 和 `10/8` 都采。两个开关同时打开时按 7 的门槛执行。
 
 1. `__AutoCollect<路线 id>StockCheck` 打开路线起点传送入口所在的子区域地图，与传送时打开的是同一张；
 2. `StockFind` 用 [`MapFind`](../../docs/zh_cn/developers/components/world-map.md) 与图标 `RareCollectArea`（稀有采集物区）或 `RareMineralArea`（稀有矿物区）确认该区域图标；
 3. `StockPanelOpen` 点击找到的图标，轮询详情面板右上角的「存量/上限」或重叠图标的选择列表，超时为 5 秒。列表出现时，`StockPanelPick` 按列表项左侧的兔耳或矿石图标点选一次，再轮询面板存量，超时同为 5 秒。
-4. 以置信度 0.9 以上读到 `0/…` 时，`StockPanelEmpty` 尝试停用本轮的 `__AutoCollect<路线 id>Run`，仅在停用成功后才在运行日志中提示「`<路线名>` 存量为 0，本次跳过」（文案键 `task.AutoCollect.route.<路线 id>.stock_empty`）。`AutoCollectStockPanelStocked` 读到非零存量时照常执行。随后 `AutoCollectStockPanelClose` 在面板仍开着时点面板右上角的 X 关闭面板，地图保持打开供传送使用。
+4. 同时识别到与路线对应的标题图标和置信度不低于 0.9 的不足存量读数时，`StockPanelEmpty` 尝试停用本轮的 `__AutoCollect<路线 id>Run`，仅在停用成功后才提示跳过（文案键 `task.AutoCollect.route.<路线 id>.stock_empty`）。`AutoCollectStockPanelStocked` 读到满足采集要求的存量时照常执行。
+5. `AutoCollectStockPanelClose` 同时识别到稀有采集物区或稀有矿物区的标题图标和右上角的 X 时，点击 X 关闭面板，地图保持打开供传送使用。即使存量读数超时，仍可按这两个标志关闭面板。
 
 打开区域或选择列表项的点击失败、轮询超时时，先尝试用 `AutoCollectStockPanelClose` 关闭仍能确认的详情面板。无法确认面板或关闭失败时，`AutoCollectStockPanelLeave` 交给后续传送流程处理。打不开地图或停用路线失败时，`AutoCollectStockCheckAborted` 返回调度并照常执行路线。找不到区域图标（包括被角色标记盖住）时，`StockKept` 同样返回调度并照常执行路线。
 

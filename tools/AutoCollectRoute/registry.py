@@ -35,6 +35,7 @@ HAND_WRITTEN_OPTIONS = (
     "AutoCollectMode",
     "AutoCollectTargetInventory",
     "AutoCollectSkipEmptyStock",
+    "AutoCollectOnlyFullStock",
 )
 # 点位类型前缀 -> (MapIcons 图标名, 图标重叠时选择列表项的模板)
 STOCK_AREA_KINDS = {
@@ -588,13 +589,9 @@ def stock_panel_type_node(icon: str) -> str:
 def stock_panel_shared_nodes() -> dict[str, Any]:
     """各路线共用的详情面板、重叠列表项识别与退出流程。"""
     return {
-        "AutoCollectStockPanelCount": {
-            "desc": "稀有采集物区 / 稀有矿物区详情面板：右上角的「存量/上限」",
-            "recognition": stock_panel_count(r"^\d+/\d+$"),
-        },
         "AutoCollectStockPanelEmpty": {
-            "desc": "详情面板存量为 0，低置信度时继续轮询",
-            "recognition": stock_panel_count(r"^0/\d+$", threshold=0.9),
+            "desc": "存量低于采集要求，低置信度时继续轮询",
+            "recognition": stock_panel_count(r"^0/.*$", threshold=0.9),
         },
         "AutoCollectStockPanelRareCollectArea": {
             "desc": "稀有采集物区详情面板标题图标",
@@ -619,8 +616,8 @@ def stock_panel_shared_nodes() -> dict[str, Any]:
             },
         },
         "AutoCollectStockPanelStocked": {
-            "desc": "详情面板存量不为 0，照常执行路线",
-            "recognition": stock_panel_count(r"^[1-9]\d*/\d+$"),
+            "desc": "存量达到采集要求，照常执行路线",
+            "recognition": stock_panel_count(r"^[1-9]\d*/.*$"),
             "pre_delay": 0,
             "action": "DoNothing",
             "post_delay": 0,
@@ -640,7 +637,13 @@ def stock_panel_shared_nodes() -> dict[str, Any]:
         "AutoCollectStockPanelClose": {
             "desc": "关闭稀有采集物区 / 稀有矿物区详情面板：面板仍开着时才点右上角 X，避免误关地图",
             "recognition": "And",
-            "all_of": ["AutoCollectStockPanelCount", "CloseButtonType1"],
+            "all_of": [
+                {
+                    "recognition": "Or",
+                    "any_of": [stock_panel_type_node(icon) for icon, _ in STOCK_AREA_KINDS.values()],
+                },
+                "CloseButtonType1",
+            ],
             "box_index": 1,
             "pre_delay": 0,
             "action": "Click",
@@ -669,7 +672,7 @@ def stock_panel_shared_nodes() -> dict[str, Any]:
 
 
 def stock_nodes(route: Route, name: str, region: str, stock: StockArea) -> dict[str, Any]:
-    """传送前在区域详情面板读取存量，确认为 0 时停用本轮路线。"""
+    """传送前在区域详情面板读取存量，确认不足时停用本轮路线。"""
     node = f"__AutoCollect{route.id}"
     find_node = f"{node}StockFind"
     panel_states = [f"{node}StockPanelEmpty", "AutoCollectStockPanelStocked"]
@@ -734,7 +737,7 @@ def stock_nodes(route: Route, name: str, region: str, stock: StockArea) -> dict[
             "on_error": STOCK_PANEL_EXIT,
         },
         f"{node}StockPanelEmpty": {
-            "desc": f"路线 {name} 存量检查：详情面板存量为 0，停用本轮执行",
+            "desc": f"路线 {name} 存量检查：存量不足，停用本轮执行",
             "recognition": "And",
             "all_of": [
                 "AutoCollectStockPanelEmpty",
@@ -867,8 +870,16 @@ def update_task(
     generated = region_options(groups)
     options = {name: option for name, option in task["option"].items() if name in HAND_WRITTEN_OPTIONS}
 
-    skip_empty = next(case for case in options["AutoCollectSkipEmptyStock"]["cases"] if case["name"] == "Yes")
-    skip_empty["pipeline_override"] = {f"__AutoCollect{route_id}StockCheck": {"enabled": True} for route_id in stocks}
+    checks = {f"__AutoCollect{route_id}StockCheck": {"enabled": True} for route_id in stocks}
+    for key in ("AutoCollectSkipEmptyStock", "AutoCollectOnlyFullStock"):
+        enabled = next(case for case in options[key]["cases"] if case["name"] == "Yes")
+        enabled["pipeline_override"] = dict(checks)
+        if key == "AutoCollectOnlyFullStock":
+            # 仅判断斜杠前的存量，达到 7 即可采集。
+            enabled["pipeline_override"].update({
+                "AutoCollectStockPanelEmpty": {"recognition": {"param": {"expected": [r"^[0-6]/.*$"]}}},
+                "AutoCollectStockPanelStocked": {"recognition": {"param": {"expected": [r"^([7-9]|[1-9]\d+)/.*$"]}}},
+            })
 
     inventory = options["AutoCollectTargetInventory"]
     inventory["inputs"] = [
