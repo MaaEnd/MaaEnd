@@ -1,0 +1,27 @@
+{
+    "VisitFriendsPrioritySearchInit": {
+        "anchor": {
+            "TextInputFocus": "VisitFriendsPrioritySearchFocusBox",
+            "TextInputSubmit": "VisitFriendsPrioritySearchConfirm"
+        }
+    },
+    "VisitFriendsPrioritySearchConfirm": {
+        "desc": "点击云终末地网页输入栏的完成按钮提交好友名",
+        "recognition": "OCR",
+        "roi": [
+            912,
+            12,
+            144,
+            40
+        ],
+        "expected": [
+            "完成"
+        ],
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 0,
+        "next": [
+            "VisitFriendsPrioritySearchWaitResult"
+        ]
+    }
+}
