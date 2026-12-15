@@ -856,6 +856,7 @@
         },
         "next": [
             "AutoDailyMissionFriendOfBotsRepairPuzzle",
+            "AutoDailyMissionSnsPopup",
             "AutoDailyMissionWaitSnsPopup"
         ]
     }
