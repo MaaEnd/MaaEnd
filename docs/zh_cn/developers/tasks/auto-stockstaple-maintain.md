@@ -384,8 +384,8 @@ Exclude 分支 **不会** 购买，仅把“已达标”的物品从本轮扫描
 | 只有某一类物资不买 | 该类目 switch 是否开启；`AutoStockMinDiscount{Region}{Group}` 所选档位与该分组折扣节点 `expected` 是否覆盖实际折扣 |
 | 列表没到底就停止扫描 | `AutoStockSwipe{Region}.max_hit` 是否太小（列表长、单次行程小）；`AutoStockNoMoreTarget{Region}` 是否被提前命中 |
 | 一直滑动不结束 | `AutoStockSwipe{Region}.max_hit` 是否被删掉或改得过大；`AutoStockNoMoreTarget{Region}` 是否存在且排在滑动节点之后 |
-| 识别到商品但未购买 | 在 `maafw*.log` 中检查 `Exclude`、`StockBillInsufficient`、`AutoStockStapleCancelBuy` 及 `purchase blocked` 的原因 |
-| 购买数量不对 | 核对 `purchase plan resolved` 的 `balance`、`reserve`、`price`、`current_count`、`target`，再检查滑条数量识别区域 |
+| 识别到商品但未购买 | 在 `maafw*.log` 中检查是否进入 `Exclude`、`StockBillInsufficient` 或 `AutoStockStapleCancelBuy` 分支。若付款复核失败，在 `go-service.log` 中搜索 `purchase blocked` 查看原因 |
+| 购买数量不对 | 在 `go-service.log` 中搜索 `purchase plan resolved`，核对 `balance`、`reserve`、`price`、`current_count` 和 `target`，再检查滑条数量识别区域 |
 | 调度券明明够却停止扫描 | 检查 `AutoStockStapleReserve` 指向的地区及该地区的保留额，余额等于保留额时也会停止 |
 | 反复点击同一已达标商品 | Exclude 后 `{Item}RemoveFilter` 与 `ResetRecognitionParams` 是否执行 |
 

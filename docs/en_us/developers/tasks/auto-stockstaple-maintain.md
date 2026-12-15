@@ -384,8 +384,8 @@ The existing Wuling implementation is a mirror of Valley IV; you can directly di
 | Only one category is never bought | Whether that category switch is on; whether the tier selected in `AutoStockMinDiscount{Region}{Group}` covers the actual discount in that group's discount node `expected` |
 | Scanning stops before the list ends | Whether `AutoStockSwipe{Region}.max_hit` is too small (long list, short travel per swipe); whether `AutoStockNoMoreTarget{Region}` matched early |
 | Keeps swiping without ending | Whether `AutoStockSwipe{Region}.max_hit` was removed or raised too much; whether `AutoStockNoMoreTarget{Region}` exists and sits after the swipe node |
-| Item recognized but not purchased | Check `maafw*.log` for `Exclude`, `StockBillInsufficient`, `AutoStockStapleCancelBuy` and the reason logged with `purchase blocked` |
-| Purchase quantity is incorrect | Check `balance`, `reserve`, `price`, `current_count` and `target` in `purchase plan resolved`, then inspect the slider quantity ROI |
+| Item recognized but not purchased | Check `maafw*.log` for the `Exclude`, `StockBillInsufficient` or `AutoStockStapleCancelBuy` branch. If payment verification failed, search `go-service.log` for `purchase blocked` to find the reason |
+| Purchase quantity is incorrect | Search `go-service.log` for `purchase plan resolved` and check `balance`, `reserve`, `price`, `current_count` and `target`, then inspect the slider quantity ROI |
 | Scanning stops even though stock bills seem sufficient | Check the region selected by `AutoStockStapleReserve` and its reserve. Scanning also stops at equality. |
 | Repeatedly clicking the same reached-target item | Whether `{Item}RemoveFilter` and `ResetRecognitionParams` executed after Exclude |
 
