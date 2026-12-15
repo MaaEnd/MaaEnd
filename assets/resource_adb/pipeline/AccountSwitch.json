@@ -12,7 +12,31 @@
             }
         }
     },
-    // ADB 没有滚轮，从 PC 滚动的起点向上拖动账号列表
+    // ADB 账号列表在游戏画面内，不切换绑定窗口
+    "__AccountSwitchBindAccountList": {
+        "action": "DoNothing"
+    },
+    "__AccountSwitchRestoreGameWindow": {
+        "action": "DoNothing"
+    },
+    "__AccountSwitchRestoreGameWindowOnError": {
+        "action": "DoNothing"
+    },
+    "__AccountSwitchOCRSelectAccount": {
+        "recognition": {
+            "param": {
+                "roi": "__AccountSwitchClickDropdown",
+                // 高度超出画面，由框架裁到画面底边
+                "roi_offset": [
+                    -30,
+                    30,
+                    150,
+                    720
+                ]
+            }
+        }
+    },
+    // ADB 没有滚轮，从下拉列表展开确认的位置向上拖动账号列表
     "__AccountSwitchScrollAccountList": {
         "action": {
             "type": "Swipe",
