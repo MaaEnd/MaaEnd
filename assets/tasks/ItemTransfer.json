@@ -9,6 +9,7 @@
                 "backpack"
             ],
             "controller": [
+                "ADB",
                 "CloudWeb",
                 "Linux-Gamescope",
                 "Linux-ScreenCast",
