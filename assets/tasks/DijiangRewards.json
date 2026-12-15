@@ -553,6 +553,11 @@
                 {
                     "name": "No",
                     "pipeline_override": {
+                        "ReceptionRoomSendCluesClueCollectionFullClose": {
+                            "next": [
+                                "InReceptionRoom"
+                            ]
+                        },
                         "ReceptionRoomSendCluesDirect": {
                             "enabled": false
                         },

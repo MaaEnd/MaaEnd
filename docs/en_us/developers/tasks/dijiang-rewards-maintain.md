@@ -2,7 +2,7 @@
 
 This document explains the file distribution and execution flow of `DijiangRewards`.  
 The core design is "Control Nexus dispatching + sub-stage jump-back": each sub-stage is independent, and options only modify stage entry points or branches without altering the main flow skeleton.  
-This document was updated on December 7, 2026.
+This document was updated on December 15, 2026.
 
 ## File Paths
 
@@ -54,7 +54,7 @@ The available assist points determine whether one or two operators are selected.
 
 Upon entering the Reception Room, attempt in order: handle exchange completion popup → collect clues → receive clues → place/replace clues → (optional) start clue exchange → exit.
 
-When clue inventory is full, follow the [clue gifting](#clue-gifting) branch, which is not an independent top-level stage.  
+When clue gifting is enabled (`ClueSetting=Yes`) and clue inventory is full, follow the [clue gifting](#clue-gifting) branch, which is not an independent top-level stage; when `ClueSetting=No` (the default), both the overflow-gifting entry and the direct active-gifting entry are disabled, so the gifting screen is never opened.  
 Whether to actively "start clue exchange" is controlled by the `AutoStartExchange` sub-option under the Reception Room stage, enabled by default and independent of `ClueSetting`.
 
 CustomizeClueSending, disabled by default, allows the user to choose which clues to send, the ones not choosen are kept. The gifting logic follows the old implementation of `ReceptionRoomSendCluesClickSend`
@@ -76,12 +76,12 @@ Material selection logic is almost entirely overridden by [Growth Chamber option
 
 ### Clue Gifting
 
-Implemented in `ReceptionRoom.json`. When clues overflow, enter the gifting process: identify clue type and inventory quantity → select clues that meet the threshold → combine with friend's missing color or send button to complete gifting.
+Implemented in `ReceptionRoom.json`. When clue gifting is enabled and clues overflow, enter the gifting process: identify clue type and inventory quantity → select clues that meet the threshold → combine with friend's missing color or send button to complete gifting. When `ClueSetting=No` (the default), `ReceptionRoomSendCluesEntry` and `ReceptionRoomSendCluesDirect` are disabled via `enabled: false`, and `ReceptionRoomSendCluesClueCollectionFullClose.next` is redirected to `InReceptionRoom`, so neither gifting path opens the gifting screen and the Reception Room flow continues after closing the full-library sidebar.
 
 | Configuration | Behavior |
 | -------------------------------------- | ------------------------------------------------------------------------------------- |
-| `ClueSetting=No` (default) | Maximum of 3 gifts per session; send only if each clue inventory ≥ 3 (retain 2) |
-| `ClueSetting=Yes` | Expand `QuickGiveDuplicateClues`, `SendCluesDirect`, `ClueOverflowSend`, `ClueSend`, `ClueStockLimit` and `CustomSendClues` for customizing entry / attempts / inventory thresholds |
+| `ClueSetting=No` (default) | Never send clues and never open the gifting screen (both overflow-gifting and direct active-gifting entries are disabled) |
+| `ClueSetting=Yes` | Expand `QuickGiveDuplicateClues`, `SendCluesDirect`, `ClueOverflowSend`, `ClueSend`, `ClueStockLimit` and `CustomSendClues` for customizing entry / attempts / inventory thresholds; by default at most 3 rounds per session, send only if each clue inventory ≥ 3 (retain 2), and all 7 clue types participate |
 | `QuickGiveDuplicateClues=No` (default) | Do not click in-game "Give Away All Duplicates"; send one by one by stock threshold |
 | `QuickGiveDuplicateClues=Yes` | Prefer the one-click "Give Away All Duplicates" action after entering the Send Clues screen |
 
@@ -140,7 +140,7 @@ DijiangRewards
 │   │   └── WaitExchangeBeforeStart  # Wait for the current exchange once its remaining time is within the threshold; Yes expands WaitExchangeBeforeStartThreshold
 │   ├── ReceiveClues               # Receive gifted clues, on by default
 │   │   └── ReceiveCluesCount          # Receive count: All (default) / 1 / 2 / 3
-│   └── ClueSetting                # Enable Clue Sending
+│   └── ClueSetting                # Enable Clue Sending; off never opens the gifting screen
 │       ├── QuickGiveDuplicateClues # Use Quick Give Duplicates, off by default
 │       ├── SendCluesDirect         # Active Sending
 │       ├── ClueOverflowSend        # Send Clues on Overflow, on by default; when off the overflow send flow is skipped
@@ -181,7 +181,7 @@ There is no need to modify `GrowthChamber.json` or add per-material `ColorMatch`
 | ---------------------------------- | ----------------------------------------------------------------- |
 | Cannot enter Control Nexus | `Entry.json`, SceneManager jump |
 | A stage not executing, or its sub-options having no effect | The corresponding task-level stage switch (all on by default); a sub-option applies only while its case is selected |
-| Reception Room not gifting clues | Whether `ClueSetting=No` default override matches advanced items |
+| Reception Room not gifting clues | With `ClueSetting=No` both gifting entries are disabled; with `ClueSetting=Yes` check `ClueOverflowSend`, `SendCluesDirect`, and the round / stock settings |
 | Only a fixed number of clues are received | `Receive Gifted Clues` → `Receive Count`; limited modes disable `ReceptionRoomReceiveClickReceive` and use `ReceptionRoomReceiveCluesOne` (`max_hit` = count) |
 | No Grow Again after claiming reward | `SelectToGrow=GrowAgain`; next chain after reward claiming closes |
 | Wrong material selected for growth | `SelectToGrowItems` selection, five-language `attach` values in each case, and the exact whitelist generated by `GrowthChamberInitSelectTarget` |

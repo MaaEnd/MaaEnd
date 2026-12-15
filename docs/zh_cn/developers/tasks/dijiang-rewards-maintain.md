@@ -2,7 +2,7 @@
 
 本文说明 `DijiangRewards` 的文件分布与执行流程。  
 设计核心是「总控中枢分发 + 子阶段回跳」：各子阶段彼此独立，选项只改阶段入口或分支，不动主流程骨架。  
-该文档更新于 2026 年 12 月 7 日。
+该文档更新于 2026 年 12 月 15 日。
 
 ## 文件路径
 
@@ -54,7 +54,7 @@
 
 进入会客室后依次尝试：处理交流结束弹窗 → 收集线索 → 接收线索 → 放置/替换线索 →（可选）开始线索交流 → 退出。
 
-线索库存满时走[线索赠予](#线索赠予)分支，不是独立顶层阶段。  
+开启赠送线索（`ClueSetting=Yes`）时，线索库存满会走[线索赠予](#线索赠予)分支，不是独立顶层阶段；`ClueSetting=No`（默认）时爆仓赠送和直接主动赠送两个入口都会关闭，不会进入赠送界面。  
 是否主动「开始线索交流」由会客室阶段下的子选项 `AutoStartExchange` 控制，默认开启，与 `ClueSetting` 无关。
 
 自定义赠送线索，默认关闭，允许用户选择哪些线索应进行赠送，未被选中的线索将会进行保留。赠送逻辑沿用 `ReceptionRoomSendCluesClickSend` 的逻辑。
@@ -76,12 +76,12 @@
 
 ### 线索赠予
 
-实现位于 `ReceptionRoom.json`。线索溢出时进入赠予流程：识别线索种类与库存数量 → 选出达到阈值的线索 → 结合好友缺失颜色或发送按钮完成赠予。
+实现位于 `ReceptionRoom.json`。开启赠送线索且线索溢出时进入赠予流程：识别线索种类与库存数量 → 选出达到阈值的线索 → 结合好友缺失颜色或发送按钮完成赠予。`ClueSetting=No`（默认）时通过 `enabled: false` 禁用 `ReceptionRoomSendCluesEntry` 与 `ReceptionRoomSendCluesDirect`，并把 `ReceptionRoomSendCluesClueCollectionFullClose.next` 重定向为 `InReceptionRoom`，两条赠送路径都不会进入赠送界面，满库关闭侧栏后也能继续会客室流程。
 
 | 配置 | 行为 |
 | -------------------------------- | ------------------------------------------------------ |
-| `ClueSetting=No`（默认） | 单次最多赠 3 次；每种线索库存 ≥ 3 才送（保留 2 个） |
-| `ClueSetting=Yes` | 展开 `QuickGiveDuplicateClues`、`SendCluesDirect`、`ClueOverflowSend`、`ClueSend`、`ClueStockLimit`、`CustomSendClues` 自定义入口/次数/库存阈值 |
+| `ClueSetting=No`（默认） | 不赠送线索，也不进入赠送界面（爆仓赠送与直接主动赠送入口均禁用） |
+| `ClueSetting=Yes` | 展开 `QuickGiveDuplicateClues`、`SendCluesDirect`、`ClueOverflowSend`、`ClueSend`、`ClueStockLimit`、`CustomSendClues` 自定义入口/次数/库存阈值；默认单次最多赠 3 次、每种线索库存 ≥ 3 才送（保留 2 个）、7 种线索全送 |
 | `QuickGiveDuplicateClues=No`（默认） | 不点击游戏内「快速赠予重复线索」，按库存阈值逐条赠送 |
 | `QuickGiveDuplicateClues=Yes` | 进入赠予界面后优先一键赠送重复线索 |
 
@@ -140,7 +140,7 @@ DijiangRewards
 │   │   └── WaitExchangeBeforeStart  # 交流剩余时间在阈值内时等待当前交流结束；开启后展开 WaitExchangeBeforeStartThreshold
 │   ├── ReceiveClues               # 接收赠送线索，默认开启
 │   │   └── ReceiveCluesCount          # 接收数量：全部（默认）/ 1 / 2 / 3
-│   └── ClueSetting                # 开启赠送线索
+│   └── ClueSetting                # 开启赠送线索；关闭时不进入赠送界面
 │       ├── QuickGiveDuplicateClues # 使用快速赠予重复线索，默认关
 │       ├── SendCluesDirect         # 主动赠予
 │       ├── ClueOverflowSend        # 溢出后赠送线索，默认开启；关掉时不进入溢出赠送流程
@@ -181,7 +181,7 @@ DijiangRewards
 | ---------------- | ------------------------------------------------------- |
 | 进不了总控中枢 | `Entry.json`、SceneManager 跳转 |
 | 某阶段不执行、或阶段子选项不生效 | 任务级的对应阶段开关（默认全开）；子选项只在所属 case 被选中时应用 |
-| 会客室不赠线索 | `ClueSetting=No` 默认覆盖是否与高级项一致 |
+| 会客室不赠线索 | `ClueSetting=No` 时两条赠送入口均关闭；`ClueSetting=Yes` 时检查 `ClueOverflowSend`、`SendCluesDirect` 及次数/库存设置 |
 | 只接收了固定张数就退出 | `接收赠送线索` → `接收数量`；限量模式禁用 `ReceptionRoomReceiveClickReceive`，改用 `ReceptionRoomReceiveCluesOne`（`max_hit` = 张数） |
 | 领奖后没再次种植 | `SelectToGrow=GrowAgain`；领奖关闭后的 next 链 |
 | 培养点错材料 | `SelectToGrowItems` 勾选范围、各 case 的五语言 `attach`、`GrowthChamberInitSelectTarget` 生成的精确白名单 |
