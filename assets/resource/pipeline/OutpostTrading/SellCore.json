@@ -191,7 +191,8 @@
         "rate_limit": 0,
         "next": [
             "OutpostTradingStopOnSupportStockBillLimitExceeded",
-            "OutpostTradingCloseTradeResult"
+            "OutpostTradingCloseTradeResult",
+            "OutpostTradingInsufficientStockBills"
         ]
     },
     "OutpostTradingCloseTradeResult": {
@@ -267,7 +268,8 @@
         "rate_limit": 0,
         "next": [
             "OutpostTradingStopOnSupportStockBillLimitExceeded",
-            "OutpostTradingCloseTradeResultWithReserve"
+            "OutpostTradingCloseTradeResultWithReserve",
+            "OutpostTradingInsufficientStockBills"
         ]
     },
     "OutpostTradingCloseTradeResultWithReserve": {
