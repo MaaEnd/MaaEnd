@@ -214,10 +214,29 @@
         "pre_delay": 0,
         "post_delay": 0,
         "next": [
+            "__AccountSwitchBindAccountList"
+        ]
+    },
+    // PC 账号下拉列表是独立窗口，可能超出游戏窗口底边，绑定后才能完整截图
+    "__AccountSwitchBindAccountList": {
+        "desc": "绑定账号下拉列表窗口",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "BindTarget",
+        "post_delay": 0,
+        "next": [
             "__AccountSwitchConfigureEmailPattern",
             "__AccountSwitchOCRSelectAccount",
             "__AccountSwitchScrollAccountList"
-        ]
+        ],
+        "on_error": [
+            "__AccountSwitchRestoreGameWindowOnError"
+        ],
+        "win32": {
+            "class_regex": "^Qt\\d+QWindowToolSaveBits$",
+            "window_regex": "^Endfield$"
+        },
+        "bind_timeout": 2000
     },
     "__AccountSwitchConfigureEmailPattern": {
         "desc": "初始化脱敏邮箱 / 手机号完整匹配规则",
@@ -235,6 +254,9 @@
         "next": [
             "__AccountSwitchOCRSelectAccount",
             "__AccountSwitchScrollAccountList"
+        ],
+        "on_error": [
+            "__AccountSwitchRestoreGameWindowOnError"
         ]
     },
     "__AccountSwitchScrollAccountList": {
@@ -242,27 +264,22 @@
         "max_hit": 3,
         "recognition": "DirectHit",
         "action": "Scroll",
-        "target": "__AccountSwitchClickDropdownSuccess",
         "dy": -120,
         "post_delay": 200,
         "next": [
             "__AccountSwitchOCRSelectAccount",
             "__AccountSwitchScrollAccountList"
+        ],
+        "on_error": [
+            "__AccountSwitchRestoreGameWindowOnError"
         ]
     },
     "__AccountSwitchOCRSelectAccount": {
         "desc": "OCR识别目标账号并点击",
+        // 截图为整个下拉列表窗口，尺寸随账号数量变化，不设 roi
         "recognition": {
             "type": "OCR",
             "param": {
-                "roi": "__AccountSwitchClickDropdown",
-                // 高度超出画面，由框架裁到画面底边
-                "roi_offset": [
-                    -30,
-                    30,
-                    150,
-                    720
-                ],
                 "expected": [
                     ".*[*\\d]\\s*\\d{4}\\s*(?:最近)?.*",
                     ".*\\d{4}\\s*(?:最近)?.*",
@@ -272,8 +289,49 @@
         },
         "action": "Click",
         "next": [
-            "__AccountSwitchCheckAccount"
+            "__AccountSwitchRestoreGameWindow"
+        ],
+        "on_error": [
+            "__AccountSwitchRestoreGameWindowOnError"
         ]
+    },
+    "__AccountSwitchRestoreGameWindow": {
+        "desc": "选中账号后绑回游戏窗口",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "BindTarget",
+        "post_delay": 0,
+        "next": [
+            "__AccountSwitchCheckAccount"
+        ],
+        "win32": {
+            "class_regex": "UnityWndClass",
+            "window_regex": "Endfield"
+        }
+    },
+    "__AccountSwitchRestoreGameWindowOnError": {
+        "desc": "未选中账号时绑回游戏窗口",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "BindTarget",
+        "post_delay": 0,
+        "rate_limit": 0,
+        // on_error 节点执行成功会让任务以成功结束，接 FalseAction 保持失败
+        "next": [
+            "__AccountSwitchSelectAccountFailed"
+        ],
+        "win32": {
+            "class_regex": "UnityWndClass",
+            "window_regex": "Endfield"
+        }
+    },
+    "__AccountSwitchSelectAccountFailed": {
+        "desc": "未选中目标账号，任务失败",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "FalseAction",
+        "post_delay": 0
     },
     "__AccountSwitchCheckAccount": {
         "desc": "中继节点：路由检查",
