@@ -333,12 +333,13 @@
         ]
     },
     "AutoDailyMissionWaitSnsPopup": {
-        "desc": "回到大世界后等待安德烈通讯弹出",
-        "recognition": "And",
-        "all_of": [
-            "InWorld"
+        "desc": "等待安德烈通讯，兼容通讯已弹出并遮挡大世界界面的情况",
+        "recognition": "Or",
+        "any_of": [
+            "InWorld",
+            "AutoDailyMissionSnsPopup"
         ],
-        // 通讯在回到大世界后才异步弹出，大世界画面一直在动，无法用 pre_wait_freezes 等待
+        // 先看到大世界时，通讯可能稍后才弹出
         "post_delay": 5000,
         "next": [
             "AutoDailyMissionSnsPopup",
