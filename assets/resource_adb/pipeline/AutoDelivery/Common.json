@@ -47,14 +47,6 @@
             43
         ]
     },
-    "AutoDeliveryRetryFetchGoods": {
-        "roi": [
-            621,
-            247,
-            610,
-            43
-        ]
-    },
     "AutoDeliveryCheckFetchGoodsButton": {
         "roi": [
             720,

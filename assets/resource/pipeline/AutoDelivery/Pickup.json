@@ -64,14 +64,19 @@
         ]
     },
     "AutoDeliveryFetchGoodsButton": {
-        "desc": "在仓储节点前重新识别接取货物按钮并取货",
+        "desc": "点击接取货物，按钮仍在时重试，消失后再打开任务详情",
         "recognition": "And",
         "all_of": [
             "AutoDeliveryCheckFetchGoodsButton"
         ],
         "pre_delay": 0,
         "action": "Custom",
-        "custom_action": "AutoAltClickAction",
+        "custom_action": "RepeatUntilNotFoundAction",
+        "custom_action_param": {
+            "custom_action": "AutoAltClickAction",
+            "wait_node": "AutoDeliveryCheckFetchGoodsButton",
+            "repeat_count": 3
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -166,37 +171,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "AutoDeliveryRecognizeDestination",
-            "AutoDeliveryRetryFetchGoods"
-        ]
-    },
-    "AutoDeliveryRetryFetchGoods": {
-        "desc": "任务仍要求取货时返回仓储节点前，重新识别取货按钮",
-        "max_hit": 1,
-        "recognition": "OCR",
-        "roi": [
-            455,
-            180,
-            790,
-            43
-        ],
-        "expected": [
-            "请前往指定仓储节点接取货物"
-        ],
-        "pre_delay": 0,
-        "action": "Custom",
-        "custom_action": "SubTask",
-        "custom_action_param": {
-            "sub": [
-                "SceneAnyEnterWorld"
-            ],
-            "continue": false,
-            "strict": true
-        },
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "AutoDeliveryFetchGoods"
+            "AutoDeliveryRecognizeDestination"
         ]
     },
     "AutoDeliveryQuickTeleport": {
