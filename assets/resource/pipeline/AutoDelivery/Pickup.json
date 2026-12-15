@@ -166,7 +166,37 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "AutoDeliveryRecognizeDestination"
+            "AutoDeliveryRecognizeDestination",
+            "AutoDeliveryRetryFetchGoods"
+        ]
+    },
+    "AutoDeliveryRetryFetchGoods": {
+        "desc": "任务仍要求取货时返回仓储节点前，重新识别取货按钮",
+        "max_hit": 1,
+        "recognition": "OCR",
+        "roi": [
+            455,
+            180,
+            790,
+            43
+        ],
+        "expected": [
+            "请前往指定仓储节点接取货物"
+        ],
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneAnyEnterWorld"
+            ],
+            "continue": false,
+            "strict": true
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoDeliveryFetchGoods"
         ]
     },
     "AutoDeliveryQuickTeleport": {
