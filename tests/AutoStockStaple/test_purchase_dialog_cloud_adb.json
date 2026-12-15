@@ -7,7 +7,7 @@
     },
     "cases": [
         {
-            "name": "武陵精锻助剂选中 1 件，余额 19690681，折后单价和总计支付均为 60000，网络提示遮挡确认图标",
+            "name": "武陵精锻助剂选中 1 件，余额 19690681，折后单价和总计支付均为 60000",
             "image": "武陵_精锻助剂_1.png",
             "hits": [
                 {
@@ -42,21 +42,12 @@
                 "AutoStockStapleGoodsCountValidate",
                 "AutoStockStapleSliderMaximum",
                 {
-                    "node": "AutoStockStapleCloudConfirmButton",
+                    "node": "YellowConfirmButtonType1",
                     "box": [
-                        1056,
-                        623,
-                        100,
-                        42
-                    ]
-                },
-                {
-                    "node": "AutoStockStapleCloudConfirmButtonText",
-                    "box": [
-                        1056,
-                        623,
-                        100,
-                        42
+                        1162,
+                        627,
+                        32,
+                        32
                     ]
                 }
             ]
@@ -80,8 +71,15 @@
                 "AutoStockStapleTotalPayment",
                 "AutoStockStapleGoodsCountValidate",
                 "AutoStockStapleSliderMaximum",
-                "AutoStockStapleCloudConfirmButton",
-                "AutoStockStapleCloudConfirmButtonText"
+                {
+                    "node": "YellowConfirmButtonType1",
+                    "box": [
+                        1161,
+                        627,
+                        32,
+                        32
+                    ]
+                }
             ]
         },
         {
@@ -102,12 +100,19 @@
                 "AutoStockStapleTotalPayment",
                 "AutoStockStapleGoodsCountValidate",
                 "AutoStockStapleCheckSliding",
-                "AutoStockStapleCloudConfirmButton",
-                "AutoStockStapleCloudConfirmButtonText"
+                {
+                    "node": "YellowConfirmButtonType1",
+                    "box": [
+                        1161,
+                        627,
+                        32,
+                        32
+                    ]
+                }
             ]
         },
         {
-            "name": "二色环流灯持有量为 0，无滑条，余额 19690681，单价和总计支付均为 12000000，网络差提示遮挡确认图标",
+            "name": "二色环流灯持有量为 0，无滑条，余额 19690681，单价和总计支付均为 12000000",
             "image": "武陵_二色环流灯_1_实机.png",
             "hits": [
                 {
@@ -141,21 +146,12 @@
                 "AutoStockStapleGoodsCountValidate",
                 "AutoStockStapleCheckSliding",
                 {
-                    "node": "AutoStockStapleCloudConfirmButton",
+                    "node": "YellowConfirmButtonType1",
                     "box": [
-                        1067,
-                        624,
-                        85,
-                        35
-                    ]
-                },
-                {
-                    "node": "AutoStockStapleCloudConfirmButtonText",
-                    "box": [
-                        1067,
-                        624,
-                        85,
-                        35
+                        1162,
+                        627,
+                        32,
+                        32
                     ]
                 }
             ]
