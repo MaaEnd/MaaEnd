@@ -1,3 +1,4 @@
+import json
 import re
 import unittest
 
@@ -5,6 +6,16 @@ from tools.AutoCollectRoute import registry
 
 
 class StockPanelTest(unittest.TestCase):
+    def test_stock_comments_survive_regeneration(self) -> None:
+        for path in (registry.DISPATCH_PATH, registry.TASK_PATH):
+            with self.subTest(path=path):
+                text = path.read_text(encoding="utf-8")
+                plain = json.dumps(registry.read_jsonc(path), ensure_ascii=False, indent=4)
+                self.assertEqual(registry.add_stock_comments(plain) + "\n", text)
+                self.assertEqual(len(re.findall(r'(?m)^ +// .*0/8.*7/8.*10/8.*\n +"expected":', text)), 2)
+        other = json.dumps({"Other": {"expected": ["^0/.*$"]}}, indent=4)
+        self.assertEqual(registry.add_stock_comments(other), other)
+
     def test_full_stock_switch_includes_overflow_and_works_alone(self) -> None:
         task = registry.read_jsonc(registry.TASK_PATH)
         options = task["option"]

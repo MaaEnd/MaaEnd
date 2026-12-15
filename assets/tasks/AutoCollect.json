@@ -335,6 +335,7 @@
                         "AutoCollectStockPanelEmpty": {
                             "recognition": {
                                 "param": {
+                                    // 完整文本为「当前存量/上限」（如 0/8、7/8、10/8），上限可能漏读，只判断斜杠左侧的存量。
                                     "expected": [
                                         "^[0-6]/.*$"
                                     ]
@@ -344,6 +345,7 @@
                         "AutoCollectStockPanelStocked": {
                             "recognition": {
                                 "param": {
+                                    // 完整文本为「当前存量/上限」（如 0/8、7/8、10/8），上限可能漏读，只判断斜杠左侧的存量。
                                     "expected": [
                                         "^([7-9]|[1-9]\\d+)/.*$"
                                     ]

@@ -186,7 +186,27 @@ def read_jsonc(path: Path) -> Any:
 
 
 def write_json(path: Path, data: Any) -> None:
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=4) + "\n", encoding="utf-8", newline="\n")
+    text = json.dumps(data, ensure_ascii=False, indent=4)
+    if path in (DISPATCH_PATH, TASK_PATH):
+        text = add_stock_comments(text)
+    path.write_text(text + "\n", encoding="utf-8", newline="\n")
+
+
+def add_stock_comments(text: str) -> str:
+    """为存量 OCR 节点和任务覆盖项保留完整界面文本。"""
+    stock_indent = None
+    output = []
+    for line in text.split("\n"):
+        stripped = line.lstrip()
+        indent = line.removesuffix(stripped)
+        if stripped in ('"AutoCollectStockPanelEmpty": {', '"AutoCollectStockPanelStocked": {'):
+            stock_indent = len(indent)
+        elif stock_indent is not None and len(indent) <= stock_indent:
+            stock_indent = None
+        elif stock_indent is not None and stripped == '"expected": [':
+            output.append(f"{indent}// 完整文本为「当前存量/上限」（如 0/8、7/8、10/8），上限可能漏读，只判断斜杠左侧的存量。")
+        output.append(line)
+    return "\n".join(output)
 
 
 def to_pascal(text: str) -> str:
