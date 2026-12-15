@@ -6,6 +6,7 @@
         "custom_action": "SubTask",
         "custom_action_param": {
             "sub": [
+                "AutoDeliveryResetFetchRetry",
                 "AutoDeliveryEnsureDeliveryMissionSelected"
             ],
             "continue": false,
@@ -20,6 +21,18 @@
         "focus": {
             "Node.Recognition.Succeeded": "$task.AutoDelivery.focus.start"
         }
+    },
+    "AutoDeliveryResetFetchRetry": {
+        "desc": "每条委托可重新取货一次",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "ClearHitCount",
+        "custom_action_param": {
+            "nodes": [
+                "AutoDeliveryRetryFetchGoods"
+            ]
+        },
+        "post_delay": 0
     },
     "AutoDeliveryCheckAreaText": {
         "desc": "识别任务详情标题下方的当前区域；文本匹配和歧义判断交给 Go",
