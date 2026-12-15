@@ -71,7 +71,6 @@
                 "FailureCollectorRunTask",
                 "FalseAction",
                 "FocusOCRAction",
-                "ImageCheckSetResultAction",
                 "ImportBluePrintsEnterCodeAction",
                 "ImportBluePrintsFinishAction",
                 "ImportBluePrintsInitTextAction",
@@ -96,6 +95,7 @@
                 "RealTimeTaskAction",
                 "RepeatUntilFoundAction",
                 "RepeatUntilNotFoundAction",
+                "RunOnceReset",
                 "SceneManagerMenuListClickItemAction",
                 "SeizeDeliveryJobsResetScanStateAction",
                 "SeizeDeliveryJobsScanTargetAction",
@@ -113,6 +113,7 @@
                 "WebEvent202605Action",
                 "WorldToolSprayScanAction",
                 "ZiplineImport",
+                "ZiplineMobileGuide",
                 "autoEcoFarmInterruptibleSleep",
                 "autoEcoFarmOverrideTargetTemplate",
                 "autoEcoFarmResetSwipeState"
@@ -219,7 +220,6 @@
                             "allow_unknown": {"type": "boolean"},
                             "clear_cache": {"type": "boolean"},
                             "output_type": {"enum": [
-                                    "hashed",
                                     "masked",
                                     "raw"
                                 ]}
@@ -361,6 +361,27 @@
             "if": {
                 "type": "object",
                 "required": ["custom_action"],
+                "properties": {"custom_action": {"const": "RunOnceReset"}}
+            },
+            "then": {
+                "type": "object",
+                "required": ["custom_action_param"],
+                "properties": {
+                    "custom_action_param": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["node"],
+                        "properties": {
+                            "node": {"type": "string", "minLength": 1}
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "type": "object",
+                "required": ["custom_action"],
                 "properties": {"custom_action": {"const": "EveryNthHitReset"}}
             },
             "then": {
@@ -473,24 +494,18 @@
                             "boat": {
                                 "type": "boolean",
                                 "default": true
+                            },
+                            "lifter": {
+                                "type": "boolean",
+                                "default": true
+                            },
+                            "jump_pad": {
+                                "type": "boolean",
+                                "default": true
                             }
                         }
                     }
                 }
-            }
-        },
-        {
-            "if": {
-                "properties": {
-                    "custom_action": {"const": "OutpostTradingLocationPlan"}
-                },
-                "required": ["custom_action"]
-            },
-            "then": {
-                "properties": {
-                    "custom_action_param": {"$ref": "./components/outpost_trading.schema.json#/$defs/LocationPlanParam"}
-                },
-                "required": ["custom_action_param"]
             }
         },
         {

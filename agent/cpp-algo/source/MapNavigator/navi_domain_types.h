@@ -15,7 +15,7 @@
 namespace mapnavigator
 {
 
-// 路线约定: JUMP_PAD 坐标写板心, ZIPLINE 只由滑索规划生成, TRIGGER 只能做路线终点
+// 路线约定: JUMP_PAD 坐标写板心, TRIGGER 只能做路线终点
 #define NAVI_ACTION_TYPES(X) \
     X(RUN)                   \
     X(SPRINT)                \
@@ -31,8 +31,6 @@ namespace mapnavigator
     X(COLLECT)               \
     X(DIG)                   \
     X(FIND)                  \
-    X(ZIPLINE)               \
-    X(BOAT)                  \
     X(TRIGGER)
 
 enum class ActionType
@@ -46,7 +44,7 @@ enum class ActionType
 struct ActionTraits
 {
     bool strict_arrival = false;     // 线路上的 strict_arrival 只能再加严
-    bool settles_at_arrival = false; // 进圈后末端纠正到位才验收, 除 INTERACT 和 BOAT 外只对线路明写 strict_arrival 的点
+    bool settles_at_arrival = false; // 进圈后末端纠正到位才验收, 除 INTERACT 外只对线路明写 strict_arrival 的点
     bool walk_approach = false;
     bool walk_at_startup = false;    // 起步位移还没确认也允许走路
     double commit_distance = 0.0;    // 判定圈下限 px, 0 = 不放宽
@@ -85,6 +83,27 @@ struct BoatRideInfo
     double to_shore_x = 0.0;
     double to_shore_y = 0.0;
     double to_height = 0.0;
+    double ride_s = 0.0;
+};
+
+// 坐升降梯从出发层到到达层, 楼层名键是 kLifterFloorNameNodes 的下标; button_uid 为 0 时不按按钮, 按钮坐标就是出发层门口; door_path
+// 从按钮站位走到出发层门口
+struct LifterRideInfo
+{
+    uint32_t lifter_uid = 0;
+    uint32_t button_uid = 0;
+    uint8_t from_key = 0;
+    uint8_t to_key = 0;
+    double button_x = 0.0;
+    double button_y = 0.0;
+    std::vector<std::array<double, 2>> door_path;
+    double board_anchor_x = 0.0;
+    double board_anchor_y = 0.0;
+    double landing_x = 0.0;
+    double landing_y = 0.0;
+    double from_height = 0.0;
+    double to_height = 0.0;
+    double call_s = 0.0;
     double ride_s = 0.0;
 };
 
@@ -142,7 +161,7 @@ struct Waypoint
     std::optional<std::array<double, 2>> find_arrive;
     // 命中即算导航成功, 只跑识别不执行动作
     std::string trigger_node;
-    // 只由滑索规划写入, 缺它的 ZIPLINE 点执行侧拒绝
+    // 只由滑索规划写入, 带它的 INTERACT 点是上索点
     std::optional<ZiplineHopPlan> zipline_hop;
     std::optional<RopeRideInfo> rope_ride;
     // 绳顶落脚点, 坐完升降索即算到达
@@ -150,6 +169,13 @@ struct Waypoint
     std::optional<BoatRideInfo> boat_ride;
     // 对岸码头落脚点, 下船到达后即算完成
     bool boat_landing = false;
+    std::optional<LifterRideInfo> lifter_ride;
+    // 顶层落脚点, 出平台走到即算完成
+    bool lifter_landing = false;
+    // 仅规划器选的 JUMP_PAD 点: 跳台实体 uid, 作者写的跳台为 0
+    uint32_t jump_pad_uid = 0;
+    // 规划跳台的落脚点, 落地站稳即算完成
+    bool jump_pad_landing = false;
     // 展开来源在作者 path 中的段首下标, 作者原点和运行时生成的点为 max
     size_t authored_group_begin = std::numeric_limits<size_t>::max();
 };

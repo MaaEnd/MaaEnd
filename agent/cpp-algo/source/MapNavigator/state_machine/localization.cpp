@@ -267,7 +267,7 @@ TickStep RunDwellWatchdog(Navigator* nav)
         return TickStep::Next;
     }
     const Waypoint& pinned_at = CurrentWaypoint(*nav->session);
-    if (pinned_at.action == ActionType::ZIPLINE) {
+    if (pinned_at.zipline_hop) {
         LogWarn << "Dwell watchdog tripped at a zipline tower; dropping the chain and walking." << VAR(nav->runtime_state.dwell.dwell_ms)
                 << VAR(nav->position->x) << VAR(nav->position->y);
         semantic_nodes::AbandonZipline(nav, "zipline_dwell_watchdog", "never left the tower's dwell radius");

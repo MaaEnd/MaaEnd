@@ -4,10 +4,7 @@
         "recognition": "And",
         "all_of": [
             "InMenuList",
-            {
-                "recognition": "Custom",
-                "custom_recognition": "ImageCheckNotPassedRecognition"
-            }
+            "__SceneImageCheckRunOnce"
         ],
         "pre_delay": 0,
         "action": "Click",
@@ -25,6 +22,11 @@
         "focus": {
             "Node.Recognition.Succeeded": "正在检查画面，提示登出账号是正常现象，会自动取消"
         }
+    },
+    "__SceneImageCheckRunOnce": {
+        "desc": "整个运行只做一次画面检查，切换账号后重置",
+        "recognition": "Custom",
+        "custom_recognition": "RunOnce"
     },
     "__SceneImageCheckDialogIn": {
         "desc": "在菜单列表界面",
@@ -77,25 +79,8 @@
             "[JumpBack]__SceneImageCheckAICPlanColor",
             "[JumpBack]__SceneImageCheckLanguage",
             "[JumpBack]__SceneImageCaptureUid",
-            "__SceneImageCheckFinishSave"
-        ]
-    },
-    "__SceneImageCheckFinishSave": {
-        "desc": "场景图像检查完成保存状态",
-        "pre_delay": 0,
-        "action": "Custom",
-        "custom_action": "ImageCheckSetResultAction",
-        "custom_action_param": {
-            "result": true
-        },
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
             "__SceneImageCheckFinishExit"
-        ],
-        "focus": {
-            "Node.Recognition.Succeeded": "画面检查通过"
-        }
+        ]
     },
     "__SceneImageCheckFinishExit": {
         "desc": "场景图像检查完成退出到原界面",
@@ -108,7 +93,10 @@
         "rate_limit": 0,
         "next": [
             "__SceneImageCheckFinishExitSuccess"
-        ]
+        ],
+        "focus": {
+            "Node.Recognition.Succeeded": "画面检查通过"
+        }
     },
     "__SceneImageCheckFinishExitSuccess": {
         "desc": "场景图像检查完成退出到原界面成功",

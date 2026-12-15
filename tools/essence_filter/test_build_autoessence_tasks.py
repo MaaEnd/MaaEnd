@@ -9,6 +9,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from build_autoessence_tasks import (
     OCR_ROI,
+    build_choose_location,
+    build_region,
+    build_select_location,
     ocr_expected,
     parse_location_keys,
     resolve_locations,
@@ -185,6 +188,68 @@ class TextRewriteTest(unittest.TestCase):
 class SecondaryShapeTest(unittest.TestCase):
     def test_roi_is_720p(self):
         self.assertEqual(OCR_ROI, [43, 125, 904, 540])
+
+
+LOCATION = {
+    "slot2": [{"id": 2, "cn": "攻击", "tc": "攻擊", "en": "ATK", "jp": "攻撃力", "kr": "공격력"}],
+    "slot3": [{"id": 6, "cn": "强攻", "tc": "強攻", "en": "Assault", "jp": "強攻", "kr": "강공"}],
+}
+
+
+class EngraveTicketTest(unittest.TestCase):
+    def test_region_file_contains_ticket_switch_and_secondary(self):
+        options = build_region("VFTheHub", LOCATION)["option"]
+        self.assertEqual(
+            list(options),
+            ["AutoEssenceUseEngraveTicket_VFTheHub", "AutoEssenceLocationSecondary_VFTheHub"],
+        )
+
+    def test_switch_on_shows_affix_options(self):
+        switch = build_region("VFTheHub", LOCATION)["option"]["AutoEssenceUseEngraveTicket_VFTheHub"]
+        self.assertEqual(switch["type"], "switch")
+        self.assertEqual(switch["default_case"], "Yes")
+        yes, _ = switch["cases"]
+        self.assertEqual(
+            yes["option"],
+            ["AutoEssenceLocationSlot1", "AutoEssenceLocationSecondary_VFTheHub"],
+        )
+        # 开：不改动开始挑战前的流程，只把领取界面的刻写打开
+        self.assertNotIn("AutoEssenceClickEssenceStartPrepare", yes["pipeline_override"])
+        self.assertTrue(yes["pipeline_override"]["AutoEssenceChooseOverrideOn"]["enabled"])
+        self.assertFalse(yes["pipeline_override"]["AutoEssenceChooseOverrideOff"]["enabled"])
+
+    def test_switch_off_skips_engrave_check_and_claim(self):
+        switch = build_region("VFTheHub", LOCATION)["option"]["AutoEssenceUseEngraveTicket_VFTheHub"]
+        _, no = switch["cases"]
+        self.assertNotIn("option", no)
+        override = no["pipeline_override"]
+        self.assertEqual(
+            override["AutoEssenceClickEssenceStartPrepare"]["next"],
+            ["AutoEssenceClickEssenceStartButton"],
+        )
+        self.assertTrue(override["AutoEssenceChooseOverrideOff"]["enabled"])
+        self.assertFalse(override["AutoEssenceChooseOverrideOn"]["enabled"])
+        self.assertTrue(
+            override["AutoEssenceDismissWarningEngravePermitInsufficientContinue"]["enabled"]
+        )
+        self.assertFalse(
+            override["AutoEssenceDismissWarningEngravePermitInsufficientCancel"]["enabled"]
+        )
+
+    def test_region_case_points_at_ticket_switch(self):
+        select = build_select_location(["VFTheHub", "WLSnowyForest"])["option"]["AutoEssenceSelectLocation"]
+        self.assertEqual(
+            [case["option"] for case in select["cases"]],
+            [
+                ["AutoEssenceUseEngraveTicket_VFTheHub"],
+                ["AutoEssenceUseEngraveTicket_WLSnowyForest"],
+            ],
+        )
+
+    def test_random_mode_keeps_no_affix_options(self):
+        # 随机地区模式不配置词条，地区勾选 case 不注入任何子选项
+        choose = build_choose_location(["VFTheHub"])["option"]["AutoEssenceChooseLocation"]
+        self.assertNotIn("option", choose["cases"][0])
 
 
 if __name__ == "__main__":

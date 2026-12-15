@@ -17,8 +17,7 @@ MaaEnd：uv run zmdmap fetch → data/sell_product.json
 
 | 投影 | 生成产物 |
 | ----------------------- | ------------------------------------------------------------- |
-| `pipeline-data.mjs` | Win32 据点 Pipeline（`{Region}/{Location}.json`） |
-| `pipeline-adb-data.mjs` | ADB 据点 Pipeline |
+| `pipeline-data.mjs` | 据点专用入口 Pipeline（`{Region}/{Location}.json`） |
 | `sell-data.mjs` | 地区售卖入口（含地区据点锚点 `OutpostTradingIn{Region}Outpost`） |
 | `loop-data.mjs` | 主循环 `Loop.json` 的地区遍历列表 |
 | `session-data.mjs` | `OperatorSession.json` 的据点注册链 |
@@ -47,13 +46,12 @@ pnpm exec maa-pipeline-generate --config pipeline-config.json
 pnpm exec maa-pipeline-generate --config sell-config.json
 pnpm exec maa-pipeline-generate --config session-config.json
 pnpm exec maa-pipeline-generate --config task-config.json
-# 需要生成安卓端（ADB）专用流水线时使用
-pnpm exec maa-pipeline-generate --config pipeline-adb-config.json
 ```
 
 ## 维护注意
 
 - 不要手改生成产物；修改对应模板或数据投影后重新生成。
 - 新增货品通常只需更新据点交易数据，`sync-locales.mjs` 会自动补齐五语言 `item.*` 键。
-- 新增据点后检查生成的地区 `next`、SceneManager 入口及 Win/ADB 两套产物。
-- 新增地区时先在两套资源包的 `OutpostTrading/` 下手动创建地区子目录再运行生成（生成器只创建 `outputDir`）。
+- 新增据点后检查生成的地区 `next`、SceneManager 入口及 `OutpostTradingCurrentLocation` 锚点。
+- 各据点共用 `OperatorFlow.json`、`SellCore.json` 等手工维护的流程，ADB 的坐标差异由 `resource_adb/pipeline/OutpostTrading/` 下的共用覆盖文件提供，不再为每个据点生成一份。
+- 新增地区时先在基础资源包的 `OutpostTrading/` 下手动创建地区子目录再运行生成（生成器只创建 `outputDir`）。

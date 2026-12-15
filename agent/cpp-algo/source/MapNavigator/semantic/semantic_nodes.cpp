@@ -9,6 +9,7 @@
 
 #include "../boat/boat_action.h"
 #include "../control/motion_controller.h"
+#include "../lifter/lifter_action.h"
 #include "../navi_config.h"
 #include "../navi_time.h"
 #include "../process_state.h"
@@ -125,9 +126,20 @@ Result arrive_async_interact(Navigator* nav, const Waypoint& waypoint, const std
         return walk_on_after_prompt_miss(nav, node_idx, actual_distance);
     }
     RestartRouteTracking(&nav->runtime_state.route);
+    if (waypoint.boat_ride) {
+        const BoatRideInfo ride = *waypoint.boat_ride;
+        CompleteArrival(nav, waypoint, node_idx, "boat_dock_arrived");
+        return boat_action::StartBoatRide(nav, ride);
+    }
     if (!recognized && waypoint.interact_rec) {
         LogWarn << "Action: INTERACT prompt still missing in rec mode." << VAR(actual_distance) << VAR(waypoint.interact_text_node);
         return Failure("interact_prompt_missing", "Interact prompt not recognized on the point.");
+    }
+    if (waypoint.lifter_ride) {
+        const LifterRideInfo ride = *waypoint.lifter_ride;
+        const TimePoint called_at = recognized ? std::chrono::steady_clock::now() : TimePoint {};
+        CompleteArrival(nav, waypoint, node_idx, "lifter_button_arrived");
+        return lifter_action::StartLifterRide(nav, ride, called_at);
     }
     if (!waypoint.rope_ride) {
         CompleteArrival(nav, waypoint, node_idx, "async_interact_completed");
@@ -141,6 +153,14 @@ Result arrive_async_interact(Navigator* nav, const Waypoint& waypoint, const std
     }
     CompleteArrival(nav, waypoint, node_idx, "rope_interact_pressed");
     return StartRopeRide(nav, ride);
+}
+
+Result arrive_lifter_door(Navigator* nav, const Waypoint& waypoint, const std::optional<size_t>& node_idx)
+{
+    const LifterRideInfo ride = *waypoint.lifter_ride;
+    RestartRouteTracking(&nav->runtime_state.route);
+    CompleteArrival(nav, waypoint, node_idx, "lifter_door_arrived");
+    return lifter_action::StartLifterRide(nav, ride, TimePoint {});
 }
 
 Result arrive_key_interact(Navigator* nav, const Waypoint& waypoint, const std::optional<size_t>& node_idx)
@@ -162,16 +182,6 @@ Result arrive_key_interact(Navigator* nav, const Waypoint& waypoint, const std::
     return Handled();
 }
 
-Result arrive_boat(Navigator* nav, const Waypoint& waypoint, const std::optional<size_t>& node_idx)
-{
-    if (!waypoint.boat_ride) {
-        return ConsumedFailure("boat_missing_plan", "BOAT waypoint arrived without a planned boat ride.");
-    }
-    const BoatRideInfo ride = *waypoint.boat_ride;
-    CompleteArrival(nav, waypoint, node_idx, "boat_dock_arrived");
-    return boat_action::StartBoatRide(nav, ride);
-}
-
 } // namespace
 
 Result TickWaitPhase(Navigator* nav, NaviPhase phase)
@@ -189,6 +199,8 @@ Result TickWaitPhase(Navigator* nav, NaviPhase phase)
         return TickRopeRide(nav);
     case NaviPhase::WaitBoat:
         return boat_action::TickBoatRide(nav);
+    case NaviPhase::WaitLifter:
+        return lifter_action::TickLifterRide(nav);
     case NaviPhase::Bootstrap:
     case NaviPhase::Navigate:
     case NaviPhase::Finished:
@@ -255,10 +267,6 @@ Result HandleArrival(Navigator* nav, const Waypoint& waypoint, double actual_dis
         return ArriveJumpPad(nav, waypoint, node_idx, actual_distance);
     case ActionType::PORTAL:
         return arrive_portal(nav, node_idx, actual_distance);
-    case ActionType::ZIPLINE:
-        return StartZiplineHop(nav, waypoint, actual_distance);
-    case ActionType::BOAT:
-        return arrive_boat(nav, waypoint, node_idx);
     case ActionType::DIG:
         return arrive_dig(nav, waypoint, node_idx, actual_distance);
     case ActionType::FIND:
@@ -266,6 +274,12 @@ Result HandleArrival(Navigator* nav, const Waypoint& waypoint, double actual_dis
     case ActionType::TRIGGER:
         return ArriveTrigger(nav, waypoint, actual_distance);
     case ActionType::INTERACT:
+        if (waypoint.zipline_hop) {
+            return StartZiplineHop(nav, waypoint, actual_distance);
+        }
+        if (waypoint.lifter_ride && waypoint.lifter_ride->button_uid == 0) {
+            return arrive_lifter_door(nav, waypoint, node_idx);
+        }
         if (IsAsyncInteract(waypoint) && nav->maa_context != nullptr) {
             return arrive_async_interact(nav, waypoint, node_idx, actual_distance);
         }

@@ -10,6 +10,7 @@
             1
         ],
         "next": [
+            "GameLauncherWakeSystemTip",
             "GameLauncherEndfieldIconVisible",
             "GameLauncherWakePressEsc"
         ]
@@ -21,9 +22,20 @@
         "action": "ClickKey",
         "key": 27,
         "next": [
+            "GameLauncherWakeSystemTip",
             "GameLauncherEndfieldIconVisible",
             "GameLauncherBlackScreenClick"
         ]
+    },
+    "GameLauncherWakeSystemTip": {
+        "desc": "启动器弹出系统提示，唤醒阶段结束",
+        // 系统提示遮住启动器时左侧终末地图标匹配度仅略高于阈值，不能只靠图标判断启动器已显示
+        "recognition": "And",
+        "all_of": [
+            "GameLauncherUpdateConfirmTitle"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0
     },
     "GameLauncherEndfieldIconVisible": {
         "desc": "左侧终末地图标可见，唤醒阶段结束",
@@ -44,8 +56,60 @@
         "pre_delay": 0,
         "post_delay": 0,
         "next": [
+            "GameLauncherSelfUpdatePopup",
             "GameLauncherSelectEndfield",
             "[JumpBack]GameLauncherBlackScreenClick"
+        ]
+    },
+    "GameLauncherSelfUpdatePopup": {
+        "desc": "启动器弹出自身版本更新提示，点击更新",
+        // 提示是主窗口的模态弹出窗口，SendMessage 点击会转发给最近激活的弹出窗口并换算坐标
+        "recognition": "And",
+        "all_of": [
+            "GameLauncherUpdateConfirmTitle",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    620,
+                    405,
+                    240,
+                    80
+                ],
+                "expected": [
+                    "^更新$",
+                    "(?i)^Update$"
+                ]
+            }
+        ],
+        "box_index": 1,
+        "pre_wait_freezes": {
+            "time": 100,
+            "target": [
+                394,
+                226,
+                464,
+                268
+            ]
+        },
+        "action": "Click",
+        // 实测点击后约 0.6 秒旧主窗口关闭，等旧窗口关闭后再绑定，避免绑回旧主窗口
+        "post_delay": 5000,
+        "next": [
+            "GameLauncherSelfUpdateWaitLauncher"
+        ]
+    },
+    "GameLauncherSelfUpdateWaitLauncher": {
+        "desc": "等待更新后的启动器窗口出现",
+        // 实测点击更新后约 19 秒出现新主窗口，下载耗时取决于网速
+        "action": "BindTarget",
+        "win32": {
+            "class_regex": "^Qt\\d+QWindowIcon$",
+            // 各区服主窗口标题不同，Go 启动 pipeline 时按区服覆盖，此处为官服默认值
+            "window_regex": "^鹰角启动器$"
+        },
+        "bind_timeout": 600000,
+        "next": [
+            "GameLauncherSelectEndfield"
         ]
     },
     "GameLauncherBlackScreenClick": {
@@ -71,6 +135,7 @@
         // 显示器从息屏唤醒需要 1~3 秒，期间画面一直是黑屏不变，无法用 post_wait_freezes 等待
         "post_delay": 2000,
         "next": [
+            "GameLauncherWakeSystemTip",
             "GameLauncherEndfieldIconVisible",
             "GameLauncherBlackScreenClick"
         ]
@@ -116,6 +181,8 @@
         "box_index": 1,
         "pre_wait_freezes": 500,
         "action": "Click",
+        // 确认弹窗打开时有滑入动画，动画中途识别会拿到偏移的按钮位置
+        "post_delay": 1000,
         "next": [
             "GameLauncherUpdateConfirm"
         ]
@@ -197,9 +264,9 @@
         "recognition": "TemplateMatch",
         "roi": [
             -320,
-            -140,
+            -200,
             320,
-            140
+            200
         ],
         "template": "GameLauncher/MenuButton.png"
     },
@@ -239,9 +306,9 @@
         "recognition": "OCR",
         "roi": [
             -320,
-            -140,
+            -200,
             320,
-            140
+            200
         ],
         "expected": [
             "游戏中",
@@ -255,9 +322,9 @@
         "recognition": "ColorMatch",
         "roi": [
             -320,
-            -140,
+            -200,
             320,
-            140
+            200
         ],
         "lower": [
             0,
@@ -280,9 +347,9 @@
         "recognition": "ColorMatch",
         "roi": [
             -320,
-            -140,
+            -200,
             320,
-            140
+            200
         ],
         "lower": [
             240,
@@ -302,9 +369,9 @@
         "recognition": "OCR",
         "roi": [
             -320,
-            -140,
+            -200,
             320,
-            140
+            200
         ],
         "expected": [
             "开始游戏",
@@ -317,9 +384,9 @@
         "recognition": "OCR",
         "roi": [
             -320,
-            -140,
+            -200,
             320,
-            140
+            200
         ],
         "expected": [
             "更新游戏",
@@ -331,9 +398,9 @@
         "recognition": "OCR",
         "roi": [
             -320,
-            -140,
+            -200,
             320,
-            140
+            200
         ],
         "expected": [
             "正在下载",
@@ -350,14 +417,15 @@
         "desc": "更新确认弹窗标题",
         "recognition": "OCR",
         "roi": [
-            560,
-            240,
-            160,
-            50
+            500,
+            235,
+            280,
+            60
         ],
         "expected": [
             "系统提示",
-            "系統提示"
+            "系統提示",
+            "(?i)SYSTEM\\s*NOTIFICATION"
         ]
     },
     "GameLauncherUpdateConfirmText": {

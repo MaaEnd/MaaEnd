@@ -401,16 +401,20 @@
         ]
     },
     "AutoDailyMissionFriendOfBotsCliffsideTrail": {
-        "desc": "今天的机械之友在崖边山道附近",
+        "desc": "通过万能跳转传送到山道缓坡前往今天的机械之友",
+        // 前往传送会选崖边山道传送点，从那里走不过去，要坐滑索绕行，下塔后又被岩壁挡住到不了机器人；
+        // 改用万能跳转传送到山道缓坡传送点，从那里可以直接走到机器人
         "pre_delay": 0,
-        "anchor": {
-            "AutoDailyMissionRoute": "AutoDailyMissionFriendOfBotsRouteCliffsideTrail"
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldValleyIVOriginiumScienceParkMountainPathSlope"
+            ]
         },
-        "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "AutoDailyMissionQuickTeleport",
-            "AutoDailyMissionSelectTrackedMission"
+            "AutoDailyMissionFriendOfBotsRouteCliffsideTrail"
         ]
     },
     "AutoDailyMissionFriendOfBotsLogisticsArea": {
@@ -465,12 +469,13 @@
                     "target": [
                         648.442,
                         961.065
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
-            "AutoDailyMissionFriendOfBotsRepairPuzzle"
+            "AutoDailyMissionFriendOfBotsRobotAltClick"
         ]
     },
     "AutoDailyMissionFriendOfBotsRouteWorkerDorms": {
@@ -499,12 +504,13 @@
                     "target": [
                         746.339,
                         1043.826
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
-            "AutoDailyMissionFriendOfBotsRepairPuzzle"
+            "AutoDailyMissionFriendOfBotsRobotAltClick"
         ]
     },
     "AutoDailyMissionFriendOfBotsRouteCliffsideTrail": {
@@ -533,12 +539,13 @@
                     "target": [
                         1215.386,
                         724.154
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
-            "AutoDailyMissionFriendOfBotsRepairPuzzle"
+            "AutoDailyMissionFriendOfBotsRobotAltClick"
         ]
     },
     "AutoDailyMissionFriendOfBotsElevatorCallText": {
@@ -734,12 +741,13 @@
                     "target": [
                         892.737,
                         266.651
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
         },
         "next": [
-            "AutoDailyMissionFriendOfBotsRepairPuzzle"
+            "AutoDailyMissionFriendOfBotsRobotAltClick"
         ]
     },
     "AutoDailyMissionFriendOfBotsRouteEvacuationZone": {
@@ -805,9 +813,26 @@
                     "target": [
                         706.713,
                         329.687
-                    ]
+                    ],
+                    "interact_rec": true
                 }
             ]
+        },
+        "next": [
+            "AutoDailyMissionFriendOfBotsRobotAltClick"
+        ]
+    },
+    "AutoDailyMissionFriendOfBotsRobotAltClick": {
+        "desc": "按住 Alt 点选修复，直到提示消失",
+        "recognition": "And",
+        "all_of": [
+            "AutoDailyMissionRepairRobotInteractText"
+        ],
+        "action": "Custom",
+        "custom_action": "RepeatUntilNotFoundAction",
+        "custom_action_param": {
+            "custom_action": "AutoAltClickAction",
+            "wait_node": "AutoDailyMissionRepairRobotInteractText"
         },
         "next": [
             "AutoDailyMissionFriendOfBotsRepairPuzzle"

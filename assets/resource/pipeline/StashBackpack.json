@@ -101,10 +101,18 @@
         "desc": "少量可用物品存放",
         "enabled": false,
         "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "StashBackpackSort"
+            ]
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "StashBackpackSort"
+            "StashBackpackUsableItemsLimitedDrag",
+            "EmptyNode"
         ]
     },
     "StashBackpackSort": {
@@ -121,12 +129,7 @@
         ],
         "pre_delay": 0,
         "action": "Click",
-        "post_delay": 600,
-        "rate_limit": 0,
-        "next": [
-            "StashBackpackUsableItemsLimitedDrag",
-            "EmptyNode"
-        ]
+        "post_delay": 600
     },
     "StashBackpackUsableItemsStoreFull": {
         "desc": "仓库已满",
@@ -189,10 +192,10 @@
                 "target": "StashBackpackUsableItemsLimitedDrag",
                 "target_offset": [
                     0,
-                    -45,
+                    -23,
                     0,
                     0
-                ] // 最下面一行会遮挡一部分，往上面点
+                ] // 从数量角标往上移到格子中心
             }
         },
         "post_delay": 400,
@@ -278,8 +281,8 @@
             739,
             202,
             398,
-            291
-        ]
+            218
+        ] // 只识别前三行，第四行在丢弃模式下被遮挡
     },
     "StashBackpackUsableItemsLimitedQuantity": {
         "desc": "识别格子底部数量不超过 4 的物品",
@@ -360,7 +363,7 @@
             "[JumpBack][Anchor]MouseMoveResetAnchor",
             "StashBackpackUsableItemsStoreFull",
             "StashBackpackUsableItemsLimitedDrag",
-            "EmptyNode"
+            "StashBackpackSort"
         ]
     }
 }

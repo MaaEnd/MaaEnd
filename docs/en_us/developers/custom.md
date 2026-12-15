@@ -265,6 +265,15 @@ It still returns success when that `key` has no counter yet; an empty `key` or a
 
 Example file: [`EveryNthHit.json`](../../../assets/resource/pipeline/Interface/Example/EveryNthHit.json)
 
+### RunOnceReset
+
+The `RunOnceReset` implementation is located in `agent/go-service/common/runonce`. It resets a `RunOnce` node so that it hits once more the next time it is evaluated.
+
+- Parameters:
+    - `node: string`: Name of the `RunOnce` node to reset. Required.
+
+It also returns success when the node has not hit yet; an empty `node` or a `custom_action_param` that is not valid JSON logs an error and returns failure.
+
 ---
 
 ## Custom Recognition
@@ -641,6 +650,23 @@ Note: the counter only grows by evaluation, so a node that the main loop keeps p
 
 Example file: [`EveryNthHit.json`](../../../assets/resource/pipeline/Interface/Example/EveryNthHit.json)
 
+### RunOnce
+
+The `RunOnce` implementation is located in `agent/go-service/common/runonce`. It gates something to happen only once per run: keyed by the node it belongs to, it hits the first time that node is evaluated in the current run and never hits again.
+
+**Hit semantics: `true` = this is the first evaluation of the node in the current run; `false` = everything else.**
+
+Parameters: none.
+
+Behavior:
+
+1. The record lives inside the go-service process. MXU restarts the agent every time it starts running tasks, so the scope is exactly one run.
+2. Records are keyed by node name, so different nodes never affect each other. Define it as a standalone node and reference it by name inside `And` / `Or`; an inline sub-recognition has no node name, so it logs an error and returns no match.
+3. On a hit, the native `roi` is returned as the `Box`.
+4. Use `RunOnceReset` on the same node name when it needs to hit again.
+
+Note: a single evaluation uses up the hit, whether or not the conditions after it in the same `And` match. Inside an `And`, it is not evaluated when an earlier condition fails, which lets you limit when the single hit is used.
+
 ## Summary
 
 When writing a Pipeline, the built-in `TemplateMatch` / `OCR` / `Click` / `Swipe` can handle most needs. When they fall short—for example, comparing two OCR values, dynamically adjusting parameters at runtime, or batch running subtasks—then refer to this document to see if there's an existing Custom action or recognition to use.
@@ -669,5 +695,7 @@ When writing a Pipeline, the built-in `TemplateMatch` / `OCR` / `Click` / `Swipe
 | Blocking Countdown Delay | `CountDownAction` |
 | Hit once every N evaluations | `EveryNthHit` |
 | Clear an EveryNthHit counter | `EveryNthHitReset` |
+| Hit only once per run | `RunOnce` |
+| Reset RunOnce so it hits again | `RunOnceReset` |
 
 All Custom Go code implementations are located under `agent/go-service/`. Pipeline authors do not need to concern themselves with this; just write the JSON according to the documentation parameters.

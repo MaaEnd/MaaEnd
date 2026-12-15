@@ -6,6 +6,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/internal/location"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/ocrnum"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/rs/zerolog/log"
@@ -41,7 +42,7 @@ type reserveSessionActionParam struct {
 	ItemID      string `json:"item_id,omitempty"`
 	Quantity    int    `json:"quantity,omitempty"`
 	SlidingNode string `json:"sliding_node,omitempty"`
-	Location    string `json:"location,omitempty"`
+	Location    string `json:"-"`
 }
 
 // ReserveSessionAction 只维护任务级保留规则，并在执行数量滑块前覆盖对应节点参数。
@@ -55,7 +56,7 @@ func (a *ReserveSessionAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) b
 		log.Error().Str("component", reserveSessionActionName).Msg("custom action arg is nil")
 		return false
 	}
-	param, err := parseReserveSessionActionParam(arg.CustomActionParam)
+	param, err := parseReserveSessionActionParam(arg.CustomActionParam, ctx)
 	if err != nil {
 		log.Error().Err(err).Str("component", reserveSessionActionName).Msg("invalid params")
 		return false
@@ -131,7 +132,7 @@ func (a *ReserveSessionAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) b
 			}
 			if activityQuantity == 0 {
 				// BetterSliding 不接受零目标：额度不足一件时由 Pipeline 结束据点售卖。
-				next = "OutpostTradingSellLoopEnd"
+				next = "OutpostTradingSellEnd"
 			} else {
 				override = buildActivitySlidingOverride(param.SlidingNode, activityQuantity)
 			}
@@ -210,7 +211,7 @@ func activityQuantityFromStockBills(ctx *maa.Context, unitPrice int) (int, bool)
 	return activityQuantity, true
 }
 
-func parseReserveSessionActionParam(raw string) (*reserveSessionActionParam, error) {
+func parseReserveSessionActionParam(raw string, ctx *maa.Context) (*reserveSessionActionParam, error) {
 	var param reserveSessionActionParam
 	if err := json.Unmarshal([]byte(raw), &param); err != nil {
 		return nil, fmt.Errorf("unmarshal custom_action_param: %w", err)
@@ -218,7 +219,6 @@ func parseReserveSessionActionParam(raw string) (*reserveSessionActionParam, err
 	param.Operation = strings.TrimSpace(param.Operation)
 	param.ItemID = strings.TrimSpace(param.ItemID)
 	param.SlidingNode = strings.TrimSpace(param.SlidingNode)
-	param.Location = strings.TrimSpace(param.Location)
 	switch param.Operation {
 	case reserveOperationReset, reserveOperationSatisfy:
 	case reserveOperationRegister:
@@ -230,9 +230,11 @@ func parseReserveSessionActionParam(raw string) (*reserveSessionActionParam, err
 			return nil, fmt.Errorf("item_id is empty")
 		}
 	case reserveOperationApply:
-		if param.Location == "" {
-			return nil, fmt.Errorf("location is empty")
+		resolved, err := location.Resolve(ctx)
+		if err != nil {
+			return nil, err
 		}
+		param.Location = resolved
 		if param.SlidingNode == "" {
 			return nil, fmt.Errorf("sliding_node is empty")
 		}
@@ -359,7 +361,7 @@ func selectedReserveRule() (itemID string, quantity int, configured bool) {
 func buildActivitySlidingOverride(slidingNode string, activityQuantity int) map[string]any {
 	return map[string]any{
 		slidingNode: map[string]any{
-			"next": []string{"OutpostTradingSell"},
+			"next": []string{"OutpostTradingSubmitTrade"},
 			"attach": map[string]any{
 				"TargetQuantity": activityQuantity,
 				"ReverseTarget":  false,
@@ -376,7 +378,7 @@ func buildReserveSlidingOverride(slidingNode string, quantity int, configured bo
 			slidingNode: map[string]any{
 				"next": []string{
 					"OutpostTradingReserveAlreadySatisfied",
-					"OutpostTradingSellThenLoop",
+					"OutpostTradingSubmitTradeWithReserve",
 				},
 				"attach": map[string]any{
 					"TargetQuantity": quantity,
@@ -387,7 +389,7 @@ func buildReserveSlidingOverride(slidingNode string, quantity int, configured bo
 	}
 	return map[string]any{
 		slidingNode: map[string]any{
-			"next": []string{"OutpostTradingSell"},
+			"next": []string{"OutpostTradingSubmitTrade"},
 			"attach": map[string]any{
 				"TargetQuantity": 999999,
 				"ReverseTarget":  false,

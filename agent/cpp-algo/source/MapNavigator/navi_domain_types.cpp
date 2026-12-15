@@ -45,10 +45,6 @@ ActionTraits TraitsOf(ActionType action)
         };
     case ActionType::FIND:
         return { .walk_approach = true };
-    case ActionType::ZIPLINE:
-        return { .strict_arrival = true, .walk_approach = true };
-    case ActionType::BOAT:
-        return { .strict_arrival = true, .settles_at_arrival = true, .walk_approach = true };
     case ActionType::TRIGGER:
         return { .strict_arrival = true, .settles_at_arrival = true };
     }
@@ -73,8 +69,6 @@ bool MayOpenUi(ActionType action)
     case ActionType::COLLECT:
     case ActionType::DIG:
     case ActionType::FIND:
-    case ActionType::ZIPLINE:
-    case ActionType::BOAT:
     case ActionType::TRIGGER:
         return true;
     }
@@ -146,10 +140,7 @@ bool SettlesAtArrival(const Waypoint& waypoint)
         return false;
     }
     if (waypoint.action == ActionType::INTERACT) {
-        return !IsAsyncInteract(waypoint);
-    }
-    if (waypoint.action == ActionType::BOAT) {
-        return true;
+        return !waypoint.zipline_hop && !IsAsyncInteract(waypoint);
     }
     return waypoint.authored_strict_arrival;
 }

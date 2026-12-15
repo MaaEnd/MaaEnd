@@ -1,0 +1,35 @@
+// 寻路只读这几个节点的 key 当移动键，节点本身不派发
+{
+    "MapNavigatorMoveForwardKey": {
+        "action": {
+            "type": "ClickKey",
+            "param": {
+                "key": 87 // W
+            }
+        }
+    },
+    "MapNavigatorMoveBackwardKey": {
+        "action": {
+            "type": "ClickKey",
+            "param": {
+                "key": 83 // S
+            }
+        }
+    },
+    "MapNavigatorMoveLeftKey": {
+        "action": {
+            "type": "ClickKey",
+            "param": {
+                "key": 65 // A
+            }
+        }
+    },
+    "MapNavigatorMoveRightKey": {
+        "action": {
+            "type": "ClickKey",
+            "param": {
+                "key": 68 // D
+            }
+        }
+    }
+}

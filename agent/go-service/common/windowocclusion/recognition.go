@@ -13,13 +13,21 @@ import (
 
 const componentName = "WindowOcclusion"
 
-// blacklist 为会触发识别命中的进程名，不区分大小写。
-var blacklist = []string{
-	"QQMusic.exe", // QQ 音乐桌面歌词
+// 黑名单进程名不区分大小写，按软件的窗口形态放进对应名单。
+
+// hitBlacklist 按命中测试判定：适合带全屏透明画布的叠加层，只有真正拦截点击时才算遮挡。
+var hitBlacklist = []string{
+	"wuwatappo.exe", // 鸣潮桌宠
 }
 
-// WindowOcclusionRecognition 查找 Z 序在游戏窗口之上且与游戏客户区重叠的窗口，
-// 所属进程名写入日志；仅当其中有黑名单进程时命中，并弹窗提示命中的进程名。
+// overlapBlacklist 按窗口矩形重叠判定：适合窗口大小即内容大小、锁定后可穿透点击的窗口。
+var overlapBlacklist = []string{
+	"QQMusic.exe",    // QQ 音乐桌面歌词
+	"cloudmusic.exe", // 网易云音乐桌面歌词
+}
+
+// WindowOcclusionRecognition 分别用命中测试和窗口矩形重叠查找遮挡游戏的其他进程窗口，
+// 所属进程名写入日志；任一路命中对应黑名单时命中，并弹窗提示命中的进程名。
 type WindowOcclusionRecognition struct{}
 
 var _ maa.CustomRecognitionRunner = (*WindowOcclusionRecognition)(nil)
@@ -30,7 +38,7 @@ func (r *WindowOcclusionRecognition) Run(ctx *maa.Context, _ *maa.CustomRecognit
 		return nil, false
 	}
 
-	processes, err := findOccluders(hwnd)
+	hitProcesses, overlapping, err := findOccluders(hwnd)
 	if err != nil {
 		log.Warn().
 			Err(err).
@@ -38,19 +46,31 @@ func (r *WindowOcclusionRecognition) Run(ctx *maa.Context, _ *maa.CustomRecognit
 			Msg("failed to find occluding windows")
 		return nil, false
 	}
-	slices.Sort(processes)
-	processes = slices.Compact(processes)
+	points := map[string]int{}
+	for _, p := range hitProcesses {
+		points[p]++
+	}
+	slices.Sort(overlapping)
+	overlapping = slices.Compact(overlapping)
 	log.Info().
 		Str("component", componentName).
-		Strs("processes", processes).
+		Any("points", points).
+		Strs("overlapping", overlapping).
 		Msg("occluding windows")
 
 	var hits []string
-	for _, p := range processes {
-		if slices.ContainsFunc(blacklist, func(b string) bool { return strings.EqualFold(p, b) }) {
+	for p := range points {
+		if inList(hitBlacklist, p) {
 			hits = append(hits, p)
 		}
 	}
+	for _, p := range overlapping {
+		if inList(overlapBlacklist, p) {
+			hits = append(hits, p)
+		}
+	}
+	slices.Sort(hits)
+	hits = slices.Compact(hits)
 	if len(hits) == 0 {
 		return nil, false
 	}
@@ -61,6 +81,10 @@ func (r *WindowOcclusionRecognition) Run(ctx *maa.Context, _ *maa.CustomRecognit
 		Box:    maa.Rect{0, 0, 1, 1},
 		Detail: string(detail),
 	}, true
+}
+
+func inList(list []string, name string) bool {
+	return slices.ContainsFunc(list, func(b string) bool { return strings.EqualFold(name, b) })
 }
 
 func controllerHwnd(ctx *maa.Context) uintptr {

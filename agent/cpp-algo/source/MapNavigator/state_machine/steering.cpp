@@ -81,8 +81,7 @@ double SteerAlongCorridor(Navigator* nav, const NavigateTick& tick)
         steering,
         tick.gap_ms,
         fix.steer_heading,
-        tick.now,
-        fix.drops_turn_sends);
+        tick.now);
     const TimePoint steer_issued_at = issued_delta_deg != 0.0 ? std::chrono::steady_clock::now() : TimePoint {};
     sensitivity::RecordTick(
         &nav->process->sensitivity,
@@ -172,7 +171,7 @@ void UpdateAutoSprint(Navigator* nav, const NavigateTick& tick)
 
 void UpdateWalkMode(Navigator* nav, NaviPhase phase)
 {
-    if (phase == NaviPhase::WaitFind || phase == NaviPhase::WaitJumpPad || phase == NaviPhase::WaitBoat) {
+    if (phase == NaviPhase::WaitFind || phase == NaviPhase::WaitJumpPad || phase == NaviPhase::WaitBoat || phase == NaviPhase::WaitLifter) {
         walkmode::RequestWalk(&nav->process->walk, nav->input_backend, true);
         return;
     }
@@ -196,7 +195,7 @@ void UpdateWalkMode(Navigator* nav, NaviPhase phase)
         const double distance_sq = dx * dx + dy * dy;
         if (nearest.distance_sq < 0.0 || distance_sq < nearest.distance_sq) {
             nearest.distance_sq = distance_sq;
-            nearest.is_zipline = goal.action == ActionType::ZIPLINE;
+            nearest.is_zipline = goal.zipline_hop.has_value();
         }
         settling_approach = true;
     }

@@ -306,8 +306,8 @@
                 {
                     "name": "ObtainScaling1",
                     "label": "$option.AutoEssenceObtainMode.cases.ObtainScaling1.label",
+                    // 刻写券的使用由指定地区模式的「使用刻写券」开关控制，这里不再重复提供
                     "option": [
-                        "AutoEssenceDoOverride",
                         "AutoUseSpMedication"
                     ],
                     "pipeline_override": {
@@ -332,7 +332,6 @@
                     "name": "ObtainScaling2",
                     "label": "$option.AutoEssenceObtainMode.cases.ObtainScaling2.label",
                     "option": [
-                        "AutoEssenceDoOverride",
                         "AutoUseSpMedication"
                     ],
                     "pipeline_override": {

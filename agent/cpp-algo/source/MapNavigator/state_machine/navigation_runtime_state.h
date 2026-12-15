@@ -64,6 +64,8 @@ void ResetStallCounters(FlowState* flow);
 struct JumpPadState
 {
     NaviPosition pad {};
+    // 规划器选的跳台实体 uid, 作者写的跳台为 0
+    uint32_t pad_uid = 0;
     std::chrono::steady_clock::time_point started {};
     std::chrono::steady_clock::time_point jumped_at {};
     std::chrono::steady_clock::time_point launched_at {};
@@ -149,6 +151,37 @@ struct BoatRideState
     bool fell_retried = false;
 };
 
+enum class LifterStage
+{
+    Idle,
+    SettleAtButton,
+    CallAtButton,
+    WalkToDoor,
+    WaitPlatform,
+    BoardToAnchor,
+    CheckPlatform,
+    ReturnToButton,
+    RideClick,
+    Ride,
+    Disembark,
+};
+
+struct LifterRideState
+{
+    LifterStage stage = LifterStage::Idle;
+    LifterRideInfo ride {};
+    TimePoint stage_started {};
+    int stage_attempts = 0;
+    int empty_call_reads = 0;
+    size_t door_index = 0;
+    std::string to_floor_override;
+    std::string from_floor_override;
+    TimePoint called_at {};
+    bool returned_to_button = false;
+    bool ride_clicked = false;
+    TimePoint ride_started {};
+};
+
 struct SemanticState
 {
     JumpPadState jump_pad;
@@ -156,6 +189,7 @@ struct SemanticState
     PortalTransitState portal;
     RopeRideState rope;
     BoatRideState boat;
+    LifterRideState lifter;
     // 这次上索由行进预筛叫停, 认不出提示时只说明预筛看错了
     bool zipline_prompt_probe = false;
 };

@@ -265,6 +265,15 @@ PC 上悬停滑动从画面中心移到当前识别框，等待 200 毫秒后点
 
 示例文件：[`EveryNthHit.json`](../../../assets/resource/pipeline/Interface/Example/EveryNthHit.json)
 
+### RunOnceReset
+
+`RunOnceReset` 实现位于 `agent/go-service/common/runonce`，用于重置 `RunOnce` 节点，让它下一次被评估时再命中一次。
+
+- 参数：
+    - `node: string`：要重置的 `RunOnce` 节点名，必填。
+
+该节点还没命中过时同样直接返回成功；`node` 为空或 `custom_action_param` 不是合法 JSON 时记录 error 日志并返回失败。
+
 ---
 
 ## Custom Recognition
@@ -641,6 +650,23 @@ Pipeline 布局与 `ListCompleteRecognition` 相同：将本识别放在滚动�
 
 示例文件：[`EveryNthHit.json`](../../../assets/resource/pipeline/Interface/Example/EveryNthHit.json)
 
+### RunOnce
+
+`RunOnce` 实现位于 `agent/go-service/common/runonce`，用于「整个运行只做一次」的门控：以所在节点名为标识，本次运行中第一次被评估时命中，之后都不命中。
+
+**命中语义：`true` = 本次运行中第一次评估该节点；`false` = 其余所有情况。**
+
+参数：无。
+
+行为：
+
+1. 记录保存在 go-service 进程内。MXU 每次开始执行任务都会重新启动 agent，所以作用范围就是一次运行。
+2. 以节点名区分，不同节点互不影响。要单独定义成节点，在 `And` / `Or` 里按节点名引用；内联写法拿不到节点名，会记录 error 日志并返回未命中。
+3. 命中时以原生 `roi` 作为 `Box` 返回。
+4. 需要再做一次时，用 `RunOnceReset` 重置同一个节点名。
+
+注意：被评估一次就算用掉，不管所在 `And` 后面的条件是否命中。放在 `And` 里时，排在它前面的条件不命中就不会评估到它，可以用来限定什么情况下才消耗这一次。
+
 ## 小结
 
 写 Pipeline 时，内置的 `TemplateMatch` / `OCR` / `Click` / `Swipe` 能解决绝大多数需求。遇到它们搞不定的——比如要比较两个 OCR 数值、运行时动态调参数、批量跑子任务——再来查这篇，看有没有现成的 Custom 能用。
@@ -669,5 +695,7 @@ Pipeline 布局与 `ListCompleteRecognition` 相同：将本识别放在滚动�
 | 阻塞倒计时等待 | `CountDownAction` |
 | 每评估 N 次命中一次 | `EveryNthHit` |
 | 清零 EveryNthHit 的计数 | `EveryNthHitReset` |
+| 整个运行只命中一次 | `RunOnce` |
+| 重置 RunOnce，让它再命中一次 | `RunOnceReset` |
 
 所有 Custom 的 Go 代码实现在 `agent/go-service/` 下，Pipeline 作者不需要关心，照文档参数写 JSON 就行。

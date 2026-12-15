@@ -218,6 +218,10 @@ func Apply(displayType, resolution string) bool {
 	return false
 }
 
+func setMasterVolume(_ int) error {
+	return ErrUnsupported
+}
+
 // ApplyAutoHDR 在非 Windows 平台不可用。
 func ApplyAutoHDR(_ string) error {
 	return ErrUnsupported

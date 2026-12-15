@@ -43,9 +43,10 @@ struct DesktopBackend
     bool right_down = false;
 };
 
-InputBackend MakeDesktopInputBackend(BackendKind kind, MaaController* ctrl, std::string controller_type, std::string backend_name);
+DesktopKeyCodes ReadDesktopKeyCodes(MaaContext* context);
+InputBackend MakeDesktopInputBackend(BackendKind kind, MaaController* ctrl, std::string controller_type, const DesktopKeyCodes& key_codes);
 void EnableDesktopBackgroundInput(InputBackend* backend);
-InputBackend OpenDesktopInputBackend(MaaController* ctrl, std::string controller_type, std::string backend_name);
+InputBackend OpenDesktopInputBackend(MaaController* ctrl, std::string controller_type, const DesktopKeyCodes& key_codes);
 void CloseDesktopInputBackend(const InputBackend& backend);
 
 SteeringTransportProfile DesktopSteeringProfile();

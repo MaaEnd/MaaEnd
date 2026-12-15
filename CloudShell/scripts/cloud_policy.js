@@ -78,6 +78,17 @@
         );
     }
 
+    // SDK 把 movementX 乘以串流宽 / 屏幕物理宽后发给云端
+    function sdkMovementScale() {
+        const video = document.getElementById("WelinkGameVideo");
+        if (!video || !video.videoWidth || !video.videoHeight) return {x: 1, y: 1};
+        const ratio = window.devicePixelRatio || 1;
+        return {
+            x: video.videoWidth / Math.round(screen.width * ratio),
+            y: video.videoHeight / Math.round(screen.height * ratio),
+        };
+    }
+
     // 点击始终放行：在后台窗口上点击属于用户的主动操作。SDK 在游戏元素上同时监听了鼠标与指针事件
     const kHoverTypes = [
         "mousemove", "mouseover", "mouseout", "mouseenter", "mouseleave", "wheel", "mousewheel",
@@ -113,7 +124,11 @@
                 if (kMoveTypes.has(type) && (entry.dx || entry.dy)) {
                     entry.dispatchTimeStamp ??= event.timeStamp;
                     if (entry.dispatchTimeStamp === event.timeStamp) {
-                        Object.defineProperties(event, {movementX: {value: entry.dx}, movementY: {value: entry.dy}});
+                        const scale = sdkMovementScale();
+                        Object.defineProperties(event, {
+                            movementX: {value: entry.dx / scale.x},
+                            movementY: {value: entry.dy / scale.y},
+                        });
                         return;
                     }
                 }

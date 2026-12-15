@@ -242,6 +242,38 @@
             }
         }
     },
+    "MapNavigatorMoveBackwardKey": {
+        "action": {
+            "type": "ClickKey",
+            "param": {
+                "key": 1
+            }
+        }
+    },
+    "MapNavigatorMoveForwardKey": {
+        "action": {
+            "type": "ClickKey",
+            "param": {
+                "key": 13
+            }
+        }
+    },
+    "MapNavigatorMoveLeftKey": {
+        "action": {
+            "type": "ClickKey",
+            "param": {
+                "key": 0
+            }
+        }
+    },
+    "MapNavigatorMoveRightKey": {
+        "action": {
+            "type": "ClickKey",
+            "param": {
+                "key": 2
+            }
+        }
+    },
     "ProdManualOpenInMain": {
         "action": {
             "type": "KeyDown",
@@ -791,14 +823,6 @@
             "type": "ClickKey",
             "param": {
                 "key": 53
-            }
-        }
-    },
-    "__ScenePrivateWorldEnterMenuEmail": {
-        "action": {
-            "type": "ClickKey",
-            "param": {
-                "key": 40
             }
         }
     },

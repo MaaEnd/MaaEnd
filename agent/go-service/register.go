@@ -35,6 +35,7 @@ import (
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/pipelineoverride"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/poststop"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/repeataction"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/runonce"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/schedule"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/sprayscan"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/subtask"
@@ -46,6 +47,7 @@ import (
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/ims"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/intelarchive"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/itemtransfer"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/legacyaccount"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/resource"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pullcount"
@@ -83,6 +85,7 @@ func registerAll() {
 	failurecollector.Register()
 	clearhitcount.Register()
 	everynthhit.Register()
+	runonce.Register()
 	closegame.Register()
 	closecloudshell.Register()
 	exitlauncher.Register()
@@ -108,6 +111,7 @@ func registerAll() {
 	aerosalvage.Register()
 	arenaofgames.Register()
 	captureuid.Register()
+	legacyaccount.Register() // 旧版账号标识迁移，删除时连同 legacyaccount 目录一起删
 	autosell.Register()
 	blueprintimport.Register()
 	puzzle.Register()
