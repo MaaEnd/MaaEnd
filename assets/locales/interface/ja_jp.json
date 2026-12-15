@@ -2395,7 +2395,7 @@
     "task.AutoMission.label": "📋ミッションを自動で行う（Beta）",
     "task.AutoSell.label": "💰弾力物資を販売",
     "task.AutoStockStaple.description": "安定需要物資を購入し、毎週更新される物資のみ購入します。",
-    "task.AutoStockStaple.focus.quantity_control.better_sliding_failed": "数量調整に失敗したため、購入をキャンセルします",
+    "task.AutoStockStaple.focus.quantity_control.better_sliding_failed": "数量調整に失敗しました",
     "task.AutoStockStaple.focus.quantity_control.purchase_page_failed": "購入画面が正常に開きませんでした",
     "task.AutoStockStaple.focus.quantity_control.reached.aurylene_camera": "醚质相机 数量達成",
     "task.AutoStockStaple.focus.quantity_control.reached.bizarro_cupcake": "怪味纸杯蛋糕 数量達成",

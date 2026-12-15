@@ -4782,7 +4782,7 @@
         ]
     },
     "AutoStockStapleCancelBuy": {
-        "desc": "购买校验或调量失败时取消本次购买",
+        "desc": "可购数量为零或购买校验未通过时取消本次购买",
         "recognition": {
             "type": "And",
             "param": {

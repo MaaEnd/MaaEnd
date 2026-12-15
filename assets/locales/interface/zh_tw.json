@@ -2395,7 +2395,7 @@
     "task.AutoMission.label": "📋自動做任務（Beta）",
     "task.AutoSell.label": "💰售賣彈性物資",
     "task.AutoStockStaple.description": "購買穩定需求物資，僅購買每週刷新的物品。",
-    "task.AutoStockStaple.focus.quantity_control.better_sliding_failed": "定量滑動失敗，取消購買",
+    "task.AutoStockStaple.focus.quantity_control.better_sliding_failed": "定量滑動失敗",
     "task.AutoStockStaple.focus.quantity_control.purchase_page_failed": "購買頁面未正常開啟",
     "task.AutoStockStaple.focus.quantity_control.reached.aurylene_camera": "醚質相機數量達標",
     "task.AutoStockStaple.focus.quantity_control.reached.bizarro_cupcake": "怪味杯子蛋糕數量達標",

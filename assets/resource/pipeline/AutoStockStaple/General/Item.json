@@ -588,9 +588,6 @@
         "next": [
             "AutoStockStapleReviewPurchase"
         ],
-        "on_error": [
-            "AutoStockStapleCancelBuy"
-        ],
         "focus": {
             "Node.Action.Failed": "$task.AutoStockStaple.focus.quantity_control.better_sliding_failed"
         },
