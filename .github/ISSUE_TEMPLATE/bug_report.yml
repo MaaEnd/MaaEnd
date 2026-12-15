@@ -1,6 +1,7 @@
 name: Bug 报告 / Bug Report
 description: Bug / 使用问题 / 识别错误等 / Bug, Usage Issue, Recognition Error, etc.
 labels: ["bug"]
+type: Bug
 body:
   - type: markdown
     attributes:
