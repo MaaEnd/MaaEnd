@@ -1,13 +1,75 @@
 {
     "AutoStockStapleBalance": {
         "recognition": {
-            "type": "OCR",
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "AutoStockStapleBalanceIcon",
+                    "AutoStockStapleBalanceColor",
+                    "AutoStockStapleBalanceText"
+                ],
+                "box_index": 2
+            }
+        }
+    },
+    // 余额栏横向位置随设备变化。先定位两地调度券右侧的彩色标记，再在其右侧找白色数字。
+    "AutoStockStapleBalanceIcon": {
+        "recognition": {
+            "type": "ColorMatch",
             "param": {
                 "roi": [
-                    1092,
-                    18,
-                    102,
-                    22
+                    1030,
+                    13,
+                    175,
+                    32
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    110,
+                    145
+                ],
+                "upper": [
+                    179,
+                    255,
+                    255
+                ],
+                "count": 10
+            }
+        }
+    },
+    "AutoStockStapleBalanceColor": {
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": "AutoStockStapleBalanceIcon",
+                "roi_offset": [
+                    5,
+                    -7,
+                    111,
+                    14
+                ],
+                "method": 6,
+                "lower": [
+                    180
+                ],
+                "upper": [
+                    255
+                ],
+                "count": 10
+            }
+        }
+    },
+    "AutoStockStapleBalanceText": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": "AutoStockStapleBalanceColor",
+                "roi_offset": [
+                    -2,
+                    -2,
+                    4,
+                    4
                 ],
                 "expected": [
                     "^[0-9]+$"
@@ -61,13 +123,47 @@
     },
     "AutoStockStapleNormalPrice": {
         "recognition": {
-            "type": "OCR",
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "AutoStockStapleNormalPriceColor",
+                    "AutoStockStapleNormalPriceText"
+                ],
+                "box_index": 1
+            }
+        }
+    },
+    "AutoStockStapleNormalPriceColor": {
+        "recognition": {
+            "type": "ColorMatch",
             "param": {
                 "roi": [
-                    999,
-                    237,
-                    96,
-                    23
+                    998,
+                    236,
+                    98,
+                    25
+                ],
+                "method": 6,
+                "lower": [
+                    0
+                ],
+                "upper": [
+                    130
+                ],
+                "count": 10
+            }
+        }
+    },
+    "AutoStockStapleNormalPriceText": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": "AutoStockStapleNormalPriceColor",
+                "roi_offset": [
+                    -2,
+                    -2,
+                    4,
+                    4
                 ],
                 "expected": [
                     "^[0-9]+$"
@@ -101,13 +197,75 @@
     },
     "AutoStockStapleTotalPayment": {
         "recognition": {
-            "type": "OCR",
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "AutoStockStapleTotalPaymentIcon",
+                    "AutoStockStapleTotalPaymentBar",
+                    "AutoStockStapleTotalPaymentText"
+                ],
+                "box_index": 2
+            }
+        }
+    },
+    // 总价靠右对齐，调度券随位数移动。先排除图标，再沿深色支付栏收窄右边界，避开云端压缩导致的圆角亮边。
+    "AutoStockStapleTotalPaymentIcon": {
+        "recognition": {
+            "type": "ColorMatch",
             "param": {
                 "roi": [
-                    941,
-                    513,
-                    108,
-                    25
+                    895,
+                    511,
+                    155,
+                    29
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    110,
+                    145
+                ],
+                "upper": [
+                    179,
+                    255,
+                    255
+                ],
+                "count": 10
+            }
+        }
+    },
+    "AutoStockStapleTotalPaymentBar": {
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": "AutoStockStapleTotalPaymentIcon",
+                "roi_offset": [
+                    5,
+                    -8,
+                    119,
+                    14
+                ],
+                "method": 6,
+                "lower": [
+                    55
+                ],
+                "upper": [
+                    125
+                ],
+                "count": 10
+            }
+        }
+    },
+    "AutoStockStapleTotalPaymentText": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": "AutoStockStapleTotalPaymentBar",
+                "roi_offset": [
+                    4,
+                    2,
+                    -24,
+                    -4
                 ],
                 "expected": [
                     "^[0-9]+$"
@@ -118,18 +276,75 @@
     },
     "AutoStockStapleSelectedQuantity": {
         "recognition": {
-            "type": "OCR",
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "AutoStockStapleSelectedQuantityColor",
+                    "AutoStockStapleSelectedQuantityText"
+                ],
+                "box_index": 1
+            }
+        }
+    },
+    "AutoStockStapleSelectedQuantityColor": {
+        "recognition": {
+            "type": "ColorMatch",
             "param": {
                 "roi": [
-                    373,
-                    512,
-                    43,
-                    27
+                    371,
+                    509,
+                    69,
+                    33
+                ],
+                "method": 40,
+                "lower": [
+                    20,
+                    130,
+                    155
+                ],
+                "upper": [
+                    38,
+                    255,
+                    255
+                ],
+                "count": 10
+            }
+        }
+    },
+    "AutoStockStapleSelectedQuantityText": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": "AutoStockStapleSelectedQuantityColor",
+                "roi_offset": [
+                    -2,
+                    -2,
+                    4,
+                    4
                 ],
                 "expected": [
                     "^[0-9]+$"
                 ],
                 "only_rec": true
+            }
+        }
+    },
+    // BetterSliding 只复制 OCR 参数，单独提供固定范围并复用已选数量的黄色过滤条件。
+    "AutoStockStapleSliderQuantity": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    371,
+                    509,
+                    69,
+                    33
+                ],
+                "expected": [
+                    "^[0-9]+$"
+                ],
+                "only_rec": true,
+                "color_filter": "AutoStockStapleSelectedQuantityColor"
             }
         }
     },

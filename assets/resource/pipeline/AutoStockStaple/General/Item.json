@@ -579,7 +579,7 @@
                     "IncreaseButton": {
                         "template": "AutoStockpile/IncreaseButton.png"
                     },
-                    "SliderQuantity": "AutoStockStapleSelectedQuantity"
+                    "SliderQuantity": "AutoStockStapleSliderQuantity"
                 }
             }
         },

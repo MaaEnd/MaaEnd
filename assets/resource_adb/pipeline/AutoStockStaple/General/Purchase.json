@@ -1,10 +1,18 @@
 {
-    "AutoStockStapleBalance": {
+    "AutoStockStapleBalanceIcon": {
         "roi": [
-            1131,
-            21,
-            135,
-            31
+            905,
+            19,
+            371,
+            36
+        ]
+    },
+    "AutoStockStapleBalanceColor": {
+        "roi_offset": [
+            6,
+            -8,
+            137,
+            16
         ]
     },
     "AutoStockStapleDiscountTag": {
@@ -23,20 +31,44 @@
             30
         ]
     },
-    "AutoStockStapleTotalPayment": {
+    "AutoStockStapleTotalPaymentIcon": {
         "roi": [
-            1015,
-            551,
-            135,
-            33
+            938,
+            550,
+            210,
+            34
         ]
     },
-    "AutoStockStapleSelectedQuantity": {
+    "AutoStockStapleTotalPaymentBar": {
+        "roi_offset": [
+            6,
+            -9,
+            150,
+            16
+        ]
+    },
+    "AutoStockStapleTotalPaymentText": {
+        "roi_offset": [
+            6,
+            3,
+            -31,
+            -5
+        ]
+    },
+    "AutoStockStapleSelectedQuantityColor": {
         "roi": [
-            304,
-            540,
-            54,
-            39
+            299,
+            544,
+            79,
+            46
+        ]
+    },
+    "AutoStockStapleSliderQuantity": {
+        "roi": [
+            299,
+            544,
+            79,
+            46
         ]
     },
     "AutoStockStapleSliderMaximum": {
@@ -47,12 +79,12 @@
             27
         ]
     },
-    "AutoStockStapleNormalPrice": {
+    "AutoStockStapleNormalPriceColor": {
         "roi": [
-            1086,
-            205,
-            121,
-            30
+            1087,
+            204,
+            120,
+            31
         ]
     }
 }
