@@ -3,7 +3,7 @@
         {
             "name": "LaunchGameLinux",
             "label": "$task.LaunchGameLinux.label",
-            "entry": "GameLauncherMain",
+            "entry": "GameLauncherLinuxEntry",
             "description": "$task.LaunchGameLinux.description",
             "group": [
                 "game_launch"

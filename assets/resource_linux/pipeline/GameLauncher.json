@@ -1,4 +1,10 @@
 {
+    "GameLauncherBlackScreenClick": {
+        "enabled": false
+    },
+    "GameLauncherSelfUpdateWaitLauncher": {
+        "action": "DoNothing"
+    },
     "GameLauncherClickStartGame": {
         "next": [
             "GameLauncherInGame",
