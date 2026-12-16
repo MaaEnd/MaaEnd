@@ -249,7 +249,7 @@
         "rarity": 5,
         "profession": "SUPPORTER",
         "char_type": "Physical",
-        "weapon_type": null
+        "weapon_type": "Pistol"
     },
     "chr_0040_sweetpie": {
         "name": "小刻",
