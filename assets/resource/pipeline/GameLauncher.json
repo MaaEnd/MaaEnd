@@ -119,15 +119,15 @@
         "desc": "等待更新后的启动器窗口出现",
         // 实测点击更新后约 19 秒出现新主窗口，下载耗时取决于网速
         "action": "BindTarget",
-        "next": [
-            "GameLauncherSelectEndfield"
-        ],
         "win32": {
             "class_regex": "^Qt\\d+QWindowIcon$",
             // 各区服主窗口标题不同，Go 启动 pipeline 时按区服覆盖，此处为官服默认值
             "window_regex": "^鹰角启动器$"
         },
-        "bind_timeout": 600000
+        "bind_timeout": 600000,
+        "next": [
+            "GameLauncherSelectEndfield"
+        ]
     },
     "GameLauncherBlackScreenClick": {
         "desc": "DP 显示器息屏后启动器截图为黑屏，找不到左侧终末地图标时点击激活，多次点击顺带解锁屏幕",
