@@ -799,7 +799,7 @@
         "expected": [
             "环境监测终端",
             "環境監測終端",
-            "(?i)Environment\\s*Monitoring\\s*Terminal",
+            "(?i)Monitoring\\s*Terminal",
             "環境観測端末",
             "환경 관측 단말기"
         ]
