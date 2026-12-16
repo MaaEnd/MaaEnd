@@ -35,7 +35,6 @@ HAND_WRITTEN_OPTIONS = (
     "AutoCollectMode",
     "AutoCollectTargetInventory",
     "AutoCollectSkipEmptyStock",
-    "AutoCollectOnlyFullStock",
 )
 # 点位类型前缀 -> (MapIcons 图标名, 图标重叠时选择列表项的模板)
 STOCK_AREA_KINDS = {
@@ -187,13 +186,13 @@ def read_jsonc(path: Path) -> Any:
 
 def write_json(path: Path, data: Any) -> None:
     text = json.dumps(data, ensure_ascii=False, indent=4)
-    if path in (DISPATCH_PATH, TASK_PATH):
+    if path == DISPATCH_PATH:
         text = add_stock_comments(text)
     path.write_text(text + "\n", encoding="utf-8", newline="\n")
 
 
 def add_stock_comments(text: str) -> str:
-    """为存量 OCR 节点和任务覆盖项保留完整界面文本。"""
+    """为存量 OCR 节点保留完整界面文本。"""
     stock_indent = None
     output = []
     for line in text.split("\n"):
@@ -611,7 +610,7 @@ def stock_panel_shared_nodes() -> dict[str, Any]:
     return {
         "AutoCollectStockPanelEmpty": {
             "desc": "存量低于采集要求，低置信度时继续轮询",
-            "recognition": stock_panel_count(r"^0/.*$", threshold=0.9),
+            "recognition": stock_panel_count(r"^[0-6]/.*$", threshold=0.9),
         },
         "AutoCollectStockPanelRareCollectArea": {
             "desc": "稀有采集物区详情面板标题图标",
@@ -637,7 +636,7 @@ def stock_panel_shared_nodes() -> dict[str, Any]:
         },
         "AutoCollectStockPanelStocked": {
             "desc": "存量达到采集要求，照常执行路线",
-            "recognition": stock_panel_count(r"^[1-9]\d*/.*$"),
+            "recognition": stock_panel_count(r"^([7-9]|[1-9]\d+)/.*$"),
             "pre_delay": 0,
             "action": "DoNothing",
             "post_delay": 0,
@@ -890,16 +889,9 @@ def update_task(
     generated = region_options(groups)
     options = {name: option for name, option in task["option"].items() if name in HAND_WRITTEN_OPTIONS}
 
-    checks = {f"__AutoCollect{route_id}StockCheck": {"enabled": True} for route_id in stocks}
-    for key in ("AutoCollectSkipEmptyStock", "AutoCollectOnlyFullStock"):
-        enabled = next(case for case in options[key]["cases"] if case["name"] == "Yes")
-        enabled["pipeline_override"] = dict(checks)
-        if key == "AutoCollectOnlyFullStock":
-            # 仅判断斜杠前的存量，达到 7 即可采集。
-            enabled["pipeline_override"].update({
-                "AutoCollectStockPanelEmpty": {"recognition": {"param": {"expected": [r"^[0-6]/.*$"]}}},
-                "AutoCollectStockPanelStocked": {"recognition": {"param": {"expected": [r"^([7-9]|[1-9]\d+)/.*$"]}}},
-            })
+    stock = options["AutoCollectSkipEmptyStock"]
+    enabled = next(case for case in stock["cases"] if case["name"] == "Yes")
+    enabled["pipeline_override"] = {f"__AutoCollect{route_id}StockCheck": {"enabled": True} for route_id in stocks}
 
     inventory = options["AutoCollectTargetInventory"]
     inventory["inputs"] = [

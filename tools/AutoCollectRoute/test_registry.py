@@ -7,27 +7,32 @@ from tools.AutoCollectRoute import registry
 
 class StockPanelTest(unittest.TestCase):
     def test_stock_comments_survive_regeneration(self) -> None:
-        for path in (registry.DISPATCH_PATH, registry.TASK_PATH):
-            with self.subTest(path=path):
-                text = path.read_text(encoding="utf-8")
-                plain = json.dumps(registry.read_jsonc(path), ensure_ascii=False, indent=4)
-                self.assertEqual(registry.add_stock_comments(plain) + "\n", text)
-                self.assertEqual(len(re.findall(r'(?m)^ +// .*0/8.*7/8.*10/8.*\n +"expected":', text)), 2)
+        text = registry.DISPATCH_PATH.read_text(encoding="utf-8")
+        plain = json.dumps(registry.read_jsonc(registry.DISPATCH_PATH), ensure_ascii=False, indent=4)
+        self.assertEqual(registry.add_stock_comments(plain) + "\n", text)
+        self.assertEqual(len(re.findall(r'(?m)^ +// .*0/8.*7/8.*10/8.*\n +"expected":', text)), 2)
         other = json.dumps({"Other": {"expected": ["^0/.*$"]}}, indent=4)
         self.assertEqual(registry.add_stock_comments(other), other)
 
-    def test_full_stock_switch_includes_overflow_and_works_alone(self) -> None:
+    def test_stock_switch_reuses_existing_setting(self) -> None:
         task = registry.read_jsonc(registry.TASK_PATH)
-        options = task["option"]
-        full = options["AutoCollectOnlyFullStock"]
-        self.assertEqual(full["default_case"], "No")
-        overrides = next(case for case in full["cases"] if case["name"] == "Yes")["pipeline_override"]
-        old = next(case for case in options["AutoCollectSkipEmptyStock"]["cases"] if case["name"] == "Yes")
-        checks = {key: value for key, value in overrides.items() if key.endswith("StockCheck")}
+        entry = next(item for item in task["task"] if item["name"] == "AutoCollect")
+        self.assertEqual(entry["option"].count("AutoCollectSkipEmptyStock"), 1)
+        self.assertNotIn("AutoCollectOnlyFullStock", entry["option"])
+        self.assertNotIn("AutoCollectOnlyFullStock", task["option"])
+        stock = task["option"]["AutoCollectSkipEmptyStock"]
+        self.assertEqual(stock["default_case"], "No")
+        cases = {case["name"]: case.get("pipeline_override", {}) for case in stock["cases"]}
+        self.assertEqual(cases["No"], {})
+        dispatch = registry.read_jsonc(registry.DISPATCH_PATH)
+        checks = {key: {"enabled": True} for key in dispatch if key.endswith("StockCheck")}
         self.assertTrue(checks)
-        self.assertEqual(checks, old["pipeline_override"])
+        self.assertEqual(cases["Yes"], checks)
+
+    def test_minimum_stock_includes_overflow(self) -> None:
+        shared = registry.stock_panel_shared_nodes()
         patterns = {
-            state: overrides["AutoCollectStockPanel" + state]["recognition"]["param"]["expected"][0]
+            state: shared["AutoCollectStockPanel" + state]["recognition"]["param"]["expected"][0]
             for state in ("Empty", "Stocked")
         }
         for count in range(11):
@@ -50,7 +55,7 @@ class StockPanelTest(unittest.TestCase):
             ("0/I2", (True, False)),
             ("10/12", (False, True)),
             ("10/", (False, True)),
-            ("1/I2", (False, True)),
+            ("1/I2", (True, False)),
             ("0", (False, False)),
             ("/12", (False, False)),
             ("O/12", (False, False)),
