@@ -4,7 +4,13 @@
 
 ## 数据流
 
-一次 Custom Recognition 调用按以下层次处理：
+角色识别走独立入口 `character/CharacterIconRecognition.cpp`。`character/GridDetector` 的 `DetectCardGrid` 只接收 ROI 内的图像和布局，根据色条或卡片边缘确定行列，复用物品的可信色条检测、加权合并和规则轴拟合。竖卡不预设列表位置和列数。只有大世界队伍栏和角色切换栏使用 `DetectBar` 换算屏幕坐标。
+
+网格按有效匹配区的可见性筛选残卡，每格只给出一个完整框，逐格调用一次公共 `RankSlot`。匹配分数不参与格位选择，`cell_box` 返回格子在 ROI 内的可见部分，不随模板匹配偏移。单格 ROI 宜保留卡片边缘，两侧同时被裁掉时可能无法准确还原格位。
+
+`PortraitCatalog` 从 `recognition_characters.json` 加载角色名单和属性。相同种类和目标宽高的头像共用一种掩膜，因此可以按这三项缓存已缩放、合并 Alpha 与界面掩膜的模板。缓存构建、标准模板准备、网格搜索半径和逐格评分 `RankSlot` 与物品共用。`char_ids` 只限制定位后参与评分的模板。回调和离线报告共用 `Match::toJson()`，不读取下载缓存或 UI 图标。
+
+物品识别的一次 Custom Recognition 调用按以下层次处理：
 
 1. `IconRecognitionRecognition.cpp` 把 MaaFramework 回调参数转换为 `RecognitionRequest`，调用核心识别器，并把 `RecognitionResult` 写回 Maa detail；
 2. `IconRecognizer.cpp` 校验请求、加载候选模板、调用网格检测、逐格匹配并汇总结果；

@@ -111,6 +111,8 @@ IconRecognizer& GetRecognizer()
     return *recognizer;
 }
 
+} // namespace
+
 std::string ControllerTypeFromContext(MaaContext* context)
 {
     if (context == nullptr) {
@@ -134,6 +136,9 @@ std::string ControllerTypeFromContext(MaaContext* context)
     const auto& type = parsed->as_object().at("type");
     return type.is_string() ? type.as_string() : std::string {};
 }
+
+namespace
+{
 
 void WriteDetail(MaaStringBuffer* buffer, const RecognitionResult& result)
 {

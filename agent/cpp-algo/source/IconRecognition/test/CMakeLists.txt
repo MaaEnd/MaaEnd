@@ -55,6 +55,7 @@ add_executable(
     icon-recognition-custom-tests
     test_custom_recognition.cpp
     ../IconRecognitionRecognition.cpp
+    ../character/CharacterIconRecognition.cpp
     ../detail/Attach.cpp
     ../detail/DiagnosticCapture.cpp
 )
@@ -63,6 +64,7 @@ target_compile_definitions(
     PRIVATE
         ICON_RECOGNITION_TEST_FIXTURE_IMAGE="${ICON_RECOGNITION_TEST_FIXTURE_IMAGE}"
         ICON_RECOGNITION_TEST_SINGLE_ROI_IMAGE="${ICON_RECOGNITION_TEST_SINGLE_ROI_IMAGE}"
+        CHARACTER_ICON_TEST_IMAGE="${CMAKE_CURRENT_LIST_DIR}/../../../../../tests/MaaEndTestset/Win32/Official_CN/送货任务_大世界_仓储节点_可取货.png"
 )
 target_link_libraries(
     icon-recognition-custom-tests
@@ -95,6 +97,10 @@ add_custom_command(
         "${CMAKE_CURRENT_LIST_DIR}/../../../../../assets/data/IconRecognition/recognition_items.json"
         "${ICON_RECOGNITION_TEST_RUNTIME}/data/IconRecognition/recognition_items.json"
     COMMAND
+        ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_LIST_DIR}/../../../../../assets/data/IconRecognition/recognition_characters.json"
+        "${ICON_RECOGNITION_TEST_RUNTIME}/data/IconRecognition/recognition_characters.json"
+    COMMAND
         ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_LIST_DIR}/../../../../../assets/resource/image/IconRecognition"
         "${ICON_RECOGNITION_TEST_RUNTIME}/resource/image/IconRecognition"
@@ -118,6 +124,7 @@ configure_icon_recognition_test(icon-recognition-expected-tests)
 add_executable(
     icon-recognition-manual-runner
     test_full_diff.cpp
+    audit_labels.cpp
     expected_results.cpp
     manual_runner_executor.cpp
     manual_runner_config.cpp
@@ -137,6 +144,13 @@ target_compile_definitions(
 )
 configure_icon_recognition_test(icon-recognition-manual-runner)
 
+add_executable(character-icon-runner character_runner.cpp audit_labels.cpp)
+target_link_libraries(character-icon-runner PRIVATE icon-recognition-core)
+if(WIN32)
+    target_link_libraries(character-icon-runner PRIVATE gdi32 user32)
+endif()
+configure_icon_recognition_test(character-icon-runner)
+
 add_custom_target(
     icon-recognition-tests
     DEPENDS
@@ -147,4 +161,5 @@ add_custom_target(
         icon-recognition-debug-tests
         icon-recognition-expected-tests
         icon-recognition-manual-runner
+        character-icon-runner
 )

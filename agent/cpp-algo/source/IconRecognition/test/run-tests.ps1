@@ -1,6 +1,7 @@
 ﻿param(
-    [ValidateSet("configure", "build", "quick", "manual")]
+    [ValidateSet("configure", "build", "quick", "manual", "character")]
     [string]$Task,
+    [string]$PortraitRoot,
     [Alias("h", "?")]
     [switch]$Help,
     [switch]$All,
@@ -52,6 +53,7 @@ function Show-Usage {
   ./run-tests.ps1 -Task configure
   ./run-tests.ps1 -Task build
   ./run-tests.ps1 -Task quick
+  ./run-tests.ps1 -Task character [-PortraitRoot <头像素材根目录>] [-Dataset <win32|adb>]
   ./run-tests.ps1 -Task manual -All -Dataset <win32|adb> [-UseLocalExpected] [-Side full|left|right|split|all] [-Jobs <1..128>] [-Debug] [-RecognizeRegionUnavailable]
   ./run-tests.ps1 -Task manual -GridType <type> -Dataset <win32|adb> [-Image <basename>] [-UseLocalExpected] [-Side full|left|right|split|all] [-Jobs <1..128>] [-Debug] [-RecognizeRegionUnavailable]
   ./run-tests.ps1 -Task manual -Image <basename> -Dataset <win32|adb> [-UseLocalExpected] [-Jobs <1..128>] [-Debug] [-RecognizeRegionUnavailable]
@@ -62,6 +64,7 @@ function Show-Usage {
 
 Side 仅用于 transfer 和 port_storager；默认使用 full。
 manual 只叠加 test/input/<Dataset>/ 中的本地图片；显式选择本地图片时必须同时指定 GridType。
+character 使用 test/input/角色 下的截图，默认处理双端。PortraitRoot 下应有 charicon、charroundicon 和 charbattleicon。
 Jobs 的命令行参数优先于本机配置；未配置时使用 1。
 "@
 }
@@ -425,6 +428,25 @@ switch ($Task) {
             $datasetPaths = Prepare-QuickDatasetInput -Name $datasetName
             Invoke-QuickDataset -DatasetPaths $datasetPaths
         }
+    }
+    "character" {
+        if (-not $PortraitRoot) {
+            $PortraitRoot = Join-Path $repoRoot 'assets/resource/image/IconRecognition/char'
+        }
+        $portraits = (Resolve-Path -LiteralPath $PortraitRoot).Path
+        $inputPath = (Resolve-Path -LiteralPath (Join-Path $localInputBase '角色')).Path
+        Build-Targets -Targets @('character-icon-runner')
+        Set-TestRuntimePath
+        $outputPath = Join-Path $testRoot "output/$(Get-Date -Format 'yyyyMMdd-HHmmss-fff')-character"
+        $arguments = @((Join-Path $repoRoot 'assets/data/IconRecognition'), $portraits, $inputPath, $outputPath)
+        if ($Dataset) {
+            $arguments += $Dataset.ToLowerInvariant()
+        }
+        & (Find-TestExecutable -Name 'character-icon-runner') @arguments
+        if ($LASTEXITCODE -ne 0) {
+            Exit-NativeCommandFailure -Message '角色头像识别运行失败' -ExitCode $LASTEXITCODE
+        }
+        Write-Host "角色标注和报告: $outputPath"
     }
     "manual" {
         if (-not $Dataset) {

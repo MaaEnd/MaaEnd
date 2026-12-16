@@ -1,12 +1,14 @@
 # IconRecognition
 
-`IconRecognition` 是 MaaEnd 的 C++ 物品图标识别组件。调用方提供当前界面的 `grid_type` 和 Maa ROI，组件返回物品 ID、位置与匹配分数；界面跳转和后续操作仍由 Pipeline 或业务 Service 控制。
+本模块提供物品图标识别 `IconRecognition` 和角色头像识别 `CharacterIconRecognition`。调用方提供当前界面的 `grid_type`（物品）或 `view`（角色）和 Maa ROI，组件返回 ID、属性、位置与匹配分数；界面跳转和后续操作仍由 Pipeline 或业务 Service 控制。
 
-组件只公开一个 `recognize` API，支持按物品 ID 查找、识别网格内全部物品和识别指定正方形 ROI。调用参数、参考 ROI、返回字段和错误处理统一放在开发者使用指南中；本目录其余文档只面向组件维护者。
+两个识别器各自提供 `recognize` 入口。调用参数、参考 ROI、返回字段和错误处理统一放在开发者使用指南中；本目录其余文档只面向组件维护者。
 
 运行时只读取公开资源：
 
 - `assets/data/IconRecognition/recognition_items.json`
+- `assets/data/IconRecognition/recognition_characters.json`
+- `assets/resource/image/IconRecognition/char/`（竖卡、战斗和切换栏头像）
 - `assets/resource/image/IconRecognition/<rarity>/*.png`（常规图标）
 - `assets/resource/image/IconRecognition/Big/<rarity>/*.png`（拒识后使用的备用大图）
 - `assets/locales/interface/*.json`

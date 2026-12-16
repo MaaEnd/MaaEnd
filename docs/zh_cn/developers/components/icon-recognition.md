@@ -4,6 +4,50 @@
 
 调用方提供 1280x720 基准下的 Maa ROI `[x,y,width,height]`。截图或识别前，建议先将鼠标移动到不会遮挡物品网格的位置（例如左上角），再等待目标区域画面稳定。
 
+## 角色头像识别
+
+识别角色时使用独立的 `CharacterIconRecognition`，不传物品的 `grid_type`。组件根据控制器选择 Win32 或 ADB 的 1280×720 布局。竖卡的起始位置和列数由截图和 ROI 决定。
+
+例如，在 Win32 培养总览的左侧列表查找干员（ADB 对应区域为 `[36, 85, 339, 533]`）：
+
+```json
+{
+    "type": "Custom",
+    "param": {
+        "custom_recognition": "CharacterIconRecognition",
+        "roi": [29, 68, 355, 570],
+        "custom_recognition_param": {
+            "view": "training_overview"
+        }
+    }
+}
+```
+
+`view` 必填。可选的 `char_ids` 是角色 ID 字符串数组，只限制定位后参与匹配的模板，省略或为空时搜索全部可用头像。
+
+与物品识别相同，`threshold` 是命中阈值（默认 `0.85`），`subpixel_threshold` 是亚像素细化的起始分数（默认 `0.60`）。两者均可选，必须满足 `0 <= subpixel_threshold < threshold <= 1`。
+
+| 界面 | `view` | 头像目录 |
+| --- | --- | --- |
+| 编队 | `formation` | `charicon` |
+| 角色详情-网格 | `character_grid` | `charicon` |
+| 培养总览 | `training_overview` | `charicon` |
+| 干员联络 | `character_contact` | `charicon` |
+| 干员派驻 | `character_stationing` | `charicon` |
+| 恢复心情 | `mood_recovery` | `charicon` |
+| 大世界 | `world` | `charbattleicon` |
+| 角色详情-切换栏（游戏内「总览」） | `character_switcher` | `charroundicon` |
+
+竖卡界面请用 `roi` 框出要识别的网格、单行或单格，尽量避开相邻面板。网格定位和头像评分都只读取该 ROI 内的像素，传入全屏会搜索整张截图，不会自动缩小到列表区域。大世界和角色详情-切换栏取 ROI 与队伍栏或切换栏的交集。切换栏在 Win32 顶部、ADB 左侧；队伍栏在 Win32 左下、ADB 右上。
+
+编队、角色详情-网格、培养总览和干员派驻共用一组竖卡网格和掩膜，干员联络和恢复心情共用另一组。网格允许同尺寸卡片的间距不同。识别结果只表示干员身份，不代表该干员可选。大世界独立识别四个位置，保留变暗但可辨认的头像，不补全空位或被符号替代的头像。无人时返回空数组，识别不命中。
+
+结果按分数降序返回，每个 `detail` 包含 `char_id`、`score` 和可见范围内的 `cell_box`，以及角色表中的 `rarity`、`profession`、`char_type` 和 `weapon_type`（前瞻干员可能为 `null`）。`name` 返回多语言键 `iconRecognition.character.name.<char_id>`，不是角色表中的中文名。同一干员同时出现在「近期」和「全部」时保留两个位置。
+
+`char_ids` 使用 [recognition_characters.json](../../../../assets/data/IconRecognition/recognition_characters.json) 的顶层键，未知 ID 返回 `invalid_argument`。组件只从 `assets/resource/image/IconRecognition/char/` 下的对应子目录读取表内角色的 Sprite：切换栏使用 `icon_round_<char_id>.png`，其余界面使用 `icon_<char_id>.png`。单个角色缺少该类头像时跳过该角色；角色表无效或整类头像不可用时返回 `recognition_failed`。
+
+在 `agent/cpp-algo/source/IconRecognition/test` 下运行 `./run-tests.ps1 -Task character`，可选 `-Dataset win32` 或 `-Dataset adb`。默认使用仓库资源，`-PortraitRoot` 只覆盖头像目录。截图放在 `input/角色/<平台>/<界面>/`，例如 `input/角色/adb/角色详情-网格/001.png`。`output/<时间戳>-character/` 下的 `annotated/` 是标注图，`detail/` 是逐图结果，`report.json` 按平台和界面汇总。蓝框为搜索区域，绿色表示分数不低于 0.95，黄色表示 0.90 至 0.95（不含），橙色表示低于 0.90 的命中。统计只包含实际命中，不能据此判断漏识别率。
+
 ## Pipeline 调用
 
 Pipeline 使用 `Custom` 识别，注册名固定为 `IconRecognition`。原生 `roi` 写在 `recognition.param.roi`，组件参数写在 `recognition.param.custom_recognition_param`；不要把 `roi` 放进组件参数。

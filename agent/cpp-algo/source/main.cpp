@@ -21,6 +21,7 @@
 #include "EssenceGridScan/EssenceGridScan.h"
 #include "EssenceReward/EssenceReward.h"
 #include "IconRecognition/IconRecognitionRecognition.h"
+#include "IconRecognition/character/CharacterIconRecognition.h"
 #include "MapLocator/MapLocateAction.h"
 #include "MapNavigator/MapNavigator.h"
 #include "MapNavigator/MapNavmeshQuery.h"
@@ -154,6 +155,7 @@ int main(int argc, char** argv)
         &essence_grid);
     MaaAgentServerRegisterCustomAction("EssenceGridResetAction", essencegridscan::EssenceGrid::resetActionRun, &essence_grid);
     MaaAgentServerRegisterCustomRecognition("IconRecognition", iconrecognition::IconRecognitionRun, nullptr);
+    MaaAgentServerRegisterCustomRecognition("CharacterIconRecognition", charactericon::CharacterIconRecognitionRun, nullptr);
     MaaAgentServerRegisterCustomRecognition("MapFind", worldmap::MapFindRun, nullptr);
     MaaAgentServerRegisterCustomAction("MapNavigateAction", mapnavigator::MapNavigateActionRun, nullptr);
     MaaAgentServerRegisterCustomAction("RealTimeTaskAction", realtimetask::RealTimeTaskActionRun, nullptr);

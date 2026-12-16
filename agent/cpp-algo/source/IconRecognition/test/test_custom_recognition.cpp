@@ -9,6 +9,7 @@
 #include <vector>
 
 #include <MaaFramework/Utility/MaaBuffer.h>
+#include <MaaUtils/ImageIo.h>
 #include <MaaUtils/Logger.h>
 #include <MaaUtils/NoWarningCV.hpp>
 #include <MaaUtils/Platform.h>
@@ -17,6 +18,8 @@
 #include "../../utils.h"
 #include "IconRecognitionRecognition.h"
 #include "IconRecognizer.h"
+#include "character/CharacterIconRecognition.h"
+#include "character/PortraitCatalog.h"
 #include "detail/Attach.h"
 #include "detail/RecognitionDiagnostics.h"
 
@@ -488,6 +491,125 @@ void TestGridDiagnosticsSerializeSelectionEvidence()
     Require(grid.at("rejected_reasons").as_array().size() == 1, "grid diagnostics must preserve rejection reasons");
 }
 
+void TestCharacterPortraits()
+{
+    using namespace charactericon;
+    const auto pixels = MAA_NS::imread(MAA_NS::path(CHARACTER_ICON_TEST_IMAGE));
+    Require(!pixels.empty(), "world fixture must be readable");
+    ImageBuffer image;
+    image.set(pixels);
+    const MaaRect roi { 10, 597, 323, 75 };
+    const auto run = [&](const char* param, bool expected) {
+        StringBuffer detail;
+        MaaRect box { 101, 202, 303, 404 };
+        const auto matched = CharacterIconRecognitionRun(
+            nullptr,
+            0,
+            "CharacterTest",
+            "CharacterIconRecognition",
+            param,
+            image.get(),
+            &roi,
+            nullptr,
+            &box,
+            detail.get());
+        Require(static_cast<bool>(matched) == expected, "unexpected character recognition status");
+        RequireUntouched(box);
+        return detail.detail();
+    };
+
+    MAA_LOG_NS::Logger::get_instance().set_stdout_level(MAA_LOG_NS::level::off);
+    OnScopeLeave([]() { MAA_LOG_NS::Logger::get_instance().set_stdout_level(MAA_LOG_NS::level::error); });
+    for (const auto* param : { R"({})",
+                               R"({"view":"unknown"})",
+                               R"({"view":"world","threshold":0})",
+                               R"({"view":"world","threshold":0.5,"subpixel_threshold":0.5})",
+                               R"({"view":"world","char_ids":[1]})" }) {
+        Require(ErrorCode(run(param, false)) == "invalid_argument", "invalid character request must fail before loading portraits");
+    }
+    run(R"({"view":"world","threshold":0.5,"subpixel_threshold":0.4})", true);
+
+    // 用测试集里的第二个队伍槽位验证正式角色表和真实 Sprite，不靠同名展示文本区分男女管理员。
+    const auto result = run(R"({"view":"world","char_ids":["chr_0003_endminf"]})", true);
+    const auto& hits = result.at("$filtered").as_array();
+    Require(hits.size() == 1, "expected exactly one battle portrait");
+    const auto& hit = hits.at(0).as_object();
+    const auto& detail = hit.at("detail").as_object();
+    Require(detail.at("char_id").as_string() == "chr_0003_endminf", "must preserve the character ID");
+    Require(detail.at("name").as_string() == "iconRecognition.character.name.chr_0003_endminf", "wrong character locale key");
+    Require(detail.at("rarity").as_integer() == 6 && detail.at("profession").as_string() == "GUARD", "wrong character class");
+    Require(detail.at("char_type").as_string() == "Physical" && detail.at("weapon_type").as_string() == "Sword", "wrong character type");
+    cv::Rect box;
+    cv::Rect cell;
+    Require(iconrecognition::RectFromJson(hit.at("box"), box) && box.contains(cv::Point(125, 635)), "wrong portrait box");
+    Require(iconrecognition::RectFromJson(detail.at("cell_box"), cell) && box == cell, "wrong cell_box");
+    Require(ErrorCode(run(R"({"view":"world","char_ids":["unknown"]})", false)) == "invalid_argument", "unknown ID must fail");
+
+    const auto root = MAA_NS::path(ICON_RECOGNITION_TEST_RUNTIME) / "character-fixture";
+    Require(std::filesystem::create_directory(root), "fixture directory already exists");
+    OnScopeLeave([&]() {
+        std::error_code ec;
+        std::filesystem::remove_all(root, ec);
+    });
+    const auto table = root / "recognition_characters.json";
+    for (const auto* invalid : { "", "{", "{}", R"({"invalid":{}})" }) {
+        if (*invalid) {
+            std::ofstream(table) << invalid;
+        }
+        bool rejected = false;
+        try {
+            CharacterIconRecognizer invalid_engine(root, root);
+        }
+        catch (const std::runtime_error&) {
+            rejected = true;
+        }
+        Require(rejected, "invalid or missing catalog must fail");
+    }
+    // 不绑定真实前瞻干员，后续头像补齐时依旧能覆盖缺图与空武器类型。
+    std::ofstream(table) << R"({
+        "fixture":{"name":"Test","rarity":5,"profession":"GUARD","char_type":"Fire","weapon_type":"Sword"},
+        "preview":{"name":"Preview","rarity":6,"profession":"CASTER","char_type":"Pulse","weapon_type":null}
+    })";
+    charactericon::detail::PortraitCatalog catalog(root, root);
+    const auto& layout = charactericon::detail::GetLayout(View::TrainingOverview, Platform::Win32);
+    const cv::Rect full_card({}, layout.size);
+    bool missing = false;
+    try {
+        catalog.select(layout, {}, full_card);
+    }
+    catch (const std::runtime_error&) {
+        missing = true;
+    }
+    Require(missing, "missing assets must not be cached as an empty success");
+    const auto source = pixels(cv::Rect(16, 605, 64, 64));
+    std::filesystem::create_directory(root / "charicon");
+    cv::Mat fixture;
+    cv::resize(source, fixture, layout.size);
+    Require(MAA_NS::imwrite(root / "charicon/icon_fixture.png", fixture), "failed to write fixture portrait");
+    Require(MAA_NS::imwrite(root / "charicon/icon_chr_9999_unused.png", source), "failed to write unrelated portrait");
+    bool rejected_rectangle = false;
+    try {
+        iconrecognition::detail::DecodeBgra(root / "charicon/icon_fixture.png");
+    }
+    catch (const std::runtime_error&) {
+        rejected_rectangle = true;
+    }
+    Require(rejected_rectangle, "item loader must reject rectangular character portraits");
+    const auto portraits = catalog.select(layout, {}, full_card);
+    Require(portraits.size() == 1, "only listed and available portraits should load");
+    const auto& card = portraits.front();
+    Require(card.record.item_id == "fixture", "must not infer ID format from filenames");
+    Require(!catalog.character("preview").weapon_type, "preview weapon type must remain null");
+    const CharacterIconRecognizer engine(root, root);
+    const Request request { .view = View::TrainingOverview, .platform = Platform::Win32, .roi = full_card, .char_ids = { "preview" } };
+    Require(engine.recognize(pixels, request).empty(), "known ID without a portrait must not match");
+    const auto visible = [&](int x, int y) {
+        return card.mask.at<uchar>(y, x) != 0;
+    };
+    Require(!visible(24, 74) && visible(38, 74) && !visible(56, 74), "badge mask must keep the center only");
+    Require(visible(24, 65) && visible(56, 65), "mask must retain the face above the badges");
+}
+
 void TestRecognizerPreloadsEveryRequestedTemplateSize()
 {
     iconrecognition::IconRecognizer recognizer(MAA_NS::path(ICON_RECOGNITION_TEST_RUNTIME) / "data" / "IconRecognition");
@@ -526,6 +648,7 @@ int main()
         TestSuccessfulSingleRoiRecognitionHonorsRecheckFilters();
         TestGridDiagnosticsSerializeSelectionEvidence();
         TestRecognizerPreloadsEveryRequestedTemplateSize();
+        TestCharacterPortraits();
         std::cout << "IconRecognition custom recognition tests passed\n";
         return 0;
     }

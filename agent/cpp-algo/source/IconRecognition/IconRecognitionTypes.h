@@ -213,6 +213,11 @@ enum class ResultOrder
     Natural,
 };
 
+// 物品和角色共用匹配器。默认接受线兼顾误识别和滚动边缘的召回；提高会丢失弱匹配。
+inline constexpr double kDefaultThreshold = 0.85;
+// 仅在首轮未通过且达到此分数时尝试亚像素细化；降低会增加待复核模板和耗时。
+inline constexpr double kDefaultSubpixelThreshold = 0.60;
+
 struct RecognitionRequest
 {
     // 默认值仅作为构造占位；调用入口解析成功后必须写入实际 grid_type。
@@ -221,10 +226,8 @@ struct RecognitionRequest
     CandidateFilter candidates;
     // Custom 入口根据 MaaContext 填入的内部控制器比例；空值表示离线调用需从图像推断。
     std::optional<double> grid_scale_hint;
-    // 最终接受匹配的默认分数；调高减少误识别，调低提高弱图标召回。
-    double threshold = 0.85;
-    // 首轮分数达到该值才进行亚像素细化；调高减少计算量，调低增加细化候选。
-    double subpixel_threshold = 0.60;
+    double threshold = kDefaultThreshold;
+    double subpixel_threshold = kDefaultSubpixelThreshold;
     // 默认保留同一 item 的所有格子命中，由调用方决定是否按 item 去重。
     bool deduplicate = false;
     // 地区禁用模板只作为普通识别失败后的按需后备，默认不加载也不参与识别。

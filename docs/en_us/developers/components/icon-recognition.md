@@ -4,6 +4,50 @@
 
 Provide a Maa ROI in 1280x720 coordinates as `[x,y,width,height]`. Before capturing or recognizing a frame, move the cursor somewhere that does not cover the item grid, such as the top-left corner, and wait for the target region to settle.
 
+## Character portraits
+
+Use `CharacterIconRecognition` for characters. It does not take an item `grid_type`. The controller selects the Win32 or ADB layout at 1280×720. The screenshot and ROI determine the starting position and column count of portrait cards.
+
+For example, to search the left panel of the training overview on Win32 (use `[36, 85, 339, 533]` on ADB):
+
+```json
+{
+    "type": "Custom",
+    "param": {
+        "custom_recognition": "CharacterIconRecognition",
+        "roi": [29, 68, 355, 570],
+        "custom_recognition_param": {
+            "view": "training_overview"
+        }
+    }
+}
+```
+
+`view` is required. The optional `char_ids` array limits template candidates after grid detection. Omit it or pass an empty array to search all available portraits.
+
+As in item recognition, `threshold` is the minimum score for a match (default `0.85`), and `subpixel_threshold` is the minimum base score for subpixel refinement (default `0.60`). Both are optional and must satisfy `0 <= subpixel_threshold < threshold <= 1`.
+
+| Screen | `view` | Portrait directory |
+| --- | --- | --- |
+| Formation | `formation` | `charicon` |
+| Character details: grid | `character_grid` | `charicon` |
+| Training overview | `training_overview` | `charicon` |
+| Character contact | `character_contact` | `charicon` |
+| Character stationing | `character_stationing` | `charicon` |
+| Mood recovery | `mood_recovery` | `charicon` |
+| Overworld | `world` | `charbattleicon` |
+| Character details: switcher (Overview screen) | `character_switcher` | `charroundicon` |
+
+For portrait cards, set `roi` to the grid, row or cell to search, excluding adjacent panels where possible. Grid detection and scoring use only pixels inside that ROI. A full-screen ROI searches the entire screenshot without narrowing the search to the list. The party bar and character switcher intersect the ROI with their respective areas. The switcher runs across the top on Win32 and down the left on ADB. The party bar is at the bottom left on Win32 and the top right on ADB.
+
+Formation, character details grid, training overview, and stationing share one card grid and mask. Character contact and mood recovery share another. Cards of the same size can have different spacing. A match identifies the character but does not indicate whether the character can be selected. The party bar checks four slots independently. It retains recognizable dimmed portraits and does not infer characters for empty slots or replacement symbols. An empty party yields an empty array and no match.
+
+Results are sorted by descending score. Each `detail` contains `char_id`, `score`, the visible `cell_box`, and the catalog fields `rarity`, `profession`, `char_type`, and `weapon_type` (possibly `null` for preview characters). `name` is the locale key `iconRecognition.character.name.<char_id>`, not the Chinese name in the catalog. A character appearing in both Recent and All retains both positions.
+
+Use top-level keys from [recognition_characters.json](../../../../assets/data/IconRecognition/recognition_characters.json) in `char_ids`. Unknown IDs return `invalid_argument`. The loader reads only listed characters' sprites from the corresponding subdirectory of `assets/resource/image/IconRecognition/char/`: `icon_round_<char_id>.png` for the switcher and `icon_<char_id>.png` for other views. It skips characters missing that portrait type. An invalid catalog or an entirely unavailable portrait type returns `recognition_failed`.
+
+In `agent/cpp-algo/source/IconRecognition/test`, run `./run-tests.ps1 -Task character` with optional `-Dataset win32` or `-Dataset adb`. The runner uses repository assets by default. `-PortraitRoot` overrides only the portrait directory. Put screenshots in `input/角色/<platform>/<screen>/`, for example `input/角色/adb/角色详情-网格/001.png`. Each `output/<timestamp>-character/` contains annotated screenshots in `annotated/`, per-image results in `detail/`, and a `report.json` grouped by platform and view. Blue outlines the search area. Green marks scores at or above 0.95, yellow marks scores from 0.90 up to but excluding 0.95, and orange marks lower hits. These statistics cover hits only and do not measure recall.
+
 ## Pipeline
 
 Use the `Custom` recognition type with the fixed registration name `IconRecognition`. Put the native `roi` in `recognition.param.roi` and component fields in `recognition.param.custom_recognition_param`; do not put `roi` inside the component object.
