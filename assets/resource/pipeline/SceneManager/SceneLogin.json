@@ -157,8 +157,45 @@
             "[JumpBack]__ScenePrivateLoginMonthlyPassConfirm",
             "[JumpBack]__ScenePrivateLoginPristineMonthlyPassConfirm",
             "[JumpBack]__ScenePrivateLoginCompanionGiftConfirm",
+            "[JumpBack]__ScenePrivateConfirmCrossPlatformOrder",
             "__ScenePrivateLoginSuccess",
             "[JumpBack]__ScenePrivateLoginCloseDialog"
+        ]
+    },
+    "__ScenePrivateConfirmCrossPlatformOrder": {
+        "desc": "确认登录后的跨平台订单，等待该订单的奖励弹窗",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    {
+                        "recognition": {
+                            "type": "OCR",
+                            "param": {
+                                "roi": [
+                                    390,
+                                    330,
+                                    500,
+                                    56
+                                ],
+                                "expected": [
+                                    "来自其他平台的衍质源石订单，将自动领取其中商品"
+                                ]
+                            }
+                        }
+                    },
+                    "YellowConfirmButtonType1"
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 0,
+        "next": [
+            "SceneNoticeRewardsConfirmClick"
         ]
     },
     "__ScenePrivateLoginMaintenance": {
