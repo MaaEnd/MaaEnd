@@ -801,7 +801,9 @@
             "環境監測終端",
             "(?i)Environment\\s*Monitoring\\s*Terminal",
             "環境観測端末",
-            "환경 관측 단말기"
+            "환경 관측 단말기",
+            // @i18n-skip 完整文本 / full label: "Environment Monitoring Terminal"
+            "(?i)^Monitoring\\s*Terminal$"
         ]
     },
     "EnvironmentMonitoringInMonitoringTerminal": {
