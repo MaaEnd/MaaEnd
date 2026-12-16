@@ -2958,5 +2958,6 @@
     "resource/image/UI/Character/chr_0006_wolfgd": "ca26f0652a8f89fe585b3eb269c9b05a046bfdea8f06f947cf3a70ca11d7bb5f",
     "resource/image/UI/Character/chr_0015_lifeng": "6eeab9cc247ac1f6f279c60d9ad8458df9424a33596bf2d612f9451059ce7551",
     "resource/image/UI/Character/chr_0040_sweetpie": "052b0a9c485431151fb80f723b739030b8f9b2a10ff5d24bc66b34660a9312e0",
-    "resource/image/UI/Character/chr_0018_dapan": "1266ae9e2dd78b6aef1822ff1a51aeecc1372b1c7c08f943574f8664f3e289a4"
+    "resource/image/UI/Character/chr_0018_dapan": "1266ae9e2dd78b6aef1822ff1a51aeecc1372b1c7c08f943574f8664f3e289a4",
+    "resource/image/GiftOperator/Operators/Mimino": "978e16c6f8c11730b359f1f5dd18accf3e35ad9fdb5a219932c3e246c7ba7c82"
 }
