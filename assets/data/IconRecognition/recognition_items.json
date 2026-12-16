@@ -2030,6 +2030,17 @@
         "sortId1": -81,
         "sortId2": 41
     },
+    "item_copper_bright": {
+        "name": "辉铜",
+        "category": "产物",
+        "storageKind": "Normal",
+        "categoryType": "Product",
+        "rarity": 4,
+        "iconId": "item_copper_bright",
+        "fluidIconId": "",
+        "sortId1": -81,
+        "sortId2": 56
+    },
     "item_copper_bright_cmpt": {
         "name": "辉铜零件",
         "category": "产物",
@@ -3211,6 +3222,17 @@
         "fluidIconId": "",
         "sortId1": -65,
         "sortId2": 18
+    },
+    "item_drop_mushbug_1": {
+        "name": "菌王之尘",
+        "category": "采集材料",
+        "storageKind": "Normal",
+        "categoryType": "Doodad",
+        "rarity": 4,
+        "iconId": "item_drop_mushbug_1",
+        "fluidIconId": "",
+        "sortId1": -65,
+        "sortId2": 37
     },
     "item_drop_mushro_1": {
         "name": "异彩菌块",

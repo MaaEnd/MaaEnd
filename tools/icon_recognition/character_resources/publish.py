@@ -7,6 +7,7 @@ from typing import Any
 
 from catalog import write_catalog
 from download import DownloadJob
+from image_utils import same_image_pixels
 from localization import CHARACTER_NAME_PREFIX, update_interface_locale
 from text import clean_text
 from ui_icons.character import generate_character_icons
@@ -44,7 +45,7 @@ def publish_characters(
 ) -> None:
     for job in portraits:
         target = assets / "resource/image/IconRecognition/char" / job.icon_id
-        if target.is_file() and target.read_bytes() == job.destination.read_bytes():
+        if same_image_pixels(job.destination, target):
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(job.destination, target)
