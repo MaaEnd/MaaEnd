@@ -45,7 +45,7 @@ uv run autocollect-route
 
 打开后照常框选增减采集点，生成按钮变为 `重新生成 <路线 id>`，预览列出相对原路线新增与移除的采集点数，与起点不连通的点同样排除在外。`写入任务` 用生成的路线替换原路线：
 
-- 采集物种类不变时沿用原 id，覆盖路线文件，并重新生成任务注册（存量检查按路线坐标推导所在区域）；
+- 采集物种类不变时沿用原 id，覆盖路线文件，按新的采集点刷新登记表中的 `stock_areas`（同一片区域原先写的 `map` 保留），并重新生成任务注册；
 - 采集物种类变化时按命名规则换成新 id，删除原路线文件，在登记表中原位替换，再重新生成任务注册。
 
 生成的路线是单段结构。原路线含多段导航、`RUN` / `INTERACT` 路点、重复采集或其他节点时，确认框会列出这些不再保留的内容；仓库中其他文件（测试用例、各资源包的覆盖文件）引用了将被移除的节点时，确认框逐个列出，需同步修改。
@@ -78,7 +78,7 @@ uv run autocollect-route
 2. 与上一点相距超过 15 px（含高度折算）的采集点。现有手写路线中采集点之间直走的段最长 13.1 px，更远的段均依赖录制路点或 `NAVMESH`；
 3. 与上一点之间需要绕行（步行长度比直线多出 1 px 以上）的采集点，每一段都按真实方向实测判断。
 
-`写入任务` 新建路线文件，在路线登记表中追加该路线，再按登记表重新生成任务注册：
+`写入任务` 新建路线文件，在路线登记表中追加该路线，再按登记表重新生成任务注册。稀有路线同时写入 `stock_areas`：按采集顺序列出采集点 15 px 以内的稀有采集物区与稀有矿物区，见[稀有采集物区存量检查](#稀有采集物区存量检查)。
 
 | 文件 | 内容 |
 | --- | --- |
@@ -105,6 +105,7 @@ uv run autocollect-route generate
 | `routes[].id` | 路线 id，与路线文件名、节点前缀 `AutoCollect<id>` 一致 |
 | `routes[].region` | 地区，`ValleyIV` 或 `Wuling`，决定路线文件所在目录和所属的地区选项 |
 | `routes[].items` | 路线覆盖的产物 id；覆盖多种产物时，勾选其中任一种都会执行，一轮只执行一次 |
+| `routes[].stock_areas` | 仅稀有路线，且必须填写：路线经过的存量区域，按经过顺序排列，每项为 `{"icon": "RareCollectArea" \| "RareMineralArea", "at": [u, v]}`，区域需另开子区域地图时再加 `"map": "<子区域>"`；写空列表表示不做存量检查。常规路线不写此字段 |
 | `default_limits` | 产物的默认目标库存；未列出的稀有产物取 32，常规产物取 0（始终运行） |
 | `series_order` | 产物系列的排列顺序；产物选项排列 |
 
@@ -116,21 +117,24 @@ uv run autocollect-route generate
 
 此开关沿用原「跳过无存量的路线」的配置键 `AutoCollectSkipEmptyStock`。旧配置已开启该选项时，升级后存量为 1～6 的路线也会跳过。
 
-1. `__AutoCollect<路线 id>StockCheck` 打开路线起点传送入口所在的子区域地图，与传送时打开的是同一张；
-2. `StockFind` 用 [`MapFind`](../../docs/zh_cn/developers/components/world-map.md) 与图标 `RareCollectArea`（稀有采集物区）或 `RareMineralArea`（稀有矿物区）确认该区域图标；
-3. `StockPanelOpen` 点击找到的图标，轮询详情面板右上角的「存量/上限」或重叠图标的选择列表，超时为 5 秒。列表出现时，`StockPanelPick` 按列表项左侧的兔耳或矿石图标点选一次，再轮询面板存量，超时同为 5 秒。
-4. 同时识别到与路线对应的标题图标和置信度不低于 0.9 的不足存量读数时，`StockPanelEmpty` 尝试停用本轮的 `__AutoCollect<路线 id>Run`，仅在停用成功后才提示跳过（文案键 `task.AutoCollect.route.<路线 id>.stock_empty`）。`AutoCollectStockPanelStocked` 读到满足采集要求的存量时照常执行。
+检查哪些区域由 `routes.json` 中每条稀有路线的 `stock_areas` 声明，生成器不再从路线文件推断。路线生成器写入稀有路线时自动填写，取所选采集点 15 px 以内的区域；所选采集点 15 px 内没有任何区域时写入 `[]`（不做检查），这类路线需人工核对。手写或修改路线后需自行核对。生成时校验：
+
+- 稀有路线必须有 `stock_areas`（不检查时写 `[]`），常规路线不能有；
+- `icon` 只能是 `RareCollectArea`（稀有采集物区，对应 `collect_points.json` 中 `int_doodad_core_plant_rabbithole*` 点位）或 `RareMineralArea`（稀有矿物区，对应 `int_doodad_core_spcstone*` 点位）；
+- `at` 与 `collect_points.json` 中同类区域点位相差不超过 1 px，同一条路线内不重复；
+- 写了 `map` 的区域，`assets/resource/pipeline/Interface/` 中需有 `SceneEnterMap<地区><map>`，例如 `"map": "SwordVaultDale"` 对应 `SceneEnterMapWulingSwordVaultDale`；
+- 有区域没写 `map` 时，起点 `Start` 的 `SubTask` 只执行一个传送入口，且该入口能在 `Interface/` 中找到 `SceneEnterMap<子区域>`，否则生成报错。
+
+大地图按子区域分开平移，每张子区域地图只能拖到本子区域的边界。区域默认在路线传送所在的子区域地图上查找；区域属于另一个子区域、在传送所在的地图上拖不到时，给这片区域写 `map`。例如 `WulingIgneosite2` 从清波寨传送，它的稀有矿物区却在藏剑谷，所以写 `"map": "SwordVaultDale"`。不需要 `map` 的路线照常省略。判断方法：开启检查跑一次，日志中这片区域的 `MapFind` 出现 `the map will not pan any further` 且路线照常执行时，在游戏里确认这片区域在哪张子区域地图上能完整显示，再补上 `map`。
+
+一条路线可声明任意多片区域，任一片存量足够就执行路线，全部不足时才跳过。流程如下：
+
+1. `__AutoCollect<路线 id>StockCheck` 打开第一片区域所在的子区域地图：写了 `map` 时打开该地图，否则打开路线起点传送入口所在的子区域地图，与传送时打开的是同一张；
+2. `__AutoCollect<路线 id>StockArea<序号>` 用 [`MapFind`](../../docs/zh_cn/developers/components/world-map.md) 按声明的图标与坐标确认第 n 片区域，并记下两个锚点：`AutoCollectStockArea` 指向本节点，`AutoCollectStockAfter` 指向下一片区域，最后一片指向 `__AutoCollect<路线 id>StockSkip`。下一片区域所在的子区域地图与这一片不同时，`AutoCollectStockAfter` 改为指向 `__AutoCollect<路线 id>StockArea<序号>Map`，它先打开那张地图，再确认区域；
+3. 同类区域共用 `AutoCollectStock<图标名>Open`：点击锚点 `AutoCollectStockArea` 找到的图标，轮询详情面板右上角的「存量/上限」或重叠图标的选择列表，超时为 5 秒。列表出现时，`AutoCollectStock<图标名>Pick` 按列表项左侧的兔耳或矿石图标点选一次，再轮询面板存量，超时同为 5 秒；
+4. 同时识别到对应的标题图标和置信度不低于 0.9 的不足存量读数时，`AutoCollectStock<图标名>Low` 点击 X 关闭面板，由 `AutoCollectStockPanelGone` 用 `InMapAny` 确认已回到地图界面（5 秒内未确认时交给 `AutoCollectStockPanelLeave`，路线照常执行），等右侧面板区域静止后，再转到锚点 `AutoCollectStockAfter`，检查下一片区域；最后一片也不足时，`StockSkip` 尝试停用本轮的 `__AutoCollect<路线 id>Run`，仅在停用成功后才提示跳过（文案键 `task.AutoCollect.route.<路线 id>.stock_empty`）。`AutoCollectStockPanelStocked` 读到满足采集要求的存量时关闭面板，照常执行；
 5. `AutoCollectStockPanelClose` 同时识别到稀有采集物区或稀有矿物区的标题图标和右上角的 X 时，点击 X 关闭面板，地图保持打开供传送使用。即使存量读数超时，仍可按这两个标志关闭面板。
 
-打开区域或选择列表项的点击失败、轮询超时时，先尝试用 `AutoCollectStockPanelClose` 关闭仍能确认的详情面板。无法确认面板或关闭失败时，`AutoCollectStockPanelLeave` 交给后续传送流程处理。打不开地图或停用路线失败时，`AutoCollectStockCheckAborted` 返回调度并照常执行路线。找不到区域图标（包括被角色标记盖住）时，`StockKept` 同样返回调度并照常执行路线。
+打开区域或选择列表项的点击失败、轮询超时时，先尝试用 `AutoCollectStockPanelClose` 关闭仍能确认的详情面板。无法确认面板或关闭失败时，`AutoCollectStockPanelLeave` 交给后续传送流程处理。打不开地图或停用路线失败时，`AutoCollectStockCheckAborted` 返回调度并照常执行路线。找不到某片区域的图标（包括被角色标记盖住）时，`AutoCollectStockKept` 同样返回调度并照常执行路线。
 
-生成器按下列条件自动决定哪些路线做检查，`routes.json` 不需要额外字段：
-
-- 路线全部是稀有产物；
-- 路线的全部 `COLLECT` / `DIG` 采集点都在底图上，且都落在同一片稀有采集物区（`collect_points.json` 中 `int_doodad_core_plant_rabbithole*` 点位）或稀有矿物区（`int_doodad_core_spcstone*` 点位）15 px 以内；
-- 起点 `Start` 的 `SubTask` 只执行一个传送入口，且该入口能在 `assets/resource/pipeline/Interface/` 中找到 `SceneEnterMap<子区域>`；
-- 每段 `MapNavigateAction` 的参数只有 `path`，且路点只用生成器产出的写法：`{"action": "ZONE", "zone_id": "<区域>_Base"}`、`{"action": "NAVMESH", "target": [x, y]}`（可带 `target_deck_y`）、`[x, y]`、`[x, y, "COLLECT" | "DIG"]`（可再带一个布尔值）；起点之外没有经 `SubTask` 执行的导航。运行时支持的其他写法（单点、数字枚举、对象坐标、`map_name`、分层等）一律不做检查，不复刻运行时的解析。
-
-生成器只扫描当前路线文件，忽略顶层 `$schema` 等元数据。文件内的采集点跨越多片区域或包含分层采集点时，路线照常执行。若通过 `next` 或 `on_error` 跳到其他文件采集，生成器会漏算那部分采集点，可能把跨区路线判为单区。
-
-区域图标贴近子区域地图边缘、`MapFind` 拖不到安全区时，路线也会照常执行，例如 `WulingRedBolete1`、`WulingIgneosite2`。
+区域图标在本子区域地图上也拖不进 `MapFind` 的可点击范围时，路线照常执行，这是 `MapFind` 的限制，例如 `WulingRedBolete1`：图标在首墩地图东边界旁，比可点击范围右侧多出约 13 px。

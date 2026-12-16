@@ -36,20 +36,30 @@ HAND_WRITTEN_OPTIONS = (
     "AutoCollectTargetInventory",
     "AutoCollectSkipEmptyStock",
 )
-# 点位类型前缀 -> (MapIcons 图标名, 图标重叠时选择列表项的模板)
-STOCK_AREA_KINDS = {
-    "int_doodad_core_plant_rabbithole": ("RareCollectArea", "AutoCollect/RareCollectListEntry.png"),
-    "int_doodad_core_spcstone": ("RareMineralArea", "AutoCollect/RareMineralListEntry.png"),
+# 存量区域的 MapIcons 图标名 -> (collect_points.json 中的点位类型前缀, 图标重叠时选择列表项的模板)
+STOCK_ICONS = {
+    "RareCollectArea": ("int_doodad_core_plant_rabbithole", "AutoCollect/RareCollectListEntry.png"),
+    "RareMineralArea": ("int_doodad_core_spcstone", "AutoCollect/RareMineralListEntry.png"),
 }
+STOCK_ICON_NAMES = {"RareCollectArea": "稀有采集物区", "RareMineralArea": "稀有矿物区"}
+# 生成路线时，采集点这个距离以内的区域写入登记表
 STOCK_AREA_RADIUS = 15.0
+# 登记的区域坐标与 collect_points.json 中区域点位允许的偏差
+STOCK_AREA_MATCH_PX = 1.0
 REGION_MAPS = {"ValleyIV": "map01", "Wuling": "map02"}
-STOCK_COLLECT_ACTIONS = ("COLLECT", "DIG")
 STOCK_PANEL_COUNT_ROI = [1120, 160, 105, 40]
 STOCK_PANEL_TIMEOUT_MS = 5000
 STOCK_PANEL_RATE_LIMIT_MS = 250
 STOCK_PANEL_EXIT = ["AutoCollectStockPanelClose", "AutoCollectStockPanelLeave"]
+# 关闭详情面板后等右侧面板区域静止：确认回到地图后再等（PanelGone），无法确认时动作后等（PanelClose）
+STOCK_PANEL_FREEZE = {"time": 300, "target": [940, 45, 320, 555]}
+# 区域节点命中时记下：当前要点开的区域，以及它存量不足时接着检查的节点（下一片区域或停用路线）
+STOCK_ANCHOR_AREA = "AutoCollectStockArea"
+STOCK_ANCHOR_AFTER = "AutoCollectStockAfter"
 # 打开地图或停用路线失败时，照常执行路线并返回调度。
 STOCK_ABORTED = "AutoCollectStockCheckAborted"
+# 找不到区域图标时，照常执行路线并返回调度。
+STOCK_KEPT = "AutoCollectStockKept"
 HAND_WRITTEN_KEYS = (
     "option.AutoCollectMode.",
     "option.AutoCollectTargetInventory.description",
@@ -143,11 +153,27 @@ class Item:
 
 
 @dataclass(frozen=True)
+class StockArea:
+    """路线经过的一片稀有采集物区或稀有矿物区：地图图标名、底图坐标，以及需要另开的子区域地图。"""
+
+    icon: str
+    at: tuple[float, float]
+    # 子区域名，对应 SceneEnterMap<区域><子区域>；为空时用传送所在的子区域地图
+    map: str | None = None
+
+    @property
+    def list_entry(self) -> str:
+        return STOCK_ICONS[self.icon][1]
+
+
+@dataclass(frozen=True)
 class Route:
     id: str
     region: str
     items: tuple[Item, ...]
     number: int
+    # 登记表声明的存量区域；为空时不做存量检查
+    stock_areas: tuple[StockArea, ...] = ()
 
     @property
     def stem(self) -> str:
@@ -163,16 +189,6 @@ class Group:
     @property
     def node(self) -> str:
         return f"__AutoCollect{self.region}{self.item.key}"
-
-
-@dataclass(frozen=True)
-class StockArea:
-    """路线采的那片稀有采集物区或稀有矿物区：底图坐标、地图图标、列表项模板，以及传送前打开的子区域地图入口。"""
-
-    at: tuple[float, float]
-    icon: str
-    list_entry: str
-    scene: str
 
 
 # zmdmap 数据与 locale 是机器写出的严格 JSON，体积大，用 json 读；手写的配置按 JSONC 读
@@ -249,7 +265,69 @@ def load_items() -> dict[str, Item]:
     }
 
 
+def load_area_points() -> dict[str, list[tuple[float, float, str]]]:
+    """collect_points.json 中的稀有采集物区与稀有矿物区点位：底图 -> [(u, v, 图标名)]。"""
+    areas: dict[str, list[tuple[float, float, str]]] = {}
+    for point in read_json(COLLECT_POINTS_PATH)["points"]:
+        icon = next((icon for icon, (prefix, _) in STOCK_ICONS.items() if point["detail_id"].startswith(prefix)), None)
+        if icon is not None:
+            areas.setdefault(point["map"], []).append((point["u"], point["v"], icon))
+    return areas
+
+
+def is_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def parse_stock_areas(entry: dict[str, Any], kind: str, areas: list[tuple[float, float, str]]) -> tuple[StockArea, ...]:
+    """登记表里的 stock_areas：稀有路线必须声明（不检查时写空列表），常规路线不能声明。"""
+    route_id = entry["id"]
+    declared = entry.get("stock_areas")
+    if kind != "rare":
+        if declared is not None:
+            raise RegistryError(f"{route_id}: 常规路线不做存量检查，不应声明 stock_areas")
+        return ()
+    if not isinstance(declared, list):
+        raise RegistryError(
+            f"{route_id}: 稀有路线需声明 stock_areas，列出路线经过的稀有采集物区或稀有矿物区；不做检查时写空列表"
+        )
+    result = []
+    matched = set()
+    for area in declared:
+        if not isinstance(area, dict) or not {"icon", "at"} <= set(area) <= {"icon", "at", "map"}:
+            raise RegistryError(f"{route_id}: stock_areas 的每一项写 icon 与 at，另开子区域地图时再写 map：{area}")
+        icon, at, sub_map = area["icon"], area["at"], area.get("map")
+        if icon not in STOCK_ICONS:
+            raise RegistryError(f"{route_id}: 未知的存量区域图标 {icon}，可选 {', '.join(STOCK_ICONS)}")
+        if not isinstance(at, list) or len(at) != 2 or not all(is_number(value) for value in at):
+            raise RegistryError(f"{route_id}: 存量区域坐标应为底图坐标 [u, v]：{at}")
+        if "map" in area and not (isinstance(sub_map, str) and sub_map):
+            raise RegistryError(f"{route_id}: 存量区域的 map 应为子区域名，如 SwordVaultDale：{sub_map}")
+        point = next(
+            (point for point in areas if point[2] == icon and math.dist(point[:2], at) <= STOCK_AREA_MATCH_PX), None
+        )
+        if point is None:
+            raise RegistryError(f"{route_id}: {icon} {at} 对不上 collect_points.json 中的区域点位")
+        if point in matched:
+            raise RegistryError(f"{route_id}: stock_areas 中有重复的区域 {icon} {at}")
+        matched.add(point)
+        result.append(StockArea(icon, (at[0], at[1]), sub_map))
+    return tuple(result)
+
+
+def suggest_stock_areas(region: str, points: Iterable[tuple[float, float]]) -> list[dict[str, Any]]:
+    """采集点 STOCK_AREA_RADIUS 以内的区域，按路线先经过的顺序排列，供生成路线时写入登记表。"""
+    areas = load_area_points().get(REGION_MAPS[region], [])
+    found: dict[tuple[float, float, str], None] = {}
+    for point in points:
+        for area in areas:
+            if math.dist(area[:2], point) <= STOCK_AREA_RADIUS:
+                found.setdefault(area, None)
+    return [{"icon": icon, "at": [round(u, 2), round(v, 2)]} for u, v, icon in found]
+
+
 def load_routes(registry: dict[str, Any], items: dict[str, Item]) -> list[Route]:
+    area_points = load_area_points()
     routes = []
     for entry in registry["routes"]:
         route_id = entry["id"]
@@ -266,7 +344,9 @@ def load_routes(registry: dict[str, Any], items: dict[str, Item]) -> list[Route]
         path = route_file(entry["region"], route_id)
         if not path.is_file() or f"AutoCollect{route_id}Start" not in read_jsonc(path):
             raise RegistryError(f"{route_id}: {path.relative_to(PROJECT_ROOT)} 缺少 AutoCollect{route_id}Start")
-        routes.append(Route(route_id, entry["region"], route_items, int(match.group(1))))
+        areas = area_points.get(REGION_MAPS.get(entry["region"], ""), [])
+        stock_areas = parse_stock_areas(entry, route_items[0].kind if route_items else "common", areas)
+        routes.append(Route(route_id, entry["region"], route_items, int(match.group(1)), stock_areas))
     duplicated = [route_id for route_id, count in Counter(route.id for route in routes).items() if count > 1]
     if duplicated:
         raise RegistryError(f"路线 id 重复: {', '.join(duplicated)}")
@@ -280,76 +360,6 @@ def node_custom_action(node: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         param = action.get("param") or {}
         return param.get("custom_action", ""), param.get("custom_action_param") or {}
     return node.get("custom_action", ""), node.get("custom_action_param") or {}
-
-
-def is_number(value: Any) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
-
-
-def path_collect_points(path: Any) -> list[tuple[float, float]] | None:
-    """按白名单读取一段 path 的采集点底图坐标；出现白名单以外的写法时返回 None。
-
-    白名单即路线生成器产出的写法：{"action": "ZONE", "zone_id": "<区域>_Base"}、
-    {"action": "NAVMESH", "target": [x, y](, "target_deck_y": h)}、[x, y]、[x, y, "COLLECT" | "DIG"(, bool)]。
-    运行时还支持更多写法（单点、数字枚举、对象坐标、map_name、分层等），这里不复刻其解析，一律不做存量检查。
-    """
-    if not isinstance(path, list) or not path:
-        return None
-    zone = ""
-    points = []
-    for waypoint in path:
-        if isinstance(waypoint, dict):
-            action = waypoint.get("action")
-            if action == "ZONE" and set(waypoint) == {"action", "zone_id"}:
-                zone = waypoint["zone_id"]
-                if not isinstance(zone, str) or not zone.endswith("_Base"):
-                    return None
-            elif (
-                action == "NAVMESH"
-                and {"action", "target"} <= set(waypoint) <= {"action", "target", "target_deck_y"}
-                and isinstance(waypoint["target"], list)
-                and len(waypoint["target"]) == 2
-                and all(is_number(value) for value in waypoint["target"])
-            ):
-                pass
-            else:
-                return None
-            continue
-        if not isinstance(waypoint, list) or len(waypoint) < 2 or not all(is_number(v) for v in waypoint[:2]):
-            return None
-        tail = waypoint[2:]
-        if not tail:
-            continue
-        if tail[0] not in STOCK_COLLECT_ACTIONS or len(tail) > 2 or (len(tail) == 2 and not isinstance(tail[1], bool)):
-            return None
-        if not zone:
-            return None
-        points.append((waypoint[0], waypoint[1]))
-    return points
-
-
-def route_collect_points(route: Route) -> list[tuple[float, float]] | None:
-    """路线全部采集点的底图坐标。
-
-    以下情况返回 None，不做存量检查：起点之外另经 SubTask 执行（采集点不在本文件里）；
-    MapNavigateAction 参数不止 path，或 path 用了白名单以外的写法（见 path_collect_points）。
-    """
-    points = []
-    for name, node in read_jsonc(route_file(route.region, route.id)).items():
-        if name.startswith("$"):
-            continue
-        action, param = node_custom_action(node)
-        if action == "SubTask" and name != f"AutoCollect{route.id}Start":
-            return None
-        if action != "MapNavigateAction":
-            continue
-        if set(param) != {"path"}:
-            return None
-        segment = path_collect_points(param["path"])
-        if segment is None:
-            return None
-        points += segment
-    return points
 
 
 def teleport_scene(route: Route, scenes: dict[str, Any]) -> str | None:
@@ -369,40 +379,29 @@ def teleport_scene(route: Route, scenes: dict[str, Any]) -> str | None:
     return next((name.removeprefix("[JumpBack]") for name in names if "SceneEnterMap" in name), None)
 
 
-def load_stock_areas(routes: list[Route]) -> dict[str, StockArea]:
-    """只给「全部采集点都落在同一片稀有采集物区或稀有矿物区里」的稀有路线做存量检查，其余路线照常执行。"""
-    areas: dict[str, list[tuple[float, float, str]]] = {}
-    for point in read_json(COLLECT_POINTS_PATH)["points"]:
-        kind = next((prefix for prefix in STOCK_AREA_KINDS if point["detail_id"].startswith(prefix)), None)
-        if kind is not None:
-            areas.setdefault(point["map"], []).append((point["u"], point["v"], kind))
+def stock_scenes(routes: list[Route]) -> dict[str, tuple[str, ...]]:
+    """声明了存量区域的路线 -> 每片区域要打开的子区域地图入口；推不出或找不到入口时报错，不静默跳过检查。"""
     scenes: dict[str, Any] = {}
     for path in sorted(SCENE_INTERFACE_DIR.glob("*.json")):
         scenes.update(read_jsonc(path))
-
-    stocks = {}
+    result = {}
     for route in routes:
-        if any(item.kind != "rare" for item in route.items):
+        if not route.stock_areas:
             continue
-        points = route_collect_points(route)
-        if not points:
-            continue
-        near = {
-            area
-            for point in points
-            for area in areas.get(REGION_MAPS.get(route.region, ""), [])
-            if math.dist(area[:2], point) <= STOCK_AREA_RADIUS
-        }
-        if len(near) != 1:
-            continue
-        u, v, kind = near.pop()
-        if any(math.dist((u, v), point) > STOCK_AREA_RADIUS for point in points):
-            continue
-        scene = teleport_scene(route, scenes)
-        if scene is not None:
-            icon, list_entry = STOCK_AREA_KINDS[kind]
-            stocks[route.id] = StockArea((round(u, 2), round(v, 2)), icon, list_entry, scene)
-    return stocks
+        teleport = teleport_scene(route, scenes) if any(not area.map for area in route.stock_areas) else None
+        entries = []
+        for area in route.stock_areas:
+            scene = f"SceneEnterMap{route.region}{area.map}" if area.map else teleport
+            if scene is None:
+                raise RegistryError(
+                    f"{route.id}: 起点需只执行一个传送入口，且能在 Interface/ 中找到对应的 SceneEnterMap<子区域>；"
+                    "否则为区域写 map"
+                )
+            if scene not in scenes:
+                raise RegistryError(f"{route.id}: Interface/ 中没有子区域地图入口 {scene}")
+            entries.append(scene)
+        result[route.id] = tuple(entries)
+    return result
 
 
 def validate_series_order(series_order: list[str], items: dict[str, Item]) -> None:
@@ -438,9 +437,9 @@ def route_entry(route_id: str) -> dict[str, Any]:
     return entry
 
 
-def add_route(route_id: str, region: str, item_ids: list[str]) -> None:
+def add_route(entry: dict[str, Any]) -> None:
     registry = read_jsonc(REGISTRY_PATH)
-    registry["routes"].append({"id": route_id, "region": region, "items": item_ids})
+    registry["routes"].append(entry)
     write_json(REGISTRY_PATH, registry)
 
 
@@ -513,13 +512,13 @@ def quantity_check(expression: str) -> dict[str, Any]:
     }
 
 
-def route_entries(route: Route, stocks: dict[str, StockArea]) -> list[str]:
+def route_entries(route: Route, stocks: dict[str, tuple[str, ...]]) -> list[str]:
     """调度入口里一条路线占的位置：有存量检查时先检查，再执行。"""
     check = [f"[JumpBack]__AutoCollect{route.id}StockCheck"] if route.id in stocks else []
     return [*check, f"[JumpBack]__AutoCollect{route.id}Run"]
 
 
-def group_nodes(group: Group, stocks: dict[str, StockArea]) -> dict[str, Any]:
+def group_nodes(group: Group, stocks: dict[str, tuple[str, ...]]) -> dict[str, Any]:
     node = group.node
     name = group.item.names["zh_cn"]
     return {
@@ -605,6 +604,67 @@ def stock_panel_type_node(icon: str) -> str:
     return f"AutoCollectStockPanel{icon}"
 
 
+def stock_open_node(icon: str) -> str:
+    return f"AutoCollectStock{icon}Open"
+
+
+def stock_pick_node(icon: str) -> str:
+    return f"AutoCollectStock{icon}Pick"
+
+
+def stock_low_node(icon: str) -> str:
+    return f"AutoCollectStock{icon}Low"
+
+
+def stock_kind_nodes(icon: str) -> dict[str, Any]:
+    """同一类区域共用的点开、重叠列表点选与存量不足流程；要点开哪片区域、不足后接着做什么由锚点给出。"""
+    area = STOCK_ICON_NAMES[icon]
+    states = [stock_low_node(icon), "AutoCollectStockPanelStocked"]
+    return {
+        # 点开区域后轮询存量读数或重叠图标的选择列表，滑入期间未命中时继续识别。
+        stock_open_node(icon): {
+            "desc": f"点开锚点记下的{area}，轮询详情面板存量或重叠图标的选择列表",
+            "recognition": "DirectHit",
+            "pre_delay": 0,
+            "action": {"type": "Click", "param": {"target": f"[Anchor]{STOCK_ANCHOR_AREA}"}},
+            "post_delay": 0,
+            "timeout": STOCK_PANEL_TIMEOUT_MS,
+            "rate_limit": STOCK_PANEL_RATE_LIMIT_MS,
+            "next": [*states, stock_pick_node(icon)],
+            "on_error": STOCK_PANEL_EXIT,
+        },
+        stock_pick_node(icon): {
+            "desc": f"图标重叠时在选择列表中点选{area}",
+            "recognition": "And",
+            "all_of": [stock_panel_list_node(STOCK_ICONS[icon][1])],
+            "pre_delay": 0,
+            "action": "Click",
+            "post_delay": 0,
+            "timeout": STOCK_PANEL_TIMEOUT_MS,
+            "rate_limit": STOCK_PANEL_RATE_LIMIT_MS,
+            "next": states,
+            "on_error": STOCK_PANEL_EXIT,
+        },
+        stock_low_node(icon): {
+            "desc": f"{area}存量不足：关闭详情面板，确认关闭后再检查锚点记下的下一片区域或停用路线",
+            "recognition": "And",
+            "all_of": [
+                "AutoCollectStockPanelEmpty",
+                stock_panel_type_node(icon),
+                "CloseButtonType1",
+            ],
+            "box_index": 2,
+            "pre_delay": 0,
+            "action": "Click",
+            "post_delay": 0,
+            "timeout": STOCK_PANEL_TIMEOUT_MS,
+            "rate_limit": STOCK_PANEL_RATE_LIMIT_MS,
+            "next": ["AutoCollectStockPanelGone"],
+            "on_error": ["AutoCollectStockPanelLeave"],
+        },
+    }
+
+
 def stock_panel_shared_nodes() -> dict[str, Any]:
     """各路线共用的详情面板、重叠列表项识别与退出流程。"""
     return {
@@ -651,28 +711,48 @@ def stock_panel_shared_nodes() -> dict[str, Any]:
                     "param": {"roi": [860, 300, 140, 360], "template": [template], "threshold": 0.8},
                 },
             }
-            for _, template in STOCK_AREA_KINDS.values()
+            for _, template in STOCK_ICONS.values()
         },
+        **{name: node for icon in STOCK_ICONS for name, node in stock_kind_nodes(icon).items()},
         "AutoCollectStockPanelClose": {
             "desc": "关闭稀有采集物区 / 稀有矿物区详情面板：面板仍开着时才点右上角 X，避免误关地图",
             "recognition": "And",
             "all_of": [
                 {
                     "recognition": "Or",
-                    "any_of": [stock_panel_type_node(icon) for icon, _ in STOCK_AREA_KINDS.values()],
+                    "any_of": [stock_panel_type_node(icon) for icon in STOCK_ICONS],
                 },
                 "CloseButtonType1",
             ],
             "box_index": 1,
             "pre_delay": 0,
             "action": "Click",
-            "post_wait_freezes": 300,
+            "post_wait_freezes": STOCK_PANEL_FREEZE,
             "post_delay": 0,
             "rate_limit": 0,
             "on_error": ["AutoCollectStockPanelLeave"],
         },
+        "AutoCollectStockPanelGone": {
+            "desc": "详情面板已关闭：回到地图界面且右侧面板区域静止后，接着检查锚点记下的下一片区域或停用路线",
+            "recognition": "And",
+            "all_of": ["InMapAny"],
+            "pre_wait_freezes": STOCK_PANEL_FREEZE,
+            "pre_delay": 0,
+            "action": "DoNothing",
+            "post_delay": 0,
+            "rate_limit": 0,
+            "next": [f"[Anchor]{STOCK_ANCHOR_AFTER}", STOCK_KEPT],
+        },
         STOCK_ABORTED: {
             "desc": "存量检查：动作失败，照常执行并返回调度",
+            "recognition": "DirectHit",
+            "pre_delay": 0,
+            "action": "DoNothing",
+            "post_delay": 0,
+            "rate_limit": 0,
+        },
+        STOCK_KEPT: {
+            "desc": "存量检查：未找到区域图标，照常执行并返回调度",
             "recognition": "DirectHit",
             "pre_delay": 0,
             "action": "DoNothing",
@@ -690,106 +770,89 @@ def stock_panel_shared_nodes() -> dict[str, Any]:
     }
 
 
-def stock_nodes(route: Route, name: str, region: str, stock: StockArea) -> dict[str, Any]:
-    """传送前在区域详情面板读取存量，确认不足时停用本轮路线。"""
-    node = f"__AutoCollect{route.id}"
-    find_node = f"{node}StockFind"
-    panel_states = [f"{node}StockPanelEmpty", "AutoCollectStockPanelStocked"]
+def stock_map_node(desc: str, scene: str, area_node: str) -> dict[str, Any]:
+    """打开区域所在的子区域地图，再去大地图上确认这片区域。"""
     return {
-        f"{node}StockCheck": {
-            "desc": f"路线 {name} 存量检查：打开传送所在的子区域地图",
-            "enabled": False,
-            "max_hit": 1,
-            "recognition": "DirectHit",
-            "pre_delay": 0,
-            "action": {
-                "type": "Custom",
-                "param": {"custom_action": "SubTask", "custom_action_param": {"sub": [stock.scene]}},
-            },
-            "post_delay": 0,
-            "rate_limit": 0,
-            "next": [find_node, f"{node}StockKept"],
-            "on_error": [STOCK_ABORTED],
+        "desc": desc,
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {"custom_action": "SubTask", "custom_action_param": {"sub": [scene]}},
         },
-        find_node: {
-            "desc": f"路线 {name} 存量检查：在大地图上确认存量区域图标",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [area_node, STOCK_KEPT],
+        "on_error": [STOCK_ABORTED],
+    }
+
+
+def stock_nodes(route: Route, name: str, scenes: tuple[str, ...]) -> dict[str, Any]:
+    """传送前依次读取路线声明的各片区域存量；全部不足时停用本轮路线，任一片足够就照常执行。
+
+    第一片区域前打开它所在的子区域地图；之后某片区域换了子区域地图时，先打开那张地图再确认。
+    """
+    node = f"__AutoCollect{route.id}"
+    areas = [f"{node}StockArea{index}" for index in range(1, len(route.stock_areas) + 1)]
+    # 存量不足后接着去的节点：换了子区域地图的区域先经过打开地图的节点
+    steps = [f"{area}Map" if index and scenes[index] != scenes[index - 1] else area for index, area in enumerate(areas)]
+    skip = f"{node}StockSkip"
+    check = stock_map_node(f"路线 {name} 存量检查：打开第 1 片区域所在的子区域地图", scenes[0], areas[0])
+    nodes: dict[str, Any] = {
+        f"{node}StockCheck": {"desc": check.pop("desc"), "enabled": False, "max_hit": 1, **check},
+    }
+    for index, step in enumerate(steps):
+        if step != areas[index]:
+            nodes[step] = stock_map_node(
+                f"路线 {name} 存量检查：打开第 {index + 1} 片区域所在的子区域地图", scenes[index], areas[index]
+            )
+    for index, (area_node, area) in enumerate(zip(areas, route.stock_areas, strict=True)):
+        nodes[area_node] = {
+            "desc": f"路线 {name} 存量检查：在大地图上确认第 {index + 1} 片{STOCK_ICON_NAMES[area.icon]}",
             "recognition": {
                 "type": "Custom",
                 "param": {
                     "custom_recognition": "MapFind",
                     "custom_recognition_param": {
-                        "zone": region,
-                        "icon": stock.icon,
-                        "at": list(stock.at),
+                        "zone": route.region,
+                        "icon": area.icon,
+                        "at": list(area.at),
                         "max_attempts": 2,
                     },
                 },
             },
             "pre_delay": 0,
             "action": "DoNothing",
-            "post_delay": 0,
-            "rate_limit": 0,
-            "next": [f"{node}StockPanelOpen"],
-        },
-        # 点开区域后轮询存量读数或重叠图标的选择列表，滑入期间未命中时继续识别。
-        f"{node}StockPanelOpen": {
-            "desc": f"路线 {name} 存量检查：点开存量区域详情面板",
-            "recognition": "DirectHit",
-            "pre_delay": 0,
-            "action": {"type": "Click", "param": {"target": find_node}},
-            "post_delay": 0,
-            "timeout": STOCK_PANEL_TIMEOUT_MS,
-            "rate_limit": STOCK_PANEL_RATE_LIMIT_MS,
-            "next": [*panel_states, f"{node}StockPanelPick"],
-            "on_error": STOCK_PANEL_EXIT,
-        },
-        f"{node}StockPanelPick": {
-            "desc": f"路线 {name} 存量检查：图标重叠时在选择列表中点选存量区域",
-            "recognition": "And",
-            "all_of": [stock_panel_list_node(stock.list_entry)],
-            "pre_delay": 0,
-            "action": "Click",
-            "post_delay": 0,
-            "timeout": STOCK_PANEL_TIMEOUT_MS,
-            "rate_limit": STOCK_PANEL_RATE_LIMIT_MS,
-            "next": panel_states,
-            "on_error": STOCK_PANEL_EXIT,
-        },
-        f"{node}StockPanelEmpty": {
-            "desc": f"路线 {name} 存量检查：存量不足，停用本轮执行",
-            "recognition": "And",
-            "all_of": [
-                "AutoCollectStockPanelEmpty",
-                stock_panel_type_node(stock.icon),
-            ],
-            "pre_delay": 0,
-            "action": {
-                "type": "Custom",
-                "param": {
-                    "custom_action": "PipelineOverride",
-                    "custom_action_param": {"patch": {f"{node}Run": {"enabled": False}}},
-                },
+            "anchor": {
+                STOCK_ANCHOR_AREA: area_node,
+                STOCK_ANCHOR_AFTER: steps[index + 1] if index + 1 < len(steps) else skip,
             },
             "post_delay": 0,
             "rate_limit": 0,
-            "next": STOCK_PANEL_EXIT,
-            "on_error": [STOCK_ABORTED],
-            # 停用成功后才提示跳过；停用失败时走 on_error 照常执行，不误报
-            "focus": {"Node.Action.Succeeded": f"$task.AutoCollect.route.{route.id}.stock_empty"},
+            "next": [stock_open_node(area.icon)],
+        }
+    nodes[skip] = {
+        "desc": f"路线 {name} 存量检查：声明的区域存量都不足，停用本轮执行",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {"patch": {f"{node}Run": {"enabled": False}}},
+            },
         },
-        f"{node}StockKept": {
-            "desc": f"路线 {name} 存量检查：未找到区域图标，照常执行",
-            "recognition": "DirectHit",
-            "pre_delay": 0,
-            "action": "DoNothing",
-            "post_delay": 0,
-            "rate_limit": 0,
-        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "on_error": [STOCK_ABORTED],
+        # 停用成功后才提示跳过；停用失败时走 on_error 照常执行，不误报
+        "focus": {"Node.Action.Succeeded": f"$task.AutoCollect.route.{route.id}.stock_empty"},
     }
+    return nodes
 
 
 def dispatch_document(
-    groups: list[Group], routes: list[Route], names: dict[str, dict[str, str]], stocks: dict[str, StockArea]
+    groups: list[Group], routes: list[Route], names: dict[str, dict[str, str]], stocks: dict[str, tuple[str, ...]]
 ) -> dict[str, Any]:
     document = {
         "AutoCollectLoop": {
@@ -835,7 +898,7 @@ def dispatch_document(
     for route in routes:
         document.update(route_nodes(route, names[route.id]["zh_cn"]))
         if route.id in stocks:
-            document.update(stock_nodes(route, names[route.id]["zh_cn"], route.region, stocks[route.id]))
+            document.update(stock_nodes(route, names[route.id]["zh_cn"], stocks[route.id]))
     document.update(stock_panel_shared_nodes())
     return document
 
@@ -884,7 +947,7 @@ def update_task(
     groups: list[Group],
     rank: Callable[[Item], tuple[int, int, int]],
     default_limits: dict[str, int],
-    stocks: dict[str, StockArea],
+    stocks: dict[str, tuple[str, ...]],
 ) -> dict[str, Any]:
     generated = region_options(groups)
     options = {name: option for name, option in task["option"].items() if name in HAND_WRITTEN_OPTIONS}
@@ -933,7 +996,7 @@ def locale_texts(
     groups: list[Group],
     routes: list[Route],
     names: dict[str, dict[str, str]],
-    stocks: dict[str, StockArea],
+    stocks: dict[str, tuple[str, ...]],
 ) -> dict[str, str]:
     texts = {f"option.AutoCollect{kind.capitalize()}Items.label": KIND_LABELS[kind][locale] for kind in KINDS}
     for item in unique_items(groups):
@@ -959,7 +1022,7 @@ def generate() -> list[Path]:
     rank = item_rank(routes, series_order)
     groups = build_groups(routes, rank)
     names = route_names(routes)
-    stocks = load_stock_areas(routes)
+    stocks = stock_scenes(routes)
 
     write_json(DISPATCH_PATH, dispatch_document(groups, routes, names, stocks))
     task = update_task(read_jsonc(TASK_PATH), groups, rank, registry.get("default_limits", {}), stocks)

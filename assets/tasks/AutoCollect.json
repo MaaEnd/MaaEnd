@@ -232,10 +232,16 @@
                         "__AutoCollectWulingVitrodendra1StockCheck": {
                             "enabled": true
                         },
+                        "__AutoCollectWulingBloodcapWulingstone1StockCheck": {
+                            "enabled": true
+                        },
                         "__AutoCollectWulingCosmagaric1StockCheck": {
                             "enabled": true
                         },
                         "__AutoCollectWulingIgneosite1StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectWulingRubyBolete1StockCheck": {
                             "enabled": true
                         },
                         "__AutoCollectWulingUmbronyx1StockCheck": {
@@ -247,10 +253,16 @@
                         "__AutoCollectWulingCrimsonSpearleaf1StockCheck": {
                             "enabled": true
                         },
+                        "__AutoCollectWulingProtocolith1StockCheck": {
+                            "enabled": true
+                        },
                         "__AutoCollectWulingTalosCap1StockCheck": {
                             "enabled": true
                         },
                         "__AutoCollectWulingProtocolith2StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectWulingBloodcap1StockCheck": {
                             "enabled": true
                         },
                         "__AutoCollectWulingVitrodendra2StockCheck": {
