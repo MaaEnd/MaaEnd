@@ -1293,5 +1293,43 @@
         },
         "post_delay": 0,
         "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Mimino": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Mimino",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Mimino": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "template": [
+                    "GiftOperator/Operators/Mimino.png"
+                ],
+                "green_mask": true
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Mimino": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
     }
 }
