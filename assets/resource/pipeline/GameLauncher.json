@@ -51,6 +51,23 @@
         "pre_delay": 0,
         "post_delay": 0
     },
+    "GameLauncherLinuxEntry": {
+        "desc": "Linux 启动入口：游戏已运行时跳过启动流程",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "GameLauncherAlreadyRunning",
+            "GameLauncherMain"
+        ]
+    },
+    "GameLauncherAlreadyRunning": {
+        "desc": "Endfield.exe 已运行，跳过启动",
+        "recognition": "Custom",
+        "custom_recognition": "ProcessRunningRecognition",
+        "custom_recognition_param": {
+            "process_name": "Endfield.exe"
+        }
+    },
     "GameLauncherMain": {
         "desc": "在鹰角启动器中启动终末地；Windows 第二阶段（后台截图+后台输入）",
         "pre_delay": 0,
@@ -102,15 +119,15 @@
         "desc": "等待更新后的启动器窗口出现",
         // 实测点击更新后约 19 秒出现新主窗口，下载耗时取决于网速
         "action": "BindTarget",
+        "next": [
+            "GameLauncherSelectEndfield"
+        ],
         "win32": {
             "class_regex": "^Qt\\d+QWindowIcon$",
             // 各区服主窗口标题不同，Go 启动 pipeline 时按区服覆盖，此处为官服默认值
             "window_regex": "^鹰角启动器$"
         },
-        "bind_timeout": 600000,
-        "next": [
-            "GameLauncherSelectEndfield"
-        ]
+        "bind_timeout": 600000
     },
     "GameLauncherBlackScreenClick": {
         "desc": "DP 显示器息屏后启动器截图为黑屏，找不到左侧终末地图标时点击激活，多次点击顺带解锁屏幕",
@@ -151,7 +168,6 @@
         ],
         "template": "GameLauncher/EndfieldIcon.png",
         "green_mask": true,
-        "pre_wait_freezes": 100,
         "action": "Click",
         "next": [
             "GameLauncherEndfieldSelected"
@@ -163,9 +179,6 @@
         "all_of": [
             "GameLauncherStartGameYellow"
         ],
-        "pre_wait_freezes": 100,
-        "pre_delay": 0,
-        "post_delay": 0,
         "next": [
             "GameLauncherClickStartGame",
             "GameLauncherClickUpdateGame"
@@ -179,7 +192,7 @@
             "GameLauncherUpdateGameText"
         ],
         "box_index": 1,
-        "pre_wait_freezes": 500,
+        "pre_delay": 500,
         "action": "Click",
         // 确认弹窗打开时有滑入动画，动画中途识别会拿到偏移的按钮位置
         "post_delay": 1000,
@@ -195,7 +208,6 @@
             "GameLauncherUpdateConfirmText"
         ],
         "box_index": 1,
-        "pre_wait_freezes": 100,
         "action": "Click",
         "next": [
             "GameLauncherUpdating"
@@ -209,7 +221,8 @@
             "GameLauncherUpdatingText"
         ],
         // 更新耗时取决于补丁大小与网速，可达数十分钟，放慢识别频率
-        "rate_limit": 5000,
+        "pre_delay": 5000,
+        "post_delay": 0,
         "next": [
             "GameLauncherClickStartGame",
             "GameLauncherUpdating"
@@ -223,8 +236,9 @@
             "GameLauncherStartGameText"
         ],
         "box_index": 1,
-        "pre_wait_freezes": 500,
+        "pre_delay": 500,
         "action": "Click",
+        "post_delay": 0,
         "next": [
             "GameLauncherInGame",
             "GameLauncherDriverTipIgnore",
@@ -244,7 +258,6 @@
             "忽略并继续",
             "忽略並繼續"
         ],
-        "pre_wait_freezes": 100,
         "action": "Click",
         "next": [
             "GameLauncherInGame",
@@ -258,6 +271,14 @@
             "GameLauncherInGameText",
             "GameLauncherInGameGray"
         ]
+    },
+    "GameLauncherLoginAnnouncement": {
+        "desc": "Linux: 公告会遮挡游戏画面"
+    },
+    "GameLauncherExit": {
+        "desc": "Linux: 退出鹰角启动器",
+        "action": "Custom",
+        "custom_action": "ExitGameLauncherAction"
     },
     "GameLauncherMenuButton": {
         "desc": "右下角开始游戏按钮右侧的三横线菜单按钮",
@@ -338,9 +359,6 @@
         ],
         "connected": true,
         "count": 40000
-    },
-    "GameLauncherExit": {
-        "desc": "不写这个节点 CI 会报错"
     },
     "GameLauncherStartGameYellow": {
         "desc": "右下角开始游戏按钮的黄色底",
