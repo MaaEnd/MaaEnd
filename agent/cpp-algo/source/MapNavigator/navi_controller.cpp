@@ -35,9 +35,9 @@ std::optional<size_t> expand_route(
     ZiplineOutcome* zipline_outcome,
     const NaviParam& param,
     const NaviPosition& pos,
-    MaaContext* maa_context)
+    const std::stop_token& stop)
 {
-    if (ExpandNavmeshWaypoints(out_path, nullptr, zipline_outcome, param, pos, maa_context)) {
+    if (ExpandNavmeshWaypoints(out_path, nullptr, zipline_outcome, param, pos, stop)) {
         return 0;
     }
     const std::optional<size_t> resume = ResolveRouteResumeIndex(param.path, pos);
@@ -46,7 +46,7 @@ std::optional<size_t> expand_route(
     }
     NaviParam resumed_param = param;
     resumed_param.path.assign(param.path.begin() + static_cast<std::ptrdiff_t>(*resume), param.path.end());
-    if (!ExpandNavmeshWaypoints(out_path, nullptr, zipline_outcome, resumed_param, pos, maa_context)) {
+    if (!ExpandNavmeshWaypoints(out_path, nullptr, zipline_outcome, resumed_param, pos, stop)) {
         return std::nullopt;
     }
     const size_t resume_index = *resume;
@@ -108,7 +108,10 @@ bool navigate_with_backend(
     NaviPosition plan_pos = pos;
     plan_pos.floor_y = ResolveStartFloorHint(*param, arrival, pos, std::chrono::steady_clock::now());
     std::vector<Waypoint> expanded_path;
-    const std::optional<size_t> resume_index = expand_route(&expanded_path, zipline_outcome, *param, plan_pos, ctx);
+    const std::optional<size_t> resume_index =
+        RunStoppable(ctx, [&expanded_path, zipline_outcome, param, &plan_pos](const std::stop_token& stop) {
+            return expand_route(&expanded_path, zipline_outcome, *param, plan_pos, stop);
+        });
     if (!resume_index) {
         return false;
     }
