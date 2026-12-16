@@ -276,6 +276,14 @@
             "GameLauncherInGameGray"
         ]
     },
+    "GameLauncherLoginAnnouncement": {
+        "desc": "Linux: 公告会遮挡游戏画面"
+    },
+    "GameLauncherExit": {
+        "desc": "Linux: 退出鹰角启动器",
+        "action": "Custom",
+        "custom_action": "ExitGameLauncherAction"
+    },
     "GameLauncherMenuButton": {
         "desc": "右下角开始游戏按钮右侧的三横线菜单按钮",
         "recognition": "TemplateMatch",
@@ -355,9 +363,6 @@
         ],
         "connected": true,
         "count": 40000
-    },
-    "GameLauncherExit": {
-        "desc": "不写这个节点 CI 会报错"
     },
     "GameLauncherStartGameYellow": {
         "desc": "右下角开始游戏按钮的黄色底",
