@@ -14,6 +14,7 @@
 #include <functional>
 #include <limits>
 #include <map>
+#include <mutex>
 #include <numeric>
 #include <optional>
 #include <queue>
@@ -3410,7 +3411,13 @@ PlanScope capped(PlanScope s, double cap)
 
 bool plan_stopping(MaaContext* context)
 {
-    return context != nullptr && MaaTaskerStopping(MaaContextGetTasker(context));
+    if (context == nullptr) {
+        return false;
+    }
+    // 规划工作线程会并发走到这里，而 Agent 同时收发多个请求时可能丢回包永久卡住，须串行
+    static std::mutex mutex;
+    const std::lock_guard<std::mutex> lock(mutex);
+    return MaaTaskerStopping(MaaContextGetTasker(context));
 }
 
 uint64_t zone_rank(const RecastZoneEntry& e)
