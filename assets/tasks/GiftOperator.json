@@ -1222,6 +1222,36 @@
                             ]
                         }
                     }
+                },
+                {
+                    "name": "Mimino",
+                    "label": "$operator.Mimino",
+                    "pipeline_override": {
+                        "GiftOperatorContacSortOrder": {
+                            "enabled": false
+                        },
+                        "GiftOperatorContacSortBy": {
+                            "enabled": false
+                        },
+                        "GiftOperatorSelectOp1": {
+                            "enabled": false
+                        },
+                        "GiftOperatorSelectSpecifiedOp": {
+                            "enabled": true,
+                            "template": [
+                                "GiftOperator/Operators/Mimino.png"
+                            ]
+                        },
+                        "GiftOperatorName": {
+                            "expected": [
+                                "米米诺",
+                                "米米諾",
+                                "Mimino",
+                                "ミミノ",
+                                "미미노"
+                            ]
+                        }
+                    }
                 }
             ],
             "default_case": "Any"
