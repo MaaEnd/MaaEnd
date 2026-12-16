@@ -501,19 +501,26 @@ def preview(
         route_id = registry.next_route_id(plan["region"], item_ids)
     route_path = registry.route_file(plan["region"], route_id)
     document = route_document(route_id, plan)
-    entry: dict[str, Any] = {"id": route_id, "region": plan["region"], "items": item_ids}
+    # 沿用原 id 时也沿用原采集物顺序，路线 id 由它命名，登记表校验要求两者一致
+    entry: dict[str, Any] = {
+        "id": route_id,
+        "region": plan["region"],
+        "items": old["items"] if route_id == replace else item_ids,
+    }
     if kind == "rare":
         points = [library.points[point_id] for point_id in plan["order"]]
         entry["stock_areas"] = registry.suggest_stock_areas(plan["region"], [(p["u"], p["v"]) for p in points])
-        # 重录时沿用同一片区域手写的子区域地图
+        # 重录时沿用同一片区域手写的子区域地图：按对应的区域点位比较，手写坐标精度不同也能对上
+        areas = registry.load_area_points().get(registry.REGION_MAPS[plan["region"]], [])
         maps = {
-            (area["icon"], tuple(area["at"])): area["map"]
+            registry.match_area_point(areas, area["icon"], area["at"]): area["map"]
             for area in (old or {}).get("stock_areas", [])
             if "map" in area
         }
+        maps.pop(None, None)
         for area in entry["stock_areas"]:
-            if (key := (area["icon"], tuple(area["at"]))) in maps:
-                area["map"] = maps[key]
+            if (point := registry.match_area_point(areas, area["icon"], area["at"])) in maps:
+                area["map"] = maps[point]
 
     files = [(route_path, "覆盖" if route_id == replace else "新建")]
     removed: list[dict[str, Any]] = []

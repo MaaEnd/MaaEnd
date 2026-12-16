@@ -279,6 +279,15 @@ def is_number(value: Any) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
+def match_area_point(
+    areas: list[tuple[float, float, str]], icon: str, at: list[float]
+) -> tuple[float, float, str] | None:
+    """登记的区域坐标对应的 collect_points.json 区域点位：同类图标且相差不超过 STOCK_AREA_MATCH_PX。"""
+    return next(
+        (point for point in areas if point[2] == icon and math.dist(point[:2], at) <= STOCK_AREA_MATCH_PX), None
+    )
+
+
 def parse_stock_areas(entry: dict[str, Any], kind: str, areas: list[tuple[float, float, str]]) -> tuple[StockArea, ...]:
     """登记表里的 stock_areas：稀有路线必须声明（不检查时写空列表），常规路线不能声明。"""
     route_id = entry["id"]
@@ -303,9 +312,7 @@ def parse_stock_areas(entry: dict[str, Any], kind: str, areas: list[tuple[float,
             raise RegistryError(f"{route_id}: 存量区域坐标应为底图坐标 [u, v]：{at}")
         if "map" in area and not (isinstance(sub_map, str) and sub_map):
             raise RegistryError(f"{route_id}: 存量区域的 map 应为子区域名，如 SwordVaultDale：{sub_map}")
-        point = next(
-            (point for point in areas if point[2] == icon and math.dist(point[:2], at) <= STOCK_AREA_MATCH_PX), None
-        )
+        point = match_area_point(areas, icon, at)
         if point is None:
             raise RegistryError(f"{route_id}: {icon} {at} 对不上 collect_points.json 中的区域点位")
         if point in matched:
@@ -416,7 +423,8 @@ def validate() -> None:
     registry = read_jsonc(REGISTRY_PATH)
     items = load_items()
     validate_series_order(registry.get("series_order", []), items)
-    load_routes(registry, items)
+    # 地图入口也在写入前校验，避免改动文件后才在生成时报错
+    stock_scenes(load_routes(registry, items))
 
 
 def next_route_id(region: str, item_ids: list[str]) -> str:
