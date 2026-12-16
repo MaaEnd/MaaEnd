@@ -360,7 +360,9 @@
                     200
                 ],
                 "template": [
-                    "SceneManager/LoadingIcon.png"
+                    "SceneManager/LoadingIcon.png",
+                    // 英文客户端的加载界面显示英文 logo，与中文图标不同
+                    "SceneManager/LoadingIconEnglish.png"
                 ]
             }
         },
