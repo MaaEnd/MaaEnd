@@ -85,6 +85,7 @@ struct Result
     std::string error_code;
     std::string message;
     std::optional<iconrecognition::detail::RecognitionPerformanceDiagnostics> performance;
+    json::object grid_diagnostics;
 };
 
 class CharacterRecognizer

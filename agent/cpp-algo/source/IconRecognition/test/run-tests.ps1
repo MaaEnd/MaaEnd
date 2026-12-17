@@ -2,6 +2,9 @@ param(
     [ValidateSet("configure", "build", "quick", "manual", "character")]
     [string]$Task,
     [string]$PortraitRoot,
+    [ValidateSet("preset", "pad16", "full")]
+    [string]$CharacterRoi = "preset",
+    [string]$CharacterRoisPath = (Join-Path $PSScriptRoot "character-rois.json"),
     [Alias("h", "?")]
     [switch]$Help,
     [switch]$All,
@@ -53,7 +56,7 @@ function Show-Usage {
   ./run-tests.ps1 -Task configure
   ./run-tests.ps1 -Task build
   ./run-tests.ps1 -Task quick
-  ./run-tests.ps1 -Task character [-PortraitRoot <头像素材根目录>] [-Dataset <win32|adb>]
+  ./run-tests.ps1 -Task character [-CharacterRoi <preset|pad16|full>] [-CharacterRoisPath <路径>] [-Dataset <win32|adb>] [-Image <相对路径>]
   ./run-tests.ps1 -Task manual -All -Dataset <win32|adb> [-UseLocalExpected] [-Side full|left|right|split|all] [-Jobs <1..128>] [-Debug] [-RecognizeRegionUnavailable]
   ./run-tests.ps1 -Task manual -GridType <type> -Dataset <win32|adb> [-Image <basename>] [-UseLocalExpected] [-Side full|left|right|split|all] [-Jobs <1..128>] [-Debug] [-RecognizeRegionUnavailable]
   ./run-tests.ps1 -Task manual -Image <basename> -Dataset <win32|adb> [-UseLocalExpected] [-Jobs <1..128>] [-Debug] [-RecognizeRegionUnavailable]
@@ -64,7 +67,9 @@ function Show-Usage {
 
 Side 仅用于 transfer 和 port_storager；默认使用 full。
 manual 只叠加 test/input/<Dataset>/ 中的本地图片；显式选择本地图片时必须同时指定 GridType。
-character 使用 test/input/角色 下的截图，默认处理双端。PortraitRoot 下应有 charicon、charroundicon 和 charbattleicon。
+character 使用 test/input/角色 下的截图，默认按 character-rois.json 处理双端。
+  -CharacterRoi 可选择预设 ROI、四周扩大 16px 或全图。-CharacterRoisPath 可指定单独的 ROI 配置。
+  -PortraitRoot 可指定包含 charicon、charroundicon 和 charbattleicon 的头像素材根目录。
 Jobs 的命令行参数优先于本机配置；未配置时使用 1。
 "@
 }
@@ -438,9 +443,11 @@ switch ($Task) {
         Build-Targets -Targets @('character-runner')
         Set-TestRuntimePath
         $outputPath = Join-Path $testRoot "output/$(Get-Date -Format 'yyyyMMdd-HHmmss-fff')-character"
-        $arguments = @((Join-Path $repoRoot 'assets/data/IconRecognition'), $portraits, $inputPath, $outputPath)
-        if ($Dataset) {
-            $arguments += $Dataset.ToLowerInvariant()
+        $characterDataset = if ($Dataset) { $Dataset.ToLowerInvariant() } else { 'all' }
+        $rois = (Resolve-Path -LiteralPath $CharacterRoisPath).Path
+        $arguments = @((Join-Path $repoRoot 'assets/data/IconRecognition'), $portraits, $inputPath, $outputPath, $rois, $CharacterRoi, $characterDataset)
+        if ($Image) {
+            $arguments += $Image
         }
         & (Find-TestExecutable -Name 'character-runner') @arguments
         if ($LASTEXITCODE -ne 0) {

@@ -27,9 +27,11 @@ struct Layout
     PortraitKind kind;
     // 仅大世界和切换栏有固定轴和栏位范围。竖卡没有默认搜索区域。
     cv::Rect bar {};
+    // 竖卡的粗搜索区域。实际格点、滚动边界分别由定位结果和子布局决定。
+    cv::Rect card_search {};
     cv::Point origin {};
     double column_pitch = 0.;
-    // 候选行距按升序排列，最长行距用于确定下一排上沿的搜索起点。
+    // 候选行距按升序排列，用同一批卡框观测比较。
     std::vector<double> row_pitches;
     cv::Size size;
     CardAnchor anchor = CardAnchor::RarityStrip;

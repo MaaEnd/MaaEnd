@@ -33,7 +33,21 @@ constexpr int kDesktopRound = 64;
 
 Layout cards(Platform platform, CardAnchor anchor, double column_pitch, std::vector<double> row_pitches)
 {
+    const bool adb = platform == Platform::Adb;
     const double scale = GridScale(platform);
+    // 720p 面板粗范围包含卡片随滚动露出的区域，排除邻接的详情、说明及底部操作区。
+    cv::Rect search;
+    switch (anchor) {
+    case CardAnchor::RarityStrip:
+        search = adb ? cv::Rect(24, 70, 465, 550) : cv::Rect(20, 55, 375, 585);
+        break;
+    case CardAnchor::LightFrame:
+        search = adb ? cv::Rect(499, 130, 721, 430) : cv::Rect(520, 176, 587, 342);
+        break;
+    case CardAnchor::DarkFrame:
+        search = adb ? cv::Rect(43, 107, 829, 451) : cv::Rect(164, 156, 658, 363);
+        break;
+    }
     for (double& pitch : row_pitches) {
         pitch *= scale;
     }
@@ -44,6 +58,7 @@ Layout cards(Platform platform, CardAnchor anchor, double column_pitch, std::vec
     constexpr int kStationInset = 10;
     return Layout {
         .kind = PortraitKind::Card,
+        .card_search = search,
         .column_pitch = column_pitch * scale,
         .row_pitches = std::move(row_pitches),
         .size = anchor == CardAnchor::LightFrame ? kContactSize : standard_size,
@@ -85,7 +100,7 @@ const Layout& layout_for(GridType grid_type)
 {
     constexpr bool adb = platform == Platform::Adb;
     // 1280×720 桌面截图的列距和候选行距（px）。按跨多格的距离标定，提前取整会让末行、末列漂移。
-    // 编队实测 124px，仍在色条拟合容差内。取较小的侧栏行距，避免单条外推时把末行推到 ROI 外。
+    // 编队实测 124px，仍在色条拟合容差内。
     static const Layout kSidebar = cards(platform, CardAnchor::RarityStrip, 88., { 122.75 });
     // 帝江号选人的两种排版共用卡片，派驻的列距则包含右侧信息栏。
     static const Layout kDijiang = cards(platform, CardAnchor::LightFrame, 90.6, { 128.25, 138. });

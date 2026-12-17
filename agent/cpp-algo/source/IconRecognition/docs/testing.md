@@ -3,7 +3,7 @@
 公开测试入口位于 `agent/cpp-algo/source/IconRecognition/test/`。CMake、C++ 测试、`run-tests.ps1`、`dataset-manifest.psd1` 和 `run-tests.local.example.psd1` 随 Git 提交；以下内容只用于本机测试并被忽略：
 
 - `input/<win32|adb>/<网格类型>/*.png`：只叠加到同名数据集的临时人工测试截图；
-- `input/角色/<win32|adb>/<界面>/*.png`：运行 `./run-tests.ps1 -Task character` 时使用的双端角色截图。`character_runner.cpp` 的 `kFolders` 为每组截图提供测试 ROI，标注图和明细使用同一范围。默认读取仓库的角色表和头像，`-PortraitRoot` 只覆盖头像目录，不改变候选名单；
+- `input/角色/<win32|adb>/<界面>/*.png`：运行 `./run-tests.ps1 -Task character` 时使用的双端角色截图。`character-rois.json` 为每组截图提供默认测试 ROI，`-Task character -CharacterRoi full` 使用全屏 ROI。结果目录中的 `content-annotated/` 为每张截图标注实际使用的内容边界，`annotated/` 保留识别结果标注。默认读取仓库的角色表和头像，`-PortraitRoot` 只覆盖头像目录，不改变候选名单；
 - `input/<win32|adb>/expected.csv`：显式传入 `-UseLocalExpected` 时使用的候选校验基线；
 - `output/`：标注图、detail JSON 和报告；
 - `build/`：CMake 构建目录；

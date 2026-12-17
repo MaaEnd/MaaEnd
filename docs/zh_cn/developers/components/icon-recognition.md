@@ -41,7 +41,7 @@
 
 调用方应完整框住目标在画面中可见的部分。竖卡请贴近网格取景，尤其是干员联络、恢复心情和干员派驻。内部滚动边界用于排除游戏界面的遮挡，不会替调用方修正 ROI，也不保证返回框完全落在 ROI 内。
 
-`order_by` 默认 `score`（分数降序），`natural` 按行、列顺序返回；`reverse: true` 反转最终结果。每个 `detail` 包含 `char_id`、`score`、从 0 开始的 `row` 和 `column`、原图中的完整格框 `cell_box`，以及角色表中的 `rarity`、`profession`、`char_type` 和 `weapon_type`（前瞻干员可能为 `null`）。`name` 返回多语言键 `iconRecognition.character.name.<char_id>`，不是角色表中的中文名。同一干员同时出现在「近期」和「全部」时保留两个位置。
+`order_by` 默认 `score`（分数降序），`natural` 按行、列顺序返回；`reverse: true` 反转最终结果。每个 `detail` 包含 `char_id`、`score`、从 0 开始的 `row` 和 `column`、原图中的可见格框 `cell_box`，以及角色表中的 `rarity`、`profession`、`char_type` 和 `weapon_type`（前瞻干员可能为 `null`）。`name` 返回多语言键 `iconRecognition.character.name.<char_id>`，不是角色表中的中文名。同一干员同时出现在「近期」和「全部」时保留两个位置。切换栏的 `cell_box` 取完整格框与固定栏位矩形的交集。竖卡已确定游戏滚动内容边界时沿滚动轴取交集，单卡或单行无法确定边界时沿用完整格框。大世界按固定队伍槽位返回格框。坐标统一限制在截图范围内，框架命中 `box` 与 `cell_box` 相同。
 
 没有正式格子时返回 `grid_detection_failed`，有格子但没有命中时返回 `no_match`。这两种情况在运行时共用物品识别的自动诊断采图和页面去重；不会根据物品专用的纹理或色带规则采图。`debug: true` 额外记录各阶段耗时，不改变公开结果。
 

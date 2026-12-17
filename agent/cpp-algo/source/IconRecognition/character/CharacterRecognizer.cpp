@@ -51,7 +51,8 @@ Result CharacterRecognizer::recognize(const cv::Mat& source, const Request& requ
         result.message = "Expected a nonempty 8-bit image convertible to BGR";
         return result;
     }
-    if (request.roi.empty() || (request.roi & cv::Rect({}, image.size())) != request.roi) {
+    const cv::Rect image_bounds({}, image.size());
+    if (request.roi.empty() || (request.roi & image_bounds) != request.roi) {
         throw std::invalid_argument("invalid character ROI");
     }
     iconrecognition::detail::ValidateThresholds(request.threshold, request.subpixel_threshold);
@@ -59,17 +60,63 @@ Result CharacterRecognizer::recognize(const cv::Mat& source, const Request& requ
         catalog_->character(id);
     }
     const bool cards = layout.kind == PortraitKind::Card;
-    const auto viewport = cards ? request.roi : layout.bar & request.roi;
+    const auto panel_bounds = (cards ? layout.card_search : layout.bar) & image_bounds;
+    const auto search = panel_bounds & request.roi;
+    auto viewport = search;
+    if (cards && !search.empty()) {
+        // 裁剪可能贴住卡边。补入局部采样像素，格子仍须落在原搜索范围。
+        constexpr int kEdgeContext = 6;
+        const int margin = kEdgeContext + layout.portrait_inset;
+        viewport = (search - cv::Point(margin, margin) + cv::Size(2 * margin, 2 * margin)) & panel_bounds;
+    }
     const auto detection_started = perf ? PerformanceClock::now() : PerformanceClock::time_point {};
     detail::CharacterGrid grid;
     if (!viewport.empty()) {
         const auto panel = image(viewport);
-        grid = cards ? detail::DetectCardGrid(panel, layout, request.platform, viewport.y)
+        grid = cards ? detail::DetectCardGrid(panel, layout, request.platform, viewport.y, search - viewport.tl(), request.debug)
                      : detail::DetectBar(panel, layout, viewport.tl());
+    }
+    const auto& visible = grid.visible;
+    const bool horizontal = layout.scrollsHorizontally();
+    const bool switcher = layout.kind == PortraitKind::Round;
+    auto content_bounds = image_bounds;
+    if (switcher) {
+        // 切换栏的完整矩形已标定，包括固定轴上被屏幕边缘裁掉的部分。
+        content_bounds &= layout.bar;
+    }
+    else if (!visible.empty()) {
+        // 竖卡只标定了滚动轴的可见范围，横向保留截图边界。
+        content_bounds &= cv::Rect(0, visible.start + viewport.y, image.cols, visible.size());
     }
     if (perf) {
         perf->grid_detection_ms = ElapsedMilliseconds(detection_started);
         perf->cell_count = grid.cells.size();
+        json::array cells;
+        for (const auto& cell : grid.cells) {
+            cells.emplace_back(json::object {
+                { "row", cell.row }, { "column", cell.column }, { "box", iconrecognition::RectToJson(cell.cell_box + viewport.tl()) },
+            });
+        }
+        json::array anchors;
+        for (const auto& anchor : grid.anchors) {
+            anchors.emplace_back(json::array { anchor.x + viewport.x, anchor.y + viewport.y });
+        }
+        json::array candidate_rows;
+        for (int y : grid.candidate_rows) {
+            candidate_rows.emplace_back(y + viewport.y);
+        }
+        result.grid_diagnostics = {
+            { "candidate_rows", std::move(candidate_rows) },
+            { "anchors", std::move(anchors) },
+            { "search_box", iconrecognition::RectToJson(search) }, { "cells", std::move(cells) },
+        };
+        if (switcher || !visible.empty()) {
+            result.grid_diagnostics["content_box"] = iconrecognition::RectToJson(content_bounds);
+        }
+        if (!grid.visible.empty()) {
+            const int offset = layout.scrollsHorizontally() ? viewport.x : viewport.y;
+            result.grid_diagnostics["scroll_content"] = json::array { grid.visible.start + offset, grid.visible.end + offset };
+        }
     }
     if (grid.cells.empty()) {
         result.error_code = "grid_detection_failed";
@@ -97,8 +144,7 @@ Result CharacterRecognizer::recognize(const cv::Mat& source, const Request& requ
     auto& matches = result.matches;
     // 同一残行（横向切换栏为残列）只复制一次掩膜，避免修改目录内共享的模板。
     detail::Templates clipped;
-    const auto& visible = grid.visible;
-    const bool horizontal = layout.scrollsHorizontally();
+
     int active_index = -1;
     for (const auto& cell : grid.cells) {
         const auto& box = cell.cell_box;
@@ -145,7 +191,8 @@ Result CharacterRecognizer::recognize(const cv::Mat& source, const Request& requ
         }
         const auto assembly_started = perf ? PerformanceClock::now() : PerformanceClock::time_point {};
         const auto& id = templates[best.template_index].record.item_id;
-        matches.push_back({ id, slot, best.diagnostics.score, cell.row, cell.column, catalog_->character(id) });
+        // 匹配使用完整格框，对外只返回游戏内容区内可见的部分。
+        matches.push_back({ id, slot & content_bounds, best.diagnostics.score, cell.row, cell.column, catalog_->character(id) });
         if (perf) {
             perf->result_assembly_ms += ElapsedMilliseconds(assembly_started);
         }

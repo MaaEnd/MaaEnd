@@ -4,13 +4,13 @@
 #include <cmath>
 #include <iterator>
 #include <limits>
+#include <map>
+#include <optional>
 #include <numeric>
 #include <utility>
 
 #include "../detail/GridAnchors.h"
 #include "../detail/GridDetector.h"
-#include "../detail/GridFeatures.h"
-#include "../detail/GridGeometry.h"
 #include "../detail/RegularLattice.h"
 #include "../detail/TrustedRarity.h"
 
@@ -23,115 +23,190 @@ namespace item = iconrecognition::detail;
 using iconrecognition::detail::LatticeObservation;
 using iconrecognition::detail::ProjectRegularAxis;
 
-// 圆角会缩短横跨卡宽的色条。允许两端合计缺少 5px，再放宽易引入文字下划线。
-constexpr int kStripWidthTolerance = 5;
-// 相邻卡片的两个端点各有约 1px 取整误差，扩大范围可能将标题误当成相邻格点。
+// 实拍中相邻色带、卡框端点约有 1～2px 取整误差。
 constexpr int kPitchMargin = 2;
-// 色条受抗锯齿和圆角影响，中心相差不超过 2px 的投影视为同一行或列。
-constexpr int kStripAlignment = 2;
+constexpr int kAnchorTolerance = 3;
+constexpr int kStripWidthTolerance = 5;
 
-auto fit_strips(const std::vector<LatticeObservation>& points, int length, double pitch)
+struct CardObservation
 {
+    cv::Point origin;
+    double weight;
+};
+
+std::optional<item::RegularAxisFit> fit_axis(
+    const std::vector<CardObservation>& observations, bool horizontal, int length, double pitch)
+{
+    std::vector<LatticeObservation> points;
+    for (const auto& observation : observations) {
+        points.push_back({ double(horizontal ? observation.origin.x : observation.origin.y), observation.weight, true });
+    }
     return item::BestTrustedAxis(
-        points, cvCeil(length / pitch) + 1, { pitch - kPitchMargin, pitch + kPitchMargin }, pitch, kStripAlignment, 0.);
+        item::NormalizeObservations(points, kAnchorTolerance),
+        cvCeil(length / pitch) + 1,
+        { pitch - kPitchMargin, pitch + kPitchMargin },
+        pitch,
+        kAnchorTolerance,
+        0.);
 }
 
-// 色条或外框可能只在部分格子可见。向两侧延伸到视口边界，最后统一判断整格可见比例。
-std::vector<int> project_axis(item::RegularAxisFit fit, int length, int extent)
+bool on_axis(int position, const item::RegularAxisFit& fit)
 {
-    fit.minimum_index = cvCeil((-extent - fit.origin) / fit.pitch);
-    fit.maximum_index = cvFloor((length - fit.origin) / fit.pitch);
-    return ProjectRegularAxis(fit);
+    const double index = std::round((position - fit.origin) / fit.pitch);
+    return std::abs(position - (fit.origin + index * fit.pitch)) <= kAnchorTolerance;
 }
 
-// 上一排上沿可能已滚出视口。从下一排上沿反推上一排卡内的明暗分界，比较候选行距。
-double select_row_pitch(const cv::Mat& values, const cv::Mat& signal, int offset, const Layout& layout)
+std::vector<CardObservation> strip_observations(const cv::Mat& panel, const Layout& layout)
 {
-    const double shortest = layout.row_pitches.front();
-    // 帝江号卡片的信息区在约 84% 高度转暗。上下各取 5% 抑制文字锯齿，过宽会采到相邻区域。
-    constexpr double kFadePosition = .84;
-    constexpr double kSampleHeight = .05;
-    const int radius = cvRound(layout.size.height * kSampleHeight);
-    // 按最长行距留足上一排的取样范围，避免短行距仅因能取到样本而胜出。
-    const int first = std::max(0, cvRound(layout.row_pitches.back() - layout.size.height * kFadePosition) + radius - offset);
-    if (first >= signal.rows) {
-        return shortest;
-    }
-    cv::Point peak;
-    double strength;
-    cv::minMaxLoc(signal.rowRange(first, signal.rows), nullptr, &strength, nullptr, &peak);
-    if (strength <= 0) {
-        return shortest;
-    }
-    const int top = first + peak.y + offset;
-    const auto contrast = [&](double pitch) {
-        const int edge = top - cvRound(pitch - layout.size.height * kFadePosition);
-        if (edge < radius || edge + radius > values.rows) {
-            return -std::numeric_limits<double>::infinity();
+    // 色条中心位于头像底边下约 1px，一条色带同时提供行、列证据。
+    constexpr int kBarGap = 1;
+    std::vector<CardObservation> points;
+    for (const auto& strip : item::DetectTrustedRarityStrips(panel, layout.size.width)) {
+        const auto& box = strip.box;
+        const bool clipped = panel.cols < layout.size.width && box.width == panel.cols;
+        if (strip.can_seed_lattice && (clipped || std::abs(box.width - layout.size.width) <= kStripWidthTolerance)) {
+            points.push_back({
+                { box.x + (box.width - layout.size.width) / 2, box.y + (box.height - 1) / 2 - layout.size.height - kBarGap },
+                strip.confidence,
+            });
         }
-        return cv::mean(values.rowRange(edge - radius, edge))[0] - cv::mean(values.rowRange(edge, edge + radius))[0];
-    };
-    return std::ranges::max(layout.row_pitches, {}, contrast);
+    }
+    return points;
 }
 
-// 深底派驻卡从信息栏外框量起，帝江号选人卡从亮底上沿量起。滚动会裁掉两端，不能强求完整格框。
-std::vector<int> frame_starts(const cv::Mat& gray, bool horizontal, int extent, double pitch, const Layout& layout, double* observed_pitch)
+// 在派驻信息卡或帝江号亮底卡的局部范围内配对上沿和左沿。
+// 两条边必须围绕同一张卡，标题栏的强边缘通常只有单一方向支持。
+std::vector<CardObservation> frame_observations(
+    const cv::Mat& gray, const Layout& layout, std::optional<int> fixed_x, std::optional<int> fixed_y)
 {
-    // 720p 外框的抗锯齿带约 4px，平滑窗口过大会抹掉相邻的亮暗边界。
-    constexpr int kFrameBlur = 4;
-    // 跨过外框比较两侧亮度，间隔过大会采到卡内文字。边界取两个采样点的中点。
-    constexpr int kFrameStep = 4;
-    // 720p 下卡片上沿向内 12px 仍亮；距离过短会误取细亮条，过长则会采到头发阴影。
-    constexpr int kSustainedOffset = 12;
-    static_assert(kFrameStep < kSustainedOffset);
-    cv::Mat values;
-    cv::reduce(gray, values, horizontal ? 0 : 1, cv::REDUCE_AVG, CV_32F);
-    values = values.reshape(1, static_cast<int>(values.total()));
-    cv::blur(values, values, { 1, kFrameBlur });
-    const bool sustained = !horizontal && layout.anchor == CardAnchor::LightFrame;
-    const int count = values.rows - (sustained ? kSustainedOffset : kFrameStep);
-    cv::Mat signal = values.rowRange(kFrameStep, count + kFrameStep) - values.rowRange(0, count);
-    if (layout.anchor == CardAnchor::DarkFrame) {
-        signal *= -1;
-    }
-    else if (sustained) {
-        const cv::Mat inside = values.rowRange(kSustainedOffset, values.rows) - values.rowRange(0, count);
-        cv::min(signal, inside, signal);
-    }
-    const int offset = kFrameStep / 2 + layout.portrait_inset;
-    if (!horizontal && layout.row_pitches.size() > 1) {
-        pitch = select_row_pitch(values, signal, offset, layout);
-    }
-    cv::Point peak;
-    double strength;
-    cv::minMaxLoc(signal, nullptr, &strength, nullptr, &peak);
-    if (strength <= 0) {
-        return {};
-    }
-    std::vector<LatticeObservation> observations;
-    const int span = cvCeil(values.rows / pitch);
-    for (int i = -span; i <= span; ++i) {
-        const int center = peak.y + cvRound(i * pitch);
-        const int begin = std::max(0, center - kPitchMargin);
-        const int stop = std::min(count, center + kPitchMargin + 1);
-        if (begin < stop) {
-            cv::Point local;
-            double value;
-            cv::minMaxLoc(signal.rowRange(begin, stop), nullptr, &value, nullptr, &local);
-            if (value > 0) {
-                observations.push_back({ double(begin + local.y + offset), value, true });
+    const bool dark = layout.anchor == CardAnchor::DarkFrame;
+    const int inset = layout.portrait_inset;
+    constexpr int kEdgeBand = 3;
+    constexpr int kMinimumEdgeContrast = 12;
+    constexpr int kPeakRadius = 5;
+    const bool unsigned_edges = layout.anchor == CardAnchor::RarityStrip;
+    const int top_width = dark && !fixed_x ? cvRound(layout.column_pitch * .65) : cvRound(layout.size.width * .65);
+    const int edge_height = cvRound(layout.size.height * (dark ? .55 : .30));
+    const int inside_top = cvRound(layout.size.height * .09);
+    const int corner = cvRound(layout.size.width * .10);
+    cv::Mat integral;
+    cv::integral(gray, integral, CV_32S);
+    const auto mean = [&](int x, int y, int w, int h) {
+        const int* top = integral.ptr<int>(y);
+        const int* bottom = integral.ptr<int>(y + h);
+        return double(bottom[x + w] - bottom[x] - top[x + w] + top[x]) / (w * h);
+    };
+    cv::Mat score = cv::Mat::zeros(gray.size(), CV_32F);
+    // 对贴着头像的单行或单列，已定位的紧凑轴可能没有边框外像素，只在另一轴采边。
+    const int x_begin = fixed_x ? std::max(0, *fixed_x - inset) : kEdgeBand;
+    const int x_end = fixed_x ? x_begin + 1 : gray.cols - (fixed_y ? kEdgeBand : corner + top_width) + 1;
+    const int y_begin = fixed_y.value_or(kEdgeBand);
+    const int y_end = fixed_y ? *fixed_y + 1 : gray.rows - corner - edge_height + 1;
+    for (int y = y_begin; y < y_end; ++y) {
+        float* row = score.ptr<float>(y);
+        for (int x = x_begin; x < x_end; ++x) {
+            double side = 0.;
+            double upper = 0.;
+            const bool can_sample_side = x >= kEdgeBand && x + kEdgeBand <= gray.cols;
+            if (can_sample_side) {
+                const double left = mean(x, y + corner, kEdgeBand, edge_height) - mean(x - kEdgeBand, y + corner, kEdgeBand, edge_height);
+                side = unsigned_edges ? std::abs(left) : dark ? -left : left;
+            }
+            if (!fixed_y) {
+                const double before = mean(x + corner, y - kEdgeBand, top_width, kEdgeBand);
+                const double top = mean(x + corner, y, top_width, kEdgeBand) - before;
+                // 亮底卡上沿往内仍是亮底。卡内横线通常在几像素内转暗。
+                upper = unsigned_edges ? std::abs(top)
+                                       : dark ? -top : std::min(top, mean(x + corner, y + inside_top, top_width, kEdgeBand) - before);
+            }
+            if (!can_sample_side) {
+                side = upper;
+            }
+            if (fixed_y) {
+                upper = side;
+            }
+            if (side >= kMinimumEdgeContrast && upper >= kMinimumEdgeContrast) {
+                row[x] = static_cast<float>(std::sqrt(side * upper));
             }
         }
     }
-    if (auto fit = item::FitRegularAxis(observations, span + 1, { pitch - kPitchMargin, pitch + kPitchMargin }, pitch)) {
-        // 单个上沿也可以定格，但不能把按候选间距外推的相邻行当作多行证据。
-        if (observed_pitch && fit->direct_indices.size() >= 2) {
-            *observed_pitch = pitch;
+    const auto kernel = cv::getStructuringElement(cv::MORPH_RECT, { 2 * kPeakRadius + 1, 2 * kPeakRadius + 1 });
+    cv::Mat maximum;
+    cv::dilate(score, maximum, kernel);
+    std::vector<CardObservation> points;
+    for (int y = y_begin; y < y_end; ++y) {
+        const auto* row = score.ptr<float>(y);
+        const auto* maxima = maximum.ptr<float>(y);
+        for (int x = x_begin; x < x_end; ++x) {
+            if (row[x] > 0 && row[x] == maxima[x]) {
+                points.push_back({ { fixed_x.value_or(x + inset), fixed_y.value_or(y + inset) }, row[x] });
+            }
         }
-        return project_axis(*fit, values.rows, extent);
     }
-    // 稀疏列表中空白行的弱响应可能与主边框不在同一相位，不能据此丢掉已观测到的外框。
-    return project_axis({ .origin = double(peak.y + offset), .pitch = pitch, .direct_indices = {} }, values.rows, extent);
+    std::ranges::sort(points, std::greater {}, &CardObservation::weight);
+    // 每个面板远少于 96 个槽。保留局部峰的余量，同时限制相位候选数量。
+    constexpr size_t kMaximumFramePeaks = 96;
+    if (points.size() > kMaximumFramePeaks) {
+        points.resize(kMaximumFramePeaks);
+    }
+    return points;
+}
+
+struct FrameFit
+{
+    std::vector<CardObservation> observations;
+    double confirmed_pitch = 0.;
+};
+
+cv::Range frame_rows(const Layout& layout, Platform platform, double observed_pitch, int offset_y);
+
+FrameFit best_frame(
+    const std::vector<CardObservation>& observations, const Layout& layout, Platform platform, int offset_y)
+{
+    FrameFit result;
+    double best = 0.;
+    for (double pitch : layout.row_pitches) {
+        const auto content = frame_rows(layout, platform, pitch, offset_y);
+        for (const auto& seed : observations) {
+            std::map<std::pair<int, int>, CardObservation> slots;
+            for (const auto& point : observations) {
+                if (point.origin.y < content.start - kAnchorTolerance || point.origin.y >= content.end) {
+                    continue;
+                }
+                const auto delta = point.origin - seed.origin;
+                const int column = cvRound(delta.x / layout.column_pitch);
+                const int row = cvRound(delta.y / pitch);
+                if (std::abs(delta.x - column * layout.column_pitch) <= kAnchorTolerance
+                    && std::abs(delta.y - row * pitch) <= kAnchorTolerance) {
+                    // 候选按分数降序排列，同一格只取一个局部边框峰。
+                    slots.try_emplace({ column, row }, point);
+                }
+            }
+            // 只累加与种子连通的格点，远处偶然同相位的 UI 不会扩大网格。
+            std::vector<std::pair<int, int>> pending { { 0, 0 } };
+            std::vector<CardObservation> component;
+            double score = 0.;
+            bool adjacent_rows = false;
+            while (!pending.empty()) {
+                const auto [column, row] = pending.back();
+                pending.pop_back();
+                const auto found = slots.find({ column, row });
+                if (found == slots.end()) {
+                    continue;
+                }
+                score += found->second.weight;
+                component.push_back(found->second);
+                slots.erase(found);
+                adjacent_rows |= slots.contains({ column, row - 1 }) || slots.contains({ column, row + 1 });
+                pending.insert(pending.end(), { { column - 1, row }, { column + 1, row }, { column, row - 1 }, { column, row + 1 } });
+            }
+            if (score > best) {
+                best = score;
+                result = { std::move(component), adjacent_rows ? pitch : 0. };
+            }
+        }
+    }
+    return result;
 }
 
 // 只剩一格时没有相邻格距可用。多出的背景通常比头像平滑，用沿边纹理总量定位卡片。
@@ -164,46 +239,6 @@ int single_start(const cv::Mat& gray, bool horizontal, int extent, CardAnchor an
     return peak.x;
 }
 
-std::vector<int> edge_axis(const cv::Mat& gray, bool horizontal, const Layout& layout, double* observed_pitch = nullptr)
-{
-    const int length = horizontal ? gray.cols : gray.rows;
-    const int extent = horizontal ? layout.size.width : layout.size.height;
-    const double pitch = horizontal ? layout.column_pitch : layout.row_pitches.front();
-    if (length <= pitch) {
-        return { single_start(gray, horizontal, extent, layout.anchor) };
-    }
-    if (layout.anchor != CardAnchor::RarityStrip) {
-        auto starts = frame_starts(gray, horizontal, extent, pitch, layout, observed_pitch);
-        if (!starts.empty()) {
-            return starts;
-        }
-    }
-    // ROI 可能只露出第一格和末格的一部分。以竖向纹理的变化测列间隙，横向纹理的变化测行间隙。
-    cv::Mat diff;
-    if (horizontal) {
-        cv::absdiff(gray.rowRange(1, gray.rows), gray.rowRange(0, gray.rows - 1), diff);
-    }
-    else {
-        cv::absdiff(gray.colRange(1, gray.cols), gray.colRange(0, gray.cols - 1), diff);
-    }
-    diff.convertTo(diff, CV_32F);
-    auto texture = item::RobustProjection(diff, horizontal);
-    // 双边框拟合以格子的右侧或下侧边界为终点。
-    texture.resize(length + 1, 0);
-    std::vector<float> edges(texture.size()), directions(texture.size());
-    std::adjacent_difference(texture.begin(), texture.end(), directions.begin());
-    std::ranges::transform(directions, edges.begin(), [](float v) { return std::abs(v); });
-    const std::pair<int, int> range { cvCeil(pitch - kPitchMargin), cvFloor(pitch + kPitchMargin) };
-    auto fit = item::FitSubpixelAxis(edges, directions, texture, std::vector<float>(edges.size()), extent, cvRound(pitch), range, 1);
-    // 双边框拟合只能定位完整格，按格距补出两端可能被裁切的相邻格。
-    auto& starts = fit.integer_starts;
-    if (!starts.empty()) {
-        starts.insert(starts.begin(), starts.front() - cvRound(pitch));
-        starts.push_back(starts.back() + cvRound(pitch));
-    }
-    return std::move(fit.integer_starts);
-}
-
 // 切换栏沿一个轴滚动。将相邻像素的变化量按格距折叠，取纹理重心为格心。
 // 只剩一个图标时也不依赖第二个相邻格；两端被裁掉的格子由同一相位投影。
 int switcher_center(const cv::Mat& panel, double pitch)
@@ -233,116 +268,9 @@ int switcher_center(const cv::Mat& panel, double pitch)
     return center;
 }
 
-// 培养总览「全部」首行的色条可能在视口外。比较普通行距到跨组行距之间的亮度跳变，找卡片上沿。
-int next_row(const cv::Mat& panel, int predicted, int card_height)
-{
-    // 720p 下标题额外占桌面 32px、移动端 40px。向下搜得更远会误取角色详情卡内的亮边。
-    constexpr int kTitleHeight = 32;
-    const int grouped = predicted + cvRound(double(kTitleHeight) * card_height / kCardHeight);
-    // 上沿有抗锯齿，比较紧邻边界的上下两段均值；取样太宽会混入标题或头像。
-    constexpr int kRowSampleHeight = 4;
-    const int first = std::max(predicted - kPitchMargin, kRowSampleHeight);
-    const int last = std::min(grouped + kPitchMargin, panel.rows - kRowSampleHeight);
-    if (last < grouped - kPitchMargin || last < first) {
-        return predicted;
-    }
-    cv::Mat gray, rows;
-    cv::cvtColor(panel.rowRange(first - kRowSampleHeight, last + kRowSampleHeight), gray, cv::COLOR_BGR2GRAY);
-    cv::reduce(gray, rows, 1, cv::REDUCE_AVG, CV_32F);
-    cv::blur(rows, rows, { 1, kRowSampleHeight }, { 0, 0 });
-    const int count = last - first + 1;
-    const cv::Mat signal = rows.rowRange(kRowSampleHeight, kRowSampleHeight + count) - rows.rowRange(0, count);
-    cv::Point peak;
-    double strength;
-    cv::minMaxLoc(signal, nullptr, &strength, nullptr, &peak);
-    const int top = first + peak.y;
-    return strength > 0 && top >= grouped - kPitchMargin ? top : predicted;
-}
-
-// 同物品的可信色条网格：横纵轴必须至少由同一条色条同时支持，不能拼接不相关的两组观测。
-bool strip_axes(const cv::Mat& panel, const Layout& layout, std::vector<int>& columns, std::vector<int>& rows, std::vector<int>& gaps)
-{
-    const auto size = layout.size;
-    // 色条中心在头像底边下约 1px，增大会将整行向上偏移。
-    constexpr int kBarGap = 1;
-    std::vector<LatticeObservation> xs, ys;
-    for (const auto& strip : item::DetectTrustedRarityStrips(panel, size.width)) {
-        const auto& box = strip.box;
-        // 单列 ROI 可截短色条，但不改变其行高。条带横跨整个窄 ROI 时按可见边界量起点。
-        const bool clipped = panel.cols < size.width && box.width == panel.cols;
-        if (strip.can_seed_lattice && (clipped || std::abs(box.width - size.width) <= kStripWidthTolerance)) {
-            const int x = box.x + (box.width - size.width) / 2;
-            xs.push_back({ double(x), strip.confidence, true });
-            ys.push_back({ double(box.y + (box.height - 1) / 2 - size.height - kBarGap), strip.confidence, true });
-        }
-    }
-    const auto x_fit = fit_strips(item::NormalizeObservations(xs, kStripAlignment), panel.cols, layout.column_pitch);
-    if (!x_fit) {
-        return false;
-    }
-    columns = project_axis(*x_fit, panel.cols, size.width);
-    std::vector<LatticeObservation> aligned;
-    for (size_t i = 0; i < xs.size(); ++i) {
-        if (std::ranges::any_of(columns, [&](int x) { return std::abs(x - xs[i].position) <= kStripAlignment; })) {
-            aligned.push_back(ys[i]);
-        }
-    }
-    aligned = item::NormalizeObservations(aligned, kStripAlignment);
-    if (aligned.empty()) {
-        return false;
-    }
-    // 优先按色条间距划分「近期」和「全部」。只有色条都在同一组时才需检查外推行是否跨组。
-    const double pitch = layout.row_pitches.front();
-    // 单行或单列不能靠外推格判定界面。只保留两侧都观测到色条的相邻列缝。
-    if (aligned.back().position - aligned.front().position >= pitch - kPitchMargin) {
-        const auto& indices = x_fit->direct_indices;
-        for (size_t i = 1; i < indices.size(); ++i) {
-            if (indices[i] == indices[i - 1] + 1) {
-                const int left = cvRound(x_fit->origin + indices[i - 1] * x_fit->pitch) + size.width;
-                const int right = cvRound(x_fit->origin + indices[i] * x_fit->pitch);
-                if (left >= 0 && left < right && right <= panel.cols) {
-                    gaps.push_back(std::midpoint(left, right));
-                }
-            }
-        }
-    }
-    auto first = aligned.begin();
-    for (auto it = first; it != aligned.end(); ++it) {
-        const auto after = std::next(it);
-        if (after != aligned.end()) {
-            const double gap = after->position - it->position;
-            // 漏掉一行色条仍接近两倍行距，编队的每行取整误差也会累积。
-            if (gap <= cvCeil(pitch + kPitchMargin) || gap >= 2 * (pitch - kPitchMargin)) {
-                continue;
-            }
-        }
-        if (const auto axis = fit_strips({ first, after }, panel.rows, pitch)) {
-            if (first == aligned.begin() && after == aligned.end()) {
-                rows = project_axis(*axis, panel.rows, size.height);
-                const auto next = std::ranges::upper_bound(rows, aligned.back().position + kPitchMargin);
-                if (next != rows.end()) {
-                    const int shift = next_row(panel, *next, size.height) - *next;
-                    for (auto row = next; row != rows.end(); ++row) {
-                        *row += shift;
-                    }
-                }
-                return !rows.empty();
-            }
-            const auto group = ProjectRegularAxis(*axis);
-            rows.insert(rows.end(), group.begin(), group.end());
-        }
-        first = after;
-    }
-    if (!rows.empty()) {
-        rows.insert(rows.begin(), rows.front() - cvRound(pitch));
-        rows.push_back(rows.back() + cvRound(pitch));
-    }
-    return !rows.empty();
-}
-
 using item::GridCell;
 
-cv::Range sidebar_rows(const cv::Mat& panel, const std::vector<int>& gaps, Platform platform, int offset_y)
+cv::Range sidebar_rows(const cv::Mat& panel, const std::vector<int>& gaps, Platform platform, int offset_y, bool& grouped)
 {
     // 720p 滚动截图的实际截断位置，编队和详情取交集。放宽会把面板上的文字算进残卡。
     const bool adb = platform == Platform::Adb;
@@ -369,14 +297,12 @@ cv::Range sidebar_rows(const cv::Mat& panel, const std::vector<int>& gaps, Platf
         }
     }
     // 上中位数小于阈值等价于过半样本小于阈值，无需保存和排序样本。
-    return 2 * dark > static_cast<int>(gaps.size()) * kSamplesPerGap ? growth : standard;
+    grouped = 2 * dark > static_cast<int>(gaps.size()) * kSamplesPerGap;
+    return grouped ? growth : standard;
 }
 
 cv::Range frame_rows(const Layout& layout, Platform platform, double observed_pitch, int offset_y)
 {
-    if (observed_pitch == 0.) {
-        return {};
-    }
     // 720p 滚动截图中卡片实际露出的首行和末行后一像素。外扩会混入面板，内缩会多裁残卡。
     const bool adb = platform == Platform::Adb;
     const cv::Range kStationingRows = adb ? cv::Range(107, 558) : cv::Range(158, 519);
@@ -384,6 +310,9 @@ cv::Range frame_rows(const Layout& layout, Platform platform, double observed_pi
     const cv::Range kMoodRows = adb ? cv::Range(211, 557) : cv::Range(241, 517);
     if (layout.anchor == CardAnchor::DarkFrame) {
         return kStationingRows - offset_y;
+    }
+    if (observed_pitch == 0.) {
+        return {};
     }
     // 行距来自当前平台已有的候选表。联络的间距小于恢复心情，不按 ROI 位置区分。
     return (observed_pitch == layout.row_pitches.front() ? kContactRows : kMoodRows) - offset_y;
@@ -435,33 +364,289 @@ CharacterGrid visible_cells(
             cell.column -= first_column;
         }
     }
-    return { std::move(cells), visible };
+    return { .cells = std::move(cells), .visible = visible, .anchors = {}, .candidate_rows = {} };
+}
+
+// 对缺色条或上沿被裁掉的格子，沿可见卡片两侧采样内外对比。派驻使用信息卡左边界，
+// 头像右侧紧贴同一张信息卡，不能按普通竖卡判断。
+bool has_card_sides(const cv::Mat& gray, const cv::Rect& box, const Layout& layout, cv::Range content, bool isolated = false)
+{
+    constexpr int kEdgeBand = 3;
+    constexpr int kSampleInset = 1;
+    constexpr int kSampleStep = 4;
+    constexpr double kMinimumBoundaryContrast = 18.;
+    const auto visible = (content.empty() ? cv::Range(0, gray.rows) : content & cv::Range(0, gray.rows))
+                         & cv::Range(box.y, box.br().y);
+    if (visible.size() < box.height / 3) {
+        return false;
+    }
+    const auto contrast = [&](int x, bool left) -> std::optional<double> {
+        if (x - kEdgeBand - kSampleInset < 0 || x + kEdgeBand + kSampleInset > gray.cols) {
+            return std::nullopt;
+        }
+        double total = 0.;
+        int count = 0;
+        for (int y = visible.start + kSampleStep; y < visible.end - kSampleStep; y += kSampleStep) {
+            const auto* row = gray.ptr<unsigned char>(y);
+            int delta = 0;
+            for (int i = 0; i < kEdgeBand; ++i) {
+                delta += row[x + kSampleInset + i] - row[x - kSampleInset - 1 - i];
+            }
+            total += layout.anchor == CardAnchor::DarkFrame ? (left ? -delta : delta) : std::abs(delta);
+            ++count;
+        }
+        return count ? total / (count * kEdgeBand) : 0.;
+    };
+    const auto left = contrast(box.x - layout.portrait_inset, true);
+    if (layout.anchor == CardAnchor::DarkFrame) {
+        if (left.value_or(0.) < kMinimumBoundaryContrast || !isolated) {
+            return left.value_or(0.) >= kMinimumBoundaryContrast;
+        }
+        // 派驻头像旁是同一张信息卡。孤立候选必须还能找到整张信息卡的右侧外沿。
+        const int end = box.x - 2 * layout.portrait_inset + cvRound(layout.column_pitch);
+        for (int offset : { 0, -2, 2, -4, 4 }) {
+            if (contrast(end + offset, false).value_or(0.) >= kMinimumBoundaryContrast) {
+                return true;
+            }
+        }
+        return false;
+    }
+    auto right = contrast(box.br().x, false);
+    if (layout.anchor == CardAnchor::LightFrame) {
+        // ADB 亮底卡的右框线比模板画布内缩约 4px，靠边残卡仍须在连续侧边上给出支持。
+        constexpr int kInwardFrameTolerance = 4;
+        for (int inset = 1; inset <= kInwardFrameTolerance; ++inset) {
+            const auto inside = contrast(box.br().x - inset, false);
+            if (inside && (!right || *inside > *right)) {
+                right = inside;
+            }
+        }
+    }
+    if (isolated) {
+        return left.value_or(0.) >= kMinimumBoundaryContrast && right.value_or(0.) >= kMinimumBoundaryContrast;
+    }
+    if (!left || !right) {
+        return left.value_or(right.value_or(0.)) >= kMinimumBoundaryContrast;
+    }
+    // 相邻两张亮底卡之间的窄缝会压低某一侧的对比，允许一侧较弱，但保留双侧证据。
+    constexpr double kMinimumWeakSideContrast = 8.;
+    return std::min(*left, *right) >= kMinimumWeakSideContrast && (*left + *right) / 2 >= kMinimumBoundaryContrast;
+}
+
+bool has_card_top(const cv::Mat& gray, const cv::Rect& box)
+{
+    // 完整相邻行在预测位置还必须有上沿，避免只有列缝延续就生成新行。
+    constexpr int kBand = 4;
+    constexpr double kMinimumTopContrast = 10.;
+    const auto sample = cv::Rect(box.x + box.width / 5, box.y - kBand, box.width * 3 / 5, 2 * kBand);
+    if ((sample & cv::Rect({}, gray.size())) != sample) {
+        return false;
+    }
+    const auto band = gray(sample);
+    return std::abs(cv::mean(band.rowRange(0, kBand))[0] - cv::mean(band.rowRange(kBand, 2 * kBand))[0]) >= kMinimumTopContrast;
 }
 
 } // namespace
 
-CharacterGrid DetectCardGrid(const cv::Mat& panel, const Layout& layout, Platform platform, int offset_y)
+CharacterGrid DetectCardGrid(
+    const cv::Mat& panel, const Layout& layout, Platform platform, int offset_y, const cv::Rect& request, bool debug)
 {
-    // 行、列差分至少各需要两个相邻像素。
     if (panel.cols < 2 || panel.rows < 2) {
         return {};
     }
-    std::vector<int> columns, rows, gaps;
-    cv::Range visible_rows;
-    if (layout.anchor == CardAnchor::RarityStrip && strip_axes(panel, layout, columns, rows, gaps)) {
+    cv::Mat gray;
+    cv::cvtColor(panel, gray, cv::COLOR_BGR2GRAY);
+    const bool sidebar = layout.anchor == CardAnchor::RarityStrip;
+    const auto requested = gray(request);
+    const bool tight_x = request.width >= layout.size.width && request.width <= layout.column_pitch;
+    const bool tight_y = request.height >= layout.size.height && request.height <= layout.row_pitches.front();
+    if (tight_x && tight_y) {
+        // 单个完整头像的 ROI 经常贴着卡边，无法同时采到框线外侧；只允许在紧凑 ROI 建立单格。
+        cv::Scalar mean, deviation;
+        cv::meanStdDev(requested, mean, deviation);
+        constexpr int kMinimumSingleCardDeviation = 12;
+        if (deviation[0] >= kMinimumSingleCardDeviation) {
+            return visible_cells(panel.size(), layout,
+                { request.x + single_start(requested, true, layout.size.width, layout.anchor) },
+                { request.y + single_start(requested, false, layout.size.height, layout.anchor) });
+        }
+    }
+    auto observations = sidebar ? strip_observations(panel, layout) : std::vector<CardObservation> {};
+    const bool compact = tight_x != tight_y;
+    if ((!sidebar || observations.empty()) && !(tight_x && tight_y)) {
+        const auto x = tight_x ? std::optional(request.x + single_start(requested, true, layout.size.width, layout.anchor)) : std::nullopt;
+        const auto y = tight_y ? std::optional(request.y + single_start(requested, false, layout.size.height, layout.anchor)) : std::nullopt;
+        if (!sidebar || compact) {
+            observations = frame_observations(gray, layout, x, y);
+        }
+    }
+    double observed_pitch = 0.;
+    if (!sidebar) {
+        auto fit = best_frame(observations, layout, platform, offset_y);
+        observations = std::move(fit.observations);
+        observed_pitch = fit.confirmed_pitch;
+    }
+    const auto x_fit = fit_axis(observations, true, panel.cols, layout.column_pitch);
+    if (!x_fit) {
+        return {};
+    }
+    std::erase_if(observations, [&](const auto& point) { return !on_axis(point.origin.x, *x_fit); });
+    const auto columns = ProjectRegularAxis(*x_fit);
+    if (columns.empty() || observations.empty()) {
+        return {};
+    }
+    double pitch = observed_pitch > 0. ? observed_pitch : layout.row_pitches.front();
+    double leading_pitch = pitch;
+    std::vector<int> rows;
+    cv::Range content;
+    bool grouped = false;
+    bool observed_group_break = false;
+    if (sidebar) {
+        std::vector<int> gaps;
+        for (size_t i = 1; i < columns.size(); ++i) {
+            const int left = columns[i - 1] + layout.size.width;
+            if (left >= 0 && left < columns[i] && columns[i] < panel.cols) {
+                gaps.push_back(std::midpoint(left, columns[i]));
+            }
+        }
         if (!gaps.empty()) {
-            visible_rows = sidebar_rows(panel, gaps, platform, offset_y);
+            content = sidebar_rows(panel, gaps, platform, offset_y, grouped);
+        }
+        // 每个分组独立拟合纵轴。不能把跨标题的间距当成缺失行填掉。
+        std::ranges::sort(observations, {}, [](const auto& point) { return point.origin.y; });
+        auto first = observations.begin();
+        while (first != observations.end()) {
+            auto last = std::next(first);
+            while (last != observations.end()) {
+                const int delta = last->origin.y - std::prev(last)->origin.y;
+                const double nominal_pitch = layout.row_pitches.front();
+                const double steps = std::round(delta / nominal_pitch);
+                if (std::abs(delta - steps * nominal_pitch) > kAnchorTolerance + steps * kPitchMargin) {
+                    break;
+                }
+                ++last;
+            }
+            observed_group_break |= last != observations.end();
+            if (const auto y_fit = fit_axis({ first, last }, false, panel.rows, layout.row_pitches.front())) {
+                if (rows.empty()) {
+                    leading_pitch = y_fit->pitch;
+                }
+                pitch = y_fit->pitch;
+                auto group = ProjectRegularAxis(*y_fit);
+                rows.insert(rows.end(), group.begin(), group.end());
+            }
+            first = last;
         }
     }
     else {
-        cv::Mat gray;
-        cv::cvtColor(panel, gray, cv::COLOR_BGR2GRAY);
-        columns = edge_axis(gray, true, layout);
-        double observed_pitch = 0.;
-        rows = edge_axis(gray, false, layout, &observed_pitch);
-        visible_rows = frame_rows(layout, platform, observed_pitch, offset_y);
+        const auto y_fit = fit_axis(observations, false, panel.rows, pitch);
+        if (!y_fit) {
+            return {};
+        }
+        rows = ProjectRegularAxis(*y_fit);
+        content = frame_rows(layout, platform, observed_pitch, offset_y);
+        leading_pitch = pitch = y_fit->pitch;
     }
-    return visible_cells(panel.size(), layout, columns, rows, visible_rows);
+    if (!sidebar && observed_pitch == 0. && layout.row_pitches.size() > 1 && columns.size() >= 2) {
+        // 一整行不足以区分两个子布局。只有某个行距能在其滚动边界上对齐有侧边的残行时才采纳。
+        std::vector<double> supported_pitches;
+        for (double candidate : layout.row_pitches) {
+            const auto boundary = frame_rows(layout, platform, candidate, offset_y);
+            const int y = rows.front() - cvRound(candidate);
+            if (y >= boundary.start || y + layout.size.height <= boundary.start) {
+                continue;
+            }
+            const auto candidates = visible_cells(panel.size(), layout, columns, { y }, boundary);
+            const auto supported_columns = std::ranges::count_if(candidates.cells, [&](const auto& cell) {
+                return has_card_sides(gray, cell.cell_box, layout, boundary);
+            });
+            if (supported_columns >= 2) {
+                supported_pitches.push_back(candidate);
+            }
+        }
+        if (supported_pitches.size() == 1) {
+            leading_pitch = pitch = supported_pitches.front();
+            content = frame_rows(layout, platform, pitch, offset_y);
+        }
+    }
+    std::optional<int> complete_extension;
+    if (grouped && !observed_group_break && !rows.empty()) {
+        const auto row_support = [&](int y) {
+            const auto candidates = visible_cells(panel.size(), layout, columns, { y }, content);
+            return std::ranges::count_if(candidates.cells, [&](const auto& cell) {
+                return has_card_top(gray, cell.cell_box) && has_card_sides(gray, cell.cell_box, layout, content);
+            });
+        };
+        const int regular = rows.back() + cvRound(pitch);
+        // 「全部」标题比普通行距多占 32px（Win32）或 40px（ADB）。只有常规位置缺少
+        // 连续卡框时才尝试跨组位置，且至少两个列位必须同时出现上沿和侧边。
+        constexpr int kDesktopSectionGap = 32;
+        constexpr int kMinimumSupportedColumns = 2;
+        const auto offsets = { 0, -1, 1, -2, 2 };
+        if (std::ranges::none_of(offsets, [&](int offset) { return row_support(regular + offset) >= kMinimumSupportedColumns; })) {
+            const int expected = rows.back() + cvRound(pitch + kDesktopSectionGap * GridScale(platform));
+            auto strongest_count = static_cast<std::ptrdiff_t>(kMinimumSupportedColumns - 1);
+            for (int offset : offsets) {
+                const int y = expected + offset;
+                const auto count = row_support(y);
+                if (count > strongest_count) {
+                    strongest_count = count;
+                    complete_extension = y;
+                }
+            }
+        }
+    }
+    if (!rows.empty() && !content.empty()) {
+        const int before = rows.front() - cvRound(leading_pitch);
+        const int after = rows.back() + cvRound(pitch);
+        if (before < content.start && before + layout.size.height > content.start) {
+            rows.insert(rows.begin(), before);
+        }
+        if (complete_extension) {
+            rows.push_back(*complete_extension);
+        }
+        else if (after < content.end && after + layout.size.height > content.end) {
+            rows.push_back(after);
+        }
+        else if (sidebar && after >= content.start && after + layout.size.height <= content.end) {
+            complete_extension = after;
+            rows.push_back(after);
+        }
+    }
+    auto grid = visible_cells(panel.size(), layout, columns, rows, content);
+    const auto supported = [&](const GridCell& cell) {
+        return std::ranges::any_of(observations, [&](const auto& point) {
+            const auto d = point.origin - cell.cell_box.tl();
+            return std::abs(d.x) <= kAnchorTolerance && std::abs(d.y) <= kAnchorTolerance;
+        });
+    };
+    std::erase_if(grid.cells, [&](const GridCell& cell) {
+        if ((cell.cell_box & request).empty()
+            || ((tight_x || tight_y) && !item::IsFormal(cell.cell_box, request, .50, .50))) {
+            return true;
+        }
+        if (supported(cell)) {
+            const bool isolated = !sidebar && !compact && observations.size() == 1;
+            return isolated && !has_card_sides(gray, cell.cell_box, layout, content, true);
+        }
+        return (complete_extension == cell.cell_box.y && !has_card_top(gray, cell.cell_box))
+               || !has_card_sides(gray, cell.cell_box, layout, content);
+    });
+    if (!grid.cells.empty()) {
+        const int first_row = grid.cells.front().row;
+        const int first_column = std::ranges::min_element(grid.cells, {}, &GridCell::column)->column;
+        for (auto& cell : grid.cells) {
+            cell.row -= first_row;
+            cell.column -= first_column;
+        }
+    }
+    if (debug) {
+        grid.candidate_rows = std::move(rows);
+        for (const auto& point : observations) {
+            grid.anchors.push_back(point.origin);
+        }
+    }
+    return grid;
 }
 
 CharacterGrid DetectBar(const cv::Mat& panel, const Layout& layout, cv::Point offset)
