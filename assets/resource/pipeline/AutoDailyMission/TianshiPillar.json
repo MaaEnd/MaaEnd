@@ -497,14 +497,6 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1002.9,
-                        1950
-                    ],
-                    "required": true
-                },
-                {
-                    "action": "NAVMESH",
-                    "target": [
                         997.627,
                         1956.25
                     ],
