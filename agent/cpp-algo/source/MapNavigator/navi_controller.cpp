@@ -115,6 +115,9 @@ bool navigate_with_backend(
     if (!resume_index) {
         return false;
     }
+    if (TaskStopping(ctx)) {
+        return false;
+    }
     if (expanded_path.empty()) {
         return true;
     }

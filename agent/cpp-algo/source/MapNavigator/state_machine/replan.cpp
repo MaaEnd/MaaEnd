@@ -272,6 +272,9 @@ bool try_replan_remaining_authored_route(Navigator* nav, const char* reason)
             LandedDeckY(*nav->session, *nav->position));
     });
     resume_after_planning(nav, expand_started_at);
+    if (TaskStopping(nav->maa_context)) {
+        return false;
+    }
     if (!expanded || replanned.empty()) {
         LogWarn << "Authored route replan failed to expand the remaining route." << VAR(reason) << VAR(slice_begin)
                 << VAR(replan_param.path.size());
