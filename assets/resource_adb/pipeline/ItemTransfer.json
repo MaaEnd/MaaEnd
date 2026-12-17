@@ -47,6 +47,14 @@
                 "end_hold": 600,
                 "duration": 400
             }
+        },
+        "post_wait_freezes": {
+            "target": [
+                30,
+                160,
+                710,
+                370
+            ]
         }
     },
     "ItemTransferScrollUpwardRepo": {
@@ -64,6 +72,14 @@
                 "end_hold": 600,
                 "duration": 400
             }
+        },
+        "post_wait_freezes": {
+            "target": [
+                30,
+                160,
+                710,
+                370
+            ]
         }
     },
     "ItemTransferScrollDownwardBag": {
@@ -81,6 +97,14 @@
                 "end_hold": 600,
                 "duration": 400
             }
+        },
+        "post_wait_freezes": {
+            "target": [
+                780,
+                160,
+                470,
+                370
+            ]
         }
     },
     "ItemTransferScrollUpwardBag": {
@@ -98,6 +122,14 @@
                 "end_hold": 600,
                 "duration": 400
             }
+        },
+        "post_wait_freezes": {
+            "target": [
+                780,
+                160,
+                470,
+                370
+            ]
         }
     },
     "ItemTransferScrollDownwardBagReturn": {
@@ -115,6 +147,14 @@
                 "end_hold": 600,
                 "duration": 400
             }
+        },
+        "post_wait_freezes": {
+            "target": [
+                780,
+                160,
+                470,
+                370
+            ]
         }
     },
     "ItemTransferScrollUpwardBagReturn": {
@@ -132,6 +172,164 @@
                 "end_hold": 600,
                 "duration": 400
             }
+        },
+        "post_wait_freezes": {
+            "target": [
+                780,
+                160,
+                470,
+                370
+            ]
+        }
+    },
+    "ItemTransferFindForwardItemInRepo": {
+        "recognition": {
+            "param": {
+                "roi": [
+                    30,
+                    160,
+                    710,
+                    370
+                ]
+            }
+        },
+        "pre_wait_freezes": {
+            "target": [
+                30,
+                160,
+                710,
+                370
+            ]
+        }
+    },
+    "ItemTransferFindReturnItemInRepo": {
+        "recognition": {
+            "param": {
+                "roi": [
+                    30,
+                    160,
+                    710,
+                    370
+                ]
+            }
+        },
+        "pre_wait_freezes": {
+            "target": [
+                30,
+                160,
+                710,
+                370
+            ]
+        }
+    },
+    "ItemTransferTransferForwardToBag": {
+        "post_wait_freezes": {
+            "target": [
+                30,
+                160,
+                710,
+                370
+            ]
+        }
+    },
+    "ItemTransferTransferReturnToBag": {
+        "post_wait_freezes": {
+            "target": [
+                30,
+                160,
+                710,
+                370
+            ]
+        }
+    },
+    "ItemTransferFindForwardItemInBag": {
+        "recognition": {
+            "param": {
+                "roi": [
+                    780,
+                    160,
+                    470,
+                    370
+                ]
+            }
+        },
+        "pre_wait_freezes": {
+            "target": [
+                780,
+                160,
+                470,
+                370
+            ]
+        }
+    },
+    "ItemTransferFindReturnItemInBag": {
+        "recognition": {
+            "param": {
+                "roi": [
+                    780,
+                    160,
+                    470,
+                    370
+                ]
+            }
+        },
+        "pre_wait_freezes": {
+            "target": [
+                780,
+                160,
+                470,
+                370
+            ]
+        }
+    },
+    "ItemTransferFindItemInBagReturn": {
+        "recognition": {
+            "param": {
+                "roi": [
+                    780,
+                    160,
+                    470,
+                    370
+                ]
+            }
+        },
+        "pre_wait_freezes": {
+            "target": [
+                780,
+                160,
+                470,
+                370
+            ]
+        }
+    },
+    "ItemTransferTransferForwardToRepo": {
+        "post_wait_freezes": {
+            "target": [
+                780,
+                160,
+                470,
+                370
+            ]
+        }
+    },
+    "ItemTransferTransferReturnToRepo": {
+        "post_wait_freezes": {
+            "target": [
+                780,
+                160,
+                470,
+                370
+            ]
+        }
+    },
+    "ItemTransferTransferToRepoReturn": {
+        "post_wait_freezes": {
+            "target": [
+                780,
+                160,
+                470,
+                370
+            ]
         }
     },
     "ItemTransferClickReturnItemCategory": {
