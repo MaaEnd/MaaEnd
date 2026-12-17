@@ -133,5 +133,44 @@
                 "duration": 400
             }
         }
+    },
+    "ItemTransferClickReturnItemCategory": {
+        "roi": [
+            150,
+            132,
+            549,
+            74
+        ]
+    },
+    "ItemTransferClickConfirmDestination": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "YellowConfirmButtonType1"
+                ]
+            }
+        }
+    },
+    "ItemTransferAtDestination": {
+        "roi": [
+            970,
+            547,
+            310,
+            173
+        ]
+    },
+    "ItemTransferClickEscDestination": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "CloseButtonType1"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        }
     }
 }
