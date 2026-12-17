@@ -1,18 +1,22 @@
 # 发布分支自动管理
 #
-# RC 版本（vX.Y.Z-rc.N）作为预发布被发布时：
+# 推送 RC tag（vX.Y.Z-rc.N）时：
 #   → 从该 RC tag 创建 release/vX.Y 分支
 #
-# 正式版 .0（vX.Y.0）作为正式发布被发布时：
+# 推送正式版 .0 tag（vX.Y.0）时：
 #   → 删除所有旧的 release/v* 分支（保留当前分支和仍有 open PR 的分支）
 #
-# Hotfix（vX.Y.Z, Z>0）发布时不会触发任何操作。
+# Hotfix（vX.Y.Z, Z>0）及 beta 等其他 tag 不会触发任何操作。
+#
+# 由 tag 推送触发而不是 release 事件：release 由 install.yml 用 GITHUB_TOKEN 创建，
+# GITHUB_TOKEN 产生的事件不会触发其他 workflow。
 
 name: create-release-branch
 
 on:
-  release:
-    types: [published]
+  push:
+    tags:
+      - 'v*'
 
 permissions:
   contents: write
@@ -23,7 +27,7 @@ jobs:
   create-branch:
     if: |
       github.repository_owner == 'MaaEnd' &&
-      github.event.release.prerelease == true
+      contains(github.ref_name, '-rc.')
     runs-on: ubuntu-latest
 
     steps:
@@ -31,7 +35,7 @@ jobs:
         id: version
         run: |
           set -euo pipefail
-          TAG="${{ github.event.release.tag_name }}"
+          TAG="${{ github.ref_name }}"
 
           # 只处理 RC 标签（vX.Y.Z-rc.N），跳过 beta/alpha 等其他预发布
           if [[ ! "$TAG" =~ ^v([0-9]+\.[0-9]+)\.[0-9]+-rc\.[0-9]+$ ]]; then
@@ -61,7 +65,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           token: ${{ steps.app-token.outputs.token }}
-          ref: ${{ github.event.release.tag_name }}
+          ref: ${{ github.ref_name }}
 
       - name: Create release branch
         if: steps.version.outputs.proceed == 'true'
@@ -93,7 +97,7 @@ jobs:
   cleanup-branches:
     if: |
       github.repository_owner == 'MaaEnd' &&
-      github.event.release.prerelease == false
+      !contains(github.ref_name, '-')
     runs-on: ubuntu-latest
 
     steps:
@@ -101,7 +105,7 @@ jobs:
         id: version
         run: |
           set -euo pipefail
-          TAG="${{ github.event.release.tag_name }}"
+          TAG="${{ github.ref_name }}"
 
           # 只处理 .0 结尾的正式版（vX.Y.0），跳过 hotfix（vX.Y.Z, Z>0）
           if [[ ! "$TAG" =~ ^v([0-9]+\.[0-9]+)\.0$ ]]; then
