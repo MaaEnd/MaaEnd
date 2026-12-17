@@ -2850,7 +2850,7 @@
     "task.LaunchGameLinux.description": "하이퍼그리프 런처 화면 안의 게임 시작 버튼을 클릭하는 역할만 담당합니다. 하이퍼그리프 런처 자체의 실행은 사전 프로그램 또는 직접 구성한 스크립트로 처리해야 합니다.",
     "task.LaunchGameLinux.label": "🐧 게임 실행 (Linux)",
     "task.LevelUpOperator.label": "📈오퍼레이터 레벨 업",
-    "task.OpenGame.focus.start_app_failed": "앱 실행에 실패했습니다",
+    "task.OpenGame.focus.start_app_failed": "게임 시작에 실패했습니다. 게임 실행 옵션을 확인해 주세요",
     "task.OpenGame.focus.start_up_game_failed": "게임 시작에 실패했습니다",
     "task.OpenGame.focus.stuck_repair": "멈춤 상태 복구를 시도합니다",
     "task.OperatorGrowth.description": "육성 확인의 부족 재료에 따라 선택한 오퍼레이터의 재료를 프로토콜 공간에서 자동으로 파밍합니다.",

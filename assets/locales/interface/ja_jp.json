@@ -2850,7 +2850,7 @@
     "task.LaunchGameLinux.description": "ハイパーグリフランチャー画面内の「ゲーム開始」ボタンをクリックするだけです。ハイパーグリフランチャー自体の起動は、前置プログラムまたは独自のスクリプトで行ってください。",
     "task.LaunchGameLinux.label": "🐧 ゲーム起動（Linux）",
     "task.LevelUpOperator.label": "📈オペレーターのレベルアップ",
-    "task.OpenGame.focus.start_app_failed": "アプリの起動に失敗しました",
+    "task.OpenGame.focus.start_app_failed": "ゲームの起動に失敗しました。ゲーム起動オプションを確認してください",
     "task.OpenGame.focus.start_up_game_failed": "ゲームの起動に失敗しました",
     "task.OpenGame.focus.stuck_repair": "フリーズ修復を試行しています",
     "task.OperatorGrowth.description": "育成強化一覧の不足素材に応じて、指定したオペレーターの素材を協約空間で自動収集します。",
