@@ -12,19 +12,6 @@
             }
         }
     },
-    "AutoCollectStockPanelStocked": {
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    1120,
-                    208,
-                    88,
-                    32
-                ]
-            }
-        }
-    },
     "AutoCollectStockPanelRareCollectArea": {
         "recognition": {
             "param": {
@@ -35,6 +22,16 @@
                     42
                 ]
             }
+        },
+        "pre_wait_freezes": {
+            "time": 300,
+            "target": [
+                860,
+                58,
+                348,
+                182
+            ],
+            "rate_limit": 0
         }
     },
     "AutoCollectStockPanelRareMineralArea": {
@@ -47,6 +44,16 @@
                     42
                 ]
             }
+        },
+        "pre_wait_freezes": {
+            "time": 300,
+            "target": [
+                860,
+                58,
+                348,
+                182
+            ],
+            "rate_limit": 0
         }
     },
     "AutoCollectStockPanelRareCollectListEntry": {

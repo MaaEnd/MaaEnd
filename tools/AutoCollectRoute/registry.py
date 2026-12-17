@@ -53,8 +53,7 @@ STOCK_PANEL_RATE_LIMIT_MS = 250
 STOCK_PANEL_EXIT = ["AutoCollectStockPanelClose", "AutoCollectStockPanelLeave"]
 # 关闭详情面板后等右侧面板区域静止：确认回到地图后再等（PanelGone），无法确认时动作后等（PanelClose）
 STOCK_PANEL_FREEZE = {"time": 300, "target": [940, 45, 320, 555]}
-# 区域节点命中时记下：当前要点开的区域，以及它存量不足时接着检查的节点（下一片区域或停用路线）
-STOCK_ANCHOR_AREA = "AutoCollectStockArea"
+# 当前区域存量不足时，继续检查下一片区域或停用路线。
 STOCK_ANCHOR_AFTER = "AutoCollectStockAfter"
 # 打开地图或停用路线失败时，照常执行路线并返回调度。
 STOCK_ABORTED = "AutoCollectStockCheckAborted"
@@ -201,27 +200,7 @@ def read_jsonc(path: Path) -> Any:
 
 
 def write_json(path: Path, data: Any) -> None:
-    text = json.dumps(data, ensure_ascii=False, indent=4)
-    if path == DISPATCH_PATH:
-        text = add_stock_comments(text)
-    path.write_text(text + "\n", encoding="utf-8", newline="\n")
-
-
-def add_stock_comments(text: str) -> str:
-    """为存量 OCR 节点保留完整界面文本。"""
-    stock_indent = None
-    output = []
-    for line in text.split("\n"):
-        stripped = line.lstrip()
-        indent = line.removesuffix(stripped)
-        if stripped in ('"AutoCollectStockPanelEmpty": {', '"AutoCollectStockPanelStocked": {'):
-            stock_indent = len(indent)
-        elif stock_indent is not None and len(indent) <= stock_indent:
-            stock_indent = None
-        elif stock_indent is not None and stripped == '"expected": [':
-            output.append(f"{indent}// 完整文本为「当前存量/上限」（如 0/8、7/8、10/8），上限可能漏读，只判断斜杠左侧的存量。")
-        output.append(line)
-    return "\n".join(output)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=4) + "\n", encoding="utf-8", newline="\n")
 
 
 def to_pascal(text: str) -> str:
@@ -596,14 +575,6 @@ def route_nodes(route: Route, name: str) -> dict[str, Any]:
     }
 
 
-def stock_panel_count(expected: str, threshold: float | None = None) -> dict[str, Any]:
-    """稀有采集物区 / 稀有矿物区详情面板右上角的「存量/上限」。"""
-    param: dict[str, Any] = {"roi": STOCK_PANEL_COUNT_ROI, "expected": [expected]}
-    if threshold is not None:
-        param["threshold"] = threshold
-    return {"type": "OCR", "param": param}
-
-
 def stock_panel_list_node(template: str) -> str:
     return f"AutoCollectStockPanel{Path(template).stem}"
 
@@ -612,46 +583,42 @@ def stock_panel_type_node(icon: str) -> str:
     return f"AutoCollectStockPanel{icon}"
 
 
-def stock_open_node(icon: str) -> str:
-    return f"AutoCollectStock{icon}Open"
-
-
-def stock_pick_node(icon: str) -> str:
-    return f"AutoCollectStock{icon}Pick"
-
-
 def stock_low_node(icon: str) -> str:
     return f"AutoCollectStock{icon}Low"
 
 
 def stock_kind_nodes(icon: str) -> dict[str, Any]:
-    """同一类区域共用的点开、重叠列表点选与存量不足流程；要点开哪片区域、不足后接着做什么由锚点给出。"""
+    """同类区域共用列表点选和标题确认节点，存量不足时沿锚点继续。"""
     area = STOCK_ICON_NAMES[icon]
-    states = [stock_low_node(icon), "AutoCollectStockPanelStocked"]
+    template = STOCK_ICONS[icon][1]
     return {
-        # 点开区域后轮询存量读数或重叠图标的选择列表，滑入期间未命中时继续识别。
-        stock_open_node(icon): {
-            "desc": f"点开锚点记下的{area}，轮询详情面板存量或重叠图标的选择列表",
-            "recognition": "DirectHit",
-            "pre_delay": 0,
-            "action": {"type": "Click", "param": {"target": f"[Anchor]{STOCK_ANCHOR_AREA}"}},
-            "post_delay": 0,
-            "timeout": STOCK_PANEL_TIMEOUT_MS,
-            "rate_limit": STOCK_PANEL_RATE_LIMIT_MS,
-            "next": [*states, stock_pick_node(icon)],
-            "on_error": STOCK_PANEL_EXIT,
-        },
-        stock_pick_node(icon): {
+        stock_panel_list_node(template): {
             "desc": f"图标重叠时在选择列表中点选{area}",
-            "recognition": "And",
-            "all_of": [stock_panel_list_node(STOCK_ICONS[icon][1])],
+            "recognition": {
+                "type": "TemplateMatch",
+                "param": {"roi": [860, 300, 140, 360], "template": [template], "threshold": 0.8},
+            },
             "pre_delay": 0,
             "action": "Click",
             "post_delay": 0,
             "timeout": STOCK_PANEL_TIMEOUT_MS,
             "rate_limit": STOCK_PANEL_RATE_LIMIT_MS,
-            "next": states,
+            "next": [stock_panel_type_node(icon)],
             "on_error": STOCK_PANEL_EXIT,
+        },
+        stock_panel_type_node(icon): {
+            "desc": f"确认{area}标题图标，等待面板稳定后检查存量",
+            "recognition": {
+                "type": "TemplateMatch",
+                "param": {"roi": [940, 45, 50, 40], "template": [template], "threshold": 0.85},
+            },
+            # 从标题图标 ROI 左上角到存量 OCR ROI 右下角。
+            "pre_wait_freezes": {"time": 300, "target": [940, 45, 285, 155], "rate_limit": 0},
+            "pre_delay": 0,
+            "action": "DoNothing",
+            "post_delay": 0,
+            "rate_limit": 0,
+            "next": [stock_low_node(icon), *STOCK_PANEL_EXIT],
         },
         stock_low_node(icon): {
             "desc": f"{area}存量不足：关闭详情面板，确认关闭后再检查锚点记下的下一片区域或停用路线",
@@ -677,49 +644,16 @@ def stock_panel_shared_nodes() -> dict[str, Any]:
     """各路线共用的详情面板、重叠列表项识别与退出流程。"""
     return {
         "AutoCollectStockPanelEmpty": {
-            "desc": "存量低于采集要求，低置信度时继续轮询",
-            "recognition": stock_panel_count(r"^[0-6]/.*$", threshold=0.9),
-        },
-        "AutoCollectStockPanelRareCollectArea": {
-            "desc": "稀有采集物区详情面板标题图标",
+            "desc": "存量低于 7 且置信度足够时判定该区域存量不足",
             "recognition": {
-                "type": "TemplateMatch",
+                "type": "OCR",
                 "param": {
-                    "roi": [940, 45, 50, 40],
-                    "template": ["AutoCollect/RareCollectListEntry.png"],
-                    "threshold": 0.85,
+                    "roi": STOCK_PANEL_COUNT_ROI,
+                    # ADB 实测「7/8」会读成「718」，仅对上限为 8 的完整读数兼容斜杠误识别为 1。
+                    "expected": [r"^[0-6]/\d+$", r"^[0-6]18$"],
+                    "threshold": 0.9,
                 },
             },
-        },
-        "AutoCollectStockPanelRareMineralArea": {
-            "desc": "稀有矿物区详情面板标题图标",
-            "recognition": {
-                "type": "TemplateMatch",
-                "param": {
-                    "roi": [940, 45, 50, 40],
-                    "template": ["AutoCollect/RareMineralListEntry.png"],
-                    "threshold": 0.85,
-                },
-            },
-        },
-        "AutoCollectStockPanelStocked": {
-            "desc": "存量达到采集要求，照常执行路线",
-            "recognition": stock_panel_count(r"^([7-9]|[1-9]\d+)/.*$"),
-            "pre_delay": 0,
-            "action": "DoNothing",
-            "post_delay": 0,
-            "rate_limit": 0,
-            "next": STOCK_PANEL_EXIT,
-        },
-        **{
-            stock_panel_list_node(template): {
-                "desc": "重叠地图图标选择列表中的存量区域",
-                "recognition": {
-                    "type": "TemplateMatch",
-                    "param": {"roi": [860, 300, 140, 360], "template": [template], "threshold": 0.8},
-                },
-            }
-            for _, template in STOCK_ICONS.values()
         },
         **{name: node for icon in STOCK_ICONS for name, node in stock_kind_nodes(icon).items()},
         "AutoCollectStockPanelClose": {
@@ -816,7 +750,7 @@ def stock_nodes(route: Route, name: str, scenes: tuple[str, ...]) -> dict[str, A
             )
     for index, (area_node, area) in enumerate(zip(areas, route.stock_areas, strict=True)):
         nodes[area_node] = {
-            "desc": f"路线 {name} 存量检查：在大地图上确认第 {index + 1} 片{STOCK_ICON_NAMES[area.icon]}",
+            "desc": f"路线 {name} 存量检查：在大地图上找到并点击第 {index + 1} 片{STOCK_ICON_NAMES[area.icon]}",
             "recognition": {
                 "type": "Custom",
                 "param": {
@@ -830,14 +764,13 @@ def stock_nodes(route: Route, name: str, scenes: tuple[str, ...]) -> dict[str, A
                 },
             },
             "pre_delay": 0,
-            "action": "DoNothing",
-            "anchor": {
-                STOCK_ANCHOR_AREA: area_node,
-                STOCK_ANCHOR_AFTER: steps[index + 1] if index + 1 < len(steps) else skip,
-            },
+            "action": "Click",
+            "anchor": {STOCK_ANCHOR_AFTER: steps[index + 1] if index + 1 < len(steps) else skip},
             "post_delay": 0,
-            "rate_limit": 0,
-            "next": [stock_open_node(area.icon)],
+            "timeout": STOCK_PANEL_TIMEOUT_MS,
+            "rate_limit": STOCK_PANEL_RATE_LIMIT_MS,
+            "next": [stock_panel_type_node(area.icon), stock_panel_list_node(STOCK_ICONS[area.icon][1])],
+            "on_error": STOCK_PANEL_EXIT,
         }
     nodes[skip] = {
         "desc": f"路线 {name} 存量检查：声明的区域存量都不足，停用本轮执行",

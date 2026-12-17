@@ -113,7 +113,7 @@ uv run autocollect-route generate
 
 ## 稀有采集物区存量检查
 
-「存量至少 7 时才采集」默认关闭。开启后，符合条件的路线会在传送前读取区域详情面板上 `/` 左侧的存量，右侧上限漏读不影响判断。存量为 0～6 时跳过，达到 7 就采集，包括 `7/8`、`8/8`、`9/8` 和 `10/8`。
+「存量至少 7 时才采集」默认关闭。开启后，符合条件的路线会在传送前识别区域详情面板上完整的「存量/上限」。存量为 0～6 时跳过，达到 7 就采集，包括 `7/8`、`8/8`、`9/8` 和 `10/8`。
 
 此开关沿用原「跳过无存量的路线」的配置键 `AutoCollectSkipEmptyStock`。旧配置已开启该选项时，升级后存量为 1～6 的路线也会跳过。
 
@@ -130,10 +130,10 @@ uv run autocollect-route generate
 一条路线可声明任意多片区域，任一片存量足够就执行路线，全部不足时才跳过。流程如下：
 
 1. `__AutoCollect<路线 id>StockCheck` 打开第一片区域所在的子区域地图：写了 `map` 时打开该地图，否则打开路线起点传送入口所在的子区域地图，与传送时打开的是同一张；
-2. `__AutoCollect<路线 id>StockArea<序号>` 用 [`MapFind`](../../docs/zh_cn/developers/components/world-map.md) 按声明的图标与坐标确认第 n 片区域，并记下两个锚点：`AutoCollectStockArea` 指向本节点，`AutoCollectStockAfter` 指向下一片区域，最后一片指向 `__AutoCollect<路线 id>StockSkip`。下一片区域所在的子区域地图与这一片不同时，`AutoCollectStockAfter` 改为指向 `__AutoCollect<路线 id>StockArea<序号>Map`，它先打开那张地图，再确认区域；
-3. 同类区域共用 `AutoCollectStock<图标名>Open`：点击锚点 `AutoCollectStockArea` 找到的图标，轮询详情面板右上角的「存量/上限」或重叠图标的选择列表，超时为 5 秒。列表出现时，`AutoCollectStock<图标名>Pick` 按列表项左侧的兔耳或矿石图标点选一次，再轮询面板存量，超时同为 5 秒；
-4. 同时识别到对应的标题图标和置信度不低于 0.9 的不足存量读数时，`AutoCollectStock<图标名>Low` 点击 X 关闭面板，由 `AutoCollectStockPanelGone` 用 `InMapAny` 确认已回到地图界面（5 秒内未确认时交给 `AutoCollectStockPanelLeave`，路线照常执行），等右侧面板区域静止后，再转到锚点 `AutoCollectStockAfter`，检查下一片区域；最后一片也不足时，`StockSkip` 尝试停用本轮的 `__AutoCollect<路线 id>Run`，仅在停用成功后才提示跳过（文案键 `task.AutoCollect.route.<路线 id>.stock_empty`）。`AutoCollectStockPanelStocked` 读到满足采集要求的存量时关闭面板，照常执行；
-5. `AutoCollectStockPanelClose` 同时识别到稀有采集物区或稀有矿物区的标题图标和右上角的 X 时，点击 X 关闭面板，地图保持打开供传送使用。即使存量读数超时，仍可按这两个标志关闭面板。
+2. `__AutoCollect<路线 id>StockArea<序号>` 用 [`MapFind`](../../docs/zh_cn/developers/components/world-map.md) 找到并点击当前区域图标。锚点 `AutoCollectStockAfter` 指向下一片区域；需要切换子区域地图时，先指向对应的 `StockArea<序号>Map`。最后一片指向本路线的 `StockSkip`。
+3. 点击后等待对应的详情面板标题图标或重叠图标选择列表。出现列表时，由对应的 `ListEntry` 节点点选区域，再等待标题图标。两步的超时均为 5 秒。
+4. 确认标题图标后，用 `pre_wait_freezes` 等待从标题图标 ROI 左上角到存量 OCR 区域右下角的画面稳定 300 毫秒，再做一次存量 OCR。存量低于 7、置信度不低于 0.9 且标题图标与关闭按钮均匹配时，`AutoCollectStock<图标名>Low` 点击 X。`AutoCollectStockPanelGone` 用 `InMapAny` 确认回到地图并等面板区域静止后，沿锚点继续。全部区域都不足时才停用本轮路线，停用成功后提示跳过。
+5. 存量充足、读数不完整或置信度不足时不再检查后续区域，照常执行路线。`AutoCollectStockPanelClose` 同时识别到区域标题图标和右上角的 X 时，点击 X 关闭面板，地图保持打开供传送使用。
 
 打开区域或选择列表项的点击失败、轮询超时时，先尝试用 `AutoCollectStockPanelClose` 关闭仍能确认的详情面板。无法确认面板或关闭失败时，`AutoCollectStockPanelLeave` 交给后续传送流程处理。打不开地图或停用路线失败时，`AutoCollectStockCheckAborted` 返回调度并照常执行路线。找不到某片区域的图标（包括被角色标记盖住）时，`AutoCollectStockKept` 同样返回调度并照常执行路线。
 
