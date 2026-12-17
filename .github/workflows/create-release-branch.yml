@@ -33,9 +33,10 @@ jobs:
     steps:
       - name: Validate RC tag and extract base version
         id: version
+        env:
+          TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          TAG="${{ github.ref_name }}"
 
           # 只处理 RC 标签（vX.Y.Z-rc.N），跳过 beta/alpha 等其他预发布
           if [[ ! "$TAG" =~ ^v([0-9]+\.[0-9]+)\.[0-9]+-rc\.[0-9]+$ ]]; then
@@ -103,9 +104,10 @@ jobs:
     steps:
       - name: Validate stable .0 tag
         id: version
+        env:
+          TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          TAG="${{ github.ref_name }}"
 
           # 只处理 .0 结尾的正式版（vX.Y.0），跳过 hotfix（vX.Y.Z, Z>0）
           if [[ ! "$TAG" =~ ^v([0-9]+\.[0-9]+)\.0$ ]]; then
