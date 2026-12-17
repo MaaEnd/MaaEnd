@@ -2813,7 +2813,7 @@
     "task.LaunchGameLinux.description": "只负责点击鹰角网络启动器界面内的开始游戏按钮。启动鹰角网络启动器的工作应使用前置程序，或自行编排脚本完成。",
     "task.LaunchGameLinux.label": "🐧启动游戏（Linux）",
     "task.LevelUpOperator.label": "📈干员升级",
-    "task.OpenGame.focus.start_app_failed": "应用启动失败",
+    "task.OpenGame.focus.start_app_failed": "游戏启动失败，请检查启动游戏选项",
     "task.OpenGame.focus.start_up_game_failed": "启动游戏失败",
     "task.OpenGame.focus.stuck_repair": "尝试修复卡死",
     "task.OperatorGrowth.description": "根据培养总览中的材料缺口，为指定干员自动刷取协议空间材料。",
