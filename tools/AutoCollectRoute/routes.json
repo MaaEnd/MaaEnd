@@ -38,6 +38,15 @@
             "region": "ValleyIV",
             "items": [
                 "item_plant_crylplant_1_2"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareCollectArea",
+                    "at": [
+                        711.26,
+                        378.2
+                    ]
+                }
             ]
         },
         {
@@ -45,6 +54,15 @@
             "region": "ValleyIV",
             "items": [
                 "item_plant_spcstone_1_1"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareMineralArea",
+                    "at": [
+                        530.23,
+                        761.15
+                    ]
+                }
             ]
         },
         {
@@ -52,6 +70,15 @@
             "region": "ValleyIV",
             "items": [
                 "item_plant_mushroom_1_1"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareCollectArea",
+                    "at": [
+                        574.04,
+                        727.75
+                    ]
+                }
             ]
         },
         {
@@ -59,6 +86,15 @@
             "region": "ValleyIV",
             "items": [
                 "item_plant_spcstone_1_2"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareMineralArea",
+                    "at": [
+                        975.95,
+                        385.5
+                    ]
+                }
             ]
         },
         {
@@ -66,6 +102,15 @@
             "region": "ValleyIV",
             "items": [
                 "item_plant_crylplant_1_1"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareCollectArea",
+                    "at": [
+                        605.47,
+                        994.99
+                    ]
+                }
             ]
         },
         {
@@ -87,6 +132,15 @@
             "region": "Wuling",
             "items": [
                 "item_plant_crylplant_2_1"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareCollectArea",
+                    "at": [
+                        1026.94,
+                        1702.5
+                    ]
+                }
             ]
         },
         {
@@ -94,6 +148,15 @@
             "region": "Wuling",
             "items": [
                 "item_plant_crylplant_2_2"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareCollectArea",
+                    "at": [
+                        904.34,
+                        1521.93
+                    ]
+                }
             ]
         },
         {
@@ -101,6 +164,15 @@
             "region": "Wuling",
             "items": [
                 "item_plant_crylplant_1_3"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareCollectArea",
+                    "at": [
+                        836.85,
+                        1853.23
+                    ]
+                }
             ]
         },
         {
@@ -109,6 +181,22 @@
             "items": [
                 "item_plant_mushroom_2_1",
                 "item_plant_spcstone_2_2"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareCollectArea",
+                    "at": [
+                        636.28,
+                        1392.23
+                    ]
+                },
+                {
+                    "icon": "RareMineralArea",
+                    "at": [
+                        646.93,
+                        1336.93
+                    ]
+                }
             ]
         },
         {
@@ -116,6 +204,15 @@
             "region": "Wuling",
             "items": [
                 "item_plant_mushroom_2_2"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareCollectArea",
+                    "at": [
+                        764.81,
+                        1845.11
+                    ]
+                }
             ]
         },
         {
@@ -123,6 +220,15 @@
             "region": "Wuling",
             "items": [
                 "item_plant_spcstone_2_1"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareMineralArea",
+                    "at": [
+                        931.24,
+                        1957.81
+                    ]
+                }
             ]
         },
         {
@@ -130,6 +236,22 @@
             "region": "Wuling",
             "items": [
                 "item_plant_mushroom_1_3"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareCollectArea",
+                    "at": [
+                        1038.32,
+                        2234.1
+                    ]
+                },
+                {
+                    "icon": "RareCollectArea",
+                    "at": [
+                        982.43,
+                        2233.73
+                    ]
+                }
             ]
         },
         {
@@ -137,6 +259,15 @@
             "region": "Wuling",
             "items": [
                 "item_plant_spcstone_1_3"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareMineralArea",
+                    "at": [
+                        803.32,
+                        2321.32
+                    ]
+                }
             ]
         },
         {
@@ -144,6 +275,15 @@
             "region": "Wuling",
             "items": [
                 "item_plant_mushroom_1_2"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareCollectArea",
+                    "at": [
+                        709.32,
+                        2273.04
+                    ]
+                }
             ]
         },
         {
@@ -151,6 +291,15 @@
             "region": "Wuling",
             "items": [
                 "item_plant_crylplant_2_3"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareCollectArea",
+                    "at": [
+                        1184.33,
+                        572.8
+                    ]
+                }
             ]
         },
         {
@@ -158,6 +307,15 @@
             "region": "Wuling",
             "items": [
                 "item_plant_spcstone_2_3"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareMineralArea",
+                    "at": [
+                        1591.68,
+                        537.41
+                    ]
+                }
             ]
         },
         {
@@ -165,6 +323,15 @@
             "region": "Wuling",
             "items": [
                 "item_plant_mushroom_2_3"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareCollectArea",
+                    "at": [
+                        1759.49,
+                        1010.21
+                    ]
+                }
             ]
         },
         {
@@ -235,6 +402,15 @@
             "region": "Wuling",
             "items": [
                 "item_plant_spcstone_2_3"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareMineralArea",
+                    "at": [
+                        2517.29,
+                        706.54
+                    ]
+                }
             ]
         },
         {
@@ -242,6 +418,15 @@
             "region": "Wuling",
             "items": [
                 "item_plant_mushroom_2_1"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareCollectArea",
+                    "at": [
+                        594.91,
+                        2465.09
+                    ]
+                }
             ]
         },
         {
@@ -249,6 +434,15 @@
             "region": "Wuling",
             "items": [
                 "item_plant_crylplant_1_3"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareCollectArea",
+                    "at": [
+                        944.65,
+                        2517.7
+                    ]
+                }
             ]
         },
         {
@@ -256,6 +450,16 @@
             "region": "Wuling",
             "items": [
                 "item_plant_spcstone_2_1"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareMineralArea",
+                    "at": [
+                        1424.43,
+                        2614.95
+                    ],
+                    "map": "SwordVaultDale"
+                }
             ]
         },
         {
@@ -263,6 +467,15 @@
             "region": "Wuling",
             "items": [
                 "item_plant_mushroom_2_2"
+            ],
+            "stock_areas": [
+                {
+                    "icon": "RareCollectArea",
+                    "at": [
+                        1178.65,
+                        1542.37
+                    ]
+                }
             ]
         },
         {
