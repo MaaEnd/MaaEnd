@@ -2436,7 +2436,7 @@
     "task.AutoMission.label": "📋 Auto Mission (Beta)",
     "task.AutoSell.label": "💰Sell elastic supplies",
     "task.AutoStockStaple.description": "Purchase staple demand supplies, buying only weekly-refreshed items.",
-    "task.AutoStockStaple.focus.quantity_control.better_sliding_failed": "Failed to set purchase quantity, canceling purchase",
+    "task.AutoStockStaple.focus.quantity_control.better_sliding_failed": "Failed to set purchase quantity",
     "task.AutoStockStaple.focus.quantity_control.purchase_page_failed": "Purchase page did not open properly",
     "task.AutoStockStaple.focus.quantity_control.reached.aurylene_camera": "Aurylene Camera quota met",
     "task.AutoStockStaple.focus.quantity_control.reached.bizarro_cupcake": "Bizarro Cupcake quota met",
