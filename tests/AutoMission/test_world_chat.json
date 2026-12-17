@@ -1,0 +1,24 @@
+{
+    "configs": {
+        "name": "自动做任务，大世界联络对话选项识别",
+        "resource": "官服",
+        "controller": "Win32",
+        "imageRoot": "AutoMission"
+    },
+    "cases": [
+        {
+            "name": "联络员菲奥娜对话停在两个选项上",
+            "image": "大世界_联络对话_两个选项.png",
+            "hits": [
+                "AutoMissionWorldChatOption"
+            ]
+        },
+        {
+            "name": "联络员菲奥娜对话停在两个选项上，背景不同",
+            "image": "大世界_联络对话_两个选项_2.png",
+            "hits": [
+                "AutoMissionWorldChatOption"
+            ]
+        }
+    ]
+}
