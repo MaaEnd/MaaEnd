@@ -9,7 +9,7 @@ uv run zmdmap fetch --only operator_growth
 uv run tools/icon_recognition/character.py --workers 16
 ```
 
-`character.py` 按 `operator_growth.operators` 的干员 ID 下载 `charicon`、`charbattleicon` 和 `charroundicon` 三类 Sprite（`.spr.png@raw`），以 `.png` 发布到 `assets/resource/image/IconRecognition/char/` 对应子目录。单张 404 不移除角色，整类缺失或其他下载错误会中止发布。
+`character.py` 按 `operator_growth.operators` 的干员 ID 下载 `charicon`、`charbattleicon` 和 `charroundicon` 三类 Sprite（`.spr.png@raw`），以 `.png` 发布到 `assets/resource/image/IconRecognition/char/` 对应子目录。下载失败时保留已有头像。没有旧图时，单张 404 不移除角色，整类缺失或其他下载错误会中止发布。
 
 发布时生成 `assets/data/IconRecognition/recognition_characters.json`、五语 `iconRecognition.character.name.<char_id>` 和[角色 UI 图标](ui_icons/README.md#角色图标)。前瞻干员缺少武器类型时 `weapon_type` 为 `null`。
 
@@ -106,4 +106,4 @@ python -m unittest discover -s tools/icon_recognition -p "test_*.py"
 
 下载失败时保留已成功缓存的文件，并把失败项写入 `download_report.json`。按项目约定等待 10 分钟后重试原下载命令；发布阶段可离线复用已经完整校验的缓存。
 
-站点返回 404 的图标（上游还没有这份图，例如 `item_Ingredient_flour_1`）与「失败」分开记：它们是 `unpublishedIcons`，重试也不会出现，不会让下载命令以非零码退出；只有其余错误（超时、5xx 等）算 `failures`。
+源表仍引用且仓库已有的图标，下载失败时记入 `preservedIcons`。发布时跳过该图，不用旧缓存覆盖它，识别目录和名称仍按当前表生成。没有已发布图片时，404 记入 `unpublishedIcons`，其他错误记入 `failures` 并让下载命令以非零码退出。
