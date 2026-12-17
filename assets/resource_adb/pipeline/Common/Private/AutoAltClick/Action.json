@@ -90,6 +90,26 @@
         "contact": 1,
         "post_delay": 500
     },
+    "__AutoCtrlClickTouchOptionTopLeftDownAction": {
+        "desc": "按住左侧的“转移到仓库”按钮",
+        "pre_delay": 0,
+        "action": "TouchDown",
+        "target": [
+            188,
+            216
+        ],
+        "contact": 1,
+        "pressure": 1,
+        "post_delay": 1000,
+        "auto_up": true
+    },
+    "__AutoCtrlClickTouchOptionTopLeftUpAction": {
+        "desc": "抬起左侧的“转移到仓库”按钮",
+        "pre_delay": 0,
+        "action": "TouchUp",
+        "contact": 1,
+        "post_delay": 500
+    },
     "__AutoCtrlClickTouchUpAction": {
         "desc": "抬起长按物品的手指",
         "pre_delay": 0,

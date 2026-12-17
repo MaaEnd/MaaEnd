@@ -77,6 +77,18 @@
         "action": "DoNothing",
         "post_delay": 0
     },
+    "__AutoCtrlClickTouchOptionTopLeftDownAction": {
+        "desc": "按住左侧“转移到仓库”按钮，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0
+    },
+    "__AutoCtrlClickTouchOptionTopLeftUpAction": {
+        "desc": "抬起左侧“转移到仓库”按钮，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0
+    },
     "__AutoCtrlClickTouchUpAction": {
         "desc": "抬起长按物品的手指，ADB 端由资源覆写为 TouchUp",
         "pre_delay": 0,

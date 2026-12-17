@@ -15,12 +15,14 @@ const (
 	autoCtrlClickMouseNode   = "__AutoCtrlClickMouseClickAction"
 	autoCtrlClickKeyUpNode   = "__AutoCtrlClickCtrlKeyUpAction"
 
-	autoCtrlClickTouchDownNode            = "__AutoCtrlClickTouchDownAction"
-	autoCtrlClickTouchOptionLeftDownNode  = "__AutoCtrlClickTouchOptionLeftDownAction"
-	autoCtrlClickTouchOptionLeftUpNode    = "__AutoCtrlClickTouchOptionLeftUpAction"
-	autoCtrlClickTouchOptionRightDownNode = "__AutoCtrlClickTouchOptionRightDownAction"
-	autoCtrlClickTouchOptionRightUpNode   = "__AutoCtrlClickTouchOptionRightUpAction"
-	autoCtrlClickTouchUpNode              = "__AutoCtrlClickTouchUpAction"
+	autoCtrlClickTouchDownNode              = "__AutoCtrlClickTouchDownAction"
+	autoCtrlClickTouchOptionLeftDownNode    = "__AutoCtrlClickTouchOptionLeftDownAction"
+	autoCtrlClickTouchOptionLeftUpNode      = "__AutoCtrlClickTouchOptionLeftUpAction"
+	autoCtrlClickTouchOptionRightDownNode   = "__AutoCtrlClickTouchOptionRightDownAction"
+	autoCtrlClickTouchOptionRightUpNode     = "__AutoCtrlClickTouchOptionRightUpAction"
+	autoCtrlClickTouchOptionTopLeftDownNode = "__AutoCtrlClickTouchOptionTopLeftDownAction"
+	autoCtrlClickTouchOptionTopLeftUpNode   = "__AutoCtrlClickTouchOptionTopLeftUpAction"
+	autoCtrlClickTouchUpNode                = "__AutoCtrlClickTouchUpAction"
 
 	// transferMenuBoundaryX 是仓库格子和背包格子的分界，用于判断长按转移菜单出现在哪一侧。
 	transferMenuBoundaryX = 739
@@ -64,6 +66,15 @@ func (a *AutoCtrlClickAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 }
 
 func runTouchTransferActions(ctx *maa.Context, component string, box maa.Rect) (success bool) {
+	// 菜单出现在物品所在格子的对侧：仓库物品在左，菜单在右；背包物品在右，菜单在左。
+	downNode, upNode := autoCtrlClickTouchOptionLeftDownNode, autoCtrlClickTouchOptionLeftUpNode
+	if box[0]+box.Width()/2 < transferMenuBoundaryX {
+		downNode, upNode = autoCtrlClickTouchOptionRightDownNode, autoCtrlClickTouchOptionRightUpNode
+	}
+	return runTouchTransferSequence(ctx, component, box, downNode, upNode)
+}
+
+func runTouchTransferSequence(ctx *maa.Context, component string, box maa.Rect, downNode, upNode string) (success bool) {
 	defer func() {
 		if !runPipelineAction(ctx, component, autoCtrlClickTouchUpNode, maa.Rect{}) {
 			success = false
@@ -72,12 +83,6 @@ func runTouchTransferActions(ctx *maa.Context, component string, box maa.Rect) (
 
 	if !runPipelineAction(ctx, component, autoCtrlClickTouchDownNode, box) {
 		return false
-	}
-
-	// 菜单出现在物品所在格子的对侧：仓库物品在左，菜单在右；背包物品在右，菜单在左。
-	downNode, upNode := autoCtrlClickTouchOptionLeftDownNode, autoCtrlClickTouchOptionLeftUpNode
-	if box[0]+box.Width()/2 < transferMenuBoundaryX {
-		downNode, upNode = autoCtrlClickTouchOptionRightDownNode, autoCtrlClickTouchOptionRightUpNode
 	}
 
 	if !runPipelineAction(ctx, component, downNode, maa.Rect{}) {
@@ -128,8 +133,34 @@ func retryBagTransferIfRemaining(ctx *maa.Context, nodeName string, box maa.Rect
 		Str("component", "AutoCtrlClickAction").
 		Str("node", nodeName).
 		Str("target", targetNode).
+		Interface("box", detail.Box).
 		Msg("transfer target still present after batch transfer, retry with remaining item")
-	return runTouchTransferActions(ctx, "AutoCtrlClickAction", detail.Box)
+	return runTouchTransferSequence(
+		ctx,
+		"AutoCtrlClickAction",
+		centerTransferBox(detail.Box),
+		autoCtrlClickTouchOptionTopLeftDownNode,
+		autoCtrlClickTouchOptionTopLeftUpNode,
+	)
+}
+
+// centerTransferBox 把识别到的整格框收缩为中心小框，避免长按落在格子边缘而无法唤起物品菜单。
+func centerTransferBox(box maa.Rect) maa.Rect {
+	const (
+		targetWidth  = 28
+		targetHeight = 30
+	)
+	width := box.Width()
+	height := box.Height()
+	if width > targetWidth {
+		box[0] += (width - targetWidth) / 2
+		box[2] = targetWidth
+	}
+	if height > targetHeight {
+		box[1] += (height - targetHeight) / 2
+		box[3] = targetHeight
+	}
+	return box
 }
 
 // extractActionTargetNode 从当前节点的 action 定义里取出 target 指向的节点名。
