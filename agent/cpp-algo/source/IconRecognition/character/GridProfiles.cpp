@@ -11,13 +11,8 @@ namespace charactericon
 std::optional<View> ParseView(std::string_view name)
 {
     static constexpr std::pair<std::string_view, View> kViews[] = {
-        { "formation", View::Formation },
-        { "character_grid", View::CharacterGrid },
-        { "training_overview", View::TrainingOverview },
-        { "character_contact", View::CharacterContact },
-        { "character_stationing", View::CharacterStationing },
-        { "mood_recovery", View::MoodRecovery },
-        { "world", View::World },
+        { "character_sidebar", View::CharacterSidebar },       { "dijiang_selection", View::DijiangSelection },
+        { "character_stationing", View::CharacterStationing }, { "world", View::World },
         { "character_switcher", View::CharacterSwitcher },
     };
     for (const auto& [key, value] : kViews) {
@@ -36,25 +31,12 @@ namespace
 
 constexpr int kDesktopRound = 64;
 
-// 1280×720 桌面截图的格心间距（px）。按跨多格的距离标定，提前取整会让末行、末列漂移。
-// 派驻的格距包含右侧信息栏，恢复心情的行距包含进度条。每个 view 只选一组间距。
-struct CardSpacing
-{
-    double column;
-    double row;
-};
-
-constexpr double kStandardColumn = 88.;
-constexpr double kContactColumn = 90.6;
-constexpr CardSpacing kGridSpacing { kStandardColumn, 122.75 };
-constexpr CardSpacing kFormationSpacing { kStandardColumn, 124. };
-constexpr CardSpacing kStationSpacing { 322., 146. };
-constexpr CardSpacing kContactSpacing { kContactColumn, 128.25 };
-constexpr CardSpacing kMoodSpacing { kContactColumn, 138. };
-
-Layout cards(Platform platform, CardSpacing spacing, CardAnchor anchor = CardAnchor::RarityStrip, bool grouped = false)
+Layout cards(Platform platform, CardAnchor anchor, double column_pitch, std::vector<double> row_pitches)
 {
     const double scale = GridScale(platform);
+    for (double& pitch : row_pitches) {
+        pitch *= scale;
+    }
     // 头像内的相对矩形。标准卡避开顶部职业、NEW 和底部标签；联络卡在 52% 以下渐暗。
     // 放宽会引入状态文字，收窄会损失两侧脸部纹理。
     const cv::Rect2d kStandardFace { .12, .25, .77, .45 };
@@ -67,12 +49,12 @@ Layout cards(Platform platform, CardSpacing spacing, CardAnchor anchor = CardAnc
     const bool standard = anchor != CardAnchor::LightFrame;
     return Layout {
         .kind = PortraitKind::Card,
-        .pitch = { spacing.column * scale, spacing.row * scale },
+        .column_pitch = column_pitch * scale,
+        .row_pitches = std::move(row_pitches),
         .size = standard ? standard_size : kContactSize,
         .crop = standard ? kStandardFace : kContactFace,
         .standard_card = standard,
         .anchor = anchor,
-        .grouped = grouped,
         .portrait_inset = anchor == CardAnchor::DarkFrame ? cvRound(kStationInset * scale) : 0,
     };
 }
@@ -98,7 +80,7 @@ Layout world(Platform platform)
         .kind = PortraitKind::Battle,
         .bar = kPartyBar,
         .origin = kFirstSlot,
-        .pitch = { kPartyPitch * GridScale(platform), 0 },
+        .column_pitch = kPartyPitch * GridScale(platform),
         .size = { side, side },
         .crop = { 0, top / side, 1, kHealthBarTop - top / side },
         .hotkey = adb ? cv::Rect() : kKeyCap,
@@ -109,12 +91,12 @@ template <Platform platform>
 const Layout& layout_for(View view)
 {
     constexpr bool adb = platform == Platform::Adb;
-    static const Layout kFormation = cards(platform, kFormationSpacing);
-    static const Layout kCharacterGrid = cards(platform, kGridSpacing);
-    static const Layout kTraining = cards(platform, kGridSpacing, CardAnchor::RarityStrip, true);
-    static const Layout kStationing = cards(platform, kStationSpacing, CardAnchor::DarkFrame);
-    static const Layout kContact = cards(platform, kContactSpacing, CardAnchor::LightFrame);
-    static const Layout kMood = cards(platform, kMoodSpacing, CardAnchor::LightFrame);
+    // 1280×720 桌面截图的列距和候选行距（px）。按跨多格的距离标定，提前取整会让末行、末列漂移。
+    // 编队实测 124px，仍在色条拟合容差内。取较小的侧栏行距，避免单条外推时把末行推到 ROI 外。
+    static const Layout kSidebar = cards(platform, CardAnchor::RarityStrip, 88., { 122.75 });
+    // 帝江号选人的两种排版共用卡片，派驻的列距则包含右侧信息栏。
+    static const Layout kDijiang = cards(platform, CardAnchor::LightFrame, 90.6, { 128.25, 138. });
+    static const Layout kStationing = cards(platform, CardAnchor::DarkFrame, 322., { 146. });
     static const Layout kWorld = world(platform);
     // 两端滚动方向和间隙不同，按 720p 截图跨多个头像量中心距，避免逐格取整造成漂移。
     constexpr double kSwitcherPitch = adb ? 90.67 : 86.4;
@@ -127,23 +109,18 @@ const Layout& layout_for(View view)
         .kind = PortraitKind::Round,
         .bar = kSwitcherBar,
         .origin = adb ? cv::Point(-kClippedEdge, 0) : cv::Point(0, -kClippedEdge),
-        .pitch = adb ? cv::Point2d(0, kSwitcherPitch) : cv::Point2d(kSwitcherPitch, 0),
+        .column_pitch = adb ? 0. : kSwitcherPitch,
+        .row_pitches = { adb ? kSwitcherPitch : 0. },
         .size = adb ? cv::Size(kMobileRound, kMobileRound) : cv::Size(kDesktopRound, kDesktopRound),
         .crop = kSwitcherFace,
     };
     switch (view) {
-    case View::Formation:
-        return kFormation;
-    case View::CharacterGrid:
-        return kCharacterGrid;
-    case View::TrainingOverview:
-        return kTraining;
-    case View::CharacterContact:
-        return kContact;
+    case View::CharacterSidebar:
+        return kSidebar;
+    case View::DijiangSelection:
+        return kDijiang;
     case View::CharacterStationing:
         return kStationing;
-    case View::MoodRecovery:
-        return kMood;
     case View::World:
         return kWorld;
     case View::CharacterSwitcher:

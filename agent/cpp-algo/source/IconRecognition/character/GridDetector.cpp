@@ -28,10 +28,11 @@ constexpr int kStripWidthTolerance = 5;
 constexpr int kPitchMargin = 2;
 // 色条受抗锯齿和圆角影响，中心相差不超过 2px 的投影视为同一行或列。
 constexpr int kStripAlignment = 2;
+// 滚动裁切与格点取整允许 2px 偏差。上沿搜索和残卡判定须一致，否则会提前排除末行。
+constexpr int kVisibleMargin = 2;
 
-auto fit_strips(const std::vector<LatticeObservation>& observations, int length, double pitch)
+auto fit_strips(const std::vector<LatticeObservation>& points, int length, double pitch)
 {
-    const auto points = item::NormalizeObservations(observations, kStripAlignment);
     return item::BestTrustedAxis(
         points, cvCeil(length / pitch) + 1, { pitch - kPitchMargin, pitch + kPitchMargin }, pitch, kStripAlignment, 0.);
 }
@@ -44,14 +45,43 @@ std::vector<int> project_axis(item::RegularAxisFit fit, int length, int extent)
     return ProjectRegularAxis(fit);
 }
 
-// 深底派驻卡从信息栏外框量起，联络卡从亮底上沿量起。滚动会裁掉两端，不能强求完整格框。
+// 上一排上沿可能已滚出视口。从下一排上沿反推上一排卡内的明暗分界，比较候选行距。
+double select_row_pitch(const cv::Mat& values, const cv::Mat& signal, int offset, const Layout& layout)
+{
+    const double shortest = layout.row_pitches.front();
+    const int first = cvRound(shortest) - MatchArea(layout).y - kVisibleMargin - offset;
+    if (first >= signal.rows) {
+        return shortest;
+    }
+    cv::Point peak;
+    double strength;
+    cv::minMaxLoc(signal.rowRange(first, signal.rows), nullptr, &strength, nullptr, &peak);
+    if (strength <= 0) {
+        return shortest;
+    }
+    const int top = first + peak.y + offset;
+    // 帝江号卡片的信息区在约 84% 高度转暗。上下各取 5% 抑制文字锯齿，过宽会采到相邻区域。
+    constexpr double kFadePosition = .84;
+    constexpr double kSampleHeight = .05;
+    const int radius = cvRound(layout.size.height * kSampleHeight);
+    const auto contrast = [&](double pitch) {
+        const int edge = top - cvRound(pitch - layout.size.height * kFadePosition);
+        if (edge < radius || edge + radius > values.rows) {
+            return -std::numeric_limits<double>::infinity();
+        }
+        return cv::mean(values.rowRange(edge - radius, edge))[0] - cv::mean(values.rowRange(edge, edge + radius))[0];
+    };
+    return std::ranges::max(layout.row_pitches, {}, contrast);
+}
+
+// 深底派驻卡从信息栏外框量起，帝江号选人卡从亮底上沿量起。滚动会裁掉两端，不能强求完整格框。
 std::vector<int> frame_starts(const cv::Mat& gray, bool horizontal, int extent, double pitch, const Layout& layout)
 {
     // 720p 外框的抗锯齿带约 4px，平滑窗口过大会抹掉相邻的亮暗边界。
     constexpr int kFrameBlur = 4;
     // 跨过外框比较两侧亮度，间隔过大会采到卡内文字。边界取两个采样点的中点。
     constexpr int kFrameStep = 4;
-    // 720p 下跨过心情条后头像仍亮；距离过短会误取进度条，过长则会采到头发阴影。
+    // 720p 下卡片上沿向内 12px 仍亮；距离过短会误取细亮条，过长则会采到头发阴影。
     constexpr int kSustainedOffset = 12;
     static_assert(kFrameStep < kSustainedOffset);
     cv::Mat values;
@@ -71,9 +101,13 @@ std::vector<int> frame_starts(const cv::Mat& gray, bool horizontal, int extent, 
     // 只需要容纳匹配区，滚动时首尾两张卡的外框可以同时不完整。
     const int offset = kFrameStep / 2 + layout.portrait_inset;
     const auto face = MatchArea(layout);
-    const int end = std::min(count, values.rows - (horizontal ? face.br().x : face.br().y) - offset + 1);
+    const int margin = sustained ? kVisibleMargin : 0;
+    const int end = std::min(count, values.rows - (horizontal ? face.br().x : face.br().y) - offset + margin + 1);
     if (end <= 0) {
         return {};
+    }
+    if (!horizontal && layout.row_pitches.size() > 1) {
+        pitch = select_row_pitch(values, signal.rowRange(0, end), offset, layout);
     }
     cv::Point peak;
     double strength;
@@ -196,7 +230,7 @@ std::vector<int> edge_axis(const cv::Mat& gray, bool horizontal, const Layout& l
     const int end = horizontal ? face.br().x : face.br().y;
     const int length = horizontal ? gray.cols : gray.rows;
     const int extent = horizontal ? layout.size.width : layout.size.height;
-    const double pitch = horizontal ? layout.pitch.x : layout.pitch.y;
+    const double pitch = horizontal ? layout.column_pitch : layout.row_pitches.front();
     if (length < pitch + (end - begin)) {
         return { single_start(gray, horizontal, extent, face, layout.anchor) };
     }
@@ -302,7 +336,7 @@ bool strip_axes(const cv::Mat& panel, const Layout& layout, std::vector<int>& co
             ys.push_back({ double(box.y + (box.height - 1) / 2 - size.height - kBarGap), strip.confidence, true });
         }
     }
-    const auto x_fit = fit_strips(xs, panel.cols, layout.pitch.x);
+    const auto x_fit = fit_strips(item::NormalizeObservations(xs, kStripAlignment), panel.cols, layout.column_pitch);
     if (!x_fit) {
         return false;
     }
@@ -313,33 +347,39 @@ bool strip_axes(const cv::Mat& panel, const Layout& layout, std::vector<int>& co
             aligned.push_back(ys[i]);
         }
     }
-    if (!layout.grouped) {
-        if (const auto fit = fit_strips(aligned, panel.rows, layout.pitch.y)) {
-            rows = project_axis(*fit, panel.rows, size.height);
-        }
-        return !rows.empty();
+    aligned = item::NormalizeObservations(aligned, kStripAlignment);
+    if (aligned.empty()) {
+        return false;
     }
-    // 培养总览在「近期」和「全部」之间有标题，不能把同一组的格距外推到另一组。
-    std::ranges::sort(aligned, {}, &LatticeObservation::position);
+    // 培养总览在「近期」和「全部」之间有标题，末排色条被裁掉时只能从头像上沿发现间隔。
+    // 标题实测约占卡高的 28%，阈值太小会把发际线当成标题，过大则会漏掉跨组的末排。
+    constexpr double kTitleGapRatio = .25;
+    const double pitch = layout.row_pitches.front();
+    const int predicted = cvRound(aligned.back().position) + cvRound(pitch);
+    const int next = next_row(panel, predicted, MatchArea(layout).br().y);
     auto first = aligned.begin();
     for (auto it = first; it != aligned.end(); ++it) {
         const auto after = std::next(it);
         if (after != aligned.end()) {
             const double gap = after->position - it->position;
-            if (gap <= layout.pitch.y + kPitchMargin || std::abs(gap - 2 * layout.pitch.y) <= kPitchMargin) {
+            // 漏掉一行色条仍接近两倍行距，编队的每行取整误差也会累积。
+            if (gap <= cvCeil(pitch + kPitchMargin) || gap >= 2 * (pitch - kPitchMargin)) {
                 continue;
             }
         }
-        if (const auto axis = fit_strips({ first, after }, panel.rows, layout.pitch.y)) {
+        if (const auto axis = fit_strips({ first, after }, panel.rows, pitch)) {
+            if (first == aligned.begin() && after == aligned.end() && next - predicted < size.height * kTitleGapRatio) {
+                rows = project_axis(*axis, panel.rows, size.height);
+                return !rows.empty();
+            }
             const auto group = ProjectRegularAxis(*axis);
             rows.insert(rows.end(), group.begin(), group.end());
         }
         first = after;
     }
     if (!rows.empty()) {
-        rows.insert(rows.begin(), rows.front() - cvRound(layout.pitch.y));
-        const int next = rows.back() + cvRound(layout.pitch.y);
-        rows.push_back(next_row(panel, next, MatchArea(layout).br().y));
+        rows.insert(rows.begin(), rows.front() - cvRound(pitch));
+        rows.push_back(next);
     }
     return !rows.empty();
 }
@@ -348,8 +388,6 @@ using item::GridCell;
 
 std::vector<GridCell> visible_cells(cv::Size viewport, const Layout& layout, const std::vector<int>& columns, const std::vector<int>& rows)
 {
-    // 滚动裁切与格点取整允许 2px 偏差。继续放宽会将缺失脸部的格子送入匹配。
-    constexpr int kVisibleMargin = 2;
     const cv::Rect bounds(-kVisibleMargin, -kVisibleMargin, viewport.width + 2 * kVisibleMargin, viewport.height + 2 * kVisibleMargin);
     const auto area = MatchArea(layout);
     std::vector<GridCell> cells;
@@ -403,13 +441,13 @@ std::vector<GridCell> DetectBar(const cv::Mat& panel, const Layout& layout, cv::
     if (layout.kind == PortraitKind::Battle) {
         constexpr int kPartySlots = 4; // 固定队伍槽位数，空位由匹配自然排除。
         for (int i = 0; i < kPartySlots; ++i) {
-            starts.push_back(origin.x + cvRound(i * layout.pitch.x));
+            starts.push_back(origin.x + cvRound(i * layout.column_pitch));
         }
         return visible_cells(panel.size(), layout, starts, { origin.y });
     }
-    const bool vertical = layout.pitch.y > 0;
+    const bool vertical = layout.column_pitch == 0.;
     const int side = layout.size.width;
-    const double pitch = vertical ? layout.pitch.y : layout.pitch.x;
+    const double pitch = vertical ? layout.row_pitches.front() : layout.column_pitch;
     cv::Mat gray;
     cv::cvtColor(panel, gray, cv::COLOR_BGR2GRAY);
     if (vertical) {

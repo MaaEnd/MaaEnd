@@ -264,12 +264,9 @@
                             "view": {
                                 "type": "string",
                                 "enum": [
-                                    "formation",
-                                    "character_grid",
-                                    "training_overview",
-                                    "character_contact",
+                                    "character_sidebar",
+                                    "dijiang_selection",
                                     "character_stationing",
-                                    "mood_recovery",
                                     "world",
                                     "character_switcher"
                                 ],

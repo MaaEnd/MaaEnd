@@ -17,7 +17,7 @@
         "custom_recognition": "CharacterIconRecognition",
         "roi": [29, 68, 355, 570],
         "custom_recognition_param": {
-            "view": "training_overview"
+            "view": "character_sidebar"
         }
     }
 }
@@ -29,18 +29,15 @@
 
 | 界面 | `view` | 头像目录 |
 | --- | --- | --- |
-| 编队 | `formation` | `charicon` |
-| 角色详情-网格 | `character_grid` | `charicon` |
-| 培养总览 | `training_overview` | `charicon` |
-| 干员联络 | `character_contact` | `charicon` |
+| 角色侧栏（编队、角色详情左侧网格、培养总览） | `character_sidebar` | `charicon` |
+| 帝江号选人（干员联络、恢复心情） | `dijiang_selection` | `charicon` |
 | 干员派驻 | `character_stationing` | `charicon` |
-| 恢复心情 | `mood_recovery` | `charicon` |
 | 大世界 | `world` | `charbattleicon` |
 | 角色详情-切换栏（游戏内「总览」） | `character_switcher` | `charroundicon` |
 
 竖卡界面请用 `roi` 框出要识别的网格、单行或单格，尽量避开相邻面板。网格定位和头像评分都只读取该 ROI 内的像素，传入全屏会搜索整张截图，不会自动缩小到列表区域。大世界和角色详情-切换栏取 ROI 与队伍栏或切换栏的交集。切换栏在 Win32 顶部、ADB 左侧；队伍栏在 Win32 左下、ADB 右上。
 
-编队、角色详情-网格、培养总览和干员派驻共用一组竖卡网格和掩膜，干员联络和恢复心情共用另一组。网格允许同尺寸卡片的间距不同。识别结果只表示干员身份，不代表该干员可选。大世界独立识别四个位置，保留变暗但可辨认的头像，不补全空位或被符号替代的头像。无人时返回空数组，识别不命中。
+角色侧栏可以跨「近期」和「全部」分组识别。帝江号选人会根据卡片内部的明暗变化自动选择行距。干员派驻的卡片带有右侧信息栏，需单独指定 `character_stationing`。识别结果只表示干员身份，不代表该干员可选。大世界独立识别四个位置，保留变暗但可辨认的头像，不补全空位或被符号替代的头像。无人时返回空数组，识别不命中。
 
 结果按分数降序返回，每个 `detail` 包含 `char_id`、`score` 和可见范围内的 `cell_box`，以及角色表中的 `rarity`、`profession`、`char_type` 和 `weapon_type`（前瞻干员可能为 `null`）。`name` 返回多语言键 `iconRecognition.character.name.<char_id>`，不是角色表中的中文名。同一干员同时出现在「近期」和「全部」时保留两个位置。
 

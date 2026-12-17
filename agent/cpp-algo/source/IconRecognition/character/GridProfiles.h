@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include "CharacterIconRecognizer.h"
 
 namespace charactericon::detail
@@ -26,13 +28,14 @@ struct Layout
     // 仅大世界和切换栏有固定轴和栏位范围。竖卡没有默认搜索区域。
     cv::Rect bar {};
     cv::Point origin {};
-    cv::Point2d pitch {};
+    double column_pitch = 0.;
+    // 候选行距按升序排列，最小值决定 ROI 能否容纳两排头像。
+    std::vector<double> row_pitches;
     cv::Size size;
     cv::Rect2d crop;
     // 同尺寸的竖卡共用掩膜；派驻与普通竖卡的头像相同，但没有底部稀有度色条。
     bool standard_card = false;
     CardAnchor anchor = CardAnchor::RarityStrip;
-    bool grouped = false;
     int portrait_inset = 0;
     cv::Rect hotkey {};
 

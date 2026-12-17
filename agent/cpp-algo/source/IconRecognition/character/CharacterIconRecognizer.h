@@ -17,12 +17,9 @@ namespace charactericon
 
 enum class View
 {
-    Formation,
-    CharacterGrid,
-    TrainingOverview,
-    CharacterContact,
+    CharacterSidebar,
+    DijiangSelection,
     CharacterStationing,
-    MoodRecovery,
     World,
     CharacterSwitcher,
 };

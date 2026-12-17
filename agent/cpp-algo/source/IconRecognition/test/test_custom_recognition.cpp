@@ -571,7 +571,7 @@ void TestCharacterPortraits()
         "preview":{"name":"Preview","rarity":6,"profession":"CASTER","char_type":"Pulse","weapon_type":null}
     })";
     charactericon::detail::PortraitCatalog catalog(root, root);
-    const auto& layout = charactericon::detail::GetLayout(View::TrainingOverview, Platform::Win32);
+    const auto& layout = charactericon::detail::GetLayout(View::CharacterSidebar, Platform::Win32);
     const cv::Rect full_card({}, layout.size);
     bool missing = false;
     try {
@@ -601,7 +601,7 @@ void TestCharacterPortraits()
     Require(card.record.item_id == "fixture", "must not infer ID format from filenames");
     Require(!catalog.character("preview").weapon_type, "preview weapon type must remain null");
     const CharacterIconRecognizer engine(root, root);
-    const Request request { .view = View::TrainingOverview, .platform = Platform::Win32, .roi = full_card, .char_ids = { "preview" } };
+    const Request request { .view = View::CharacterSidebar, .platform = Platform::Win32, .roi = full_card, .char_ids = { "preview" } };
     Require(engine.recognize(pixels, request).empty(), "known ID without a portrait must not match");
     const auto visible = [&](int x, int y) {
         return card.mask.at<uchar>(y, x) != 0;

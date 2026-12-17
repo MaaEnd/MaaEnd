@@ -17,7 +17,7 @@ For example, to search the left panel of the training overview on Win32 (use `[3
         "custom_recognition": "CharacterIconRecognition",
         "roi": [29, 68, 355, 570],
         "custom_recognition_param": {
-            "view": "training_overview"
+            "view": "character_sidebar"
         }
     }
 }
@@ -29,18 +29,15 @@ As in item recognition, `threshold` is the minimum score for a match (default `0
 
 | Screen | `view` | Portrait directory |
 | --- | --- | --- |
-| Formation | `formation` | `charicon` |
-| Character details: grid | `character_grid` | `charicon` |
-| Training overview | `training_overview` | `charicon` |
-| Character contact | `character_contact` | `charicon` |
+| Character sidebar (formation, left grid in character details, training overview) | `character_sidebar` | `charicon` |
+| Dijiang selection (character contact, mood recovery) | `dijiang_selection` | `charicon` |
 | Character stationing | `character_stationing` | `charicon` |
-| Mood recovery | `mood_recovery` | `charicon` |
 | Overworld | `world` | `charbattleicon` |
 | Character details: switcher (Overview screen) | `character_switcher` | `charroundicon` |
 
 For portrait cards, set `roi` to the grid, row or cell to search, excluding adjacent panels where possible. Grid detection and scoring use only pixels inside that ROI. A full-screen ROI searches the entire screenshot without narrowing the search to the list. The party bar and character switcher intersect the ROI with their respective areas. The switcher runs across the top on Win32 and down the left on ADB. The party bar is at the bottom left on Win32 and the top right on ADB.
 
-Formation, character details grid, training overview, and stationing share one card grid and mask. Character contact and mood recovery share another. Cards of the same size can have different spacing. A match identifies the character but does not indicate whether the character can be selected. The party bar checks four slots independently. It retains recognizable dimmed portraits and does not infer characters for empty slots or replacement symbols. An empty party yields an empty array and no match.
+The character sidebar supports an ROI spanning both the Recent and All sections. Dijiang selection determines row spacing from brightness changes within the cards. Use `character_stationing` for cards with an information panel to the right of each portrait. A match identifies the character but does not indicate whether the character can be selected. The party bar checks four slots independently. It retains recognizable dimmed portraits and does not infer characters for empty slots or replacement symbols. An empty party yields an empty array and no match.
 
 Results are sorted by descending score. Each `detail` contains `char_id`, `score`, the visible `cell_box`, and the catalog fields `rarity`, `profession`, `char_type`, and `weapon_type` (possibly `null` for preview characters). `name` is the locale key `iconRecognition.character.name.<char_id>`, not the Chinese name in the catalog. A character appearing in both Recent and All retains both positions.
 

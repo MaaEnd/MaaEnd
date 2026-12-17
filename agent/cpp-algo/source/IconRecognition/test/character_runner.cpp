@@ -106,6 +106,7 @@ json::value RunGroup(
     const fs::path& input,
     const fs::path& output,
     const std::string& platform,
+    const std::string& screen,
     const std::string& view,
     cv::Rect viewport,
     const std::vector<fs::path>& images)
@@ -130,7 +131,10 @@ json::value RunGroup(
         const auto hits = engine.recognize(image, request);
         const auto elapsed = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
         total_ms += elapsed;
-        const auto [annotated, details] = iconrecognition::test::MakeAuditPaths(view, platform, relative);
+        // 同一布局下各界面都有 001.png，保留界面名避免平铺输出互相覆盖。
+        auto image_name = MAA_NS::path(screen + "-");
+        image_name += relative.filename();
+        const auto [annotated, details] = iconrecognition::test::MakeAuditPaths(view, platform, image_name);
         if (!MAA_NS::imwrite(output / annotated, Annotate(image, viewport, hits, names, platform + " / " + view, elapsed))) {
             throw std::runtime_error("Cannot write " + path_to_utf8_string(annotated));
         }
@@ -157,9 +161,13 @@ json::value RunGroup(
         item["matches"] = std::move(matches);
         WriteJson(output / details, item);
     }
-    json::object group { { "platform", platform },         { "view", view },
-                         { "image_count", images.size() }, { "match_count", count },
-                         { "below_0_90", review },         { "mean_ms", total_ms / static_cast<double>(images.size()) },
+    json::object group { { "platform", platform },
+                         { "view", view },
+                         { "screen", screen },
+                         { "image_count", images.size() },
+                         { "match_count", count },
+                         { "below_0_90", review },
+                         { "mean_ms", total_ms / static_cast<double>(images.size()) },
                          { "cases", std::move(cases) } };
     // 全禁用、空队等零命中场景没有最低分，不能以 0 分污染统计。
     if (count) {
@@ -167,7 +175,7 @@ json::value RunGroup(
         group["min_annotated"] = lowest_image;
         group["mean_score"] = sum / static_cast<double>(count);
     }
-    std::cout << platform << '/' << view << ": " << images.size() << " images, " << count << " matches, " << review << " below 0.90\n";
+    std::cout << platform << '/' << screen << ": " << images.size() << " images, " << count << " matches, " << review << " below 0.90\n";
     return group;
 }
 
@@ -201,13 +209,13 @@ int main(int argc, char** argv)
             cv::Rect adb;
         };
         static const Fixture kFolders[] = {
-            { "编队", "formation", { 29, 64, 355, 570 }, { 42, 73, 438, 539 } },
-            { "角色详情-网格", "character_grid", { 29, 57, 355, 579 }, { 36, 70, 339, 543 } },
+            { "编队", "character_sidebar", { 29, 64, 355, 570 }, { 42, 73, 438, 539 } },
+            { "角色详情-网格", "character_sidebar", { 29, 57, 355, 579 }, { 36, 70, 339, 543 } },
             { "角色详情-切换栏", "character_switcher", { 315, 0, 647, 58 }, { 0, 100, 77, 490 } },
-            { "培养总览", "training_overview", { 29, 68, 355, 570 }, { 36, 85, 339, 533 } },
-            { "干员联络", "character_contact", { 545, 181, 550, 297 }, { 523, 132, 687, 376 } },
+            { "培养总览", "character_sidebar", { 29, 68, 355, 570 }, { 36, 85, 339, 533 } },
+            { "干员联络", "dijiang_selection", { 545, 181, 550, 297 }, { 523, 132, 687, 376 } },
             { "干员派驻", "character_stationing", { 173, 156, 650, 363 }, { 59, 110, 805, 448 } },
-            { "恢复心情", "mood_recovery", { 535, 241, 551, 276 }, { 510, 211, 685, 346 } },
+            { "恢复心情", "dijiang_selection", { 535, 241, 551, 276 }, { 510, 211, 685, 346 } },
             { "大世界", "world", { 10, 597, 323, 75 }, { 840, 46, 431, 115 } },
         };
         cv::setNumThreads(1);
@@ -230,7 +238,8 @@ int main(int argc, char** argv)
                 }
                 if (!images.empty()) {
                     std::ranges::sort(images);
-                    groups.emplace_back(RunGroup(engine, names, input, output, platform, view, platform == "adb" ? adb : win32, images));
+                    groups.emplace_back(
+                        RunGroup(engine, names, input, output, platform, name, view, platform == "adb" ? adb : win32, images));
                     count += images.size();
                 }
             }
