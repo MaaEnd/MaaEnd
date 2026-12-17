@@ -225,7 +225,7 @@ The default target position is determined by the `box` of the Pipeline node.
 
 ### AutoCtrlClickAction
 
-`AutoCtrlClickAction` is implemented alongside `AutoAltClickAction` in `agent/go-service/common/autoalt`. It performs Ctrl + Click at a specified position. Pressing Ctrl, clicking, and releasing Ctrl all run through Pipeline child nodes, allowing platform resources to override the corresponding key codes. It still attempts to release Ctrl when pressing or clicking fails.
+`AutoCtrlClickAction` is implemented alongside `AutoAltClickAction` in `agent/go-service/common/autoalt`. It performs the platform-specific transfer action at a specified position: Ctrl + Click on Win32, or long-pressing the item and tapping the "批量转移同类物品" menu option on ADB. Pressing Ctrl, clicking, and releasing Ctrl all run through Pipeline child nodes, allowing platform resources to override the corresponding key codes or actions. It still attempts to release Ctrl when pressing or clicking fails. The touch sequence also runs through Pipeline child nodes; they are no-ops in Win32 resources and are overridden with `TouchDown` / `TouchUp` in ADB resources.
 
 - Parameters: None.
 

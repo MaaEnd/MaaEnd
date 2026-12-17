@@ -3,9 +3,9 @@
         "desc": "alt按键",
         "pre_delay": 0,
         "action": "KeyDown",
-        "auto_up": true,
         "key": 18,
-        "post_delay": 0
+        "post_delay": 0,
+        "auto_up": true
     },
     "__AutoAltClickAltKeyUpAction": {
         "desc": "alt按键",
@@ -30,9 +30,9 @@
         "desc": "ctrl按键",
         "pre_delay": 0,
         "action": "KeyDown",
-        "auto_up": true,
         "key": 17,
-        "post_delay": 0
+        "post_delay": 0,
+        "auto_up": true
     },
     "__AutoCtrlClickCtrlKeyUpAction": {
         "desc": "ctrl按键",
@@ -46,6 +46,42 @@
         "pre_delay": 400,
         "action": "Click",
         "post_delay": 100
+    },
+    "__AutoCtrlClickTouchDownAction": {
+        "desc": "长按物品，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0
+    },
+    "__AutoCtrlClickTouchOptionLeftDownAction": {
+        "desc": "按住左侧转移菜单按钮，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0
+    },
+    "__AutoCtrlClickTouchOptionLeftUpAction": {
+        "desc": "抬起左侧转移菜单按钮，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0
+    },
+    "__AutoCtrlClickTouchOptionRightDownAction": {
+        "desc": "按住右侧转移菜单按钮，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0
+    },
+    "__AutoCtrlClickTouchOptionRightUpAction": {
+        "desc": "抬起右侧转移菜单按钮，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0
+    },
+    "__AutoCtrlClickTouchUpAction": {
+        "desc": "抬起长按物品的手指，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0
     },
     "__AutoSwipeClickHoverAction": {
         "desc": "从画面中心悬停移到目标",

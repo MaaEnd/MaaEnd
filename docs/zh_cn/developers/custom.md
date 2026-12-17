@@ -225,7 +225,7 @@ Action 节点用于执行自定义动作。常见写法如下：
 
 ### AutoCtrlClickAction
 
-`AutoCtrlClickAction` 与 `AutoAltClickAction` 一同实现在 `agent/go-service/common/autoalt`，用于在指定位置执行 Ctrl + 点击操作。按下 Ctrl、点击和释放 Ctrl 均通过 Pipeline 子节点执行，因此各平台资源可以覆盖对应键码；即使按下或点击失败，也会尝试释放 Ctrl。
+`AutoCtrlClickAction` 与 `AutoAltClickAction` 一同实现在 `agent/go-service/common/autoalt`，用于在指定位置执行平台对应的转移操作：Win32 执行 Ctrl + 点击，ADB 长按物品并点击“批量转移同类物品”菜单。按下 Ctrl、点击和释放 Ctrl 均通过 Pipeline 子节点执行，因此各平台资源可以覆盖对应键码或动作；即使按下或点击失败，也会尝试释放 Ctrl。触摸序列也通过 Pipeline 子节点执行，Win32 资源中这些节点为空动作，ADB 资源将其覆写为 `TouchDown` / `TouchUp`。
 
 - 参数：无。
 
