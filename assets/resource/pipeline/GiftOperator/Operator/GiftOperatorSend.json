@@ -1256,5 +1256,42 @@
         "focus": {
             "Node.Action.Starting": "$operator.Kay"
         }
+    },
+    "GiftOperatorSendSelect_Mimino": {
+        "enabled": false,
+        "max_hit": 1,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSelectSpecifiedOp": {
+                            "template": [
+                                "GiftOperator/Operators/Mimino.png"
+                            ]
+                        },
+                        "GiftOperatorName": {
+                            "expected": [
+                                "米米诺",
+                                "米米諾",
+                                "Mimino",
+                                "ミミノ",
+                                "미미노"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendALLSelectNext"
+        ],
+        "focus": {
+            "Node.Action.Starting": "$operator.Mimino"
+        }
     }
 }

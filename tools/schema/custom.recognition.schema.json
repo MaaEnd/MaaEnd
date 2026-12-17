@@ -14,6 +14,7 @@
                 "AutoSellDownArrowRecognition",
                 "AutoSellScanItemRecognition",
                 "AutoStockpile.Recognition",
+                "AutoStockStaplePaymentCheck",
                 "BatchAddFriendsStrangersPickRowRecognition",
                 "EssenceRewardRecognition",
                 "EssenceFilterAfterBattleNthRecognition",
@@ -46,6 +47,7 @@
                 "OutpostTradingOperatorScanOutcome",
                 "OutpostTradingPriorityItem",
                 "OutpostTradingSelectBestOperator",
+                "ProcessRunningRecognition",
                 "PuzzleRecognition",
                 "ReceptionRoomExchangeCountdownWithinThresholdRecognition",
                 "ReceptionRoomWaitExchangeKeepAliveDueRecognition",
@@ -586,6 +588,30 @@
                 "properties": {
                     "custom_recognition_param": {
                         "$ref": "./components/outpost_trading.schema.json#/$defs/PriorityItemRecognitionParam"
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "type": "object",
+                "required": ["custom_recognition"],
+                "properties": {"custom_recognition": {"const": "ProcessRunningRecognition"}}
+            },
+            "then": {
+                "type": "object",
+                "required": ["custom_recognition_param"],
+                "properties": {
+                    "custom_recognition_param": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["process_name"],
+                        "properties": {
+                            "process_name": {
+                                "type": "string",
+                                "minLength": 1
+                            }
+                        }
                     }
                 }
             }

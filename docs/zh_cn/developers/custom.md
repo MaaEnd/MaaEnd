@@ -667,6 +667,18 @@ Pipeline 布局与 `ListCompleteRecognition` 相同：将本识别放在滚动�
 
 注意：被评估一次就算用掉，不管所在 `And` 后面的条件是否命中。放在 `And` 里时，排在它前面的条件不命中就不会评估到它，可以用来限定什么情况下才消耗这一次。
 
+### ProcessRunningRecognition
+
+`ProcessRunningRecognition` 实现位于 `agent/go-service/common/processrunning`，用于检测指定名称的进程是否正在运行（忽略大小写），底层复用 `pkg/processutil`。
+
+**命中语义：`true` = 进程正在运行；`false` = 进程未运行，或参数 / 进程枚举失败。**
+
+参数：
+
+- `process_name: string`：必填。要检测的进程名。
+
+命中时以原生 `roi` 作为 `Box` 返回。参数缺失、非法 JSON 或枚举进程失败时记录 error 日志并返回未命中。
+
 ## 小结
 
 写 Pipeline 时，内置的 `TemplateMatch` / `OCR` / `Click` / `Swipe` 能解决绝大多数需求。遇到它们搞不定的——比如要比较两个 OCR 数值、运行时动态调参数、批量跑子任务——再来查这篇，看有没有现成的 Custom 能用。
@@ -684,6 +696,7 @@ Pipeline 布局与 `ListCompleteRecognition` 相同：将本识别放在滚动�
 | 把关键词拼成正则写回 OCR 节点 | `AttachToExpectedRegexAction` |
 | 计算 OCR 数值表达式 | `ExpressionRecognition` |
 | 通过区域模板判断列表是否已到底 | `ListCompleteRecognition` |
+| 检测指定进程是否正在运行 | `ProcessRunningRecognition` |
 | 获取滚动条滑块的位置和长度 | `ScrollbarRecognition` |
 | 通过滚动条位置判断列表是否已到顶或到底 | `ScrollbarCompleteRecognition` |
 | 消费性点选（visited 排除） | `ExpendableRecognition` |

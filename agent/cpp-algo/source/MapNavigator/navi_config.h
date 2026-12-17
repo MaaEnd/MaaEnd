@@ -107,6 +107,7 @@ constexpr double kMicroThreshold = 3.0;
 constexpr int32_t kLocatorRetryIntervalMs = 20;
 constexpr int32_t kHighLatencyCaptureMs = 180;
 constexpr int32_t kStopWaitMs = 150;
+constexpr int32_t kTaskStopPollIntervalMs = 50;
 constexpr int32_t kTargetTickMs = 33;
 // 按住前进却没移动的拍数, 到数就重发按键
 constexpr int32_t kForwardHoldReassertTicks = 3;

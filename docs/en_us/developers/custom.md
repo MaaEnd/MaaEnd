@@ -667,6 +667,18 @@ Behavior:
 
 Note: a single evaluation uses up the hit, whether or not the conditions after it in the same `And` match. Inside an `And`, it is not evaluated when an earlier condition fails, which lets you limit when the single hit is used.
 
+### ProcessRunningRecognition
+
+The `ProcessRunningRecognition` implementation is located in `agent/go-service/common/processrunning`. It checks whether a process with the given name is running (case-insensitive) and reuses `pkg/processutil` under the hood.
+
+**Hit semantics: `true` = the process is running; `false` = the process is not running, or the parameter / process enumeration failed.**
+
+Parameters:
+
+- `process_name: string`: Required. The process name to check.
+
+On a hit, the native `roi` is returned as the `Box`. Missing parameters, invalid JSON, or failed process enumeration log an error and return no match.
+
 ## Summary
 
 When writing a Pipeline, the built-in `TemplateMatch` / `OCR` / `Click` / `Swipe` can handle most needs. When they fall short—for example, comparing two OCR values, dynamically adjusting parameters at runtime, or batch running subtasks—then refer to this document to see if there's an existing Custom action or recognition to use.
@@ -684,6 +696,7 @@ When writing a Pipeline, the built-in `TemplateMatch` / `OCR` / `Click` / `Swipe
 | Write keywords as regex back to OCR node | `AttachToExpectedRegexAction` |
 | Evaluate OCR numerical expressions | `ExpressionRecognition` |
 | Detect list completion by region template | `ListCompleteRecognition` |
+| Detect whether a process is running | `ProcessRunningRecognition` |
 | Get the scrollbar thumb position and length | `ScrollbarRecognition` |
 | Detect a list top or bottom by scrollbar position | `ScrollbarCompleteRecognition` |
 | Consumable pick (visited exclusion) | `ExpendableRecognition` |

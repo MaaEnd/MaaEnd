@@ -967,7 +967,17 @@
         },
         "pre_delay": 0,
         "action": {
-            "type": "Click"
+            "type": "Click",
+            "param": {
+                // OCR 会把左侧的 “|” 分隔线一起框进识别框，点击区去掉左侧 13px 并固定取中心，避免点到旁边的排序方式下拉框
+                "target_offset": [
+                    13,
+                    0,
+                    -13,
+                    0
+                ],
+                "target_method": "Center"
+            }
         },
         "post_wait_freezes": {
             "time": 200,

@@ -13,18 +13,18 @@ MaaFwApp 只认 `agent.sourceDir/<abi>/jniLibs/lib*.so`，构建期由 `syncAgen
 ```bash
 git submodule update --init --recursive
 uv run tools/build_android_agents.py
-uv run Android/MaaFwApp/scripts/setup_maa_framework.py --abi arm64-v8a --tag v5.14.0
+uv run Android/MaaFwApp/scripts/setup_maa_framework.py --abi arm64-v8a --tag v6.1.0-rc.1
 ```
 
 > [!IMPORTANT]
 >
-> 两边的 MaaFramework 版本要一致：第一个脚本默认用 `v5.14.0`，第二个用 `--tag` 指定同一个值。写 `5.14.0`（不带 `v`）会 404。
+> 两边的 MaaFramework 版本要一致：第一个脚本默认用 `v6.1.0-rc.1`，第二个用 `--tag` 指定同一个值。写 `6.1.0-rc.1`（不带 `v`）会 404。
 
 需要 x86_64（模拟器）或 universal 包时，两边都带上对应 ABI：
 
 ```bash
 uv run tools/build_android_agents.py --abi arm64-v8a --abi x86_64
-uv run Android/MaaFwApp/scripts/setup_maa_framework.py --abi all --tag v5.14.0
+uv run Android/MaaFwApp/scripts/setup_maa_framework.py --abi all --tag v6.1.0-rc.1
 ```
 
 并把 `local.properties` 的 `build.debugAbi` / `build.releaseAbi` 设成 `arm64-v8a,x86_64`。链接期 SDK 按 ABI 放在 `deps-android/<abi>`。

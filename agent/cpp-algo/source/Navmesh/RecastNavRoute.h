@@ -6,6 +6,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <stop_token>
 #include <string>
 #include <tuple>
 #include <unordered_map>
@@ -17,8 +18,6 @@
 #include "RecastNavGridIO.h"
 #include "RecastNavNoGoIO.h"
 #include "RecastNavZone.h"
-
-struct MaaContext;
 
 namespace navmesh::recast
 {
@@ -152,13 +151,13 @@ struct RecastPlanRequest
     std::vector<BaseNavNoGoDisc> no_go_discs;
 };
 
-// stop_context 非空时途中查任务是否在停; rope_off / boat_off / lifter_off / jump_pad_off 空指针表示对应工具禁用
+// rope_off / boat_off / lifter_off / jump_pad_off 空指针表示对应工具禁用
 RecastPlanResult PlanRecastRoute(
     RecastNavEngine* engine,
     const BaseNavPack& pack,
     const BaseNavPlanner& planner,
     const RecastPlanRequest& request,
-    MaaContext* stop_context,
+    const std::stop_token& stop,
     const std::vector<uint32_t>* rope_off,
     const std::vector<uint32_t>* boat_off = nullptr,
     const std::vector<uint32_t>* lifter_off = nullptr,

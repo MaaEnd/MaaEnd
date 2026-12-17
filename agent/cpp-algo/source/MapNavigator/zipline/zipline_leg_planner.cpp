@@ -15,7 +15,6 @@
 #include <utility>
 #include <vector>
 
-#include <MaaFramework/MaaAPI.h>
 #include <MaaUtils/Logger.h>
 
 #include "../../Navmesh/NavParallel.h"
@@ -1025,7 +1024,7 @@ void evaluate_candidates(LegPicker* picker, const PlanInputs& in, const TowerSit
 {
     for (size_t i = 0; i < candidates.size(); ++i) {
         const Candidate& candidate = candidates[i];
-        if (in.request.maa_context != nullptr && MaaTaskerStopping(MaaContextGetTasker(in.request.maa_context))) {
+        if (in.request.stop.stop_requested()) {
             picker->interrupted = true;
             break;
         }

@@ -569,6 +569,15 @@
                 "ko_kr": "푸치나"
             }
         },
+        "Mimino": {
+            "names": {
+                "zh_cn": "米米诺",
+                "zh_tw": "米米諾",
+                "en_us": "Mimino",
+                "ja_jp": "ミミノ",
+                "ko_kr": "미미노"
+            }
+        },
         "Kay": {
             "names": {
                 "zh_cn": "小刻",
@@ -844,6 +853,11 @@
                     "outpost_prosperity_max_bonus_tier": 1
                 },
                 {
+                    "name": "Mimino",
+                    "bonus_tier": 2,
+                    "outpost_prosperity_max_bonus_tier": 0
+                },
+                {
                     "name": "Si",
                     "bonus_tier": 2,
                     "outpost_prosperity_max_bonus_tier": 0
@@ -1110,6 +1124,7 @@
                 "ArgentFlow",
                 "Arcane",
                 "Wulfgard",
+                "Mimino",
                 "MiFu",
                 "LastRite",
                 "Ember"
@@ -1183,6 +1198,11 @@
                 },
                 {
                     "name": "Si",
+                    "bonus_tier": 1,
+                    "outpost_prosperity_max_bonus_tier": 1
+                },
+                {
+                    "name": "Mimino",
                     "bonus_tier": 1,
                     "outpost_prosperity_max_bonus_tier": 1
                 },
@@ -1371,6 +1391,7 @@
             "restore_operators": [
                 "Arcane",
                 "MiFu",
+                "Mimino",
                 "Liino",
                 "LastRite",
                 "Yvonne",

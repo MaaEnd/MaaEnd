@@ -206,7 +206,13 @@
             "StartUpGameWait"
         ],
         "focus": {
-            "Node.Action.Failed": "$task.OpenGame.focus.start_app_failed" //多半是Client选错了
+            "Node.Action.Failed": {
+                "content": "$task.OpenGame.focus.start_app_failed", //多半是Client选错了
+                "display": [
+                    "log",
+                    "toast"
+                ]
+            }
         }
     },
     "StartUpGameRetry": {
