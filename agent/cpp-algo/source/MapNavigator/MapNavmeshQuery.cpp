@@ -382,7 +382,7 @@ json::object build_route(QueryContext* context, const QueryParam& param)
         context->pack,
         context->planner,
         request,
-        nullptr,
+        {},
         param.rope_interact_text.empty() ? nullptr : &no_rope_off,
         &no_boat_off,
         &no_lifter_off,
@@ -881,7 +881,7 @@ json::object build_route_preview(const QueryParam& query)
     std::vector<mapnavigator::Waypoint> expanded;
     std::vector<mapnavigator::NavmeshRouteDiagnostic> diagnostics;
     mapnavigator::NavmeshExpansionFailure failure;
-    if (!mapnavigator::ExpandNavmeshWaypoints(&expanded, &failure, zipline_outcome, param, position, nullptr, &diagnostics)) {
+    if (!mapnavigator::ExpandNavmeshWaypoints(&expanded, &failure, zipline_outcome, param, position, {}, &diagnostics)) {
         return expansion_failure_json(failure);
     }
 

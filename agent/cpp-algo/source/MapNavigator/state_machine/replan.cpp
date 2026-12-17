@@ -19,6 +19,7 @@
 #include "../planning/navmesh_queries.h"
 #include "../semantic/semantic_helpers.h"
 #include "../semantic/semantic_nodes.h"
+#include "../sensing/task_stop.h"
 #include "../zipline/zipline_action.h"
 #include "internal.h"
 #include "localization.h"
@@ -258,17 +259,22 @@ bool try_replan_remaining_authored_route(Navigator* nav, const char* reason)
     const NaviParam replan_param = make_replan_param(nav, authored, slice_begin);
     std::vector<Waypoint> replanned;
     const TimePoint expand_started_at = pause_for_planning(nav);
-    const bool expanded = ExpandNavmeshWaypoints(
-        &replanned,
-        nullptr,
-        nav->zipline_outcome,
-        replan_param,
-        *nav->position,
-        nav->maa_context,
-        nullptr,
-        &nav->runtime_state.virtual_no_go,
-        LandedDeckY(*nav->session, *nav->position));
+    const bool expanded = RunStoppable(nav->maa_context, [&replanned, nav, &replan_param](const std::stop_token& stop) {
+        return ExpandNavmeshWaypoints(
+            &replanned,
+            nullptr,
+            nav->zipline_outcome,
+            replan_param,
+            *nav->position,
+            stop,
+            nullptr,
+            &nav->runtime_state.virtual_no_go,
+            LandedDeckY(*nav->session, *nav->position));
+    });
     resume_after_planning(nav, expand_started_at);
+    if (TaskStopping(nav->maa_context)) {
+        return false;
+    }
     if (!expanded || replanned.empty()) {
         LogWarn << "Authored route replan failed to expand the remaining route." << VAR(reason) << VAR(slice_begin)
                 << VAR(replan_param.path.size());

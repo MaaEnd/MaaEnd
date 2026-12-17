@@ -15,7 +15,6 @@
 #include <utility>
 #include <vector>
 
-#include <MaaFramework/MaaAPI.h>
 #include <MaaUtils/Logger.h>
 #include <MaaUtils/Platform.h>
 
@@ -173,7 +172,7 @@ struct ExpansionContext
 {
     const NaviParam* param = nullptr;
     const CachedNavmesh* mesh = nullptr;
-    MaaContext* maa_context = nullptr;
+    std::stop_token stop;
     const std::vector<PrefetchedLeg>* prefetched = nullptr;
     std::vector<NavmeshRouteDiagnostic>* diagnostics = nullptr;
     const std::vector<VirtualNoGoDisc>* no_go = nullptr;
@@ -210,8 +209,7 @@ navmesh::BaseNavRouteRequest leg_request(
 
 bool cancel_if_stopped(ExpansionContext* ctx, const LegState& state)
 {
-    const bool stopping = ctx->maa_context != nullptr && MaaTaskerStopping(MaaContextGetTasker(ctx->maa_context));
-    if (!stopping) {
+    if (!ctx->stop.stop_requested()) {
         return false;
     }
     *ctx->failure = zone_failure("cancelled", "路线规划已取消", state);
@@ -374,7 +372,7 @@ void move_plan_debug(NavmeshRouteDiagnostic* out, navmesh::recast::RecastPlanRes
 }
 
 navmesh::recast::RecastPlanResult
-    plan_recast(const CachedNavmesh& mesh, const navmesh::BaseNavRouteRequest& request, MaaContext* maa_context)
+    plan_recast(const CachedNavmesh& mesh, const navmesh::BaseNavRouteRequest& request, const std::stop_token& stop)
 {
     const float start_floor = request.start_floor_y > navmesh::kBaseNavFloorYValidMin ? request.start_floor_y : request.floor_y;
     const float goal_floor = request.goal_floor_y > navmesh::kBaseNavFloorYValidMin ? request.goal_floor_y : request.floor_y;
@@ -393,7 +391,7 @@ navmesh::recast::RecastPlanResult
         mesh.pack,
         mesh.planner,
         plan_request,
-        maa_context,
+        stop,
         request.rope_off ? &*request.rope_off : nullptr,
         request.boat_off ? &*request.boat_off : nullptr,
         request.lifter_off ? &*request.lifter_off : nullptr,
@@ -460,13 +458,13 @@ navmesh::BaseNavRouteResult corridor_result(
 navmesh::BaseNavRouteResult plan_corridor_route(
     const CachedNavmesh& mesh,
     const navmesh::BaseNavRouteRequest& request,
-    MaaContext* maa_context,
+    const std::stop_token& stop,
     NavmeshRouteDiagnostic* out_diagnostic = nullptr)
 {
     if (navmesh::FindBaseNavZoneByName(mesh.pack, request.zone_name) == nullptr) {
         return corridor_result(mesh, request, {}, out_diagnostic);
     }
-    return corridor_result(mesh, request, plan_recast(mesh, request, maa_context), out_diagnostic);
+    return corridor_result(mesh, request, plan_recast(mesh, request, stop), out_diagnostic);
 }
 
 // 离网不到到点余量时不算脱网, 同样返回空
@@ -844,7 +842,7 @@ bool append_blind_target_fallback(
     double blind_gap = 0.0;
     const auto probe_started_at = std::chrono::steady_clock::now();
     for (double offset = 0.0; offset <= probe_limit + 1e-6; offset += kBlindTargetProbeStep) {
-        if (ctx->maa_context != nullptr && MaaTaskerStopping(MaaContextGetTasker(ctx->maa_context))) {
+        if (ctx->stop.stop_requested()) {
             return fail_with(out_error, "规划已取消");
         }
         const int64_t probe_elapsed_ms = ElapsedMs(probe_started_at);
@@ -865,7 +863,7 @@ bool append_blind_target_fallback(
         }
         const auto request = leg_request(*ctx, *state, entry->point, goal_floor_y, std::nullopt);
         NavmeshRouteDiagnostic diagnostic;
-        const auto route = plan_corridor_route(*ctx->mesh, request, ctx->maa_context, ctx->diagnostics == nullptr ? nullptr : &diagnostic);
+        const auto route = plan_corridor_route(*ctx->mesh, request, ctx->stop, ctx->diagnostics == nullptr ? nullptr : &diagnostic);
         if (!navmesh::RouteSucceeded(route) || route.path.points.empty()) {
             continue;
         }
@@ -1025,7 +1023,7 @@ std::optional<double> try_append_zipline_leg(
             .start_deck_y = state->route_start_deck_y,
             .start_tower = state->route_start_tower,
             .zone_floor_y = state->zone_floor_y,
-            .maa_context = ctx->maa_context,
+            .stop = ctx->stop,
             .capture_diagnostics = ctx->diagnostics != nullptr,
             .no_go = ctx->no_go,
         });
@@ -1083,7 +1081,7 @@ navmesh::BaseNavRouteResult prefetched_or_planned_route(
             return corridor_result(*ctx.mesh, request, leg.plan, out_diagnostic);
         }
     }
-    return plan_corridor_route(*ctx.mesh, request, ctx.maa_context, out_diagnostic);
+    return plan_corridor_route(*ctx.mesh, request, ctx.stop, out_diagnostic);
 }
 
 void plan_leg_with_start_recovery(NavmeshLegPlan* leg, LegState* state, std::vector<Waypoint>* out_path, const ExpansionContext& ctx)
@@ -1094,7 +1092,7 @@ void plan_leg_with_start_recovery(NavmeshLegPlan* leg, LegState* state, std::vec
         if (append_start_recovery(state, out_path, &leg->start_recovery_error, ctx, leg->request)) {
             leg->request.start = state->route_start;
             leg->route_diagnostic = {};
-            leg->route_result = plan_corridor_route(*ctx.mesh, leg->request, ctx.maa_context, diagnostic_sink(ctx, &leg->route_diagnostic));
+            leg->route_result = plan_corridor_route(*ctx.mesh, leg->request, ctx.stop, diagnostic_sink(ctx, &leg->route_diagnostic));
             leg->start_recovered = true;
         }
     }
@@ -1514,9 +1512,7 @@ std::vector<PrefetchedLeg> prefetch_legs(const ExpansionContext& ctx, LegState s
         }
         update_state_from_regular_waypoint(&state, *projected);
     }
-    navmesh::ParallelTasks(legs.size(), [&legs, &ctx](size_t i) {
-        legs[i].plan = plan_recast(*ctx.mesh, legs[i].request, ctx.maa_context);
-    });
+    navmesh::ParallelTasks(legs.size(), [&legs, &ctx](size_t i) { legs[i].plan = plan_recast(*ctx.mesh, legs[i].request, ctx.stop); });
     return legs;
 }
 
@@ -1572,7 +1568,7 @@ bool ExpandNavmeshWaypoints(
     ZiplineOutcome* zipline_outcome,
     const NaviParam& param,
     const NaviPosition& initial_pos,
-    MaaContext* maa_context,
+    const std::stop_token& stop,
     std::vector<NavmeshRouteDiagnostic>* out_diagnostics,
     const std::vector<VirtualNoGoDisc>* no_go,
     std::optional<double> start_deck_y)
@@ -1637,7 +1633,7 @@ bool ExpandNavmeshWaypoints(
     ExpansionContext ctx {
         .param = &param,
         .mesh = mesh.get(),
-        .maa_context = maa_context,
+        .stop = stop,
         .diagnostics = out_diagnostics,
         .no_go = no_go,
         .rope_off = param.rope_interact_text.empty() ? nullptr : &param.rope_off,
@@ -1708,7 +1704,7 @@ std::optional<navmesh::BaseNavRouteResult> PlanNavmeshRoute(
 
     const auto request = build_route_request(mesh->pack, locator_zone, navmesh_zone, endpoints, no_go);
     const auto plan_started_at = std::chrono::steady_clock::now();
-    auto route_result = plan_corridor_route(*mesh, request, nullptr, out_diagnostic);
+    auto route_result = plan_corridor_route(*mesh, request, {}, out_diagnostic);
     // 禁区判掉的不接, 盲走会径直穿过禁区; 入口搜索半径可能超出盲走预算, 所以再卡一次距离
     if (!navmesh::RouteSucceeded(route_result) && out_start_recovery_entry != nullptr
         && route_result.status != navmesh::BaseNavRouteStatus::NoGo) {
@@ -1716,7 +1712,7 @@ std::optional<navmesh::BaseNavRouteResult> PlanNavmeshRoute(
         if (entry && entry->distance <= kStartRecoveryMaxBlindWalk) {
             navmesh::BaseNavRouteRequest recovered = request;
             recovered.start = entry->point;
-            auto retry = plan_corridor_route(*mesh, recovered, nullptr, out_diagnostic);
+            auto retry = plan_corridor_route(*mesh, recovered, {}, out_diagnostic);
             if (navmesh::RouteSucceeded(retry)) {
                 LogInfo << "NAVMESH replan start off mesh; walking onto the nearest mesh point first." << VAR(navmesh_zone)
                         << VAR(locator_zone) << VAR(start.x) << VAR(start.y) << VAR(entry->point.x) << VAR(entry->point.y)
