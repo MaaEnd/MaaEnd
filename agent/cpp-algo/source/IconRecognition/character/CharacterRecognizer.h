@@ -11,11 +11,12 @@
 #include <meojson/json.hpp>
 
 #include "../IconRecognitionTypes.h"
+#include "../detail/PerformanceDiagnostics.h"
 
-namespace charactericon
+namespace characterrecognition
 {
 
-enum class View
+enum class GridType
 {
     CharacterSidebar,
     DijiangSelection,
@@ -37,7 +38,7 @@ enum class PortraitKind
     Round,
 };
 
-std::optional<View> ParseView(std::string_view name);
+std::optional<GridType> ParseGridType(std::string_view name);
 
 struct CharacterInfo
 {
@@ -49,19 +50,24 @@ struct CharacterInfo
 
 struct Request
 {
-    View view;
+    GridType grid_type;
     Platform platform;
     cv::Rect roi;
     double threshold = iconrecognition::kDefaultThreshold;
     double subpixel_threshold = iconrecognition::kDefaultSubpixelThreshold;
     std::vector<std::string> char_ids;
+    iconrecognition::ResultOrder order_by = iconrecognition::ResultOrder::Score;
+    bool reverse = false;
+    bool debug = false;
 };
 
 struct Match
 {
     std::string char_id;
-    cv::Rect box;
+    cv::Rect cell_box;
     double score;
+    int row;
+    int column;
     CharacterInfo info {};
 
     std::string nameKey() const { return "iconRecognition.character.name." + char_id; }
@@ -73,16 +79,24 @@ namespace detail
 class PortraitCatalog;
 }
 
-class CharacterIconRecognizer
+struct Result
+{
+    std::vector<Match> matches;
+    std::string error_code;
+    std::string message;
+    std::optional<iconrecognition::detail::RecognitionPerformanceDiagnostics> performance;
+};
+
+class CharacterRecognizer
 {
 public:
-    CharacterIconRecognizer(const std::filesystem::path& data_root, std::filesystem::path portrait_root);
-    ~CharacterIconRecognizer();
+    CharacterRecognizer(const std::filesystem::path& data_root, std::filesystem::path portrait_root);
+    ~CharacterRecognizer();
 
-    std::vector<Match> recognize(const cv::Mat& image, const Request& request) const;
+    Result recognize(const cv::Mat& image, const Request& request) const;
 
 private:
     std::unique_ptr<detail::PortraitCatalog> catalog_;
 };
 
-} // namespace charactericon
+} // namespace characterrecognition

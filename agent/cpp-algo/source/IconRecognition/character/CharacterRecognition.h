@@ -2,10 +2,10 @@
 
 #include <MaaFramework/MaaAPI.h>
 
-namespace charactericon
+namespace characterrecognition
 {
 
-MaaBool MAA_CALL CharacterIconRecognitionRun(
+MaaBool MAA_CALL CharacterRecognitionRun(
     MaaContext* context,
     MaaTaskId task_id,
     const char* node_name,
@@ -17,4 +17,4 @@ MaaBool MAA_CALL CharacterIconRecognitionRun(
     MaaRect* out_box,
     MaaStringBuffer* out_detail);
 
-} // namespace charactericon
+} // namespace characterrecognition

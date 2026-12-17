@@ -5,6 +5,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <vector>
 
 #include <MaaUtils/NoWarningCV.hpp>
@@ -213,6 +214,34 @@ enum class ResultOrder
     Natural,
 };
 
+inline std::optional<ResultOrder> ParseResultOrder(std::string_view order)
+{
+    if (order == "score") {
+        return ResultOrder::Score;
+    }
+    if (order == "natural") {
+        return ResultOrder::Natural;
+    }
+    return std::nullopt;
+}
+
+// 输入已按得分排序。自然顺序以网格为准，无行列编号的 single_roi 退回坐标。
+inline auto NaturalOrderKey(std::optional<int> row, std::optional<int> column, const cv::Rect& box)
+{
+    return std::tuple(row.value_or(box.y), column.value_or(box.x), box.y, box.x);
+}
+
+template <class MatchT>
+void ApplyResultOrder(std::vector<MatchT>& matches, ResultOrder order, bool reverse)
+{
+    if (order == ResultOrder::Natural) {
+        std::ranges::stable_sort(matches, {}, [](const MatchT& m) { return NaturalOrderKey(m.row, m.column, m.cell_box); });
+    }
+    if (reverse) {
+        std::ranges::reverse(matches);
+    }
+}
+
 // 物品和角色共用匹配器。默认接受线兼顾误识别和滚动边缘的召回；提高会丢失弱匹配。
 inline constexpr double kDefaultThreshold = 0.85;
 // 仅在首轮未通过且达到此分数时尝试亚像素细化；降低会增加待复核模板和耗时。
@@ -239,10 +268,22 @@ struct RecognitionRequest
     bool debug = false;
 };
 
+inline constexpr int kDetailVersion = 3;
+
+inline json::object ResultDetail(const cv::Rect& roi, bool matched, int version = kDetailVersion)
+{
+    return {
+        { "detail_version", version },
+        { "matched", matched },
+        { "roi", RectToJson(roi) },
+        { "matches", json::array {} },
+    };
+}
+
 struct RecognitionResult
 {
     // 公开 detail JSON 的结构版本，字段发生不兼容变化时递增。
-    int detail_version = 3;
+    int detail_version = kDetailVersion;
     bool matched = false;
     // 结果对象的构造占位值；has_grid_type=false 时不会序列化该字段。
     GridType grid_type = GridType::Transfer;
@@ -257,12 +298,7 @@ struct RecognitionResult
 
     json::value to_json() const
     {
-        json::object object {
-            { "detail_version", detail_version },
-            { "matched", matched },
-            { "roi", RectToJson(roi) },
-            { "matches", json::array {} },
-        };
+        auto object = ResultDetail(roi, matched, detail_version);
         if (has_grid_type) {
             object["grid_type"] = std::string(GridTypeName(grid_type));
         }

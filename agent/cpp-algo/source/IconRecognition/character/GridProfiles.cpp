@@ -5,17 +5,17 @@
 
 #include "../detail/GridProfiles.h"
 
-namespace charactericon
+namespace characterrecognition
 {
 
-std::optional<View> ParseView(std::string_view name)
+std::optional<GridType> ParseGridType(std::string_view name)
 {
-    static constexpr std::pair<std::string_view, View> kViews[] = {
-        { "character_sidebar", View::CharacterSidebar },       { "dijiang_selection", View::DijiangSelection },
-        { "character_stationing", View::CharacterStationing }, { "world", View::World },
-        { "character_switcher", View::CharacterSwitcher },
+    static constexpr std::pair<std::string_view, GridType> kGridTypes[] = {
+        { "character_sidebar", GridType::CharacterSidebar },       { "dijiang_selection", GridType::DijiangSelection },
+        { "character_stationing", GridType::CharacterStationing }, { "world", GridType::World },
+        { "character_switcher", GridType::CharacterSwitcher },
     };
-    for (const auto& [key, value] : kViews) {
+    for (const auto& [key, value] : kGridTypes) {
         if (key == name) {
             return value;
         }
@@ -37,23 +37,16 @@ Layout cards(Platform platform, CardAnchor anchor, double column_pitch, std::vec
     for (double& pitch : row_pitches) {
         pitch *= scale;
     }
-    // 头像内的相对矩形。标准卡避开顶部职业、NEW 和底部标签；联络卡在 52% 以下渐暗。
-    // 放宽会引入状态文字，收窄会损失两侧脸部纹理。
-    const cv::Rect2d kStandardFace { .12, .25, .77, .45 };
-    const cv::Rect2d kContactFace { .19, .28, .68, .52 - .28 };
     // 720p 实测联络卡 ADB 高度比按桌面比例推算多 1px。
     const cv::Size kContactSize = platform == Platform::Adb ? cv::Size(104, 146) : cv::Size(83, 116);
     const cv::Size standard_size(cvRound(kCardWidth * scale), cvRound(kCardHeight * scale));
     // 派驻信息卡外框到头像的桌面像素距离，偏移过大会取到文字。
     constexpr int kStationInset = 10;
-    const bool standard = anchor != CardAnchor::LightFrame;
     return Layout {
         .kind = PortraitKind::Card,
         .column_pitch = column_pitch * scale,
         .row_pitches = std::move(row_pitches),
-        .size = standard ? standard_size : kContactSize,
-        .crop = standard ? kStandardFace : kContactFace,
-        .standard_card = standard,
+        .size = anchor == CardAnchor::LightFrame ? kContactSize : standard_size,
         .anchor = anchor,
         .portrait_inset = anchor == CardAnchor::DarkFrame ? cvRound(kStationInset * scale) : 0,
     };
@@ -65,9 +58,9 @@ Layout world(Platform platform)
     const int side = adb ? kMobileRound : kDesktopRound;
     // 上沿避让选中箭头及渐变透底；ADB 需要多留几行。下沿以 80px 头像的血条起点为准。
     // 扩大避让会损失头发和下半脸，减小则会引入暗色状态下仍然明亮的 UI。
-    constexpr double kMobileTop = 16.;
-    constexpr double kDesktopTop = 10.;
-    const double top = adb ? kMobileTop : kDesktopTop;
+    constexpr int kMobileTop = 16;
+    constexpr int kDesktopTop = 10;
+    const int top = adb ? kMobileTop : kDesktopTop;
     constexpr double kHealthBarTop = 55. / kMobileRound;
     // 720p 队伍栏的可见边界及首个头像左上角。栏位固定，不以当前队伍人数重新居中。
     const cv::Rect kPartyBar = adb ? cv::Rect(840, 46, 431, 115) : cv::Rect(10, 597, 323, 75);
@@ -82,13 +75,13 @@ Layout world(Platform platform)
         .origin = kFirstSlot,
         .column_pitch = kPartyPitch * GridScale(platform),
         .size = { side, side },
-        .crop = { 0, top / side, 1, kHealthBarTop - top / side },
+        .battle_area = { 0, top, side, cvRound(kHealthBarTop * side) - top },
         .hotkey = adb ? cv::Rect() : kKeyCap,
     };
 }
 
 template <Platform platform>
-const Layout& layout_for(View view)
+const Layout& layout_for(GridType grid_type)
 {
     constexpr bool adb = platform == Platform::Adb;
     // 1280×720 桌面截图的列距和候选行距（px）。按跨多格的距离标定，提前取整会让末行、末列漂移。
@@ -103,8 +96,6 @@ const Layout& layout_for(View view)
     // 720p 切换栏在 Win32 横滚、ADB 竖滚。固定轴裁掉的像素要还原，否则整栏错位。
     constexpr int kClippedEdge = 6;
     static const cv::Rect kSwitcherBar = adb ? cv::Rect(0, 100, 77, 490) : cv::Rect(315, 0, 647, 58);
-    // 顶部约三成可能有出战徽标和 NEW，向两侧放宽会混入圆形边框。
-    static const cv::Rect2d kSwitcherFace { .22, .31, .45, .50 };
     static const Layout kCharacterSwitcher {
         .kind = PortraitKind::Round,
         .bar = kSwitcherBar,
@@ -112,21 +103,20 @@ const Layout& layout_for(View view)
         .column_pitch = adb ? 0. : kSwitcherPitch,
         .row_pitches = { adb ? kSwitcherPitch : 0. },
         .size = adb ? cv::Size(kMobileRound, kMobileRound) : cv::Size(kDesktopRound, kDesktopRound),
-        .crop = kSwitcherFace,
     };
-    switch (view) {
-    case View::CharacterSidebar:
+    switch (grid_type) {
+    case GridType::CharacterSidebar:
         return kSidebar;
-    case View::DijiangSelection:
+    case GridType::DijiangSelection:
         return kDijiang;
-    case View::CharacterStationing:
+    case GridType::CharacterStationing:
         return kStationing;
-    case View::World:
+    case GridType::World:
         return kWorld;
-    case View::CharacterSwitcher:
+    case GridType::CharacterSwitcher:
         return kCharacterSwitcher;
     }
-    throw std::invalid_argument("unknown character icon view");
+    throw std::invalid_argument("unknown character grid type");
 }
 
 } // namespace
@@ -137,36 +127,16 @@ double GridScale(Platform platform)
     return platform == Platform::Adb ? item::kAdbControllerGridScale : item::kWin32ControllerGridScale;
 }
 
-cv::Rect Layout::pixels(const cv::Rect2d& region) const
-{
-    return { cvRound(size.width * region.x),
-             cvRound(size.height * region.y),
-             cvRound(size.width * region.width),
-             cvRound(size.height * region.height) };
-}
-
-cv::Rect MatchArea(const Layout& layout)
-{
-    auto area = layout.pixels(layout.crop);
-    if (layout.standard_card) {
-        // 保留双端实测的 2px 顶部留白，避免顶排只露出 3/4 时采入裁切边缘；再增大会损失脸部纹理。
-        constexpr int kTopPadding = 2;
-        area.y += kTopPadding;
-        area.height -= kTopPadding;
-    }
-    return area;
-}
-
-const Layout& GetLayout(View view, Platform platform)
+const Layout& GetLayout(GridType grid_type, Platform platform)
 {
     switch (platform) {
     case Platform::Win32:
-        return layout_for<Platform::Win32>(view);
+        return layout_for<Platform::Win32>(grid_type);
     case Platform::Adb:
-        return layout_for<Platform::Adb>(view);
+        return layout_for<Platform::Adb>(grid_type);
     }
     throw std::invalid_argument("unsupported character icon platform");
 }
 
 } // namespace detail
-} // namespace charactericon
+} // namespace characterrecognition

@@ -24,7 +24,7 @@
                 "ExpendableRecognition",
                 "ExpressionRecognition",
                 "IconRecognition",
-                "CharacterIconRecognition",
+                "CharacterRecognition",
                 "InnkeepingMenuRecognition",
                 "InnkeepingOrderRecognition",
                 "IntelArchiveScanDetailRecognition",
@@ -245,7 +245,7 @@
                 "required": ["custom_recognition"],
                 "properties": {
                     "custom_recognition": {
-                        "const": "CharacterIconRecognition"
+                        "const": "CharacterRecognition"
                     }
                 }
             },
@@ -259,9 +259,9 @@
                     "custom_recognition_param": {
                         "type": "object",
                         "additionalProperties": false,
-                        "required": ["view"],
+                        "required": ["grid_type"],
                         "properties": {
-                            "view": {
+                            "grid_type": {
                                 "type": "string",
                                 "enum": [
                                     "character_sidebar",
@@ -279,6 +279,23 @@
                                     "minLength": 1
                                 },
                                 "description": "Candidate character IDs. Omit or leave empty to match all available portraits."
+                            },
+                            "order_by": {
+                                "type": "string",
+                                "enum": [
+                                    "score",
+                                    "natural"
+                                ],
+                                "default": "score"
+                            },
+                            "reverse": {
+                                "type": "boolean",
+                                "default": false
+                            },
+                            "debug": {
+                                "type": "boolean",
+                                "default": false,
+                                "description": "Log internal recognition timings."
                             },
                             "threshold": {
                                 "type": "number",

@@ -2,9 +2,9 @@
 
 #include <vector>
 
-#include "CharacterIconRecognizer.h"
+#include "CharacterRecognizer.h"
 
-namespace charactericon::detail
+namespace characterrecognition::detail
 {
 
 inline constexpr int kMobileRound = 80;
@@ -29,21 +29,17 @@ struct Layout
     cv::Rect bar {};
     cv::Point origin {};
     double column_pitch = 0.;
-    // 候选行距按升序排列，最小值决定 ROI 能否容纳两排头像。
+    // 候选行距按升序排列，最长行距用于确定下一排上沿的搜索起点。
     std::vector<double> row_pitches;
     cv::Size size;
-    cv::Rect2d crop;
-    // 同尺寸的竖卡共用掩膜；派驻与普通竖卡的头像相同，但没有底部稀有度色条。
-    bool standard_card = false;
     CardAnchor anchor = CardAnchor::RarityStrip;
     int portrait_inset = 0;
+    cv::Rect battle_area {};
     cv::Rect hotkey {};
 
-    cv::Rect pixels(const cv::Rect2d& region) const;
+    bool scrollsHorizontally() const { return kind == PortraitKind::Round && column_pitch > 0.; }
 };
 
-const Layout& GetLayout(View view, Platform platform);
+const Layout& GetLayout(GridType grid_type, Platform platform);
 
-cv::Rect MatchArea(const Layout& layout);
-
-} // namespace charactericon::detail
+} // namespace characterrecognition::detail

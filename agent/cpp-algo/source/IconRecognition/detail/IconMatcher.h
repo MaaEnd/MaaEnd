@@ -12,6 +12,8 @@ namespace iconrecognition::detail
 
 void ValidateThresholds(double accept, double subpixel);
 
+cv::Mat ToBgr(const cv::Mat& image);
+
 // 常规网格允许模板相对 cell 中心平移的像素半径；调大提高错位容忍度，但增加匹配耗时和串格风险。
 inline constexpr int kGridSearchRadius = 2;
 

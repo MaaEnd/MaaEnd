@@ -3,13 +3,19 @@
 #include "../detail/GridTypes.h"
 #include "GridProfiles.h"
 
-namespace charactericon::detail
+namespace characterrecognition::detail
 {
 
-// 竖卡只依据面板内的像素定位。每个格子只返回一个完整框，裁切到可见范围由调用方负责。
-std::vector<iconrecognition::detail::GridCell> DetectCardGrid(const cv::Mat& panel, const Layout& layout);
+struct CharacterGrid
+{
+    std::vector<iconrecognition::detail::GridCell> cells;
+    // 沿滚动轴的可见区间，与格框同为面板坐标。空范围表示不按边界裁切模板。
+    cv::Range visible;
+};
+
+CharacterGrid DetectCardGrid(const cv::Mat& panel, const Layout& layout, Platform platform, int offset_y);
 
 // 仅固定栏位需要将屏幕坐标换算到 ROI 内。
-std::vector<iconrecognition::detail::GridCell> DetectBar(const cv::Mat& panel, const Layout& layout, cv::Point offset);
+CharacterGrid DetectBar(const cv::Mat& panel, const Layout& layout, cv::Point offset);
 
-} // namespace charactericon::detail
+} // namespace characterrecognition::detail

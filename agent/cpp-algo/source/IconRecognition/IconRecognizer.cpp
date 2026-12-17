@@ -46,12 +46,8 @@ constexpr int kShortlistCount = 5;
 // 除固定数量外允许进入细化的分数窗口；调大提高召回但增加耗时，调小更偏向首轮排名。
 constexpr double kShortlistScoreWindow = 0.08;
 
-using PerformanceClock = std::chrono::steady_clock;
-
-double ElapsedMilliseconds(PerformanceClock::time_point started_at)
-{
-    return std::chrono::duration<double, std::milli>(PerformanceClock::now() - started_at).count();
-}
+using detail::ElapsedMilliseconds;
+using detail::PerformanceClock;
 
 const std::vector<std::string>& DefaultItemFiltersImpl(GridType type)
 {
@@ -1052,23 +1048,7 @@ public:
             if (request.deduplicate && !recheck_enabled) {
                 DeduplicateMatches(result.matches);
             }
-            if (request.order_by == ResultOrder::Natural) {
-                std::ranges::stable_sort(result.matches, [](const ItemMatch& left, const ItemMatch& right) {
-                    return std::tuple(
-                               left.row.value_or(left.cell_box.y),
-                               left.column.value_or(left.cell_box.x),
-                               left.cell_box.y,
-                               left.cell_box.x)
-                           < std::tuple(
-                               right.row.value_or(right.cell_box.y),
-                               right.column.value_or(right.cell_box.x),
-                               right.cell_box.y,
-                               right.cell_box.x);
-                });
-            }
-            if (request.reverse) {
-                std::ranges::reverse(result.matches);
-            }
+            ApplyResultOrder(result.matches, request.order_by, request.reverse);
             if (performance) {
                 performance->result_sort_ms += ElapsedMilliseconds(sort_started);
             }

@@ -1,11 +1,19 @@
 #pragma once
 
+#include <chrono>
 #include <cstddef>
 
 #include <meojson/json.hpp>
 
 namespace iconrecognition::detail
 {
+
+using PerformanceClock = std::chrono::steady_clock;
+
+inline double ElapsedMilliseconds(PerformanceClock::time_point started_at)
+{
+    return std::chrono::duration<double, std::milli>(PerformanceClock::now() - started_at).count();
+}
 
 struct RankingPerformanceDiagnostics
 {

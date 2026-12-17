@@ -88,18 +88,6 @@ std::string ReadString(const json::object& object, const char* key, std::string 
     return object.at(key).as_string();
 }
 
-std::optional<ResultOrder> ReadResultOrder(const json::object& object)
-{
-    const std::string order = ReadString(object, "order_by", "score");
-    if (order == "score") {
-        return ResultOrder::Score;
-    }
-    if (order == "natural") {
-        return ResultOrder::Natural;
-    }
-    return std::nullopt;
-}
-
 IconRecognizer& GetRecognizer()
 {
     static std::once_flag flag;
@@ -300,7 +288,7 @@ MaaBool MAA_CALL IconRecognitionRun(
         request.subpixel_threshold = ReadDouble(object, "subpixel_threshold", request.subpixel_threshold);
         request.deduplicate = ReadBool(object, "deduplicate", request.deduplicate);
         request.recognize_region_unavailable = ReadBool(object, "recognize_region_unavailable", request.recognize_region_unavailable);
-        const auto order = ReadResultOrder(object);
+        const auto order = ParseResultOrder(ReadString(object, "order_by", "score"));
         if (!order) {
             RecognitionResult result;
             result.grid_type = request.grid_type;

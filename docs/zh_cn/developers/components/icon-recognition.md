@@ -6,7 +6,7 @@
 
 ## 角色头像识别
 
-识别角色时使用独立的 `CharacterIconRecognition`，不传物品的 `grid_type`。组件根据控制器选择 Win32 或 ADB 的 1280×720 布局。竖卡的起始位置和列数由截图和 ROI 决定。
+识别角色时使用 `CharacterRecognition`，`grid_type` 取下表中的角色网格类型。组件根据控制器选择 Win32 或 ADB 的 1280×720 布局。竖卡的起始位置和列数由截图和 ROI 决定。
 
 例如，在 Win32 培养总览的左侧列表查找干员（ADB 对应区域为 `[36, 85, 339, 533]`）：
 
@@ -14,20 +14,20 @@
 {
     "type": "Custom",
     "param": {
-        "custom_recognition": "CharacterIconRecognition",
+        "custom_recognition": "CharacterRecognition",
         "roi": [29, 68, 355, 570],
         "custom_recognition_param": {
-            "view": "character_sidebar"
+            "grid_type": "character_sidebar"
         }
     }
 }
 ```
 
-`view` 必填。可选的 `char_ids` 是角色 ID 字符串数组，只限制定位后参与匹配的模板，省略或为空时搜索全部可用头像。
+`grid_type` 必填。可选的 `char_ids` 是角色 ID 字符串数组，只限制定位后参与匹配的模板，省略或为空时搜索全部可用头像。
 
 与物品识别相同，`threshold` 是命中阈值（默认 `0.85`），`subpixel_threshold` 是亚像素细化的起始分数（默认 `0.60`）。两者均可选，必须满足 `0 <= subpixel_threshold < threshold <= 1`。
 
-| 界面 | `view` | 头像目录 |
+| 界面 | `grid_type` | 头像目录 |
 | --- | --- | --- |
 | 角色侧栏（编队、角色详情左侧网格、培养总览） | `character_sidebar` | `charicon` |
 | 帝江号选人（干员联络、恢复心情） | `dijiang_selection` | `charicon` |
@@ -35,11 +35,15 @@
 | 大世界 | `world` | `charbattleicon` |
 | 角色详情-切换栏（游戏内「总览」） | `character_switcher` | `charroundicon` |
 
-竖卡界面请用 `roi` 框出要识别的网格、单行或单格，尽量避开相邻面板。网格定位和头像评分都只读取该 ROI 内的像素，传入全屏会搜索整张截图，不会自动缩小到列表区域。大世界和角色详情-切换栏取 ROI 与队伍栏或切换栏的交集。切换栏在 Win32 顶部、ADB 左侧；队伍栏在 Win32 左下、ADB 右上。
+竖卡界面请用 `roi` 框出要识别的网格、单行或单格，尽量避开相邻面板。ROI 限定网格定位范围，头像在原图上匹配。传入全屏会搜索整张截图，不会自动缩小到列表区域。大世界和角色详情-切换栏取 ROI 与队伍栏或切换栏的交集。切换栏在 Win32 顶部横向滚动、ADB 左侧纵向滚动，分别按左右、上下的可见比例筛选残格；队伍栏在 Win32 左下、ADB 右上。
 
 角色侧栏可以跨「近期」和「全部」分组识别。帝江号选人会根据卡片内部的明暗变化自动选择行距。干员派驻的卡片带有右侧信息栏，需单独指定 `character_stationing`。识别结果只表示干员身份，不代表该干员可选。大世界独立识别四个位置，保留变暗但可辨认的头像，不补全空位或被符号替代的头像。无人时返回空数组，识别不命中。
 
-结果按分数降序返回，每个 `detail` 包含 `char_id`、`score` 和可见范围内的 `cell_box`，以及角色表中的 `rarity`、`profession`、`char_type` 和 `weapon_type`（前瞻干员可能为 `null`）。`name` 返回多语言键 `iconRecognition.character.name.<char_id>`，不是角色表中的中文名。同一干员同时出现在「近期」和「全部」时保留两个位置。
+调用方应完整框住目标在画面中可见的部分。竖卡请贴近网格取景，尤其是干员联络、恢复心情和干员派驻。内部滚动边界用于排除游戏界面的遮挡，不会替调用方修正 ROI，也不保证返回框完全落在 ROI 内。
+
+`order_by` 默认 `score`（分数降序），`natural` 按行、列顺序返回；`reverse: true` 反转最终结果。每个 `detail` 包含 `char_id`、`score`、从 0 开始的 `row` 和 `column`、原图中的完整格框 `cell_box`，以及角色表中的 `rarity`、`profession`、`char_type` 和 `weapon_type`（前瞻干员可能为 `null`）。`name` 返回多语言键 `iconRecognition.character.name.<char_id>`，不是角色表中的中文名。同一干员同时出现在「近期」和「全部」时保留两个位置。
+
+没有正式格子时返回 `grid_detection_failed`，有格子但没有命中时返回 `no_match`。这两种情况在运行时共用物品识别的自动诊断采图和页面去重；不会根据物品专用的纹理或色带规则采图。`debug: true` 额外记录各阶段耗时，不改变公开结果。
 
 `char_ids` 使用 [recognition_characters.json](../../../../assets/data/IconRecognition/recognition_characters.json) 的顶层键，未知 ID 返回 `invalid_argument`。组件只从 `assets/resource/image/IconRecognition/char/` 下的对应子目录读取表内角色的 Sprite：切换栏使用 `icon_round_<char_id>.png`，其余界面使用 `icon_<char_id>.png`。单个角色缺少该类头像时跳过该角色；角色表无效或整类头像不可用时返回 `recognition_failed`。
 

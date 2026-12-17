@@ -1,7 +1,6 @@
 #include "PortraitCatalog.h"
 
 #include <algorithm>
-#include <array>
 #include <stdexcept>
 #include <utility>
 
@@ -10,19 +9,90 @@
 
 #include "../../Common/JsoncFile.h"
 
-namespace charactericon::detail
+namespace characterrecognition::detail
 {
 
 namespace
 {
 
+struct Disk
+{
+    double x, y, radius;
+
+    bool contains(double px, double py) const
+    {
+        const double dx = px - x;
+        const double dy = py - y;
+        return dx * dx + dy * dy <= radius * radius;
+    }
+};
+
+// 将目标像素中心映射回标定图，避免先取整圆心、半径或角标边界导致双端错开一列。
+cv::Mat geometry_mask(cv::Size size, cv::Size reference, auto keep)
+{
+    cv::Mat mask(size, CV_8U);
+    for (int y = 0; y < size.height; ++y) {
+        auto* row = mask.ptr<uchar>(y);
+        const double py = (y + .5) * reference.height / size.height;
+        for (int x = 0; x < size.width; ++x) {
+            const double px = (x + .5) * reference.width / size.width;
+            row[x] = keep(px, py) ? 255 : 0;
+        }
+    }
+    return mask;
+}
+
+bool keep_switcher(double x, double y)
+{
+    // 80px 切换栏圆框内缘半径约 27px。扩大时会采到选中描边；两角分别有出战徽标、NEW 和提示标识。
+    constexpr Disk kPortrait { 40, 40, 27 };
+    const cv::Point kParty { 25, 24 };
+    const cv::Point kNew { 42, 23 };
+    const cv::Point kNotice { 55, 28 };
+    return kPortrait.contains(x, y) && !(x < kParty.x && y < kParty.y) && !(x >= kNew.x && y < kNew.y)
+           && !(x >= kNotice.x && y < kNotice.y);
+}
+
+bool keep_sidebar(double x, double y)
+{
+    // 三种侧栏共用 80×112 标定，取各界面遮挡的并集。只截掉角标实际覆盖的宽度，保留头顶中央。
+    const cv::Point kProfession { 25, 25 };
+    const cv::Point kLabel { 47, 20 }; // NEW、当前、前瞻等宽标签
+    const cv::Point kParty { 54, 26 }; // 编队序号或出战徽标
+    constexpr Disk kRarity { 13, 84, 15 };
+    // 培养目标由圆形徽标和向右延伸的等级文字组成；直接切掉整行会丢失下巴。
+    constexpr Disk kGoal { 55, 83, 12 };
+    const cv::Point kGoalLevel { 44, 81 };
+    return !(x < kProfession.x && y < kProfession.y) && !(x >= kLabel.x && y < kLabel.y) && !(x >= kParty.x && y < kParty.y)
+           && !kRarity.contains(x, y) && !kGoal.contains(x, y) && !(x >= kGoalLevel.x && y >= kGoalLevel.y);
+}
+
+cv::Mat card_mask(const Layout& layout)
+{
+    const cv::Size reference(kCardWidth, kCardHeight);
+    if (layout.anchor == CardAnchor::LightFrame) {
+        // 联络与恢复心情共用左上信息按钮及礼物的外接范围。下沿再向下会混入设施名称和效率渐变。
+        constexpr int kFrame = 2;
+        constexpr int kFacilityTop = 64;
+        const cv::Point kInfoAndGift { 19, 35 };
+        return geometry_mask(layout.size, reference, [&](double x, double y) {
+            return x >= kFrame && x < kCardWidth - kFrame && y >= kFrame && y < kFacilityTop && !(x < kInfoAndGift.x && y < kInfoAndGift.y);
+        });
+    }
+    // 去掉 1px 卡边。派驻标签比侧栏等级区更高，但没有职业、星标或培养目标遮挡。
+    constexpr int kFrame = 1;
+    constexpr int kStationLabelTop = 82;
+    constexpr int kLevelFadeTop = 88;
+    const bool sidebar = layout.anchor == CardAnchor::RarityStrip;
+    const int bottom = sidebar ? kLevelFadeTop : kStationLabelTop;
+    return geometry_mask(layout.size, reference, [&](double x, double y) {
+        return x >= kFrame && x < kCardWidth - kFrame && y >= kFrame && y < bottom && (!sidebar || keep_sidebar(x, y));
+    });
+}
+
 void mask_world_overlays(cv::Mat& mask, const cv::Rect& area, const cv::Rect& hotkey)
 {
     // 以 ADB 80×80 头像的像素中心标定。缩小轮廓会露出状态图标，扩大则侵占脸部两侧。
-    struct Disk
-    {
-        double x, y, radius;
-    };
     constexpr Disk kSkill { 14, 51, 16 };
     constexpr Disk kConsumable { 70, 45, 18 };
     const cv::Point kRightEdge { 71, 23 }; // 右侧提示的左上角
@@ -33,12 +103,8 @@ void mask_world_overlays(cv::Mat& mask, const cv::Rect& area, const cv::Rect& ho
         const double py = (y + .5) * scale;
         for (int x = 0; x < mask.cols; ++x) {
             const double px = (x + .5) * scale;
-            const auto in_disk = [px, py](Disk disk) {
-                const double dx = px - disk.x;
-                const double dy = py - disk.y;
-                return dx * dx + dy * dy <= disk.radius * disk.radius;
-            };
-            if (in_disk(kSkill) || in_disk(kConsumable) || (px >= kRightEdge.x && py >= kRightEdge.y) || (px < kLevel.x && py >= kLevel.y)) {
+            if (kSkill.contains(px, py) || kConsumable.contains(px, py) || (px >= kRightEdge.x && py >= kRightEdge.y)
+                || (px < kLevel.x && py >= kLevel.y)) {
                 row[x] = 0;
             }
         }
@@ -50,23 +116,15 @@ void mask_world_overlays(cv::Mat& mask, const cv::Rect& area, const cv::Rect& ho
 
 cv::Mat layout_mask(const Layout& layout)
 {
-    const auto area = MatchArea(layout);
+    if (layout.kind == PortraitKind::Card) {
+        return card_mask(layout);
+    }
+    if (layout.kind == PortraitKind::Round) {
+        return geometry_mask(layout.size, { kMobileRound, kMobileRound }, keep_switcher);
+    }
     cv::Mat mask = cv::Mat::zeros(layout.size, CV_8U);
-    mask(area).setTo(255);
-    if (layout.kind == PortraitKind::Battle) {
-        mask_world_overlays(mask, area, layout.hotkey);
-    }
-    if (layout.standard_card) {
-        // 屏蔽竖卡两角的星标和目标等级，保留脸部中线。
-        constexpr double kTop = 70. / kCardHeight;
-        constexpr double kLeftEnd = 33. / kCardWidth;
-        constexpr double kRightStart = 46. / kCardWidth;
-        static const std::array kBadges { cv::Rect2d(0, kTop, kLeftEnd, 1 - kTop),
-                                          cv::Rect2d(kRightStart, kTop, 1 - kRightStart, 1 - kTop) };
-        for (const auto& badge : kBadges) {
-            mask(layout.pixels(badge) & area).setTo(0);
-        }
-    }
+    mask(layout.battle_area).setTo(255);
+    mask_world_overlays(mask, layout.battle_area, layout.hotkey);
     return mask;
 }
 
@@ -144,15 +202,15 @@ Templates PortraitCatalog::buildTemplates(const Layout& layout) const
     }
     if (portraits.empty()) {
         // 资源尚未下发时不能缓存空目录，后续调用仍可加载。
-        throw std::runtime_error("no character portraits available for this view");
+        throw std::runtime_error("no character portraits available for this grid type");
     }
     return portraits;
 }
 
-Templates PortraitCatalog::select(const Layout& layout, const std::vector<std::string>& ids, cv::Rect window)
+Templates PortraitCatalog::select(const Layout& layout, const std::vector<std::string>& ids)
 {
     const std::lock_guard lock(mutex_);
-    const auto key = std::make_tuple(layout.kind, layout.size.width, layout.size.height);
+    const auto key = std::make_tuple(layout.kind, layout.anchor, layout.size.width, layout.size.height);
     const auto& portraits = iconrecognition::detail::CachedTemplates(cache_, key, [&] { return buildTemplates(layout); });
     Templates selected;
     selected.reserve(portraits.size());
@@ -160,11 +218,9 @@ Templates PortraitCatalog::select(const Layout& layout, const std::vector<std::s
         if (!ids.empty() && std::ranges::find(ids, portrait.record.item_id) == ids.end()) {
             continue;
         }
-        auto& candidate = selected.emplace_back(portrait);
-        candidate.image = portrait.image(window);
-        candidate.mask = portrait.mask(window);
+        selected.push_back(portrait);
     }
     return selected;
 }
 
-} // namespace charactericon::detail
+} // namespace characterrecognition::detail

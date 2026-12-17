@@ -1,4 +1,4 @@
-﻿param(
+param(
     [ValidateSet("configure", "build", "quick", "manual", "character")]
     [string]$Task,
     [string]$PortraitRoot,
@@ -435,14 +435,14 @@ switch ($Task) {
         }
         $portraits = (Resolve-Path -LiteralPath $PortraitRoot).Path
         $inputPath = (Resolve-Path -LiteralPath (Join-Path $localInputBase '角色')).Path
-        Build-Targets -Targets @('character-icon-runner')
+        Build-Targets -Targets @('character-runner')
         Set-TestRuntimePath
         $outputPath = Join-Path $testRoot "output/$(Get-Date -Format 'yyyyMMdd-HHmmss-fff')-character"
         $arguments = @((Join-Path $repoRoot 'assets/data/IconRecognition'), $portraits, $inputPath, $outputPath)
         if ($Dataset) {
             $arguments += $Dataset.ToLowerInvariant()
         }
-        & (Find-TestExecutable -Name 'character-icon-runner') @arguments
+        & (Find-TestExecutable -Name 'character-runner') @arguments
         if ($LASTEXITCODE -ne 0) {
             Exit-NativeCommandFailure -Message '角色头像识别运行失败' -ExitCode $LASTEXITCODE
         }

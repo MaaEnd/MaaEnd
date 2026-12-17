@@ -1,6 +1,6 @@
 set(icon_recognition_core_src
     IconRecognition/IconRecognizer.cpp
-    IconRecognition/character/CharacterIconRecognizer.cpp
+    IconRecognition/character/CharacterRecognizer.cpp
     IconRecognition/character/GridDetector.cpp
     IconRecognition/character/GridProfiles.cpp
     IconRecognition/character/PortraitCatalog.cpp

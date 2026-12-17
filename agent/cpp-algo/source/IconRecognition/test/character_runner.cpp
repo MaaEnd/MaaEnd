@@ -13,12 +13,12 @@
 #include "IconRecognitionTypes.h"
 #include "audit_labels.h"
 #include "audit_output.h"
-#include "character/CharacterIconRecognizer.h"
+#include "character/CharacterRecognizer.h"
 
 namespace
 {
 namespace fs = std::filesystem;
-using namespace charactericon;
+using namespace characterrecognition;
 using iconrecognition::kDefaultThreshold;
 using iconrecognition::RectToJson;
 using MAA_NS::path_to_utf8_string;
@@ -63,10 +63,10 @@ cv::Mat Annotate(
     for (int i = 0; i < static_cast<int>(hits.size()); ++i) {
         const auto& hit = hits[i];
         const auto color = ScoreColor(hit.score);
-        cv::rectangle(canvas, hit.box, color, 2);
+        cv::rectangle(canvas, hit.cell_box, color, 2);
         // 用命中序号对应下方名单，同名角色和同一角色的多个位置都能单独核对。
         const auto number = std::to_string(i + 1);
-        const auto badge = hit.box.tl() + cv::Point(2, 2);
+        const auto badge = hit.cell_box.tl() + cv::Point(2, 2);
         cv::rectangle(canvas, cv::Rect(badge, cv::Size(26, 20)), dark, cv::FILLED);
         cv::putText(canvas, number, badge + cv::Point(i < 9 ? 8 : 3, 15), cv::FONT_HERSHEY_SIMPLEX, .5, color, 1, cv::LINE_AA);
 
@@ -101,20 +101,21 @@ cv::Mat Annotate(
 }
 
 json::value RunGroup(
-    const CharacterIconRecognizer& engine,
+    const CharacterRecognizer& engine,
     const json::object& names,
     const fs::path& input,
     const fs::path& output,
     const std::string& platform,
     const std::string& screen,
-    const std::string& view,
+    const std::string& grid_type,
     cv::Rect viewport,
     const std::vector<fs::path>& images)
 {
-    const Request request { .view = ParseView(view).value(),
+    const Request request { .grid_type = ParseGridType(grid_type).value(),
                             .platform = platform == "adb" ? Platform::Adb : Platform::Win32,
                             .roi = viewport,
-                            .char_ids = {} };
+                            .char_ids = {},
+                            .debug = true };
     json::array cases;
     double sum = 0;
     double total_ms = 0;
@@ -128,14 +129,15 @@ json::value RunGroup(
             throw std::runtime_error("Cannot load " + path_to_utf8_string(relative));
         }
         const auto start = std::chrono::steady_clock::now();
-        const auto hits = engine.recognize(image, request);
+        const auto result = engine.recognize(image, request);
+        const auto& hits = result.matches;
         const auto elapsed = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
         total_ms += elapsed;
         // 同一布局下各界面都有 001.png，保留界面名避免平铺输出互相覆盖。
         auto image_name = MAA_NS::path(screen + "-");
         image_name += relative.filename();
-        const auto [annotated, details] = iconrecognition::test::MakeAuditPaths(view, platform, image_name);
-        if (!MAA_NS::imwrite(output / annotated, Annotate(image, viewport, hits, names, platform + " / " + view, elapsed))) {
+        const auto [annotated, details] = iconrecognition::test::MakeAuditPaths(grid_type, platform, image_name);
+        if (!MAA_NS::imwrite(output / annotated, Annotate(image, viewport, hits, names, platform + " / " + grid_type, elapsed))) {
             throw std::runtime_error("Cannot write " + path_to_utf8_string(annotated));
         }
         json::array matches;
@@ -155,14 +157,20 @@ json::value RunGroup(
                             { "recognition_ms", elapsed },
                             { "match_count", hits.size() } };
         cases.emplace_back(item);
-        item["view"] = view;
+        item["grid_type"] = grid_type;
         item["platform"] = platform;
         item["roi"] = RectToJson(viewport);
         item["matches"] = std::move(matches);
+        if (result.performance) {
+            item["performance"] = result.performance->to_json();
+        }
+        if (!result.error_code.empty()) {
+            item["error"] = json::object { { "code", result.error_code }, { "message", result.message } };
+        }
         WriteJson(output / details, item);
     }
     json::object group { { "platform", platform },
-                         { "view", view },
+                         { "grid_type", grid_type },
                          { "screen", screen },
                          { "image_count", images.size() },
                          { "match_count", count },
@@ -189,10 +197,10 @@ int main(int argc, char** argv)
 {
     try {
         if (argc != 5 && argc != 6) {
-            throw std::invalid_argument("Usage: character-icon-runner <data> <portraits> <input> <output> [win32|adb]");
+            throw std::invalid_argument("Usage: character-runner <data> <portraits> <input> <output> [win32|adb]");
         }
         const fs::path data_root(argv[1]);
-        const CharacterIconRecognizer engine(data_root, argv[2]);
+        const CharacterRecognizer engine(data_root, argv[2]);
         const auto names = LoadAuditNames(data_root);
         const fs::path input(argv[3]);
         const fs::path output(argv[4]);
@@ -204,7 +212,7 @@ int main(int argc, char** argv)
         struct Fixture
         {
             const char* folder;
-            const char* view;
+            const char* grid_type;
             cv::Rect win32;
             cv::Rect adb;
         };
@@ -225,7 +233,7 @@ int main(int argc, char** argv)
             if (argc == 6 && platform != path_to_utf8_string(argv[5])) {
                 continue;
             }
-            for (const auto& [name, view, win32, adb] : kFolders) {
+            for (const auto& [name, grid_type, win32, adb] : kFolders) {
                 const auto folder = platform / MAA_NS::path(name);
                 if (!fs::is_directory(input / folder)) {
                     continue;
@@ -239,7 +247,7 @@ int main(int argc, char** argv)
                 if (!images.empty()) {
                     std::ranges::sort(images);
                     groups.emplace_back(
-                        RunGroup(engine, names, input, output, platform, name, view, platform == "adb" ? adb : win32, images));
+                        RunGroup(engine, names, input, output, platform, name, grid_type, platform == "adb" ? adb : win32, images));
                     count += images.size();
                 }
             }
