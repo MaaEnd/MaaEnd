@@ -67,7 +67,7 @@ Pipeline, Go Service, and the C++ API use the same recognition semantics. Only t
 | Component fields | `custom_recognition_param` | `CustomRecognitionParam.CustomRecognitionParam` | `Request` |
 | Registration | `CharacterRecognition` | `CharacterRecognition` | Construct `CharacterRecognizer` directly; no registration name is used |
 
-The native ROI uses 1280x720 `[x,y,width,height]` coordinates. All three entry points may omit it; an omitted or empty ROI uses the full screen. An explicit ROI must have positive width and height and lie fully inside the image, otherwise the result is `invalid_argument`. The component does not infer, move, or expand the request ROI.
+The native ROI uses 1280x720 `[x,y,width,height]` coordinates. All three entry points may omit it; an omitted or empty ROI uses the full screen. For direct C++ calls, both a default-constructed `cv::Rect{}` and an explicit `cv::Rect(0, 0, 0, 0)` select the full screen. Other rectangles must have positive width and height and lie fully inside the image, otherwise the result is `invalid_argument`. The component does not infer, move, or expand the request ROI.
 
 ### Supported controllers
 
@@ -348,11 +348,17 @@ for _, match := range matches {
 
 ## C++ API
 
-C++ callers can construct `CharacterRecognizer` directly without going through the Maa Custom Recognition registration. Point `data_root` at `assets/data/IconRecognition`; the portrait directory is derived from the install layout as the sibling `resource/image/IconRecognition/char`. Request fields live in `Request`:
+C++ callers can construct `CharacterRecognizer` directly without going through the Maa Custom Recognition registration. Point `data_root` at `assets/data/IconRecognition`; the portrait directory is derived from the install layout as the sibling `resource/image/IconRecognition/char`. Request fields live in `Request`. `initialize()` reads and validates the catalog in the data directory. If the catalog is missing or invalid, it throws an exception. C++ callers should catch the exception or propagate it to a higher-level handler.
 
 ```cpp
 characterrecognition::CharacterRecognizer recognizer("assets/data/IconRecognition");
-if (!recognizer.initialize()) {
+try {
+    if (!recognizer.initialize()) {
+        return;
+    }
+}
+catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
     return;
 }
 

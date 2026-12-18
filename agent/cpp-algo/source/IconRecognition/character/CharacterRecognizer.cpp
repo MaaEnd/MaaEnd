@@ -9,6 +9,7 @@
 
 #include "../detail/EdgeOcclusion.h"
 #include "../detail/IconMatcher.h"
+#include "../detail/TemplateTypes.h"
 #include "GridDetector.h"
 #include "PortraitCatalog.h"
 
@@ -32,10 +33,11 @@ json::object Match::toJson() const
 }
 
 CharacterRecognizer::CharacterRecognizer(std::filesystem::path data_root)
-    : catalog_(std::make_unique<detail::PortraitCatalog>(
-          data_root,
-          data_root.parent_path().parent_path() / "resource" / "image" / "IconRecognition" / "char"))
 {
+    data_root = iconrecognition::detail::NormalizeDataRoot(data_root);
+    catalog_ = std::make_unique<detail::PortraitCatalog>(
+        data_root,
+        data_root.parent_path().parent_path() / "resource" / "image" / "IconRecognition" / "char");
 }
 
 CharacterRecognizer::~CharacterRecognizer() = default;

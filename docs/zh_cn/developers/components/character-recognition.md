@@ -67,7 +67,7 @@ Pipeline、Go Service 和 C++ API 使用同一套识别语义，只是字段承�
 | 组件参数 | `custom_recognition_param` | `CustomRecognitionParam.CustomRecognitionParam` | `Request` |
 | 注册名 | `CharacterRecognition` | `CharacterRecognition` | 直接构造 `CharacterRecognizer`，无需注册名 |
 
-原生 ROI 采用 1280x720 基准下的 `[x,y,width,height]` 语义，三个入口均可省略，省略或留空时使用全屏。显式传入时宽高必须为正且区域必须完全位于图片内，否则返回 `invalid_argument`。组件不会猜测、移动或扩大请求 ROI。
+原生 ROI 采用 1280x720 基准下的 `[x,y,width,height]` 语义，三个入口均可省略，省略或留空时使用全屏。C++ 直调时，默认构造的 `cv::Rect{}` 和显式传入的 `cv::Rect(0, 0, 0, 0)` 均表示全屏。其他矩形的宽高必须为正且区域必须完全位于图片内，否则返回 `invalid_argument`。组件不会猜测、移动或扩大请求 ROI。
 
 ### 支持的控制器
 
@@ -348,11 +348,17 @@ for _, match := range matches {
 
 ## C++ API 调用
 
-C++ 可直接构造 `CharacterRecognizer`，不经过 Maa Custom Recognition 注册。`data_root` 指向 `assets/data/IconRecognition`，头像目录按安装布局推导为同级 `resource/image/IconRecognition/char`。请求参数集中在 `Request`：
+C++ 可直接构造 `CharacterRecognizer`，不经过 Maa Custom Recognition 注册。`data_root` 指向 `assets/data/IconRecognition`，头像目录按安装布局推导为同级 `resource/image/IconRecognition/char`。请求参数集中在 `Request`。`initialize()` 读取并校验数据目录中的资源表。资源表缺失或格式无效时会抛出异常，C++ 调用方应捕获异常或让其传播到上层处理。
 
 ```cpp
 characterrecognition::CharacterRecognizer recognizer("assets/data/IconRecognition");
-if (!recognizer.initialize()) {
+try {
+    if (!recognizer.initialize()) {
+        return;
+    }
+}
+catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
     return;
 }
 

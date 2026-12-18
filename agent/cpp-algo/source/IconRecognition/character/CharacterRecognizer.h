@@ -51,7 +51,7 @@ struct CharacterInfo
 struct Request
 {
     GridType grid_type;
-    Platform platform;
+    Platform platform = Platform::Win32;
     cv::Rect roi {};
     double threshold = iconrecognition::kDefaultThreshold;
     double subpixel_threshold = iconrecognition::kDefaultSubpixelThreshold;

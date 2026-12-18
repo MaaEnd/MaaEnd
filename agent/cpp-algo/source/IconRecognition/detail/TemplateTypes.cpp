@@ -78,6 +78,16 @@ cv::Mat AlphaMask(const cv::Mat& alpha, int threshold)
 
 } // namespace
 
+std::filesystem::path NormalizeDataRoot(const std::filesystem::path& path)
+{
+    auto normalized = path.lexically_normal();
+    // 尾随斜杠可能保留空的路径分量，移除后再由数据目录推导图片资源目录。
+    if (normalized.has_relative_path() && !normalized.has_filename()) {
+        normalized = normalized.parent_path();
+    }
+    return normalized;
+}
+
 cv::Mat DecodeBgra(const std::filesystem::path& path)
 {
     const cv::Mat image = MAA_NS::imread(path, cv::IMREAD_UNCHANGED);

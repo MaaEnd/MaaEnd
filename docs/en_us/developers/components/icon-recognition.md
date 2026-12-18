@@ -488,11 +488,17 @@ for _, match := range matches {
 
 ## C++ API
 
-C++ callers can construct `IconRecognizer` directly without going through the Maa Custom Recognition registration. Point `data_root` at `assets/data/IconRecognition` and place request fields in `RecognitionRequest`:
+C++ callers can construct `IconRecognizer` directly without going through the Maa Custom Recognition registration. Point `data_root` at `assets/data/IconRecognition` and place request fields in `RecognitionRequest`. `initialize()` reads and validates the catalog in the data directory. If the catalog is missing or invalid, it throws an exception. C++ callers should catch the exception or propagate it to a higher-level handler.
 
 ```cpp
 iconrecognition::IconRecognizer recognizer("assets/data/IconRecognition");
-if (!recognizer.initialize()) {
+try {
+    if (!recognizer.initialize()) {
+        return;
+    }
+}
+catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
     return;
 }
 

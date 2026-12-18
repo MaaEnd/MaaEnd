@@ -488,11 +488,17 @@ for _, match := range matches {
 
 ## C++ API 调用
 
-C++ 可直接构造 `IconRecognizer`，不经过 Maa Custom Recognition 注册。`data_root` 指向 `assets/data/IconRecognition`，请求参数集中在 `RecognitionRequest`：
+C++ 可直接构造 `IconRecognizer`，不经过 Maa Custom Recognition 注册。`data_root` 指向 `assets/data/IconRecognition`，请求参数集中在 `RecognitionRequest`。`initialize()` 读取并校验数据目录中的资源表。资源表缺失或格式无效时会抛出异常，C++ 调用方应捕获异常或让其传播到上层处理。
 
 ```cpp
 iconrecognition::IconRecognizer recognizer("assets/data/IconRecognition");
-if (!recognizer.initialize()) {
+try {
+    if (!recognizer.initialize()) {
+        return;
+    }
+}
+catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
     return;
 }
 

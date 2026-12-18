@@ -24,6 +24,7 @@
 #include "detail/RarityClassifier.h"
 #include "detail/RecognitionDiagnostics.h"
 #include "detail/TemplateCatalog.h"
+#include "detail/TemplateTypes.h"
 
 namespace iconrecognition
 {
@@ -612,7 +613,7 @@ class IconRecognizer::Impl
 {
 public:
     explicit Impl(std::filesystem::path data_root)
-        : data_root_(std::move(data_root))
+        : data_root_(detail::NormalizeDataRoot(data_root))
         , image_root_(data_root_.parent_path().parent_path() / "resource" / "image" / "IconRecognition")
         , catalog_(data_root_, image_root_)
     {

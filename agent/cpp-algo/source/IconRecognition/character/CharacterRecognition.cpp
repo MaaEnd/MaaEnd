@@ -143,15 +143,24 @@ MaaBool MAA_CALL CharacterRecognitionRun(
             detail["grid_type"] = grid_type;
             write_detail(out_detail, detail);
             if (context && (result.error_code == "grid_detection_failed" || result.error_code == "no_match")) {
-                iconrecognition::detail::GetDiagnosticCapture().submit(
-                    context, frame, request.roi, grid_type, result.error_code,
-                    json::object {
-                        { "controller_type", type },
-                        { "task_id", std::to_string(task_id) },
-                        { "node_name", node_name ? node_name : "" },
-                        { "request", params },
-                        { "result", detail },
-                    });
+                // 单例获取及实参构造也可能失败，诊断异常不能覆盖识别结果。
+                try {
+                    iconrecognition::detail::GetDiagnosticCapture().submit(
+                        context, frame, request.roi, grid_type, result.error_code,
+                        json::object {
+                            { "controller_type", type },
+                            { "task_id", std::to_string(task_id) },
+                            { "node_name", node_name ? node_name : "" },
+                            { "request", params },
+                            { "result", detail },
+                        });
+                }
+                catch (const std::exception& error) {
+                    LogWarn << "CharacterRecognition diagnostic submission failed" << VAR(error.what());
+                }
+                catch (...) {
+                    LogWarn << "CharacterRecognition diagnostic submission failed";
+                }
             }
             return false;
         }

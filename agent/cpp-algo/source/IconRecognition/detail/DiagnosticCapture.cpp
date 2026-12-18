@@ -132,12 +132,15 @@ std::filesystem::path save_screencap(MaaContext* context, const std::string& ste
     return MAA_NS::path(*filepath);
 }
 
-bool save_capture(MaaContext* context, cv::Size size, const Signature& signature, json::object metadata)
+template <class Metadata>
+bool save_capture(MaaContext* context, cv::Size size, const Signature& signature, Metadata make_metadata)
 {
     const auto captured = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
     const auto stem = MAA_NS::format_now_for_filename() + "_" + kCaptureNode;
     const auto image_path = save_screencap(context, stem);
     try {
+        // 截图已保存，日志元数据构造失败时仍保留截图及去重记录。
+        auto metadata = make_metadata();
         metadata["image"] = MAA_NS::path_to_utf8_string(image_path.filename());
         metadata["image_scope"] = "controller_cache";
         metadata["reason"] = signature.reason;
@@ -232,7 +235,7 @@ public:
         bool saved = false;
         try {
             // 框架句柄仅在本次回调内有效；同步执行保存，不持去重锁。
-            saved = save_capture(context, image.size(), signature, make_metadata());
+            saved = save_capture(context, image.size(), signature, make_metadata);
         }
         catch (const std::exception& error) {
             LogWarn << "IconRecognition diagnostic capture failed" << VAR(error.what());

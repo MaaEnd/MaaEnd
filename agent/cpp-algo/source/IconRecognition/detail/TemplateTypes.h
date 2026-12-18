@@ -55,6 +55,7 @@ const std::vector<PreparedTemplate>& CachedTemplates(std::map<Key, std::vector<P
     return cache.emplace(key, build()).first->second;
 }
 
+std::filesystem::path NormalizeDataRoot(const std::filesystem::path& path);
 cv::Mat DecodeBgra(const std::filesystem::path& path);
 cv::Mat ResizeAndCenter(const cv::Mat& source, int target_size);
 PreparedTemplate PrepareStandardTemplate(const TemplateRecord& record, const cv::Mat& source, int target_size, int alpha_threshold);
