@@ -16,7 +16,7 @@ const (
 	ErrorCodeNoMatch               ErrorCode = "no_match"
 	ErrorCodeGridDetectionFailed   ErrorCode = "grid_detection_failed"
 	ErrorCodeUnsupportedController ErrorCode = "unsupported_controller"
-	ErrorCodeRecognitionFailed     ErrorCode = "recognition_failed"
+	ErrorCodeException             ErrorCode = "exception"
 )
 
 // DetailError 是 CharacterRecognition 未命中或失败时返回的结构化错误。

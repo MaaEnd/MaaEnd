@@ -23,9 +23,6 @@ namespace
 
 Request parse_request(const json::object& object, const MaaRect* roi)
 {
-    if (!roi || roi->width <= 0 || roi->height <= 0) {
-        throw std::invalid_argument("expected a positive ROI");
-    }
     if (!object.contains("grid_type") || !object.at("grid_type").is_string()) {
         throw std::invalid_argument("grid_type is required");
     }
@@ -33,7 +30,10 @@ Request parse_request(const json::object& object, const MaaRect* roi)
     if (!grid_type) {
         throw std::invalid_argument("unknown character grid type");
     }
-    Request request { .grid_type = *grid_type, .platform = Platform::Win32, .roi = { roi->x, roi->y, roi->width, roi->height }, .char_ids = {} };
+    Request request { .grid_type = *grid_type,
+                      .platform = Platform::Win32,
+                      .roi = roi ? cv::Rect(roi->x, roi->y, roi->width, roi->height) : cv::Rect {},
+                      .char_ids = {} };
     for (const auto& [key, value] : object) {
         if (key == "threshold" && value.is_number()) {
             request.threshold = value.as_double();
@@ -97,6 +97,9 @@ MaaBool MAA_CALL CharacterRecognitionRun(
     MaaRect*,
     MaaStringBuffer* out_detail)
 {
+    if (!image || MaaImageBufferIsEmpty(image)) {
+        return fail(out_detail, "invalid_image", "Input image is empty");
+    }
     try {
         const auto parsed = param ? json::parse(param) : std::optional<json::value> {};
         if (!parsed || !parsed->is_object()) {
@@ -105,9 +108,7 @@ MaaBool MAA_CALL CharacterRecognitionRun(
         const auto params = iconrecognition::detail::ApplyNodeAttach(
             parsed->as_object(), context, node_name, iconrecognition::detail::AttachKind::Character);
         auto request = parse_request(params, roi);
-        if (!image || MaaImageBufferIsEmpty(image)) {
-            throw std::invalid_argument("image is required");
-        }
+
         // 离线调用没有上下文；真实控制器不可识别时不猜测平台，防止误套 Win32 坐标。
         const auto type = iconrecognition::ControllerTypeFromContext(context);
         if (context) {
@@ -119,10 +120,17 @@ MaaBool MAA_CALL CharacterRecognitionRun(
                 return fail(out_detail, "unsupported_controller", "unsupported character controller: " + type);
             }
         }
-        static const CharacterRecognizer recognizer(
-            common::InstallPath("data/IconRecognition"),
-            common::InstallPath("resource/image/IconRecognition/char"));
+        static const auto recognizer = [] {
+            CharacterRecognizer engine(common::InstallPath("data/IconRecognition"));
+            if (!engine.initialize()) {
+                throw std::runtime_error("Cannot initialize character recognizer");
+            }
+            return engine;
+        }();
         const auto frame = to_mat(image);
+        if (request.roi == cv::Rect {}) {
+            request.roi = cv::Rect({}, frame.size());
+        }
         const auto result = recognizer.recognize(frame, request);
         if (result.performance) {
             const auto performance = result.performance->to_json();
@@ -162,7 +170,7 @@ MaaBool MAA_CALL CharacterRecognitionRun(
         return fail(out_detail, "invalid_argument", error.what());
     }
     catch (const std::exception& error) {
-        return fail(out_detail, "recognition_failed", error.what());
+        return fail(out_detail, "exception", error.what());
     }
 }
 

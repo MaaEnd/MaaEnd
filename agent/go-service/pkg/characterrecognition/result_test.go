@@ -22,7 +22,7 @@ func TestParseMatch(t *testing.T) {
 }
 
 func TestParseMatchErrors(t *testing.T) {
-	for _, code := range []ErrorCode{ErrorCodeInvalidImage, ErrorCodeInvalidArgument, ErrorCodeNoMatch, ErrorCodeGridDetectionFailed, ErrorCodeUnsupportedController, ErrorCodeRecognitionFailed} {
+	for _, code := range []ErrorCode{ErrorCodeInvalidImage, ErrorCodeInvalidArgument, ErrorCodeNoMatch, ErrorCodeGridDetectionFailed, ErrorCodeUnsupportedController, ErrorCodeException} {
 		_, err := parseMatch(`{"error":{"code":"` + string(code) + `","message":"test message"}}`)
 		var detailErr *DetailError
 		if !errors.As(err, &detailErr) || detailErr.Code != code || detailErr.Message != "test message" {

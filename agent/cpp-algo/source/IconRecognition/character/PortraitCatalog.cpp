@@ -131,12 +131,25 @@ cv::Mat layout_mask(const Layout& layout)
 } // namespace
 
 PortraitCatalog::PortraitCatalog(const std::filesystem::path& data_root, std::filesystem::path portrait_root)
-    : portrait_root_(std::move(portrait_root))
+    : data_root_(data_root)
+    , portrait_root_(std::move(portrait_root))
 {
-    const auto catalog = common::OpenJsoncFile(data_root / "recognition_characters.json");
+}
+
+bool PortraitCatalog::initialize()
+{
+    const std::lock_guard lock(mutex_);
+    return initializeUnlocked();
+}
+
+bool PortraitCatalog::initializeUnlocked()
+{
+    const auto catalog = common::OpenJsoncFile(data_root_ / "recognition_characters.json");
     if (!catalog || !catalog->is_object() || catalog->as_object().empty()) {
         throw std::runtime_error("recognition_characters.json must be a nonempty object");
     }
+    // 仅在整个目录加载成功后发布数据，失败后允许重新初始化。
+    std::map<std::string, CharacterInfo> characters;
     for (const auto& [id, row] : catalog->as_object()) {
         // ID 直接用于拼接文件名，不允许路径分隔符、盘符或截断字符。
         if (id.empty() || id.find_first_of("/\\:") != std::string::npos || id.find('\0') != std::string::npos || !row.is_object()) {
@@ -159,12 +172,20 @@ PortraitCatalog::PortraitCatalog(const std::filesystem::path& data_root, std::fi
         if (!fields.contains("weapon_type") || !fields.at("weapon_type").is_null()) {
             info.weapon_type = text("weapon_type");
         }
-        characters_.emplace(id, std::move(info));
+        characters.emplace(id, std::move(info));
     }
+    characters_ = std::move(characters);
+    cache_.clear();
+    initialized_ = true;
+    return true;
 }
 
-const CharacterInfo& PortraitCatalog::character(const std::string& id) const
+CharacterInfo PortraitCatalog::character(const std::string& id)
 {
+    const std::lock_guard lock(mutex_);
+    if (!initialized_) {
+        initializeUnlocked();
+    }
     const auto it = characters_.find(id);
     if (it == characters_.end()) {
         throw std::invalid_argument("unknown character ID: " + id);
@@ -210,6 +231,9 @@ Templates PortraitCatalog::buildTemplates(const Layout& layout) const
 Templates PortraitCatalog::select(const Layout& layout, const std::vector<std::string>& ids)
 {
     const std::lock_guard lock(mutex_);
+    if (!initialized_) {
+        initializeUnlocked();
+    }
     const auto key = std::make_tuple(layout.kind, layout.anchor, layout.size.width, layout.size.height);
     const auto& portraits = iconrecognition::detail::CachedTemplates(cache_, key, [&] { return buildTemplates(layout); });
     Templates selected;

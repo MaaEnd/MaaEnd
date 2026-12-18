@@ -52,7 +52,7 @@ struct Request
 {
     GridType grid_type;
     Platform platform;
-    cv::Rect roi;
+    cv::Rect roi {};
     double threshold = iconrecognition::kDefaultThreshold;
     double subpixel_threshold = iconrecognition::kDefaultSubpixelThreshold;
     std::vector<std::string> char_ids;
@@ -91,12 +91,20 @@ struct Result
 class CharacterRecognizer
 {
 public:
-    CharacterRecognizer(const std::filesystem::path& data_root, std::filesystem::path portrait_root);
+    explicit CharacterRecognizer(std::filesystem::path data_root);
     ~CharacterRecognizer();
 
+    CharacterRecognizer(const CharacterRecognizer&) = delete;
+    CharacterRecognizer& operator=(const CharacterRecognizer&) = delete;
+    CharacterRecognizer(CharacterRecognizer&&) noexcept;
+    CharacterRecognizer& operator=(CharacterRecognizer&&) noexcept;
+
+    bool initialize();
+    bool preload(const std::vector<Request>& requests);
     Result recognize(const cv::Mat& image, const Request& request) const;
 
 private:
+    Result recognizeOriginal(const cv::Mat& image, const Request& request) const;
     std::unique_ptr<detail::PortraitCatalog> catalog_;
 };
 

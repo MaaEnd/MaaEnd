@@ -5,6 +5,8 @@
 #include <tuple>
 #include <utility>
 
+#include <MaaUtils/Logger.h>
+
 #include "../detail/EdgeOcclusion.h"
 #include "../detail/IconMatcher.h"
 #include "GridDetector.h"
@@ -29,14 +31,70 @@ json::object Match::toJson() const
     };
 }
 
-CharacterRecognizer::CharacterRecognizer(const std::filesystem::path& data_root, std::filesystem::path portrait_root)
-    : catalog_(std::make_unique<detail::PortraitCatalog>(data_root, std::move(portrait_root)))
+CharacterRecognizer::CharacterRecognizer(std::filesystem::path data_root)
+    : catalog_(std::make_unique<detail::PortraitCatalog>(
+          data_root,
+          data_root.parent_path().parent_path() / "resource" / "image" / "IconRecognition" / "char"))
 {
 }
 
 CharacterRecognizer::~CharacterRecognizer() = default;
+CharacterRecognizer::CharacterRecognizer(CharacterRecognizer&&) noexcept = default;
+CharacterRecognizer& CharacterRecognizer::operator=(CharacterRecognizer&&) noexcept = default;
+
+bool CharacterRecognizer::initialize()
+{
+    return catalog_->initialize();
+}
+
+bool CharacterRecognizer::preload(const std::vector<Request>& requests)
+{
+    try {
+        for (const auto& request : requests) {
+            const auto& layout = detail::GetLayout(request.grid_type, request.platform);
+            static_cast<void>(catalog_->select(layout, {}));
+        }
+        return true;
+    }
+    catch (const std::exception& error) {
+        LogError << "CharacterRecognizer template preload failed" << VAR(error.what());
+        return false;
+    }
+}
 
 Result CharacterRecognizer::recognize(const cv::Mat& source, const Request& request) const
+{
+    try {
+        if (source.empty()) {
+            Result result;
+            result.error_code = "invalid_image";
+            result.message = "Input image is empty";
+            return result;
+        }
+        auto normalized = request;
+        // 默认构造的 ROI 表示全屏，显式非法矩形仍由识别入口校验。
+        if (normalized.roi == cv::Rect {}) {
+            normalized.roi = cv::Rect({}, source.size());
+        }
+        return recognizeOriginal(source, normalized);
+    }
+    catch (const std::invalid_argument& error) {
+        LogError << "CharacterRecognizer recognition rejected invalid input" << VAR(error.what());
+        Result result;
+        result.error_code = "invalid_argument";
+        result.message = error.what();
+        return result;
+    }
+    catch (const std::exception& error) {
+        LogError << "CharacterRecognizer recognition failed" << VAR(error.what());
+        Result result;
+        result.error_code = "exception";
+        result.message = error.what();
+        return result;
+    }
+}
+
+Result CharacterRecognizer::recognizeOriginal(const cv::Mat& source, const Request& request) const
 {
     using iconrecognition::detail::ElapsedMilliseconds;
     using iconrecognition::detail::PerformanceClock;

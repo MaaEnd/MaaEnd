@@ -16,13 +16,18 @@ class PortraitCatalog
 {
 public:
     PortraitCatalog(const std::filesystem::path& data_root, std::filesystem::path portrait_root);
-    const CharacterInfo& character(const std::string& id) const;
+    bool initialize();
+    CharacterInfo character(const std::string& id);
     Templates select(const Layout& layout, const std::vector<std::string>& ids);
 
 private:
     Templates buildTemplates(const Layout& layout) const;
 
+    bool initializeUnlocked();
+
+    std::filesystem::path data_root_;
     std::filesystem::path portrait_root_;
+    bool initialized_ = false;
     std::map<std::string, CharacterInfo> characters_;
     std::mutex mutex_;
     // 派驻与侧栏使用同尺寸的 charicon，但遮挡区域不同，不能复用彼此的模板。

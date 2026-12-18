@@ -163,7 +163,6 @@ json::object RunCase(
     const cv::Rect viewport({}, image.size());
     const Request request { .grid_type = ParseGridType(grid_type).value(),
                             .platform = platform == "adb" ? Platform::Adb : Platform::Win32,
-                            .roi = viewport,
                             .char_ids = {},
                             .debug = true };
     const auto start = std::chrono::steady_clock::now();
@@ -223,18 +222,21 @@ int main(int argc, char** argv)
 #endif
 {
     try {
-        if (argc < 7) {
-            throw std::invalid_argument("Usage: character-runner <data> <portraits> <input> <output> <win32|adb> <relative-image> [...]");
+        if (argc < 6) {
+            throw std::invalid_argument("Usage: character-runner <data> <input> <output> <win32|adb> <relative-image> [...]");
         }
-        const auto platform = path_to_utf8_string(argv[5]);
+        const auto platform = path_to_utf8_string(argv[4]);
         if (platform != "win32" && platform != "adb") {
             throw std::invalid_argument("unknown character dataset");
         }
         const fs::path data_root(argv[1]);
-        const CharacterRecognizer engine(data_root, argv[2]);
+        CharacterRecognizer engine(data_root);
+        if (!engine.initialize()) {
+            throw std::runtime_error("Cannot initialize character recognizer");
+        }
         const auto names = LoadAuditNames(data_root);
-        const fs::path input(argv[3]);
-        const fs::path output(argv[4]);
+        const fs::path input(argv[2]);
+        const fs::path output(argv[3]);
         if (!fs::create_directories(output)) {
             throw std::runtime_error("Output path already exists");
         }
@@ -243,7 +245,7 @@ int main(int argc, char** argv)
         cv::setNumThreads(1);
         // 测试入口负责选图，runner 按传入列表逐图执行全屏识别。
         json::array cases;
-        for (int index = 6; index < argc; ++index) {
+        for (int index = 5; index < argc; ++index) {
             cases.emplace_back(RunCase(engine, names, input, output, platform, fs::path(argv[index]).lexically_normal()));
         }
         WriteJson(

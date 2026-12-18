@@ -3,7 +3,6 @@
 param(
     [ValidateSet("configure", "build", "quick", "manual", "character")]
     [string]$Task,
-    [string]$PortraitRoot,
     [Alias("h", "?")]
     [switch]$Help,
     [switch]$All,
@@ -68,7 +67,6 @@ function Show-Usage {
 Side 仅用于 transfer 和 port_storager；默认使用 full。
 manual 只叠加 test/input/<Dataset>/ 中的本地图片；显式选择本地图片时必须同时指定 GridType。
 character 使用 Testset 的 CharacterRecognition 数据集，全屏 ROI 并校验 expected.csv。
-  -PortraitRoot 可指定包含 charicon、charroundicon 和 charbattleicon 的头像素材根目录。
 Jobs 的命令行参数优先于本机配置；未配置时使用 1。
 "@
 }
@@ -419,9 +417,8 @@ function Invoke-CharacterDataset {
         }
     }
     if ($images.Count -eq 0) { throw "未选择任何干员测试图片: $Name" }
-    $portraits = if ($PortraitRoot -and -not $Quick) { $PortraitRoot } else { Join-Path $repoRoot 'assets/resource/image/IconRecognition/char' }
     $outputPath = Join-Path $testRoot "output/$(Get-Date -Format 'yyyyMMdd-HHmmss-fff')-$Name-character"
-    $arguments = @((Join-Path $repoRoot 'assets/data/IconRecognition'), $portraits, $inputPath, $outputPath, $Name) + $images
+    $arguments = @((Join-Path $repoRoot 'assets/data/IconRecognition'), $inputPath, $outputPath, $Name) + $images
     & (Find-TestExecutable -Name 'character-runner') @arguments
     if ($LASTEXITCODE -ne 0) {
         Exit-NativeCommandFailure -Message '干员识别运行失败' -ExitCode $LASTEXITCODE
