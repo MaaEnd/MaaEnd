@@ -15,7 +15,7 @@ struct CharacterGrid
     std::vector<int> candidate_rows;
 };
 
-CharacterGrid DetectCardGrid(const cv::Mat& panel, const Layout& layout, Platform platform, int offset_y, const cv::Rect& request, bool debug);
+CharacterGrid DetectCardGrid(const cv::Mat& panel, const Layout& layout, Platform platform, int offset_y, bool debug);
 
 // 仅固定栏位需要将屏幕坐标换算到 ROI 内。
 CharacterGrid DetectBar(const cv::Mat& panel, const Layout& layout, cv::Point offset);

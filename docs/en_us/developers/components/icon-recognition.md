@@ -8,14 +8,13 @@ Provide a Maa ROI in 1280x720 coordinates as `[x,y,width,height]`. Before captur
 
 Use `CharacterRecognition` with a character `grid_type` from the table below. The controller selects the Win32 or ADB layout at 1280×720. The screenshot and ROI determine the starting position and column count of portrait cards.
 
-For example, to search the left panel of the training overview on Win32 (use `[36, 85, 339, 533]` on ADB):
+For example, to find characters on the training overview screen:
 
 ```json
 {
     "type": "Custom",
     "param": {
         "custom_recognition": "CharacterRecognition",
-        "roi": [29, 68, 355, 570],
         "custom_recognition_param": {
             "grid_type": "character_sidebar"
         }
@@ -46,11 +45,11 @@ As in item recognition, `threshold` is the minimum score for a match (default `0
 | Overworld | `world` | `charbattleicon` |
 | Character details: switcher (Overview screen) | `character_switcher` | `charroundicon` |
 
-`roi` is optional and defaults to the full screen. To limit the search for portrait cards, set `roi` to the grid, row or cell to search, excluding adjacent panels where possible. The ROI limits grid detection. Portrait matching uses the original screenshot. A full-screen ROI searches the entire screenshot without narrowing the search to the list. The party bar and character switcher intersect the ROI with their respective areas. The switcher scrolls horizontally across the top on Win32 and vertically down the left on ADB. Partial cells are screened for visibility at the left and right edges on Win32 and at the top and bottom on ADB. The party bar is at the bottom left on Win32 and the top right on ADB.
+`roi` is optional and defaults to the full screen. Grid detection uses the intersection of the ROI and the search region defined for the selected grid type and controller. Portrait matching uses the original screenshot. The switcher scrolls horizontally across the top on Win32 and vertically down the left on ADB. Partial cells are screened for visibility at the left and right edges on Win32 and at the top and bottom on ADB. The party bar is at the bottom left on Win32 and the top right on ADB.
 
 The character sidebar supports an ROI spanning both the Recent and All sections. When the screen is identified as the growth overview, cards occluded at the bottom scroll boundary are excluded from recognition. Dijiang selection determines row spacing from brightness changes within the cards. Use `character_stationing` for cards with an information panel to the right of each portrait. A match identifies the character but does not indicate whether the character can be selected. The party bar checks four slots independently. It retains recognizable dimmed portraits and does not infer characters for empty slots or replacement symbols. An empty party yields an empty array and no match.
 
-Include the entire visible portion of each target in the ROI. Fit it closely to the card grid, especially for contact, mood recovery, and stationing. Internal scroll boundaries mask in-game occlusion. They do not correct the supplied ROI or guarantee that returned boxes lie fully inside it.
+When supplying a local ROI, include the card edges and rarity strips needed for grid detection. Returned cell boxes are bounded by the game content region and screenshot and may extend outside the supplied ROI.
 
 `order_by` defaults to `score` (descending). Use `natural` for row and column order, and `reverse: true` to reverse the final results. Each `detail` contains `char_id`, `score`, zero-based `row` and `column`, the visible `cell_box` in screenshot coordinates, and the catalog fields `rarity`, `profession`, `char_type`, and `weapon_type` (possibly `null` for preview characters). `name` is the locale key `iconRecognition.character.name.<char_id>`, not the Chinese name in the catalog. A character appearing in both Recent and All retains both positions. The switcher uses the intersection of the full cell and the fixed bar rectangle for `cell_box`. Portrait cards are clipped along the scrolling axis when the game scroll-content boundaries are known. A single card or row retains its full cell when those boundaries cannot be identified. The world view uses fixed party slots. All boxes are clipped to the screenshot, and the framework hit `box` equals `cell_box`.
 

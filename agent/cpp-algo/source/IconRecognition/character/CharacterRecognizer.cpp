@@ -61,19 +61,12 @@ Result CharacterRecognizer::recognize(const cv::Mat& source, const Request& requ
     }
     const bool cards = layout.kind == PortraitKind::Card;
     const auto panel_bounds = (cards ? layout.card_search : layout.bar) & image_bounds;
-    const auto search = panel_bounds & request.roi;
-    auto viewport = search;
-    if (cards && !search.empty()) {
-        // 裁剪可能贴住卡边。补入局部采样像素，格子仍须落在原搜索范围。
-        constexpr int kEdgeContext = 6;
-        const int margin = kEdgeContext + layout.portrait_inset;
-        viewport = (search - cv::Point(margin, margin) + cv::Size(2 * margin, 2 * margin)) & panel_bounds;
-    }
+    const auto viewport = panel_bounds & request.roi;
     const auto detection_started = perf ? PerformanceClock::now() : PerformanceClock::time_point {};
     detail::CharacterGrid grid;
     if (!viewport.empty()) {
         const auto panel = image(viewport);
-        grid = cards ? detail::DetectCardGrid(panel, layout, request.platform, viewport.y, search - viewport.tl(), request.debug)
+        grid = cards ? detail::DetectCardGrid(panel, layout, request.platform, viewport.y, request.debug)
                      : detail::DetectBar(panel, layout, viewport.tl());
     }
     const auto& visible = grid.visible;
@@ -108,7 +101,7 @@ Result CharacterRecognizer::recognize(const cv::Mat& source, const Request& requ
         result.grid_diagnostics = {
             { "candidate_rows", std::move(candidate_rows) },
             { "anchors", std::move(anchors) },
-            { "search_box", iconrecognition::RectToJson(search) }, { "cells", std::move(cells) },
+            { "search_box", iconrecognition::RectToJson(viewport) }, { "cells", std::move(cells) },
         };
         if (switcher || !visible.empty()) {
             result.grid_diagnostics["content_box"] = iconrecognition::RectToJson(content_bounds);

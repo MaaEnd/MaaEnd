@@ -63,8 +63,7 @@ std::vector<CardObservation> strip_observations(const cv::Mat& panel, const Layo
     std::vector<CardObservation> points;
     for (const auto& strip : item::DetectTrustedRarityStrips(panel, layout.size.width)) {
         const auto& box = strip.box;
-        const bool clipped = panel.cols < layout.size.width && box.width == panel.cols;
-        if (strip.can_seed_lattice && (clipped || std::abs(box.width - layout.size.width) <= kStripWidthTolerance)) {
+        if (strip.can_seed_lattice && std::abs(box.width - layout.size.width) <= kStripWidthTolerance) {
             points.push_back({
                 { box.x + (box.width - layout.size.width) / 2, box.y + (box.height - 1) / 2 - layout.size.height - kBarGap },
                 strip.confidence,
@@ -76,16 +75,14 @@ std::vector<CardObservation> strip_observations(const cv::Mat& panel, const Layo
 
 // 在派驻信息卡或帝江号亮底卡的局部范围内配对上沿和左沿。
 // 两条边必须围绕同一张卡，标题栏的强边缘通常只有单一方向支持。
-std::vector<CardObservation> frame_observations(
-    const cv::Mat& gray, const Layout& layout, std::optional<int> fixed_x, std::optional<int> fixed_y)
+std::vector<CardObservation> frame_observations(const cv::Mat& gray, const Layout& layout)
 {
     const bool dark = layout.anchor == CardAnchor::DarkFrame;
     const int inset = layout.portrait_inset;
     constexpr int kEdgeBand = 3;
     constexpr int kMinimumEdgeContrast = 12;
     constexpr int kPeakRadius = 5;
-    const bool unsigned_edges = layout.anchor == CardAnchor::RarityStrip;
-    const int top_width = dark && !fixed_x ? cvRound(layout.column_pitch * .65) : cvRound(layout.size.width * .65);
+    const int top_width = cvRound((dark ? layout.column_pitch : layout.size.width) * .65);
     const int edge_height = cvRound(layout.size.height * (dark ? .55 : .30));
     const int inside_top = cvRound(layout.size.height * .09);
     const int corner = cvRound(layout.size.width * .10);
@@ -97,34 +94,19 @@ std::vector<CardObservation> frame_observations(
         return double(bottom[x + w] - bottom[x] - top[x + w] + top[x]) / (w * h);
     };
     cv::Mat score = cv::Mat::zeros(gray.size(), CV_32F);
-    // 对贴着头像的单行或单列，已定位的紧凑轴可能没有边框外像素，只在另一轴采边。
-    const int x_begin = fixed_x ? std::max(0, *fixed_x - inset) : kEdgeBand;
-    const int x_end = fixed_x ? x_begin + 1 : gray.cols - (fixed_y ? kEdgeBand : corner + top_width) + 1;
-    const int y_begin = fixed_y.value_or(kEdgeBand);
-    const int y_end = fixed_y ? *fixed_y + 1 : gray.rows - corner - edge_height + 1;
+    const int x_begin = kEdgeBand;
+    const int x_end = gray.cols - corner - top_width + 1;
+    const int y_begin = kEdgeBand;
+    const int y_end = gray.rows - corner - edge_height + 1;
     for (int y = y_begin; y < y_end; ++y) {
         float* row = score.ptr<float>(y);
         for (int x = x_begin; x < x_end; ++x) {
-            double side = 0.;
-            double upper = 0.;
-            const bool can_sample_side = x >= kEdgeBand && x + kEdgeBand <= gray.cols;
-            if (can_sample_side) {
-                const double left = mean(x, y + corner, kEdgeBand, edge_height) - mean(x - kEdgeBand, y + corner, kEdgeBand, edge_height);
-                side = unsigned_edges ? std::abs(left) : dark ? -left : left;
-            }
-            if (!fixed_y) {
-                const double before = mean(x + corner, y - kEdgeBand, top_width, kEdgeBand);
-                const double top = mean(x + corner, y, top_width, kEdgeBand) - before;
-                // 亮底卡上沿往内仍是亮底。卡内横线通常在几像素内转暗。
-                upper = unsigned_edges ? std::abs(top)
-                                       : dark ? -top : std::min(top, mean(x + corner, y + inside_top, top_width, kEdgeBand) - before);
-            }
-            if (!can_sample_side) {
-                side = upper;
-            }
-            if (fixed_y) {
-                upper = side;
-            }
+            const double left = mean(x, y + corner, kEdgeBand, edge_height) - mean(x - kEdgeBand, y + corner, kEdgeBand, edge_height);
+            const double side = dark ? -left : left;
+            const double before = mean(x + corner, y - kEdgeBand, top_width, kEdgeBand);
+            const double top = mean(x + corner, y, top_width, kEdgeBand) - before;
+            // 亮底卡上沿往内仍是亮底。卡内横线通常在几像素内转暗。
+            const double upper = dark ? -top : std::min(top, mean(x + corner, y + inside_top, top_width, kEdgeBand) - before);
             if (side >= kMinimumEdgeContrast && upper >= kMinimumEdgeContrast) {
                 row[x] = static_cast<float>(std::sqrt(side * upper));
             }
@@ -139,7 +121,7 @@ std::vector<CardObservation> frame_observations(
         const auto* maxima = maximum.ptr<float>(y);
         for (int x = x_begin; x < x_end; ++x) {
             if (row[x] > 0 && row[x] == maxima[x]) {
-                points.push_back({ { fixed_x.value_or(x + inset), fixed_y.value_or(y + inset) }, row[x] });
+                points.push_back({ { x + inset, y + inset }, row[x] });
             }
         }
     }
@@ -207,36 +189,6 @@ FrameFit best_frame(
         }
     }
     return result;
-}
-
-// 只剩一格时没有相邻格距可用。多出的背景通常比头像平滑，用沿边纹理总量定位卡片。
-int single_start(const cv::Mat& gray, bool horizontal, int extent, CardAnchor anchor)
-{
-    const int length = horizontal ? gray.cols : gray.rows;
-    const int slack = length - extent;
-    if (slack <= 0) {
-        return 0;
-    }
-    cv::Mat axis;
-    if (horizontal) {
-        axis = gray;
-    }
-    else {
-        cv::transpose(gray, axis);
-    }
-    cv::Mat diff, profile;
-    cv::absdiff(axis.rowRange(1, axis.rows), axis.rowRange(0, axis.rows - 1), diff);
-    cv::reduce(diff, profile, 0, cv::REDUCE_SUM, CV_32F);
-    cv::Mat sums;
-    cv::integral(profile, sums, CV_64F);
-    // 派驻头像两侧约 4px 的淡出区域纹理不对称，测列位置时略去；过宽会丢失轮廓。
-    constexpr int kStationFadeInset = 4;
-    const int inset = horizontal && anchor == CardAnchor::DarkFrame ? kStationFadeInset : 0;
-    const auto prefix = sums.row(1);
-    const cv::Mat weights = prefix.colRange(extent - inset, length - inset + 1) - prefix.colRange(inset, slack + inset + 1);
-    cv::Point peak;
-    cv::minMaxLoc(weights, nullptr, nullptr, nullptr, &peak);
-    return peak.x;
 }
 
 // 切换栏沿一个轴滚动。将相邻像素的变化量按格距折叠，取纹理重心为格心。
@@ -453,7 +405,7 @@ bool has_card_top(const cv::Mat& gray, const cv::Rect& box)
 } // namespace
 
 CharacterGrid DetectCardGrid(
-    const cv::Mat& panel, const Layout& layout, Platform platform, int offset_y, const cv::Rect& request, bool debug)
+    const cv::Mat& panel, const Layout& layout, Platform platform, int offset_y, bool debug)
 {
     if (panel.cols < 2 || panel.rows < 2) {
         return {};
@@ -461,29 +413,7 @@ CharacterGrid DetectCardGrid(
     cv::Mat gray;
     cv::cvtColor(panel, gray, cv::COLOR_BGR2GRAY);
     const bool sidebar = layout.anchor == CardAnchor::RarityStrip;
-    const auto requested = gray(request);
-    const bool tight_x = request.width >= layout.size.width && request.width <= layout.column_pitch;
-    const bool tight_y = request.height >= layout.size.height && request.height <= layout.row_pitches.front();
-    if (tight_x && tight_y) {
-        // 单个完整头像的 ROI 经常贴着卡边，无法同时采到框线外侧；只允许在紧凑 ROI 建立单格。
-        cv::Scalar mean, deviation;
-        cv::meanStdDev(requested, mean, deviation);
-        constexpr int kMinimumSingleCardDeviation = 12;
-        if (deviation[0] >= kMinimumSingleCardDeviation) {
-            return visible_cells(panel.size(), layout,
-                { request.x + single_start(requested, true, layout.size.width, layout.anchor) },
-                { request.y + single_start(requested, false, layout.size.height, layout.anchor) });
-        }
-    }
-    auto observations = sidebar ? strip_observations(panel, layout) : std::vector<CardObservation> {};
-    const bool compact = tight_x != tight_y;
-    if ((!sidebar || observations.empty()) && !(tight_x && tight_y)) {
-        const auto x = tight_x ? std::optional(request.x + single_start(requested, true, layout.size.width, layout.anchor)) : std::nullopt;
-        const auto y = tight_y ? std::optional(request.y + single_start(requested, false, layout.size.height, layout.anchor)) : std::nullopt;
-        if (!sidebar || compact) {
-            observations = frame_observations(gray, layout, x, y);
-        }
-    }
+    auto observations = sidebar ? strip_observations(panel, layout) : frame_observations(gray, layout);
     double observed_pitch = 0.;
     if (!sidebar) {
         auto fit = best_frame(observations, layout, platform, offset_y);
@@ -625,12 +555,8 @@ CharacterGrid DetectCardGrid(
         });
     };
     std::erase_if(grid.cells, [&](const GridCell& cell) {
-        if ((cell.cell_box & request).empty()
-            || ((tight_x || tight_y) && !item::IsFormal(cell.cell_box, request, .50, .50))) {
-            return true;
-        }
         if (supported(cell)) {
-            const bool isolated = !sidebar && !compact && observations.size() == 1;
+            const bool isolated = !sidebar && observations.size() == 1;
             return isolated && !has_card_sides(gray, cell.cell_box, layout, content, true);
         }
         return (complete_extension == cell.cell_box.y && !has_card_top(gray, cell.cell_box))
@@ -672,14 +598,12 @@ CharacterGrid DetectBar(const cv::Mat& panel, const Layout& layout, cv::Point of
     if (vertical) {
         cv::transpose(gray, gray);
     }
-    if (gray.cols <= side) {
-        starts.push_back(0);
+    if (gray.cols < 2) {
+        return {};
     }
-    else {
-        const int first = switcher_center(gray, pitch) - side / 2;
-        for (int i = -1; first + i * pitch < gray.cols; ++i) {
-            starts.push_back(first + cvRound(i * pitch));
-        }
+    const int first = switcher_center(gray, pitch) - side / 2;
+    for (int i = -1; first + i * pitch < gray.cols; ++i) {
+        starts.push_back(first + cvRound(i * pitch));
     }
     // ROI 只限制搜索，切换栏的滚动边界始终取自完整栏位。
     const auto bar = layout.bar - offset;

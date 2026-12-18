@@ -25,7 +25,7 @@ enum class CardAnchor : unsigned char
 struct Layout
 {
     PortraitKind kind;
-    // 仅大世界和切换栏有固定轴和栏位范围。竖卡没有默认搜索区域。
+    // 仅大世界和切换栏有固定轴和栏位范围。
     cv::Rect bar {};
     // 竖卡的粗搜索区域。实际格点、滚动边界分别由定位结果和子布局决定。
     cv::Rect card_search {};
