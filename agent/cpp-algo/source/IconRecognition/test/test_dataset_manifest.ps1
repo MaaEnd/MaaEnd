@@ -32,8 +32,8 @@ foreach ($dataset in $requiredDatasets) {
         throw "缺少 IconRecognition 数据集: $dataset"
     }
     $config = $manifest[$dataset]
-    if ($config.Keys.Count -ne 2 -or -not $config.ContainsKey("Root") -or -not $config.ContainsKey("QuickFixtures")) {
-        throw "IconRecognition 数据集必须仅定义 Root 和 QuickFixtures: $dataset"
+    if ($config.Keys.Count -ne 4 -or -not $config.ContainsKey("Root") -or -not $config.ContainsKey("QuickFixtures") -or -not $config.ContainsKey("CharacterRoot") -or -not $config.ContainsKey("CharacterQuickFixtures")) {
+        throw "IconRecognition 数据集必须定义 Root、QuickFixtures、CharacterRoot 和 CharacterQuickFixtures: $dataset"
     }
     $root = Join-Path $repoRoot $config.Root
     $expectedPath = Join-Path $root "expected.csv"
@@ -78,6 +78,27 @@ foreach ($dataset in $requiredDatasets) {
             }
         }
     }
+    $characterRoot = Join-Path $repoRoot $config.CharacterRoot
+    $characterExpected = @(Import-Csv -LiteralPath (Join-Path $characterRoot 'expected.csv') -Encoding UTF8)
+    $characterGridTypes = @('character_sidebar', 'character_switcher', 'character_stationing', 'dijiang_selection', 'world')
+    if (Compare-Object $characterGridTypes @($config.CharacterQuickFixtures.Keys)) {
+        throw "干员 quick 网格类型不完整: $dataset"
+    }
+    foreach ($gridType in $characterGridTypes) {
+        $fixtures = @($config.CharacterQuickFixtures[$gridType])
+        if ($fixtures.Count -eq 0) { throw "缺少干员 quick 样本: $dataset/$gridType" }
+        foreach ($fixture in $fixtures) {
+            if (-not $fixture.StartsWith("$gridType/", [StringComparison]::Ordinal) -or
+                -not (Test-Path -LiteralPath (Join-Path $characterRoot $fixture) -PathType Leaf)) {
+                throw "干员 quick 样本路径无效: $dataset/$fixture"
+            }
+            $rows = @($characterExpected | Where-Object { $_.image -ceq $fixture })
+            if ($rows.Count -eq 0 -or ($rows | Measure-Object count -Sum).Sum -le 0) {
+                throw "干员 quick 样本缺少正数预期结果: $dataset/$fixture"
+            }
+        }
+    }
+
 }
 
 Write-Output "IconRecognition 数据集清单测试通过"

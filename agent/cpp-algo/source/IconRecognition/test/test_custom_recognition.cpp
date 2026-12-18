@@ -268,15 +268,6 @@ void TestCharacterAttach()
     Require(
         !item_output.contains("char_ids") && item_output.at("item_ids").dumps() == json::value(json::array { "item_iron_ore" }).dumps(),
         "item attach must ignore the character namespace");
-    for (const auto& defaults : {
-             json::object {},
-             json::object { { "attach", json::object {} } },
-             json::object { { "attach", json::object { { "CharacterRecognition.char_ids.chr_0004_pelica", false } } } },
-         }) {
-        Require(
-            json::value(ApplyAttach(parameters, defaults, AttachKind::Character)).dumps() == json::value(parameters).dumps(),
-            "absent or all-false character attach flags must preserve defaults");
-    }
     const json::object no_candidates { { "grid_type", "character_sidebar" } };
     Require(
         ApplyAttach(no_candidates, data, AttachKind::Character).at("char_ids").dumps() == expected.at("char_ids").dumps(),
@@ -284,27 +275,16 @@ void TestCharacterAttach()
     Require(
         !ApplyAttach(no_candidates, {}, AttachKind::Character).contains("char_ids"),
         "character attach without selections must preserve an absent char_ids array");
-}
-
-void TestMalformedCharacterAttachIsRejected()
-{
-    for (const auto& attach : {
-             json::value(json::array {}),
-             json::value(json::object { { "CharacterRecognition.char_ids", true } }),
-             json::value(json::object { { "CharacterRecognition.char_ids.", true } }),
-             json::value(json::object { { "CharacterRecognition.threshold.0.8", true } }),
-             json::value(json::object { { "CharacterRecognition.item_ids.item_iron_ore", true } }),
-             json::value(json::object { { "CharacterRecognition.char_ids.chr_0004_pelica", 1 } }),
-         }) {
-        bool rejected = false;
-        try {
-            iconrecognition::detail::ApplyAttach({}, json::object { { "attach", attach } }, iconrecognition::detail::AttachKind::Character);
-        }
-        catch (const std::invalid_argument&) {
-            rejected = true;
-        }
-        Require(rejected, "malformed character attach must be rejected");
+    // 公共 attach 格式已由物品测试覆盖，只校验干员特有的参数限制。
+    bool rejected = false;
+    try {
+        ApplyAttach({}, { { "attach", json::object { { "CharacterRecognition.item_ids.item_iron_ore", true } } } }, AttachKind::Character);
     }
+    catch (const std::invalid_argument& error) {
+        rejected = true;
+        Require(std::string_view(error.what()).find("does not support parameter") != std::string_view::npos, "must reject unsupported parameter");
+    }
+    Require(rejected, "character attach must only support char_ids");
 }
 
 // 参数校验只需要有效图像，直接读取测试集真实截图；路径由 CMake 注入，不依赖当前工作目录。
@@ -583,7 +563,6 @@ int main()
         TestAttachDoesNotModifyUnrelatedData();
         TestMalformedAttachIsRejected();
         TestCharacterAttach();
-        TestMalformedCharacterAttachIsRejected();
         TestEmptyImageWritesInvalidImageDetail();
         TestUnknownGridTypeIsRejected();
         TestRequiredParametersAreRejected();
