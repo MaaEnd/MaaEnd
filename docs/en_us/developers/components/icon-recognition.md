@@ -25,6 +25,17 @@ For example, to search the left panel of the training overview on Win32 (use `[3
 
 `grid_type` is required. The optional `char_ids` array limits template candidates after grid detection. Omit it or pass an empty array to search all available portraits.
 
+Character recognition supports collecting CheckBox selections into `char_ids` through the target node's `attach`, for example:
+
+```json
+"attach": {
+    "CharacterRecognition.char_ids.chr_0004_pelica": true,
+    "CharacterRecognition.char_ids.chr_0005_chen": true
+}
+```
+
+If at least one entry is selected, all IDs with a `true` value replace the original `char_ids` array. With no selected entries, the original node configuration is retained. Attach values must be booleans, and other character recognition parameters cannot be overridden through attach. When using attach in And/Or, define character recognition as a standalone node and reference it by node name.
+
 As in item recognition, `threshold` is the minimum score for a match (default `0.85`), and `subpixel_threshold` is the minimum base score for subpixel refinement (default `0.60`). Both are optional and must satisfy `0 <= subpixel_threshold < threshold <= 1`.
 
 | Screen | `grid_type` | Portrait directory |
@@ -35,7 +46,7 @@ As in item recognition, `threshold` is the minimum score for a match (default `0
 | Overworld | `world` | `charbattleicon` |
 | Character details: switcher (Overview screen) | `character_switcher` | `charroundicon` |
 
-For portrait cards, set `roi` to the grid, row or cell to search, excluding adjacent panels where possible. The ROI limits grid detection. Portrait matching uses the original screenshot. A full-screen ROI searches the entire screenshot without narrowing the search to the list. The party bar and character switcher intersect the ROI with their respective areas. The switcher scrolls horizontally across the top on Win32 and vertically down the left on ADB. Partial cells are screened for visibility at the left and right edges on Win32 and at the top and bottom on ADB. The party bar is at the bottom left on Win32 and the top right on ADB.
+`roi` is optional and defaults to the full screen. To limit the search for portrait cards, set `roi` to the grid, row or cell to search, excluding adjacent panels where possible. The ROI limits grid detection. Portrait matching uses the original screenshot. A full-screen ROI searches the entire screenshot without narrowing the search to the list. The party bar and character switcher intersect the ROI with their respective areas. The switcher scrolls horizontally across the top on Win32 and vertically down the left on ADB. Partial cells are screened for visibility at the left and right edges on Win32 and at the top and bottom on ADB. The party bar is at the bottom left on Win32 and the top right on ADB.
 
 The character sidebar supports an ROI spanning both the Recent and All sections. When the screen is identified as the growth overview, cards occluded at the bottom scroll boundary are excluded from recognition. Dijiang selection determines row spacing from brightness changes within the cards. Use `character_stationing` for cards with an information panel to the right of each portrait. A match identifies the character but does not indicate whether the character can be selected. The party bar checks four slots independently. It retains recognizable dimmed portraits and does not infer characters for empty slots or replacement symbols. An empty party yields an empty array and no match.
 

@@ -251,10 +251,7 @@
             },
             "then": {
                 "type": "object",
-                "required": [
-                    "roi",
-                    "custom_recognition_param"
-                ],
+                "required": ["custom_recognition_param"],
                 "properties": {
                     "custom_recognition_param": {
                         "type": "object",

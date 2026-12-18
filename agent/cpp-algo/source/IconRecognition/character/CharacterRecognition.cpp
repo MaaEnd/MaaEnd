@@ -11,6 +11,7 @@
 #include "../../utils.h"
 #include "../IconRecognitionRecognition.h"
 #include "../IconRecognitionTypes.h"
+#include "../detail/Attach.h"
 #include "../detail/DiagnosticCapture.h"
 #include "../detail/GridProfiles.h"
 #include "CharacterRecognizer.h"
@@ -101,7 +102,8 @@ MaaBool MAA_CALL CharacterRecognitionRun(
         if (!parsed || !parsed->is_object()) {
             throw std::invalid_argument("expected an object");
         }
-        const auto& params = parsed->as_object();
+        const auto params = iconrecognition::detail::ApplyNodeAttach(
+            parsed->as_object(), context, node_name, iconrecognition::detail::AttachKind::Character);
         auto request = parse_request(params, roi);
         if (!image || MaaImageBufferIsEmpty(image)) {
             throw std::invalid_argument("image is required");
