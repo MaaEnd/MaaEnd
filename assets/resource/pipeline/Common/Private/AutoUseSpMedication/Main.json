@@ -53,21 +53,15 @@
     },
     "__AutoUseSpMedicationInQuickNoUseClose": {
         "desc": "关闭窗口",
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "roi": [
-                    -400,
-                    100,
-                    400,
-                    260
-                ],
-                "template": "Common/Button/CloseButtonType4.png"
-            }
-        },
-        "action": {
-            "type": "Click"
-        },
+        "recognition": "TemplateMatch",
+        "roi": [
+            -400,
+            100,
+            400,
+            260
+        ],
+        "template": "Common/Button/CloseButtonType4.png",
+        "action": "Click",
         "next": [
             "__AutoUseSpMedicationNoUseEmergencySpBoosterFinish"
         ]
@@ -86,23 +80,19 @@
     // 在奖励界面会同时出现领取奖励的黄色按钮和添加理智的确认黄色按钮，导致误识别，因此这里不用YellowButton识别
     "__AutoUseSpMedicationUseEmergencySpBooster": {
         "desc": "点击恢复理智对话框的确认按钮",
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    860,
-                    465,
-                    390,
-                    120
-                ],
-                "expected": [
-                    "确认",
-                    "確定",
-                    "(?i)Confirm",
-                    "확인"
-                ]
-            }
-        },
+        "recognition": "OCR",
+        "roi": [
+            860,
+            465,
+            390,
+            120
+        ],
+        "expected": [
+            "确认",
+            "確定",
+            "(?i)Confirm",
+            "확인"
+        ],
         "action": "Click",
         "anchor": {
             "SceneNoticeRewardsConfirmNextAnchor": "__AutoUseSpMedicationUseEmergencySpBoosterFinish"
