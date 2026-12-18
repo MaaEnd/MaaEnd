@@ -323,7 +323,8 @@ CharacterGrid visible_cells(
     const Layout& layout,
     const std::vector<int>& columns,
     const std::vector<int>& rows,
-    cv::Range visible = {})
+    cv::Range visible = {},
+    bool growth_overview = false)
 {
     // 仅在判断可见性时换轴：横向切换栏的左端、右端分别对应纵向列表的上端、下端。
     const bool horizontal = layout.scrollsHorizontally();
@@ -331,11 +332,14 @@ CharacterGrid visible_cells(
     constexpr double kMinimumTopVisibility = .50;
     // 下端保留上半张头像，避免只凭头发和角标匹配。
     constexpr double kMinimumBottomVisibility = .50;
+    // 培养总览底部残卡不参与识别，只有头像完整落在下边界内才保留。
+    constexpr double kGrowthMinimumBottomVisibility = 1.0;
     // Win32 切换栏两端遮挡 40% 时模拟样本均正确命中；继续放宽会减少可区分的面部特征。
     constexpr double kMinimumLeftVisibility = .60;
     constexpr double kMinimumRightVisibility = .60;
     const double leading = horizontal ? kMinimumLeftVisibility : kMinimumTopVisibility;
-    const double trailing = horizontal ? kMinimumRightVisibility : kMinimumBottomVisibility;
+    const double trailing = horizontal ? kMinimumRightVisibility
+                                       : growth_overview ? kGrowthMinimumBottomVisibility : kMinimumBottomVisibility;
     const auto along_scroll = [horizontal](const cv::Rect& rect) {
         return horizontal ? cv::Rect(rect.y, rect.x, rect.height, rect.width) : rect;
     };
@@ -613,7 +617,7 @@ CharacterGrid DetectCardGrid(
             rows.push_back(after);
         }
     }
-    auto grid = visible_cells(panel.size(), layout, columns, rows, content);
+    auto grid = visible_cells(panel.size(), layout, columns, rows, content, grouped);
     const auto supported = [&](const GridCell& cell) {
         return std::ranges::any_of(observations, [&](const auto& point) {
             const auto d = point.origin - cell.cell_box.tl();
