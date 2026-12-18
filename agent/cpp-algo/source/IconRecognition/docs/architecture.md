@@ -1,6 +1,6 @@
 # 内部架构与维护边界
 
-本文档面向维护 `IconRecognition` 实现的开发者，只说明模块职责、数据流和修改边界。Pipeline、Go Service 和 C++ 调用所需的参数、参考 ROI、返回结构和错误码统一见[开发者使用指南](/docs/zh_cn/developers/components/icon-recognition.md)，内部文档不再复制外部契约。
+本文档面向维护 `IconRecognition` 实现的开发者，只说明模块职责、数据流和修改边界。Pipeline、Go Service 和 C++ 调用所需的参数、参考 ROI、返回结构和错误码统一见开发者使用指南（[物品识别](/docs/zh_cn/developers/components/icon-recognition.md)、[干员识别](/docs/zh_cn/developers/components/character-recognition.md)），内部文档不再复制外部契约。
 
 ## 数据流
 

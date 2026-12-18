@@ -305,7 +305,7 @@ For the detailed protocol and Pipeline usage, see [IconRecognition](./components
 
 Path: `pkg/characterrecognition/`
 
-Provides `Params`, `GridType`, `Match`, `Detail`, and result parsing for `CharacterRecognition`. Construct parameters with `NewParams` and wrap framework recognition results with `NewRecognitionDetail`. See [IconRecognition](./components/icon-recognition.md#character-portraits-1) for the calling example.
+Provides `Params`, `GridType`, `Match`, `Detail`, and result parsing for `CharacterRecognition`. Construct parameters with `NewParams` and wrap framework recognition results with `NewRecognitionDetail`. See [CharacterRecognition](./components/character-recognition.md#go-service) for the calling example.
 
 ### `openurl`: Open links with the default handler
 
@@ -345,4 +345,5 @@ Call `Start()` only once, at `main` startup: when the parent process exits, it c
 - [Coding Standards · Go Service](./coding-standards.md#go-service-standards)
 - [Component Guide](./components-guide.md)
 - [IconRecognition](./components/icon-recognition.md)
+- [CharacterRecognition](./components/character-recognition.md)
 - [IMS](./components/ims.md)

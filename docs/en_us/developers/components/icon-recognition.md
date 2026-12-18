@@ -1,63 +1,8 @@
 # IconRecognition
 
-`IconRecognition` is a C++ Custom Recognition for locating and classifying item icons inside a known game screen and ROI. It does not navigate screens, click items, or control task flow.
+`IconRecognition` is a C++ Custom Recognition for locating and classifying item icons inside a known game screen and ROI. It does not navigate screens, click items, or control task flow. For character portraits, see [CharacterRecognition](./character-recognition.md), which uses the same module.
 
 Provide a Maa ROI in 1280x720 coordinates as `[x,y,width,height]`. Before capturing or recognizing a frame, move the cursor somewhere that does not cover the item grid, such as the top-left corner, and wait for the target region to settle.
-
-## Character portraits
-
-Use `CharacterRecognition` with a character `grid_type` from the table below. The controller selects the Win32 or ADB layout at 1280×720. The screenshot and ROI determine the starting position and column count of portrait cards.
-
-For example, to find characters on the training overview screen:
-
-```json
-{
-    "type": "Custom",
-    "param": {
-        "custom_recognition": "CharacterRecognition",
-        "custom_recognition_param": {
-            "grid_type": "character_sidebar"
-        }
-    }
-}
-```
-
-`grid_type` is required. The optional `char_ids` array limits template candidates after grid detection. Omit it or pass an empty array to search all available portraits.
-
-Character recognition supports collecting CheckBox selections into `char_ids` through the target node's `attach`, for example:
-
-```json
-"attach": {
-    "CharacterRecognition.char_ids.chr_0004_pelica": true,
-    "CharacterRecognition.char_ids.chr_0005_chen": true
-}
-```
-
-If at least one entry is selected, all IDs with a `true` value replace the original `char_ids` array. With no selected entries, the original node configuration is retained. Attach values must be booleans, and other character recognition parameters cannot be overridden through attach. When using attach in And/Or, define character recognition as a standalone node and reference it by node name.
-
-As in item recognition, `threshold` is the minimum score for a match (default `0.85`), and `subpixel_threshold` is the minimum base score for subpixel refinement (default `0.60`). Both are optional and must satisfy `0 <= subpixel_threshold < threshold <= 1`.
-
-| Screen | `grid_type` | Portrait directory |
-| --- | --- | --- |
-| Character sidebar (formation, left grid in character details, training overview) | `character_sidebar` | `charicon` |
-| Dijiang selection (character contact, mood recovery) | `dijiang_selection` | `charicon` |
-| Character stationing | `character_stationing` | `charicon` |
-| Overworld | `world` | `charbattleicon` |
-| Character details: switcher (Overview screen) | `character_switcher` | `charroundicon` |
-
-`roi` is optional and defaults to the full screen. Grid detection uses the intersection of the ROI and the search region defined for the selected grid type and controller. Portrait matching uses the original screenshot. The switcher scrolls horizontally across the top on Win32 and vertically down the left on ADB. Partial cells are screened for visibility at the left and right edges on Win32 and at the top and bottom on ADB. The party bar is at the bottom left on Win32 and the top right on ADB.
-
-The character sidebar supports an ROI spanning both the Recent and All sections. When the screen is identified as the growth overview, cards occluded at the bottom scroll boundary are excluded from recognition. Dijiang selection determines row spacing from brightness changes within the cards. Use `character_stationing` for cards with an information panel to the right of each portrait. A match identifies the character but does not indicate whether the character can be selected. The party bar checks four slots independently. It retains recognizable dimmed portraits and does not infer characters for empty slots or replacement symbols. An empty party yields an empty array and no match.
-
-When supplying a local ROI, include the card edges and rarity strips needed for grid detection. Returned cell boxes are bounded by the game content region and screenshot and may extend outside the supplied ROI.
-
-`order_by` defaults to `score` (descending). Use `natural` for row and column order, and `reverse: true` to reverse the final results. Each `detail` contains `char_id`, `score`, zero-based `row` and `column`, the visible `cell_box` in screenshot coordinates, and the catalog fields `rarity`, `profession`, `char_type`, and `weapon_type` (possibly `null` for preview characters). `name` is the locale key `iconRecognition.character.name.<char_id>`, not the Chinese name in the catalog. A character appearing in both Recent and All retains both positions. The switcher uses the intersection of the full cell and the fixed bar rectangle for `cell_box`. Portrait cards are clipped along the scrolling axis when the game scroll-content boundaries are known. A single card or row retains its full cell when those boundaries cannot be identified. The world view uses fixed party slots. All boxes are clipped to the screenshot, and the framework hit `box` equals `cell_box`.
-
-No formal cells yields `grid_detection_failed`; detected cells without matches yield `no_match`. Both cases use the item recognizer's automatic diagnostic capture and page deduplication at runtime. Item-specific texture and rarity strip rules do not trigger character captures. Set `debug: true` to log stage timings without changing public results.
-
-Use top-level keys from [recognition_characters.json](../../../../assets/data/IconRecognition/recognition_characters.json) in `char_ids`. Unknown IDs return `invalid_argument`. The loader reads only listed characters' sprites from the corresponding subdirectory of `assets/resource/image/IconRecognition/char/`: `icon_round_<char_id>.png` for the switcher and `icon_<char_id>.png` for other views. It skips characters missing that portrait type. An invalid catalog or an entirely unavailable portrait type returns `recognition_failed`.
-
-In PowerShell 7 (`pwsh`), navigate to `agent/cpp-algo/source/IconRecognition/test` and run `./run-tests.ps1 -Task character`, optionally passing `-Dataset win32` or `-Dataset adb`, `-GridType`, and `-Image`. Tests read `CharacterRecognition/<grid_type>/*.png` from Testset, use full-screen ROIs, and compare character IDs and counts per image against `expected.csv`. `-PortraitRoot` overrides the portrait directory. Each platform produces `annotated/`, `content-annotated/`, `detail/`, and `report.json`. Green marks scores at or above 0.95, yellow marks scores from 0.90 up to but excluding 0.95, and orange marks lower hits.
 
 ## Pipeline
 
@@ -540,43 +485,6 @@ for _, match := range matches {
 ```
 
 `NewRecognitionDetail` only wraps the framework result, without converting details. `All()`, `Filter()`, and `Best()` select the full, filtered, and selected result collections; `Best()` is empty on a miss. Call `Matches()` explicitly to decode items and handle errors. `Base()` returns the original framework result. The old aggregate `matches` payload is no longer supported.
-
-### Character portraits
-
-Go Service callers reuse `agent/go-service/pkg/characterrecognition`. As with item recognition, construct `Params` with functional options and call `ctx.RunRecognitionDirect`. Omitting the native ROI uses the full screen. Set `CustomRecognitionParam.ROI` to restrict the region.
-
-```go
-import "github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/characterrecognition"
-
-detail, err := ctx.RunRecognitionDirect(
-    maa.RecognitionTypeCustom,
-    &maa.CustomRecognitionParam{
-        CustomRecognition: characterrecognition.CustomRecognitionName,
-        CustomRecognitionParam: characterrecognition.NewParams(
-            characterrecognition.WithGridType(characterrecognition.GridTypeCharacterSidebar),
-            characterrecognition.WithCharIDs("chr_0004_pelica"),
-        ),
-    },
-    img,
-)
-if err != nil {
-    return
-}
-parsed, err := characterrecognition.NewRecognitionDetail(detail)
-if err != nil {
-    return
-}
-matches, err := parsed.All().Matches()
-if err != nil {
-    return
-}
-for _, match := range matches {
-    _ = match.CharID
-    _ = match.CellBox
-}
-```
-
-`All()`, `Filter()`, `Best()`, and `Base()` have the same semantics as item recognition. `Matches()` decodes character IDs, attributes, scores, row and column indices, and `cell_box`. A `nil` `WeaponType` indicates that the character catalog has no weapon type. Failed details return `*characterrecognition.DetailError`.
 
 ## C++ API
 

@@ -305,7 +305,7 @@ resource := fsutil.InstallPath("resource")
 
 路径：`pkg/characterrecognition/`
 
-提供 `CharacterRecognition` 的 `Params`、`GridType`、`Match`、`Detail` 和结果解析接口。通过 `NewParams` 构造参数，使用 `NewRecognitionDetail` 封装框架识别结果。详细调用方式见 [IconRecognition](./components/icon-recognition.md#干员头像识别)。
+提供 `CharacterRecognition` 的 `Params`、`GridType`、`Match`、`Detail` 和结果解析接口。通过 `NewParams` 构造参数，使用 `NewRecognitionDetail` 封装框架识别结果。详细调用方式见 [CharacterRecognition](./components/character-recognition.md#go-service-调用)。
 
 ### `openurl`：用默认程序打开链接
 
@@ -345,4 +345,5 @@ resource := fsutil.InstallPath("resource")
 - [编码规范 · Go Service](./coding-standards.md#go-service-规范)
 - [组件指南](./components-guide.md)
 - [IconRecognition](./components/icon-recognition.md)
+- [CharacterRecognition](./components/character-recognition.md)
 - [IMS](./components/ims.md)

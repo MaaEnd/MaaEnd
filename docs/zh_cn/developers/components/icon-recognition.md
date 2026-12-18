@@ -1,63 +1,8 @@
 # IconRecognition 物品图标识别
 
-`IconRecognition` 是 C++ Custom Recognition，用于在已知游戏界面和 ROI 内识别物品图标。它只负责定位和分类，不负责进入界面、点击物品或控制流程。
+`IconRecognition` 是 C++ Custom Recognition，用于在已知游戏界面和 ROI 内识别物品图标。它只负责定位和分类，不负责进入界面、点击物品或控制流程。干员头像识别使用同模块的 `CharacterRecognition`，见[干员头像识别](./character-recognition.md)。
 
 调用方提供 1280x720 基准下的 Maa ROI `[x,y,width,height]`。截图或识别前，建议先将鼠标移动到不会遮挡物品网格的位置（例如左上角），再等待目标区域画面稳定。
-
-## 角色头像识别
-
-识别角色时使用 `CharacterRecognition`，`grid_type` 取下表中的角色网格类型。组件根据控制器选择 Win32 或 ADB 的 1280×720 布局。竖卡的起始位置和列数由截图和 ROI 决定。
-
-例如，在培养总览界面查找干员：
-
-```json
-{
-    "type": "Custom",
-    "param": {
-        "custom_recognition": "CharacterRecognition",
-        "custom_recognition_param": {
-            "grid_type": "character_sidebar"
-        }
-    }
-}
-```
-
-`grid_type` 必填。可选的 `char_ids` 是角色 ID 字符串数组，只限制定位后参与匹配的模板，省略或为空时搜索全部可用头像。
-
-干员识别支持通过目标节点的 `attach` 汇总多个 CheckBox 选中的 `char_ids`，例如：
-
-```json
-"attach": {
-    "CharacterRecognition.char_ids.chr_0004_pelica": true,
-    "CharacterRecognition.char_ids.chr_0005_chen": true
-}
-```
-
-至少有一个选中项时，所有值为 `true` 的 ID 整体覆盖原 `char_ids`；没有选中项时沿用节点原有配置。attach 值必须是布尔值，其他干员识别参数不支持通过 attach 覆盖。在 And/Or 中使用时，将干员识别定义为独立节点并按节点名引用。
-
-与物品识别相同，`threshold` 是命中阈值（默认 `0.85`），`subpixel_threshold` 是亚像素细化的起始分数（默认 `0.60`）。两者均可选，必须满足 `0 <= subpixel_threshold < threshold <= 1`。
-
-| 界面 | `grid_type` | 头像目录 |
-| --- | --- | --- |
-| 角色侧栏（编队、角色详情左侧网格、培养总览） | `character_sidebar` | `charicon` |
-| 帝江号选人（干员联络、恢复心情） | `dijiang_selection` | `charicon` |
-| 干员派驻 | `character_stationing` | `charicon` |
-| 大世界 | `world` | `charbattleicon` |
-| 角色详情-切换栏（游戏内「总览」） | `character_switcher` | `charroundicon` |
-
-`roi` 可选，省略时使用全屏。组件将 ROI 与当前网格类型、控制器对应的预设搜索范围取交集，在该区域定位网格，在原图上匹配头像。切换栏在 Win32 顶部横向滚动、ADB 左侧纵向滚动，分别按左右、上下的可见比例筛选残格；队伍栏在 Win32 左下、ADB 右上。
-
-角色侧栏可以跨「近期」和「全部」分组识别。判定为培养总览界面时，底部被滚动边界遮挡的卡片不参与识别。帝江号选人会根据卡片内部的明暗变化自动选择行距。干员派驻的卡片带有右侧信息栏，需单独指定 `character_stationing`。识别结果只表示干员身份，不代表该干员可选。大世界独立识别四个位置，保留变暗但可辨认的头像，不补全空位或被符号替代的头像。无人时返回空数组，识别不命中。
-
-指定局部 ROI 时应保留格点定位所需的卡片边缘及稀有度色条。返回格框按游戏内容区和截图范围计算，可能超出调用方指定的 ROI。
-
-`order_by` 默认 `score`（分数降序），`natural` 按行、列顺序返回；`reverse: true` 反转最终结果。每个 `detail` 包含 `char_id`、`score`、从 0 开始的 `row` 和 `column`、原图中的可见格框 `cell_box`，以及角色表中的 `rarity`、`profession`、`char_type` 和 `weapon_type`（前瞻干员可能为 `null`）。`name` 返回多语言键 `iconRecognition.character.name.<char_id>`，不是角色表中的中文名。同一干员同时出现在「近期」和「全部」时保留两个位置。切换栏的 `cell_box` 取完整格框与固定栏位矩形的交集。竖卡已确定游戏滚动内容边界时沿滚动轴取交集，单卡或单行无法确定边界时沿用完整格框。大世界按固定队伍槽位返回格框。坐标统一限制在截图范围内，框架命中 `box` 与 `cell_box` 相同。
-
-没有正式格子时返回 `grid_detection_failed`，有格子但没有命中时返回 `no_match`。这两种情况在运行时共用物品识别的自动诊断采图和页面去重；不会根据物品专用的纹理或色带规则采图。`debug: true` 额外记录各阶段耗时，不改变公开结果。
-
-`char_ids` 使用 [recognition_characters.json](../../../../assets/data/IconRecognition/recognition_characters.json) 的顶层键，未知 ID 返回 `invalid_argument`。组件只从 `assets/resource/image/IconRecognition/char/` 下的对应子目录读取表内角色的 Sprite：切换栏使用 `icon_round_<char_id>.png`，其余界面使用 `icon_<char_id>.png`。单个角色缺少该类头像时跳过该角色；角色表无效或整类头像不可用时返回 `recognition_failed`。
-
-在 PowerShell 7（`pwsh`）中进入 `agent/cpp-algo/source/IconRecognition/test`，运行 `./run-tests.ps1 -Task character`，可选 `-Dataset win32` 或 `-Dataset adb` 以及 `-GridType`、`-Image`。测试读取 Testset 中 `CharacterRecognition/<grid_type>/*.png`，统一使用全屏 ROI，并按 `expected.csv` 校验每张图的干员 ID 与数量。默认使用仓库资源，`-PortraitRoot` 只覆盖头像目录。每端独立输出 `annotated/` 标注图、`content-annotated/` 内容区标注图、`detail/` 逐图结果及 `report.json`。绿色表示分数不低于 0.95，黄色表示 0.90 至 0.95（不含），橙色表示低于 0.90 的命中。
 
 ## Pipeline 调用
 
@@ -540,43 +485,6 @@ for _, match := range matches {
 ```
 
 `All()`、`Filter()`、`Best()` 分别读取框架的全部、筛选后和选中结果；`Base()` 返回原始框架结果。只有调用 `Matches()` 时才解析物品详情，不兼容旧的整体 `matches` 详情。失败详情以 `*iconrecognition.DetailError` 返回，可通过 `errors.As` 读取稳定错误码。
-
-### 干员头像识别
-
-Go Service 调用方复用 `agent/go-service/pkg/characterrecognition`。与物品识别相同，使用 functional options 构造 `Params`，通过 `ctx.RunRecognitionDirect` 调用。省略原生 ROI 时使用全屏，也可以通过 `CustomRecognitionParam.ROI` 指定范围。
-
-```go
-import "github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/characterrecognition"
-
-detail, err := ctx.RunRecognitionDirect(
-    maa.RecognitionTypeCustom,
-    &maa.CustomRecognitionParam{
-        CustomRecognition: characterrecognition.CustomRecognitionName,
-        CustomRecognitionParam: characterrecognition.NewParams(
-            characterrecognition.WithGridType(characterrecognition.GridTypeCharacterSidebar),
-            characterrecognition.WithCharIDs("chr_0004_pelica"),
-        ),
-    },
-    img,
-)
-if err != nil {
-    return
-}
-parsed, err := characterrecognition.NewRecognitionDetail(detail)
-if err != nil {
-    return
-}
-matches, err := parsed.All().Matches()
-if err != nil {
-    return
-}
-for _, match := range matches {
-    _ = match.CharID
-    _ = match.CellBox
-}
-```
-
-`All()`、`Filter()`、`Best()` 和 `Base()` 的语义与物品识别一致。`Matches()` 解析干员 ID、属性、分数、行列号和 `cell_box`，其中 `WeaponType` 为 `nil` 表示角色表没有武器类型。失败详情返回 `*characterrecognition.DetailError`。
 
 ## C++ API 调用
 

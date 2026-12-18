@@ -1,8 +1,8 @@
 # IconRecognition
 
-本模块提供物品图标识别 `IconRecognition` 和角色头像识别 `CharacterRecognition`。调用方提供当前界面的 `grid_type` 和 Maa ROI，组件返回 ID、属性、位置与匹配分数；界面跳转和后续操作仍由 Pipeline 或业务 Service 控制。
+本模块提供物品图标识别 `IconRecognition` 和角色头像识别 `CharacterRecognition`。调用方提供当前界面的 `grid_type` 和 Maa ROI（干员识别可省略，默认全屏），组件返回 ID、属性、位置与匹配分数；界面跳转和后续操作仍由 Pipeline 或业务 Service 控制。
 
-两个识别器各自提供 `recognize` 入口。调用参数、参考 ROI、返回字段和错误处理统一放在开发者使用指南中；本目录其余文档只面向组件维护者。
+两个识别器各自提供 `recognize` 入口。调用参数、参考 ROI、返回字段和错误处理分别放在对应的开发者使用指南中；本目录其余文档只面向组件维护者。
 
 运行时只读取公开资源：
 
@@ -15,7 +15,8 @@
 
 详细文档：
 
-- [开发者使用指南：调用、参数、ROI 与返回值](/docs/zh_cn/developers/components/icon-recognition.md)
+- [物品识别开发者指南：调用、参数、ROI 与返回值](/docs/zh_cn/developers/components/icon-recognition.md)
+- [干员识别开发者指南：调用、参数、ROI 与返回值](/docs/zh_cn/developers/components/character-recognition.md)
 - [内部架构与维护边界](docs/architecture.md)
 - [识别算法](docs/algorithm.md)
 - [网格配置维护](docs/grid-profiles.md)
