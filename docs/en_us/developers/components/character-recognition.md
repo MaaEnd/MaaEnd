@@ -53,7 +53,7 @@ Omit `char_ids`. The component locates the selected screen's portrait grid insid
 }
 ```
 
-The character sidebar supports an ROI spanning both the Recent and All sections; a character appearing in both sections retains both positions. When the screen is identified as the training overview, cards occluded at the bottom scroll boundary are excluded from recognition, which keeps later character-level OCR reliable. Dijiang selection determines row spacing from brightness changes within the cards: short spacing corresponds to character contact and long spacing to mood recovery. Use `character_stationing` for cards with an information panel to the right of each portrait. The switcher scrolls horizontally across the top on Win32 and vertically down the left on ADB; partial cells are screened for visibility at the left and right edges on Win32 and at the top and bottom on ADB. The party bar is at the bottom left on Win32 and the top right on ADB.
+The character sidebar supports an ROI spanning both the Recent and All sections; a character appearing in both sections retains both positions. All three character sidebar screens recognize only cards whose bottom edge is fully visible; cards occluded by the bottom scroll boundary are excluded from recognition, which keeps later character-level OCR reliable. Dijiang selection determines row spacing from brightness changes within the cards: short spacing corresponds to character contact and long spacing to mood recovery. Use `character_stationing` for cards with an information panel to the right of each portrait. The switcher scrolls horizontally across the top on Win32 and vertically down the left on ADB; partial cells are screened for visibility at the left and right edges on Win32 and at the top and bottom on ADB. The party bar is at the bottom left on Win32 and the top right on ADB.
 
 A match identifies the character but does not indicate whether the character can be selected. The overworld checks four slots independently, retains recognizable dimmed portraits, and does not infer characters for empty slots or replacement symbols. An empty party yields an empty array and no match.
 
@@ -179,15 +179,17 @@ All six cases return `MAA_FALSE`, but they do not mean the same thing. The error
 <details>
 <summary>Character sidebar (character_sidebar)</summary>
 
+All three screens below recognize only cards whose bottom edge is fully visible; cards occluded by the bottom scroll boundary are excluded, keeping the card information complete for later character-level OCR.
+
 Formation:
 
-![formation](https://github.com/user-attachments/assets/dbf30367-6922-48c0-9960-1256a992add5)
+![formation](https://github.com/user-attachments/assets/0e1b0054-6f24-4e01-aa42-5de4f9213eba)
 
 Character details: list:
 
-![character-details-list](https://github.com/user-attachments/assets/7d0b5c4e-a0ff-4db3-b42f-6d3adc25ae6b)
+![character-details-list](https://github.com/user-attachments/assets/b64ea357-2222-418f-b991-f85b116f3be7)
 
-Training overview (bottom cards must be fully visible to participate in recognition, which keeps later character-level OCR reliable):
+Training overview:
 
 ![growth-overview](https://github.com/user-attachments/assets/0bffa162-06d3-4a24-bdce-2897a6974e07)
 

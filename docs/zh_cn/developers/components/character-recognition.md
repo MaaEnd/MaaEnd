@@ -53,7 +53,7 @@ Pipeline 使用 `Custom` 识别，注册名固定为 `CharacterRecognition`。�
 }
 ```
 
-角色侧栏可以跨「近期」和「全部」分组识别，同一干员同时出现在两个分组时保留两个位置。判定为培养总览界面时，底部被滚动边界遮挡的卡片不参与识别，便于后续 OCR 干员等级。帝江号选人会根据卡片内部的明暗变化自动选择行距，短行距对应干员联络，长行距对应恢复心情。干员派驻的卡片带有右侧信息栏，需单独指定 `character_stationing`。切换栏在 Win32 顶部横向滚动、ADB 左侧纵向滚动，分别按左右、上下的可见比例筛选残格；队伍栏在 Win32 左下、ADB 右上。
+角色侧栏可以跨「近期」和「全部」分组识别，同一干员同时出现在两个分组时保留两个位置。角色侧栏的三个界面都只识别底部完整可见的卡片，被底部滚动边界遮挡的卡片不参与识别，便于后续 OCR 干员等级。帝江号选人会根据卡片内部的明暗变化自动选择行距，短行距对应干员联络，长行距对应恢复心情。干员派驻的卡片带有右侧信息栏，需单独指定 `character_stationing`。切换栏在 Win32 顶部横向滚动、ADB 左侧纵向滚动，分别按左右、上下的可见比例筛选残格；队伍栏在 Win32 左下、ADB 右上。
 
 识别结果只表示干员身份，不代表该干员可选。大世界独立识别四个位置，保留变暗但可辨认的头像，不补全空位或被符号替代的头像；无人时返回空数组，识别不命中。
 
@@ -179,15 +179,17 @@ Custom 成功时返回与物品识别相同的标准多结果格式（协议见[
 <details>
 <summary>角色侧栏（character_sidebar）</summary>
 
+以下三个界面都只识别底部完整可见的卡片，被底部滚动边界遮挡的卡片不参与识别，为后续 OCR 干员等级保留完整的卡片信息。
+
 编队：
 
-![formation](https://github.com/user-attachments/assets/dbf30367-6922-48c0-9960-1256a992add5)
+![formation](https://github.com/user-attachments/assets/0e1b0054-6f24-4e01-aa42-5de4f9213eba)
 
 角色详情-列表：
 
-![character-details-list](https://github.com/user-attachments/assets/7d0b5c4e-a0ff-4db3-b42f-6d3adc25ae6b)
+![character-details-list](https://github.com/user-attachments/assets/b64ea357-2222-418f-b991-f85b116f3be7)
 
-培养总览（底部卡片须完整显示才参与识别，便于后续 OCR 干员等级）：
+培养总览：
 
 ![growth-overview](https://github.com/user-attachments/assets/0bffa162-06d3-4a24-bdce-2897a6974e07)
 
