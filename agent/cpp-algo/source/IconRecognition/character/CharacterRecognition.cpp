@@ -16,6 +16,13 @@
 #include "../detail/GridProfiles.h"
 #include "CharacterRecognizer.h"
 
+#ifndef MAA_TRUE
+#define MAA_TRUE 1
+#endif
+#ifndef MAA_FALSE
+#define MAA_FALSE 0
+#endif
+
 namespace characterrecognition
 {
 namespace
@@ -69,18 +76,23 @@ Request parse_request(const json::object& object, const MaaRect* roi)
     return request;
 }
 
-void write_detail(MaaStringBuffer* buffer, const json::value& detail)
+bool write_detail(MaaStringBuffer* buffer, const json::value& detail)
 {
-    if (buffer) {
-        MaaStringBufferSet(buffer, detail.dumps().c_str());
+    if (buffer == nullptr) {
+        return true;
     }
+    if (MaaStringBufferSet(buffer, detail.dumps().c_str()) == MAA_FALSE) {
+        LogError << "CharacterRecognition failed to write detail";
+        return false;
+    }
+    return true;
 }
 
 MaaBool fail(MaaStringBuffer* buffer, const std::string& code, const std::string& message)
 {
     write_detail(buffer, json::object { { "error", json::object { { "code", code }, { "message", message } } } });
     LogError << "CharacterRecognition failed" << VAR(code) << VAR(message);
-    return false;
+    return MAA_FALSE;
 }
 
 } // namespace
@@ -162,7 +174,7 @@ MaaBool MAA_CALL CharacterRecognitionRun(
                     LogWarn << "CharacterRecognition diagnostic submission failed";
                 }
             }
-            return false;
+            return MAA_FALSE;
         }
         json::array filtered;
         for (const auto& match : result.matches) {
@@ -172,8 +184,10 @@ MaaBool MAA_CALL CharacterRecognitionRun(
                 { "detail", match.toJson() },
             });
         }
-        write_detail(out_detail, json::object { { "$filtered", std::move(filtered) } });
-        return !result.matches.empty();
+        if (!write_detail(out_detail, json::object { { "$filtered", std::move(filtered) } })) {
+            return MAA_FALSE;
+        }
+        return result.matches.empty() ? MAA_FALSE : MAA_TRUE;
     }
     catch (const std::invalid_argument& error) {
         return fail(out_detail, "invalid_argument", error.what());

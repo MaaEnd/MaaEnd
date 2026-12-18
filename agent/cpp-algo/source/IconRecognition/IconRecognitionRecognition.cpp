@@ -128,19 +128,22 @@ std::string ControllerTypeFromContext(MaaContext* context)
 namespace
 {
 
-void WriteDetail(MaaStringBuffer* buffer, const RecognitionResult& result)
+bool WriteDetail(MaaStringBuffer* buffer, const json::value& detail)
 {
     if (buffer == nullptr) {
-        return;
+        return true;
     }
-    const std::string text = json::value(result).dumps();
-    MaaStringBufferSet(buffer, text.c_str());
+    if (MaaStringBufferSet(buffer, detail.dumps().c_str()) == MAA_FALSE) {
+        LogError << "IconRecognition failed to write detail";
+        return false;
+    }
+    return true;
 }
 
-void WriteMultiResultDetail(MaaStringBuffer* buffer, const RecognitionResult& result)
+bool WriteMultiResultDetail(MaaStringBuffer* buffer, const RecognitionResult& result)
 {
     if (buffer == nullptr) {
-        return;
+        return true;
     }
 
     json::array filtered;
@@ -151,8 +154,7 @@ void WriteMultiResultDetail(MaaStringBuffer* buffer, const RecognitionResult& re
                 { "detail", match.to_json() },
             });
     }
-    const std::string text = json::value(json::object { { "$filtered", std::move(filtered) } }).dumps();
-    MaaStringBufferSet(buffer, text.c_str());
+    return WriteDetail(buffer, json::object { { "$filtered", std::move(filtered) } });
 }
 
 void SaveDebugCaptureBestEffort(const cv::Mat& image, const RecognitionResult& result, MaaTaskId task_id) noexcept
@@ -282,7 +284,9 @@ MaaBool MAA_CALL IconRecognitionRun(
             WriteDetail(out_detail, result);
             return MAA_FALSE;
         }
-        WriteMultiResultDetail(out_detail, result);
+        if (!WriteMultiResultDetail(out_detail, result)) {
+            return MAA_FALSE;
+        }
         return MAA_TRUE;
     }
     catch (const std::invalid_argument& e) {
