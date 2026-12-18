@@ -78,7 +78,7 @@ Character recognition shares the two 1280x720 controller profiles with item reco
 | Field | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `grid_type` | string / `GridType` | Yes | None | Selects the grid locator for the current screen. See the table below |
-| `char_ids` | string[] | No | `[]` | Keeps only the listed characters. Multiple IDs form a union; duplicate values are treated as one. Omit it or pass an empty array to search all available portraits |
+| `char_ids` | string[] | No | `[]` | Keeps only the listed characters. Multiple IDs form a union; duplicate values are treated as one. Omit it or pass an empty array to search all available portraits. If only one Endministrator ID is specified, both Endministrator portraits are matched and the result uses the specified ID and character data |
 | `threshold` | number | No | `0.85` | Minimum final match score, enforced uniformly for every grid type |
 | `subpixel_threshold` | number | No | `0.60` | Tries finer position offsets near the portrait when the base score reaches this value but remains below `threshold` |
 | `order_by` | string | No | `"score"` | `score` sorts by descending score; `natural` sorts rows top to bottom and each row left to right |

@@ -180,7 +180,20 @@ Result CharacterRecognizer::recognizeOriginal(const cv::Mat& source, const Reque
         return result;
     }
     const auto selection_started = perf ? PerformanceClock::now() : PerformanceClock::time_point {};
-    const auto templates = catalog_->select(layout, request.char_ids);
+    // 仅指定一种管理员时兼容另一种性别的头像，命中后仍使用请求中的角色资料。
+    constexpr std::string_view kMaleEndministratorId = "chr_0002_endminm";
+    constexpr std::string_view kFemaleEndministratorId = "chr_0003_endminf";
+    const bool male_requested = std::ranges::find(request.char_ids, kMaleEndministratorId) != request.char_ids.end();
+    const bool female_requested = std::ranges::find(request.char_ids, kFemaleEndministratorId) != request.char_ids.end();
+    auto candidate_ids = request.char_ids;
+    std::string_view requested_endministrator;
+    std::string_view other_endministrator;
+    if (male_requested != female_requested) {
+        requested_endministrator = male_requested ? kMaleEndministratorId : kFemaleEndministratorId;
+        other_endministrator = male_requested ? kFemaleEndministratorId : kMaleEndministratorId;
+        candidate_ids.emplace_back(other_endministrator);
+    }
+    const auto templates = catalog_->select(layout, candidate_ids);
     if (perf) {
         perf->template_selection_ms = ElapsedMilliseconds(selection_started);
     }
@@ -243,7 +256,10 @@ Result CharacterRecognizer::recognizeOriginal(const cv::Mat& source, const Reque
             continue;
         }
         const auto assembly_started = perf ? PerformanceClock::now() : PerformanceClock::time_point {};
-        const auto& id = templates[best.template_index].record.item_id;
+        auto id = templates[best.template_index].record.item_id;
+        if (!requested_endministrator.empty() && id == other_endministrator) {
+            id = requested_endministrator;
+        }
         // 匹配使用完整格框，对外只返回游戏内容区内可见的部分。
         matches.push_back({ id, slot & content_bounds, best.diagnostics.score, cell.row, cell.column, catalog_->character(id) });
         if (perf) {
