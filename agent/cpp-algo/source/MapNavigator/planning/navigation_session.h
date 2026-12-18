@@ -83,12 +83,15 @@ bool HasCurrentWaypoint(const Session& session);
 const Waypoint& CurrentWaypoint(const Session& session);
 const Waypoint& CurrentPathAt(const Session& session, size_t index);
 std::optional<double> WalkedFloorY(const Session& session, const NaviPosition& position);
+bool ShortOfDrop(const Waypoint& waypoint, const NaviPosition& position);
+bool ShortOfMoveJumpLanding(const Session& session, const NaviPosition& position);
 std::optional<size_t> CanonicalIndexAtCurrent(const Session& session);
 std::optional<size_t> CanonicalIndexAtCurrentPath(const Session& session, size_t index);
 std::optional<double> LandedDeckY(const Session& session, const NaviPosition& position);
 bool RouteAheadHasBoatRide(const Session& session);
 bool RouteAheadHasLifterRide(const Session& session);
 bool RouteAheadHasPlannedJumpPad(const Session& session);
+bool RouteAheadHasMoveJump(const Session& session);
 
 bool FinalSuccessReady(const Session& session, const NaviPosition& position);
 void CommitFinalSuccess(Session* session, const NaviPosition& position, const char* reason);

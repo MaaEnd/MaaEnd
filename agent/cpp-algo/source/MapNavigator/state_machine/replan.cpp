@@ -239,6 +239,10 @@ NaviParam make_replan_param(const Navigator* nav, const std::vector<Waypoint>& a
     replan_param.boat_off.insert(replan_param.boat_off.end(), nav->boat_off.begin(), nav->boat_off.end());
     replan_param.lifter_off.insert(replan_param.lifter_off.end(), nav->lifter_off.begin(), nav->lifter_off.end());
     replan_param.jump_pad_off.insert(replan_param.jump_pad_off.end(), nav->jump_pad_off.begin(), nav->jump_pad_off.end());
+    if (replan_param.move_jump_enabled && nav->move_jump_failures >= kMoveJumpMaxFailures) {
+        replan_param.move_jump_enabled = false;
+        LogWarn << "Authored route replan disables running jumps: too many failed jumps this run." << VAR(nav->move_jump_failures);
+    }
     replan_param.path.assign(authored.begin() + static_cast<std::ptrdiff_t>(slice_begin), authored.end());
     return replan_param;
 }
@@ -311,11 +315,25 @@ bool try_replan_remaining_authored_route(Navigator* nav, const char* reason)
 
 bool reexpand_ride_route(Navigator* nav, const char* reason)
 {
-    if (!RouteAheadHasBoatRide(*nav->session) && !RouteAheadHasLifterRide(*nav->session) && !RouteAheadHasPlannedJumpPad(*nav->session)) {
+    if (!RouteAheadHasBoatRide(*nav->session) && !RouteAheadHasLifterRide(*nav->session) && !RouteAheadHasPlannedJumpPad(*nav->session)
+        && !RouteAheadHasMoveJump(*nav->session)) {
         return false;
     }
     if (!try_replan_remaining_authored_route(nav, reason)) {
         return false;
+    }
+    semantic_nodes::SelectPhaseOrFinishRoute(nav, reason);
+    return true;
+}
+
+bool reexpand_after_move_jump(Navigator* nav, const char* reason)
+{
+    ClearMoveJump(&nav->runtime_state.move_jump);
+    MarkRecovered(nav);
+    LogWarn << "Running jump failed; re-expanding the remaining route." << VAR(reason) << VAR(nav->move_jump_failures)
+            << VAR(nav->position->x) << VAR(nav->position->y);
+    if (!try_replan_remaining_authored_route(nav, reason)) {
+        return FailNavigation(nav, reason, "Running jump failed and the remaining route could not be re-expanded.", 0.0, 0.0, 0);
     }
     semantic_nodes::SelectPhaseOrFinishRoute(nav, reason);
     return true;
@@ -330,7 +348,7 @@ bool TryApplyDynamicOverlayToAnchor(Navigator* nav, const char* reason, size_t c
 
 bool TryApplyDynamicOverlayToNextAnchor(Navigator* nav, const char* reason)
 {
-    const std::optional<DynamicAnchor> anchor = ResolveCurrentAnchor(*nav->session, *nav->position);
+    const std::optional<DynamicAnchor> anchor = ResolveWalkableAnchor(*nav->session, *nav->position);
     if (!anchor) {
         ClearDynamicReplanRequest(&nav->runtime_state);
         LogInfo << "Dynamic navmesh overlay skipped: no future anchor." << VAR(reason) << VAR(nav->position->x) << VAR(nav->position->y)
@@ -578,6 +596,18 @@ bool AbandonJumpPad(Navigator* nav, uint32_t pad_uid)
     }
     semantic_nodes::SelectPhaseOrFinishRoute(nav, "jump_pad_unavailable");
     return true;
+}
+
+bool AbandonMoveJump(Navigator* nav, const char* reason)
+{
+    nav->move_jump_failures += 1;
+    return reexpand_after_move_jump(nav, reason);
+}
+
+bool StopMoveJumps(Navigator* nav, const char* reason)
+{
+    nav->move_jump_failures = kMoveJumpMaxFailures;
+    return reexpand_after_move_jump(nav, reason);
 }
 
 bool HandleDynamicReplanRequest(Navigator* nav, const char* reason)

@@ -802,6 +802,18 @@ export function parseMapNavigatorLog(text, sourceName = "maafw.log") {
         dropped: null,
         position: null,
       });
+    } else if (line.includes("Running jump failed; re-expanding the remaining route.")) {
+      const reason = valueOf(line, "reason") || "";
+      const failures = valueOf(line, "nav->move_jump_failures");
+      appendLogItem(current, "incidents", {
+        kind: "move-jump-abandoned",
+        timestamp: timestampOf(line),
+        reason,
+        text: reason ? `放弃跑跳（${reason}）` : "运行时放弃了跑跳",
+        detail: failures ? `第 ${failures} 次` : "",
+        dropped: null,
+        position: null,
+      });
     }
 
     if (line.includes("Phase transition.")) {
