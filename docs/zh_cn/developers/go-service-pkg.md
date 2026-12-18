@@ -25,6 +25,7 @@
 | [`levenshtein`](#levenshtein编辑距离) | rune 级编辑距离 | OCR / 名称模糊匹配 |
 | [`iconrecognition`](#iconrecognition--iconqty) | IconRecognition 参数与 detail 的公共结构 | IMS（经 `iconqty`）、据点交易商品识别 |
 | [`iconqty`](#iconrecognition--iconqty) | 扫格 + 格内数量 OCR | IMS A2 / A3 |
+| [`characterrecognition`](#characterrecognition) | CharacterRecognition 参数与 detail 的公共结构 | 干员头像识别 |
 | [`gamesetting`](#gamesetting游戏设置注册表) | 读写游戏设置注册表、判定区服、定位启动器安装目录（仅 Windows） | `LaunchGamePC`、`CloseGamePC`、分辨率 / HDR 检查 |
 | [`openurl`](#openurl用默认程序打开链接) | 用系统默认程序打开网页或自定义协议链接，不依赖 PATH | `IntelArchiveShowInventoryAction`、`LaunchGamePC` |
 | [`parentwatch`](#parentwatch父进程监视) | 父进程退出则结束自身，避免孤儿 Agent | 仅 `main` 启动期 |
@@ -299,6 +300,12 @@ resource := fsutil.InstallPath("resource")
 | `iconqty` | 在格子上跑 IconRecognition，再按 `cell_box` OCR 数量（IMS 默认 ROI / 过滤器） |
 
 详细协议与 Pipeline 用法见 [IconRecognition](./components/icon-recognition.md)、[IMS](./components/ims.md)。
+
+### `characterrecognition`
+
+路径：`pkg/characterrecognition/`
+
+提供 `CharacterRecognition` 的 `Params`、`GridType`、`Match`、`Detail` 和结果解析接口。通过 `NewParams` 构造参数，使用 `NewRecognitionDetail` 封装框架识别结果。详细调用方式见 [IconRecognition](./components/icon-recognition.md#干员头像识别)。
 
 ### `openurl`：用默认程序打开链接
 

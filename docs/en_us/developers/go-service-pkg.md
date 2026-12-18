@@ -25,6 +25,7 @@ Roughly sorted by how often they are reused day to day:
 | [`levenshtein`](#levenshtein-edit-distance) | Rune-level edit distance | OCR / fuzzy name matching |
 | [`iconrecognition`](#iconrecognition--iconqty) | Shared structures for IconRecognition parameters and detail | IMS (via `iconqty`), Outpost Trading goods recognition |
 | [`iconqty`](#iconrecognition--iconqty) | Grid scanning + in-cell quantity OCR | IMS A2 / A3 |
+| [`characterrecognition`](#characterrecognition) | Shared structures for CharacterRecognition parameters and detail | Character portrait recognition |
 | [`gamesetting`](#gamesetting-game-settings-registry) | Read and write the game settings registry, detect the server region, and locate the launcher install directory (Windows only) | `LaunchGamePC`, `CloseGamePC`, resolution / HDR checks |
 | [`openurl`](#openurl-open-links-with-the-default-handler) | Open web or custom-protocol links with the system default handler, without relying on PATH | `IntelArchiveShowInventoryAction`, `LaunchGamePC` |
 | [`parentwatch`](#parentwatch-parent-process-monitoring) | Exit when the parent process exits, to avoid an orphaned Agent | Only at `main` startup |
@@ -299,6 +300,12 @@ Path: `pkg/levenshtein/`
 | `iconqty` | Runs IconRecognition on the grid cells, then OCRs the quantity by `cell_box` (IMS default ROI / filters) |
 
 For the detailed protocol and Pipeline usage, see [IconRecognition](./components/icon-recognition.md) and [IMS](./components/ims.md).
+
+### `characterrecognition`
+
+Path: `pkg/characterrecognition/`
+
+Provides `Params`, `GridType`, `Match`, `Detail`, and result parsing for `CharacterRecognition`. Construct parameters with `NewParams` and wrap framework recognition results with `NewRecognitionDetail`. See [IconRecognition](./components/icon-recognition.md#character-portraits-1) for the calling example.
 
 ### `openurl`: Open links with the default handler
 

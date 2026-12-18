@@ -542,6 +542,43 @@ for _, match := range matches {
 
 `All()`、`Filter()`、`Best()` 分别读取框架的全部、筛选后和选中结果；`Base()` 返回原始框架结果。只有调用 `Matches()` 时才解析物品详情，不兼容旧的整体 `matches` 详情。失败详情以 `*iconrecognition.DetailError` 返回，可通过 `errors.As` 读取稳定错误码。
 
+### 干员头像识别
+
+Go Service 调用方复用 `agent/go-service/pkg/characterrecognition`。与物品识别相同，使用 functional options 构造 `Params`，通过 `ctx.RunRecognitionDirect` 调用。省略原生 ROI 时使用全屏，也可以通过 `CustomRecognitionParam.ROI` 指定范围。
+
+```go
+import "github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/characterrecognition"
+
+detail, err := ctx.RunRecognitionDirect(
+    maa.RecognitionTypeCustom,
+    &maa.CustomRecognitionParam{
+        CustomRecognition: characterrecognition.CustomRecognitionName,
+        CustomRecognitionParam: characterrecognition.NewParams(
+            characterrecognition.WithGridType(characterrecognition.GridTypeCharacterSidebar),
+            characterrecognition.WithCharIDs("chr_0004_pelica"),
+        ),
+    },
+    img,
+)
+if err != nil {
+    return
+}
+parsed, err := characterrecognition.NewRecognitionDetail(detail)
+if err != nil {
+    return
+}
+matches, err := parsed.All().Matches()
+if err != nil {
+    return
+}
+for _, match := range matches {
+    _ = match.CharID
+    _ = match.CellBox
+}
+```
+
+`All()`、`Filter()`、`Best()` 和 `Base()` 的语义与物品识别一致。`Matches()` 解析干员 ID、属性、分数、行列号和 `cell_box`，其中 `WeaponType` 为 `nil` 表示角色表没有武器类型。失败详情返回 `*characterrecognition.DetailError`。
+
 ## C++ API 调用
 
 C++ 可直接构造 `IconRecognizer`，不经过 Maa Custom Recognition 注册。`data_root` 指向 `assets/data/IconRecognition`，请求参数集中在 `RecognitionRequest`：

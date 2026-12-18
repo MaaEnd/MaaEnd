@@ -542,6 +542,43 @@ for _, match := range matches {
 
 `NewRecognitionDetail` only wraps the framework result, without converting details. `All()`, `Filter()`, and `Best()` select the full, filtered, and selected result collections; `Best()` is empty on a miss. Call `Matches()` explicitly to decode items and handle errors. `Base()` returns the original framework result. The old aggregate `matches` payload is no longer supported.
 
+### Character portraits
+
+Go Service callers reuse `agent/go-service/pkg/characterrecognition`. As with item recognition, construct `Params` with functional options and call `ctx.RunRecognitionDirect`. Omitting the native ROI uses the full screen. Set `CustomRecognitionParam.ROI` to restrict the region.
+
+```go
+import "github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/characterrecognition"
+
+detail, err := ctx.RunRecognitionDirect(
+    maa.RecognitionTypeCustom,
+    &maa.CustomRecognitionParam{
+        CustomRecognition: characterrecognition.CustomRecognitionName,
+        CustomRecognitionParam: characterrecognition.NewParams(
+            characterrecognition.WithGridType(characterrecognition.GridTypeCharacterSidebar),
+            characterrecognition.WithCharIDs("chr_0004_pelica"),
+        ),
+    },
+    img,
+)
+if err != nil {
+    return
+}
+parsed, err := characterrecognition.NewRecognitionDetail(detail)
+if err != nil {
+    return
+}
+matches, err := parsed.All().Matches()
+if err != nil {
+    return
+}
+for _, match := range matches {
+    _ = match.CharID
+    _ = match.CellBox
+}
+```
+
+`All()`, `Filter()`, `Best()`, and `Base()` have the same semantics as item recognition. `Matches()` decodes character IDs, attributes, scores, row and column indices, and `cell_box`. A `nil` `WeaponType` indicates that the character catalog has no weapon type. Failed details return `*characterrecognition.DetailError`.
+
 ## C++ API
 
 C++ callers can construct `IconRecognizer` directly without going through the Maa Custom Recognition registration. Point `data_root` at `assets/data/IconRecognition` and place request fields in `RecognitionRequest`:
