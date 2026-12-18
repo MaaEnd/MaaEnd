@@ -183,5 +183,21 @@
             "理性回復",
             "이성 회복"
         ]
+    },
+    "__AutoUseSpMedicationConfirmButtonText": {
+        "desc": "恢复理智界面右下角的确认按钮文本",
+        "recognition": "OCR",
+        "roi": [
+            860,
+            465,
+            390,
+            120
+        ],
+        "expected": [
+            "确认",
+            "確定",
+            "(?i)Confirm",
+            "확인"
+        ]
     }
 }

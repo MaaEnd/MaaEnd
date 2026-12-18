@@ -5,7 +5,17 @@
         "all_of": [
             "AutoUseSpMedicationDialogText"
         ],
-        "pre_wait_freezes": 100,
+        "pre_wait_freezes": {
+            "time": 100,
+            "target": [
+                352,
+                319,
+                772,
+                164
+            ]
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
         "next": [
             "__AutoUseSpMedicationSelectEmergencySanityBooster",
             "__AutoUseSpMedicationInQuickNoUseClose"
@@ -17,6 +27,7 @@
         "all_of": [
             "__AutoUseSpMedicationFindDeadlineEmergencySanityBooster"
         ],
+        "pre_delay": 0,
         "action": "Click",
         "target_offset": [
             10,
@@ -24,7 +35,19 @@
             0,
             0
         ],
-        "post_wait_freezes": 300,
+        "post_delay": 0,
+        "next": [
+            "__AutoUseSpMedicationSelectEmergencySanityBoosterSuccess"
+        ]
+    },
+    "__AutoUseSpMedicationSelectEmergencySanityBoosterSuccess": {
+        "desc": "选择第一支应急理智加强剂成功",
+        "recognition": "And",
+        "all_of": [
+            "__AutoUseSpMedicationConfirmButtonText"
+        ],
+        "pre_delay": 200,
+        "post_delay": 0,
         "next": [
             "__AutoUseSpMedicationSelectEmergencySanityBoosterAgain",
             "__AutoUseSpMedicationUseEmergencySpBooster"
@@ -38,6 +61,7 @@
         "all_of": [
             "__AutoUseSpMedicationSanityNotEnough"
         ],
+        "pre_delay": 0,
         "action": "Click",
         "target": "__AutoUseSpMedicationSelectEmergencySanityBooster",
         "target_offset": [
@@ -46,7 +70,20 @@
             0,
             0
         ],
-        "post_wait_freezes": 300,
+        "post_delay": 0,
+        "next": [
+            "__AutoUseSpMedicationSelectEmergencySanityBoosterAgainSuccess"
+        ]
+    },
+    "__AutoUseSpMedicationSelectEmergencySanityBoosterAgainSuccess": {
+        "desc": "选择第二支应急理智加强剂成功",
+        "recognition": "And",
+        "all_of": [
+            "__AutoUseSpMedicationSanityNotEnough"
+        ],
+        "inverse": true,
+        "pre_delay": 200,
+        "post_delay": 0,
         "next": [
             "__AutoUseSpMedicationUseEmergencySpBooster"
         ]
@@ -61,7 +98,9 @@
             260
         ],
         "template": "Common/Button/CloseButtonType4.png",
+        "pre_delay": 0,
         "action": "Click",
+        "post_delay": 0,
         "next": [
             "__AutoUseSpMedicationNoUseEmergencySpBoosterFinish"
         ]
@@ -73,6 +112,8 @@
             "AutoUseSpMedicationDialogText"
         ],
         "inverse": true,
+        "pre_delay": 400,
+        "post_delay": 0,
         "next": [
             "[Anchor]AutoUseSpMedicationInPrepareFinishNoUseAnchor"
         ]
@@ -80,24 +121,16 @@
     // 在奖励界面会同时出现领取奖励的黄色按钮和添加理智的确认黄色按钮，导致误识别，因此这里不用YellowButton识别
     "__AutoUseSpMedicationUseEmergencySpBooster": {
         "desc": "点击恢复理智对话框的确认按钮",
-        "recognition": "OCR",
-        "roi": [
-            860,
-            465,
-            390,
-            120
+        "recognition": "And",
+        "all_of": [
+            "__AutoUseSpMedicationConfirmButtonText"
         ],
-        "expected": [
-            "确认",
-            "確定",
-            "(?i)Confirm",
-            "확인"
-        ],
+        "pre_delay": 0,
         "action": "Click",
         "anchor": {
             "SceneNoticeRewardsConfirmNextAnchor": "__AutoUseSpMedicationUseEmergencySpBoosterFinish"
         },
-        "post_wait_freezes": 300,
+        "post_delay": 0,
         "next": [
             "SceneNoticeRewardsConfirmWithAnchor"
         ],
@@ -112,6 +145,8 @@
             "AutoUseSpMedicationDialogText"
         ],
         "inverse": true,
+        "pre_delay": 400,
+        "post_delay": 0,
         "next": [
             "[Anchor]AutoUseSpMedicationInPrepareFinishUseAnchor"
         ]
