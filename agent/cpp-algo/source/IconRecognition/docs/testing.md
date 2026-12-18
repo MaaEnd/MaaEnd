@@ -59,7 +59,9 @@ tests/MaaEndTestset/<Win32|ADB>/Official_CN/IconRecognition/
 
 ## 运行命令
 
-普通 PowerShell 可将 `run-tests.local.example.psd1` 复制为被忽略的 `run-tests.local.psd1`，并填写本机工具链路径：
+物品和干员识别测试统一使用 PowerShell 7（`pwsh`），CI 的 quick 测试也使用该环境。请先启动 `pwsh`，再执行以下命令。
+
+可将 `run-tests.local.example.psd1` 复制为被忽略的 `run-tests.local.psd1`，并填写本机工具链路径：
 
 ```powershell
 @{
@@ -69,9 +71,9 @@ tests/MaaEndTestset/<Win32|ADB>/Official_CN/IconRecognition/
 }
 ```
 
-脚本只接受以上三个本地配置字段。显式传入的 `-CMakePath`、`-VsDevShellPath`、`-Jobs` 优先于本地配置；未配置工具路径时继续从 `PATH` 查找 `cmake`，并使用当前 PowerShell 环境。
+脚本只接受以上三个本地配置字段。显式传入的 `-CMakePath`、`-VsDevShellPath`、`-Jobs` 优先于本地配置；未配置工具路径时继续从 `PATH` 查找 `cmake`，并使用当前 PowerShell 7 环境。
 
-配置完成后，普通 PowerShell 和 Visual Studio Developer PowerShell 使用同一个入口：
+配置完成后，在 PowerShell 7 中使用同一个入口：
 
 ```powershell
 ./agent/cpp-algo/source/IconRecognition/test/run-tests.ps1 -Task configure

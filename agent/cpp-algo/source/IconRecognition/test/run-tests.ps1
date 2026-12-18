@@ -1,3 +1,5 @@
+#Requires -Version 7.0
+
 param(
     [ValidateSet("configure", "build", "quick", "manual", "character")]
     [string]$Task,
@@ -182,7 +184,7 @@ function Copy-InputTree {
                 continue
             }
         }
-        $relative = $file.FullName.Substring($SourceRoot.Length).TrimStart('\', '/')
+        $relative = [System.IO.Path]::GetRelativePath($SourceRoot, $file.FullName)
         # expected.csv 是独立校验基线，只能通过显式 --expected 参数选择，不能混入图片输入树。
         if ($relative -eq "expected.csv") {
             continue

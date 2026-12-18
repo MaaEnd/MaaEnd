@@ -58,7 +58,7 @@
 
 `char_ids` 使用 [recognition_characters.json](../../../../assets/data/IconRecognition/recognition_characters.json) 的顶层键，未知 ID 返回 `invalid_argument`。组件只从 `assets/resource/image/IconRecognition/char/` 下的对应子目录读取表内角色的 Sprite：切换栏使用 `icon_round_<char_id>.png`，其余界面使用 `icon_<char_id>.png`。单个角色缺少该类头像时跳过该角色；角色表无效或整类头像不可用时返回 `recognition_failed`。
 
-在 `agent/cpp-algo/source/IconRecognition/test` 下运行 `./run-tests.ps1 -Task character`，可选 `-Dataset win32` 或 `-Dataset adb`。默认使用仓库资源，`-PortraitRoot` 只覆盖头像目录。截图放在 `input/角色/<平台>/<界面>/`，例如 `input/角色/adb/角色详情-网格/001.png`。`output/<时间戳>-character/` 下的 `annotated/` 是标注图，`detail/` 是逐图结果，`report.json` 按平台和界面汇总。蓝框为搜索区域，绿色表示分数不低于 0.95，黄色表示 0.90 至 0.95（不含），橙色表示低于 0.90 的命中。统计只包含实际命中，不能据此判断漏识别率。
+在 PowerShell 7（`pwsh`）中进入 `agent/cpp-algo/source/IconRecognition/test`，运行 `./run-tests.ps1 -Task character`，可选 `-Dataset win32` 或 `-Dataset adb`。默认使用仓库资源，`-PortraitRoot` 只覆盖头像目录。截图放在 `input/角色/<平台>/<界面>/`，例如 `input/角色/adb/角色详情-网格/001.png`。`output/<时间戳>-character/` 下的 `annotated/` 是标注图，`detail/` 是逐图结果，`report.json` 按平台和界面汇总。蓝框为搜索区域，绿色表示分数不低于 0.95，黄色表示 0.90 至 0.95（不含），橙色表示低于 0.90 的命中。统计只包含实际命中，不能据此判断漏识别率。
 
 ## Pipeline 调用
 
