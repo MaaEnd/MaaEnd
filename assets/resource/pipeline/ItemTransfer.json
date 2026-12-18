@@ -780,7 +780,7 @@
             "timeout": 3000
         },
         "next": [
-            "[Anchor]ItemTransferAfterRepoTransfer"
+            "__ItemTransferTransferForwardToBagTouchDown"
         ]
     },
     "ItemTransferTransferReturnToBag": {
@@ -803,6 +803,56 @@
             ],
             "timeout": 3000
         },
+        "next": [
+            "__ItemTransferTransferReturnToBagTouchDown"
+        ]
+    },
+    "__ItemTransferTransferForwardToBagTouchDown": {
+        "desc": "长按仓库物品，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferRepoToBagMenuDown"
+        ]
+    },
+    "__ItemTransferTransferReturnToBagTouchDown": {
+        "desc": "长按仓库物品，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferRepoToBagMenuDown"
+        ]
+    },
+    "__ItemTransferTransferRepoToBagMenuDown": {
+        "desc": "按住右侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferRepoToBagMenuUp"
+        ]
+    },
+    "__ItemTransferTransferRepoToBagMenuUp": {
+        "desc": "抬起右侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferRepoToBagTouchUp"
+        ]
+    },
+    "__ItemTransferTransferRepoToBagTouchUp": {
+        "desc": "松开仓库物品，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
         "next": [
             "[Anchor]ItemTransferAfterRepoTransfer"
         ]
@@ -1159,7 +1209,7 @@
             "timeout": 3000
         },
         "next": [
-            "[Anchor]ItemTransferAfterBagTransfer"
+            "__ItemTransferTransferForwardToRepoTouchDown"
         ]
     },
     "ItemTransferTransferReturnToRepo": {
@@ -1182,6 +1232,146 @@
             ],
             "timeout": 3000
         },
+        "next": [
+            "__ItemTransferTransferReturnToRepoTouchDown"
+        ]
+    },
+    "__ItemTransferTransferForwardToRepoTouchDown": {
+        "desc": "长按背包物品，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferForwardToRepoMenuDown"
+        ]
+    },
+    "__ItemTransferTransferForwardToRepoMenuDown": {
+        "desc": "按住左侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferForwardToRepoMenuUp"
+        ]
+    },
+    "__ItemTransferTransferForwardToRepoMenuUp": {
+        "desc": "抬起左侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferForwardToRepoTouchUp"
+        ]
+    },
+    "__ItemTransferTransferForwardToRepoTouchUp": {
+        "desc": "松开背包物品，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferForwardResidualRetryDown",
+            "[Anchor]ItemTransferAfterBagTransfer"
+        ]
+    },
+    "__ItemTransferTransferReturnToRepoTouchDown": {
+        "desc": "长按背包物品，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferReturnToRepoMenuDown"
+        ]
+    },
+    "__ItemTransferTransferReturnToRepoMenuDown": {
+        "desc": "按住左侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferReturnToRepoMenuUp"
+        ]
+    },
+    "__ItemTransferTransferReturnToRepoMenuUp": {
+        "desc": "抬起左侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferReturnToRepoTouchUp"
+        ]
+    },
+    "__ItemTransferTransferReturnToRepoTouchUp": {
+        "desc": "松开背包物品，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferReturnResidualRetryDown",
+            "[Anchor]ItemTransferAfterBagTransfer"
+        ]
+    },
+    "__ItemTransferForwardResidualRetryDown": {
+        "desc": "背包内仍有残留物品时再长按残留物品，ADB 端由资源覆写为 TouchDown",
+        "recognition": "And",
+        "all_of": [
+            "ItemTransferFindForwardItemInBag"
+        ],
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferResidualRetryTopMenuDown"
+        ]
+    },
+    "__ItemTransferReturnResidualRetryDown": {
+        "desc": "背包内仍有残留物品时再长按残留物品，ADB 端由资源覆写为 TouchDown",
+        "recognition": "And",
+        "all_of": [
+            "ItemTransferFindReturnItemInBag"
+        ],
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferResidualRetryTopMenuDown"
+        ]
+    },
+    "__ItemTransferResidualRetryTopMenuDown": {
+        "desc": "按住左侧“转移到仓库”按钮，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferResidualRetryTopMenuUp"
+        ]
+    },
+    "__ItemTransferResidualRetryTopMenuUp": {
+        "desc": "抬起左侧“转移到仓库”按钮，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferResidualRetryTopTouchUp"
+        ]
+    },
+    "__ItemTransferResidualRetryTopTouchUp": {
+        "desc": "松开残留物品，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
         "next": [
             "[Anchor]ItemTransferAfterBagTransfer"
         ]

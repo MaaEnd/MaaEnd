@@ -36,86 +36,10 @@
         "post_delay": 0
     },
     "__AutoCtrlClickMouseClickAction": {
-        "desc": "ADB 端不使用鼠标点击，由后续 Touch 序列完成转移",
+        "desc": "ADB 端不使用鼠标点击，改由 ItemTransfer 的触摸节点完成转移",
         "pre_delay": 0,
         "action": "DoNothing",
         "post_delay": 0
-    },
-    "__AutoCtrlClickTouchDownAction": {
-        "desc": "长按物品",
-        "pre_delay": 0,
-        "action": "TouchDown",
-        "contact": 0,
-        "pressure": 1,
-        "post_delay": 1100,
-        "auto_up": true
-    },
-    "__AutoCtrlClickTouchOptionLeftDownAction": {
-        "desc": "按住左侧的“批量转移同类物品”按钮",
-        "pre_delay": 0,
-        "action": "TouchDown",
-        "target": [
-            188,
-            369
-        ],
-        "contact": 1,
-        "pressure": 1,
-        "post_delay": 1000,
-        "auto_up": true
-    },
-    "__AutoCtrlClickTouchOptionLeftUpAction": {
-        "desc": "抬起左侧的“批量转移同类物品”按钮",
-        "pre_delay": 0,
-        "action": "TouchUp",
-        "contact": 1,
-        "post_delay": 500
-    },
-    "__AutoCtrlClickTouchOptionRightDownAction": {
-        "desc": "按住右侧的“批量转移同类物品”按钮",
-        "pre_delay": 0,
-        "action": "TouchDown",
-        "target": [
-            1086,
-            369
-        ],
-        "contact": 1,
-        "pressure": 1,
-        "post_delay": 1000,
-        "auto_up": true
-    },
-    "__AutoCtrlClickTouchOptionRightUpAction": {
-        "desc": "抬起右侧的“批量转移同类物品”按钮",
-        "pre_delay": 0,
-        "action": "TouchUp",
-        "contact": 1,
-        "post_delay": 500
-    },
-    "__AutoCtrlClickTouchOptionTopLeftDownAction": {
-        "desc": "按住左侧的“转移到仓库”按钮",
-        "pre_delay": 0,
-        "action": "TouchDown",
-        "target": [
-            188,
-            216
-        ],
-        "contact": 1,
-        "pressure": 1,
-        "post_delay": 1000,
-        "auto_up": true
-    },
-    "__AutoCtrlClickTouchOptionTopLeftUpAction": {
-        "desc": "抬起左侧的“转移到仓库”按钮",
-        "pre_delay": 0,
-        "action": "TouchUp",
-        "contact": 1,
-        "post_delay": 500
-    },
-    "__AutoCtrlClickTouchUpAction": {
-        "desc": "抬起长按物品的手指",
-        "pre_delay": 0,
-        "action": "TouchUp",
-        "contact": 0,
-        "post_delay": 300
     },
     "__AutoSwipeClickHoverAction": {
         "desc": "触控直接点击，不悬停移动",

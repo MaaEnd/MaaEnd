@@ -5,7 +5,7 @@
 ## Go 组件
 
 - `ItemTransferSameItemRecognition`：比较去程和返程配置的物品 ID，避免双向选择相同物品；
-- `AutoCtrlClickAction`：执行跨平台转移动作（Win32 为 Ctrl+Click，ADB 为长按物品后点击“批量转移同类物品”），位于 `common/autoalt`。
+- `AutoCtrlClickAction`：执行跨平台 Ctrl+Click 转移动作，位于 `common/autoalt`。
 
 `ItemTransferFallbackAction` 和 `ItemTransferOCRAction` 的兼容实现仍保留在包内，但当前 ItemTransfer Pipeline 不再引用这些旧 NND/OCR 流程。
 
