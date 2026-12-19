@@ -1,6 +1,6 @@
 {
-    "version": "1.7.2+12286495-6",
-    "sha256": "fa34cf979c070eabcc0a4b7e76dae402f945e794dbc40024f9a456189812b0d1",
+    "version": "1.7.2+12641590-7",
+    "sha256": "0c802ea9ac244af71e331af2960f9f7002b1680716a4200227912760181b8aeb",
     "stages": {
         "1": {
             "names": {
@@ -22755,7 +22755,548 @@
             "rarity": 5,
             "profession": "SUPPORTER",
             "char_type": "Physical",
-            "stage_materials_source": "foresight_table",
+            "weapon_type": "Pistol",
+            "growth": {
+                "break_nodes": {
+                    "charBreak20": {
+                        "break_stage": 1,
+                        "equip_tier_limit": 2,
+                        "items": {
+                            "item_char_break_stage_1_2": 8,
+                            "item_gold": 1600,
+                            "item_plant_mushroom_1_1": 3
+                        }
+                    },
+                    "charBreak40": {
+                        "break_stage": 2,
+                        "equip_tier_limit": 3,
+                        "items": {
+                            "item_char_break_stage_1_2": 25,
+                            "item_gold": 6500,
+                            "item_plant_mushroom_1_2": 5
+                        }
+                    },
+                    "charBreak60": {
+                        "break_stage": 3,
+                        "equip_tier_limit": 4,
+                        "items": {
+                            "item_char_break_stage_3_4": 24,
+                            "item_gold": 18000,
+                            "item_plant_mushroom_1_3": 5
+                        }
+                    },
+                    "charBreak70": {
+                        "break_stage": 4,
+                        "equip_tier_limit": 5,
+                        "items": {
+                            "item_char_break_stage_3_4": 36,
+                            "item_char_skill_specialize_6": 20,
+                            "item_gold": 100000,
+                            "item_plant_mushroom_2_3": 8
+                        }
+                    }
+                },
+                "equip_break_nodes": {
+                    "equipBreakT2": {
+                        "break_stage": 1,
+                        "equip_tier_limit": 3,
+                        "items": {
+                            "item_gold": 1600
+                        }
+                    },
+                    "equipBreakT3": {
+                        "break_stage": 2,
+                        "equip_tier_limit": 4,
+                        "items": {
+                            "item_gold": 6500
+                        }
+                    },
+                    "equipBreakT4": {
+                        "break_stage": 3,
+                        "equip_tier_limit": 5,
+                        "items": {
+                            "item_gold": 18000
+                        }
+                    }
+                },
+                "skills": {
+                    "chr_0039_mimino_NormalAttack": {
+                        "names": {
+                            "zh_cn": "近身距离战术",
+                            "zh_tw": "近身距離戰術",
+                            "en_us": "CQB Tactics",
+                            "ja_jp": "近距離戦術",
+                            "ko_kr": "근접 전술"
+                        },
+                        "levels": {
+                            "2": {
+                                "gold": 1000,
+                                "items": {
+                                    "item_char_skill_level_1_6": 6,
+                                    "item_plant_crylplant_1_1": 1
+                                }
+                            },
+                            "3": {
+                                "gold": 2700,
+                                "items": {
+                                    "item_char_skill_level_1_6": 12,
+                                    "item_plant_crylplant_1_1": 2
+                                }
+                            },
+                            "4": {
+                                "gold": 3200,
+                                "items": {
+                                    "item_char_skill_level_1_6": 16,
+                                    "item_plant_crylplant_1_2": 1
+                                }
+                            },
+                            "5": {
+                                "gold": 4200,
+                                "items": {
+                                    "item_char_skill_level_1_6": 21,
+                                    "item_plant_crylplant_1_2": 1
+                                }
+                            },
+                            "6": {
+                                "gold": 5400,
+                                "items": {
+                                    "item_char_skill_level_1_6": 27,
+                                    "item_plant_crylplant_1_2": 2
+                                }
+                            },
+                            "7": {
+                                "gold": 8200,
+                                "items": {
+                                    "item_char_skill_level_7_12": 6,
+                                    "item_plant_crylplant_1_3": 1
+                                }
+                            },
+                            "8": {
+                                "gold": 10500,
+                                "items": {
+                                    "item_char_skill_level_7_12": 8,
+                                    "item_plant_crylplant_1_3": 1
+                                }
+                            },
+                            "9": {
+                                "gold": 18000,
+                                "items": {
+                                    "item_char_skill_level_7_12": 15,
+                                    "item_plant_crylplant_1_3": 2
+                                }
+                            },
+                            "10": {
+                                "gold": 24000,
+                                "items": {
+                                    "item_char_skill_crown": 1,
+                                    "item_char_skill_level_7_12": 15,
+                                    "item_char_skill_specialize_3": 6,
+                                    "item_plant_crylplant_2_3": 3
+                                }
+                            },
+                            "11": {
+                                "gold": 30000,
+                                "items": {
+                                    "item_char_skill_crown": 2,
+                                    "item_char_skill_level_7_12": 24,
+                                    "item_char_skill_specialize_3": 16,
+                                    "item_plant_crylplant_2_3": 6
+                                }
+                            },
+                            "12": {
+                                "gold": 65000,
+                                "items": {
+                                    "item_char_skill_crown": 3,
+                                    "item_char_skill_level_7_12": 50,
+                                    "item_char_skill_specialize_3": 36,
+                                    "item_plant_crylplant_2_3": 12
+                                }
+                            }
+                        }
+                    },
+                    "chr_0039_mimino_NormalSkill": {
+                        "names": {
+                            "zh_cn": "抗敌突击战术",
+                            "zh_tw": "抗敵突擊戰術",
+                            "en_us": "Counter-Assault Tactic",
+                            "ja_jp": "突撃戦術",
+                            "ko_kr": "반격 전술"
+                        },
+                        "levels": {
+                            "2": {
+                                "gold": 1000,
+                                "items": {
+                                    "item_char_skill_level_1_6": 6,
+                                    "item_plant_crylplant_1_1": 1
+                                }
+                            },
+                            "3": {
+                                "gold": 2700,
+                                "items": {
+                                    "item_char_skill_level_1_6": 12,
+                                    "item_plant_crylplant_1_1": 2
+                                }
+                            },
+                            "4": {
+                                "gold": 3200,
+                                "items": {
+                                    "item_char_skill_level_1_6": 16,
+                                    "item_plant_crylplant_1_2": 1
+                                }
+                            },
+                            "5": {
+                                "gold": 4200,
+                                "items": {
+                                    "item_char_skill_level_1_6": 21,
+                                    "item_plant_crylplant_1_2": 1
+                                }
+                            },
+                            "6": {
+                                "gold": 5400,
+                                "items": {
+                                    "item_char_skill_level_1_6": 27,
+                                    "item_plant_crylplant_1_2": 2
+                                }
+                            },
+                            "7": {
+                                "gold": 8200,
+                                "items": {
+                                    "item_char_skill_level_7_12": 6,
+                                    "item_plant_crylplant_1_3": 1
+                                }
+                            },
+                            "8": {
+                                "gold": 10500,
+                                "items": {
+                                    "item_char_skill_level_7_12": 8,
+                                    "item_plant_crylplant_1_3": 1
+                                }
+                            },
+                            "9": {
+                                "gold": 18000,
+                                "items": {
+                                    "item_char_skill_level_7_12": 15,
+                                    "item_plant_crylplant_1_3": 2
+                                }
+                            },
+                            "10": {
+                                "gold": 24000,
+                                "items": {
+                                    "item_char_skill_crown": 1,
+                                    "item_char_skill_level_7_12": 15,
+                                    "item_char_skill_specialize_4": 6,
+                                    "item_plant_crylplant_2_3": 3
+                                }
+                            },
+                            "11": {
+                                "gold": 30000,
+                                "items": {
+                                    "item_char_skill_crown": 2,
+                                    "item_char_skill_level_7_12": 24,
+                                    "item_char_skill_specialize_4": 16,
+                                    "item_plant_crylplant_2_3": 6
+                                }
+                            },
+                            "12": {
+                                "gold": 65000,
+                                "items": {
+                                    "item_char_skill_crown": 3,
+                                    "item_char_skill_level_7_12": 50,
+                                    "item_char_skill_specialize_4": 36,
+                                    "item_plant_crylplant_2_3": 12
+                                }
+                            }
+                        }
+                    },
+                    "chr_0039_mimino_ComboSkill": {
+                        "names": {
+                            "zh_cn": "逐次集中射击",
+                            "zh_tw": "逐次集中射擊",
+                            "en_us": "Concentrating Fusillade",
+                            "ja_jp": "集中連射",
+                            "ko_kr": "연속 사격"
+                        },
+                        "levels": {
+                            "2": {
+                                "gold": 1000,
+                                "items": {
+                                    "item_char_skill_level_1_6": 6,
+                                    "item_plant_crylplant_1_1": 1
+                                }
+                            },
+                            "3": {
+                                "gold": 2700,
+                                "items": {
+                                    "item_char_skill_level_1_6": 12,
+                                    "item_plant_crylplant_1_1": 2
+                                }
+                            },
+                            "4": {
+                                "gold": 3200,
+                                "items": {
+                                    "item_char_skill_level_1_6": 16,
+                                    "item_plant_crylplant_1_2": 1
+                                }
+                            },
+                            "5": {
+                                "gold": 4200,
+                                "items": {
+                                    "item_char_skill_level_1_6": 21,
+                                    "item_plant_crylplant_1_2": 1
+                                }
+                            },
+                            "6": {
+                                "gold": 5400,
+                                "items": {
+                                    "item_char_skill_level_1_6": 27,
+                                    "item_plant_crylplant_1_2": 2
+                                }
+                            },
+                            "7": {
+                                "gold": 8200,
+                                "items": {
+                                    "item_char_skill_level_7_12": 6,
+                                    "item_plant_crylplant_1_3": 1
+                                }
+                            },
+                            "8": {
+                                "gold": 10500,
+                                "items": {
+                                    "item_char_skill_level_7_12": 8,
+                                    "item_plant_crylplant_1_3": 1
+                                }
+                            },
+                            "9": {
+                                "gold": 18000,
+                                "items": {
+                                    "item_char_skill_level_7_12": 15,
+                                    "item_plant_crylplant_1_3": 2
+                                }
+                            },
+                            "10": {
+                                "gold": 24000,
+                                "items": {
+                                    "item_char_skill_crown": 1,
+                                    "item_char_skill_level_7_12": 15,
+                                    "item_char_skill_specialize_3": 6,
+                                    "item_plant_crylplant_2_3": 3
+                                }
+                            },
+                            "11": {
+                                "gold": 30000,
+                                "items": {
+                                    "item_char_skill_crown": 2,
+                                    "item_char_skill_level_7_12": 24,
+                                    "item_char_skill_specialize_3": 16,
+                                    "item_plant_crylplant_2_3": 6
+                                }
+                            },
+                            "12": {
+                                "gold": 65000,
+                                "items": {
+                                    "item_char_skill_crown": 3,
+                                    "item_char_skill_level_7_12": 50,
+                                    "item_char_skill_specialize_3": 36,
+                                    "item_plant_crylplant_2_3": 12
+                                }
+                            }
+                        }
+                    },
+                    "chr_0039_mimino_UltimateSkill": {
+                        "names": {
+                            "zh_cn": "直接瞄准射击",
+                            "zh_tw": "直接瞄準射擊",
+                            "en_us": "Direct LoS Firing",
+                            "ja_jp": "照準射撃",
+                            "ko_kr": "조준 사격"
+                        },
+                        "levels": {
+                            "2": {
+                                "gold": 1000,
+                                "items": {
+                                    "item_char_skill_level_1_6": 6,
+                                    "item_plant_crylplant_1_1": 1
+                                }
+                            },
+                            "3": {
+                                "gold": 2700,
+                                "items": {
+                                    "item_char_skill_level_1_6": 12,
+                                    "item_plant_crylplant_1_1": 2
+                                }
+                            },
+                            "4": {
+                                "gold": 3200,
+                                "items": {
+                                    "item_char_skill_level_1_6": 16,
+                                    "item_plant_crylplant_1_2": 1
+                                }
+                            },
+                            "5": {
+                                "gold": 4200,
+                                "items": {
+                                    "item_char_skill_level_1_6": 21,
+                                    "item_plant_crylplant_1_2": 1
+                                }
+                            },
+                            "6": {
+                                "gold": 5400,
+                                "items": {
+                                    "item_char_skill_level_1_6": 27,
+                                    "item_plant_crylplant_1_2": 2
+                                }
+                            },
+                            "7": {
+                                "gold": 8200,
+                                "items": {
+                                    "item_char_skill_level_7_12": 6,
+                                    "item_plant_crylplant_1_3": 1
+                                }
+                            },
+                            "8": {
+                                "gold": 10500,
+                                "items": {
+                                    "item_char_skill_level_7_12": 8,
+                                    "item_plant_crylplant_1_3": 1
+                                }
+                            },
+                            "9": {
+                                "gold": 18000,
+                                "items": {
+                                    "item_char_skill_level_7_12": 15,
+                                    "item_plant_crylplant_1_3": 2
+                                }
+                            },
+                            "10": {
+                                "gold": 24000,
+                                "items": {
+                                    "item_char_skill_crown": 1,
+                                    "item_char_skill_level_7_12": 15,
+                                    "item_char_skill_specialize_4": 6,
+                                    "item_plant_crylplant_2_3": 3
+                                }
+                            },
+                            "11": {
+                                "gold": 30000,
+                                "items": {
+                                    "item_char_skill_crown": 2,
+                                    "item_char_skill_level_7_12": 24,
+                                    "item_char_skill_specialize_4": 16,
+                                    "item_plant_crylplant_2_3": 6
+                                }
+                            },
+                            "12": {
+                                "gold": 65000,
+                                "items": {
+                                    "item_char_skill_crown": 3,
+                                    "item_char_skill_level_7_12": 50,
+                                    "item_char_skill_specialize_4": 36,
+                                    "item_plant_crylplant_2_3": 12
+                                }
+                            }
+                        }
+                    }
+                },
+                "talent_nodes": {
+                    "chr_0039_mimino_1": {
+                        "node_type": 3,
+                        "break_stage": 1,
+                        "items": {
+                            "item_char_skill_level_1_6": 5,
+                            "item_gold": 1000
+                        }
+                    },
+                    "chr_0039_mimino_3": {
+                        "node_type": 3,
+                        "break_stage": 2,
+                        "items": {
+                            "item_char_skill_level_1_6": 10,
+                            "item_gold": 1800
+                        }
+                    },
+                    "chr_0039_mimino_5": {
+                        "node_type": 3,
+                        "break_stage": 3,
+                        "items": {
+                            "item_char_skill_level_7_12": 10,
+                            "item_gold": 6000
+                        }
+                    },
+                    "chr_0039_mimino_7": {
+                        "node_type": 3,
+                        "break_stage": 4,
+                        "items": {
+                            "item_char_skill_level_7_12": 20,
+                            "item_gold": 12000
+                        }
+                    },
+                    "chr_0039_mimino_passive_skill_0_1": {
+                        "node_type": 4,
+                        "break_stage": 1,
+                        "items": {
+                            "item_char_skill_level_1_6": 12,
+                            "item_gold": 2400
+                        }
+                    },
+                    "chr_0039_mimino_passive_skill_0_2": {
+                        "node_type": 4,
+                        "break_stage": 2,
+                        "items": {
+                            "item_char_skill_level_1_6": 40,
+                            "item_gold": 8600
+                        }
+                    },
+                    "chr_0039_mimino_passive_skill_1_1": {
+                        "node_type": 4,
+                        "break_stage": 2,
+                        "items": {
+                            "item_char_skill_level_1_6": 48,
+                            "item_gold": 10000
+                        }
+                    },
+                    "chr_0039_mimino_passive_skill_1_2": {
+                        "node_type": 4,
+                        "break_stage": 3,
+                        "items": {
+                            "item_char_skill_level_7_12": 28,
+                            "item_gold": 24000
+                        }
+                    },
+                    "fac_chr_0039_mimino_0_1": {
+                        "node_type": 5,
+                        "break_stage": 1,
+                        "items": {
+                            "item_char_skill_level_1_6": 6,
+                            "item_gold": 1600
+                        }
+                    },
+                    "fac_chr_0039_mimino_0_2": {
+                        "node_type": 5,
+                        "break_stage": 3,
+                        "items": {
+                            "item_char_skill_level_7_12": 12,
+                            "item_gold": 8000
+                        }
+                    },
+                    "fac_chr_0039_mimino_1_1": {
+                        "node_type": 5,
+                        "break_stage": 2,
+                        "items": {
+                            "item_char_skill_level_1_6": 12,
+                            "item_gold": 3000
+                        }
+                    },
+                    "fac_chr_0039_mimino_1_2": {
+                        "node_type": 5,
+                        "break_stage": 4,
+                        "items": {
+                            "item_char_skill_level_7_12": 20,
+                            "item_gold": 20000
+                        }
+                    }
+                }
+            },
+            "stage_materials_source": "derived_char_growth",
             "stage_materials": {
                 "1": {
                     "level": {

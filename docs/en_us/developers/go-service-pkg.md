@@ -29,6 +29,7 @@ Roughly sorted by how often they are reused day to day:
 | [`gamesetting`](#gamesetting-game-settings-registry) | Read and write the game settings registry, detect the server region, and locate the launcher install directory (Windows only) | `LaunchGamePC`, `CloseGamePC`, resolution / HDR checks |
 | [`openurl`](#openurl-open-links-with-the-default-handler) | Open web or custom-protocol links with the system default handler, without relying on PATH | `IntelArchiveShowInventoryAction`, `LaunchGamePC` |
 | [`parentwatch`](#parentwatch-parent-process-monitoring) | Exit when the parent process exits, to avoid an orphaned Agent | Only at `main` startup |
+| [`processutil`](#processutil-process-lookup) | Check whether a process is running by name (case-insensitive) | `LaunchGamePC`, `ProcessRunningRecognition` |
 
 ---
 
@@ -321,6 +322,12 @@ Path: `pkg/parentwatch/`
 
 Call `Start()` only once, at `main` startup: when the parent process exits, it calls `os.Exit(0)` so that MaaAgentServer does not become an orphan. Business packages must not depend on it.
 
+### `processutil`: Process lookup
+
+Path: `pkg/processutil/`
+
+`IsRunning(name) (bool, error)` looks up the current process list by name (case-insensitive, using `gopsutil`) and returns an error if enumeration fails. Use this package whenever you need to check whether a process is running; do not traverse `process.Processes()` again in business code.
+
 ---
 
 ## Quick selection guide
@@ -338,6 +345,7 @@ Call `Start()` only once, at `main` startup: when the parent process exits, it c
 | Decide where logs / records / exported files are written | `fsutil.UserDataPath` |
 | Write files without leaving half-written content | `fsutil.WriteFileAtomic` |
 | Open a link with the default browser / protocol handler | `openurl.Open` |
+| Check whether a process is running | `processutil.IsRunning` |
 
 ## Related documentation
 

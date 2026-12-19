@@ -10,7 +10,9 @@ from typing import Any
 from text import clean_text, validate_identifier
 
 
-def _icon_path(item_id: str, item: Mapping[str, Any], image_root: Path) -> Path | None:
+def _icon_path(
+    item_id: str, item: Mapping[str, Any], image_root: Path, overrides: Mapping[Path, Path]
+) -> Path | None:
     raw_icon_id = item.get("iconId")
     if not isinstance(raw_icon_id, str):
         raise ValueError(f"{item_id}.iconId 必须是字符串")
@@ -20,12 +22,16 @@ def _icon_path(item_id: str, item: Mapping[str, Any], image_root: Path) -> Path 
     rarity = item.get("rarity")
     if isinstance(rarity, bool) or not isinstance(rarity, int) or not 1 <= rarity <= 6:
         raise ValueError(f"{item_id}.rarity 必须位于 1..6")
-    path = image_root / str(rarity) / f"{icon_id}.png"
+    relative = Path(str(rarity)) / f"{icon_id}.png"
+    path = overrides.get(relative, image_root / relative)
     return path if path.is_file() else None
 
 
-def build_catalog(source: Mapping[str, Any], image_root: str | Path) -> OrderedDict[str, dict[str, Any]]:
+def build_catalog(
+    source: Mapping[str, Any], image_root: str | Path, *, image_overrides: Mapping[Path, Path] | None = None
+) -> OrderedDict[str, dict[str, Any]]:
     image_root = Path(image_root)
+    overrides = image_overrides or {}
     items = OrderedDict(sorted(source.items()))
     references = {
         container
@@ -37,7 +43,7 @@ def build_catalog(source: Mapping[str, Any], image_root: str | Path) -> OrderedD
     for fluid_id, fluid in items.items():
         if not isinstance(fluid, Mapping) or not fluid.get("fullContainers"):
             continue
-        fluid_path = _icon_path(fluid_id, fluid, image_root)
+        fluid_path = _icon_path(fluid_id, fluid, image_root, overrides)
         if fluid_path is None:
             continue
         fluid_name = clean_text(fluid.get("name"), field=f"{fluid_id}.name")
@@ -47,7 +53,7 @@ def build_catalog(source: Mapping[str, Any], image_root: str | Path) -> OrderedD
             container = items.get(container_id)
             if not isinstance(container, Mapping):
                 raise ValueError(f"fullContainers 找不到顶级条目: {container_id}")
-            container_path = _icon_path(container_id, container, image_root)
+            container_path = _icon_path(container_id, container, image_root, overrides)
             if container_path is None:
                 continue
             record = _record(container_id, container, container_path, fluid_path.name[:-4])
@@ -65,7 +71,7 @@ def build_catalog(source: Mapping[str, Any], image_root: str | Path) -> OrderedD
             if item_id in composites:
                 result[item_id] = composites[item_id]
             continue
-        path = _icon_path(item_id, item, image_root)
+        path = _icon_path(item_id, item, image_root, overrides)
         if path is not None:
             result[item_id] = _record(item_id, item, path)
     return result

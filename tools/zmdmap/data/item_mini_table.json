@@ -1,6 +1,6 @@
 {
-    "version": "1.7.2+12026241-3",
-    "sha256": "ce7b4a58c9f04e2ef44e8f7517f232389132fe46ff373dc877488e2b555d5275",
+    "version": "1.7.2+12641590-7",
+    "sha256": "b3c0e2d32a5e2e17b9b9cdeb882aaec49d36f229f376bb26bf94e942e5083139",
     "ap_supply_lt_abs1": {
         "name": "限时理智回复液",
         "nameId": 4074752360504232204,
@@ -4826,6 +4826,29 @@
         "rarity": 5,
         "sortId1": -31,
         "sortId2": 34,
+        "fluidType": null,
+        "fluid": null,
+        "fullContainers": [],
+        "emptyContainers": []
+    },
+    "item_charpotentialup_chr_0039_mimino": {
+        "name": "米米诺的信物",
+        "nameId": 6708584564031228966,
+        "names": {
+            "CN": "米米诺的信物",
+            "TC": "米米諾的信物",
+            "EN": "Mimino's Token",
+            "JP": "ミミノの印",
+            "KR": "미미노의 증표"
+        },
+        "category": "珍贵物品",
+        "storageKind": "ValuableDepot",
+        "categoryType": "CommercialItem",
+        "type": "CharPotentialUp",
+        "iconId": "item_charpotentialup_chr_0039_mimino",
+        "rarity": 5,
+        "sortId1": -31,
+        "sortId2": 38,
         "fluidType": null,
         "fluid": null,
         "fullContainers": [],
@@ -18174,14 +18197,14 @@
         "emptyContainers": []
     },
     "item_spaceship_exhibits_mushroom": {
-        "name": "华丽蘑菇吉祥物",
-        "nameId": -4867521994384420268,
+        "name": "华丽蘑菇",
+        "nameId": 6964157676406302252,
         "names": {
-            "CN": "华丽蘑菇吉祥物",
-            "TC": "華麗蘑菇吉祥物",
-            "EN": "Luxurious Mushroom Mascot",
-            "JP": "晴れ姿キノコのマスコット",
-            "KR": "화려한 버섯 마스코트"
+            "CN": "华丽蘑菇",
+            "TC": "華麗蘑菇",
+            "EN": "Luxurious Mushroom",
+            "JP": "晴れ姿キノコ",
+            "KR": "화려한 버섯"
         },
         "category": "珍贵物品",
         "storageKind": "ValuableDepot",

@@ -23,7 +23,6 @@
 
 #include <cstdlib>
 
-#include <MaaFramework/MaaAPI.h>
 #include <MaaUtils/Logger.h>
 
 #if defined(__APPLE__)
@@ -3389,7 +3388,7 @@ struct PlanScope
 {
     const BaseNavPack* pack = nullptr;
     const BaseNavPlanner* planner = nullptr;
-    MaaContext* stop_context = nullptr;
+    std::stop_token stop;
     const std::vector<uint32_t>* rope_off = nullptr;
     const std::vector<uint32_t>* boat_off = nullptr;
     const std::vector<uint32_t>* lifter_off = nullptr;
@@ -3406,11 +3405,6 @@ PlanScope capped(PlanScope s, double cap)
 {
     s.cost_cap = cap;
     return s;
-}
-
-bool plan_stopping(MaaContext* context)
-{
-    return context != nullptr && MaaTaskerStopping(MaaContextGetTasker(context));
 }
 
 uint64_t zone_rank(const RecastZoneEntry& e)
@@ -3748,7 +3742,7 @@ std::optional<RecastPlanResult> try_ropes(
     double best_total = best_cost;
     size_t tried = 0;
     for (const Cand& c : cands) {
-        if (tried >= max_tries || plan_stopping(scope.stop_context)) {
+        if (tried >= max_tries || scope.stop.stop_requested()) {
             break;
         }
         if (c.bound >= best_total) {
@@ -3851,7 +3845,7 @@ std::optional<RecastPlanResult> try_boats(
     double best_total = best_cost;
     size_t tried = 0;
     for (const ChainCand& c : cands) {
-        if (tried >= max_tries || plan_stopping(scope.stop_context)) {
+        if (tried >= max_tries || scope.stop.stop_requested()) {
             break;
         }
         if (c.bound >= best_total) {
@@ -3987,7 +3981,7 @@ std::optional<RecastPlanResult> try_lifters(
     double best_total = best_cost;
     size_t tried = 0;
     for (const Cand& c : cands) {
-        if (tried >= max_tries || plan_stopping(scope.stop_context)) {
+        if (tried >= max_tries || scope.stop.stop_requested()) {
             break;
         }
         if (c.bound >= best_total) {
@@ -4082,7 +4076,7 @@ std::optional<RecastPlanResult> try_jump_pads(
     double best_total = best_cost;
     size_t tried = 0;
     for (const Cand& c : cands) {
-        if (tried >= max_tries || plan_stopping(scope.stop_context)) {
+        if (tried >= max_tries || scope.stop.stop_requested()) {
             break;
         }
         if (c.bound >= best_total) {
@@ -5028,7 +5022,7 @@ std::optional<std::vector<size_t>> search_chain(GraphSearch* g, ReachCache* reac
 {
     // 先核实完一条链, 名额用完冻结后还能退回它
     bool fallback_ready = false;
-    while (!plan_stopping(g->leg_scope.stop_context)) {
+    while (!g->leg_scope.stop.stop_requested()) {
         const std::optional<std::vector<size_t>> chain = cheapest_chain(reach, *g);
         if (!chain.has_value()) {
             return std::nullopt;
@@ -5474,7 +5468,7 @@ RecastPlanResult plan_in_zone(RecastNavEngine* engine, const PlanScope& scope, c
         const int64_t gy0 = cur.y0;
         const int64_t nx = cur.nx;
         const int64_t ny = cur.ny;
-        if (plan_stopping(scope.stop_context)) {
+        if (scope.stop.stop_requested()) {
             res.failure = RouteFailure::Cancelled;
             return res;
         }
@@ -5588,7 +5582,7 @@ RecastPlanResult plan_in_zone(RecastNavEngine* engine, const PlanScope& scope, c
                     best->debug.timing.total_ms = now_ms() - t_all0;
                     return std::move(*best);
                 }
-                if (plan_stopping(scope.stop_context)) {
+                if (scope.stop.stop_requested()) {
                     res.failure = RouteFailure::Cancelled;
                     return res;
                 }
@@ -5688,7 +5682,7 @@ RecastPlanResult PlanRecastRoute(
     const BaseNavPack& pack,
     const BaseNavPlanner& planner,
     const RecastPlanRequest& request,
-    MaaContext* stop_context,
+    const std::stop_token& stop,
     const std::vector<uint32_t>* rope_off,
     const std::vector<uint32_t>* boat_off,
     const std::vector<uint32_t>* lifter_off,
@@ -5697,7 +5691,7 @@ RecastPlanResult PlanRecastRoute(
     const PlanScope scope {
         .pack = &pack,
         .planner = &planner,
-        .stop_context = stop_context,
+        .stop = stop,
         .rope_off = rope_off,
         .boat_off = boat_off,
         .lifter_off = lifter_off,

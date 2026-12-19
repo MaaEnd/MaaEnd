@@ -7,6 +7,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
+            "GiftOperatorSendSelect_Mimino",
             "GiftOperatorSendSelect_Kay",
             "GiftOperatorSendSelect_ArgentFlow",
             "GiftOperatorSendSelect_Perlica",
@@ -167,6 +168,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
+            "[JumpBack]GiftOperatorSendEnable_Mimino",
             "[JumpBack]GiftOperatorSendEnable_Kay",
             "[JumpBack]GiftOperatorSendEnable_Purrchena",
             "[JumpBack]GiftOperatorSendEnable_ArgentFlow",
@@ -263,6 +265,7 @@
                 "custom_action": "ClearHitCount",
                 "custom_action_param": {
                     "nodes": [
+                        "GiftOperatorSendEnable_Mimino",
                         "GiftOperatorSendEnable_Purrchena",
                         "GiftOperatorSendEnable_ArgentFlow",
                         "GiftOperatorSendEnable_Si",

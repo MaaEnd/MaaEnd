@@ -2669,9 +2669,9 @@
     "resource/image/IconRecognition/6/item_charpotentialup_chr_0037_minghe": "c962f16da43cb2474935d63c986eb0714dd2893c8579374f5383f4784517f26e",
     "resource/image/IconRecognition/6/wpn_lance_0018": "01793386cafbe4ae484ca0e5b8608641c2552b7b1546be8243ecc9a6df90fcac",
     "resource/image/IconRecognition/6/item_ticketgacha_special_single_lt_1_6_2": "395c8aaeebf1955ffcd46a963a86f29c8ec3acf2ba51e33aa3c00db93ebb3b3d",
-    "resource/image/IconRecognition/5/wpn_pistol_0013": "9c485a8dc3926fbae3ce664ae81504bc15ac01bf4a7796072a3e7ff2b51d3155",
+    "resource/image/IconRecognition/5/wpn_pistol_0013": "1e3410de45fc80ad73d29964e75cf9c686d984d44f7512639fc3e6d5996c8bee",
     "resource/image/IconRecognition/5/item_port_horse_1": "9c451fd0275e65b3e6fc6149dd89d757f70c2754edd9d8714b010edcc9693ba4",
-    "resource/image/UI/Item/wpn_pistol_0013": "56dd4a8bc3b937b2c5350ba20271471c3ddaecd32e1cf226ceab8e483a5604c6",
+    "resource/image/UI/Item/wpn_pistol_0013": "40cb347b7519bd81135556472f343f32e3838113ee2e47837cf3668214d3b066",
     "resource/image/UI/Item/item_case_wpn_selfselect_gahca_1_6_2": "02aa8032da5183b886126cc96eedb40b8decd197108801b518ac96a5d1fff00a",
     "resource/image/UI/Item/item_gacha_introletter_1_6_2": "f05b8c9c7a84935a17df2c1dfbfd3da375a961aeb09383820f2229c04ed792b1",
     "resource/image/UI/Item/wpn_lance_0017": "cf834b10497a73d57bf04c92ee462ffc732bd17b5d10677c9250a378eca9120c",
@@ -2958,5 +2958,7 @@
     "resource/image/UI/Character/chr_0006_wolfgd": "ca26f0652a8f89fe585b3eb269c9b05a046bfdea8f06f947cf3a70ca11d7bb5f",
     "resource/image/UI/Character/chr_0015_lifeng": "6eeab9cc247ac1f6f279c60d9ad8458df9424a33596bf2d612f9451059ce7551",
     "resource/image/UI/Character/chr_0040_sweetpie": "052b0a9c485431151fb80f723b739030b8f9b2a10ff5d24bc66b34660a9312e0",
-    "resource/image/UI/Character/chr_0018_dapan": "1266ae9e2dd78b6aef1822ff1a51aeecc1372b1c7c08f943574f8664f3e289a4"
+    "resource/image/UI/Character/chr_0018_dapan": "1266ae9e2dd78b6aef1822ff1a51aeecc1372b1c7c08f943574f8664f3e289a4",
+    "resource/image/GiftOperator/Operators/Mimino": "978e16c6f8c11730b359f1f5dd18accf3e35ad9fdb5a219932c3e246c7ba7c82",
+    "resource/image/SceneManager/LoadingIconEnglish": "51fefc05633e6d723ef41688e6a25d01517811bd4f63d6e7898097b30c37cd4e"
 }

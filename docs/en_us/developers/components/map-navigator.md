@@ -664,7 +664,7 @@ Compared with the old `anchor` chain-splitting form, this approach needs no re-e
 | File | Responsibility | When Changes Are Needed |
 | --- | --- | --- |
 | `assets/resource/pipeline/AutoCollect/<region>/<route id>.json` | Path definitions, containing `MapNavigateAction` nodes and collection coordinates | Add new routes, adjust coordinates, add/remove collection points |
-| `tools/AutoCollectRoute/routes.json` | Route registry: the region and collectibles of each route, plus the default target inventory of rare collectibles | Add new routes, adjust default target inventory |
+| `tools/AutoCollectRoute/routes.json` | Route registry: the region and collectibles of each route, the stock areas `stock_areas` of rare routes, plus the default target inventory of rare collectibles | Add new routes, adjust default target inventory |
 | `assets/resource/pipeline/AutoCollect/Dispatch.json` | Target inventory pre-check and per-collectible route dispatch, generated from the registry | Never edit by hand; regenerate after changing the registry |
 | `assets/resource/pipeline/AutoCollect/AutoCollectInventory.json` | Depot sync for the target inventory mode and the fallback when the sync fails | Adjust the inventory sync flow |
 | `assets/resource/pipeline/AutoCollect/AutoCollectClick.json` | OCR and click subtask triggered by `COLLECT`, entry point is `AutoCollectClickStart` | Add or delete OCR-recognized collection object names |
@@ -695,7 +695,7 @@ The following files are maintained by cpp-algo developers; path authors do not n
 
 1. Create `<route id>.json` under `assets/resource/pipeline/AutoCollect/<region>/`, referencing existing routes to write the basic skeleton of four nodes: `Start` → `AssertLocation` → `Goto` → `End`, with node names starting with `AutoCollect<route id>`. The route id concatenates the region, the PascalCase English names of all its collectibles in the order of `items` in `routes.json`, and a sequence number that increments within the same prefix: the second Cosmagaric route in Wuling is `WulingCosmagaric2`, and a route collecting both Bloodcap and Wulingstone is `WulingBloodcapWulingstone1`.
 2. Record the path with the tool, change the action of the collection target points to `COLLECT` or `DIG`, copy the `path`, and paste it into the `custom_action_param.path` of the `Goto` node.
-3. Register the route's `id`, `region`, and `items` in `tools/AutoCollectRoute/routes.json`, then run `uv run autocollect-route generate` to generate the dispatch nodes, task options, and texts in all five languages.
+3. Register the route's `id`, `region`, and `items` in `tools/AutoCollectRoute/routes.json`; rare routes must also declare `stock_areas` (the route builder fills it automatically, see the [stock check notes](../../../../tools/AutoCollectRoute/README.md#稀有采集物区存量检查)). Then run `uv run autocollect-route generate` to generate the dispatch nodes, task options, and texts in all five languages.
 4. No changes are needed to `AutoCollectClick.json`, `AutoCollectDig.json`, or any cpp-algo source files.
 
 ---

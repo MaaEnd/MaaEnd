@@ -537,15 +537,19 @@
                 "type": {
                     "type": "string",
                     "title": "控制器类型",
+                    "description": "HarmonyOS 通过 HDC 连接设备。Win32ChildSession 控制 Windows 子会话的整个桌面。两者均无需专用配置。",
                     "enum": [
                         "Adb",
-                        "IOS",
                         "Win32",
-                        "MacOS",
                         "PlayCover",
-                        "Gamepad",
+                        "MacOS",
                         "Linux",
-                        "Custom"
+                        "Browser",
+                        "IOS",
+                        "HarmonyOS",
+                        "Gamepad",
+                        "Custom",
+                        "Win32ChildSession"
                     ]
                 },
                 "platforms": {
@@ -614,42 +618,17 @@
                     "description": "Adb 控制器的具体配置。V2 协议中 input/screencap 由 MaaFramework 自动检测，无需手动配置",
                     "additionalProperties": true
                 },
-                "ios": {
-                    "type": "object",
-                    "title": "iOS 控制器配置",
-                    "properties": {
-                        "udid": {
-                            "type": "string"
-                        },
-                        "connection": {
-                            "type": "string",
-                            "enum": ["Auto", "USB", "WiFi"]
-                        },
-                        "screencap": {
-                            "type": "string",
-                            "description": "Stream、ScreenshotService 或按 | 组合"
-                        },
-                        "config": {
-                            "type": "object",
-                            "properties": {
-                                "server_port": { "type": "integer", "minimum": 0, "maximum": 65535 },
-                                "wifi_address": { "type": "string" },
-                                "wifi_port": { "type": "integer", "minimum": 1, "maximum": 65535 },
-                                "shared_control": { "type": "boolean" },
-                                "max_bitrate": { "type": "integer", "minimum": 0, "maximum": 18446744073709551615 },
-                                "max_fps": { "type": "integer", "minimum": 0, "maximum": 240 },
-                                "hardware_decode": { "type": "boolean" }
-                            },
-                            "additionalProperties": false
-                        }
-                    },
-                    "additionalProperties": false
-                },
                 "win32": {
                     "type": "object",
                     "title": "Win32 控制器配置",
                     "description": "Win32 控制器的具体配置",
                     "properties": {
+                        "deferred_binding": {
+                            "type": "boolean",
+                            "title": "延迟绑定窗口",
+                            "description": "💡 v2.13.0 启用时跳过初始选窗，以空窗口句柄连接，由 Pipeline 的 BindTarget 选择目标。此时不能设置 class_regex 或 window_regex。",
+                            "default": false
+                        },
                         "class_regex": {
                             "type": "string",
                             "title": "窗口类名正则",
@@ -709,6 +688,27 @@
                             ]
                         }
                     },
+                    "if": {
+                        "required": ["deferred_binding"],
+                        "properties": { "deferred_binding": { "const": true } }
+                    },
+                    "then": { "properties": { "class_regex": false, "window_regex": false } },
+                    "additionalProperties": false
+                },
+                "playcover": {
+                    "type": "object",
+                    "title": "PlayCover 控制器配置",
+                    "description": "PlayCover 控制器的具体配置（仅 macOS）",
+                    "properties": {
+                        "uuid": {
+                            "type": "string",
+                            "title": "Bundle Identifier",
+                            "description": "可选。目标应用的 Bundle Identifier，不提供则使用默认 maa.playcover，仅作为控制器标识符，与被操控应用无关",
+                            "examples": [
+                                "com.hypergryph.arknights"
+                            ]
+                        }
+                    },
                     "additionalProperties": false
                 },
                 "macos": {
@@ -742,18 +742,127 @@
                     },
                     "additionalProperties": false
                 },
-                "playcover": {
+                "linux": {
                     "type": "object",
-                    "title": "PlayCover 控制器配置",
-                    "description": "PlayCover 控制器的具体配置（仅 macOS）",
+                    "title": "Linux 控制器配置",
+                    "description": "Linux 控制器的具体配置",
                     "properties": {
-                        "uuid": {
+                        "input": {
                             "type": "string",
-                            "title": "Bundle Identifier",
-                            "description": "可选。目标应用的 Bundle Identifier，不提供则使用默认 maa.playcover，仅作为控制器标识符，与被操控应用无关",
-                            "examples": [
-                                "com.hypergryph.arknights"
+                            "title": "输入控制方式",
+                            "description": "可选。Linux 控制器的输入控制方式，不提供则使用默认",
+                            "enum": [
+                                "Wlr",
+                                "UInput",
+                                "Libei"
                             ]
+                        },
+                        "screencap": {
+                            "type": "string",
+                            "title": "截图方式",
+                            "description": "可选。Linux 控制器的截图方式，不提供则使用默认。选择 Weston 时由 Client 在本机选择合成器，运行配置使用 weston_socket_path。",
+                            "enum": [
+                                "Wlr",
+                                "ExtImage",
+                                "PipeWire",
+                                "Weston"
+                            ]
+                        },
+                        "wlr_socket_path": {
+                            "type": "string",
+                            "title": "Wayland Socket 路径",
+                            "description": "可选。Wayland socket 路径（如 /run/user/1000/wayland-0）。Wlr 或 ExtImage 截图时必填。Wlr 输入时也必填，但搭配 Weston 截图时共用 Weston 的 socket。"
+                        },
+                        "pipewire_source": {
+                            "type": "string",
+                            "title": "PipeWire 截图来源",
+                            "description": "可选。PipeWire 截图的流来源。Gamescope 直接连接 gamescope 节点（node id 运行时发现）；Portal 走 xdg-desktop-portal ScreenCast。仅当 screencap 为 PipeWire 时有效",
+                            "enum": [
+                                "Gamescope",
+                                "Portal"
+                            ],
+                            "default": "Gamescope"
+                        },
+                        "use_win32_vk_code": {
+                            "type": "boolean",
+                            "title": "使用 Win32 VK 键码",
+                            "description": "可选。为 true 时按键被视为 Win32 Virtual-Key 码，内部转换为 Linux evdev 码；否则按原始 evdev 码处理。默认 false",
+                            "default": false
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "browser": {
+                    "title": "浏览器控制器配置",
+                    "oneOf": [
+                        {
+                            "type": "object",
+                            "properties": {
+                                "connection": { "const": "Attach", "default": "Attach" },
+                                "input": { "type": "string", "enum": ["Mouse", "Touch"], "default": "Mouse" },
+                                "url_regex": { "type": "string", "description": "供客户端筛选候选网页" },
+                                "title_regex": { "type": "string", "description": "供客户端筛选候选网页" }
+                            },
+                            "additionalProperties": false
+                        },
+                        {
+                            "type": "object",
+                            "properties": {
+                                "connection": { "const": "Launch" },
+                                "input": { "type": "string", "enum": ["Mouse", "Touch"], "default": "Mouse" },
+                                "url": { "type": "string", "pattern": "^https?://[^/\\s]+" },
+                                "headless": { "type": "boolean", "default": false },
+                                "width": { "type": "integer", "minimum": 1, "maximum": 16384 },
+                                "height": { "type": "integer", "minimum": 1, "maximum": 16384 }
+                            },
+                            "additionalProperties": false,
+                            "required": ["connection", "url"],
+                            "dependencies": { "width": ["height"], "height": ["width"] }
+                        },
+                        {
+                            "type": "object",
+                            "properties": {
+                                "connection": { "const": "Endpoint" },
+                                "input": { "type": "string", "enum": ["Mouse", "Touch"], "default": "Mouse" },
+                                "endpoint": {
+                                    "type": "string",
+                                    "pattern": "^(http://[^/@?#\\s]+(/(json/version)?)?|ws://[^/@?#\\s]+/devtools/browser(/[^#\\s]+)?)$"
+                                },
+                                "url_regex": { "type": "string", "description": "供客户端筛选候选网页" },
+                                "title_regex": { "type": "string", "description": "供客户端筛选候选网页" }
+                            },
+                            "additionalProperties": false,
+                            "required": ["connection"]
+                        }
+                    ]
+                },
+                "ios": {
+                    "type": "object",
+                    "title": "iOS 控制器配置",
+                    "properties": {
+                        "udid": {
+                            "type": "string"
+                        },
+                        "connection": {
+                            "type": "string",
+                            "enum": ["Auto", "USB", "WiFi"]
+                        },
+                        "screencap": {
+                            "type": "string",
+                            "description": "Stream、ScreenshotService 或按 | 组合"
+                        },
+                        "config": {
+                            "type": "object",
+                            "properties": {
+                                "server_port": { "type": "integer", "minimum": 0, "maximum": 65535 },
+                                "wifi_address": { "type": "string" },
+                                "wifi_port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+                                "shared_control": { "type": "boolean" },
+                                "max_bitrate": { "type": "integer", "minimum": 0, "maximum": 18446744073709551615 },
+                                "max_fps": { "type": "integer", "minimum": 0, "maximum": 240 },
+                                "hardware_decode": { "type": "boolean" }
+                            },
+                            "additionalProperties": false
                         }
                     },
                     "additionalProperties": false
@@ -796,55 +905,6 @@
                                 "PrintWindow",
                                 "ScreenDC"
                             ]
-                        }
-                    },
-                    "additionalProperties": false
-                },
-                "linux": {
-                    "type": "object",
-                    "title": "Linux 控制器配置",
-                    "description": "Linux 控制器的具体配置",
-                    "properties": {
-                        "input": {
-                            "type": "string",
-                            "title": "输入控制方式",
-                            "description": "可选。Linux 控制器的输入控制方式，不提供则使用默认",
-                            "enum": [
-                                "Wlr",
-                                "UInput",
-                                "Libei"
-                            ]
-                        },
-                        "screencap": {
-                            "type": "string",
-                            "title": "截图方式",
-                            "description": "可选。Linux 控制器的截图方式，不提供则使用默认",
-                            "enum": [
-                                "Wlr",
-                                "ExtImage",
-                                "PipeWire"
-                            ]
-                        },
-                        "wlr_socket_path": {
-                            "type": "string",
-                            "title": "Wayland Socket 路径",
-                            "description": "可选。Wayland socket 路径（如 /run/user/1000/wayland-0）。当 screencap 为 Wlr 或 ExtImage，或 input 为 Wlr 时必须提供"
-                        },
-                        "pipewire_source": {
-                            "type": "string",
-                            "title": "PipeWire 截图来源",
-                            "description": "可选。PipeWire 截图的流来源。Gamescope 直接连接 gamescope 节点（node id 运行时发现）；Portal 走 xdg-desktop-portal ScreenCast。仅当 screencap 为 PipeWire 时有效",
-                            "enum": [
-                                "Gamescope",
-                                "Portal"
-                            ],
-                            "default": "Gamescope"
-                        },
-                        "use_win32_vk_code": {
-                            "type": "boolean",
-                            "title": "使用 Win32 VK 键码",
-                            "description": "可选。为 true 时按键被视为 Win32 Virtual-Key 码，内部转换为 Linux evdev 码；否则按原始 evdev 码处理。默认 false",
-                            "default": false
                         }
                     },
                     "additionalProperties": false

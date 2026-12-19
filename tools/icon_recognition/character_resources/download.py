@@ -4,7 +4,7 @@ from io import BytesIO
 from pathlib import Path
 from typing import Any
 
-from download import IMAGE_ROOT_URL, DownloadJob, download_images
+from download import IMAGE_ROOT_URL, PUBLISHED_IMAGE_ROOT, DownloadJob, download_images
 from PIL import Image
 
 PORTRAIT_PREFIXES = {
@@ -35,6 +35,7 @@ def download_portraits(catalog: dict[str, dict[str, Any]], cache: Path, workers:
                     url=f"{IMAGE_ROOT_URL}/{stem}.spr.png@raw",
                     destination=cache / relative,
                     validate=validate_portrait,
+                    published=PUBLISHED_IMAGE_ROOT / "char" / relative,
                 )
             )
 
@@ -44,9 +45,12 @@ def download_portraits(catalog: dict[str, dict[str, Any]], cache: Path, workers:
     missing = {entry["iconId"] for entry in report["unpublishedIcons"]}
     for path in sorted(missing):
         print(f"警告：头像尚未发布 (404)，跳过 {path}")
+    preserved = {entry["iconId"] for entry in report["preservedIcons"]}
+    for entry in report["preservedIcons"]:
+        print(f"警告：保留已发布头像 {entry['iconId']}：{entry['error']}")
     available = [job for job in jobs if job.icon_id not in missing]
     absent = PORTRAIT_PREFIXES.keys() - {job.destination.parent.name for job in available}
     if absent:
         raise RuntimeError(f"整类头像均未找到，请检查资源路径: {sorted(absent)}")
     print(f"角色头像：可用 {len(available)}，未发布 {len(missing)}，缓存未变化 {report['skipped']}")
-    return available
+    return [job for job in available if job.icon_id not in preserved]

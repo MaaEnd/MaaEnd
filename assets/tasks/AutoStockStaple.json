@@ -166,7 +166,7 @@
                     "recognition": {
                         "param": {
                             "custom_recognition_param": {
-                                "expression": "{ReserveValleyIV}>{AutoStockCurrentStockBill}"
+                                "expression": "{ReserveValleyIV}>={AutoStockCurrentStockBill}"
                             }
                         }
                     }
@@ -1858,7 +1858,7 @@
                     "recognition": {
                         "param": {
                             "custom_recognition_param": {
-                                "expression": "{ReserveWuling}>{AutoStockCurrentStockBill}"
+                                "expression": "{ReserveWuling}>={AutoStockCurrentStockBill}"
                             }
                         }
                     }
