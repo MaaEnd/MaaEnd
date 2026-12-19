@@ -76,6 +76,188 @@
             "__ScenePrivateAnyEnterWorldSuccess"
         ]
     },
+    "__ScenePrivateMenuMissionExit": {
+        "desc": "从任务界面返回上级界面",
+        "recognition": "And",
+        "all_of": [
+            "InMenuMission",
+            "CloseButtonType1"
+        ],
+        "box_index": 1,
+        "pre_delay": 200,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "__ScenePrivateAnyEnterWorldSuccess",
+            "__ScenePrivateAnyEnterMenuListSuccess",
+            "__ScenePrivateMenuRegionalDevelopmentView2EnterMenuRegionalDevelopment"
+        ]
+    },
+    "__ScenePrivateMenuEventExit": {
+        "desc": "从活动中心返回上级界面",
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    200,
+                    60
+                ],
+                "expected": [
+                    "活动中心",
+                    "活動中心",
+                    "(?i)Event\\s*Center",
+                    "イベント",
+                    "이벤트 센터"
+                ]
+            },
+            "CloseButtonType1"
+        ],
+        "box_index": 1,
+        "pre_delay": 200,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "__ScenePrivateAnyEnterWorldSuccess",
+            "__ScenePrivateAnyEnterMenuListSuccess"
+        ]
+    },
+    "__ScenePrivateMenuValuablesExit": {
+        "desc": "从贵重品库返回上级界面",
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR", // TODO: 提取识别节点
+                "roi": [
+                    0,
+                    0,
+                    200,
+                    60
+                ],
+                "expected": [
+                    "贵重品库",
+                    "Valuables",
+                    "VALUABLES",
+                    "STASH",
+                    "貴重品倉庫",
+                    "귀중품 창고",
+                    "貴重品庫"
+                ]
+            },
+            "CloseButtonType1"
+        ],
+        "box_index": 1,
+        "pre_delay": 200,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "__ScenePrivateAnyEnterWorldSuccess",
+            "__ScenePrivateAnyEnterMenuListSuccess"
+        ]
+    },
+    "__ScenePrivateMenuOperationalManualExit": {
+        "desc": "从行动手册返回上级界面",
+        "recognition": "And",
+        "all_of": [
+            "InOperationalManual",
+            "CloseButtonType1"
+        ],
+        "box_index": 1,
+        "pre_delay": 200,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "__ScenePrivateAnyEnterWorldSuccess",
+            "__ScenePrivateAnyEnterMenuListSuccess"
+        ]
+    },
+    "__ScenePrivateMenuFriendsExit": {
+        "desc": "从好友界面返回上级界面",
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    230,
+                    60
+                ],
+                "expected": [
+                    "好友",
+                    "(?i)Friends",
+                    "フレンド",
+                    "친구"
+                ]
+            },
+            "CloseButtonType1"
+        ],
+        "box_index": 1,
+        "pre_delay": 200,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "__ScenePrivateAnyEnterWorldSuccess",
+            "__ScenePrivateAnyEnterMenuListSuccess",
+            "__ScenePrivateWorldSpaceExit"
+        ]
+    },
+    "__ScenePrivateMenuEmailExit": {
+        "desc": "从邮箱界面返回上级界面",
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    240,
+                    100
+                ],
+                "expected": [
+                    "邮箱",
+                    "信箱",
+                    "(?i)Mail",
+                    "メールボックス",
+                    "메일함"
+                ]
+            },
+            "CloseButtonType1"
+        ],
+        "box_index": 1,
+        "pre_delay": 200,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "__ScenePrivateAnyEnterWorldSuccess",
+            "__ScenePrivateAnyEnterMenuListSuccess"
+        ]
+    },
+    "__ScenePrivateMenuShopExit": {
+        "desc": "从采购中心返回上级界面",
+        "recognition": "And",
+        "all_of": [
+            "InShop",
+            "CloseButtonType1"
+        ],
+        "box_index": 1,
+        "pre_delay": 200,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "__ScenePrivateAnyEnterWorldSuccess",
+            "__ScenePrivateAnyEnterMenuListSuccess"
+        ]
+    },
     "__ScenePrivateWorldEnterMenuList": {
         "desc": "从大世界进入菜单总列表",
         "recognition": {

@@ -1,4 +1,21 @@
 {
+    "__ScenePrivateMenuRegionalDevelopmentAnyExit": {
+        "desc": "从地区建设返回上级界面",
+        "recognition": "And",
+        "all_of": [
+            "InRegionalDevelopment",
+            "CloseButtonType1"
+        ],
+        "box_index": 1,
+        "pre_delay": 200,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "__ScenePrivateAnyEnterWorldSuccess",
+            "__ScenePrivateAnyEnterMenuListSuccess"
+        ]
+    },
     "__ScenePrivateMenuRegionalDevelopmentTargetOutpostManagementLocked": {
         "desc": "据点管理菜单未解锁",
         "recognition": "And",
