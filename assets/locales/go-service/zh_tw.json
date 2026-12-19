@@ -89,6 +89,7 @@
     "essencefilter.data_version_notice.text": "當前資料日期：%s（若已更新請留意）",
     "essencefilter.ext_rule_lock.text": "🔒 擴展規則命中並鎖定：%s",
     "essencefilter.ext_rule_noop.text": "🗂️ 擴展規則命中（不操作）：%s",
+    "essencefilter.focus.error.capacity_over_limit": "⚠️辨識到基質數量 %d/%d 超過上限，已停止任務。請先確認遊戲內實際數量：確實超過上限時請分解部分基質後再執行；若實際未超過上限，可能是 OCR 辨識誤差，請重試",
     "essencefilter.focus.error.load_engine_failed": "基質篩選初始化失敗：%s",
     "essencefilter.focus.error.match_failed": "基質篩選匹配失敗：%s",
     "essencefilter.focus.error.no_match_engine": "匹配引擎未就緒，請先完成初始化",

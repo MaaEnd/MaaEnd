@@ -133,6 +133,19 @@ func (a *EssenceFilterInitAction) Run(ctx *maa.Context, arg *maa.CustomActionArg
 		return false
 	}
 
+	if opts.Mode != InitModeAfterBattle {
+		if over := checkInventoryCapacityBeforeScan(ctx, ctrl); over.overCapacity() {
+			log.Warn().
+				Str("component", "EssenceFilter").
+				Str("step", "CapacityPrecheck").
+				Int("count", over.count).
+				Int("capacity", over.capacity).
+				Msg("inventory exceeds capacity; aborting before scan")
+			reportFocusByKey(ctx, "focus.error.capacity_over_limit", over.count, over.capacity)
+			return false
+		}
+	}
+
 	st := &RunState{TaskID: arg.TaskID, Account: account}
 	st.PipelineOpts = *opts
 	st.MatchEngine = engine

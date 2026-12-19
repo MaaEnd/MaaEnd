@@ -89,6 +89,7 @@
     "essencefilter.data_version_notice.text": "現在のデータ日付: %s（更新時は要確認）",
     "essencefilter.ext_rule_lock.text": "🔒 拡張ルール一致でロック: %s",
     "essencefilter.ext_rule_noop.text": "🗂️ 拡張ルール一致（操作なし）: %s",
+    "essencefilter.focus.error.capacity_over_limit": "⚠️ 基質の数量が %d/%d で上限を超えているため、タスクを停止しました。ゲーム内の実際の数量を確認してください：実際に上限を超えている場合は基質を分解してから再実行してください。上限を超えていない場合は OCR の誤認識の可能性があるため、再試行してください",
     "essencefilter.focus.error.load_engine_failed": "EssenceFilter の初期化に失敗しました: %s",
     "essencefilter.focus.error.match_failed": "EssenceFilter マッチングに失敗しました: %s",
     "essencefilter.focus.error.no_match_engine": "マッチングエンジンが未初期化です。先に初期化してください。",

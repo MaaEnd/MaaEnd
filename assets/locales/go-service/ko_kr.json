@@ -89,6 +89,7 @@
     "essencefilter.data_version_notice.text": "현재 데이터 날짜: %s (업데이트 여부를 확인해 주세요)",
     "essencefilter.ext_rule_lock.text": "🔒 확장 규칙 적중, 잠금 처리: %s",
     "essencefilter.ext_rule_noop.text": "🗂️ 확장 규칙 적중 (동작 없음): %s",
+    "essencefilter.focus.error.capacity_over_limit": "⚠️ 기질 수량이 %d/%d로 상한을 초과하여 작업을 중지했습니다. 게임 내 실제 수량을 확인해 주세요: 실제로 상한을 초과했다면 기질을 일부 분해한 뒤 다시 실행하세요. 초과하지 않았다면 OCR 오인식일 수 있으니 다시 시도하세요",
     "essencefilter.focus.error.load_engine_failed": "기질 필터 초기화에 실패했습니다: %s",
     "essencefilter.focus.error.match_failed": "기질 필터 매칭에 실패했습니다: %s",
     "essencefilter.focus.error.no_match_engine": "매칭 엔진이 준비되지 않았습니다. 먼저 초기화해 주세요",
