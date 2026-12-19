@@ -222,5 +222,72 @@
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0
+    },
+    "IMSResetFirstScanOnce": {
+        "desc": "本次运行首次使用 IMS 扫描时重置扫描状态",
+        "recognition": "Custom",
+        "custom_recognition": "RunOnce",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "IMSResetFirstScan"
+        ]
+    },
+    "IMSResetFirstScan": {
+        "desc": "恢复 IMS 各类库存的首次扫描入口并清除完成标记",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "resource_override": true,
+                    "patch": {
+                        "SyncItemDataBegin": {
+                            "enabled": true
+                        },
+                        "SyncDepotItemDataBegin": {
+                            "enabled": true
+                        },
+                        "SyncDepotItemDataCompleted": {
+                            "enabled": false
+                        },
+                        "SyncShopItemDataBegin": {
+                            "enabled": true
+                        },
+                        "SyncShopItemDataCompleted": {
+                            "enabled": false
+                        },
+                        "SyncValuablesItemDataBegin": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [],
+        "on_error": [
+            "__IMSResetFirstScanFailed"
+        ]
+    },
+    "__IMSResetFirstScanFailed": {
+        "desc": "重置失败时允许下次进入 IMS 重新初始化",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "RunOnceReset",
+        "custom_action_param": {
+            "node": "IMSResetFirstScanOnce"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "FailedNode"
+        ]
     }
 }

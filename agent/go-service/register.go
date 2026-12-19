@@ -58,7 +58,6 @@ import (
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/taskersink/aspectratio"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/taskersink/cursormove"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/taskersink/hdrcheck"
-	"github.com/MaaXYZ/MaaEnd/agent/go-service/taskersink/imsreset"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/taskersink/processcheck"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/taskersink/taskfail"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/taskersink/windowhang"
@@ -81,9 +80,6 @@ func registerAll() {
 	taskfail.Register()
 	cursormove.Register()
 	windowhang.Register()
-
-	// Task Lifecycle Sink
-	imsreset.Register()
 
 	// General Custom
 	subtask.Register()
