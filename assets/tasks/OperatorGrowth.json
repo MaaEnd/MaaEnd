@@ -156,15 +156,17 @@
             "cases": [
                 {
                     "name": "Endministrator",
-                    "label": "$operator.Endministrator",
+                    "label": "$iconRecognition.character.name.chr_0002_endminm",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/EndministratorMale.png",
-                                        "OperatorGrowth/Operators/EndministratorFemale.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0002_endminm"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -185,14 +187,17 @@
                 },
                 {
                     "name": "Perlica",
-                    "label": "$operator.Perlica",
+                    "label": "$iconRecognition.character.name.chr_0004_pelica",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Perlica.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0004_pelica"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -213,14 +218,17 @@
                 },
                 {
                     "name": "Yvonne",
-                    "label": "$operator.Yvonne",
+                    "label": "$iconRecognition.character.name.chr_0017_yvonne",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Yvonne.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0017_yvonne"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -241,14 +249,17 @@
                 },
                 {
                     "name": "Ardelia",
-                    "label": "$operator.Ardelia",
+                    "label": "$iconRecognition.character.name.chr_0025_ardelia",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Ardelia.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0025_ardelia"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -269,14 +280,17 @@
                 },
                 {
                     "name": "Gilberta",
-                    "label": "$operator.Gilberta",
+                    "label": "$iconRecognition.character.name.chr_0013_aglina",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Gilberta.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0013_aglina"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -297,14 +311,17 @@
                 },
                 {
                     "name": "ChenQianyu",
-                    "label": "$operator.ChenQianyu",
+                    "label": "$iconRecognition.character.name.chr_0005_chen",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/ChenQianyu.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0005_chen"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -331,14 +348,17 @@
                 },
                 {
                     "name": "Wulfgard",
-                    "label": "$operator.Wulfgard",
+                    "label": "$iconRecognition.character.name.chr_0006_wolfgd",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Wulfgard.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0006_wolfgd"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -359,14 +379,17 @@
                 },
                 {
                     "name": "Antal",
-                    "label": "$operator.Antal",
+                    "label": "$iconRecognition.character.name.chr_0023_antal",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Antal.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0023_antal"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -387,14 +410,17 @@
                 },
                 {
                     "name": "Xaihi",
-                    "label": "$operator.Xaihi",
+                    "label": "$iconRecognition.character.name.chr_0011_seraph",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Xaihi.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0011_seraph"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -415,14 +441,17 @@
                 },
                 {
                     "name": "Lifeng",
-                    "label": "$operator.Lifeng",
+                    "label": "$iconRecognition.character.name.chr_0015_lifeng",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Lifeng.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0015_lifeng"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -443,14 +472,17 @@
                 },
                 {
                     "name": "Catcher",
-                    "label": "$operator.Catcher",
+                    "label": "$iconRecognition.character.name.chr_0020_meurs",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Catcher.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0020_meurs"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -471,14 +503,17 @@
                 },
                 {
                     "name": "Arclight",
-                    "label": "$operator.Arclight",
+                    "label": "$iconRecognition.character.name.chr_0007_ikut",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Arclight.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0007_ikut"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -499,14 +534,17 @@
                 },
                 {
                     "name": "Avywenna",
-                    "label": "$operator.Avywenna",
+                    "label": "$iconRecognition.character.name.chr_0012_avywen",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Avywenna.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0012_avywen"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -527,14 +565,17 @@
                 },
                 {
                     "name": "Laevatain",
-                    "label": "$operator.Laevatain",
+                    "label": "$iconRecognition.character.name.chr_0016_laevat",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Laevatain.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0016_laevat"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -555,14 +596,17 @@
                 },
                 {
                     "name": "Alesh",
-                    "label": "$operator.Alesh",
+                    "label": "$iconRecognition.character.name.chr_0024_deepfin",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Alesh.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0024_deepfin"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -583,14 +627,17 @@
                 },
                 {
                     "name": "Pogranichnik",
-                    "label": "$operator.Pogranichnik",
+                    "label": "$iconRecognition.character.name.chr_0029_pograni",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Pogranichnik.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0029_pograni"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -611,14 +658,17 @@
                 },
                 {
                     "name": "LastRite",
-                    "label": "$operator.LastRite",
+                    "label": "$iconRecognition.character.name.chr_0026_lastrite",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/LastRite.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0026_lastrite"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -639,14 +689,17 @@
                 },
                 {
                     "name": "Ember",
-                    "label": "$operator.Ember",
+                    "label": "$iconRecognition.character.name.chr_0009_azrila",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Ember.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0009_azrila"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -667,14 +720,17 @@
                 },
                 {
                     "name": "Snowshine",
-                    "label": "$operator.Snowshine",
+                    "label": "$iconRecognition.character.name.chr_0014_aurora",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Snowshine.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0014_aurora"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -695,14 +751,17 @@
                 },
                 {
                     "name": "DaPan",
-                    "label": "$operator.DaPan",
+                    "label": "$iconRecognition.character.name.chr_0018_dapan",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/DaPan.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0018_dapan"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -723,14 +782,17 @@
                 },
                 {
                     "name": "Fluorite",
-                    "label": "$operator.Fluorite",
+                    "label": "$iconRecognition.character.name.chr_0022_bounda",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Fluorite.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0022_bounda"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -751,14 +813,17 @@
                 },
                 {
                     "name": "Akekuri",
-                    "label": "$operator.Akekuri",
+                    "label": "$iconRecognition.character.name.chr_0019_karin",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Akekuri.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0019_karin"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -779,14 +844,17 @@
                 },
                 {
                     "name": "Estella",
-                    "label": "$operator.Estella",
+                    "label": "$iconRecognition.character.name.chr_0021_whiten",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Estella.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0021_whiten"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -807,14 +875,17 @@
                 },
                 {
                     "name": "Rossi",
-                    "label": "$operator.Rossi",
+                    "label": "$iconRecognition.character.name.chr_0028_wulfa",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Rossi.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0028_wulfa"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -835,14 +906,17 @@
                 },
                 {
                     "name": "Tangtang",
-                    "label": "$operator.Tangtang",
+                    "label": "$iconRecognition.character.name.chr_0027_tangtang",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Tangtang.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0027_tangtang"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -863,14 +937,17 @@
                 },
                 {
                     "name": "ZhuangFangyi",
-                    "label": "$operator.ZhuangFangyi",
+                    "label": "$iconRecognition.character.name.chr_0030_zhuangfy",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/ZhuangFangyi.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0030_zhuangfy"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -891,14 +968,17 @@
                 },
                 {
                     "name": "MiFu",
-                    "label": "$operator.MiFu",
+                    "label": "$iconRecognition.character.name.chr_0031_mifu",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/MiFu.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0031_mifu"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -919,14 +999,17 @@
                 },
                 {
                     "name": "Camille",
-                    "label": "$operator.Camille",
+                    "label": "$iconRecognition.character.name.chr_0033_camille",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Camille.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0033_camille"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -947,14 +1030,17 @@
                 },
                 {
                     "name": "Arcane",
-                    "label": "$operator.Arcane",
+                    "label": "$iconRecognition.character.name.chr_0032_lizhiyan",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Arcane.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0032_lizhiyan"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -975,14 +1061,17 @@
                 },
                 {
                     "name": "Liino",
-                    "label": "$operator.Liino",
+                    "label": "$iconRecognition.character.name.chr_0035_liino",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Liino.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0035_liino"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -1003,14 +1092,17 @@
                 },
                 {
                     "name": "Typhoeus",
-                    "label": "$operator.Typhoeus",
+                    "label": "$iconRecognition.character.name.chr_0034_typhoea",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Typhoeus.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0034_typhoea"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -1031,14 +1123,17 @@
                 },
                 {
                     "name": "Purrchena",
-                    "label": "$operator.Purrchena",
+                    "label": "$iconRecognition.character.name.chr_0038_purrche",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Purrchena.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0038_purrche"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -1059,14 +1154,17 @@
                 },
                 {
                     "name": "Si",
-                    "label": "$operator.Si",
+                    "label": "$iconRecognition.character.name.chr_0036_jsspsi",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Si.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0036_jsspsi"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -1087,14 +1185,17 @@
                 },
                 {
                     "name": "ArgentFlow",
-                    "label": "$operator.ArgentFlow",
+                    "label": "$iconRecognition.character.name.chr_0037_minghe",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/ArgentFlow.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0037_minghe"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -1115,14 +1216,17 @@
                 },
                 {
                     "name": "Kay",
-                    "label": "$operator.Kay",
+                    "label": "$iconRecognition.character.name.chr_0040_sweetpie",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Kay.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0040_sweetpie"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -1142,14 +1246,17 @@
                 },
                 {
                     "name": "Mimino",
-                    "label": "$operator.Mimino",
+                    "label": "$iconRecognition.character.name.chr_0039_mimino",
                     "pipeline_override": {
                         "OperatorGrowthTargetAvatar": {
                             "recognition": {
                                 "param": {
-                                    "template": [
-                                        "OperatorGrowth/Operators/Mimino.png"
-                                    ]
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0039_mimino"
+                                        ]
+                                    }
                                 }
                             }
                         },
