@@ -233,7 +233,10 @@ class Library:
         }
         self.frames: dict[str, Any] = collect["maps"]
         regions = read_jsonc(TELEPORT_SETTINGS_PATH)["regions"]
-        self.regions = {region["map"]: {"id": region_id, **region} for region_id, region in regions.items()}
+        # 主地图默认以地区名作为底图目录和定位区域前缀，例如 Wuling / Wuling_Base。
+        self.regions = {
+            region["map"]: {"id": region_id, "zone": region_id, **region} for region_id, region in regions.items()
+        }
         self.points = {
             point["id"]: point
             for point in collect["points"]

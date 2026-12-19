@@ -19,7 +19,7 @@ ROUTE_DIR = PROJECT_ROOT / "assets" / "resource" / "pipeline" / "AutoCollect"
 DISPATCH_PATH = ROUTE_DIR / "Dispatch.json"
 TASK_PATH = PROJECT_ROOT / "assets" / "tasks" / "AutoCollect.json"
 LOCALE_DIR = PROJECT_ROOT / "assets" / "locales" / "interface"
-SCENE_INTERFACE_DIR = PROJECT_ROOT / "assets" / "resource" / "pipeline" / "Interface"
+TELEPORT_INTERFACE_DIR = PROJECT_ROOT / "assets" / "resource" / "pipeline" / "SceneManager" / "Teleport" / "Interface"
 
 LOCALES = ("zh_cn", "zh_tw", "en_us", "ja_jp", "ko_kr")
 GENERATED_FILES = (DISPATCH_PATH, TASK_PATH, *(LOCALE_DIR / f"{locale}.json" for locale in LOCALES))
@@ -368,8 +368,8 @@ def teleport_scene(route: Route, scenes: dict[str, Any]) -> str | None:
 def stock_scenes(routes: list[Route]) -> dict[str, tuple[str, ...]]:
     """声明了存量区域的路线 -> 每片区域要打开的子区域地图入口；推不出或找不到入口时报错，不静默跳过检查。"""
     scenes: dict[str, Any] = {}
-    for path in sorted(SCENE_INTERFACE_DIR.glob("*.json")):
-        scenes.update(read_jsonc(path))
+    for path in sorted(TELEPORT_INTERFACE_DIR.glob("*.json")):
+        scenes.update({name: node for name, node in read_jsonc(path).items() if node.get("enabled", True)})
     result = {}
     for route in routes:
         if not route.stock_areas:
@@ -380,11 +380,11 @@ def stock_scenes(routes: list[Route]) -> dict[str, tuple[str, ...]]:
             scene = f"SceneEnterMap{route.region}{area.map}" if area.map else teleport
             if scene is None:
                 raise RegistryError(
-                    f"{route.id}: 起点需只执行一个传送入口，且能在 Interface/ 中找到对应的 SceneEnterMap<子区域>；"
+                    f"{route.id}: 起点需只执行一个已启用的传送入口，且能找到对应的 SceneEnterMap<子区域>；"
                     "否则为区域写 map"
                 )
             if scene not in scenes:
-                raise RegistryError(f"{route.id}: Interface/ 中没有子区域地图入口 {scene}")
+                raise RegistryError(f"{route.id}: Teleport/Interface/ 中没有已启用的子区域地图入口 {scene}")
             entries.append(scene)
         result[route.id] = tuple(entries)
     return result

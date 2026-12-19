@@ -122,8 +122,8 @@ uv run autocollect-route generate
 - 稀有路线必须有 `stock_areas`（不检查时写 `[]`），常规路线不能有；
 - `icon` 只能是 `RareCollectArea`（稀有采集物区，对应 `collect_points.json` 中 `int_doodad_core_plant_rabbithole*` 点位）或 `RareMineralArea`（稀有矿物区，对应 `int_doodad_core_spcstone*` 点位）；
 - `at` 与 `collect_points.json` 中同类区域点位相差不超过 1 px，同一条路线内不重复；
-- 写了 `map` 的区域，`assets/resource/pipeline/Interface/` 中需有 `SceneEnterMap<地区><map>`，例如 `"map": "SwordVaultDale"` 对应 `SceneEnterMapWulingSwordVaultDale`；
-- 有区域没写 `map` 时，起点 `Start` 的 `SubTask` 只执行一个传送入口，且该入口能在 `Interface/` 中找到 `SceneEnterMap<子区域>`，否则生成报错。
+- 写了 `map` 的区域，`assets/resource/pipeline/SceneManager/Teleport/Interface/` 中需有已启用的 `SceneEnterMap<地区><map>`，例如 `"map": "SwordVaultDale"` 对应 `SceneEnterMapWulingSwordVaultDale`；
+- 有区域没写 `map` 时，起点 `Start` 的 `SubTask` 只执行一个已启用的传送入口，且能在上述目录中找到该入口对应的 `SceneEnterMap<子区域>`，否则生成报错。
 
 大地图按子区域分开平移，每张子区域地图只能拖到本子区域的边界。区域默认在路线传送所在的子区域地图上查找；区域属于另一个子区域、在传送所在的地图上拖不到时，给这片区域写 `map`。例如 `WulingIgneosite2` 从清波寨传送，它的稀有矿物区却在藏剑谷，所以写 `"map": "SwordVaultDale"`。不需要 `map` 的路线照常省略。判断方法：开启检查跑一次，日志中这片区域的 `MapFind` 出现 `the map will not pan any further` 且路线照常执行时，在游戏里确认这片区域在哪张子区域地图上能完整显示，再补上 `map`。
 
