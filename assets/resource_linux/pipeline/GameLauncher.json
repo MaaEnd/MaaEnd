@@ -6,11 +6,13 @@
         "action": "DoNothing"
     },
     "GameLauncherClickStartGame": {
+        "timeout": 20000,
         "next": [
             "GameLauncherInGame",
             "GameLauncherLoginAnnouncement",
             "[JumpBack]SceneWaitBlackScreenLoadingExit"
-        ]
+        ],
+        "on_error": []
     },
     "GameLauncherInGame": {
         "desc": "已进入游戏登陆界面",

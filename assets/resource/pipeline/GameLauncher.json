@@ -239,10 +239,15 @@
         "pre_delay": 500,
         "action": "Click",
         "post_delay": 0,
+        // 启动器最小化后 PrintWindow 可能停在旧画面，pretask暂时不加入custom
+        "timeout": 5000,
         "next": [
             "GameLauncherInGame",
             "GameLauncherDriverTipIgnore",
             "GameLauncherMinimized"
+        ],
+        "on_error": [
+            "EmptyNode"
         ]
     },
     "GameLauncherDriverTipIgnore": {
