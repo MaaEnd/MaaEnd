@@ -187,12 +187,9 @@ json::object RunCase(
     catch (const std::exception& error) {
         throw std::runtime_error(path_to_utf8_string(annotated) + " (annotation): " + error.what());
     }
-    json::object item { { "image", path_to_utf8_string(relative) },
-                        { "grid_type", grid_type },
-                        { "annotated", path_to_utf8_string(annotated) },
-                        { "content_annotated", path_to_utf8_string(content_annotation) },
-                        { "detail", path_to_utf8_string(details) },
-                        { "recognition_ms", elapsed },
+    json::object item { { "image", path_to_utf8_string(relative) },      { "grid_type", grid_type },
+                        { "annotated", path_to_utf8_string(annotated) }, { "content_annotated", path_to_utf8_string(content_annotation) },
+                        { "detail", path_to_utf8_string(details) },      { "recognition_ms", elapsed },
                         { "match_count", result.matches.size() } };
     auto detail = item;
     detail["platform"] = platform;

@@ -5,8 +5,8 @@
 #include <iterator>
 #include <limits>
 #include <map>
-#include <optional>
 #include <numeric>
+#include <optional>
 #include <utility>
 
 #include "../detail/GridAnchors.h"
@@ -34,8 +34,7 @@ struct CardObservation
     double weight;
 };
 
-std::optional<item::RegularAxisFit> fit_axis(
-    const std::vector<CardObservation>& observations, bool horizontal, int length, double pitch)
+std::optional<item::RegularAxisFit> fit_axis(const std::vector<CardObservation>& observations, bool horizontal, int length, double pitch)
 {
     std::vector<LatticeObservation> points;
     for (const auto& observation : observations) {
@@ -64,10 +63,11 @@ std::vector<CardObservation> strip_observations(const cv::Mat& panel, const Layo
     for (const auto& strip : item::DetectTrustedRarityStrips(panel, layout.size.width)) {
         const auto& box = strip.box;
         if (strip.can_seed_lattice && std::abs(box.width - layout.size.width) <= kStripWidthTolerance) {
-            points.push_back({
-                { box.x + (box.width - layout.size.width) / 2, box.y + (box.height - 1) / 2 - layout.size.height - kBarGap },
-                strip.confidence,
-            });
+            points.push_back(
+                {
+                    { box.x + (box.width - layout.size.width) / 2, box.y + (box.height - 1) / 2 - layout.size.height - kBarGap },
+                    strip.confidence,
+                });
         }
     }
     return points;
@@ -142,8 +142,7 @@ struct FrameFit
 
 cv::Range frame_rows(const Layout& layout, Platform platform, double observed_pitch, int offset_y);
 
-FrameFit best_frame(
-    const std::vector<CardObservation>& observations, const Layout& layout, Platform platform, int offset_y)
+FrameFit best_frame(const std::vector<CardObservation>& observations, const Layout& layout, Platform platform, int offset_y)
 {
     FrameFit result;
     double best = 0.;
@@ -290,8 +289,7 @@ CharacterGrid visible_cells(
     constexpr double kMinimumLeftVisibility = .60;
     constexpr double kMinimumRightVisibility = .60;
     const double leading = horizontal ? kMinimumLeftVisibility : kMinimumTopVisibility;
-    const double trailing = horizontal ? kMinimumRightVisibility
-                                       : require_full_bottom ? kFullBottomVisibility : kMinimumBottomVisibility;
+    const double trailing = horizontal ? kMinimumRightVisibility : require_full_bottom ? kFullBottomVisibility : kMinimumBottomVisibility;
     const auto along_scroll = [horizontal](const cv::Rect& rect) {
         return horizontal ? cv::Rect(rect.y, rect.x, rect.height, rect.width) : rect;
     };
@@ -331,8 +329,7 @@ bool has_card_sides(const cv::Mat& gray, const cv::Rect& box, const Layout& layo
     constexpr int kSampleInset = 1;
     constexpr int kSampleStep = 4;
     constexpr double kMinimumBoundaryContrast = 18.;
-    const auto visible = (content.empty() ? cv::Range(0, gray.rows) : content & cv::Range(0, gray.rows))
-                         & cv::Range(box.y, box.br().y);
+    const auto visible = (content.empty() ? cv::Range(0, gray.rows) : content & cv::Range(0, gray.rows)) & cv::Range(box.y, box.br().y);
     if (visible.size() < box.height / 3) {
         return false;
     }
@@ -404,8 +401,7 @@ bool has_card_top(const cv::Mat& gray, const cv::Rect& box)
 
 } // namespace
 
-CharacterGrid DetectCardGrid(
-    const cv::Mat& panel, const Layout& layout, Platform platform, int offset_y, bool debug)
+CharacterGrid DetectCardGrid(const cv::Mat& panel, const Layout& layout, Platform platform, int offset_y, bool debug)
 {
     if (panel.cols < 2 || panel.rows < 2) {
         return {};

@@ -282,7 +282,9 @@ void TestCharacterAttach()
     }
     catch (const std::invalid_argument& error) {
         rejected = true;
-        Require(std::string_view(error.what()).find("does not support parameter") != std::string_view::npos, "must reject unsupported parameter");
+        Require(
+            std::string_view(error.what()).find("does not support parameter") != std::string_view::npos,
+            "must reject unsupported parameter");
     }
     Require(rejected, "character attach must only support char_ids");
 }

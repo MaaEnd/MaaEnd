@@ -135,7 +135,8 @@ std::filesystem::path save_screencap(MaaContext* context, const std::string& ste
 template <class Metadata>
 bool save_capture(MaaContext* context, cv::Size size, const Signature& signature, Metadata make_metadata)
 {
-    const auto captured = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+    const auto captured =
+        std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
     const auto stem = MAA_NS::format_now_for_filename() + "_" + kCaptureNode;
     const auto image_path = save_screencap(context, stem);
     try {
@@ -288,17 +289,18 @@ void DiagnosticCapture::submit(
                 { "node_name", node_name },
                 { "suspicious_cells", std::move(suspicious) },
                 { "result", result },
-                { "request", json::object {
-                    { "item_ids", candidates.item_ids },
-                    { "item_filters", candidates.item_filters },
-                    { "additional_item_filters", candidates.additional_item_filters },
-                    { "excluded_item_ids", candidates.excluded_item_ids },
-                    { "item_recheck_filters", candidates.item_recheck_filters },
-                    { "threshold", request.threshold },
-                    { "subpixel_threshold", request.subpixel_threshold },
-                    { "deduplicate", request.deduplicate },
-                    { "recognize_region_unavailable", request.recognize_region_unavailable },
-                } },
+                { "request",
+                  json::object {
+                      { "item_ids", candidates.item_ids },
+                      { "item_filters", candidates.item_filters },
+                      { "additional_item_filters", candidates.additional_item_filters },
+                      { "excluded_item_ids", candidates.excluded_item_ids },
+                      { "item_recheck_filters", candidates.item_recheck_filters },
+                      { "threshold", request.threshold },
+                      { "subpixel_threshold", request.subpixel_threshold },
+                      { "deduplicate", request.deduplicate },
+                      { "recognize_region_unavailable", request.recognize_region_unavailable },
+                  } },
             };
             if (result.diagnostics) {
                 metadata["diagnostics"] = *result.diagnostics;

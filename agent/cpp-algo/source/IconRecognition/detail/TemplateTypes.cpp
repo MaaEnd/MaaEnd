@@ -116,7 +116,8 @@ PreparedTemplate PrepareStandardTemplate(const TemplateRecord& record, const cv:
     return PrepareStandardTemplate(record, source, BuildLowerExtendedMask(target_size), alpha_threshold);
 }
 
-PreparedTemplate PrepareStandardTemplate(const TemplateRecord& record, const cv::Mat& source, const cv::Mat& layout_mask, int alpha_threshold)
+PreparedTemplate
+    PrepareStandardTemplate(const TemplateRecord& record, const cv::Mat& source, const cv::Mat& layout_mask, int alpha_threshold)
 {
     cv::Mat alpha;
     cv::Mat image = ResizeAndCenterBgr(source, layout_mask.size(), alpha);

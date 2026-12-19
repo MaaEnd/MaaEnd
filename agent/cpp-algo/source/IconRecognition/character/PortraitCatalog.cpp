@@ -219,7 +219,8 @@ Templates PortraitCatalog::buildTemplates(const Layout& layout) const
         }
         iconrecognition::detail::TemplateRecord record;
         record.item_id = id;
-        portraits.push_back(iconrecognition::detail::PrepareStandardTemplate(record, image, mask, iconrecognition::detail::kTemplateAlphaThreshold));
+        portraits.push_back(
+            iconrecognition::detail::PrepareStandardTemplate(record, image, mask, iconrecognition::detail::kTemplateAlphaThreshold));
     }
     if (portraits.empty()) {
         // 资源尚未下发时不能缓存空目录，后续调用仍可加载。

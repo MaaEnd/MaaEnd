@@ -412,15 +412,8 @@ CellEvaluation EvaluateCellTemplates(
     if (performance) {
         performance->active_templates_ms += ElapsedMilliseconds(active_started);
     }
-    result.ranking = RankSlot(
-        image,
-        slot,
-        result.active,
-        rarity,
-        threshold,
-        subpixel_threshold,
-        detail::GridSearchRadius(grid_scale),
-        performance);
+    result.ranking =
+        RankSlot(image, slot, result.active, rarity, threshold, subpixel_threshold, detail::GridSearchRadius(grid_scale), performance);
 
     // Transfer 已在逐格入口测量；未知值也直接复用，不能把区域不足重新解释为空格。
     result.foreground_texture = transfer_foreground_texture;

@@ -118,7 +118,10 @@ MaaBool MAA_CALL CharacterRecognitionRun(
             throw std::invalid_argument("expected an object");
         }
         const auto params = iconrecognition::detail::ApplyNodeAttach(
-            parsed->as_object(), context, node_name, iconrecognition::detail::AttachKind::Character);
+            parsed->as_object(),
+            context,
+            node_name,
+            iconrecognition::detail::AttachKind::Character);
         auto request = parse_request(params, roi);
 
         // 离线调用没有上下文；真实控制器不可识别时不猜测平台，防止误套 Win32 坐标。
@@ -158,7 +161,11 @@ MaaBool MAA_CALL CharacterRecognitionRun(
                 // 单例获取及实参构造也可能失败，诊断异常不能覆盖识别结果。
                 try {
                     iconrecognition::detail::GetDiagnosticCapture().submit(
-                        context, frame, request.roi, grid_type, result.error_code,
+                        context,
+                        frame,
+                        request.roi,
+                        grid_type,
+                        result.error_code,
                         json::object {
                             { "controller_type", type },
                             { "task_id", std::to_string(task_id) },
@@ -179,10 +186,11 @@ MaaBool MAA_CALL CharacterRecognitionRun(
         json::array filtered;
         for (const auto& match : result.matches) {
             const auto box = iconrecognition::RectToJson(match.cell_box);
-            filtered.emplace_back(json::object {
-                { "box", box },
-                { "detail", match.toJson() },
-            });
+            filtered.emplace_back(
+                json::object {
+                    { "box", box },
+                    { "detail", match.toJson() },
+                });
         }
         if (!write_detail(out_detail, json::object { { "$filtered", std::move(filtered) } })) {
             return MAA_FALSE;

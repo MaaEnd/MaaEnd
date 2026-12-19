@@ -146,9 +146,12 @@ Result CharacterRecognizer::recognizeOriginal(const cv::Mat& source, const Reque
         perf->cell_count = grid.cells.size();
         json::array cells;
         for (const auto& cell : grid.cells) {
-            cells.emplace_back(json::object {
-                { "row", cell.row }, { "column", cell.column }, { "box", iconrecognition::RectToJson(cell.cell_box + viewport.tl()) },
-            });
+            cells.emplace_back(
+                json::object {
+                    { "row", cell.row },
+                    { "column", cell.column },
+                    { "box", iconrecognition::RectToJson(cell.cell_box + viewport.tl()) },
+                });
         }
         json::array anchors;
         for (const auto& anchor : grid.anchors) {
@@ -161,7 +164,8 @@ Result CharacterRecognizer::recognizeOriginal(const cv::Mat& source, const Reque
         result.grid_diagnostics = {
             { "candidate_rows", std::move(candidate_rows) },
             { "anchors", std::move(anchors) },
-            { "search_box", iconrecognition::RectToJson(viewport) }, { "cells", std::move(cells) },
+            { "search_box", iconrecognition::RectToJson(viewport) },
+            { "cells", std::move(cells) },
         };
         if (switcher || !visible.empty()) {
             result.grid_diagnostics["content_box"] = iconrecognition::RectToJson(content_bounds);

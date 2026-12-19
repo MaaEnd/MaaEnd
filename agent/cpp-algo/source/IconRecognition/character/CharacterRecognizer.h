@@ -71,6 +71,7 @@ struct Match
     CharacterInfo info {};
 
     std::string nameKey() const { return "iconRecognition.character.name." + char_id; }
+
     json::object toJson() const;
 };
 

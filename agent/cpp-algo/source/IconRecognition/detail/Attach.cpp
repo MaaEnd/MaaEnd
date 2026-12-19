@@ -31,7 +31,7 @@ constexpr std::string_view recognition_name(AttachKind kind)
 bool supports_parameter(AttachKind kind, std::string_view parameter)
 {
     return kind == AttachKind::Character ? parameter == "char_ids"
-                                        : std::ranges::find(kArrayParameters, parameter) != kArrayParameters.end();
+                                         : std::ranges::find(kArrayParameters, parameter) != kArrayParameters.end();
 }
 
 } // namespace
