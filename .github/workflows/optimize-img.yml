@@ -19,8 +19,8 @@ jobs:
     # Only run on main repo, skip bot commits to prevent infinite loops
     if: >-
       ${{ github.repository_owner == 'MaaEnd' &&
-          github.actor != 'github-actions[bot]' &&
-          github.triggering_actor != 'github-actions[bot]' }}
+          github.actor != 'maaendbotapp[bot]' &&
+          github.triggering_actor != 'maaendbotapp[bot]' }}
     runs-on: ubuntu-latest
     steps:
       - name: Generate MaaEndBot GitHub App token
@@ -53,7 +53,7 @@ jobs:
           uv run tools/optimize_templates/optimize_templates.py
 
       - name: Commit and push changes
-        uses: actions-js/push@master
+        uses: actions-js/push@968f4695ca558093eadb24ad83cc5891f47e0cdc
         with:
           author_name: "maaendbotapp[bot]"
           author_email: "305547419+maaendbotapp[bot]@users.noreply.github.com"

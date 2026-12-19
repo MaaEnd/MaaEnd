@@ -55,7 +55,7 @@ jobs:
             xargs -0 -r clang-format-21 -i
 
       - name: Commit and push changes
-        uses: actions-js/push@master
+        uses: actions-js/push@968f4695ca558093eadb24ad83cc5891f47e0cdc
         with:
           author_name: "maaendbotapp[bot]"
           author_email: "305547419+maaendbotapp[bot]@users.noreply.github.com"

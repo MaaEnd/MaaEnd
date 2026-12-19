@@ -6,7 +6,6 @@ on:
       - "v2"
     paths:
       - ".github/workflows/test.yml"
-      - "tools/validate_schema.py"
       - "tools/check_maautils_sync.py"
       - "tools/maadeps-download.py"
       - "pyproject.toml"
@@ -23,7 +22,6 @@ on:
       - "v2"
     paths:
       - ".github/workflows/test.yml"
-      - "tools/validate_schema.py"
       - "tools/check_maautils_sync.py"
       - "tools/maadeps-download.py"
       - "pyproject.toml"
@@ -84,7 +82,15 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MAAFW_VERSION: ${{ steps.maafw.outputs.release }}
-        run: uv run tools/check_maautils_sync.py --maafw-ref "$MAAFW_VERSION"
+        # exit 4 是脚本定义的 unknown（瞬时故障重试耗尽），按契约只告警不拦截
+        run: |
+          rc=0
+          uv run tools/check_maautils_sync.py --maafw-ref "$MAAFW_VERSION" || rc=$?
+          if [ "$rc" -eq 4 ]; then
+            echo "::warning::check_maautils_sync status unknown (transient), not blocking per script contract"
+            exit 0
+          fi
+          exit "$rc"
 
       - name: Download MaaFramework SDK
         uses: robinraju/release-downloader@v1
