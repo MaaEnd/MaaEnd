@@ -1358,6 +1358,96 @@
             "ReceptionRoomReceiveExit"
         ]
     },
+    "ReceptionRoomReceiveCluesOne": {
+        "desc": "[会客室·线索] 限量接收：识别线索名后点击该线索卡片，接收一张线索",
+        "enabled": false,
+        "max_hit": 1,
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    855,
+                    105,
+                    415,
+                    500
+                ],
+                // 卡片标题：简中「XX的线索」、繁中「XX的線索」、英文「Clue: XX」、日文「XX」（如 静語伝道会）；
+                // 整词匹配之后另列势力名本身，覆盖标题换行或 OCR 只取到名称的情况。
+                "expected": [
+                    "联盟工团的线索",
+                    "聯盟工團的線索",
+                    "(?i)Clue\\s*:\\s*UWST",
+                    "工業団連盟",
+                    "环塔商会的线索",
+                    "環塔商會的線索",
+                    "(?i)Clue\\s*:\\s*TGCC",
+                    "環タロ商会",
+                    "宏山科学院的线索",
+                    "宏山科學院的線索",
+                    "(?i)Clue\\s*:\\s*HAS",
+                    "宏山科学院",
+                    "铁誓军的线索",
+                    "鐵誓軍的線索",
+                    "(?i)Clue\\s*:\\s*Order\\s*of\\s*Steel\\s*Oath",
+                    "鉄誓軍",
+                    "铁誓军",
+                    "鐵誓軍",
+                    "(?i)Order\\s*of\\s*Steel\\s*Oath",
+                    "寂语修会的线索",
+                    "寂語修會的線索",
+                    "(?i)Clue\\s*:\\s*Cabal\\s*of\\s*Tranquility",
+                    "静語伝道会",
+                    "寂语修会",
+                    "寂語修會",
+                    "(?i)Cabal\\s*of\\s*Tranquility",
+                    "塞什卡的线索",
+                    "塞什卡的線索",
+                    "(?i)Clue\\s*:\\s*Se\\s*š'\\s*qa",
+                    "セシュカ",
+                    "众生长地的线索",
+                    "眾生長地的線索",
+                    "(?i)Clue\\s*:\\s*Hannabit\\s*Circuit",
+                    "衆生長地",
+                    "众生长地",
+                    "眾生長地",
+                    "(?i)Hannabit\\s*Circuit",
+                    "(?i)UWST",
+                    "(?i)TGCC",
+                    "(?i)HAS",
+                    "(?i)Se[sš]?'?qa"
+                ]
+            }
+        },
+        "pre_wait_freezes": {
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ReceptionRoomReceiveCluesOpen"
+        ]
+    },
     "ReceptionRoomReceiveExit": {
         "desc": "[会客室·线索] 关闭接收线索界面",
         "recognition": "And",

@@ -18,7 +18,6 @@
                 {
                     "name": "DijiangRewards",
                     "option": {
-                        "StageTaskSetting": "Yes",
                         "ClueSetting": "Yes",
                         "FastCollectClue": "No"
                     }
