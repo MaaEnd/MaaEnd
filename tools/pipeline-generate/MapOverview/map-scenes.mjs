@@ -20,20 +20,19 @@ const LINK_LABEL_OFFSET = [
 const NO_DELAY = {pre_delay: 0, post_delay: 0, rate_limit: 0};
 
 export function mapNamePatterns(names, prefix = "^") {
-    return [
-        ...new Set(
-            Object.entries(names).map(
-                ([
-                    locale,
-                    name,
-                ]) => {
-                    const literal = name.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&");
-                    const text = locale === "en_us" ? literal.replace(/ +/g, "\\s*") : literal;
-                    return `${locale === "en_us" ? "(?i)" : ""}${prefix}${text}\\s*$`;
-                },
-            ),
-        ),
-    ];
+    const patterns = new Set();
+    for (const [
+        locale,
+        name,
+    ] of Object.entries(names)) {
+        let text = name.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&");
+        const english = locale === "en_us";
+        if (english) {
+            text = text.replace(/\s+/g, "\\s*").replace(/['’]/g, ".?");
+        }
+        patterns.add(`${english ? "(?i)" : ""}${prefix}${text}\\s*$`);
+    }
+    return [...patterns];
 }
 
 function overviewTab(regionKey, state) {

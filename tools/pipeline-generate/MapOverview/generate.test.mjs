@@ -4,7 +4,7 @@ import {test} from "node:test";
 import {overviewLevels} from "../SceneTeleport/map-levels.mjs";
 import {shipMapPosition} from "../SceneTeleport/model.mjs";
 import {buildOverviewClicks, extractClicks, nodeName, successName} from "./generate.mjs";
-import {buildMapScenes} from "./map-scenes.mjs";
+import {buildMapScenes, mapNamePatterns} from "./map-scenes.mjs";
 
 function sourceFixture() {
     return {
@@ -188,12 +188,43 @@ test("按总览坐标、地图底图和关卡名称生成已接入的地图节�
     assert.equal(generated[nodeName("region02", "map02_lv099")], undefined);
     const {interfaces, scenes} = buildMapScenes(levels);
     assert.deepEqual(scenes[confirm].all_of, ["InMapWulingOldDam"]);
+    // 英文长标题（如 Valley IV / Originium Science Park）在 250 像素处会被截断。
+    assert.deepEqual(
+        interfaces.InMapWulingOldDam.all_of[1].roi,
+        [
+            0,
+            0,
+            420,
+            60,
+        ],
+    );
     const title = new RegExp(interfaces.InMapWulingOldDam.all_of[1].expected[0]);
     assert.match("武陵 旧水坝  ", title);
     assert.doesNotMatch("旧水坝内部", title);
     assert.ok(interfaces.SceneEnterMapWulingOldDam.next.includes("__ScenePrivateMapAnyEnterMapWulingOldDam"));
     assert.equal(scenes.__ScenePrivateMapOverviewEnterMapWulingOldDam.next.at(-1), damClick);
     assert.deepEqual(scenes.__ScenePrivateMapWulingOldDamEnterWorldAnchorWithPick.all_of, ["InMapWulingOldDam"]);
+});
+
+test("英文地图标题允许漏识别撇号，但不能匹配其他地图的后缀", () => {
+    const [pattern] = mapNamePatterns({en_us: "Si's Painting"}, "^.*");
+    assert.ok(pattern.startsWith("(?i)"));
+    const title = new RegExp(pattern.slice(4), "i");
+    assert.match("Wuling / Si's Painting", title);
+    assert.match("Wuling / SISPAINTING", title);
+    assert.doesNotMatch("Wuling / Sis Painting Interiors", title);
+});
+
+test("两个已登记关卡不能覆盖同名地图入口", () => {
+    const {clicks, anchors, cores} = mapsFixture();
+    const config = {
+        ...settings,
+        levels: {
+            map02_lv011: {region: "Wuling", sub_region: "OldDam"},
+            indie_dg016: {region: "Wuling", sub_region: "OldDam", map: "indie_dg016"},
+        },
+    };
+    assert.throws(() => overviewLevels(clicks, anchors, cores, config), /WulingOldDam/);
 });
 
 test("旧水坝和遂明都使用同一条总览坐标流程", () => {
@@ -217,8 +248,8 @@ test("关卡配置的 title_replace 会写到标题识别节点上", () => {
                 title_replace: [
                     [
                         "日",
-                        "旧"
-                    ]
+                        "旧",
+                    ],
                 ],
             },
         },
@@ -228,7 +259,7 @@ test("关卡配置的 title_replace 会写到标题识别节点上", () => {
     assert.deepEqual(interfaces.InMapWulingOldDam.all_of[1].replace, [
         [
             "日",
-            "旧"
+            "旧",
         ],
     ]);
     assert.equal(interfaces.InMapWulingSuiming.all_of[1].replace, undefined);

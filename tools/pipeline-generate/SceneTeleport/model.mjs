@@ -73,15 +73,7 @@ function directionFrom(center, anchor) {
 
 /** 同一关卡的同名传送点先按相对中心的方位加后缀，再按标记 ID 给同方位的点编号。 */
 export function disambiguatedNames(levelAnchors, nameOf, directions) {
-    const groups = new Map();
-    for (const anchor of levelAnchors) {
-        const name = nameOf(anchor);
-        groups.set(name, [
-            ...(groups.get(name) ?? []),
-            anchor,
-        ]);
-    }
-
+    const groups = Map.groupBy(levelAnchors, nameOf);
     const names = new Map();
     for (const [
         name,
@@ -95,14 +87,8 @@ export function disambiguatedNames(levelAnchors, nameOf, directions) {
             u: group.reduce((sum, anchor) => sum + anchor.u, 0) / group.length,
             v: group.reduce((sum, anchor) => sum + anchor.v, 0) / group.length,
         };
-        const byDirection = new Map();
-        for (const anchor of [...group].sort((a, b) => Number(a.id) - Number(b.id))) {
-            const direction = directionFrom(center, anchor);
-            byDirection.set(direction, [
-                ...(byDirection.get(direction) ?? []),
-                anchor,
-            ]);
-        }
+        group.sort((a, b) => Number(a.id) - Number(b.id));
+        const byDirection = Map.groupBy(group, (anchor) => directionFrom(center, anchor));
         for (const [
             direction,
             members,
@@ -186,93 +172,69 @@ function campTodo(overview, region, links, point) {
     return undefined;
 }
 
-/** 已登记的协议传送点与入口名，供需要选择起点的任务使用。 */
-export function registeredAnchors() {
+// 地图传送和基质刷取必须使用同一份登记与楼层判断，不能让下游选中已禁用或已迁移的点。
+function configuredAnchors() {
     const data = readTeleportAnchors();
     const config = readAnchorsConfig();
     const overview = readMapOverview();
     const {links} = readTeleportExtras();
-    const anchorsById = new Map(
-        data.anchors.map((anchor) => [
-            anchor.id,
-            anchor,
-        ]),
-    );
-    const registered = [];
-    for (const [
-        levelId,
-        levelConfig,
-    ] of Object.entries(config.levels)) {
-        for (const [
-            name,
-            id,
-        ] of Object.entries(levelConfig.anchors)) {
-            const anchor = anchorsById.get(id);
-            if (!anchor) {
-                throw new Error(
-                    `[SceneTeleport] 协议传送点 ${id}（${levelId}）已不在数据里，请从 anchors.json 移除并处理引用它的节点`,
-                );
-            }
-            if (!campTodo(overview, config.regions[levelConfig.region], links, anchor)) {
-                registered.push({...anchor, entry: entryNode(levelConfig, name)});
-            }
-        }
-    }
-    return registered;
-}
-
-export function buildTeleportAnchors() {
-    const data = readTeleportAnchors();
-    const config = readAnchorsConfig();
-    const overview = readMapOverview();
-    const {links} = readTeleportExtras();
-    const anchorsById = new Map(
-        data.anchors.map((anchor) => [
-            anchor.id,
-            anchor,
-        ]),
-    );
-
+    const byLevel = Map.groupBy(data.anchors, (anchor) => anchor.level);
     const entries = [];
     for (const [
         levelId,
         levelConfig,
     ] of Object.entries(config.levels)) {
+        const registered = Object.entries(levelConfig.anchors);
+        if (!registered.length) continue;
         const region = config.regions[levelConfig.region];
         const map = levelConfig.map ?? region.map;
         const zone = mapZone(data.maps, map);
-        const levelAnchors = data.anchors.filter((anchor) => anchor.level === levelId);
-        if (levelAnchors.length === 0 && Object.keys(levelConfig.anchors).length === 0) continue;
-        if (!zone) throw new Error(`[SceneTeleport] 关卡 ${levelId} 的底图 ${map} 无法用于地图识别`);
-        const levelName = data.levels[levelId].names.zh_cn;
+        const levelName = data.levels[levelId]?.names?.zh_cn;
+        if (!zone || !levelName) throw new Error(`[SceneTeleport] 关卡 ${levelId} 缺少名称或可用的底图 ${map}`);
+
+        const points = byLevel.get(levelId) ?? [];
+        const byId = new Map(
+            points.map((point) => [
+                point.id,
+                point,
+            ]),
+        );
         const areaNames = disambiguatedNames(
-            levelAnchors,
-            (anchor) => anchor.area_names?.zh_cn || TP_POINT_NAMES.zh_cn,
+            points,
+            (point) => point.area_names?.zh_cn || TP_POINT_NAMES.zh_cn,
             ZH_DIRECTIONS,
         );
         for (const [
             name,
             id,
-        ] of Object.entries(levelConfig.anchors)) {
-            const anchor = anchorsById.get(id);
-            if (!anchor || anchor.level !== levelId || anchor.map !== map) {
-                throw new Error(
-                    `[SceneTeleport] 协议传送点 ${id}（${levelId}）已不在数据里，请从 anchors.json 移除并处理引用它的节点`,
-                );
+        ] of registered) {
+            const point = byId.get(id);
+            if (!point || point.map !== map || !Number.isFinite(point.u) || !Number.isFinite(point.v)) {
+                throw new Error(`[SceneTeleport] 请核对协议传送点 ${id} 的关卡 ${levelId}、底图 ${map} 和坐标`);
             }
-            entries.push(
-                teleportEntry(levelConfig, {
-                    point: anchor,
-                    name,
-                    levelName,
-                    areaName: areaNames.get(id),
-                    zone,
-                    todo: campTodo(overview, region, links, anchor),
-                }),
-            );
+            entries.push({
+                levelConfig,
+                point,
+                name,
+                levelName,
+                areaName: areaNames.get(id),
+                zone,
+                todo: campTodo(overview, region, links, point),
+            });
         }
     }
     return entries;
+}
+
+/** 已启用的协议传送点与入口名，供需要选择起点的任务使用。 */
+export function registeredAnchors() {
+    return configuredAnchors()
+        .filter(({todo}) => !todo)
+        .map(({point, levelConfig, name}) => ({...point, entry: entryNode(levelConfig, name)}));
+}
+
+export function buildTeleportAnchors() {
+    return configuredAnchors().map((entry) => teleportEntry(entry.levelConfig, entry));
 }
 
 export function buildTeleportCores() {

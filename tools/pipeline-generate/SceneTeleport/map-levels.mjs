@@ -9,7 +9,9 @@ function titleReplaceOf(levelId, known) {
     }
     for (const pair of pairs) {
         if (!Array.isArray(pair) || pair.length !== 2 || pair.some((text) => typeof text !== "string" || !text)) {
-            throw new Error(`[SceneTeleport] ${levelId} 的 title_replace 每项必须是两个非空字符串: ${JSON.stringify(pair)}`);
+            throw new Error(
+                `[SceneTeleport] ${levelId} 的 title_replace 每项必须是两个非空字符串: ${JSON.stringify(pair)}`,
+            );
         }
     }
     return pairs;
@@ -28,7 +30,7 @@ export function overviewLevels(overview, anchors, cores, config, links = []) {
             point.map,
         ]),
     );
-    const reserved = new Set(Object.values(config.levels).map(({region, sub_region}) => `${region}${sub_region}`));
+    const prefixes = new Map();
     const result = new Map();
 
     function add(levelId, regionKey, parent, link) {
@@ -46,10 +48,11 @@ export function overviewLevels(overview, anchors, cores, config, links = []) {
         }
         const subRegion = known?.sub_region ?? toPascalCase(names.en_us);
         const prefix = `${regionKey}${subRegion}`;
-        if (!known && (!subRegion || reserved.has(prefix))) {
-            throw new Error(`[SceneTeleport] ${levelId} 无法从 ${names.en_us} 得到唯一的入口名`);
+        if (!subRegion) throw new Error(`[SceneTeleport] ${levelId} 无法从 ${names.en_us} 得到入口名`);
+        if (prefixes.has(prefix)) {
+            throw new Error(`[SceneTeleport] 关卡 ${prefixes.get(prefix)} 和 ${levelId} 的地图入口重名：${prefix}`);
         }
-        reserved.add(prefix);
+        prefixes.set(prefix, levelId);
         const level = known ?? {
             region: regionKey,
             sub_region: subRegion,
