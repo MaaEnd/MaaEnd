@@ -23,6 +23,24 @@
         "action": "Swipe",
         "post_delay": 0
     },
+    "__AutoCtrlClickCtrlKeyDownAction": {
+        "desc": "ADB 端不使用 Ctrl 键",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0
+    },
+    "__AutoCtrlClickCtrlKeyUpAction": {
+        "desc": "ADB 端不使用 Ctrl 键",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0
+    },
+    "__AutoCtrlClickMouseClickAction": {
+        "desc": "ADB 端不使用鼠标点击，改由 ItemTransfer 的触摸节点完成转移",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0
+    },
     "__AutoSwipeClickHoverAction": {
         "desc": "触控直接点击，不悬停移动",
         "pre_delay": 0,

@@ -9,6 +9,7 @@
                 "backpack"
             ],
             "controller": [
+                "ADB",
                 "CloudWeb",
                 "Linux-Gamescope",
                 "Linux-ScreenCast",
@@ -20,7 +21,6 @@
                 "TransferAll",
                 "EnableReturnTransfer",
                 "OriginRegion",
-                "DestinationRegion",
                 "ItemTransferStashBackpackWhenBothFull",
                 "ItemTransferStashBackpack"
             ]
@@ -28289,10 +28289,10 @@
                 {
                     "name": "ValleyIV",
                     "label": "$global.region.ValleyIV",
+                    "option": [
+                        "DestinationRegionWuling"
+                    ],
                     "pipeline_override": {
-                        "ItemTransferSkipSameRegionValleyIV": {
-                            "enabled": true
-                        },
                         "ItemTransferClickOrigin": {
                             "expected": [
                                 "四号谷地",
@@ -28326,10 +28326,10 @@
                 {
                     "name": "Wuling",
                     "label": "$global.region.Wuling",
+                    "option": [
+                        "DestinationRegionValleyIV"
+                    ],
                     "pipeline_override": {
-                        "ItemTransferSkipSameRegionWuling": {
-                            "enabled": true
-                        },
                         "ItemTransferClickOrigin": {
                             "expected": [
                                 "武陵",
@@ -28359,7 +28359,7 @@
             ],
             "default_case": "ValleyIV"
         },
-        "DestinationRegion": {
+        "DestinationRegionValleyIV": {
             "type": "select",
             "label": "$option.ItemTransferDestinationRegion.label",
             "description": "$option.ItemTransferDestinationRegion.description",
@@ -28368,9 +28368,6 @@
                     "name": "ValleyIV",
                     "label": "$global.region.ValleyIV",
                     "pipeline_override": {
-                        "ItemTransferSkipSameRegionWuling": {
-                            "enabled": false
-                        },
                         "ItemTransferClickDestination": {
                             "expected": [
                                 "四号谷地",
@@ -28386,14 +28383,19 @@
                             ]
                         }
                     }
-                },
+                }
+            ],
+            "default_case": "ValleyIV"
+        },
+        "DestinationRegionWuling": {
+            "type": "select",
+            "label": "$option.ItemTransferDestinationRegion.label",
+            "description": "$option.ItemTransferDestinationRegion.description",
+            "cases": [
                 {
                     "name": "Wuling",
                     "label": "$global.region.Wuling",
                     "pipeline_override": {
-                        "ItemTransferSkipSameRegionValleyIV": {
-                            "enabled": false
-                        },
                         "ItemTransferClickDestination": {
                             "expected": [
                                 "武陵",
