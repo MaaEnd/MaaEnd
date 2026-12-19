@@ -73,7 +73,6 @@ struct MoveJumpInfo
     double dash = 0.0;
     double run_speed = 0.0;
     double sprint_speed = 0.0;
-    double max_drift = 0.0;
     double late_slack = 0.0;
     bool step_up = false;
     double air_s = 0.0;

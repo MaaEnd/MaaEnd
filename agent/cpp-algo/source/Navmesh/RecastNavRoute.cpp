@@ -15,7 +15,6 @@
 #include <functional>
 #include <limits>
 #include <map>
-#include <numbers>
 #include <numeric>
 #include <optional>
 #include <queue>
@@ -5901,30 +5900,6 @@ RecastPlanResult plan_in_zone(RecastNavEngine* engine, const PlanScope& scope, c
     }
 }
 
-constexpr double kRunUpLeadInS = 0.6; // 起跳前要顺着起跳方向的跑步时长
-constexpr double kMaxRunUpTurnDeg = 30.0;
-
-double sharpest_run_up_turn(const RecastPlanResult& plan)
-{
-    double sharpest = 0.0;
-    for (const MoveJumpRide& jump : plan.move_jumps) {
-        const double bx = jump.land_rim.x - jump.take_rim.x;
-        const double by = jump.land_rim.y - jump.take_rim.y;
-        double lead_in = jump.takeoff.run_speed_px_s * kRunUpLeadInS;
-        for (size_t k = jump.index; k >= 2 && lead_in > 0.0; --k) {
-            const double ax = plan.points[k - 1].x - plan.points[k - 2].x;
-            const double ay = plan.points[k - 1].y - plan.points[k - 2].y;
-            const double turn = std::abs(std::atan2(ax * by - ay * bx, ax * bx + ay * by)) * 180.0 / std::numbers::pi;
-            sharpest = std::max(sharpest, turn);
-            lead_in -= std::hypot(ax, ay);
-        }
-        if (lead_in > 0.0) {
-            sharpest = 180.0;
-        }
-    }
-    return sharpest;
-}
-
 } // namespace
 
 bool FallClear(FallGate* gate, int64_t a, int64_t b, float ha, float hb)
@@ -6005,12 +5980,7 @@ RecastPlanResult PlanRecastRoute(
         RecastPlanResult walked = plan_in_zone(engine, scope, request);
         const bool walkable = walked.ok && worst_snap(walked) <= worst_snap(res) + kArriveSnapPx;
         const bool shorter = !walkable || res.length < walked.length;
-        const double turn = sharpest_run_up_turn(res);
-        const bool sharp = walkable && turn > kMaxRunUpTurnDeg;
-        if (shorter && sharp) {
-            LogInfo << "Running jump plan dropped: a run-up turns in too sharply." << VAR(turn) << VAR(res.length) << VAR(walked.length);
-        }
-        if (!shorter || sharp) {
+        if (!shorter) {
             res = std::move(walked);
         }
     }

@@ -35,13 +35,32 @@ bool airborne(const MoveJumpState& state)
     return state.fired && !state.landing_checked;
 }
 
-bool in_run_up(const Navigator& nav)
+bool near_takeoff(const MoveJumpInfo& jump, const NaviPosition& position)
 {
-    if (!HasCurrentWaypoint(*nav.session)) {
-        return false;
+    const double trigger = jump.run_lead ? *jump.run_lead : *jump.sprint_lead + jump.dash;
+    const double speed = jump.run_lead ? jump.run_speed : jump.sprint_speed;
+    const double reach = trigger + speed * kMoveJumpPursuitMs / 1000.0;
+    return std::hypot(jump.take_rim[0] - position.x, jump.take_rim[1] - position.y) <= reach;
+}
+
+const MoveJumpInfo* active_jump(const Navigator& nav)
+{
+    if (!HasCurrentWaypoint(*nav.session) || airborne(nav.runtime_state.move_jump)) {
+        return nullptr;
     }
-    const std::optional<MoveJumpInfo>& jump = CurrentWaypoint(*nav.session).move_jump;
-    return jump && !fired(nav.runtime_state.move_jump, *jump);
+    const Session& session = *nav.session;
+    const std::optional<MoveJumpInfo>& current = CurrentWaypoint(session).move_jump;
+    if (current && !fired(nav.runtime_state.move_jump, *current)) {
+        return &*current;
+    }
+    if (session.current_node_idx + 1 >= session.current_path.size()) {
+        return nullptr;
+    }
+    const std::optional<MoveJumpInfo>& next = session.current_path[session.current_node_idx + 1].move_jump;
+    if (next && !fired(nav.runtime_state.move_jump, *next) && near_takeoff(*next, *nav.position)) {
+        return &*next;
+    }
+    return nullptr;
 }
 
 double distance_short_of(const MoveJumpInfo& jump, const std::array<double, 2>& point, const NaviPosition& position)
@@ -49,6 +68,12 @@ double distance_short_of(const MoveJumpInfo& jump, const std::array<double, 2>& 
     const double dx = jump.land_rim[0] - jump.take_rim[0];
     const double dy = jump.land_rim[1] - jump.take_rim[1];
     return ((point[0] - position.x) * dx + (point[1] - position.y) * dy) / std::hypot(dx, dy);
+}
+
+double flight_short_of_take(const MoveJumpInfo& jump, const NaviPosition& position)
+{
+    const double gap = std::hypot(jump.land_rim[0] - jump.take_rim[0], jump.land_rim[1] - jump.take_rim[1]);
+    return std::hypot(jump.land_rim[0] - position.x, jump.land_rim[1] - position.y) - gap;
 }
 
 double drift_from_line(const MoveJumpInfo& jump, const NaviPosition& position)
@@ -122,10 +147,10 @@ TickStep run_up(Navigator* nav, const NavigateTick& tick, const MoveJumpInfo& ju
     const double speed = motion.sprint_active ? jump.sprint_speed : jump.run_speed;
     const double dash_lead = dash ? jump.dash : 0.0;
     const double trigger = sprint ? *jump.sprint_lead + dash_lead : *jump.run_lead;
-    const double distance = distance_short_of(jump, jump.take_rim, *nav->position);
+    const double distance = flight_short_of_take(jump, *nav->position);
     const double distance_now = distance - speed * static_cast<double>(tick.fix.fix_age_ms + kMoveJumpInputDelayMs) / 1000.0;
     const double wait_ms = (distance_now - trigger) / speed * 1000.0;
-    if (wait_ms > kMoveJumpCommitLeadMs) {
+    if (wait_ms > kMoveJumpCommitLeadMs || !motion.is_moving_forward) {
         return TickStep::Next;
     }
 
@@ -134,15 +159,14 @@ TickStep run_up(Navigator* nav, const NavigateTick& tick, const MoveJumpInfo& ju
     const bool dash_ready = !dash || dash_ready_at(motion, tick.now, wait_ms);
     const double late_ms = jump.late_slack / speed * 1000.0;
     const double next_tick_ms = static_cast<double>(std::max<int64_t>(tick.gap_ms, kTargetTickMs));
-    const bool can_fire = motion.is_moving_forward && (sprint || !motion.sprint_active) && dash_ready && wait_ms >= -late_ms;
-    const bool on_line = heading_error <= kMoveJumpMaxHeadingErrorDeg && std::abs(drift) <= jump.max_drift;
-    if (can_fire && !on_line && wait_ms - next_tick_ms >= -late_ms) {
+    const bool can_fire = (sprint || !motion.sprint_active) && dash_ready && wait_ms >= -late_ms;
+    const bool aimed = heading_error <= kMoveJumpMaxHeadingErrorDeg;
+    if (can_fire && !aimed && wait_ms - next_tick_ms >= -late_ms) {
         return TickStep::Next;
     }
-    if (!can_fire || !on_line) {
-        LogWarn << "Running jump called off before takeoff." << VAR(sprint) << VAR(motion.is_moving_forward) << VAR(motion.sprint_active)
-                << VAR(heading_error) << VAR(drift) << VAR(jump.max_drift) << VAR(dash_ready) << VAR(wait_ms) << VAR(late_ms)
-                << VAR(distance) << VAR(trigger) << VAR(jump.take_rim);
+    if (!can_fire || !aimed) {
+        LogWarn << "Running jump called off before takeoff." << VAR(sprint) << VAR(motion.sprint_active) << VAR(heading_error) << VAR(drift)
+                << VAR(dash_ready) << VAR(wait_ms) << VAR(late_ms) << VAR(distance) << VAR(trigger) << VAR(jump.take_rim);
         HoldPosition(nav->motion_controller);
         return EndTickWith(AbandonMoveJump(nav, "move_jump_called_off"));
     }
@@ -164,32 +188,27 @@ TickStep run_up(Navigator* nav, const NavigateTick& tick, const MoveJumpInfo& ju
 
 double step_up_aim_heading(const MoveJumpInfo& jump, const NaviPosition& position)
 {
-    const std::array<double, 2>& aim = std::abs(drift_from_line(jump, position)) > jump.max_drift ? jump.take_rim : jump.land_rim;
-    return CalcTargetRotation(position.x, position.y, aim[0], aim[1]);
+    return CalcTargetRotation(position.x, position.y, jump.land_rim[0], jump.land_rim[1]);
 }
 
 TickStep step_up_run_up(Navigator* nav, const NavigateTick& tick, const MoveJumpInfo& jump)
 {
     const Motion& motion = *nav->motion_controller;
-    const double distance = distance_short_of(jump, jump.take_rim, *nav->position);
+    const double distance = flight_short_of_take(jump, *nav->position);
     const double distance_now = distance - jump.run_speed * static_cast<double>(tick.fix.fix_age_ms + kMoveJumpInputDelayMs) / 1000.0;
     const double wait_ms = (distance_now - *jump.run_lead) / jump.run_speed * 1000.0;
     if (wait_ms > static_cast<double>(std::max<int64_t>(tick.gap_ms, kTargetTickMs))) {
         return TickStep::Next;
     }
     if (!motion.is_moving_forward) {
-        LogWarn << "Running jump called off before takeoff." << VAR(jump.step_up) << VAR(motion.is_moving_forward) << VAR(distance)
-                << VAR(jump.take_rim);
-        HoldPosition(nav->motion_controller);
-        return EndTickWith(AbandonMoveJump(nav, "move_jump_called_off"));
-    }
-
-    const double heading_error = std::abs(NormalizeAngle(
-        CalcTargetRotation(nav->position->x, nav->position->y, jump.land_rim[0], jump.land_rim[1]) - tick.fix.current_heading));
-    const double drift = drift_from_line(jump, *nav->position);
-    if (std::abs(drift) > jump.max_drift || heading_error > kMoveJumpStepUpHeadingErrorDeg) {
         return TickStep::Next;
     }
+
+    const double heading_error = std::abs(NormalizeAngle(step_up_aim_heading(jump, *nav->position) - tick.fix.current_heading));
+    if (heading_error > kMoveJumpStepUpHeadingErrorDeg) {
+        return TickStep::Next;
+    }
+    const double drift = drift_from_line(jump, *nav->position);
 
     SleepFor(static_cast<int>(std::max(0.0, wait_ms)));
     TriggerJumpSync(nav->input_backend, kActionJumpHoldMs);
@@ -211,7 +230,7 @@ int64_t landing_check_ms(const MoveJumpInfo& jump)
 
 bool MoveJumpHoldsCourse(const Navigator& nav)
 {
-    return in_run_up(nav) || airborne(nav.runtime_state.move_jump);
+    return active_jump(nav) != nullptr || airborne(nav.runtime_state.move_jump);
 }
 
 std::optional<double> MoveJumpAimHeading(const Navigator& nav)
@@ -220,14 +239,14 @@ std::optional<double> MoveJumpAimHeading(const Navigator& nav)
     if (airborne(state)) {
         return CalcTargetRotation(state.fired->take_rim[0], state.fired->take_rim[1], state.fired->land_rim[0], state.fired->land_rim[1]);
     }
-    if (!in_run_up(nav)) {
+    const MoveJumpInfo* jump = active_jump(nav);
+    if (jump == nullptr) {
         return std::nullopt;
     }
-    const MoveJumpInfo& jump = *CurrentWaypoint(*nav.session).move_jump;
-    if (jump.step_up) {
-        return step_up_aim_heading(jump, *nav.position);
+    if (jump->step_up) {
+        return step_up_aim_heading(*jump, *nav.position);
     }
-    return aim_heading(jump, *nav.position);
+    return aim_heading(*jump, *nav.position);
 }
 
 bool MoveJumpSprintQuiet(const Navigator& nav)
@@ -254,17 +273,14 @@ TickStep RunMoveJump(Navigator* nav, const NavigateTick& tick)
     if (airborne(state) && ElapsedMs(state.fired_at, tick.now) >= landing_check_ms(*state.fired)) {
         return check_landing(nav);
     }
-    if (!in_run_up(*nav)) {
+    const MoveJumpInfo* jump = active_jump(*nav);
+    if (jump == nullptr) {
         return TickStep::Next;
     }
-    const MoveJumpInfo& jump = *CurrentWaypoint(*nav->session).move_jump;
-    if (!jump.step_up) {
-        return run_up(nav, tick, jump);
+    if (!jump->step_up) {
+        return run_up(nav, tick, *jump);
     }
-    if (airborne(state)) {
-        return TickStep::Next;
-    }
-    return step_up_run_up(nav, tick, jump);
+    return step_up_run_up(nav, tick, *jump);
 }
 
 } // namespace mapnavigator
