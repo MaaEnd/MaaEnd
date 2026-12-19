@@ -270,24 +270,6 @@
         },
         "post_delay": 0,
         "rate_limit": 0,
-        "next": [],
-        "on_error": [
-            "__IMSResetFirstScanFailed"
-        ]
-    },
-    "__IMSResetFirstScanFailed": {
-        "desc": "重置失败时允许下次进入 IMS 重新初始化",
-        "recognition": "DirectHit",
-        "pre_delay": 0,
-        "action": "Custom",
-        "custom_action": "RunOnceReset",
-        "custom_action_param": {
-            "node": "IMSResetFirstScanOnce"
-        },
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "FailedNode"
-        ]
+        "next": []
     }
 }
