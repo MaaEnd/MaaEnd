@@ -30,6 +30,10 @@
             "description": "$controller.Win32-Front.description",
             "type": "Win32",
             "permission_required": true,
+            "display_expand": [
+                1280,
+                720
+            ],
             "win32": {
                 "class_regex": "UnityWndClass",
                 "window_regex": "Endfield",
