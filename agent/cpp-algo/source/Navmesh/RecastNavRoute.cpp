@@ -5334,7 +5334,7 @@ std::optional<RecastPlanResult>
     const std::shared_ptr<const RegionGraph> graph = zone_graph(engine, scope, req.zone_name, q.zone);
     GraphSearch g {
         .engine = engine,
-        .leg_scope = scope,
+        .leg_scope = walking(scope),
         .req = &req,
         .zone = q.zone,
         .graph = graph,
@@ -6001,10 +6001,10 @@ RecastPlanResult PlanRecastRoute(
     PlanScope jump_scope = scope;
     jump_scope.move_jumps = request.move_jumps;
     RecastPlanResult res = plan_in_zone(engine, jump_scope, request);
-    if (request.move_jumps && (!res.ok || !res.move_jumps.empty())) {
+    if (!res.move_jumps.empty()) {
         RecastPlanResult walked = plan_in_zone(engine, scope, request);
         const bool walkable = walked.ok && worst_snap(walked) <= worst_snap(res) + kArriveSnapPx;
-        const bool shorter = res.ok && (!walkable || res.length < walked.length);
+        const bool shorter = !walkable || res.length < walked.length;
         const double turn = sharpest_run_up_turn(res);
         const bool sharp = walkable && turn > kMaxRunUpTurnDeg;
         if (shorter && sharp) {
