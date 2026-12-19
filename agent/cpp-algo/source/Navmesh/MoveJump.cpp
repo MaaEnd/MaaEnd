@@ -10,9 +10,7 @@ namespace
 {
 
 constexpr double kTakeoffSlackM = 0.5; // 按跳点离可行区间两头的余量
-constexpr double kAlignMinM = 1.0;     // 按跳前对正直跑的最短距离
-constexpr double kApproachS = 0.9;     // 助跑起点到按跳点的时长
-constexpr double kMaxDriftM = 0.6;
+constexpr double kCoyoteS = 0.1333;    // 离开台沿后仍能起跳的时长
 constexpr double kMinJumpWidthM = 1.6;
 constexpr double kRunSpeedMps = 5.0;
 constexpr double kSprintSpeedMps = 7.0;
@@ -21,7 +19,6 @@ constexpr double kAutoClimbM = 0.75;
 constexpr double kStepUpMaxGapM = 1.0;
 constexpr double kStepUpMinWidthM = 1.0;
 constexpr double kStepUpMaxLeadM = 0.6;
-constexpr double kStepUpMaxDriftM = 0.4;
 
 std::optional<double> landing_time(const FieldsJumpKinematics& k, double rise)
 {
@@ -49,7 +46,6 @@ double air_distance(const FieldsJumpGait& g, double t)
 struct TakeoffWindow
 {
     double lead = 0.0;
-    double slack = 0.0;
 };
 
 std::optional<TakeoffWindow> takeoff_window(double reach, double gap, double runout, double runway)
@@ -59,7 +55,7 @@ std::optional<TakeoffWindow> takeoff_window(double reach, double gap, double run
     if (hi - lo < 2.0 * kTakeoffSlackM) {
         return std::nullopt;
     }
-    return TakeoffWindow { .lead = 0.5 * (lo + hi), .slack = 0.5 * (hi - lo) };
+    return TakeoffWindow { .lead = 0.5 * (lo + hi) };
 }
 
 std::optional<double> lead_px(const std::optional<TakeoffWindow>& window, double px_per_m)
@@ -68,6 +64,11 @@ std::optional<double> lead_px(const std::optional<TakeoffWindow>& window, double
         return std::nullopt;
     }
     return window->lead * px_per_m;
+}
+
+double late_slack_m(const TakeoffWindow& window, double overshoot_lead, double speed)
+{
+    return window.lead - std::max(-speed * kCoyoteS, overshoot_lead);
 }
 
 double gap_m(const FieldsJumpLinkRec& r, double px_per_m)
@@ -93,13 +94,16 @@ std::optional<MoveJumpTakeoff> PlanMoveJumpTakeoff(const FieldsJumpKinematics& k
     }
     const double gap = gap_m(r, px_per_m);
     const double dash = k.sprint.start_speed * kSprintJumpDelayMs / 1000.0;
-    const std::optional<TakeoffWindow> run = takeoff_window(air_distance(k.run, *t), gap, r.runout_m, r.runway_m - kAlignMinM);
-    const std::optional<TakeoffWindow> sprint = takeoff_window(air_distance(k.sprint, *t), gap, r.runout_m, r.runway_m - dash - kAlignMinM);
+    const double run_reach = air_distance(k.run, *t);
+    const double sprint_reach = air_distance(k.sprint, *t);
+    const std::optional<TakeoffWindow> run = takeoff_window(run_reach, gap, r.runout_m, r.runway_m);
+    const std::optional<TakeoffWindow> sprint = takeoff_window(sprint_reach, gap, r.runout_m, r.runway_m - dash);
     if (!run && !sprint) {
         return std::nullopt;
     }
-    const double lead = run ? run->lead + kRunSpeedMps * kApproachS
-                            : sprint->lead + std::max(kSprintSpeedMps * kApproachS, dash + kRunSpeedMps * kApproachS);
+    const double lead = run ? run->lead : sprint->lead + dash;
+    const double late_slack = run ? late_slack_m(*run, run_reach - gap - r.runout_m, kRunSpeedMps)
+                                  : late_slack_m(*sprint, sprint_reach - gap - r.runout_m, kSprintSpeedMps);
     const double approach = std::min<double>(r.runway_m, lead);
     return MoveJumpTakeoff {
         .run_lead_px = lead_px(run, px_per_m),
@@ -108,8 +112,7 @@ std::optional<MoveJumpTakeoff> PlanMoveJumpTakeoff(const FieldsJumpKinematics& k
         .approach_px = approach * px_per_m,
         .run_speed_px_s = kRunSpeedMps * px_per_m,
         .sprint_speed_px_s = kSprintSpeedMps * px_per_m,
-        .max_drift_px = kMaxDriftM * px_per_m,
-        .late_slack_px = (run ? run->slack : sprint->slack) * px_per_m,
+        .late_slack_px = late_slack * px_per_m,
         .air_s = *t,
     };
 }
@@ -136,10 +139,9 @@ std::optional<MoveJumpTakeoff>
     const double lead = std::min(window->lead, kStepUpMaxLeadM);
     return MoveJumpTakeoff {
         .run_lead_px = lead * px_per_m,
-        .approach_px = std::min<double>(r.runway_m, lead + kRunSpeedMps * kApproachS) * px_per_m,
+        .approach_px = lead * px_per_m,
         .run_speed_px_s = kRunSpeedMps * px_per_m,
         .sprint_speed_px_s = kSprintSpeedMps * px_per_m,
-        .max_drift_px = kStepUpMaxDriftM * px_per_m,
         .step_up = true,
         .air_s = *t,
     };

@@ -699,7 +699,6 @@ void mark_move_jump(std::vector<Waypoint>* out_path, const navmesh::WorldPath& p
             .dash = jump.takeoff.dash_px,
             .run_speed = jump.takeoff.run_speed_px_s,
             .sprint_speed = jump.takeoff.sprint_speed_px_s,
-            .max_drift = jump.takeoff.max_drift_px,
             .late_slack = jump.takeoff.late_slack_px,
             .step_up = jump.takeoff.step_up,
             .air_s = jump.takeoff.air_s,

@@ -85,7 +85,6 @@ struct MoveJumpTakeoff
     double approach_px = 0.0;
     double run_speed_px_s = 0.0;
     double sprint_speed_px_s = 0.0;
-    double max_drift_px = 0.0;
     double late_slack_px = 0.0;
     bool step_up = false;
     double air_s = 0.0;
