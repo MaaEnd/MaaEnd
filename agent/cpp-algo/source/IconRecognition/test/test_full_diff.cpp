@@ -3,7 +3,6 @@
 
 #include <chrono>
 #include <cstddef>
-#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
@@ -24,6 +23,8 @@
 #include "../detail/RecognitionDiagnostics.h"
 #include "../detail/TemplateCatalog.h"
 #include "Common/JsoncFile.h"
+#include "audit_labels.h"
+#include "audit_output.h"
 #include "expected_results.h"
 #include "manual_runner_config.h"
 #include "manual_runner_executor.h"
@@ -79,85 +80,6 @@ struct AuditItem
     std::string fluid_icon_id;
 };
 
-struct TextLabel
-{
-    std::string text;
-    cv::Point origin;
-    int height = 18;
-    cv::Scalar color { 240, 240, 240 };
-};
-
-std::wstring Utf8ToWide(const std::string& text)
-{
-    const int length = MultiByteToWideChar(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), nullptr, 0);
-    if (length <= 0) {
-        return {};
-    }
-    std::wstring result(static_cast<std::size_t>(length), L'\0');
-    MultiByteToWideChar(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), result.data(), length);
-    return result;
-}
-
-void DrawUtf8Labels(cv::Mat& image, const std::vector<TextLabel>& labels)
-{
-    if (labels.empty()) {
-        return;
-    }
-    cv::Mat bgra;
-    cv::cvtColor(image, bgra, cv::COLOR_BGR2BGRA);
-    BITMAPINFO info {};
-    info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-    info.bmiHeader.biWidth = bgra.cols;
-    info.bmiHeader.biHeight = -bgra.rows;
-    info.bmiHeader.biPlanes = 1;
-    info.bmiHeader.biBitCount = 32;
-    info.bmiHeader.biCompression = BI_RGB;
-
-    void* pixels = nullptr;
-    HDC dc = CreateCompatibleDC(nullptr);
-    HBITMAP bitmap = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &pixels, nullptr, 0);
-    if (dc == nullptr || bitmap == nullptr || pixels == nullptr) {
-        if (bitmap != nullptr) {
-            DeleteObject(bitmap);
-        }
-        if (dc != nullptr) {
-            DeleteDC(dc);
-        }
-        throw std::runtime_error("unable to initialize UTF-8 text renderer");
-    }
-    std::memcpy(pixels, bgra.data, bgra.total() * bgra.elemSize());
-    const HGDIOBJ previous_bitmap = SelectObject(dc, bitmap);
-    SetBkMode(dc, TRANSPARENT);
-    for (const auto& label : labels) {
-        const std::wstring text = Utf8ToWide(label.text);
-        HFONT font = CreateFontW(
-            -label.height,
-            0,
-            0,
-            0,
-            FW_NORMAL,
-            FALSE,
-            FALSE,
-            FALSE,
-            DEFAULT_CHARSET,
-            OUT_DEFAULT_PRECIS,
-            CLIP_DEFAULT_PRECIS,
-            CLEARTYPE_QUALITY,
-            DEFAULT_PITCH | FF_DONTCARE,
-            L"Microsoft YaHei UI");
-        const HGDIOBJ previous_font = SelectObject(dc, font);
-        SetTextColor(dc, RGB(label.color[2], label.color[1], label.color[0]));
-        TextOutW(dc, label.origin.x, label.origin.y, text.data(), static_cast<int>(text.size()));
-        SelectObject(dc, previous_font);
-        DeleteObject(font);
-    }
-    std::memcpy(bgra.data, pixels, bgra.total() * bgra.elemSize());
-    SelectObject(dc, previous_bitmap);
-    DeleteObject(bitmap);
-    DeleteDC(dc);
-    cv::cvtColor(bgra, image, cv::COLOR_BGRA2BGR);
-}
-
 class AuditCatalog
 {
 public:
@@ -165,12 +87,11 @@ public:
         : image_root_(data_root.parent_path().parent_path() / "resource" / "image" / "IconRecognition")
     {
         const auto catalog = ReadJson(data_root / "recognition_items.json").as_object();
-        const auto locale = ReadJson(data_root.parent_path().parent_path() / "locales" / "interface" / "zh_cn.json").as_object();
+        const auto locale = LoadAuditNames(data_root);
         for (const auto& [item_id, value] : catalog) {
             const auto& object = value.as_object();
             const std::string name_key = "iconRecognition.name." + item_id;
-            const std::string display_name =
-                locale.contains(name_key) && locale.at(name_key).is_string() ? locale.at(name_key).as_string() : item_id;
+            const auto display_name = AuditName(locale, name_key, item_id);
             items_.emplace(
                 item_id,
                 AuditItem {
@@ -449,10 +370,7 @@ int main(int argc, char** argv)
             expected_results.emplace(iconrecognition::test::LoadExpectedResults(options.expected_path));
         }
         const auto run_root = CreateRunRoot(ICON_RECOGNITION_TEST_OUTPUT_DIR, RunLabel(options));
-        const auto annotated_root = run_root / "annotated";
-        const auto detail_root = run_root / "detail";
-        std::filesystem::create_directories(annotated_root);
-        std::filesystem::create_directories(detail_root);
+        iconrecognition::test::CreateAuditDirectories(run_root);
 
         const auto initialize_started = RunnerClock::now();
         iconrecognition::IconRecognizer recognizer(ICON_RECOGNITION_TEST_DATA_ROOT);
@@ -510,10 +428,12 @@ int main(int argc, char** argv)
             const auto annotation_started = RunnerClock::now();
             const cv::Mat annotated = DrawResult(image, result, audit_catalog);
             case_performance.annotation_ms = ElapsedMilliseconds(annotation_started);
-            const std::string output_name = std::string(iconrecognition::GridTypeName(test_case.grid_type)) + "-" + test_case.roi_name + "-"
-                                            + test_case.image_path.stem().string();
-            const auto annotated_path = annotated_root / (output_name + ".png");
-            const auto detail_path = detail_root / (output_name + ".json");
+            const auto paths = iconrecognition::test::MakeAuditPaths(
+                iconrecognition::GridTypeName(test_case.grid_type),
+                test_case.roi_name,
+                test_case.image_path);
+            const auto annotated_path = run_root / paths.annotated;
+            const auto detail_path = run_root / paths.detail;
             const auto annotated_write_started = RunnerClock::now();
             if (!cv::imwrite(annotated_path.string(), annotated)) {
                 throw std::runtime_error("unable to write annotated image: " + annotated_path.string());

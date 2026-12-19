@@ -1,6 +1,6 @@
 # IconRecognition 物品图标识别
 
-`IconRecognition` 是 C++ Custom Recognition，用于在已知游戏界面和 ROI 内识别物品图标。它只负责定位和分类，不负责进入界面、点击物品或控制流程。
+`IconRecognition` 是 C++ Custom Recognition，用于在已知游戏界面和 ROI 内识别物品图标。它只负责定位和分类，不负责进入界面、点击物品或控制流程。干员头像识别使用同模块的 `CharacterRecognition`，见[干员头像识别](./character-recognition.md)。
 
 调用方提供 1280x720 基准下的 Maa ROI `[x,y,width,height]`。截图或识别前，建议先将鼠标移动到不会遮挡物品网格的位置（例如左上角），再等待目标区域画面稳定。
 
@@ -488,11 +488,17 @@ for _, match := range matches {
 
 ## C++ API 调用
 
-C++ 可直接构造 `IconRecognizer`，不经过 Maa Custom Recognition 注册。`data_root` 指向 `assets/data/IconRecognition`，请求参数集中在 `RecognitionRequest`：
+C++ 可直接构造 `IconRecognizer`，不经过 Maa Custom Recognition 注册。`data_root` 指向 `assets/data/IconRecognition`，请求参数集中在 `RecognitionRequest`。`initialize()` 读取并校验数据目录中的资源表。资源表缺失或格式无效时会抛出异常，C++ 调用方应捕获异常或让其传播到上层处理。
 
 ```cpp
 iconrecognition::IconRecognizer recognizer("assets/data/IconRecognition");
-if (!recognizer.initialize()) {
+try {
+    if (!recognizer.initialize()) {
+        return;
+    }
+}
+catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
     return;
 }
 

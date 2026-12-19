@@ -45,23 +45,28 @@ cv::Mat ToBgr(const cv::Mat& source, cv::Mat& alpha)
     return bgr;
 }
 
-cv::Mat ResizeAndCenterBgr(const cv::Mat& source, int target_size, cv::Mat& alpha)
+cv::Mat ResizeAndCenterBgr(const cv::Mat& source, cv::Size target_size, cv::Mat& alpha)
 {
     cv::Mat bgr = ToBgr(source, alpha);
-    const double scale = static_cast<double>(target_size) / std::max(bgr.cols, bgr.rows);
+    const double scale = std::min(static_cast<double>(target_size.width) / bgr.cols, static_cast<double>(target_size.height) / bgr.rows);
     const cv::Size size(std::max(1, cvRound(bgr.cols * scale)), std::max(1, cvRound(bgr.rows * scale)));
     cv::Mat resized_bgr;
     cv::Mat resized_alpha;
     cv::resize(bgr, resized_bgr, size, 0, 0, cv::INTER_AREA);
     cv::resize(alpha, resized_alpha, size, 0, 0, cv::INTER_AREA);
-    cv::Mat output = cv::Mat::zeros(target_size, target_size, CV_8UC3);
-    cv::Mat output_alpha = cv::Mat::zeros(target_size, target_size, CV_8UC1);
-    const int x = (target_size - size.width) / 2;
-    const int y = (target_size - size.height) / 2;
+    cv::Mat output = cv::Mat::zeros(target_size, CV_8UC3);
+    cv::Mat output_alpha = cv::Mat::zeros(target_size, CV_8UC1);
+    const int x = (target_size.width - size.width) / 2;
+    const int y = (target_size.height - size.height) / 2;
     resized_bgr.copyTo(output(cv::Rect(x, y, size.width, size.height)));
     resized_alpha.copyTo(output_alpha(cv::Rect(x, y, size.width, size.height)));
     alpha = output_alpha;
     return output;
+}
+
+cv::Mat ResizeAndCenterBgr(const cv::Mat& source, int target_size, cv::Mat& alpha)
+{
+    return ResizeAndCenterBgr(source, { target_size, target_size }, alpha);
 }
 
 cv::Mat AlphaMask(const cv::Mat& alpha, int threshold)
@@ -72,6 +77,16 @@ cv::Mat AlphaMask(const cv::Mat& alpha, int threshold)
 }
 
 } // namespace
+
+std::filesystem::path NormalizeDataRoot(const std::filesystem::path& path)
+{
+    auto normalized = path.lexically_normal();
+    // 尾随斜杠可能保留空的路径分量，移除后再由数据目录推导图片资源目录。
+    if (normalized.has_relative_path() && !normalized.has_filename()) {
+        normalized = normalized.parent_path();
+    }
+    return normalized;
+}
 
 cv::Mat DecodeBgra(const std::filesystem::path& path)
 {
@@ -98,10 +113,15 @@ cv::Mat ResizeAndCenter(const cv::Mat& source, int target_size)
 
 PreparedTemplate PrepareStandardTemplate(const TemplateRecord& record, const cv::Mat& source, int target_size, int alpha_threshold)
 {
+    return PrepareStandardTemplate(record, source, BuildLowerExtendedMask(target_size), alpha_threshold);
+}
+
+PreparedTemplate PrepareStandardTemplate(const TemplateRecord& record, const cv::Mat& source, const cv::Mat& layout_mask, int alpha_threshold)
+{
     cv::Mat alpha;
-    cv::Mat image = ResizeAndCenterBgr(source, target_size, alpha);
+    cv::Mat image = ResizeAndCenterBgr(source, layout_mask.size(), alpha);
     cv::Mat mask;
-    cv::bitwise_and(AlphaMask(alpha, alpha_threshold), BuildLowerExtendedMask(target_size), mask);
+    cv::bitwise_and(AlphaMask(alpha, alpha_threshold), layout_mask, mask);
     if (cv::countNonZero(mask) == 0) {
         throw std::runtime_error("icon template mask is empty: " + record.item_id);
     }

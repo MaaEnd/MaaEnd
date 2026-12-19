@@ -10,8 +10,6 @@ namespace iconrecognition::detail
 namespace
 {
 
-using PerformanceClock = std::chrono::steady_clock;
-
 // 兼容旧的单模板 API 时允许的像素平移半径；调大提高错位容忍度，但增加搜索面积。
 constexpr int kDefaultSearchRadius = 2;
 // 模板相关性在最终分数中的权重；调高更重视轮廓结构，调低会让颜色差异占比上升。
@@ -21,13 +19,13 @@ constexpr double kColorScoreWeight = 0.15;
 // OpenCV Lab 通道距离的归一化尺度，把平均颜色距离映射到 0..1 分数区间。
 constexpr double kColorDistanceNormalization = 255.0;
 
-double ElapsedMilliseconds(PerformanceClock::time_point started_at)
-{
-    return std::chrono::duration<double, std::milli>(PerformanceClock::now() - started_at).count();
-}
+} // namespace
 
 cv::Mat ToBgr(const cv::Mat& image)
 {
+    if (image.empty()) {
+        return {};
+    }
     if (image.channels() == 4) {
         cv::Mat bgr;
         cv::cvtColor(image, bgr, cv::COLOR_BGRA2BGR);
@@ -40,6 +38,9 @@ cv::Mat ToBgr(const cv::Mat& image)
     }
     return image;
 }
+
+namespace
+{
 
 cv::Mat ToLab32(const cv::Mat& image)
 {
@@ -74,11 +75,19 @@ MatchDiagnostics ScoreTemplateAt(
 
     const auto canvas_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
     const cv::Mat source = ToBgr(image);
-    const cv::Rect search(
-        slot.x - search_radius,
-        slot.y - search_radius,
-        templ.image.cols + search_radius * 2,
-        templ.image.rows + search_radius * 2);
+    // 只缩小本次评分的计算范围，保留完整模板供物品动态遮挡检测。亚像素平移最大 ±1px，
+    // 有效区外需留一圈原像素供线性插值，否则边缘会混入补黑值。
+    constexpr int kInterpolationPadding = 1;
+    const cv::Rect mask_bounds = cv::boundingRect(templ.mask);
+    if (mask_bounds.empty()) {
+        return result;
+    }
+    const cv::Rect window = (mask_bounds + cv::Size(2 * kInterpolationPadding, 2 * kInterpolationPadding)
+                             - cv::Point(kInterpolationPadding, kInterpolationPadding))
+                            & cv::Rect({}, templ.image.size());
+    const PreparedTemplate local { .image = templ.image(window), .mask = templ.mask(window) };
+    const cv::Point origin = slot.tl() - cv::Point(search_radius, search_radius);
+    const cv::Rect search(origin + window.tl(), window.size() + cv::Size(search_radius * 2, search_radius * 2));
     cv::Mat canvas = cv::Mat::zeros(search.height, search.width, CV_8UC3);
     const cv::Rect bounds(0, 0, source.cols, source.rows);
     const cv::Rect clipped = search & bounds;
@@ -90,7 +99,7 @@ MatchDiagnostics ScoreTemplateAt(
     }
 
     const auto shift_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
-    const PreparedTemplate transformed = ShiftTemplate(templ, phase);
+    const PreparedTemplate transformed = ShiftTemplate(local, phase);
     if (performance) {
         performance->template_shift_ms += ElapsedMilliseconds(shift_started);
     }
@@ -145,7 +154,8 @@ MatchDiagnostics ScoreTemplateAt(
     result.tm_score = maximum;
     result.color_score = color_score;
     result.score = kTemplateScoreWeight * maximum + kColorScoreWeight * color_score;
-    result.position = cv::Point(location.x + search.x, location.y + search.y);
+    // 模板和取样窗口平移了相同的距离，响应图偏移仍以完整模板的搜索原点为准。
+    result.position = origin + location;
     result.phase = phase;
     return result;
 }

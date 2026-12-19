@@ -38,14 +38,14 @@ constexpr double kMeanColorDistance = 8.0;
 
 struct Signature
 {
-    GridType grid_type;
+    std::string grid_type;
     cv::Rect roi;
     std::string reason;
     std::uint64_t hash = 0;
     cv::Scalar mean;
 };
 
-Signature make_signature(const cv::Mat& image, const cv::Rect& roi, GridType grid_type, const std::string& reason)
+Signature make_signature(const cv::Mat& image, const cv::Rect& roi, const std::string& grid_type, const std::string& reason)
 {
     cv::Mat small;
     cv::resize(image(roi), small, cv::Size(kHashWidth, kHashHeight), 0, 0, cv::INTER_AREA);
@@ -90,19 +90,6 @@ struct CaptureDecision
     std::vector<cv::Rect> suspicious_cells;
 };
 
-struct CaptureJob
-{
-    cv::Size source_size;
-    Signature signature;
-    RecognitionRequest request;
-    RecognitionResult result;
-    CaptureDecision decision;
-    std::string node_name;
-    std::string controller_type;
-    std::uint64_t task_id = 0;
-    std::int64_t captured_at_ms = 0;
-};
-
 std::filesystem::path save_screencap(MaaContext* context, const std::string& stem)
 {
     MaaTasker* tasker = MaaContextGetTasker(context);
@@ -145,45 +132,22 @@ std::filesystem::path save_screencap(MaaContext* context, const std::string& ste
     return MAA_NS::path(*filepath);
 }
 
-bool save_capture(MaaContext* context, const CaptureJob& job)
+template <class Metadata>
+bool save_capture(MaaContext* context, cv::Size size, const Signature& signature, Metadata make_metadata)
 {
+    const auto captured = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
     const auto stem = MAA_NS::format_now_for_filename() + "_" + kCaptureNode;
     const auto image_path = save_screencap(context, stem);
     try {
-        json::array suspicious;
-        for (const auto& box : job.decision.suspicious_cells) {
-            suspicious.emplace_back(RectToJson(box));
-        }
-        const auto& candidates = job.request.candidates;
-        json::object metadata {
-            { "image", MAA_NS::path_to_utf8_string(image_path.filename()) },
-            { "image_scope", "controller_cache" },
-            { "reason", job.decision.reason },
-            { "grid_type", GridTypeName(job.request.grid_type) },
-            { "controller_type", job.controller_type },
-            { "task_id", std::to_string(job.task_id) },
-            { "node_name", job.node_name },
-            { "captured_at_ms", job.captured_at_ms },
-            { "source_roi", RectToJson(job.signature.roi) },
-            { "source_size", json::array { job.source_size.width, job.source_size.height } },
-            { "suspicious_cells", std::move(suspicious) },
-            { "result", job.result },
-            { "request",
-              json::object {
-                  { "item_ids", candidates.item_ids },
-                  { "item_filters", candidates.item_filters },
-                  { "additional_item_filters", candidates.additional_item_filters },
-                  { "excluded_item_ids", candidates.excluded_item_ids },
-                  { "item_recheck_filters", candidates.item_recheck_filters },
-                  { "threshold", job.request.threshold },
-                  { "subpixel_threshold", job.request.subpixel_threshold },
-                  { "deduplicate", job.request.deduplicate },
-                  { "recognize_region_unavailable", job.request.recognize_region_unavailable },
-              } },
-        };
-        if (job.result.diagnostics) {
-            metadata["diagnostics"] = *job.result.diagnostics;
-        }
+        // 截图已保存，日志元数据构造失败时仍保留截图及去重记录。
+        auto metadata = make_metadata();
+        metadata["image"] = MAA_NS::path_to_utf8_string(image_path.filename());
+        metadata["image_scope"] = "controller_cache";
+        metadata["reason"] = signature.reason;
+        metadata["grid_type"] = signature.grid_type;
+        metadata["captured_at_ms"] = captured;
+        metadata["source_roi"] = RectToJson(signature.roi);
+        metadata["source_size"] = json::array { size.width, size.height };
         const json::value diagnostic(std::move(metadata));
         LogInfo << "IconRecognition diagnostic capture" << VAR(image_path) << VAR(diagnostic);
     }
@@ -242,44 +206,27 @@ CaptureDecision evaluate_capture(const RecognitionRequest& request, const Recogn
 class DiagnosticCapture::Impl
 {
 public:
+    template <class Metadata>
     void submit(
         MaaContext* context,
         const cv::Mat& image,
-        const RecognitionRequest& request,
-        const RecognitionResult& result,
-        std::uint64_t task_id,
-        const std::string& node_name,
-        const std::string& controller_type)
+        const cv::Rect& region,
+        const std::string& grid_type,
+        const std::string& reason,
+        Metadata make_metadata)
     {
         if (context == nullptr || image.empty() || image.depth() != CV_8U) {
             return;
         }
-        auto decision = evaluate_capture(request, result);
-        if (decision.reason.empty()) {
-            return;
-        }
-        const auto roi = request.roi & cv::Rect(0, 0, image.cols, image.rows);
+        const auto roi = region & cv::Rect(0, 0, image.cols, image.rows);
         if (roi.empty()) {
             return;
         }
-        auto signature = make_signature(image, roi, request.grid_type, decision.reason);
+        auto signature = make_signature(image, roi, grid_type, reason);
         std::unique_lock lock(mutex_);
         if (std::ranges::any_of(recent_, [&](const auto& prior) { return same_page(prior, signature); })) {
             return;
         }
-        const auto captured =
-            std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-        const CaptureJob job {
-            .source_size = image.size(),
-            .signature = signature,
-            .request = request,
-            .result = result,
-            .decision = std::move(decision),
-            .node_name = node_name,
-            .controller_type = controller_type,
-            .task_id = task_id,
-            .captured_at_ms = captured,
-        };
         recent_.push_back(signature);
         if (recent_.size() > kRecentSignatures) {
             recent_.pop_front();
@@ -288,7 +235,7 @@ public:
         bool saved = false;
         try {
             // 框架句柄仅在本次回调内有效；同步执行保存，不持去重锁。
-            saved = save_capture(context, job);
+            saved = save_capture(context, image.size(), signature, make_metadata);
         }
         catch (const std::exception& error) {
             LogWarn << "IconRecognition diagnostic capture failed" << VAR(error.what());
@@ -325,10 +272,58 @@ void DiagnosticCapture::submit(
     const std::string& controller_type) noexcept
 {
     try {
-        impl_->submit(context, image, request, result, task_id, node_name, controller_type);
+        const auto decision = evaluate_capture(request, result);
+        if (decision.reason.empty()) {
+            return;
+        }
+        impl_->submit(context, image, request.roi, std::string(GridTypeName(request.grid_type)), decision.reason, [&] {
+            json::array suspicious;
+            for (const auto& box : decision.suspicious_cells) {
+                suspicious.emplace_back(RectToJson(box));
+            }
+            const auto& candidates = request.candidates;
+            json::object metadata {
+                { "controller_type", controller_type },
+                { "task_id", std::to_string(task_id) },
+                { "node_name", node_name },
+                { "suspicious_cells", std::move(suspicious) },
+                { "result", result },
+                { "request", json::object {
+                    { "item_ids", candidates.item_ids },
+                    { "item_filters", candidates.item_filters },
+                    { "additional_item_filters", candidates.additional_item_filters },
+                    { "excluded_item_ids", candidates.excluded_item_ids },
+                    { "item_recheck_filters", candidates.item_recheck_filters },
+                    { "threshold", request.threshold },
+                    { "subpixel_threshold", request.subpixel_threshold },
+                    { "deduplicate", request.deduplicate },
+                    { "recognize_region_unavailable", request.recognize_region_unavailable },
+                } },
+            };
+            if (result.diagnostics) {
+                metadata["diagnostics"] = *result.diagnostics;
+            }
+            return metadata;
+        });
     }
     catch (const std::exception& error) {
         LogWarn << "IconRecognition diagnostic submission failed" << VAR(error.what());
+    }
+    catch (...) {
+        LogWarn << "IconRecognition diagnostic submission failed";
+    }
+}
+
+void DiagnosticCapture::submit(
+    MaaContext* context,
+    const cv::Mat& image,
+    const cv::Rect& roi,
+    std::string grid_type,
+    std::string reason,
+    json::object metadata) noexcept
+{
+    try {
+        impl_->submit(context, image, roi, grid_type, reason, [&] { return std::move(metadata); });
     }
     catch (...) {
         LogWarn << "IconRecognition diagnostic submission failed";

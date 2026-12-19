@@ -15,6 +15,8 @@
 
 每套目录分别维护截图、`rois.json` 和 `expected.csv`。`manual` 必须显式指定 `-Dataset win32` 或 `-Dataset adb`，两套正式资源不会混入同一次运行；`test/input/<win32|adb>/` 中的临时图片只在对应数据集的 `manual` 中叠加，并使用该数据集的 ROI 与控制器基准。`quick` 是干净 checkout 可运行的仓库门禁：它先校验 `dataset-manifest.psd1`，再分别运行两套数据集的典型图片，不叠加本地 fixture。数据集资源或典型图片缺失会直接失败。
 
+干员测试读取 `tests/MaaEndTestset/<Win32|ADB>/Official_CN/CharacterRecognition/`，按网格类型扫描图片，统一使用全屏 ROI。`expected.csv` 包含 `image,char_id,count` 三列，逐图校验干员 ID 与数量，同一界面不同截图通过文件名区分。
+
 ## 准备图片
 
 临时人工测试时，把 1280x720 截图按截图来源的控制器放入本地忽略目录：
@@ -58,7 +60,9 @@ tests/MaaEndTestset/<Win32|ADB>/Official_CN/IconRecognition/
 
 ## 运行命令
 
-普通 PowerShell 可将 `run-tests.local.example.psd1` 复制为被忽略的 `run-tests.local.psd1`，并填写本机工具链路径：
+物品和干员识别测试统一使用 PowerShell 7（`pwsh`），CI 的 quick 测试也使用该环境。请先启动 `pwsh`，再执行以下命令。
+
+可将 `run-tests.local.example.psd1` 复制为被忽略的 `run-tests.local.psd1`，并填写本机工具链路径：
 
 ```powershell
 @{
@@ -68,13 +72,15 @@ tests/MaaEndTestset/<Win32|ADB>/Official_CN/IconRecognition/
 }
 ```
 
-脚本只接受以上三个本地配置字段。显式传入的 `-CMakePath`、`-VsDevShellPath`、`-Jobs` 优先于本地配置；未配置工具路径时继续从 `PATH` 查找 `cmake`，并使用当前 PowerShell 环境。
+脚本只接受以上三个本地配置字段。显式传入的 `-CMakePath`、`-VsDevShellPath`、`-Jobs` 优先于本地配置；未配置工具路径时继续从 `PATH` 查找 `cmake`，并使用当前 PowerShell 7 环境。
 
-配置完成后，普通 PowerShell 和 Visual Studio Developer PowerShell 使用同一个入口：
+配置完成后，在 PowerShell 7 中使用同一个入口：
 
 ```powershell
 ./agent/cpp-algo/source/IconRecognition/test/run-tests.ps1 -Task configure
 ./agent/cpp-algo/source/IconRecognition/test/run-tests.ps1 -Task quick
+./agent/cpp-algo/source/IconRecognition/test/run-tests.ps1 -Task character
+./agent/cpp-algo/source/IconRecognition/test/run-tests.ps1 -Task character -Dataset win32 -GridType character_sidebar
 ./agent/cpp-algo/source/IconRecognition/test/run-tests.ps1 -Task manual -Dataset win32 -All
 ./agent/cpp-algo/source/IconRecognition/test/run-tests.ps1 -Task manual -Dataset adb -All
 ./agent/cpp-algo/source/IconRecognition/test/run-tests.ps1 -Task manual -Dataset adb -GridType transfer
@@ -99,7 +105,7 @@ python tools/icon_recognition/expected.py `
 
 CSV 中的预期 `item_id` 可匹配实际主 ID 或 `aliases`；每格只计一次，各物品格数及总格数仍严格校验，不检查格内堆叠数量。
 
-`quick` 是干净 checkout 可运行的快速门禁，覆盖类型、参数契约、single ROI、MaaFramework 包装、算法小测试、debug capture，以及 Win32/ADB 每种界面的真实图片回归。quick 固定开启当前地区不可用物品后备，以覆盖子模块基线中的地区禁用物品；这不会改变识别接口默认关闭该选项的行为。典型图由 `dataset-manifest.psd1` 统一维护：
+`quick` 是干净 checkout 可运行的快速门禁，覆盖类型、参数契约、single ROI、MaaFramework 包装、算法小测试、debug capture，以及 Win32/ADB 每种界面的真实图片回归。quick 还覆盖双端五种干员网格及八种界面的典型截图（每端八张），逐图比较全屏识别结果与干员基线。`character` 运行正式干员数据集的全量截图，可通过 `-Dataset`、`-GridType`、`-Image` 筛选。每端独立输出标注图、内容区标注图与逐图报告，使用仓库头像资源。quick 固定开启当前地区不可用物品后备，以覆盖子模块基线中的地区禁用物品；这不会改变识别接口默认关闭该选项的行为。典型图由 `dataset-manifest.psd1` 统一维护：
 
 | 界面 | Win32 | ADB |
 | --- | --- | --- |

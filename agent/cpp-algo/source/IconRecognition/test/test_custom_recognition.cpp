@@ -240,6 +240,53 @@ void TestMalformedAttachIsRejected()
     }
 }
 
+void TestCharacterAttach()
+{
+    using iconrecognition::detail::ApplyAttach;
+    using iconrecognition::detail::AttachKind;
+    const json::object parameters {
+        { "grid_type", "character_sidebar" },
+        { "char_ids", json::array { "chr_0003_endminf" } },
+        { "threshold", 0.85 },
+    };
+    const json::object data {
+        { "attach",
+          json::object {
+              { "CharacterRecognition.char_ids.chr_0004_pelica", true },
+              { "CharacterRecognition.char_ids.chr_0005_chen", true },
+              { "CharacterRecognition.char_ids.chr_0003_endminf", false },
+              { "IconRecognition.item_ids.item_iron_ore", true },
+          } },
+    };
+    auto expected = parameters;
+    expected["char_ids"] = json::array { "chr_0004_pelica", "chr_0005_chen" };
+    Require(
+        json::value(ApplyAttach(parameters, data, AttachKind::Character)).dumps() == json::value(expected).dumps(),
+        "character attach must replace char_ids with selected IDs and preserve other parameters");
+    const json::object item_parameters { { "item_ids", json::array { "item_copper_ore" } } };
+    const auto item_output = ApplyAttach(item_parameters, data);
+    Require(
+        !item_output.contains("char_ids") && item_output.at("item_ids").dumps() == json::value(json::array { "item_iron_ore" }).dumps(),
+        "item attach must ignore the character namespace");
+    const json::object no_candidates { { "grid_type", "character_sidebar" } };
+    Require(
+        ApplyAttach(no_candidates, data, AttachKind::Character).at("char_ids").dumps() == expected.at("char_ids").dumps(),
+        "character attach can supply char_ids when the original array is absent");
+    Require(
+        !ApplyAttach(no_candidates, {}, AttachKind::Character).contains("char_ids"),
+        "character attach without selections must preserve an absent char_ids array");
+    // 公共 attach 格式已由物品测试覆盖，只校验干员特有的参数限制。
+    bool rejected = false;
+    try {
+        ApplyAttach({}, { { "attach", json::object { { "CharacterRecognition.item_ids.item_iron_ore", true } } } }, AttachKind::Character);
+    }
+    catch (const std::invalid_argument& error) {
+        rejected = true;
+        Require(std::string_view(error.what()).find("does not support parameter") != std::string_view::npos, "must reject unsupported parameter");
+    }
+    Require(rejected, "character attach must only support char_ids");
+}
+
 // 参数校验只需要有效图像，直接读取测试集真实截图；路径由 CMake 注入，不依赖当前工作目录。
 void TestEmptyImageWritesInvalidImageDetail()
 {
@@ -515,6 +562,7 @@ int main()
         TestAttachPreservesDefaultArrays();
         TestAttachDoesNotModifyUnrelatedData();
         TestMalformedAttachIsRejected();
+        TestCharacterAttach();
         TestEmptyImageWritesInvalidImageDetail();
         TestUnknownGridTypeIsRejected();
         TestRequiredParametersAreRejected();
