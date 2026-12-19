@@ -510,6 +510,20 @@
         },
         {
             "if": {
+                "required": ["custom_action"],
+                "properties": {"custom_action": {"const": "OutpostTradingOperatorSession"}}
+            },
+            "then": {
+                "required": ["custom_action_param"],
+                "properties": {
+                    "custom_action_param": {
+                        "$ref": "./components/outpost_trading.schema.json#/$defs/OperatorSessionParam"
+                    }
+                }
+            }
+        },
+        {
+            "if": {
                 "properties": {
                     "custom_action": {"const": "OutpostTradingPrioritySession"}
                 },
@@ -522,6 +536,20 @@
                     }
                 },
                 "required": ["custom_action_param"]
+            }
+        },
+        {
+            "if": {
+                "required": ["custom_action"],
+                "properties": {"custom_action": {"const": "OutpostTradingReserveSession"}}
+            },
+            "then": {
+                "required": ["custom_action_param"],
+                "properties": {
+                    "custom_action_param": {
+                        "$ref": "./components/outpost_trading.schema.json#/$defs/ReserveSessionParam"
+                    }
+                }
             }
         },
         {

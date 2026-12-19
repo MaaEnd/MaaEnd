@@ -1,7 +1,7 @@
 # Developer Manual - OutpostTrading
 
 `OutpostTrading` automatically sells products at the regions/outposts selected by the user. The task follows "Pipeline owns flow, Go owns algorithms": Pipeline (`assets/resource/pipeline/OutpostTrading*.json`) handles screen recognition and clicking; the Go service (`agent/go-service/outposttrading/`) owns selection strategy, reserve rules, operator planning, and caching.  
-This document was updated on December 9, 2026.
+This document was updated on December 19, 2026.
 
 ## At a Glance
 
@@ -34,8 +34,8 @@ Per outpost (OutpostTrading{LocationId}Sell)
   ├─ bind CurrentLocation (points to the entry node with attach.location)
   ├─ detect whether outpost prosperity is maxed → ReportLocationPlan (print the outpost plan)
   ├─ OutpostTradingSellStart
-  │    ├─ SubTask: PrepareSellingOperatorLiaison   pre-sell: switch to the planned selling operator
-  │    ├─ OutpostTradingSellLoop                 shared selling loop (below)
+  │    ├─ SubTask: PrepareSellingOperatorLiaison   pre-sell: switch or keep the operator; no candidate returns to the region loop
+  │    ├─ OutpostTradingSellLoop                 enter after success or when automatic switching is off (below)
   │    └─ OutpostTradingSellEnd
   │         └─ SubTask: RestoreProductionOperatorLiaison   post-sell: assign production operators per global plan
   └─ return to the region node for the next outpost
@@ -111,6 +111,10 @@ If the current item has been traded at the outpost and another sale is needed, `
 
 Pre-sell (switch to the selling operator) and post-sell (restore production assignments) share one loop: **check current operator → open the list → scan page by page → re-plan from the full snapshot**.
 
+The pre-sell entry `OutpostTradingPrepareSellingOperatorLiaison` and the post-sell entry `OutpostTradingRestoreProductionOperatorLiaison` share the assignment nodes in `Operator.json`. Each entry calls `begin` on `OutpostTradingOperatorSession` to store the current stage (`target` / `restore`). Assignment recognizers and subsequent actions read the stage from the session instead of passing `usage`. After canceling a takeover, the `OutpostTradingOperatorLiaisonEntry` anchor leads back to the current entry. Both `complete` and `skip` clear the stage.
+
+At each outpost, `OutpostTradingReportLocationPlan` resets the `OutpostTradingAfterSellingOperator` anchor to `OutpostTradingSellLoop`. `OutpostTradingSellStart` follows this anchor after the pre-sell subtask returns. If no candidate is available, `OutpostTradingOperatorSkipDone` confirms the outpost screen and points the anchor to `OutpostTradingInOutpost`, a terminal node, bypassing the selling loop. `OutpostTradingSellEnd` calls the post-sell entry and finishes the outpost when that subtask returns.
+
 ### Selling Operator Tiers
 
 1. both prosperity and trade-income bonuses;
@@ -130,7 +134,7 @@ If the candidate is assigned elsewhere, a confirmation dialog appears: source ou
 
 ### Failure Policy
 
-Selling operator not found, or a pre-/post-sell list scan failure (including the planned operator still unselectable after one refreshed retry) → stop the task (never trade with the wrong operator); no available restore operator after a full scan → log a skip, finish the outpost, and continue.
+A list scan failure, or a planned candidate that is still unselectable after one refreshed retry → stop the task (never trade with the wrong operator). No candidate at planning time (pre-sell or post-sell alike) → close the list, record a skip, finish the outpost, and continue with the next one. Failure handling depends on the cause, not on the stage.
 
 ### Operator Cache (`debug/record/OutpostTradingCache.json`)
 
@@ -166,7 +170,7 @@ Hand-maintained (untouched by the generator):
 
 - `pipeline/OutpostTrading.json`: task entry and init chain;
 - `OutpostTrading/SellCore.json`, `OutpostShared.json`: shared selling loop (including goods handling and goods selection screen operations) and outpost screen recognition (ADB-specific coordinates are overridden in shared `resource_adb` files);
-- `OutpostTrading/OperatorFlow.json`, `OperatorScan.json`, `Operator.json`: shared pre/post-sell switching, operator cache scanning, and liaison screen recognition;
+- `OutpostTrading/Operator.json`: every hand-written operator node — session init and cache scanning, the shared pre/post-sell assignment flow (the entry `begin` operation stores the stage in the session), auxiliary branches, and liaison screen recognition;
 - `OutpostTrading/ReserveSession.json`: reserve-rule session (also holds `ConfigurePrioritySession`);
 - all Go code under `agent/go-service/outposttrading/`: `goods/` (items, with the three pure strategies in `strategy/`), `operator/` (operators), `internal/selectiondata/` (shared deployment-data loading/validation), `internal/ocrmatch/` (shared strict OCR matching), `internal/location/` (resolving the current outpost from the task anchor), `runtime.go` (the combined `OutpostTradingLocationPlan` output), and `register.go` (component registration).
 

@@ -6,6 +6,11 @@
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingLocationPlan",
+        // 每个据点都重设售前子任务的返回位置，避免沿用上一据点的跳过结果。
+        // 关闭自动派驻时 SellStart 只执行 DoNothing，也使用这里的默认出口。
+        "anchor": {
+            "OutpostTradingAfterSellingOperator": "OutpostTradingSellLoop"
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -25,7 +30,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "OutpostTradingSellLoop"
+            "[Anchor]OutpostTradingAfterSellingOperator"
         ]
     },
     "OutpostTradingSellLoop": {
@@ -89,16 +94,15 @@
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingReserveSession",
+        // 覆写目标固定为 OutpostTradingBetterSliding（Go 侧同名常量），会话改它的 next 与 attach
+        // （保留数量 / 反向计数）。
         "custom_action_param": {
-            "operation": "apply",
-            // sliding_node 就是本次覆写的目标：会话改它的 next 与 attach（保留数量 / 反向计数）。
-            // 该节点为 OutpostTradingBetterSliding。
-            "sliding_node": "OutpostTradingBetterSliding"
+            "operation": "apply"
         },
         "post_delay": 0,
         "rate_limit": 0,
         // next 运行时由本节点自己的 OutpostTradingReserveSession（operation=apply）覆写，每次执行都会重写：
-        // 一般情况仍指回 sliding_node 指定的 OutpostTradingBetterSliding；活动货品额度不足一件时换成
+        // 一般情况仍指回 OutpostTradingBetterSliding；活动货品额度不足一件时换成
         // OutpostTradingSellEnd（该物品无处可卖，直接收尾）。静态值只表示默认走向。
         "next": [
             "OutpostTradingBetterSliding"
@@ -152,7 +156,6 @@
             "OutOfRangeOverrideEnable": "OutpostTradingReserveAlreadySatisfied",
             "TargetReachableOverrideEnable": "OutpostTradingReserveQuantityReached"
         },
-        "post_wait_freezes": 80,
         "post_delay": 0,
         "rate_limit": 0,
         // next 运行时由 OutpostTradingReserveSession 覆写（与上面注入 attach 的是同一次调用）：
