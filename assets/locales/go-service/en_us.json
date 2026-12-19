@@ -89,6 +89,7 @@
     "essencefilter.data_version_notice.text": "Current data date: %s (check if updated)",
     "essencefilter.ext_rule_lock.text": "🔒 Extension rule hit and locked: %s",
     "essencefilter.ext_rule_noop.text": "🗂️ Extension rule hit (no action): %s",
+    "essencefilter.focus.error.capacity_over_limit": "⚠️ Detected essence count %d/%d, exceeding capacity; task stopped. Please check the actual in-game count: if it really exceeds capacity, decompose some essence before retrying; if not, this may be an OCR misread — please retry",
     "essencefilter.focus.error.load_engine_failed": "EssenceFilter initialization failed: %s",
     "essencefilter.focus.error.match_failed": "EssenceFilter match failed: %s",
     "essencefilter.focus.error.no_match_engine": "Match engine is not ready. Please initialize first.",
