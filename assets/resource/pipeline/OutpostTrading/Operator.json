@@ -680,7 +680,7 @@
         ]
     },
     "OutpostTradingOperatorListCloseAfterNotFound": {
-        "desc": "关闭联络干员列表并继续",
+        "desc": "无可用候选，关闭联络干员列表",
         "recognition": "And",
         "all_of": [
             "OutpostTradingInOperatorLiaison",
@@ -689,15 +689,6 @@
         "box_index": 1,
         "pre_delay": 0,
         "action": "Click",
-        "post_wait_freezes": {
-            "time": 150,
-            "target": [
-                45,
-                55,
-                1180,
-                620
-            ]
-        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -705,13 +696,20 @@
         ]
     },
     "OutpostTradingOperatorSkipDone": {
-        "desc": "记录本据点跳过干员派驻",
-        "recognition": "DirectHit",
+        "desc": "确认返回据点，记录跳过干员派驻",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingInOutpost"
+        ],
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingOperatorSession",
         "custom_action_param": {
             "operation": "skip"
+        },
+        // 只结束子任务仍会回到 SellStart。售前让它确认在据点后直接返回地区循环；售后 SellEnd 没有 next。
+        "anchor": {
+            "OutpostTradingAfterSellingOperator": "OutpostTradingInOutpost"
         },
         "post_delay": 0,
         "rate_limit": 0

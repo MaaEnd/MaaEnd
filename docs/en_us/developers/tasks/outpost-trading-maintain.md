@@ -34,8 +34,8 @@ Per outpost (OutpostTrading{LocationId}Sell)
   ├─ bind CurrentLocation (points to the entry node with attach.location)
   ├─ detect whether outpost prosperity is maxed → ReportLocationPlan (print the outpost plan)
   ├─ OutpostTradingSellStart
-  │    ├─ SubTask: PrepareSellingOperatorLiaison   pre-sell: switch to the planned selling operator
-  │    ├─ OutpostTradingSellLoop                 shared selling loop (below)
+  │    ├─ SubTask: PrepareSellingOperatorLiaison   pre-sell: switch or keep the operator; no candidate returns to the region loop
+  │    ├─ OutpostTradingSellLoop                 enter after success or when automatic switching is off (below)
   │    └─ OutpostTradingSellEnd
   │         └─ SubTask: RestoreProductionOperatorLiaison   post-sell: assign production operators per global plan
   └─ return to the region node for the next outpost
@@ -111,7 +111,9 @@ If the current item has been traded at the outpost and another sale is needed, `
 
 Pre-sell (switch to the selling operator) and post-sell (restore production assignments) share one loop: **check current operator → open the list → scan page by page → re-plan from the full snapshot**.
 
-On the Pipeline side both flows share one set of nodes in `Operator.json` (open the list, wait for the list, select, confirm the assignment, cancel a takeover, close the list, swipe down, and close after a scan). On hit, the entry nodes `OutpostTradingPrepareSellingOperatorLiaison` / `OutpostTradingRestoreProductionOperatorLiaison` first run the `begin` operation of `OutpostTradingOperatorSession`, which stores the current stage (`target` / `restore`) in the operator session; the following recognitions and actions omit `usage` and Go reads the session stage, so one set of nodes serves both stages. The entries keep only one anchor: `OutpostTradingOperatorLiaisonEntry` points back to the entry. When no candidate is planned, both stages take the same path — close the list, record a skip, and finish this outpost; a failed scan, or a planned candidate that cannot be selected after one refreshed retry, stops the task through `OutpostTradingOperatorScanFailed`. When adjusting the flow, edit the common node once — do not copy a second one.
+The pre-sell entry `OutpostTradingPrepareSellingOperatorLiaison` and the post-sell entry `OutpostTradingRestoreProductionOperatorLiaison` share the assignment nodes in `Operator.json`. Each entry calls `begin` on `OutpostTradingOperatorSession` to store the current stage (`target` / `restore`). Assignment recognizers and subsequent actions read the stage from the session instead of passing `usage`. After canceling a takeover, the `OutpostTradingOperatorLiaisonEntry` anchor leads back to the current entry. Both `complete` and `skip` clear the stage.
+
+At each outpost, `OutpostTradingReportLocationPlan` resets the `OutpostTradingAfterSellingOperator` anchor to `OutpostTradingSellLoop`. `OutpostTradingSellStart` follows this anchor after the pre-sell subtask returns. If no candidate is available, `OutpostTradingOperatorSkipDone` confirms the outpost screen and points the anchor to `OutpostTradingInOutpost`, a terminal node, bypassing the selling loop. `OutpostTradingSellEnd` calls the post-sell entry and finishes the outpost when that subtask returns.
 
 ### Selling Operator Tiers
 

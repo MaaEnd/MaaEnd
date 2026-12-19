@@ -18,8 +18,6 @@ const (
 	operatorSessionOperationRegister        = "register"
 	operatorSessionOperationEnterLocation   = "enter_location"
 	operatorSessionOperationComplete        = "complete"
-	operatorSessionOperationCompleteTarget  = "complete_target"
-	operatorSessionOperationCompleteRestore = "complete_restore"
 	operatorSessionOperationSkip            = "skip"
 	operatorSessionOperationExcludeSelected = "exclude_selected"
 )
@@ -60,7 +58,7 @@ type operatorSessionActionParam struct {
 	OutpostProsperityMax bool   `json:"outpost_prosperity_max,omitempty"`
 }
 
-// OperatorSessionAction 由 Pipeline 在任务入口和恢复完成节点调用。
+// OperatorSessionAction 由 Pipeline 在初始化、进入据点和派驻各阶段调用。
 // Go 只维护算法所需会话数据，节点启用范围和调用顺序仍由 Pipeline 决定。
 type OperatorSessionAction struct{}
 
@@ -101,49 +99,18 @@ func (a *OperatorSessionAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) 
 				Msg("failed to persist outpost prosperity status")
 		}
 		operatorSessionEnterLocation(p.Location)
-	case operatorSessionOperationCompleteTarget:
-		candidate, ok := operatorSessionTargetAssignment(p.Location)
-		if !ok {
-			log.Error().Str("component", operatorSessionActionName).Str("location", p.Location).
-				Msg("target completed without a planned assignment")
-			return false
-		}
-		printRuntimeOperatorAssignment(ctx, p.Location, operatorUsageTarget, candidate, p.Changed)
-	case operatorSessionOperationCompleteRestore:
-		candidate, ok := operatorSessionCompleteRestore(p.Location)
-		if !ok {
-			log.Error().Str("component", operatorSessionActionName).Str("location", p.Location).
-				Msg("restore completed without a planned assignment")
-			return false
-		}
-		printRuntimeOperatorAssignment(ctx, p.Location, operatorUsageRestore, candidate, p.Changed)
 	case operatorSessionOperationComplete:
-		switch usage := operatorSessionCurrentUsage(); usage {
-		case operatorUsageTarget:
-			candidate, ok := operatorSessionTargetAssignment(p.Location)
-			if !ok {
-				log.Error().Str("component", operatorSessionActionName).Str("location", p.Location).
-					Msg("target completed without a planned assignment")
-				return false
-			}
-			printRuntimeOperatorAssignment(ctx, p.Location, operatorUsageTarget, candidate, p.Changed)
-		case operatorUsageRestore:
-			candidate, ok := operatorSessionCompleteRestore(p.Location)
-			if !ok {
-				log.Error().Str("component", operatorSessionActionName).Str("location", p.Location).
-					Msg("restore completed without a planned assignment")
-				return false
-			}
-			printRuntimeOperatorAssignment(ctx, p.Location, operatorUsageRestore, candidate, p.Changed)
-		default:
-			log.Error().Str("component", operatorSessionActionName).Str("usage", usage).
-				Msg("complete called without an operator stage")
+		candidate, ok := operatorSessionComplete(p.Location)
+		if !ok {
+			log.Error().Str("component", operatorSessionActionName).
+				Str("location", p.Location).Str("usage", p.Usage).
+				Msg("operator stage completed without a planned assignment")
 			return false
 		}
+		printRuntimeOperatorAssignment(ctx, p.Location, p.Usage, candidate, p.Changed)
 	case operatorSessionOperationSkip:
-		usage := operatorSessionCurrentUsage()
 		operatorSessionSkipOperator(p.Location)
-		printRuntimeOperatorSkipped(ctx, p.Location, usage)
+		printRuntimeOperatorSkipped(ctx, p.Location, p.Usage)
 	case operatorSessionOperationExcludeSelected:
 		candidate, ok := operatorSessionExcludeSelected(p.Usage, p.Location)
 		if !ok {
@@ -179,37 +146,32 @@ func parseOperatorSessionActionParam(arg *maa.CustomActionArg, ctx *maa.Context)
 	p.Mode = strings.TrimSpace(p.Mode)
 	p.Usage = strings.TrimSpace(p.Usage)
 	p.Location = strings.TrimSpace(p.Location)
-	if p.Operation == operatorSessionOperationReset {
+	switch p.Operation {
+	case operatorSessionOperationReset:
 		if p.Mode != operatorCacheModeCache && p.Mode != operatorCacheModeRefresh {
 			return nil, fmt.Errorf("invalid mode %q", p.Mode)
 		}
-	}
-	switch p.Operation {
+	case operatorSessionOperationBegin:
+		if p.Usage != operatorUsageTarget && p.Usage != operatorUsageRestore {
+			return nil, fmt.Errorf("invalid usage %q", p.Usage)
+		}
 	case operatorSessionOperationRegister:
 		if p.Location == "" {
 			return nil, fmt.Errorf("location is empty")
 		}
-	case operatorSessionOperationEnterLocation, operatorSessionOperationComplete,
-		operatorSessionOperationCompleteTarget, operatorSessionOperationCompleteRestore,
-		operatorSessionOperationSkip, operatorSessionOperationExcludeSelected:
+	case operatorSessionOperationComplete, operatorSessionOperationSkip, operatorSessionOperationExcludeSelected:
+		usage, err := resolveOperatorStage(p.Usage)
+		if err != nil {
+			return nil, err
+		}
+		p.Usage = usage
+		fallthrough
+	case operatorSessionOperationEnterLocation:
 		resolved, err := location.Resolve(ctx)
 		if err != nil {
 			return nil, err
 		}
 		p.Location = resolved
-	}
-	if p.Operation == operatorSessionOperationBegin &&
-		p.Usage != operatorUsageTarget && p.Usage != operatorUsageRestore {
-		return nil, fmt.Errorf("invalid usage %q", p.Usage)
-	}
-	if p.Operation == operatorSessionOperationExcludeSelected {
-		// 流程不传 usage：排除的是入口 begin 设置的当前阶段选中的候选。
-		if p.Usage != "" {
-			return nil, fmt.Errorf("usage must be empty, got %q", p.Usage)
-		}
-		if p.Usage = operatorSessionCurrentUsage(); p.Usage != operatorUsageTarget && p.Usage != operatorUsageRestore {
-			return nil, fmt.Errorf("no operator stage is set")
-		}
 	}
 	return &p, nil
 }
@@ -244,12 +206,18 @@ func operatorSessionBegin(usage string) {
 	operatorSession.Usage = usage
 }
 
-// operatorSessionCurrentUsage 返回入口节点设置的当前阶段，未设置时返回空字符串。
-func operatorSessionCurrentUsage() string {
+// resolveOperatorStage 只接受入口 begin 设置的阶段，后续识别和动作不能自行指定。
+func resolveOperatorStage(explicit string) (string, error) {
+	if explicit != "" {
+		return "", fmt.Errorf("usage must be empty, got %q", explicit)
+	}
 	operatorStateMu.Lock()
 	defer operatorStateMu.Unlock()
 	ensureOperatorSessionLocked()
-	return operatorSession.Usage
+	if operatorSession.Usage != operatorUsageTarget && operatorSession.Usage != operatorUsageRestore {
+		return "", fmt.Errorf("no operator stage is set")
+	}
+	return operatorSession.Usage, nil
 }
 
 func operatorSessionRegisterLocation(location string) {
@@ -286,14 +254,6 @@ func operatorSessionSetTargetAssignment(location string, candidate operatorCandi
 	defer operatorStateMu.Unlock()
 	ensureOperatorSessionLocked()
 	operatorSession.TargetAssignments[location] = candidate
-}
-
-func operatorSessionTargetAssignment(location string) (operatorCandidate, bool) {
-	operatorStateMu.Lock()
-	defer operatorStateMu.Unlock()
-	ensureOperatorSessionLocked()
-	candidate, ok := operatorSession.TargetAssignments[location]
-	return candidate, ok
 }
 
 func operatorSessionEnterLocation(location string) bool {
@@ -356,19 +316,29 @@ func operatorSessionExcludeSelected(usage string, location string) (operatorCand
 	return candidate, true
 }
 
-func operatorSessionCompleteRestore(location string) (operatorCandidate, bool) {
+// operatorSessionComplete 结束当前阶段。售前保留实际分配供恢复规划使用，售后锁定恢复结果。
+func operatorSessionComplete(location string) (operatorCandidate, bool) {
 	operatorStateMu.Lock()
 	defer operatorStateMu.Unlock()
 	ensureOperatorSessionLocked()
-	candidate, ok := operatorSession.PlannedRestoreAssignments[location]
-	if !ok {
-		return operatorCandidate{}, false
+	var candidate operatorCandidate
+	var ok bool
+	switch operatorSession.Usage {
+	case operatorUsageTarget:
+		candidate, ok = operatorSession.TargetAssignments[location]
+	case operatorUsageRestore:
+		candidate, ok = operatorSession.PlannedRestoreAssignments[location]
+		if ok {
+			operatorSession.LockedRestoreAssignments[location] = candidate
+			operatorSession.CompletedRestoreLocations[location] = struct{}{}
+			delete(operatorSession.TargetAssignments, location)
+			delete(operatorSession.PlannedRestoreAssignments, location)
+		}
 	}
-	operatorSession.LockedRestoreAssignments[location] = candidate
-	operatorSession.CompletedRestoreLocations[location] = struct{}{}
-	delete(operatorSession.TargetAssignments, location)
-	delete(operatorSession.PlannedRestoreAssignments, location)
-	return candidate, true
+	if ok {
+		operatorSession.Usage = ""
+	}
+	return candidate, ok
 }
 
 // operatorSessionSkipOperator 记录当前据点本轮不再处理干员派驻：
@@ -378,6 +348,7 @@ func operatorSessionSkipOperator(location string) {
 	operatorStateMu.Lock()
 	defer operatorStateMu.Unlock()
 	ensureOperatorSessionLocked()
+	operatorSession.Usage = ""
 	operatorSession.CompletedRestoreLocations[location] = struct{}{}
 	delete(operatorSession.TargetAssignments, location)
 	delete(operatorSession.PlannedRestoreAssignments, location)

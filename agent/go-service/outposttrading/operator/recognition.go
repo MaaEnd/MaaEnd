@@ -393,17 +393,13 @@ func parseOperatorRecognitionParam(raw string, ctx *maa.Context) (*operatorRecog
 		return nil, fmt.Errorf("invalid mode %q", p.Mode)
 	}
 	p.Usage = strings.TrimSpace(p.Usage)
-	// 识别参数只有两种：显式 all 表示账号级扫描，留空表示跟随入口设置的当前阶段。
-	if p.Usage != "" && p.Usage != operatorUsageAll {
-		return nil, fmt.Errorf("usage must be empty or %q, got %q", operatorUsageAll, p.Usage)
-	}
-	if p.Usage == "" {
-		if p.Usage = operatorSessionCurrentUsage(); p.Usage != operatorUsageTarget && p.Usage != operatorUsageRestore {
-			return nil, fmt.Errorf("usage is empty and no operator stage is set")
-		}
-	}
-	// 全量扫描面向账号，不依赖当前据点。
+	// 账号级扫描显式指定 all，不依赖当前据点；其他识别跟随当前派驻阶段。
 	if p.Usage != operatorUsageAll {
+		usage, err := resolveOperatorStage(p.Usage)
+		if err != nil {
+			return nil, err
+		}
+		p.Usage = usage
 		resolved, err := location.Resolve(ctx)
 		if err != nil {
 			return nil, err

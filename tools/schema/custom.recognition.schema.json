@@ -578,6 +578,45 @@
         },
         {
             "if": {
+                "required": ["custom_recognition"],
+                "properties": {
+                    "custom_recognition": {
+                        "enum": [
+                            "OutpostTradingCurrentBestOperator",
+                            "OutpostTradingCurrentOperatorUncached",
+                            "OutpostTradingOperatorCacheReady",
+                            "OutpostTradingOperatorListBottom",
+                            "OutpostTradingOperatorScanOutcome",
+                            "OutpostTradingSelectBestOperator"
+                        ]
+                    }
+                }
+            },
+            "then": {
+                "required": ["custom_recognition_param"],
+                "properties": {
+                    "custom_recognition_param": {
+                        "$ref": "./components/outpost_trading.schema.json#/$defs/OperatorRecognitionParam"
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "required": ["custom_recognition"],
+                "properties": {"custom_recognition": {"const": "OutpostTradingOperatorConflict"}}
+            },
+            "then": {
+                "required": ["custom_recognition_param"],
+                "properties": {
+                    "custom_recognition_param": {
+                        "$ref": "./components/outpost_trading.schema.json#/$defs/OperatorConflictParam"
+                    }
+                }
+            }
+        },
+        {
+            "if": {
                 "type": "object",
                 "required": ["custom_recognition"],
                 "properties": {"custom_recognition": {"const": "OutpostTradingPriorityItem"}}

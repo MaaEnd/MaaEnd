@@ -37,34 +37,6 @@ function buildItemLocaleKeyByCNName() {
 // 中文物品名 → locales/interface/zh_cn.json 中 `item.*` 的后缀 key。
 // 用于反查物品的 i18n key，进而生成 `$item.xxx` 形式的可翻译 label。
 const ITEM_LOCALE_KEY_BY_CN_NAME = buildItemLocaleKeyByCNName();
-// 构造自动干员 CustomRecognition 的完整参数，供默认节点和强制刷新覆盖复用。
-function buildOperatorRecognitionParam(usage, mode = "cache", result = undefined) {
-    return {
-        mode,
-        usage,
-        ...(result ? {result} : {}),
-        roi: [
-            164,
-            121,
-            700,
-            430,
-        ],
-    };
-}
-
-// 合并后的阶段节点不写 usage：运行时取入口节点 begin 设置的当前阶段（target / restore）。
-function buildStageRecognitionParam(mode = "cache", result = undefined) {
-    return {
-        mode,
-        ...(result ? {result} : {}),
-        roi: [
-            164,
-            121,
-            700,
-            430,
-        ],
-    };
-}
 
 // 复用运行时选品数据生成器提供的可选物品，确保 Task 与 Go 使用同一过滤结果。
 const ITEMS = {};
@@ -330,8 +302,11 @@ function buildReserveRuleSwitchCases() {
     ];
 }
 
-// 生成全局“强制刷新干员缓存”开关；Yes 覆盖完整参数，避免浅合并丢失候选列表。
+// 强制刷新时完整覆盖识别参数，只改 mode，保留手写节点的 roi、result 和账号级扫描的 usage。
 function buildOperatorRefreshModeCases() {
+    const operators = readJsonc(
+        new URL("../../../assets/resource/pipeline/OutpostTrading/Operator.json", import.meta.url),
+    );
     const refreshOverride = {
         OutpostTradingInitializeOperatorSession: {
             custom_action_param: {
@@ -339,30 +314,20 @@ function buildOperatorRefreshModeCases() {
                 mode: "refresh",
             },
         },
-        OutpostTradingOperatorCacheReady: {
-            custom_recognition_param: buildOperatorRecognitionParam("all", "refresh"),
-        },
-        OutpostTradingOperatorListScanDone: {
-            custom_recognition_param: buildOperatorRecognitionParam("all", "refresh", "scan_done"),
-        },
-        OutpostTradingOperatorListScanFailed: {
-            custom_recognition_param: buildOperatorRecognitionParam("all", "refresh", "error"),
-        },
-        // 当前干员检查只消费已生成的候选与拥有缓存，不依赖 mode。
-        // 不覆盖这两个节点，确保 Win32 / ADB 资源包各自提供的 ROI 始终生效。
-        OutpostTradingOperatorSelect: {
-            custom_recognition_param: buildStageRecognitionParam("refresh"),
-        },
-        OutpostTradingOperatorRetry: {
-            custom_recognition_param: buildStageRecognitionParam("refresh", "retry"),
-        },
-        OutpostTradingOperatorNotFound: {
-            custom_recognition_param: buildStageRecognitionParam("refresh", "not_found"),
-        },
-        OutpostTradingOperatorScanFailed: {
-            custom_recognition_param: buildStageRecognitionParam("refresh", "error"),
-        },
     };
+    for (const name of [
+        "OutpostTradingOperatorCacheReady",
+        "OutpostTradingOperatorListScanDone",
+        "OutpostTradingOperatorListScanFailed",
+        "OutpostTradingOperatorSelect",
+        "OutpostTradingOperatorRetry",
+        "OutpostTradingOperatorNotFound",
+        "OutpostTradingOperatorScanFailed",
+    ]) {
+        refreshOverride[name] = {
+            custom_recognition_param: {...operators[name].custom_recognition_param, mode: "refresh"},
+        };
+    }
     return [
         {
             name: "No",

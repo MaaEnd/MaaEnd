@@ -34,8 +34,8 @@ OutpostTradingSchedule ──命中星期──> OutpostTradingMain
   ├─ 绑定 CurrentLocation（指向入口节点的 attach.location）
   ├─ 识别据点发展值是否已满 → ReportLocationPlan（输出本据点售卖计划）
   ├─ OutpostTradingSellStart
-  │    ├─ SubTask：PrepareSellingOperatorLiaison   售前：切到计划售卖干员
-  │    ├─ OutpostTradingSellLoop                 通用售卖循环（见下）
+  │    ├─ SubTask：PrepareSellingOperatorLiaison   售前：切换或沿用售卖干员，无候选则直接返回地区循环
+  │    ├─ OutpostTradingSellLoop                 派驻成功或关闭自动派驻时进入售卖循环（见下）
   │    └─ OutpostTradingSellEnd
   │         └─ SubTask：RestoreProductionOperatorLiaison   售后：按全局方案派驻生产干员
   └─ 返回地区节点继续下一个据点
@@ -112,7 +112,9 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 
 售前（切售卖干员）与售后（恢复生产派驻）共用同一闭环：**检查当前干员 → 打开列表 → 逐页扫描 → 按完整快照重规划**。
 
-Pipeline 侧两条流程共用 `Operator.json` 里同一组节点（打开列表、等待列表、选择、点派驻确认、取消抢占、关闭列表、向下滑动、扫描后关闭）。入口 `OutpostTradingPrepareSellingOperatorLiaison` / `OutpostTradingRestoreProductionOperatorLiaison` 命中后先执行 `OutpostTradingOperatorSession` 的 `begin` 操作，把当前阶段（`target` / `restore`）写进干员会话；后续识别与动作都省略 `usage`，由 Go 按会话阶段取值，所以同一份节点能服务两个阶段。入口只保留一个 anchor：`OutpostTradingOperatorLiaisonEntry` 指回入口；规划不到候选时售前售后走同一条“关闭列表 → 记录跳过 → 结束本据点”的路，扫描失败或规划到人却选不到时由 `OutpostTradingOperatorScanFailed` 停止任务。调整流程时只改公共节点一处，不要复制第二份。
+售前入口 `OutpostTradingPrepareSellingOperatorLiaison` 和售后入口 `OutpostTradingRestoreProductionOperatorLiaison` 共用 `Operator.json` 中的派驻节点。入口调用 `OutpostTradingOperatorSession` 的 `begin`，把当前阶段（`target` / `restore`）写入会话。派驻识别和后续动作从会话读取阶段，不再传入 `usage`。取消抢占后通过锚点 `OutpostTradingOperatorLiaisonEntry` 回到当前阶段的入口；`complete` 或 `skip` 会清除阶段。
+
+`OutpostTradingReportLocationPlan` 在每个据点将锚点 `OutpostTradingAfterSellingOperator` 重设为 `OutpostTradingSellLoop`。售前子任务结束后，`OutpostTradingSellStart` 按这个锚点继续。无候选时，`OutpostTradingOperatorSkipDone` 确认已返回据点后将锚点改为没有后续节点的 `OutpostTradingInOutpost`，因此不会进入售卖循环。售后入口由 `OutpostTradingSellEnd` 调用，子任务返回后直接结束本据点。
 
 ### 售卖干员分档
 
