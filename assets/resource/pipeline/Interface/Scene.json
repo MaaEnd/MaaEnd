@@ -124,7 +124,6 @@
             }
         },
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "SceneNoticeRewardsConfirmClick"
         ]
@@ -145,18 +144,37 @@
         "action": {
             "type": "Click"
         },
-        "post_wait_freezes": {
-            "time": 400,
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "[JumpBack]SceneNoticeRewardsUpgrade",
+            "SceneNoticeRewardsConfirmClickSuccess"
+        ]
+    },
+    "SceneNoticeRewardsConfirmClickSuccess": {
+        "desc": "奖励界面：点击 CloseRewardsButton 关闭成功",
+        "recognition": {
+            "type": "Or",
+            "param": {
+                "any_of": [
+                    "InNoticeRewards",
+                    "CloseRewardsButton"
+                ]
+            }
+        },
+        "inverse": true,
+        "pre_wait_freezes": {
+            "time": 200,
             "target": [
                 500,
                 0,
                 280,
                 200
             ],
-            "timeout": 2000
+            "timeout": 1000
         },
+        "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "[JumpBack]SceneNoticeRewardsUpgrade",
             "__ScenePrivateNextTrue"
@@ -194,7 +212,6 @@
             }
         },
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "SceneNoticeRewardsConfirmWithAnchorClick"
         ]
@@ -215,18 +232,37 @@
         "action": {
             "type": "Click"
         },
-        "post_wait_freezes": {
-            "time": 400,
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "[JumpBack]SceneNoticeRewardsUpgrade",
+            "SceneNoticeRewardsConfirmWithAnchorClickSuccess"
+        ]
+    },
+    "SceneNoticeRewardsConfirmWithAnchorClickSuccess": {
+        "desc": "奖励界面：点击 CloseRewardsButton 关闭成功（带 Anchor next）",
+        "recognition": {
+            "type": "Or",
+            "param": {
+                "any_of": [
+                    "InNoticeRewards",
+                    "CloseRewardsButton"
+                ]
+            }
+        },
+        "inverse": true,
+        "pre_wait_freezes": {
+            "time": 200,
             "target": [
                 500,
                 0,
                 280,
                 200
             ],
-            "timeout": 2000
+            "timeout": 1000
         },
+        "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "[JumpBack]SceneNoticeRewardsUpgrade",
             "[Anchor]SceneNoticeRewardsConfirmNextAnchor"

@@ -62,8 +62,9 @@
         "pre_delay": 0,
         "action": "Click",
         "post_delay": 0,
+        "rate_limit": 100,
         "next": [
-            "SceneNoticeRewardsConfirm"
+            "ExclusionZoneRebuildingRewards"
         ]
     },
     "ExclusionZoneRebuildingEmpty": {
@@ -80,6 +81,82 @@
         "pre_delay": 0,
         "post_delay": 0,
         "next": []
+    },
+    // SceneNoticeRewardsConfirm 的私有实现：背景界面会持续变化，不适用 wait_freezes
+    "ExclusionZoneRebuildingRewards": {
+        "desc": "奖励界面：IMS A3 累加培养道具后，再点击关闭",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InNoticeRewards",
+                    "CloseRewardsButton"
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_wait_freezes": {
+            "time": 300,
+            "target": [
+                528,
+                299,
+                222,
+                131
+            ],
+            "threshold": 0.97,
+            "timeout": 1500
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "AddItemData",
+                "custom_action_param": {
+                    "item_ids": [
+                        "item_equip_prime_enhance_wuling"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "next": [
+            "ExclusionZoneRebuildingRewardsClick"
+        ]
+    },
+    "ExclusionZoneRebuildingRewardsClick": {
+        "desc": "奖励界面：点击 CloseRewardsButton 关闭",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InNoticeRewards",
+                    "CloseRewardsButton"
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "ExclusionZoneRebuildingRewardsClickSuccess"
+        ]
+    },
+    "ExclusionZoneRebuildingRewardsClickSuccess": {
+        "desc": "奖励界面：点击 CloseRewardsButton 关闭成功",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InRegionalDevelopmentWulingExclusionZoneRebuilding"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0
     },
 
     "ExclusionZoneRebuildingPage": {
