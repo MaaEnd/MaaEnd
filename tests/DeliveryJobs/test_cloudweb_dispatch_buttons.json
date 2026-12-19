@@ -1,0 +1,55 @@
+{
+    "configs": {
+        "name": "转交委托，区分调度申请与相邻页面的按钮",
+        "resource": "官服",
+        "controller": "CloudWeb",
+        "imageRoot": "DeliveryJobs"
+    },
+    "cases": [
+        {
+            "name": "装箱页的上一步与下一步不能用于接取或转交",
+            "image": "货物装箱完成.png",
+            "hits": []
+        },
+        {
+            "name": "调度申请就绪，左侧快速转交，右侧开始运送",
+            "image": "调度申请.png",
+            "hits": [
+                "DeliveryJobsDecideQuickTransfer",
+                {
+                    "node": "DeliveryJobsQuickTransfer",
+                    "box": [
+                        830,
+                        638,
+                        210,
+                        51
+                    ]
+                },
+                {
+                    "node": "DeliveryJobsRedistributionBidNextStep",
+                    "box": [
+                        1048,
+                        638,
+                        210,
+                        51
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "转交确认弹窗只接受弹窗内的确认按钮",
+            "image": "快速转交确认.png",
+            "hits": [
+                {
+                    "node": "DeliveryJobsQuickTransferConfirm",
+                    "box": [
+                        648,
+                        445,
+                        211,
+                        51
+                    ]
+                }
+            ]
+        }
+    ]
+}
