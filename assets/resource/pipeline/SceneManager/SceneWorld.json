@@ -345,7 +345,7 @@
         "pre_delay": 0,
         "post_delay": 0
     },
-    "__ScenePrivateWorldExitTopView": {
+    "__ScenePrivateWorldFactoryTopViewEnterExplore": {
         "desc": "退出俯瞰后继续切换到探索模式",
         "recognition": "OCR",
         "roi": [
