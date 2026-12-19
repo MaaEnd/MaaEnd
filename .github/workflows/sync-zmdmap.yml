@@ -49,6 +49,7 @@ jobs:
 
       # 不必先整包下载：下面的 generate 脚本各自只 fetch 自己用得到的那几份数据。
       # generate:DeliveryJobs 的第一条就是 generate:AutoDelivery，不必再单独跑一遍。
+      # generate:SceneTeleport 同时生成地图总览及确认节点。
       - name: Generate pipeline data
         run: |
           pnpm generate:DeliveryJobs
@@ -57,7 +58,6 @@ jobs:
           pnpm generate:AutoStockStaple
           pnpm generate:GiftOperator
           pnpm generate:SceneTeleport
-          pnpm generate:MapOverview
           pnpm generate:AutoEssence
 
       - name: Get version info

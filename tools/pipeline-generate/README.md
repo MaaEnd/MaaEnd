@@ -6,7 +6,8 @@ MaaEnd 使用由 zmdmap 数据 CI 生成并发布的精简游戏数据，落在 
 - `delivery_destinations.json`：仓储和送货终点的多语言文本、底图像素 `u` / `v`、世界高度 `y` 与归属关系；
 - `environment_monitoring.json`：监测终端、观察点与各语言名称；
 - `sell_product.json`：据点、可售物品、据点特性与匹配干员；
-- `teleport_anchors.json`：营地（地图传送锚点）的底图像素 `u` / `v`、传送 ID，以及所在区域与关卡的各语言名称；
+- `teleport_anchors.json` 保存协议传送点的底图坐标 `u` / `v`、传送 ID，以及所在区域与关卡的各语言名称。
+- `teleport_cores.json` 保存查找协议核心和据点所用的底图坐标 `u` / `v`，以及据点与关卡的各语言名称。
 - `collect_points.json`：可交互采集物的底图像素 `u` / `v` 与世界高度 `y`，以及按采集物类别列出的产物、采集方式、图标、各语言名称与产物的类型、展示分类、稀有度；
 - `energy_points.json`：基质刷取各地区激发点的底图像素 `u` / `v` 与世界高度 `y`。
 
@@ -54,7 +55,7 @@ pnpm generate:SceneTeleport
 pnpm generate:AutoEssence
 ```
 
-地图总览点击坐标由 zmdmap 统一管理，运行 `pnpm generate:MapOverview` 下载数据并生成选择底图的点击节点；已有流程出口的维护方式见 [MapOverview](./MapOverview/README.md)。
+`pnpm generate:MapOverview` 使用 zmdmap 数据更新总览点击位置和地图确认。`pnpm generate:SceneTeleport` 会同时生成地图和传送节点。规则见 [MapOverview](./MapOverview/README.md)。
 
 ## 投影
 
