@@ -658,7 +658,8 @@ std::optional<int> read_inventory_count(MaaContext* context, const MaaImageBuffe
     }
     const int count = std::stoi(match[1]);
     const int capacity = std::stoi(match[2]);
-    return capacity > 0 && count <= capacity ? std::optional<int>(count) : std::nullopt;
+    // The current count determines the grid size even when it exceeds capacity (e.g. 2004/2000).
+    return capacity > 0 ? std::optional<int>(count) : std::nullopt;
 }
 
 gridtracker::Result scan_grid(EssenceGridState& state, const cv::Mat& image, const EssenceGridConfig& config)
