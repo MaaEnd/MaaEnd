@@ -527,6 +527,9 @@ The effect is the same as `-u`. After that, you only need `git push`. The first 
 3. Write a clear title: `feat(task-name): Added recognition template for some button`
 4. If not done, select "Create draft pull request"
 5. Click "Create pull request"
+6. After the PR is open, in the right sidebar under Notifications, find **Allow edits and access to secrets by maintainers** (shown as **Allow edits by maintainers** when there are no GitHub Actions workflows), and make sure it is checked:
+
+    ![The Allow edits and access to secrets by maintainers checkbox in the PR sidebar](https://github.com/user-attachments/assets/4a5dc151-97e1-43b6-9bcb-b8e2e2411f4a)
 
 ### Commit Message Format
 

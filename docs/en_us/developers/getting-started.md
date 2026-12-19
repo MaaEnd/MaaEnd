@@ -465,7 +465,7 @@ Launch `install/mxu.exe` and confirm that the task displays and runs correctly i
 git push origin feat/auto-sell-items
 ```
 
-On GitHub, change the Draft PR to **Ready for Review**, select `v2` as the Base branch, and wait for maintainer review.
+On GitHub, change the Draft PR to **Ready for Review**, select `v2` as the Base branch, keep "Allow edits by maintainers" enabled, and wait for maintainer review.
 
 > If the Bug you fixed also exists in the latest stable release, you need to submit to the `release/vX.Y` branch. See the [Release Process](./release-process.md) for details.
 
