@@ -158,7 +158,7 @@ bool same_route_request(const navmesh::BaseNavRouteRequest& a, const navmesh::Ba
     return a.zone_name == b.zone_name && a.start.x == b.start.x && a.start.y == b.start.y && a.goal.x == b.goal.x && a.goal.y == b.goal.y
            && a.floor_y == b.floor_y && a.start_floor_y == b.start_floor_y && a.goal_floor_y == b.goal_floor_y
            && a.goal_deck_y == b.goal_deck_y && a.start_deck_y == b.start_deck_y && a.rope_off == b.rope_off && a.boat_off == b.boat_off
-           && a.lifter_off == b.lifter_off && a.jump_pad_off == b.jump_pad_off
+           && a.lifter_off == b.lifter_off && a.jump_pad_off == b.jump_pad_off && a.move_jumps == b.move_jumps
            && std::equal(a.no_go_discs.begin(), a.no_go_discs.end(), b.no_go_discs.begin(), b.no_go_discs.end(), same_disc);
 }
 
@@ -321,6 +321,13 @@ ProjectedTarget resolve_projected_target(const navmesh::BaseNavPack& pack, const
              waypoint.target_deck_y };
 }
 
+navmesh::BaseNavRouteRequest authored_leg_request(const ExpansionContext& ctx, const LegState& state, const ProjectedTarget& target)
+{
+    navmesh::BaseNavRouteRequest request = leg_request(ctx, state, target.point, target.floor_y, target.deck_y);
+    request.move_jumps = ctx.param->move_jump_enabled;
+    return request;
+}
+
 std::optional<Waypoint> project_regular_waypoint_to_base(const navmesh::BaseNavPack& pack, const Waypoint& waypoint)
 {
     if (!has_explicit_coordinate_frame(waypoint)) {
@@ -385,6 +392,7 @@ navmesh::recast::RecastPlanResult
         .goal_deck_y = request.goal_deck_y,
         .start_deck_y = request.start_deck_y,
         .no_go_discs = request.no_go_discs,
+        .move_jumps = request.move_jumps,
     };
     return navmesh::recast::PlanRecastRoute(
         &mesh.engine,
@@ -446,6 +454,7 @@ navmesh::BaseNavRouteResult corridor_result(
     result.path.boats = std::move(plan.boats);
     result.path.lifters = std::move(plan.lifters);
     result.path.jump_pads = std::move(plan.jump_pads);
+    result.path.move_jumps = std::move(plan.move_jumps);
     result.cost = plan.length;
     if (out_diagnostic != nullptr) {
         out_diagnostic->start = request.start;
@@ -671,6 +680,34 @@ void mark_jump_pad(std::vector<Waypoint>* out_path, const navmesh::WorldPath& pa
     }
 }
 
+void mark_move_jump(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path, size_t index)
+{
+    for (const navmesh::MoveJumpRide& jump : path.move_jumps) {
+        if (jump.index != index || index == 0) {
+            continue;
+        }
+        Waypoint landing = std::move(out_path->back());
+        out_path->pop_back();
+        ensure_ride_start_waypoint(out_path, path, index);
+        landing.target_deck_y = jump.landing_height;
+        landing.drop_from = std::array<double, 2> { path.points[index - 1].x, path.points[index - 1].y };
+        landing.move_jump = MoveJumpInfo {
+            .take_rim = { jump.take_rim.x, jump.take_rim.y },
+            .land_rim = { jump.land_rim.x, jump.land_rim.y },
+            .run_lead = jump.takeoff.run_lead_px,
+            .sprint_lead = jump.takeoff.sprint_lead_px,
+            .dash = jump.takeoff.dash_px,
+            .run_speed = jump.takeoff.run_speed_px_s,
+            .sprint_speed = jump.takeoff.sprint_speed_px_s,
+            .max_drift = jump.takeoff.max_drift_px,
+            .late_slack = jump.takeoff.late_slack_px,
+            .step_up = jump.takeoff.step_up,
+            .air_s = jump.takeoff.air_s,
+        };
+        out_path->push_back(std::move(landing));
+    }
+}
+
 void emit_point(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path, size_t index, bool strict_arrival)
 {
     out_path->push_back(Waypoint { .x = path.points[index].x, .y = path.points[index].y, .action = ActionType::RUN });
@@ -682,6 +719,7 @@ void emit_point(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path,
     mark_boat(out_path, path, index);
     mark_lifter(out_path, path, index);
     mark_jump_pad(out_path, path, index);
+    mark_move_jump(out_path, path, index);
 }
 
 void append_pulled_corners(
@@ -731,6 +769,11 @@ void append_pulled_corners(
         for (const navmesh::JumpPadRide& pad : path.jump_pads) {
             if (pad.index > cursor && pad.index < reach_limit) {
                 reach_limit = pad.index;
+            }
+        }
+        for (const navmesh::MoveJumpRide& jump : path.move_jumps) {
+            if (jump.index > cursor && jump.index < reach_limit) {
+                reach_limit = jump.index;
             }
         }
         double swallowed_clearance = std::numeric_limits<double>::infinity();
@@ -1227,7 +1270,7 @@ bool append_navmesh_leg(
     const size_t output_begin = out_path->size();
     NavmeshLegPlan leg;
     leg.target = resolve_projected_target(ctx->mesh->pack, waypoint);
-    leg.request = leg_request(*ctx, *state, leg.target.point, leg.target.floor_y, leg.target.deck_y);
+    leg.request = authored_leg_request(*ctx, *state, leg.target);
     plan_leg_with_start_recovery(&leg, state, out_path, *ctx);
     if (navmesh::RouteSucceeded(leg.route_result)) {
         return commit_walking_leg(ctx, state, out_path, &leg, waypoint, authored_index, expand_started_at);
@@ -1502,7 +1545,7 @@ std::vector<PrefetchedLeg> prefetch_legs(const ExpansionContext& ctx, LegState s
         }
         if (is_navmesh_waypoint(waypoint)) {
             const ProjectedTarget target = resolve_projected_target(ctx.mesh->pack, waypoint);
-            legs.push_back({ .request = leg_request(ctx, state, target.point, target.floor_y, target.deck_y) });
+            legs.push_back({ .request = authored_leg_request(ctx, state, target) });
             move_route_start(&state, target.point);
             continue;
         }

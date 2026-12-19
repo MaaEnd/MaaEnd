@@ -369,6 +369,81 @@ bool parse_jump_pads(std::vector<FieldsJumpPadRec>* recs, std::vector<FieldsLink
     return true;
 }
 
+// FJLK 段: 头 64 B 含运动学, 区索引 zone_count × 16 B, 记录 count × 80 B
+constexpr size_t kJumpLinkHeaderSize = 64;
+constexpr size_t kJumpLinkZoneSize = 16;
+constexpr size_t kJumpLinkRecSize = 80;
+constexpr uint16_t kJumpLinkRecVersion = 1;
+
+FieldsJumpGait peek_jump_gait(const uint8_t* p)
+{
+    return FieldsJumpGait { .start_speed = peek_f32(p), .air_max_speed = peek_f32(p + 4), .air_deceleration = peek_f32(p + 8) };
+}
+
+bool parse_jump_links(
+    FieldsJumpKinematics* kinematics,
+    std::vector<FieldsJumpLinkRec>* recs,
+    std::vector<FieldsJumpLinkZone>* zones,
+    const uint8_t* p,
+    size_t len)
+{
+    if (len < kJumpLinkHeaderSize) {
+        LogError << "Fields jump link section is truncated." << VAR(len);
+        return false;
+    }
+    const uint32_t count = peek_u32(p);
+    const uint16_t ver = peek_u16(p + 4);
+    const uint32_t zone_count = peek_u32(p + 8);
+    if (ver != kJumpLinkRecVersion) {
+        LogError << "Fields jump link record version mismatch." << VAR(ver) << VAR(kJumpLinkRecVersion);
+        return false;
+    }
+    const uint64_t want =
+        kJumpLinkHeaderSize + static_cast<uint64_t>(zone_count) * kJumpLinkZoneSize + static_cast<uint64_t>(count) * kJumpLinkRecSize;
+    if (want != len) {
+        LogError << "Fields jump link section size does not match its record count." << VAR(len) << VAR(want);
+        return false;
+    }
+    kinematics->gravity = peek_f32(p + 16);
+    kinematics->apex_gravity = peek_f32(p + 20);
+    kinematics->falling_gravity = peek_f32(p + 24);
+    kinematics->max_jump_height = peek_f32(p + 28);
+    kinematics->apex_time = peek_f32(p + 32);
+    kinematics->run = peek_jump_gait(p + 36);
+    kinematics->sprint = peek_jump_gait(p + 48);
+    const uint8_t* zp = p + kJumpLinkHeaderSize;
+    const uint8_t* rp = zp + static_cast<size_t>(zone_count) * kJumpLinkZoneSize;
+    zones->resize(zone_count);
+    for (uint32_t i = 0; i < zone_count; ++i) {
+        const uint8_t* e = zp + static_cast<size_t>(i) * kJumpLinkZoneSize;
+        FieldsJumpLinkZone& z = (*zones)[i];
+        z.zone_id = peek_u16(e);
+        z.first = peek_u32(e + 4);
+        z.len = peek_u32(e + 8);
+        z.px_per_m = peek_f32(e + 12);
+        if (z.first > count || z.len > count - z.first) {
+            LogError << "Fields jump link zone index is out of bounds." << VAR(z.zone_id) << VAR(z.first) << VAR(z.len) << VAR(count);
+            return false;
+        }
+    }
+    recs->resize(count);
+    for (uint32_t i = 0; i < count; ++i) {
+        const uint8_t* e = rp + static_cast<size_t>(i) * kJumpLinkRecSize;
+        FieldsJumpLinkRec& r = (*recs)[i];
+        r.take = peek_link_side(e);
+        r.land = peek_link_side(e + 24);
+        r.take_x = peek_f32(e + 48);
+        r.take_y = peek_f32(e + 52);
+        r.land_x = peek_f32(e + 56);
+        r.land_y = peek_f32(e + 60);
+        r.rise_m = peek_f32(e + 64);
+        r.width_m = peek_f32(e + 68);
+        r.runway_m = peek_f32(e + 72);
+        r.runout_m = peek_f32(e + 76);
+    }
+    return true;
+}
+
 // FOPN 段: 头 16 B, 区索引 zone_count × 12 B, 记录 count × 16 B, 区内按 (gy, gx, h 位模式) 升序
 constexpr size_t kOpenHeaderSize = 16;
 constexpr size_t kOpenZoneSize = 12;
@@ -694,6 +769,14 @@ bool LoadFieldsPack(FieldsPack* pack, const std::filesystem::path& path, const B
             return false;
         }
     }
+    pack->jump_kinematics = FieldsJumpKinematics {};
+    pack->jump_links.clear();
+    pack->jump_link_zones.clear();
+    if (const auto it = secs.find("FJLK"); it != secs.end()) {
+        if (!parse_jump_links(&pack->jump_kinematics, &pack->jump_links, &pack->jump_link_zones, it->second.p, it->second.len)) {
+            return false;
+        }
+    }
     const Sec con = secs["FCON"];
     const std::vector<uint8_t> want = expected_const();
     if (con.len != kConstSize || std::memcmp(con.p, want.data(), kConstSize) != 0) {
@@ -893,6 +976,27 @@ std::span<const FieldsJumpPadRec> FieldsJumpPadsOfZone(const FieldsPack& pack, u
         }
     }
     return {};
+}
+
+std::span<const FieldsJumpLinkRec> FieldsJumpLinksOfZone(const FieldsPack& pack, uint16_t zone_id)
+{
+    for (const FieldsJumpLinkZone& z : pack.jump_link_zones) {
+        if (z.zone_id == zone_id) {
+            return z.len == 0 ? std::span<const FieldsJumpLinkRec> {}
+                              : std::span<const FieldsJumpLinkRec>(pack.jump_links.data() + z.first, z.len);
+        }
+    }
+    return {};
+}
+
+float FieldsJumpLinkPxPerM(const FieldsPack& pack, uint16_t zone_id)
+{
+    for (const FieldsJumpLinkZone& z : pack.jump_link_zones) {
+        if (z.zone_id == zone_id) {
+            return z.px_per_m;
+        }
+    }
+    return 0.0F;
 }
 
 std::span<const FieldsOpenRec> FieldsOpensOfZone(const FieldsPack& pack, uint16_t zone_id)

@@ -31,11 +31,15 @@ bool IsRequiredSemanticAnchor(const Waypoint& waypoint)
     return !IsContinuousRun(waypoint);
 }
 
-std::optional<DynamicAnchor> ResolveCurrentAnchorFrom(const Session& session, const NaviPosition& position, size_t start_index)
+namespace
+{
+
+std::optional<DynamicAnchor>
+    resolve_anchor_before(const Session& session, const NaviPosition& position, size_t start_index, size_t end_index)
 {
     std::optional<DynamicAnchor> fallback;
-    const size_t path_size = session.current_path.size();
-    for (size_t index = std::min(start_index, path_size); index < path_size; ++index) {
+    const size_t path_end = std::min(end_index, session.current_path.size());
+    for (size_t index = std::min(start_index, path_end); index < path_end; ++index) {
         const Waypoint& waypoint = CurrentPathAt(session, index);
         const std::optional<size_t> canonical_index = CanonicalIndexAtCurrentPath(session, index);
         if (!canonical_index) {
@@ -65,9 +69,32 @@ std::optional<DynamicAnchor> ResolveCurrentAnchorFrom(const Session& session, co
     return fallback;
 }
 
+size_t first_move_jump_landing(const Session& session, size_t start_index)
+{
+    const size_t path_size = session.current_path.size();
+    size_t index = std::min(start_index, path_size);
+    while (index < path_size && !CurrentPathAt(session, index).move_jump) {
+        ++index;
+    }
+    return index;
+}
+
+} // namespace
+
+std::optional<DynamicAnchor> ResolveCurrentAnchorFrom(const Session& session, const NaviPosition& position, size_t start_index)
+{
+    return resolve_anchor_before(session, position, start_index, session.current_path.size());
+}
+
 std::optional<DynamicAnchor> ResolveCurrentAnchor(const Session& session, const NaviPosition& position)
 {
     return ResolveCurrentAnchorFrom(session, position, session.current_node_idx);
+}
+
+std::optional<DynamicAnchor> ResolveWalkableAnchor(const Session& session, const NaviPosition& position)
+{
+    const size_t start_index = session.current_node_idx;
+    return resolve_anchor_before(session, position, start_index, first_move_jump_landing(session, start_index));
 }
 
 std::optional<DynamicAnchor> ResolveReachableNavmeshAnchor(

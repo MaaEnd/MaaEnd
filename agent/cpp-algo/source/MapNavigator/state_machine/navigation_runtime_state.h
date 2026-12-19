@@ -76,6 +76,19 @@ struct JumpPadState
     bool launched = false;
 };
 
+struct MoveJumpState
+{
+    std::optional<MoveJumpInfo> fired;
+    std::chrono::steady_clock::time_point fired_at {};
+    bool landing_checked = false;
+};
+
+void FireMoveJump(MoveJumpState* jump, const MoveJumpInfo& info, TimePoint fired_at);
+
+void MarkMoveJumpLanded(MoveJumpState* jump);
+
+void ClearMoveJump(MoveJumpState* jump);
+
 struct TransferWaitState
 {
     std::chrono::steady_clock::time_point started {};
@@ -412,6 +425,7 @@ struct NavigationRuntimeState
     LateralBypassState bypass;
     SteeringRateState steering_rate;
     OffRouteWedgeState offroute;
+    MoveJumpState move_jump;
     // 不进任何 reset, 只在走出盘或换区时自清, 或由 BeginNavigation 清
     DwellWatchdogState dwell;
     // 推进点位或重开导航就清
