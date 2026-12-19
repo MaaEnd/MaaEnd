@@ -87,6 +87,14 @@ func inList(list []string, name string) bool {
 	return slices.ContainsFunc(list, func(b string) bool { return strings.EqualFold(name, b) })
 }
 
+// RecognizeWindowVisible 判断当前控制器绑定的窗口是否存在且可见。
+func RecognizeWindowVisible(ctx *maa.Context, arg *maa.CustomRecognitionArg) (*maa.CustomRecognitionResult, bool) {
+	if !isWindowVisible(controllerHwnd(ctx)) {
+		return nil, false
+	}
+	return &maa.CustomRecognitionResult{Box: arg.Roi}, true
+}
+
 func controllerHwnd(ctx *maa.Context) uintptr {
 	if ctx == nil {
 		return 0
