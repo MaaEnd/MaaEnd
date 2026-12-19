@@ -56,6 +56,9 @@ func (a *RunTaskAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	if err == nil && detail != nil && detail.Status.Success() {
 		return true
 	}
+	if ctx.GetTasker().Stopping() {
+		return true
+	}
 	Record(param.Key, param.FailureTask)
 	log.Error().Err(err).Str("task", param.Task).Msg("FailureCollector subtask failed")
 	if param.RecoveryTask != "" {

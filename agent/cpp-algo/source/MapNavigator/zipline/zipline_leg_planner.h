@@ -1,10 +1,9 @@
 #pragma once
 
 #include <optional>
+#include <stop_token>
 #include <string>
 #include <vector>
-
-#include <MaaFramework/MaaAPI.h>
 
 #include "../../Navmesh/BaseNavPlanner.h"
 #include "../../Zipline/ZiplineFrames.h"
@@ -65,7 +64,7 @@ struct ZiplineLegRequest
     // 有值时只从这根架子起滑, 上索不用走
     std::optional<ZiplineNodeRef> start_tower;
     std::optional<double> zone_floor_y;
-    MaaContext* maa_context = nullptr;
+    std::stop_token stop;
     bool capture_diagnostics = false;
     // 上下索两段步行与作者路线避开同一批禁区
     const std::vector<VirtualNoGoDisc>* no_go = nullptr;

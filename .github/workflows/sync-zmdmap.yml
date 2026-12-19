@@ -205,7 +205,16 @@ jobs:
           cache-python: true
 
       - name: Fetch zmdmap data
-        run: uv run zmdmap fetch --only item_mini_table --only weapons --only usable_items --only energy_point_gems
+        run: |
+          args=(
+            --only item_mini_table    # 物品简表
+            --only weapons            # 武器数据
+            --only usable_items       # 主动持续增幅道具
+            --only energy_point_gems  # 能量淤积点
+            --only operator_growth    # 干员培养
+            --only material_dungeons  # 培养材料副本
+          )
+          uv run zmdmap fetch "${args[@]}"
 
       # json5（读物品表）与 pillow（合成 UI 图标）都在默认组里，httpx 是核心依赖。
       - name: Download icon resources
@@ -213,6 +222,9 @@ jobs:
 
       - name: Publish icon resources
         run: uv run tools/icon_recognition/publish.py
+
+      - name: Sync character portraits, catalog, names and UI icons
+        run: uv run tools/icon_recognition/character.py --workers 16
 
       # 下面两个任务都要用刚下载、刚合成的图标：StashBackpack 按 IconRecognition 的目录给战术物品排序，
       # AutoEssence 直接引用 UI/Item 下的武器贴图。放在图标之后，用的就是这一批的图标。
@@ -312,10 +324,13 @@ jobs:
             Please review the changes before merging it.
 
             **Generated Artifacts:**
+            - `tools/zmdmap/data/operator_growth.json` and `tools/zmdmap/data/material_dungeons.json`
+            - `assets/data/IconRecognition/recognition_characters.json` and character portraits under `assets/resource/image/IconRecognition/char/`
             - `assets/data/IconRecognition/recognition_items.json`
             - `assets/data/EssenceFilter/`
             - `assets/resource/image/IconRecognition/`
             - `assets/resource/image/UI/Item/`
+            - `assets/resource/image/UI/Character/`
             - `assets/tasks/AutoEssence/` and `assets/resource/pipeline/AutoEssence/`
             - `assets/tasks/StashBackpack.json` and `assets/resource/pipeline/StashBackpack/`
             - `assets/locales/interface/` and `assets/interface.json` names and entries

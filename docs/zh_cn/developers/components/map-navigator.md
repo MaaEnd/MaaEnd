@@ -664,7 +664,7 @@ uv run map-navigator --port 9000 --no-browser
 | 文件 | 职责 | 何时需要修改 |
 | --- | --- | --- |
 | `assets/resource/pipeline/AutoCollect/<地区>/<路线 id>.json` | 路线定义，包含 `MapNavigateAction` 节点和采集坐标 | 新增路线、调坐标、增减采集点 |
-| `tools/AutoCollectRoute/routes.json` | 路线登记表：每条路线的地区与覆盖的采集物，以及稀有采集物的默认目标库存 | 新增路线、调整默认目标库存 |
+| `tools/AutoCollectRoute/routes.json` | 路线登记表：每条路线的地区与覆盖的采集物，稀有路线的存量区域 `stock_areas`，以及稀有采集物的默认目标库存 | 新增路线、调整默认目标库存 |
 | `assets/resource/pipeline/AutoCollect/Dispatch.json` | 目标库存预判与按采集物调度路线，由登记表生成 | 不手改，改登记表后重新生成 |
 | `assets/resource/pipeline/AutoCollect/AutoCollectInventory.json` | 目标库存模式的仓库同步、同步失败兜底 | 调整库存同步流程 |
 | `assets/resource/pipeline/AutoCollect/AutoCollectClick.json` | `COLLECT` 触发的 OCR 与点击子任务，入口 `AutoCollectClickStart` | 增删 OCR 识别的采集物名称 |
@@ -695,7 +695,7 @@ uv run map-navigator --port 9000 --no-browser
 
 1. 在 `assets/resource/pipeline/AutoCollect/<地区>/` 下新建 `<路线 id>.json`，参照现有路线编写 `Start` → `AssertLocation` → `Goto` → `End` 四节点骨架，节点名以 `AutoCollect<路线 id>` 开头。路线 id 由地区、各采集物的 PascalCase 英文名与序号依次拼接而成，多种采集物按 `routes.json` 中 `items` 的登记顺序全部拼上，序号在同一前缀下递增：武陵星门菌的第二条路线是 `WulingCosmagaric2`，同时采血菌与武陵石的路线是 `WulingBloodcapWulingstone1`。
 2. 使用工具录制路径，将采集目标点动作改为 `COLLECT` 或 `DIG`，复制 `path` 并粘贴到 `Goto` 节点的 `custom_action_param.path`。
-3. 在 `tools/AutoCollectRoute/routes.json` 登记路线的 `id`、`region` 与 `items`，再运行 `uv run autocollect-route generate`，生成调度节点、任务选项与五种语言的文案。
+3. 在 `tools/AutoCollectRoute/routes.json` 登记路线的 `id`、`region` 与 `items`；稀有路线还必须声明 `stock_areas`（路线生成器会自动填写，见[存量检查说明](../../../../tools/AutoCollectRoute/README.md#稀有采集物区存量检查)）。再运行 `uv run autocollect-route generate`，生成调度节点、任务选项与五种语言的文案。
 4. 无需修改 `AutoCollectClick.json`、`AutoCollectDig.json` 及任何 cpp-algo 源文件。
 
 ---

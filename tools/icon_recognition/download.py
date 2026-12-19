@@ -35,10 +35,12 @@ ZMDMAP_DATA_DIR = REPO_ROOT / "tools" / "zmdmap" / "data"
 ITEM_TABLE_NAME = "item_mini_table.json"
 WEAPON_TABLE_NAME = "weapons.json"
 # 图标与 zmdmap 数据一样从 voice.fz.wiki 取：同一个源站，但前置的 EdgeOne 有海外节点。
-IMAGE_BASE_URL = "https://voice.fz.wiki/output_image/itemicon"
-BIG_IMAGE_BASE_URL = "https://voice.fz.wiki/output_image/itemiconbig"
+IMAGE_ROOT_URL = "https://voice.fz.wiki/output_image"
+IMAGE_BASE_URL = f"{IMAGE_ROOT_URL}/itemicon"
+BIG_IMAGE_BASE_URL = f"{IMAGE_ROOT_URL}/itemiconbig"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 DEFAULT_CACHE_ROOT = REPO_ROOT / "tools" / "icon_recognition" / ".cache" / "downloads"
+PUBLISHED_IMAGE_ROOT = REPO_ROOT / "assets/resource/image/IconRecognition"
 DEFAULT_BLACKLIST_PATH = Path(__file__).with_name("blacklist.json")
 BIG_ICON_IDS_PATH = Path(__file__).with_name("big_icon_ids.json")
 def load_big_icon_ids(path: Path = BIG_ICON_IDS_PATH) -> set[str]:
@@ -125,6 +127,8 @@ class DownloadJob:
     rarity: int
     url: str
     destination: Path
+    validate: Callable[[bytes], object] = validate_icon_png_bytes
+    published: Path | None = None
 
 
 def _category_name(storage_kind: str, category_type: str) -> str:
@@ -514,7 +518,11 @@ def merge_item_sources(
 
 
 def build_download_jobs(
-    items: Mapping[str, Mapping[str, Any]], image_root: Path, *, image_base_url: str = IMAGE_BASE_URL
+    items: Mapping[str, Mapping[str, Any]],
+    image_root: Path,
+    *,
+    image_base_url: str = IMAGE_BASE_URL,
+    published_root: Path = PUBLISHED_IMAGE_ROOT,
 ) -> tuple[list[DownloadJob], list[dict[str, Any]]]:
     jobs_by_destination: dict[Path, DownloadJob] = {}
     missing_icons: list[dict[str, Any]] = []
@@ -533,12 +541,14 @@ def build_download_jobs(
             )
             continue
         validate_identifier(icon_id, field=f"{item_id}.iconId")
-        destination = image_root / str(rarity) / f"{icon_id}.png"
+        relative = Path(str(rarity)) / f"{icon_id}.png"
+        destination = image_root / relative
         job = DownloadJob(
             icon_id=icon_id,
             rarity=rarity,
             url=f"{image_base_url}/{quote(icon_id, safe='')}.png@raw",
             destination=destination,
+            published=published_root / relative,
         )
         previous = jobs_by_destination.get(destination)
         if previous is not None and previous.url != job.url:
@@ -592,24 +602,24 @@ def relocate_rarity_changed_icons(
     return moved
 
 
-def is_valid_png(path: Path) -> bool:
+def is_valid_png(path: Path, validate: Callable[[bytes], object] = validate_icon_png_bytes) -> bool:
     if not path.is_file():
         return False
     try:
-        validate_icon_png_bytes(path.read_bytes())
+        validate(path.read_bytes())
         return True
     except (OSError, ValueError):
         return False
 
 
 def _download_icon(job: DownloadJob, timeout: float) -> str:
-    previous = job.destination.read_bytes() if is_valid_png(job.destination) else None
+    previous = job.destination.read_bytes() if is_valid_png(job.destination, job.validate) else None
     download(
         job.url,
         job.destination,
         timeout=timeout,
-        validate=validate_icon_png_bytes,
-        reuse_existing=is_valid_png,
+        validate=job.validate,
+        reuse_existing=lambda _: previous is not None,
     )
     return "skipped" if previous == job.destination.read_bytes() else "downloaded"
 
@@ -623,6 +633,7 @@ def download_images(
         raise ValueError("timeout 必须大于 0")
     downloaded = 0
     skipped = 0
+    preserved: list[dict[str, Any]] = []
     failures: list[dict[str, Any]] = []
     unpublished: list[dict[str, Any]] = []
     with ThreadPoolExecutor(max_workers=workers) as executor:
@@ -645,8 +656,10 @@ def download_images(
                     "errorType": type(error).__name__,
                     "error": str(error),
                 }
-                # 404 是站点上没有这个图标（上游的缺口），不是下载失败：重试也不会出现。
-                if (
+                # 任务只来自本轮表。已发布图下载失败时仅跳过图片更新，不回填缓存或改写元数据。
+                if job.published is not None and job.published.is_file():
+                    preserved.append(row)
+                elif (
                     isinstance(error, requests.HTTPError)
                     and error.response is not None
                     and error.response.status_code == 404
@@ -655,11 +668,14 @@ def download_images(
                 else:
                     failures.append(row)
     failures.sort(key=lambda row: (row["rarity"], row["iconId"]))
+    preserved.sort(key=lambda row: (row["rarity"], row["iconId"]))
     unpublished.sort(key=lambda row: (row["rarity"], row["iconId"]))
     return {
         "total": len(jobs),
         "downloaded": downloaded,
         "skipped": skipped,
+        "preserved": len(preserved),
+        "preservedIcons": preserved,
         "failed": len(failures),
         "failures": failures,
         "unpublished": len(unpublished),
@@ -724,7 +740,9 @@ def run(
     report = download_images(jobs, workers=workers, timeout=timeout)
     big_icon_ids = load_big_icon_ids()
     big_items = {item_id: item for item_id, item in merged.items() if item.get("iconId") in big_icon_ids}
-    big_jobs, _ = build_download_jobs(big_items, root / "big_images", image_base_url=BIG_IMAGE_BASE_URL)
+    big_jobs, _ = build_download_jobs(
+        big_items, root / "big_images", image_base_url=BIG_IMAGE_BASE_URL, published_root=PUBLISHED_IMAGE_ROOT / "Big"
+    )
     if {job.icon_id for job in big_jobs} != big_icon_ids:
         raise ValueError("大图名单包含不在物品源数据中的 iconId")
     relocate_rarity_changed_icons(big_jobs, root / "big_images")
@@ -806,7 +824,7 @@ def main() -> int:
             f" unpublishedIcons），已跳过",
             file=sys.stderr,
         )
-    return 1 if report["failed"] else 0
+    return 1 if report["failed"] or report["bigImages"]["failed"] else 0
 
 
 if __name__ == "__main__":

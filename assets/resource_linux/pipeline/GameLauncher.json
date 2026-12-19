@@ -1,12 +1,19 @@
 {
+    "GameLauncherBlackScreenClick": {
+        "enabled": false
+    },
+    "GameLauncherSelfUpdateWaitLauncher": {
+        "action": "DoNothing"
+    },
     "GameLauncherClickStartGame": {
         "next": [
             "GameLauncherInGame",
-            "GameLauncherClickStartGame",
+            "GameLauncherLoginAnnouncement",
             "[JumpBack]SceneWaitBlackScreenLoadingExit"
         ]
     },
     "GameLauncherInGame": {
+        "desc": "已进入游戏登陆界面",
         "recognition": "TemplateMatch",
         "roi": [
             0,
@@ -16,9 +23,25 @@
         ],
         "template": "SceneManager/LoginExit.png"
     },
-    "GameLauncherExit": {
-        "desc": "退出鹰角启动器",
+    "GameLauncherLoginAnnouncement": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            1128,
+            9,
+            126,
+            128
+        ],
+        "template": [
+            "SceneManager/LoginAnnouncementClose.png"
+        ],
         "action": "Custom",
-        "custom_action": "ExitGameLauncherAction"
+        "custom_action": "RepeatUntilNotFoundAction",
+        "custom_action_param": {
+            "action": "Click",
+            "wait_node": "GameLauncherLoginAnnouncement"
+        },
+        "next": [
+            "GameLauncherInGame"
+        ]
     }
 }
