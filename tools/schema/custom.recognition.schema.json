@@ -64,6 +64,7 @@
                 "TrialOfSwordmancy.RecognizeRemainAbandon",
                 "VisitFriendsBtwSellFinishedRecognition",
                 "WindowOcclusion",
+                "WindowVisible",
                 "autoEcoFarmCalculateSwipeTarget",
                 "autoEcoFarmFindNearestRecognitionResult"
             ]

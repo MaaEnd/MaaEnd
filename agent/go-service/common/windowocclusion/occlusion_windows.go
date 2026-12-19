@@ -144,6 +144,11 @@ func isIconic(hwnd windows.HWND) bool {
 	return ret != 0
 }
 
+func isWindowVisible(hwnd uintptr) bool {
+	h := windows.HWND(hwnd)
+	return windows.IsWindow(h) && windows.IsWindowVisible(h)
+}
+
 // isCloaked 判断窗口是否被 DWM 隐藏（如后台 UWP 窗口、其他虚拟桌面上的窗口）。
 func isCloaked(hwnd windows.HWND) bool {
 	var cloaked uint32

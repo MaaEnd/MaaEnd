@@ -242,7 +242,7 @@
         "next": [
             "GameLauncherInGame",
             "GameLauncherDriverTipIgnore",
-            "GameLauncherMinimized"
+            "GameLauncherWindowNotVisible"
         ]
     },
     "GameLauncherDriverTipIgnore": {
@@ -261,7 +261,7 @@
         "action": "Click",
         "next": [
             "GameLauncherInGame",
-            "GameLauncherMinimized"
+            "GameLauncherWindowNotVisible"
         ]
     },
     "GameLauncherInGame": {
@@ -337,28 +337,11 @@
             "(?i)\\bRunning\\b"
         ]
     },
-    "GameLauncherMinimized": {
-        "desc": "启动器点击开始游戏后会最小化，截图变为全黑，开始游戏按钮所在区域几乎全黑时视为启动成功",
-        // 启动器窗口为圆角，未最小化时截图四角也是黑边，不能只看角落
-        "recognition": "ColorMatch",
-        "roi": [
-            -320,
-            -200,
-            320,
-            200
-        ],
-        "lower": [
-            0,
-            0,
-            0
-        ],
-        "upper": [
-            10,
-            10,
-            10
-        ],
-        "connected": true,
-        "count": 40000
+    "GameLauncherWindowNotVisible": {
+        "desc": "启动器窗口已隐藏或关闭，交给前置程序等待游戏窗口",
+        "recognition": "Custom",
+        "custom_recognition": "WindowVisible",
+        "inverse": true
     },
     "GameLauncherStartGameYellow": {
         "desc": "右下角开始游戏按钮的黄色底",

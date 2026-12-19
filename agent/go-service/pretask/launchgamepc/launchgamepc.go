@@ -12,6 +12,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/windowocclusion"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/fsutil"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/gamesetting"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/openurl"
@@ -516,6 +517,11 @@ func runPipeline(hWnd unsafe.Pointer, windowRegex *regexp.Regexp) error {
 		return err
 	}
 	defer res.Destroy()
+	if err := res.RegisterCustomRecognition(
+		windowocclusion.WindowVisible, maa.CustomRecognitionFunc(windowocclusion.RecognizeWindowVisible),
+	); err != nil {
+		return fmt.Errorf("register launcher window recognition: %w", err)
+	}
 	resourceDir := fsutil.InstallPath("resource")
 	if job, err := res.PostBundle(resourceDir); err != nil || !job.Wait().Success() {
 		return fmt.Errorf("failed to load resource: %s", resourceDir)
