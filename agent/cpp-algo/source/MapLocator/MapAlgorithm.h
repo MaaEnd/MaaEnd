@@ -12,6 +12,8 @@ cv::Mat MinimapRingMask(const cv::Size& size, const ImageProcessingConfig& cfg);
 
 cv::Mat LocalContrastNormalize(const cv::Mat& gray);
 
+cv::Mat RestoreDimmedMinimap(const cv::Mat& minimap);
+
 double InferYellowArrowRotation(const cv::Mat& minimap);
 
 } // namespace maplocator

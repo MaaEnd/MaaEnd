@@ -54,13 +54,19 @@ MaaBool MAA_CALL MapNavigateActionRun(
     ResolveInteractTextNodes(&param, context);
     // 读不出就留空, 本次不用升降索
     TryReadNodeInteractTexts(context, kRopeInteractTextNode, &param.rope_interact_text);
+    if (!TryReadNodeInteractTexts(context, kBoatCallTextNode, &param.boat_call_text)) {
+        param.boat_enabled = false;
+    }
+    if (!TryReadNodeInteractTexts(context, kLifterCallTextNode, &param.lifter_call_text)) {
+        param.lifter_enabled = false;
+    }
     ZiplineOutcome* zipline_outcome = ThreadZiplineOutcome();
     *zipline_outcome = {};
     param.zipline_enabled = ResolveZiplineEnabled(context, param.zipline_enabled);
     if (param.zipline_enabled) {
         param.zipline_account_id = ReadOrCaptureZiplineAccountId(context);
         if (!param.zipline_account_id.empty()) {
-            NoticeClaimedLegacyZiplineRecords(context, ClaimLegacyZiplineRecords(param.zipline_account_id));
+            ClaimLegacyZiplineRecords(param.zipline_account_id);
         }
     }
 

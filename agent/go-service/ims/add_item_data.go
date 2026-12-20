@@ -347,7 +347,9 @@ func resetCursorBeforeRecognition(ctx *maa.Context, ctrl *maa.Controller) {
 			Msg("failed to run IMSA3MouseMoveReset before recognition")
 		return
 	}
-	ctrl.PostScreencap().Wait()
+	if job, err := ctrl.PostScreencap(); err == nil {
+		job.Wait()
+	}
 	log.Info().
 		Str("component", componentAddItemData).
 		Str("node", nodeIMSA3MouseMoveReset).

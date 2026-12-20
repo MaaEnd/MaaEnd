@@ -10,6 +10,7 @@ import (
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/i18n"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/maafocus"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
+	"github.com/rs/zerolog/log"
 )
 
 const essenceFilterDataDir = "data/EssenceFilter"
@@ -64,6 +65,12 @@ func reportNoMatch(ctx *maa.Context, shouldDiscard bool) {
 		return
 	}
 	LogMXUSimpleHTML(ctx, i18n.T("essencefilter.focus.no_match_skip"))
+}
+
+// reportUnresolved logs the raw OCR texts of an essence skipped because an affix was not recognized.
+func reportUnresolved(ctx *maa.Context, ocr []string, unresolved []string) {
+	log.Warn().Str("component", "EssenceFilter").Strs("ocr", ocr).Strs("unresolved", unresolved).Msg("affix not recognized, essence skipped")
+	LogMXUSimpleHTML(ctx, i18n.T("essencefilter.focus.unresolved_skip", strings.Join(unresolved, " / ")))
 }
 
 type InitViewModel struct {
@@ -272,7 +279,7 @@ func decideInventoryMark(ctx *maa.Context, st *RunState, ocr matchapi.OCRInput, 
 
 func applySkillMark(ctx *maa.Context, st *RunState, ocr matchapi.OCRInput, matchResult *matchapi.MatchResult) (string, bool) {
 	skills := ocr.Skills[:]
-	reportOCRSkills(ctx, skills, ocr.Levels, matchResult.Kind != matchapi.MatchNone)
+	reportOCRSkills(ctx, skills, ocr.Levels, matchResult.Kind != matchapi.MatchNone && matchResult.Kind != matchapi.MatchUnresolved)
 
 	switch matchResult.Kind {
 	case matchapi.MatchExact:
@@ -307,7 +314,7 @@ func applySkillMark(ctx *maa.Context, st *RunState, ocr matchapi.OCRInput, match
 		if matchResult.Kind == matchapi.MatchFuturePromising {
 			st.ExtFuturePromisingCount++
 			reason = i18n.T("essencefilter.reason.future_promising",
-				matchResult.ExtLevelSum, matchResult.ExtMinTotal)
+				matchResult.ExtEquivTotal, matchResult.ExtMinTotal)
 		} else {
 			st.ExtSlot3PracticalCount++
 			reason = i18n.T("essencefilter.reason.slot3_practical",
@@ -343,6 +350,8 @@ func applySkillMark(ctx *maa.Context, st *RunState, ocr matchapi.OCRInput, match
 
 	case matchapi.MatchNone:
 		reportNoMatch(ctx, matchResult.ShouldDiscard)
+	case matchapi.MatchUnresolved:
+		reportUnresolved(ctx, skills, matchResult.Unresolved)
 	}
 
 	st.CurrentSkills = [3]string{}
@@ -357,8 +366,8 @@ func applySkillMark(ctx *maa.Context, st *RunState, ocr matchapi.OCRInput, match
 	}
 }
 
-func loadMatchEngine(ctx *maa.Context, ctrl *maa.Controller, opts *EssenceFilterOptions) (*matchapi.Engine, error) {
-	locale := resolveInputLanguage(ctx, ctrl, opts.InputLanguage)
+func loadMatchEngine(opts *EssenceFilterOptions) (*matchapi.Engine, error) {
+	locale := resolveInputLanguage(opts.InputLanguage)
 	opts.InputLanguage = locale
 	engine, err := matchapi.NewEngineFromDirWithLocale(essenceFilterDataDir, locale)
 	if err != nil {

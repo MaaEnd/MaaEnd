@@ -28,14 +28,16 @@ import (
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/captureuid"
 )
 
-// 需要解密取数的目标主机：提供 mark/list 的就是这个 API 域名（页面壳是 game.skland.com，
-// 真正的取数接口 /web/v1/game/endfield/map/mark/list 在 zonai.skland.com 上，经实测确认）。
+// 需要解密取数的目标主机：提供 mark/list 的就是各服的地图 API 域名。
+// 国服页面壳是 game.skland.com，取数接口在 zonai.skland.com；国际服页面壳是 game.skport.com，
+// 取数接口在 zonai.skport.com。两边路径均为 /web/v1/game/endfield/map/mark/list。
 //
 // 隐私收窄的关键点：登录在其它域名上进行（那些连接经 PAC 一律 DIRECT，根本不经过本机
 // 代理，本机 CA 也永远解不到它们的密）；只有这里列出的主机会被 MITM，取值面被压到
 // 「地图接口本身的已认证流量」。若部署发生变化导致 mark/list 换验，把新主机加进这里。
 var mitmHosts = []string{
 	"zonai.skland.com",
+	"zonai.skport.com",
 }
 
 // mitmProxy 是本地受限 HTTPS 中间人代理：浏览器持登录态并自行发出带签名的 mark/list

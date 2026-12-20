@@ -8,6 +8,7 @@
         "next": [
             "BatchUseDetectorFindValleyIVDetector",
             "BatchUseDetectorFindValleyIVCompass",
+            "[JumpBack]BatchUseDetectorSwipeNextPage",
             "BatchUseDetectorFindNoItem"
         ]
     },

@@ -89,7 +89,9 @@ func (a *CharacterSearchAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) 
 // recognizeWaitNodes screencaps and runs recognition on wait_nodes.
 // step 0 means the initial position before any movement.
 func recognizeWaitNodes(ctx *maa.Context, ctrl *maa.Controller, waitNodes []string, step int) bool {
-	ctrl.PostScreencap().Wait()
+	if job, err := ctrl.PostScreencap(); err == nil {
+		job.Wait()
+	}
 	img, err := ctrl.CacheImage()
 	if err != nil || img == nil {
 		log.Warn().

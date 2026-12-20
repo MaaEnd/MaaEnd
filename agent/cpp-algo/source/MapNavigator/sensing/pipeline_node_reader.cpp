@@ -192,4 +192,19 @@ bool TryReadNodeInteractTexts(MaaContext* context, const std::string& node_name,
     return true;
 }
 
+std::optional<int32_t> ReadNodeClickKey(MaaContext* context, const std::string& node_name)
+{
+    const std::optional<json::object> node = ReadNodeObject(context, node_name, "Click key node");
+    if (!node) {
+        return std::nullopt;
+    }
+
+    const std::vector<int32_t> keys = node->get("action", "param", "key", std::vector<int32_t> {});
+    if (keys.empty()) {
+        LogWarn << "Click key node has no key." << VAR(node_name);
+        return std::nullopt;
+    }
+    return keys.front();
+}
+
 } // namespace mapnavigator

@@ -1,7 +1,6 @@
 #include "GridTracker.h"
 
 #include <algorithm>
-#include <cmath>
 
 namespace gridtracker
 {
@@ -116,6 +115,12 @@ int count_rows(const std::set<std::pair<int, int>>& positions)
     return positions.empty() ? 0 : positions.rbegin()->first + 1;
 }
 
+bool has_alignment_tiles(const recogrid::GridFrame& frame)
+{
+    return !frame.empty() && frame.cells.size() == static_cast<std::size_t>(frame.rows * frame.cols)
+           && frame.alignment_tiles.size() == cv::Size(frame.cols * kTile, frame.rows * kTile);
+}
+
 bool matches_inventory(const recogrid::GridFrame& frame, int start_row, int count)
 {
     if (static_cast<int>(frame.cells.size()) != frame.rows * frame.cols) {
@@ -135,11 +140,8 @@ Alignment align_rows(const recogrid::GridFrame& previous, const recogrid::GridFr
     if (previous.cols != current.cols || min_offset > max_offset || min_offset <= -current.rows || max_offset >= previous.rows) {
         return {}; // The measured interval includes a completely disjoint page.
     }
-    for (const auto* frame : { &previous, &current }) {
-        if (frame->empty() || frame->cells.size() != static_cast<std::size_t>(frame->rows * frame->cols)
-            || frame->alignment_tiles.size() != cv::Size(frame->cols * kTile, frame->rows * kTile)) {
-            return {};
-        }
+    if (!has_alignment_tiles(previous) || !has_alignment_tiles(current)) {
+        return {};
     }
     Candidate best;
     double alternative_error = 2.0;
@@ -157,8 +159,8 @@ Alignment align_rows(const recogrid::GridFrame& previous, const recogrid::GridFr
         }
     }
     auto& alignment = best.alignment;
-    // A unique row offset measured from the scrollbar and counter can be
-    // corroborated by one complete row. Ambiguous geometry needs two rows.
+    // When the count leaves a single possible offset, one complete row can
+    // corroborate it. Otherwise two rows and a unique visual match are needed.
     const bool fixed_offset = min_offset == max_offset;
     const bool full_row = alignment.support_rows == 1 && alignment.compared_cells == current.cols;
     const bool supported = alignment.support_rows >= 2 || (fixed_offset && full_row);
@@ -185,7 +187,7 @@ Result GridTracker::observe(const recogrid::GridFrame& frame, const Options& opt
         result.message = frame.message;
         return result;
     }
-    if (initial && (!options.at_top || std::abs(options.estimated_start_row) > options.position_tolerance_rows)) {
+    if (initial && !options.at_top) {
         result.reason = "top_unverified";
         return result;
     }
@@ -194,11 +196,11 @@ Result GridTracker::observe(const recogrid::GridFrame& frame, const Options& opt
             result.reason = "shape_changed";
             return result;
         }
+        // The list only scrolls down and each swipe keeps at least one row of the
+        // last accepted frame. The count bounds the last possible viewport start.
         const int total_rows = (options.expected_cells + frame.cols - 1) / frame.cols;
-        const int first = std::max(0, static_cast<int>(std::ceil(options.estimated_start_row - options.position_tolerance_rows)));
-        const int last =
-            std::min(total_rows - frame.rows, static_cast<int>(std::floor(options.estimated_start_row + options.position_tolerance_rows)));
-        result.alignment = align_rows(previous_frame_, frame, first - viewport_start_row_, last - viewport_start_row_);
+        const int max_offset = std::min(previous_frame_.rows - 1, total_rows - frame.rows - viewport_start_row_);
+        result.alignment = align_rows(previous_frame_, frame, 0, max_offset);
         if (!result.alignment.reliable) {
             result.reason = "alignment_unverified";
             return result;
@@ -219,9 +221,9 @@ Result GridTracker::observe(const recogrid::GridFrame& frame, const Options& opt
     viewport_start_row_ = result.viewport_start_row;
     result.tracked_cells = static_cast<int>(seen_positions_.size());
     result.tracked_rows = count_rows(seen_positions_);
-    if (options.at_bottom && result.tracked_cells == options.expected_cells) {
+    if (result.tracked_cells == options.expected_cells) {
         result.status = Status::Complete;
-        result.message = "All inventory positions accounted for at bottom";
+        result.message = "All inventory positions accounted for";
     }
     else if (initial) {
         result.status = Status::Initial;
@@ -243,6 +245,15 @@ bool GridTracker::matches_current_viewport(const recogrid::GridFrame& frame, int
 {
     return !frame.empty() && frame.rows == previous_frame_.rows && frame.cols == previous_frame_.cols
            && matches_inventory(frame, viewport_start_row_, expected_cells);
+}
+
+bool GridTracker::matches_current_frame(const recogrid::GridFrame& frame, int expected_cells) const
+{
+    if (!matches_current_viewport(frame, expected_cells) || !has_alignment_tiles(previous_frame_) || !has_alignment_tiles(frame)) {
+        return false;
+    }
+    const auto same_rows = compare_overlap(previous_frame_, frame, 0).alignment;
+    return same_rows.compared_cells > 0 && same_rows.matched_cells == same_rows.compared_cells;
 }
 
 void GridTracker::reset()

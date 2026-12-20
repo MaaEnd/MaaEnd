@@ -47,17 +47,6 @@ std::optional<DynamicAnchor> resolve_nav_run_anchor(const Session& session, cons
     return ResolveCurrentAnchor(session, position);
 }
 
-// 台沿下落的落点: 进圈时人可能还在台上, 沿下落方向越过它才算到
-bool short_of_drop(const Waypoint& waypoint, const NaviPosition& position)
-{
-    if (!waypoint.drop_from) {
-        return false;
-    }
-    const double dx = waypoint.x - (*waypoint.drop_from)[0];
-    const double dy = waypoint.y - (*waypoint.drop_from)[1];
-    return (position.x - waypoint.x) * dx + (position.y - waypoint.y) * dy < 0.0;
-}
-
 TickFix read_fix(const Navigator& nav, TimePoint now)
 {
     TickFix fix;
@@ -115,7 +104,7 @@ void consume_corridor_passed_waypoints(Navigator* nav, NavigateTick* tick)
 {
     size_t consumed = 0;
     while (consumed < tick->nav_run_result.passed_run_waypoints && HasCurrentWaypoint(*nav->session)
-           && IsContinuousRun(CurrentWaypoint(*nav->session))) {
+           && IsContinuousRun(CurrentWaypoint(*nav->session)) && !ShortOfMoveJumpLanding(*nav->session, *nav->position)) {
         LeaveCurrentWaypoint(nav->session, ActionType::RUN, "navmesh_corridor_passed_run_waypoint");
         ++consumed;
     }
@@ -219,6 +208,12 @@ TickStep pass_arrived_waypoints(Navigator* nav, NavigateTick* tick)
         if (arrival_result.rope_unavailable != 0) {
             return EndTickWith(AbandonRope(nav, arrival_result.rope_unavailable));
         }
+        if (arrival_result.boat_unavailable != 0) {
+            return EndTickWith(AbandonBoat(nav, arrival_result.boat_unavailable));
+        }
+        if (arrival_result.lifter_unavailable != 0) {
+            return EndTickWith(AbandonLifter(nav, arrival_result.lifter_unavailable));
+        }
         if (arrival_result.request_failure) {
             return EndTickWith(FailNavigation(
                 nav,
@@ -321,8 +316,7 @@ double ResolveArrivalDistance(const Navigator& nav, const NavigateTick& tick)
         }
         arrival_distance = std::max(arrival_distance, relaxed);
     }
-    if (waypoint.action == ActionType::ZIPLINE && !IsZiplineMounted(nav.runtime_state)
-        && HardStalledMs(*nav.session, tick.now) <= kCollectArrivalRelaxMs) {
+    if (waypoint.zipline_hop && !IsZiplineMounted(nav.runtime_state) && HardStalledMs(*nav.session, tick.now) <= kCollectArrivalRelaxMs) {
         arrival_distance = std::min(arrival_distance, kCollectArrivalBandWu);
         if (nav.runtime_state.zipline_approach.press_missed) {
             arrival_distance = std::min(arrival_distance, kZiplineRestandBandWu);
@@ -339,7 +333,7 @@ TickStep HandleWaypointArrival(Navigator* nav, NavigateTick* tick)
 {
     const RouteMeasurement& route = tick->route;
     const double arrival_distance = tick->arrival_distance;
-    const bool reached = route.waypoint_distance <= arrival_distance && !short_of_drop(tick->waypoint, *nav->position);
+    const bool reached = route.waypoint_distance <= arrival_distance && !ShortOfDrop(tick->waypoint, *nav->position);
     if (!reached) {
         return TickStep::Next;
     }

@@ -19,6 +19,15 @@ public:
     DiagnosticCapture(const DiagnosticCapture&) = delete;
     DiagnosticCapture& operator=(const DiagnosticCapture&) = delete;
 
+    // 不同组件各自决定采图原因和日志字段，共用页面去重和框架截图。
+    void submit(
+        MaaContext* context,
+        const cv::Mat& image,
+        const cv::Rect& roi,
+        std::string grid_type,
+        std::string reason,
+        json::object metadata) noexcept;
+
     // 在当前识别回调内调用 Screencap，将控制器缓存整图无损保存为 PNG。
     void submit(
         MaaContext* context,

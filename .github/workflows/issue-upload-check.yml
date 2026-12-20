@@ -72,8 +72,14 @@ jobs:
               return;
             }
             
+            // 新开的 issue 正文里没有日志附件
+            const hasMissingLogs = isIssueEvent && context.payload.action === 'opened';
+            const hasUploadIssue = hasUploadFailed || hasUploading;
+            const uploadReplyMarker = '我们检测到你的 issue 中包含上传相关的信息';
+            const missingLogsReplyMarker = '我们没有在你的 issue 中检测到日志文件';
+
             // 只有在没有真正上传日志的情况下，才检查上传失败并添加标签，确保只要有日志就不会被判断为缺少信息
-            if (isIssueEvent && (hasUploadFailed || hasUploading) && !hasUploadedLogs) {
+            if (isIssueEvent && (hasUploadIssue || hasMissingLogs) && !hasUploadedLogs) {
                if (!hasMissingInfoLabel) {
                  await github.rest.issues.addLabels({
                    owner: context.repo.owner,
@@ -97,12 +103,22 @@ jobs:
                
                const botAlreadyCommented = comments.some(comment => 
                  comment.user.type === 'Bot' && 
-                 comment.body.includes('我们检测到你的 issue 中包含上传相关的信息')
+                 (comment.body.includes(uploadReplyMarker) || comment.body.includes(missingLogsReplyMarker))
                );
-              
+
               if (!botAlreadyCommented) {
-                let replyMessage = '👋 你好！我们检测到你的 issue 中包含上传相关的信息。\n\n';
-                
+                let replyMessage = hasUploadIssue
+                  ? '👋 你好！' + uploadReplyMarker + '。\n\n'
+                  : '👋 你好！' + missingLogsReplyMarker + '。\n\n';
+
+                if (!hasUploadIssue) {
+                  replyMessage += '📦 **请补充日志文件**\n';
+                  replyMessage += '没有日志我们很难定位问题，请：\n';
+                  replyMessage += '1. MXU：点击界面上“运行日志”右上角的 🗄️ 导出日志文件；MaaFwApp：在“设置”中点击“导出日志”\n';
+                  replyMessage += '2. 编辑 issue 或在下方评论，直接上传导出的 `MaaEnd-logs-xxx.zip`（MaaFwApp 为 `maafw_logs_xxx.zip`），不要复制文字或截图日志\n';
+                  replyMessage += '3. 如果上传失败，可以将文件上传到任意一个用户群，并在 issue 中提供用户群名称、群文件名称\n\n';
+                }
+
                 if (hasUploadFailed) {
                   replyMessage += '⚠️ **检测到上传失败**\n';
                   replyMessage += '如果你在提交 issue 时遇到了文件上传失败的问题，请：\n';

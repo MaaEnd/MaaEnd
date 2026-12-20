@@ -411,7 +411,21 @@ The client UI can display images from the `assets/resource/` directory. Put the 
 }
 ```
 
-Image paths are relative to the `assets/` directory, so do not include the `assets/` prefix; always start from `resource/`. To display a UI icon generated from item recognition, build the path as `resource/image/UI/Item/<item ID>.png`, where `<item ID>` is a top-level key in `assets/data/IconRecognition/recognition_items.json`.
+Image paths are relative to the `assets/` directory, so do not include the `assets/` prefix; always start from `resource/`. For item and character icons, use a top-level key from the corresponding JSON file as the ID in the path below. Check that the PNG has been published before referencing it.
+
+| Type | `icon` path | ID source |
+| --- | --- | --- |
+| Item | `resource/image/UI/Item/<item_id>.png` | `assets/data/IconRecognition/recognition_items.json` |
+| Character | `resource/image/UI/Character/<char_id>.png` | `assets/data/IconRecognition/recognition_characters.json` |
+
+In `label`, use `$iconRecognition.name.<item_id>` for items and `$iconRecognition.character.name.<char_id>` for characters to display their names in any of the five supported languages. For example, to show Perlica’s name and portrait:
+
+```json
+{
+    "label": "$iconRecognition.character.name.chr_0004_pelica",
+    "icon": "resource/image/UI/Character/chr_0004_pelica.png"
+}
+```
 
 ### i18n Text
 

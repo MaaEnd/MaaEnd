@@ -411,7 +411,21 @@ Pipeline 跑通后，补齐配套：
 }
 ```
 
-图片路径相对于 `assets/` 目录，因此不要包含 `assets/` 前缀，统一从 `resource/` 开始。需要显示物品识别生成的 UI 图标时，按 `resource/image/UI/Item/<物品 ID>.png` 拼接路径，其中 `<物品 ID>` 使用 `assets/data/IconRecognition/recognition_items.json` 的顶层键。
+图片路径相对于 `assets/` 目录，因此不要包含 `assets/` 前缀，统一从 `resource/` 开始。使用物品或角色的 UI 图标时，从对应 JSON 的顶层键中找到 ID，按下表拼接路径。引用前请确认对应的 PNG 文件已发布。
+
+| 类型 | `icon` 路径 | ID 来源 |
+| --- | --- | --- |
+| 物品 | `resource/image/UI/Item/<item_id>.png` | `assets/data/IconRecognition/recognition_items.json` |
+| 角色 | `resource/image/UI/Character/<char_id>.png` | `assets/data/IconRecognition/recognition_characters.json` |
+
+`label` 可以用 `$iconRecognition.name.<item_id>` 引用物品的五语名称，用 `$iconRecognition.character.name.<char_id>` 引用角色的五语名称。例如，显示佩丽卡的名称和头像：
+
+```json
+{
+    "label": "$iconRecognition.character.name.chr_0004_pelica",
+    "icon": "resource/image/UI/Character/chr_0004_pelica.png"
+}
+```
 
 ### i18n 文案
 

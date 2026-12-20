@@ -20,17 +20,29 @@ const (
 	shellClassName     = "MaaEnd.CloudShell"
 	shellWindowTimeout = 300 * time.Second
 	pollInterval       = 1 * time.Second
+	// 与 CloudShell ShellWindow::kMsgSetHideFloatingBall (WM_APP + 1) 保持一致
+	wmAppSetHideFloatingBall = 0x8000 + 1
 )
 
 var (
-	user32          = windows.NewLazySystemDLL("user32.dll")
-	procFindWindowW = user32.NewProc("FindWindowW")
+	user32           = windows.NewLazySystemDLL("user32.dll")
+	procFindWindowW  = user32.NewProc("FindWindowW")
+	procPostMessageW = user32.NewProc("PostMessageW")
 )
 
-func run() bool {
-	if shellWindowExists() {
+func run(hideFloatingBall bool) bool {
+	if hwnd := findShellWindow(); hwnd != 0 {
+		// 同步失败只影响悬浮球显隐，不阻断启动
+		if err := syncHideFloatingBall(hwnd, hideFloatingBall); err != nil {
+			log.Warn().
+				Err(err).
+				Str("component", component).
+				Bool("hide_floating_ball", hideFloatingBall).
+				Msg("failed to sync hide floating ball to cloud shell")
+		}
 		log.Info().
 			Str("component", component).
+			Bool("hide_floating_ball", hideFloatingBall).
 			Msg("cloud shell is already running")
 		return true
 	}
@@ -45,7 +57,12 @@ func run() bool {
 		return false
 	}
 
-	process, err := startDetached(exePath)
+	var shellArgs []string
+	if hideFloatingBall {
+		shellArgs = append(shellArgs, "--hide-floating-ball")
+	}
+
+	process, err := startDetached(exePath, shellArgs...)
 	if err != nil {
 		log.Error().
 			Err(err).
@@ -57,6 +74,7 @@ func run() bool {
 	log.Info().
 		Str("component", component).
 		Str("path", exePath).
+		Bool("hide_floating_ball", hideFloatingBall).
 		Int("pid", process.Pid).
 		Msg("cloud shell started")
 
@@ -89,7 +107,7 @@ func run() bool {
 				Msg("cloud shell window not found")
 			return false
 		case <-ticker.C:
-			if shellWindowExists() {
+			if findShellWindow() != 0 {
 				log.Info().
 					Str("component", component).
 					Msg("cloud shell window is ready")
@@ -101,9 +119,9 @@ func run() bool {
 
 // startDetached 启动外壳并让它活过 pretask：脱离控制台与进程组，不继承 MXU 读取 pretask 输出的管道。
 // 工作目录设为安装目录，外壳的日志与登录数据落在 debug/、cache/ 下。
-func startDetached(exePath string) (*os.Process, error) {
+func startDetached(exePath string, args ...string) (*os.Process, error) {
 	start := func(flags uint32) (*os.Process, error) {
-		cmd := exec.Command(exePath)
+		cmd := exec.Command(exePath, args...)
 		cmd.Dir = fsutil.InstallPath()
 		cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: flags}
 		if err := cmd.Start(); err != nil {
@@ -121,11 +139,22 @@ func startDetached(exePath string) (*os.Process, error) {
 	return process, err
 }
 
-func shellWindowExists() bool {
+func findShellWindow() uintptr {
 	className, err := windows.UTF16PtrFromString(shellClassName)
 	if err != nil {
-		return false
+		return 0
 	}
 	hwnd, _, _ := procFindWindowW.Call(uintptr(unsafe.Pointer(className)), 0)
-	return hwnd != 0
+	return hwnd
+}
+
+func syncHideFloatingBall(hwnd uintptr, hide bool) error {
+	var wparam uintptr
+	if hide {
+		wparam = 1
+	}
+	if ret, _, err := procPostMessageW.Call(hwnd, wmAppSetHideFloatingBall, wparam, 0); ret == 0 {
+		return err
+	}
+	return nil
 }

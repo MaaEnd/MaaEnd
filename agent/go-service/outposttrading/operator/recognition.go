@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/internal/location"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/rs/zerolog/log"
 )
@@ -23,7 +24,7 @@ const (
 type operatorRecognitionParam struct {
 	Mode     string `json:"mode"`
 	Usage    string `json:"usage"`
-	Location string `json:"location"`
+	Location string `json:"-"`
 	Result   string `json:"result"`
 	ROI      []int  `json:"roi"`
 }
@@ -67,7 +68,7 @@ func (r *SelectBestOperatorRecognition) Run(
 		log.Error().Str("component", selectBestOperatorRecognitionName).Msg("got nil custom recognition arg")
 		return nil, false
 	}
-	p, err := parseOperatorRecognitionParam(arg.CustomRecognitionParam)
+	p, err := parseOperatorRecognitionParam(arg.CustomRecognitionParam, ctx)
 	if err != nil {
 		log.Error().Err(err).Str("component", selectBestOperatorRecognitionName).Msg("invalid params")
 		return nil, false
@@ -114,7 +115,7 @@ func (r *CurrentBestOperatorRecognition) Run(
 		log.Error().Str("component", currentBestOperatorRecognitionName).Msg("got nil custom recognition arg")
 		return nil, false
 	}
-	p, err := parseOperatorRecognitionParam(arg.CustomRecognitionParam)
+	p, err := parseOperatorRecognitionParam(arg.CustomRecognitionParam, ctx)
 	if err != nil {
 		log.Error().Err(err).Str("component", currentBestOperatorRecognitionName).Msg("invalid params")
 		return nil, false
@@ -168,9 +169,15 @@ func (r *CurrentOperatorUncachedRecognition) Run(
 		log.Error().Str("component", currentOperatorUncachedRecognitionName).Msg("got nil custom recognition arg")
 		return nil, false
 	}
-	p, err := parseOperatorRecognitionParam(arg.CustomRecognitionParam)
+	p, err := parseOperatorRecognitionParam(arg.CustomRecognitionParam, ctx)
 	if err != nil {
 		log.Error().Err(err).Str("component", currentOperatorUncachedRecognitionName).Msg("invalid params")
+		return nil, false
+	}
+	// 当前派驻干员检查仍依赖据点，用于日志以及相邻识别节点复用 OCR 结果。
+	p.Location, err = location.Resolve(ctx)
+	if err != nil {
+		log.Error().Err(err).Str("component", currentOperatorUncachedRecognitionName).Msg("resolve current location failed")
 		return nil, false
 	}
 	data, err := loadOperatorSelectionDataFunc()
@@ -236,7 +243,7 @@ func (r *OperatorCacheReadyRecognition) Run(
 		log.Error().Str("component", operatorCacheReadyRecognitionName).Msg("got nil custom recognition arg")
 		return nil, false
 	}
-	p, err := parseOperatorRecognitionParam(arg.CustomRecognitionParam)
+	p, err := parseOperatorRecognitionParam(arg.CustomRecognitionParam, ctx)
 	if err != nil {
 		log.Error().Err(err).Str("component", operatorCacheReadyRecognitionName).Msg("invalid params")
 		return nil, false
@@ -266,7 +273,7 @@ func (r *OperatorListBottomRecognition) Run(
 		log.Error().Str("component", operatorListBottomRecognitionName).Msg("got nil custom recognition arg")
 		return nil, false
 	}
-	p, err := parseOperatorRecognitionParam(arg.CustomRecognitionParam)
+	p, err := parseOperatorRecognitionParam(arg.CustomRecognitionParam, ctx)
 	if err != nil {
 		log.Error().Err(err).Str("component", operatorListBottomRecognitionName).Msg("invalid params")
 		return nil, false
@@ -344,7 +351,7 @@ func (r *OperatorScanOutcomeRecognition) Run(
 		log.Error().Str("component", operatorScanOutcomeRecognitionName).Msg("got nil custom recognition arg")
 		return nil, false
 	}
-	p, err := parseOperatorRecognitionParam(arg.CustomRecognitionParam)
+	p, err := parseOperatorRecognitionParam(arg.CustomRecognitionParam, ctx)
 	if err != nil {
 		log.Error().Err(err).Str("component", operatorScanOutcomeRecognitionName).Msg("invalid params")
 		return nil, false
@@ -374,7 +381,7 @@ func (r *OperatorScanOutcomeRecognition) Run(
 }
 
 // parseOperatorRecognitionParam 解析并校验 Pipeline 传入的识别参数。
-func parseOperatorRecognitionParam(raw string) (*operatorRecognitionParam, error) {
+func parseOperatorRecognitionParam(raw string, ctx *maa.Context) (*operatorRecognitionParam, error) {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {
 		return nil, fmt.Errorf("custom_recognition_param is empty")
@@ -392,9 +399,13 @@ func parseOperatorRecognitionParam(raw string) (*operatorRecognitionParam, error
 	if p.Usage != operatorUsageTarget && p.Usage != operatorUsageRestore && p.Usage != operatorUsageAll {
 		return nil, fmt.Errorf("invalid usage %q", p.Usage)
 	}
-	p.Location = strings.TrimSpace(p.Location)
-	if p.Location == "" {
-		return nil, fmt.Errorf("location is empty")
+	// 全量扫描面向账号，不依赖当前据点。
+	if p.Usage != operatorUsageAll {
+		resolved, err := location.Resolve(ctx)
+		if err != nil {
+			return nil, err
+		}
+		p.Location = resolved
 	}
 	p.Result = strings.TrimSpace(p.Result)
 	if len(p.ROI) != 4 {

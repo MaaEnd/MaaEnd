@@ -13,27 +13,27 @@ import (
 // Coordinates belong only to this verified scan. Duplicate icons and identical
 // affixes at different positions are separate inventory items.
 type warehouseScan struct {
-	positions    map[[2]int]int
-	items        []inventoryItem
-	current      gridSelection
-	skippedReads int
-	verified     bool
+	positions map[[2]int]int
+	items     []inventoryItem
+	current   gridSelection
+	verified  bool
 }
 
 type gridSelection struct {
-	StartRow          int    `json:"current_viewport_start_row"`
-	Row               int    `json:"selected_row"`
-	Col               int    `json:"selected_col"`
-	Quality           string `json:"selected_quality"`
-	Mark              string `json:"selected_thumb_state"`
-	Issued            int    `json:"issued_cells"`
-	Resolved          int    `json:"resolved_cells"`
-	Expected          int    `json:"expected_cells"`
-	BoundaryCandidate bool   `json:"boundary_candidate"`
-	ReachedEnd        bool   `json:"reached_end"`
-	Status            string `json:"tracking_status"`
-	Reason            string `json:"unresolved_reason"`
-	Failed            bool   `json:"scan_failed"`
+	StartRow    int    `json:"current_viewport_start_row"`
+	Row         int    `json:"selected_row"`
+	Col         int    `json:"selected_col"`
+	Quality     string `json:"selected_quality"`
+	Mark        string `json:"selected_thumb_state"`
+	Issued      int    `json:"issued_cells"`
+	Resolved    int    `json:"resolved_cells"`
+	Expected    int    `json:"expected_cells"`
+	LockedEnd   bool   `json:"locked_end"`
+	ReachedEnd  bool   `json:"reached_end"`
+	BottomCheck bool   `json:"bottom_check"`
+	Status      string `json:"tracking_status"`
+	Reason      string `json:"unresolved_reason"`
+	Failed      bool   `json:"scan_failed"`
 }
 
 func (c gridSelection) nextNode() string {
@@ -42,12 +42,15 @@ func (c gridSelection) nextNode() string {
 		return "FailedNode"
 	case c.Row >= 0:
 		return "EssenceGridClickPending"
-	case c.Reason == "rewind_to_top":
-		return "EssenceGridSwipeToTop"
 	case c.Reason == "alignment_unverified":
 		return "EssenceGridSwipeBack"
+	case c.Status == "complete" && c.BottomCheck:
+		return "EssenceGridSwipeBottomCheck"
 	case c.Status == "complete":
 		return "EssenceGridVerifyComplete"
+	case c.LockedEnd:
+		// 报告模式：后面不再有已锁定的基质，无需走到列表末尾。
+		return "EssenceGridVerifyLockedPrefix"
 	case c.Status == "stalled":
 		return "EssenceGridSwipeShort"
 	default:
@@ -122,7 +125,7 @@ func (*EssenceFilterUnreadPurpleAction) Run(_ *maa.Context, arg *maa.CustomActio
 }
 
 func (s *warehouseScan) verify(c gridSelection) error {
-	if c.Expected < 0 || c.Expected != c.Resolved || c.Issued != len(s.items)+s.skippedReads {
+	if c.Expected < 0 || c.Expected != c.Resolved || c.Issued != len(s.items) {
 		return fmt.Errorf("inventory coverage: expected %d, resolved %d, issued %d, OCR %d", c.Expected, c.Resolved, c.Issued, len(s.items))
 	}
 	s.verified = true
@@ -154,7 +157,7 @@ func (*EssenceFilterReadLockStateAction) Run(ctx *maa.Context, arg *maa.CustomAc
 	if st.Scan != nil {
 		switch arg.CurrentTaskName {
 		case "EssenceGridVerifyLockedPrefix":
-			if !c.ReachedEnd || c.Issued != len(st.Scan.items)+st.Scan.skippedReads {
+			if !c.ReachedEnd || c.Issued != len(st.Scan.items) {
 				return inventoryFailed(fmt.Errorf("unverified locked inventory prefix"))
 			}
 			st.Scan.verified = true
@@ -214,7 +217,7 @@ func (*EssenceFilterConfirmMarkAction) Run(_ *maa.Context, arg *maa.CustomAction
 
 type EssenceFilterReadDetailAction struct{}
 
-func (*EssenceFilterReadDetailAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
+func (*EssenceFilterReadDetailAction) Run(_ *maa.Context, arg *maa.CustomActionArg) bool {
 	st := currentRun
 	if st == nil || st.TaskID != arg.TaskID {
 		return false
@@ -234,18 +237,6 @@ func (*EssenceFilterReadDetailAction) Run(ctx *maa.Context, arg *maa.CustomActio
 	r := &st.warehouseDetail
 	r.Clicks++
 	r.CoreChanged, r.Quality = read.CoreChanged, read.Quality
-	if s := st.Scan; s != nil {
-		next := []maa.NextItem{{Name: "EssenceFilterCheckItemSlot1"}}
-		if s.current.Mark != lockedMark {
-			s.skippedReads++
-			r.previous = nil
-			next = []maa.NextItem{{Name: "EssenceGridAdvance"}}
-			if s.current.BoundaryCandidate {
-				next = []maa.NextItem{{Name: "EssenceGridEquipSlotOccupied"}, {Name: "EssenceGridVerifyLockedPrefix"}}
-			}
-		}
-		return ctx.OverrideNext(arg.CurrentTaskName, next) == nil
-	}
 	return true
 }
 

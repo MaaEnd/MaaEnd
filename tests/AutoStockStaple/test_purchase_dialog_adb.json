@@ -1,0 +1,249 @@
+{
+    "configs": {
+        "name": "购买稳定物资-安卓购买弹窗价格与数量识别",
+        "resource": "官服",
+        "controller": "ADB",
+        "imageRoot": "AutoStockStaple"
+    },
+    "cases": [
+        {
+            "name": "武陵货架显示折扣，尚未打开购买弹窗",
+            "image": "武陵_货架.png",
+            "hits": [
+                "AutoStockStapleDiscountTag"
+            ]
+        },
+        {
+            "name": "武陵刻写券选中 1 件，余额 50463030，折后单价 120000，总计支付 120000",
+            "image": "武陵_刻写券_1.png",
+            "hits": [
+                {
+                    "node": "AutoStockStapleBalance",
+                    "box": [
+                        1068,
+                        25,
+                        106,
+                        25
+                    ]
+                },
+                "AutoStockStapleDiscountTag",
+                {
+                    "node": "AutoStockStapleUnitPrice",
+                    "box": [
+                        1036,
+                        207,
+                        90,
+                        27
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleSelectedQuantity",
+                    "box": [
+                        309,
+                        551,
+                        19,
+                        33
+                    ]
+                },
+                "AutoStockStapleSliderQuantity",
+                {
+                    "node": "AutoStockStapleTotalPayment",
+                    "box": [
+                        1061,
+                        554,
+                        89,
+                        26
+                    ]
+                },
+                "AutoStockStapleGoodsCountValidate",
+                "AutoStockStapleSliderMaximum",
+                "YellowConfirmButtonType1"
+            ]
+        },
+        {
+            "name": "武陵刻写券选中 1 件，无滑条，余额 48783030，折后单价 120000，总计支付 120000",
+            "image": "武陵_刻写券_无滑条.png",
+            "hits": [
+                {
+                    "node": "AutoStockStapleBalance",
+                    "box": [
+                        1068,
+                        25,
+                        106,
+                        25
+                    ]
+                },
+                "AutoStockStapleDiscountTag",
+                {
+                    "node": "AutoStockStapleUnitPrice",
+                    "box": [
+                        1036,
+                        207,
+                        90,
+                        27
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleSelectedQuantity",
+                    "box": [
+                        309,
+                        551,
+                        19,
+                        33
+                    ]
+                },
+                "AutoStockStapleSliderQuantity",
+                {
+                    "node": "AutoStockStapleTotalPayment",
+                    "box": [
+                        1061,
+                        554,
+                        89,
+                        26
+                    ]
+                },
+                "AutoStockStapleGoodsCountValidate",
+                "AutoStockStapleCheckSliding",
+                "YellowConfirmButtonType1"
+            ]
+        },
+        {
+            "name": "谷地刻写券选中 1 件，余额 36507576，单价 800000，总计支付 800000",
+            "image": "谷地_刻写券_1.png",
+            "hits": [
+                {
+                    "node": "AutoStockStapleBalance",
+                    "box": [
+                        1068,
+                        25,
+                        106,
+                        25
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleUnitPrice",
+                    "box": [
+                        1114,
+                        207,
+                        94,
+                        27
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleSelectedQuantity",
+                    "box": [
+                        309,
+                        551,
+                        19,
+                        33
+                    ]
+                },
+                "AutoStockStapleSliderQuantity",
+                {
+                    "node": "AutoStockStapleTotalPayment",
+                    "box": [
+                        1056,
+                        554,
+                        94,
+                        26
+                    ]
+                },
+                "AutoStockStapleGoodsCountValidate",
+                "AutoStockStapleSliderMaximum",
+                "YellowConfirmButtonType1"
+            ]
+        },
+        {
+            "name": "谷地刻写券选中 1 件，无滑条，余额 18107576，单价 800000，总计支付 800000",
+            "image": "谷地_刻写券_无滑条.png",
+            "hits": [
+                {
+                    "node": "AutoStockStapleBalance",
+                    "box": [
+                        1068,
+                        25,
+                        106,
+                        25
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleUnitPrice",
+                    "box": [
+                        1114,
+                        207,
+                        94,
+                        27
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleSelectedQuantity",
+                    "box": [
+                        309,
+                        551,
+                        19,
+                        33
+                    ]
+                },
+                "AutoStockStapleSliderQuantity",
+                {
+                    "node": "AutoStockStapleTotalPayment",
+                    "box": [
+                        1056,
+                        554,
+                        94,
+                        26
+                    ]
+                },
+                "AutoStockStapleGoodsCountValidate",
+                "AutoStockStapleCheckSliding",
+                "YellowConfirmButtonType1"
+            ]
+        },
+        {
+            "name": "谷地刻写券选满 24 件，余额 36507576，单价 800000，总计支付 19200000",
+            "image": "谷地_刻写券_24.png",
+            "hits": [
+                {
+                    "node": "AutoStockStapleBalance",
+                    "box": [
+                        1068,
+                        25,
+                        106,
+                        25
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleUnitPrice",
+                    "box": [
+                        1114,
+                        207,
+                        94,
+                        27
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleSelectedQuantity",
+                    "box": [
+                        308,
+                        551,
+                        47,
+                        33
+                    ]
+                },
+                "AutoStockStapleSliderQuantity",
+                {
+                    "node": "AutoStockStapleTotalPayment",
+                    "box": [
+                        1032,
+                        554,
+                        118,
+                        26
+                    ]
+                },
+                "AutoStockStapleGoodsCountValidate",
+                "AutoStockStapleSliderMaximum",
+                "YellowConfirmButtonType1"
+            ]
+        }
+    ]
+}

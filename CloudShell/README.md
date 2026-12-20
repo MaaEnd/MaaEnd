@@ -41,7 +41,8 @@ WebView2 SDK 按固定版本与 SHA256 自动下载到构建目录，下载会�
 
 ```bash
 maaend-cloud [--url <url>] [--width 1280] [--height 720] [--title <title>]
-            [--user-data-dir <dir>] [--inject <script.js>]... [--devtools] [--debug-port <port>]
+            [--user-data-dir <dir>] [--inject <script.js>]... [--hide-floating-ball]
+            [--devtools] [--debug-port <port>]
 ```
 
 - 日志写到 `<工作目录>/debug/cloud-shell.log`。

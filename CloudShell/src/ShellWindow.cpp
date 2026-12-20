@@ -159,6 +159,13 @@ LRESULT ShellWindow::handleMessage(UINT msg, WPARAM wparam, LPARAM lparam)
     }
 
     switch (msg) {
+    case kMsgSetHideFloatingBall:
+        options_.hide_floating_ball = (wparam != 0);
+        if (input_) {
+            input_->SetHideFloatingBall(options_.hide_floating_ball);
+        }
+        return 0;
+
     case WM_SETFOCUS:
         // 真实激活时焦点落在顶层窗口上，键盘与输入法会绕开网页
         if (controller_) {
@@ -303,6 +310,7 @@ void ShellWindow::onControllerCreated(HRESULT result, ICoreWebView2Controller* c
     injectScripts();
     subscribeEvents();
     input_->Attach(webview_.Get());
+    input_->SetHideFloatingBall(options_.hide_floating_ball);
     updateForeground(GetForegroundWindow());
 
     // 窗口显示时控件还没创建，焦点留在了顶层窗口上，用户的按键会被当成控制器输入

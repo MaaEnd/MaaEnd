@@ -117,21 +117,6 @@ func trimStopSuffix(cfg MatcherConfig, s string, locale string) string {
 	return s
 }
 
-func normalizeSimilarIfLocale(cfg MatcherConfig, s string, locale string) string {
-	loc := NormalizeInputLocale(locale)
-	if loc == LocaleCN || loc == LocaleTC {
-		return normalizeSimilar(cfg, s)
-	}
-	return s
-}
-
-func normalizeSimilar(cfg MatcherConfig, s string) string {
-	for old, val := range cfg.SimilarWordMap {
-		s = strings.ReplaceAll(s, old, val)
-	}
-	return s
-}
-
 func runeCount(s string) int {
 	return utf8.RuneCountInString(s)
 }

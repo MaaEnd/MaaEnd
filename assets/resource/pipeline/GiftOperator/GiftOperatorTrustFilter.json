@@ -1,5 +1,6 @@
 {
     "GiftOperatorTrustFilterHeader": {
+        "desc": "筛选面板标题（OCR「筛选」）",
         "recognition": {
             "type": "OCR",
             "param": {
@@ -10,12 +11,17 @@
                     140
                 ],
                 "expected": [
-                    "筛选"
+                    "筛选",
+                    "篩選",
+                    "(?i)Filter",
+                    "フィルタ",
+                    "필터"
                 ]
             }
         }
     },
     "GiftOperatorTrustFilterButton": {
+        "desc": "联络界面的筛选按钮（普通态 / 激活态模板）",
         "recognition": {
             "type": "TemplateMatch",
             "param": {
@@ -34,6 +40,7 @@
         }
     },
     "GiftOperatorTrustFilterSaveText": {
+        "desc": "筛选面板的保存按钮文字（OCR「保存」）",
         "recognition": {
             "type": "OCR",
             "param": {
@@ -44,12 +51,17 @@
                     200
                 ],
                 "expected": [
-                    "保存"
+                    "保存",
+                    "儲存",
+                    "(?i)Save",
+                    "保存",
+                    "저장"
                 ]
             }
         }
     },
     "GiftOperatorTrustFilterFriendlyOff": {
+        "desc": "「友好」未勾选：点击勾选",
         "recognition": {
             "type": "And",
             "param": {
@@ -93,6 +105,7 @@
         ]
     },
     "GiftOperatorTrustFilterFriendlyOn": {
+        "desc": "「友好」已勾选：用于确认勾选态",
         "recognition": {
             "type": "And",
             "param": {
@@ -130,6 +143,7 @@
         "rate_limit": 0
     },
     "GiftOperatorTrustFilterCloseOff": {
+        "desc": "「亲近」未勾选：点击勾选",
         "recognition": {
             "type": "And",
             "param": {
@@ -173,6 +187,7 @@
         ]
     },
     "GiftOperatorTrustFilterCloseOn": {
+        "desc": "「亲近」已勾选：用于确认勾选态",
         "recognition": {
             "type": "And",
             "param": {
@@ -210,6 +225,7 @@
         "rate_limit": 0
     },
     "GiftOperatorTrustFilterFullOn": {
+        "desc": "「信任」（满信赖）已勾选：点击取消",
         "recognition": {
             "type": "And",
             "param": {
@@ -253,6 +269,7 @@
         ]
     },
     "GiftOperatorTrustFilterFullOff": {
+        "desc": "「信任」未勾选：用于确认取消态",
         "recognition": {
             "type": "And",
             "param": {
@@ -290,7 +307,10 @@
         "rate_limit": 0
     },
     // 仅调整信赖条件。每次点击确认新状态后返回，保留品质、收礼等其它筛选。
+    // 只在「仅信赖未满」「全部信赖未满」打开：它是 CheckContact.next 的第一个候选。
     "GiftOperatorTrustFilterOpen": {
+        "desc": "打开筛选面板，只改信赖条件，保留品质 / 收礼等其它筛选",
+        "enabled": false,
         "recognition": {
             "type": "And",
             "param": {
@@ -325,6 +345,7 @@
     },
     // 三人勾选态就绪即保存；候选为空时由恢复筛选后的序号复核兜底。
     "GiftOperatorTrustFilterSave": {
+        "desc": "「友好」「亲近」勾上、「信任」取消后保存筛选",
         "recognition": {
             "type": "And",
             "param": {
@@ -361,6 +382,7 @@
         ]
     },
     "GiftOperatorTrustFilterApplied": {
+        "desc": "筛选已生效：回到联络界面，交给选人分支",
         "recognition": {
             "type": "And",
             "param": {
@@ -374,14 +396,21 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "[JumpBack]GiftOperatorSelectOp1",
+            // 仅信赖未满：连选三人，各自子链在 CheckSelected 处终止后回到本节点；选完恢复筛选
+            "[JumpBack]GiftOperatorSelectOp1Filter",
             "[JumpBack]GiftOperatorSelectOp2",
             "[JumpBack]GiftOperatorSelectOp3",
-            "GiftOperatorTrustRestoreOpen"
+            "GiftOperatorTrustRestoreOpen",
+            // 全部信赖未满：按名单头像选一人，找不到就滑动，最后转交“无可选干员”
+            "GiftOperatorSendALLEnableOperatorNodesMain",
+            "GiftOperatorSelectSpecifiedOp",
+            "[JumpBack]GiftOperatorSwipe",
+            "GiftOperatorNoOperatorCanSelect"
         ]
     },
     // 取消信赖筛选会保留已选名单；恢复后识别当前选中序号，再确认召唤。
     "GiftOperatorTrustRestoreOpen": {
+        "desc": "还原筛选前再次打开筛选面板",
         "recognition": {
             "type": "And",
             "param": {
@@ -414,6 +443,7 @@
         ]
     },
     "GiftOperatorTrustRestoreFriendlyOn": {
+        "desc": "还原：取消「友好」",
         "recognition": {
             "type": "And",
             "param": {
@@ -433,6 +463,7 @@
         ]
     },
     "GiftOperatorTrustRestoreFriendlyOff": {
+        "desc": "还原：确认「友好」已取消",
         "recognition": {
             "type": "And",
             "param": {
@@ -446,6 +477,7 @@
         "rate_limit": 0
     },
     "GiftOperatorTrustRestoreCloseOn": {
+        "desc": "还原：取消「亲近」",
         "recognition": {
             "type": "And",
             "param": {
@@ -465,6 +497,7 @@
         ]
     },
     "GiftOperatorTrustRestoreCloseOff": {
+        "desc": "还原：确认「亲近」已取消",
         "recognition": {
             "type": "And",
             "param": {
@@ -478,6 +511,7 @@
         "rate_limit": 0
     },
     "GiftOperatorTrustRestoreSave": {
+        "desc": "还原：保存筛选条件",
         "recognition": {
             "type": "And",
             "param": {
@@ -515,6 +549,7 @@
     },
     // 清理后优先识别较大的选中序号，未命中时关闭联络界面。
     "GiftOperatorTrustRestored": {
+        "desc": "筛选已还原：按序号复核当前选中的人",
         "recognition": {
             "type": "And",
             "param": {
@@ -535,6 +570,7 @@
         ]
     },
     "GiftOperatorTrustVerifySelected1": {
+        "desc": "复核：当前已选中 1 人，可以直接召唤",
         "recognition": {
             "type": "And",
             "param": {
@@ -551,6 +587,7 @@
         ]
     },
     "GiftOperatorTrustVerifySelected2": {
+        "desc": "复核：当前已选中 2 人",
         "recognition": {
             "type": "And",
             "param": {
@@ -567,6 +604,7 @@
         ]
     },
     "GiftOperatorTrustVerifySelected3": {
+        "desc": "复核：当前已选中 3 人",
         "recognition": {
             "type": "And",
             "param": {
@@ -583,27 +621,13 @@
         ]
     },
     "GiftOperatorTrustCloseContact": {
+        "desc": "关闭联络界面（点右上角 ×）",
         "recognition": {
             "type": "And",
             "param": {
                 "all_of": [
                     "GiftOperatorCheckContact",
-                    {
-                        "recognition": {
-                            "type": "OCR",
-                            "param": {
-                                "roi": [
-                                    700,
-                                    0,
-                                    580,
-                                    360
-                                ],
-                                "expected": [
-                                    "×"
-                                ]
-                            }
-                        }
-                    }
+                    "CloseButtonType1"
                 ],
                 "box_index": 1
             }
@@ -619,6 +643,7 @@
         ]
     },
     "GiftOperatorTrustSkipped": {
+        "desc": "没有可呼叫的干员，结束任务",
         "recognition": {
             "type": "And",
             "param": {
@@ -636,6 +661,7 @@
         "rate_limit": 0
     },
     "GiftOperatorTrustFilterFriendlyText": {
+        "desc": "「友好」文字（OCR 锚点）",
         "recognition": {
             "type": "OCR",
             "param": {
@@ -646,12 +672,17 @@
                     420
                 ],
                 "expected": [
-                    "友好"
+                    "友好",
+                    "友好",
+                    "(?i)Friendly",
+                    "友好",
+                    "친밀함"
                 ]
             }
         }
     },
     "GiftOperatorTrustFilterCloseText": {
+        "desc": "「亲近」文字（OCR 锚点）",
         "recognition": {
             "type": "OCR",
             "param": {
@@ -662,12 +693,17 @@
                     420
                 ],
                 "expected": [
-                    "亲近"
+                    "亲近",
+                    "親近",
+                    "(?i)Close",
+                    "親密",
+                    "친근함"
                 ]
             }
         }
     },
     "GiftOperatorTrustFilterFullText": {
+        "desc": "「信任」文字（OCR 锚点）",
         "recognition": {
             "type": "OCR",
             "param": {
@@ -678,7 +714,11 @@
                     420
                 ],
                 "expected": [
-                    "信任"
+                    "信任",
+                    "信任",
+                    "(?i)Trusting",
+                    "信頼",
+                    "신뢰함"
                 ]
             }
         }

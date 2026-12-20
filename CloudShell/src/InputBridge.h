@@ -26,6 +26,7 @@ public:
     std::optional<LRESULT> HandleMessage(UINT msg, WPARAM wparam, LPARAM lparam);
 
     void SetForeground(bool foreground);
+    void SetHideFloatingBall(bool hide);
     void SyncPageState();
 
 private:
@@ -67,6 +68,7 @@ private:
     int modifiers_ = 0;
     wchar_t pending_high_surrogate_ = 0;
     bool foreground_ = true;
+    bool hide_floating_ball_ = false;
 };
 
 } // namespace cloudshell

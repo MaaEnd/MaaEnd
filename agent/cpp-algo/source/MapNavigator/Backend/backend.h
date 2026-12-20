@@ -33,7 +33,7 @@ struct InputBackend
     uint64_t heading_epoch = 0;
 };
 
-InputBackend OpenInputBackend(MaaController* ctrl);
+InputBackend OpenInputBackend(MaaContext* context);
 void CloseInputBackend(InputBackend* backend);
 
 bool UsesTouchBackend(const InputBackend& backend);

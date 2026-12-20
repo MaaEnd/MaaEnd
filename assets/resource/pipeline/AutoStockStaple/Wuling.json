@@ -12,6 +12,9 @@
             }
         },
         "pre_delay": 0,
+        "anchor": {
+            "AutoStockStapleReserve": "AutoStockTargetCompareWuling"
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -33,7 +36,7 @@
             "param": {
                 "custom_recognition": "ExpressionRecognition",
                 "custom_recognition_param": {
-                    "expression": "240000> {AutoStockCurrentStockBill}"
+                    "expression": "240000>= {AutoStockCurrentStockBill}"
                 }
             }
         }
@@ -364,8 +367,7 @@
             "Node.Recognition.Succeeded": {
                 "content": "$task.AutoStockStaple.focus.stock_bill_overflow.wuling",
                 "display": [
-                    "log",
-                    "notification"
+                    "log"
                 ]
             }
         }

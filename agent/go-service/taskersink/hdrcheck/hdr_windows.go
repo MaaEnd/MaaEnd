@@ -5,6 +5,7 @@ package hdrcheck
 import (
 	"unsafe"
 
+	"github.com/rs/zerolog/log"
 	"golang.org/x/sys/windows"
 )
 
@@ -38,6 +39,14 @@ const (
 	DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO        = 9
 	DISPLAYCONFIG_DEVICE_INFO_SET_ADVANCED_COLOR_STATE       = 10
 	DISPLAYCONFIG_DEVICE_INFO_GET_SDR_WHITE_LEVEL            = 11
+	DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO_2      = 15
+)
+
+// DISPLAYCONFIG_ADVANCED_COLOR_MODE
+const (
+	DISPLAYCONFIG_ADVANCED_COLOR_MODE_SDR = 0
+	DISPLAYCONFIG_ADVANCED_COLOR_MODE_WCG = 1
+	DISPLAYCONFIG_ADVANCED_COLOR_MODE_HDR = 2
 )
 
 // LUID represents a locally unique identifier
@@ -105,6 +114,15 @@ type DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO struct {
 	BitsPerColorChannel uint32
 }
 
+// DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO_2 contains advanced color information (Windows 11 24H2+)
+type DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO_2 struct {
+	Header              DISPLAYCONFIG_DEVICE_INFO_HEADER
+	Value               uint32
+	ColorEncoding       uint32
+	BitsPerColorChannel uint32
+	ActiveColorMode     uint32
+}
+
 // Windows error codes
 const (
 	ERROR_INSUFFICIENT_BUFFER = 122
@@ -139,31 +157,13 @@ func IsHDREnabled() (bool, error) {
 	// Check each active path for HDR
 	var successCount int
 	for i := range pathArray {
-		colorInfo := DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO{
-			Header: DISPLAYCONFIG_DEVICE_INFO_HEADER{
-				Type:      DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO,
-				Size:      uint32(unsafe.Sizeof(DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO{})),
-				AdapterId: pathArray[i].TargetInfo.AdapterId,
-				Id:        pathArray[i].TargetInfo.Id,
-			},
-		}
-
-		ret, _, _ := procDisplayConfigGetDeviceInfo.Call(
-			uintptr(unsafe.Pointer(&colorInfo)),
-		)
-		if ret != 0 {
+		enabled, ok := isTargetHDREnabled(pathArray[i].TargetInfo.AdapterId, pathArray[i].TargetInfo.Id)
+		if !ok {
 			// Skip this display if we can't get info
 			continue
 		}
 		successCount++
-
-		// Check if HDR is enabled (bit 1 of Value field)
-		// Bit 0: advancedColorSupported
-		// Bit 1: advancedColorEnabled (HDR is ON)
-		// Bit 2: wideColorEnforced
-		// Bit 3: advancedColorForceDisabled
-		advancedColorEnabled := (colorInfo.Value & 0x2) != 0
-		if advancedColorEnabled {
+		if enabled {
 			return true, nil
 		}
 	}
@@ -174,6 +174,60 @@ func IsHDREnabled() (bool, error) {
 	}
 
 	return false, nil
+}
+
+// isTargetHDREnabled 判断单个显示目标是否处于 HDR 模式。
+// 优先用 ADVANCED_COLOR_INFO_2 的 activeColorMode（Windows 11 24H2+）；
+// 查询失败时退回 ADVANCED_COLOR_INFO，wideColorEnforced 为 1 表示 SDR 显示器开了自动颜色管理，不算 HDR。
+func isTargetHDREnabled(adapterID LUID, targetID uint32) (enabled bool, ok bool) {
+	colorInfo2 := DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO_2{
+		Header: DISPLAYCONFIG_DEVICE_INFO_HEADER{
+			Type:      DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO_2,
+			Size:      uint32(unsafe.Sizeof(DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO_2{})),
+			AdapterId: adapterID,
+			Id:        targetID,
+		},
+	}
+	ret, _, _ := procDisplayConfigGetDeviceInfo.Call(uintptr(unsafe.Pointer(&colorInfo2)))
+	if ret == 0 {
+		enabled = colorInfo2.ActiveColorMode == DISPLAYCONFIG_ADVANCED_COLOR_MODE_HDR
+		log.Debug().
+			Uint32("target_id", targetID).
+			Str("api", "advanced_color_info_2").
+			Uint32("value", colorInfo2.Value).
+			Uint32("active_color_mode", colorInfo2.ActiveColorMode).
+			Bool("hdr", enabled).
+			Msg("display advanced color info")
+		return enabled, true
+	}
+
+	colorInfo := DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO{
+		Header: DISPLAYCONFIG_DEVICE_INFO_HEADER{
+			Type:      DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO,
+			Size:      uint32(unsafe.Sizeof(DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO{})),
+			AdapterId: adapterID,
+			Id:        targetID,
+		},
+	}
+	ret, _, _ = procDisplayConfigGetDeviceInfo.Call(uintptr(unsafe.Pointer(&colorInfo)))
+	if ret != 0 {
+		return false, false
+	}
+
+	// Bit 0: advancedColorSupported
+	// Bit 1: advancedColorEnabled
+	// Bit 2: wideColorEnforced
+	// Bit 3: advancedColorForceDisabled
+	advancedColorEnabled := (colorInfo.Value & 0x2) != 0
+	wideColorEnforced := (colorInfo.Value & 0x4) != 0
+	enabled = advancedColorEnabled && !wideColorEnforced
+	log.Debug().
+		Uint32("target_id", targetID).
+		Str("api", "advanced_color_info").
+		Uint32("value", colorInfo.Value).
+		Bool("hdr", enabled).
+		Msg("display advanced color info")
+	return enabled, true
 }
 
 // queryDisplayConfigWithRetry queries display config with retry on ERROR_INSUFFICIENT_BUFFER

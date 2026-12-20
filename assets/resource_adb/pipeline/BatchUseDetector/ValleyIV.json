@@ -1,12 +1,4 @@
 {
-    "BatchUseDetectorFindValleyIVItem": {
-        "next": [
-            "BatchUseDetectorFindValleyIVDetector",
-            "BatchUseDetectorFindValleyIVCompass",
-            "[JumpBack]BatchUseDetectorSwipeNextPage",
-            "BatchUseDetectorFindNoItem"
-        ]
-    },
     "BatchUseDetectorFindValleyIVDetector": {
         "roi": [
             100,

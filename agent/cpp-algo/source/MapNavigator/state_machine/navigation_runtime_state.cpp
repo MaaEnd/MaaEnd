@@ -52,6 +52,21 @@ void ClearTransferWait(TransferWaitState* transfer)
     *transfer = {};
 }
 
+void FireMoveJump(MoveJumpState* jump, const MoveJumpInfo& info, TimePoint fired_at)
+{
+    *jump = { .fired = info, .fired_at = fired_at };
+}
+
+void MarkMoveJumpLanded(MoveJumpState* jump)
+{
+    jump->landing_checked = true;
+}
+
+void ClearMoveJump(MoveJumpState* jump)
+{
+    *jump = {};
+}
+
 bool IsPortalTransitActive(const PortalTransitState& portal)
 {
     return portal.phase != PortalTransitPhase::Idle;
@@ -271,6 +286,7 @@ void BeginNavigation(NavigationRuntimeState* runtime, TimePoint now)
     runtime->bypass = {};
     runtime->steering_rate = {};
     runtime->offroute = {};
+    ClearMoveJump(&runtime->move_jump);
     runtime->dwell = {};
     runtime->zipline_approach = {};
     runtime->interact_approach.prompt_missed_node.reset();

@@ -23,6 +23,7 @@
                 "AutoCollectValleyIV",
                 "AutoCollectWuling",
                 "AutoCollectMode",
+                "AutoCollectSkipEmptyStock",
                 "AutoCollectStashBackpackSubTask"
             ]
         }
@@ -199,6 +200,87 @@
                     }
                 }
             }
+        },
+        "AutoCollectSkipEmptyStock": {
+            "type": "switch",
+            "label": "$task.AutoCollect.option.AutoCollectSkipEmptyStock.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "__AutoCollectValleyIVChrysodendra1StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectValleyIVKalkonyx1StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectValleyIVPinkBolete1StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectValleyIVAuronyx1StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectValleyIVKalkodendra1StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectWulingBlightedJadeleaf1StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectWulingFalseAggela1StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectWulingVitrodendra1StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectWulingBloodcapWulingstone1StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectWulingCosmagaric1StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectWulingIgneosite1StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectWulingRubyBolete1StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectWulingUmbronyx1StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectWulingRedBolete1StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectWulingCrimsonSpearleaf1StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectWulingProtocolith1StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectWulingTalosCap1StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectWulingProtocolith2StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectWulingBloodcap1StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectWulingVitrodendra2StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectWulingIgneosite2StockCheck": {
+                            "enabled": true
+                        },
+                        "__AutoCollectWulingCosmagaric2StockCheck": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "No"
+                }
+            ],
+            "default_case": "No"
         },
         "AutoCollectMode": {
             "type": "select",
@@ -440,6 +522,14 @@
                 {
                     "name": "AutoCollectLimit_item_corp_potato_1",
                     "label": "$option.AutoCollectTargetInventory.inputs.item_corp_potato_1.label",
+                    "default": "0",
+                    "pipeline_type": "int",
+                    "verify": "^\\d+$",
+                    "pattern_msg": "$option.AutoCollectTargetInventory.pattern_msg"
+                },
+                {
+                    "name": "AutoCollectLimit_item_plant_grass_spmushroom_1",
+                    "label": "$option.AutoCollectTargetInventory.inputs.item_plant_grass_spmushroom_1.label",
                     "default": "0",
                     "pipeline_type": "int",
                     "verify": "^\\d+$",
@@ -686,6 +776,15 @@
                         "param": {
                             "custom_recognition_param": {
                                 "expression": "{AutoCollectLimit_item_corp_potato_1}>0 && {item_corp_potato_1}>={AutoCollectLimit_item_corp_potato_1}"
+                            }
+                        }
+                    }
+                },
+                "__AutoCollectWulingLoquaciousShroomSkipped": {
+                    "recognition": {
+                        "param": {
+                            "custom_recognition_param": {
+                                "expression": "{AutoCollectLimit_item_plant_grass_spmushroom_1}>0 && {item_plant_grass_spmushroom_1}>={AutoCollectLimit_item_plant_grass_spmushroom_1}"
                             }
                         }
                     }
@@ -1226,6 +1325,28 @@
                             "enabled": true
                         }
                     }
+                },
+                {
+                    "name": "item_plant_grass_spmushroom_1",
+                    "label": "$option.AutoCollectItem.item_plant_grass_spmushroom_1.label",
+                    "icon": "resource/image/UI/Item/item_plant_grass_spmushroom_1.png",
+                    "pipeline_override": {
+                        "__AutoCollectWulingLoquaciousShroomDispatch": {
+                            "enabled": true
+                        },
+                        "__AutoCollectWulingLoquaciousShroomSkipped": {
+                            "enabled": true
+                        },
+                        "AutoCollectWulingLoquaciousShroom1Start": {
+                            "enabled": true
+                        },
+                        "AutoCollectWulingLoquaciousShroom2Start": {
+                            "enabled": true
+                        },
+                        "AutoCollectWulingLoquaciousShroom3Start": {
+                            "enabled": true
+                        }
+                    }
                 }
             ],
             "default_case": [
@@ -1235,7 +1356,8 @@
                 "item_plant_sp_4",
                 "item_plant_tundra_insect_1",
                 "item_plant_tundra_insect_2",
-                "item_corp_potato_1"
+                "item_corp_potato_1",
+                "item_plant_grass_spmushroom_1"
             ]
         }
     }

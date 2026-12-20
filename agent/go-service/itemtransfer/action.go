@@ -80,7 +80,9 @@ func (a *ItemTransferFallbackAction) Run(ctx *maa.Context, arg *maa.CustomAction
 		return false
 	}
 
-	ctrl.PostScreencap().Wait()
+	if job, err := ctrl.PostScreencap(); err == nil {
+		job.Wait()
+	}
 	img, err := ctrl.CacheImage()
 	if err != nil {
 		log.Error().Err(err).Str("component", componentName).Msg("failed to cache image")
@@ -234,14 +236,18 @@ func hoverAndOCR(ctx *maa.Context, tasker *maa.Tasker, ctrl *maa.Controller, x, 
 		return nil
 	}
 
-	ctrl.PostTouchMove(0, int32(x), int32(y), 0).Wait()
+	if job, err := ctrl.PostTouchMove(0, int32(x), int32(y), 0); err == nil {
+		job.Wait()
+	}
 	time.Sleep(1500 * time.Millisecond)
 
 	if tasker.Stopping() {
 		return nil
 	}
 
-	ctrl.PostScreencap().Wait()
+	if job, err := ctrl.PostScreencap(); err == nil {
+		job.Wait()
+	}
 	newImg, err := ctrl.CacheImage()
 	if err != nil {
 		log.Error().Err(err).Str("component", componentName).Msg("failed to cache image after hover")
@@ -491,13 +497,19 @@ func linearScanOnPage(ctx *maa.Context, tasker *maa.Tasker, ctrl *maa.Controller
 }
 
 func ctrlClick(ctrl *maa.Controller, x, y int) bool {
-	ctrl.PostKeyDown(17).Wait()
+	if job, err := ctrl.PostKeyDown(17); err == nil {
+		job.Wait()
+	}
 	time.Sleep(50 * time.Millisecond)
 
-	ctrl.PostClick(int32(x), int32(y)).Wait()
+	if job, err := ctrl.PostClick(int32(x), int32(y)); err == nil {
+		job.Wait()
+	}
 
 	time.Sleep(50 * time.Millisecond)
-	ctrl.PostKeyUp(17).Wait()
+	if job, err := ctrl.PostKeyUp(17); err == nil {
+		job.Wait()
+	}
 
 	log.Info().
 		Str("component", componentName).
@@ -525,7 +537,9 @@ func snapToGrid(x, y int, grid []gridItem) (int, int) {
 }
 
 func moveMouseSafe(ctrl *maa.Controller) {
-	ctrl.PostTouchMove(0, 10, 10, 0).Wait()
+	if job, err := ctrl.PostTouchMove(0, 10, 10, 0); err == nil {
+		job.Wait()
+	}
 	time.Sleep(50 * time.Millisecond)
 }
 

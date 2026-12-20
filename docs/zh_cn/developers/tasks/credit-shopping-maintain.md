@@ -23,7 +23,7 @@ CreditShopping/
 │   ├── Priority2Items.json# 购买物品选项2：IconRecognition item_ids
 │   ├── Priority3Items.json# 购买物品选项3：IconRecognition item_ids
 │   ├── AnyItems.json      # 任意可买物品：全 catalog IconRecognition
-│   └── ShelfChecks.json   # 买得起 / 折扣（相对物品框偏移）
+│   └── ShelfChecks.json   # 买得起 / 折扣 / 买不起条件组合（买不起提示用）
 ├── GoToShop.json           # 导航到商店并切到信用交易所页签
 └── Reflash.json            # 刷新按钮 / 花费 / 次数用尽 / 无法刷新
 ```
@@ -91,6 +91,7 @@ CreditShopping/
 | 购买物品选项3 | 关 | 关 | 同上，更低优先级 |
 
 每档可独立配置：勾选商品（每档至少 1 件）、最低折扣、是否跳过保留阈值、买不起时是否允许补信用。  
+三档的 `CreditShoppingBuyPriority{N}` 在 Pipeline 里默认 `enabled: false`，只由该档开关 `Yes` 分支的 `pipeline_override` 打开；关掉档位后不会留下仍可命中的购买链，改开关时不要删掉 `Yes` 分支的 `enabled: true`。  
 三档都未命中后，才由统一的保留阈值节点负责兜底退出。
 
 ### 保留信用点阈值
@@ -101,7 +102,11 @@ CreditShopping/
 
 ### 自动补信用
 
-某档开启了「自动获取信用点」，且该档「买得起」链命中时，经 `GoToNeedCredit`（`Credit/AutoGetCredits.json`）跳转到 `NeedCredit` 节点（`DijiangRewards/Entry.json`）：
+某档开启了「自动获取信用点」，且该档「买不起」链命中时，`AutoGetCredits`（`Credit/AutoGetCredits.json`）经 `GoToNeedCredit` 跳转到 `NeedCredit` 节点（`DijiangRewards/Entry.json`）；它带 `max_hit: 1`，一轮任务只补一次信用。
+
+`CreditShoppingCreditInsufficientNotice` 排在 `AutoGetCredits` 后面，所以还有补信用机会时先补一次，补完仍买不起才轮到它；播报后回扫描循环继续买。它的判据是三档 `CreditShoppingPriority{N}UnaffordableCondition` 的 `Or`（该档目标物品在架且买不起），不引用 `AutoGetCreditsBuyPriority{N}`，所以不受 auto-get 恒假覆写影响、跨档也生效；档位关闭时由该档位开关的 `No` 分支把对应条件打成恒假。它默认 `enabled: false`，由任一档「无条件购买」的 `Yes` 分支打开。
+
+没开自动补信用时 `AutoGetCredits` 不会命中，这条提示会在第一次买不起时直接播报——这种配置下本来就不存在“补过还没补过”的区别。
 
 1. 回基建会客室，按配置赠送线索或开启线索交流。
 2. 逐条赠送次数由 `CreditShoppingClueSend` 控制（`0` = 不逐条赠送；开启「快速赠予重复线索」时仍会一键赠送）。
