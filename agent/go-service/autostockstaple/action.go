@@ -36,7 +36,7 @@ type quantityValidatorNode struct {
 	} `json:"recognition"`
 }
 
-// QuantityControlAction 在购买弹窗中计算持有缺口和保留调度券后可买的数量。
+// QuantityControlAction 在购买弹窗中计算持有缺口和保留调度券后可买的数量，预算不足一件时允许最后一件穿越保留额。
 type QuantityControlAction struct{}
 
 // Run 为当前商品更新滑条、支付复核及取消分支。读数失败也必须覆盖上一笔计划。
@@ -68,7 +68,9 @@ func (a *QuantityControlAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) 
 	}
 	log.Info().Str("component", autoStockStapleQuantityActionName).Str("item_name", param.ItemName).
 		Int64("balance", plan.Balance).Int64("reserve", plan.Reserve).Int64("price", plan.Price).
-		Int64("current_count", plan.Owned).Int64("target", plan.Target).Msg("purchase plan resolved")
+		Int64("current_count", plan.Owned).Int64("target", plan.Target).
+		Bool("allow_reserve_overshoot", plan.AllowReserveOvershoot).
+		Int64("expected_balance_after", plan.Balance-plan.Price*plan.Target).Msg("purchase plan resolved")
 	return true
 }
 
@@ -103,7 +105,11 @@ func planPurchase(ctx *maa.Context, validator string) (purchasePlan, error) {
 	if err != nil {
 		return purchasePlan{}, err
 	}
-	return purchasePlan{Goods: goods, Region: region, Reserve: reserve, Balance: q.Balance, Price: q.Price, Owned: q.Owned, Target: q.target(limit, reserve)}, nil
+	target, allowReserveOvershoot := q.target(limit, reserve)
+	return purchasePlan{
+		Goods: goods, Region: region, Reserve: reserve, Balance: q.Balance, Price: q.Price, Owned: q.Owned,
+		Target: target, AllowReserveOvershoot: allowReserveOvershoot,
+	}, nil
 }
 
 func buildQuantityControlOverride(buy, slidingNode string, plan purchasePlan) map[string]any {
