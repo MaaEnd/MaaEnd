@@ -498,7 +498,14 @@ switch ($Task) {
         }
         foreach ($datasetName in 'win32', 'adb') {
             $paths = Prepare-DatasetInput -Name $datasetName
+            # 同一张图可标注多种物品，按图片统计缺失数。
+            $expectedImages = @(Import-Csv -LiteralPath $paths.ExpectedPath -Encoding UTF8 | Select-Object -ExpandProperty image -Unique)
+            $missing = @($expectedImages | Where-Object { -not (Test-Path -LiteralPath (Join-Path $mergedInputRoot $_) -PathType Leaf) })
+            if ($missing.Count) {
+                Write-Warning "${datasetName} 跳过缺失的物品截图：$($missing -join '、')"
+            }
             Invoke-ItemDataset -DatasetPaths $paths
+            Write-Host "物品识别 ${datasetName}：$($expectedImages.Count - $missing.Count) 张通过，$($missing.Count) 张缺失"
             Invoke-CharacterDataset -Name $datasetName
         }
     }
