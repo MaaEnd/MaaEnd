@@ -254,6 +254,7 @@ Result CharacterRecognizer::recognizeOriginal(const cv::Mat& source, const Reque
             request.threshold,
             request.subpixel_threshold,
             search_radius,
+            layout.prefilter,
             perf);
         const auto& best = ranking.best;
         if (best.diagnostics.score < request.threshold) {

@@ -2,6 +2,7 @@
 
 #include <vector>
 
+#include "../detail/CandidatePrefilter.h"
 #include "CharacterRecognizer.h"
 
 namespace characterrecognition::detail
@@ -22,6 +23,9 @@ enum class CardAnchor : unsigned char
     DarkFrame,
 };
 
+// 干员回放中图案第一已覆盖所有命中，额外保留两个相近图案和颜色第一作为备选。
+inline constexpr iconrecognition::detail::PrefilterLimits kCharacterPrefilter { .color_count = 1, .pattern_count = 3 };
+
 struct Layout
 {
     PortraitKind kind;
@@ -38,6 +42,7 @@ struct Layout
     int portrait_inset = 0;
     cv::Rect battle_area {};
     cv::Rect hotkey {};
+    iconrecognition::detail::PrefilterLimits prefilter = kCharacterPrefilter;
 
     bool scrollsHorizontally() const { return kind == PortraitKind::Round && column_pitch > 0.; }
 };

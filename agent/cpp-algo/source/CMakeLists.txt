@@ -4,6 +4,7 @@ set(icon_recognition_core_src
     IconRecognition/character/GridDetector.cpp
     IconRecognition/character/GridProfiles.cpp
     IconRecognition/character/PortraitCatalog.cpp
+    IconRecognition/detail/CandidatePrefilter.cpp
     IconRecognition/detail/CandidateSelector.cpp
     IconRecognition/detail/CompositeIcon.cpp
     IconRecognition/detail/DebugCapture.cpp
