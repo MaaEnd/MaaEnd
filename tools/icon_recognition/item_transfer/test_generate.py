@@ -47,11 +47,11 @@ class ItemTransferGeneratorTest(unittest.TestCase):
 
     def test_ctrl_click_uses_common_cross_platform_action(self) -> None:
         repo_root = Path(__file__).resolve().parents[3]
-        pipeline = json5.loads(
-            (repo_root / "assets/resource/pipeline/ItemTransfer.json").read_text(
-                encoding="utf-8"
-            )
-        )
+        pipeline = {}
+        for pipeline_file in sorted(
+            (repo_root / "assets/resource/pipeline/ItemTransfer").glob("*.json")
+        ):
+            pipeline.update(json5.loads(pipeline_file.read_text(encoding="utf-8")))
         ctrl_click_nodes = (
             "ItemTransferTransferForwardToBag",
             "ItemTransferTransferReturnToBag",

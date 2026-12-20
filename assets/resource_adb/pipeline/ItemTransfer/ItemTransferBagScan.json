@@ -1,0 +1,38 @@
+{
+    "ItemTransferForwardBagTopReached": {
+        "desc": "ADB 背包滚动条边界识别区域",
+        "roi": [
+            1240,
+            220,
+            5,
+            255
+        ]
+    },
+    "ItemTransferReturnBagTopReached": {
+        "desc": "ADB 背包滚动条边界识别区域",
+        "roi": [
+            1240,
+            220,
+            5,
+            255
+        ]
+    },
+    "ItemTransferForwardBagBottomReached": {
+        "desc": "ADB 背包滚动条边界识别区域",
+        "roi": [
+            1240,
+            220,
+            5,
+            255
+        ]
+    },
+    "ItemTransferReturnBagBottomReached": {
+        "desc": "ADB 背包滚动条边界识别区域",
+        "roi": [
+            1240,
+            220,
+            5,
+            255
+        ]
+    }
+}

@@ -1,0 +1,71 @@
+{
+    "ItemTransferScrollDownwardRepo": {
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [
+                    640,
+                    480
+                ],
+                "end": [
+                    640,
+                    260
+                ],
+                // 抬手前按住 600ms，让抬手速度为 0，避免松手后列表靠惯性继续滑过头
+                "end_hold": 600,
+                "duration": 400
+            }
+        }
+    },
+    "ItemTransferScrollUpwardRepo": {
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [
+                    640,
+                    260
+                ],
+                "end": [
+                    640,
+                    480
+                ],
+                "end_hold": 600,
+                "duration": 400
+            }
+        }
+    },
+    "ItemTransferScrollDownwardBag": {
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [
+                    1000,
+                    480
+                ],
+                "end": [
+                    1000,
+                    330
+                ], // 丢弃模式下背包第四行会被挡住一半，背包查找只识别前三行，每页最多滑两行才不会漏行
+                "end_hold": 600,
+                "duration": 400
+            }
+        }
+    },
+    "ItemTransferScrollUpwardBag": {
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [
+                    1000,
+                    260
+                ],
+                "end": [
+                    1000,
+                    480
+                ],
+                "end_hold": 600,
+                "duration": 400
+            }
+        }
+    }
+}

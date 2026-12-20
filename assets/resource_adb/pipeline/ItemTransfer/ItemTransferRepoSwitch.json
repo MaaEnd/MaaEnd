@@ -1,0 +1,25 @@
+{
+    "ItemTransferClickConfirmDestination": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "YellowConfirmButtonType1"
+                ]
+            }
+        }
+    },
+    "ItemTransferClickEscDestination": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "CloseButtonType1"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        }
+    }
+}

@@ -1,0 +1,353 @@
+{
+    "ItemTransferRepoSwitchButton": {
+        "desc": "识别仓库切换按钮",
+        "recognition": "OCR",
+        "roi": [
+            520,
+            21,
+            246,
+            179
+        ],
+        "expected": [
+            "仓库切换",
+            "倉庫切換",
+            "(?i)Switch\\s*Depot",
+            "倉庫切替",
+            "Switch",
+            "Depot"
+        ]
+    },
+    "ItemTransferSwitchRepoToOrigin": {
+        "desc": "打开仓库切换并选择起点地区仓库（子任务入口：点击品牌后依次选地区、连接、关闭）",
+        "max_hit": 3,
+        "recognition": "And",
+        "all_of": [
+            "ItemTransferRepoSwitchButton"
+        ],
+        "box_index": 0,
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 400,
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferClickOrigin",
+            "ItemTransferSwitchRepoToOrigin"
+        ]
+    },
+    "ItemTransferClickOrigin": {
+        "desc": "选择起点地区仓库",
+        "recognition": "OCR",
+        "roi": [
+            515,
+            158,
+            481,
+            393
+        ],
+        "expected": "ORIGIN_REGION", // 进入起点仓库(四号谷地/武陵)
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 400,
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferClickOriginClicked"
+        ]
+    },
+    "ItemTransferClickOriginClicked": {
+        "desc": "确认起点地区已选中；如有确认按钮先确认，否则已连接",
+        "recognition": "OCR",
+        "roi": [
+            590,
+            346,
+            213,
+            23
+        ],
+        "expected": "ORIGIN_REGION", // 进入起点仓库(四号谷地/武陵)
+        "next": [
+            "ItemTransferClickConfirmOrigin",
+            "ItemTransferAtOrigin"
+        ]
+    },
+    "ItemTransferClickConfirmOrigin": {
+        "desc": "点击连接确认按钮，连接起点仓库",
+        "recognition": "And",
+        "all_of": [
+            "YellowConfirmButtonType1"
+        ],
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 400,
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferAtOrigin"
+        ]
+    },
+    "ItemTransferAtOrigin": {
+        "desc": "确认已连接到起点仓库",
+        "recognition": "OCR",
+        "roi": [
+            970,
+            547,
+            310,
+            173
+        ],
+        "expected": [
+            "已连接",
+            "已連接",
+            "(?i)Connected",
+            "接続済み"
+        ],
+        "next": [
+            "ItemTransferClickEscOrigin"
+        ]
+    },
+    "ItemTransferClickEscOrigin": {
+        "desc": "关闭仓库切换界面（子任务出口：由调用方决定下一步）",
+        "recognition": "And",
+        "all_of": [
+            "CloseButtonType1"
+        ],
+        "action": "Click"
+    },
+    "ItemTransferSwitchRepoToDestination": {
+        "desc": "打开仓库切换并选择终点地区仓库（子任务入口：点击按钮后依次选地区、连接、关闭）",
+        "max_hit": 3,
+        "recognition": "And",
+        "all_of": [
+            "ItemTransferRepoSwitchButton"
+        ],
+        "box_index": 0,
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 400,
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferClickDestination",
+            "ItemTransferSwitchRepoToDestination"
+        ]
+    },
+    "ItemTransferClickDestination": {
+        "desc": "选择终点地区仓库",
+        "recognition": "OCR",
+        "roi": [
+            515,
+            158,
+            481,
+            393
+        ],
+        "expected": "DESTINATION_REGION",
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 400,
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferClickDestinationClicked"
+        ]
+    },
+    "ItemTransferClickDestinationClicked": {
+        "desc": "确认终点地区已选中；如有确认按钮先确认，否则已连接",
+        "recognition": "OCR",
+        "roi": [
+            596,
+            346,
+            213,
+            23
+        ],
+        "expected": "DESTINATION_REGION",
+        "next": [
+            "ItemTransferClickConfirmDestination",
+            "ItemTransferAtDestination"
+        ]
+    },
+    "ItemTransferClickConfirmDestination": {
+        "desc": "点击连接确认按钮，连接终点仓库",
+        "recognition": "OCR",
+        "roi": [
+            991,
+            560,
+            117,
+            41
+        ],
+        "expected": [
+            "确认",
+            "確定",
+            "Confirm"
+        ],
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 400,
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferAtDestination"
+        ]
+    },
+    "ItemTransferAtDestination": {
+        "desc": "确认已连接到终点仓库",
+        "recognition": "OCR",
+        "roi": [
+            970,
+            547,
+            310,
+            173
+        ],
+        "expected": [
+            "已连接",
+            "已連接",
+            "(?i)Connected",
+            "接続済み"
+        ],
+        "next": [
+            "ItemTransferClickEscDestination"
+        ]
+    },
+    "ItemTransferClickEscDestination": {
+        "desc": "关闭仓库切换界面（子任务出口：由调用方决定下一步）",
+        "action": "ClickKey",
+        "key": 27
+    },
+    "ItemTransferSwitchRepoToOriginForStart": {
+        "desc": "从背包界面切到起点仓库，完成后进入起点调度",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "ItemTransferSwitchRepoToOrigin"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferOriginDispatch"
+        ]
+    },
+    "ItemTransferTravelToOriginForForward": {
+        "desc": "去程：从终点仓库切回起点仓库继续下一次搬运",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "ItemTransferSwitchRepoToOrigin"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferRepoToBag"
+        ]
+    },
+    "ItemTransferSwitchRepoToOriginWithReturnItem": {
+        "desc": "返程：把返程物品从终点仓库带回起点仓库入库",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "ItemTransferSwitchRepoToOrigin"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferReturnBagToRepo"
+        ]
+    },
+    "ItemTransferTravelToOriginForForwardReturn": {
+        "desc": "去程失败：把未能存入终点仓库的去程物品带回起点仓库退回",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "ItemTransferSwitchRepoToOrigin"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferForwardReturnToOriginRepo"
+        ]
+    },
+    "ItemTransferTravelToDestinationForReturn": {
+        "desc": "返程：从起点仓库切到终点仓库取返程物品",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "ItemTransferSwitchRepoToDestination"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferReturnRepoToBag"
+        ]
+    },
+    "ItemTransferSwitchRepoToDestinationWithForwardItem": {
+        "desc": "去程：把起点仓库取出的去程物品带到终点仓库入库",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "ItemTransferSwitchRepoToDestination"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferBagToRepo"
+        ]
+    },
+    "ItemTransferTravelToDestinationForReturnReturn": {
+        "desc": "返程失败：把未能存入起点仓库的返程物品带回终点仓库退回",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "ItemTransferSwitchRepoToDestination"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferReturnReturnToDestinationRepo"
+        ]
+    }
+}

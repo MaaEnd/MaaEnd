@@ -1,0 +1,179 @@
+{
+    "ItemTransfer": {
+        "desc": "库存转移任务入口：在起点与终点仓库之间搬运所选物品",
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferSkipSameItem",
+            "ItemTransferStart"
+        ]
+    },
+    "ItemTransferSkipSameItem": {
+        "desc": "去程物品与返程物品相同时跳过任务",
+        "enabled": false,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "ItemTransferSameItemRecognition",
+                "custom_recognition_param": {
+                    "forward_item_node": "ItemTransferFindForwardItemInRepo",
+                    "return_item_node": "ItemTransferFindReturnItemInRepo"
+                }
+            }
+        },
+        "action": "StopTask",
+        "focus": {
+            "Node.Action.Succeeded": "$task.ItemTransfer.same_item_skipped"
+        }
+    },
+    "ItemTransferStart": {
+        "desc": "确认处于可开始转移的界面；必要时先进入帝江号大世界",
+        "next": [
+            "ItemTransferStartInDijiangBackpack",
+            "ItemTransferStartOpenRepo",
+            "[JumpBack]SceneEnterWorldDijiang"
+        ]
+    },
+    "ItemTransferStartInDijiangBackpack": {
+        "desc": "帝江号背包已打开，直接开始转移任务",
+        "recognition": "And",
+        "all_of": [
+            "InBackpack",
+            "ItemTransferRepoSwitchButton"
+        ],
+        "next": [
+            "ItemTransferInBackpack"
+        ]
+    },
+    "ItemTransferStartOpenRepo": {
+        "desc": "直接打开背包而非通过快捷键",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    {
+                        "recognition": {
+                            "type": "TemplateMatch",
+                            "param": {
+                                "roi": [
+                                    -250,
+                                    0,
+                                    200,
+                                    200
+                                ],
+                                "template": [
+                                    "SceneManager/Backpack.png"
+                                ],
+                                "green_mask": true
+                            }
+                        }
+                    },
+                    "InDijiangWorld",
+                    {
+                        "recognition": {
+                            "type": "TemplateMatch",
+                            "param": {
+                                "roi": [
+                                    -200,
+                                    0,
+                                    200,
+                                    200
+                                ],
+                                "template": [
+                                    "SceneManager/WorldMenu.png"
+                                ],
+                                "green_mask": true
+                            }
+                        }
+                    }
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "AutoAltClickAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferStartOpenRepoSuccess"
+        ]
+    },
+    "ItemTransferStartOpenRepoSuccess": {
+        "desc": "确认背包已打开，进入转移主流程",
+        "recognition": "And",
+        "all_of": [
+            "InBackpack"
+        ],
+        "pre_wait_freezes": {
+            "time": 200,
+            "timeout": 3000
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferInBackpack"
+        ]
+    },
+    "ItemTransferInBackpack": {
+        "desc": "当前在背包界面：按选项整理背包，然后清空仓库切换计数并出发",
+        "recognition": "And",
+        "all_of": [
+            "InBackpack"
+        ],
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "ItemTransferStashBackpackSubTask"
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferResetRepoSwitchHitCount"
+        ]
+    },
+    "ItemTransferResetRepoSwitchHitCount": {
+        "desc": "每轮转移开始前清理仓库切换节点的命中计数",
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "ItemTransferSwitchRepoToOrigin",
+                        "ItemTransferSwitchRepoToDestination"
+                    ]
+                }
+            }
+        },
+        "next": [
+            "ItemTransferSwitchRepoToOriginForStart"
+        ]
+    },
+    "ItemTransferStashBackpackSubTask": {
+        "desc": "开始转移前按选项执行整理背包子任务；未启用时直接结束子任务",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferStashBackpackMain",
+            "EmptyNode"
+        ]
+    },
+    "ItemTransferStashBackpackMain": {
+        "desc": "保留整理背包功能，不复用通用整理背包传送兜底",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "StashBackpackEnterSuccess"
+        ]
+    }
+}
