@@ -58,6 +58,7 @@
             "__ScenePrivateWorldFactoryDisableEnterExplore",
             "__ScenePrivateWorldFactoryActiveEnterExplore",
             "__ScenePrivateWorldDijiangEnterExplore",
+            "__ScenePrivateWorldFactoryTopViewEnterExplore",
             "[JumpBack]SceneAnyEnterWorld"
         ]
     },
