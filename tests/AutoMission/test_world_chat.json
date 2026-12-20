@@ -10,14 +10,30 @@
             "name": "联络员菲奥娜对话停在两个选项上",
             "image": "大世界_联络对话_两个选项.png",
             "hits": [
-                "AutoMissionWorldChatOption"
+                {
+                    "node": "AutoMissionWorldChatOption",
+                    "box": [
+                        705,
+                        460,
+                        385,
+                        50
+                    ]
+                }
             ]
         },
         {
             "name": "联络员菲奥娜对话停在两个选项上，背景不同",
             "image": "大世界_联络对话_两个选项_2.png",
             "hits": [
-                "AutoMissionWorldChatOption"
+                {
+                    "node": "AutoMissionWorldChatOption",
+                    "box": [
+                        705,
+                        460,
+                        385,
+                        50
+                    ]
+                }
             ]
         },
         {
