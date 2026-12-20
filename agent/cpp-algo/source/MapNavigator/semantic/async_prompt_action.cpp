@@ -165,6 +165,35 @@ PromptBand band_on_nearest_point(const AsyncPromptAction& action, const Session*
     return band;
 }
 
+double prompt_distance_sq(const Waypoint& waypoint, const NaviPosition& position)
+{
+    const double dx = waypoint.x - position.x;
+    const double dy = waypoint.y - position.y;
+    return dx * dx + dy * dy;
+}
+
+std::optional<size_t> nearest_prompt_path_index(const AsyncPromptAction& action, const Session* session, const NaviPosition* position)
+{
+    if (!action.started || session == nullptr || position == nullptr || !position->valid) {
+        return std::nullopt;
+    }
+
+    std::optional<size_t> nearest;
+    double nearest_sq = 0.0;
+    for (size_t index = 0; index < session->current_path.size(); ++index) {
+        const Waypoint& waypoint = session->current_path[index];
+        if (!SpecMatches(action.spec, waypoint)) {
+            continue;
+        }
+        const double distance_sq = prompt_distance_sq(waypoint, *position);
+        if (!nearest || distance_sq < nearest_sq) {
+            nearest = index;
+            nearest_sq = distance_sq;
+        }
+    }
+    return nearest;
+}
+
 bool run_prompt_subtask_holding(
     Motion* motion_controller,
     MaaContext* context,
@@ -295,23 +324,20 @@ void PreWarmPromptRecognition(const Navigator& nav, const AsyncPromptAction& act
 
 double NearestPromptDistanceSq(const AsyncPromptAction& action, const Session* session, const NaviPosition* position)
 {
-    if (!action.started || session == nullptr || position == nullptr || !position->valid) {
+    const std::optional<size_t> index = nearest_prompt_path_index(action, session, position);
+    if (!index) {
         return -1.0;
     }
+    return prompt_distance_sq(session->current_path[*index], *position);
+}
 
-    double nearest_sq = -1.0;
-    for (const Waypoint& waypoint : session->current_path) {
-        if (!SpecMatches(action.spec, waypoint)) {
-            continue;
-        }
-        const double dx = waypoint.x - position->x;
-        const double dy = waypoint.y - position->y;
-        const double distance_sq = dx * dx + dy * dy;
-        if (nearest_sq < 0.0 || distance_sq < nearest_sq) {
-            nearest_sq = distance_sq;
-        }
+std::optional<size_t> NearestPromptNode(const AsyncPromptAction& action, const Session* session, const NaviPosition* position)
+{
+    const std::optional<size_t> index = nearest_prompt_path_index(action, session, position);
+    if (!index) {
+        return std::nullopt;
     }
-    return nearest_sq;
+    return CanonicalIndexAtCurrentPath(*session, *index);
 }
 
 PromptTriggerOutcome TryTriggerPromptWhileWalking(Navigator* nav, AsyncPromptAction* action, double waypoint_distance)

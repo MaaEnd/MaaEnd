@@ -209,9 +209,19 @@ void CountZiplineApproachReplan(ZiplineApproachState* approach)
     ++approach->replans;
 }
 
-bool PromptMissedAt(const InteractApproachState& approach, const std::optional<size_t>& node)
+bool PromptMissedAt(const PromptApproachState& approach, const std::optional<size_t>& node)
 {
     return node.has_value() && approach.prompt_missed_node == node;
+}
+
+bool CollectedAt(const PromptApproachState& approach, const std::optional<size_t>& node)
+{
+    return node.has_value() && std::ranges::find(approach.collected_nodes, *node) != approach.collected_nodes.end();
+}
+
+void NoteCollectedAt(PromptApproachState* approach, size_t node)
+{
+    approach->collected_nodes.push_back(node);
 }
 
 void BeginZiplineRecovery(ZiplineRecoveryState* recovery, TimePoint now)
@@ -289,7 +299,7 @@ void BeginNavigation(NavigationRuntimeState* runtime, TimePoint now)
     ClearMoveJump(&runtime->move_jump);
     runtime->dwell = {};
     runtime->zipline_approach = {};
-    runtime->interact_approach.prompt_missed_node.reset();
+    runtime->prompt_approach = {};
     runtime->prompt_repeat = {};
     runtime->zipline_recovery = {};
     runtime->find = {};

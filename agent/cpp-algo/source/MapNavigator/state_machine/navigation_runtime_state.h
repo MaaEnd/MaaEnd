@@ -383,15 +383,18 @@ void FollowMountTower(ZiplineApproachState* approach, const ZiplineNodeRef& moun
 
 void CountZiplineApproachReplan(ZiplineApproachState* approach);
 
-// 到点认空过一次的交互点, 身份记 canonical 下标
-struct InteractApproachState
+// 提示点到点认空过一次、或路上已采到过东西, 身份都记 canonical 下标
+struct PromptApproachState
 {
     std::optional<size_t> prompt_missed_node;
     // 收紧的判定圈从认空这一刻起算
     std::chrono::steady_clock::time_point missed_at {};
+    std::vector<size_t> collected_nodes;
 };
 
-bool PromptMissedAt(const InteractApproachState& approach, const std::optional<size_t>& node);
+bool PromptMissedAt(const PromptApproachState& approach, const std::optional<size_t>& node);
+bool CollectedAt(const PromptApproachState& approach, const std::optional<size_t>& node);
+void NoteCollectedAt(PromptApproachState* approach, size_t node);
 
 struct PromptRepeatState
 {
@@ -434,7 +437,7 @@ struct NavigationRuntimeState
     TriggerState trigger;
     // 不进任何 reset, 换了上索点按身份自清, 或由 BeginNavigation 清
     ZiplineApproachState zipline_approach;
-    InteractApproachState interact_approach;
+    PromptApproachState prompt_approach;
     PromptRepeatState prompt_repeat;
     ZiplineRecoveryState zipline_recovery;
     // 账本跨越丢链和重规划, 只由 BeginNavigation 清

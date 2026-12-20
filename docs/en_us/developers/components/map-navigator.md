@@ -348,7 +348,7 @@ Only `INTERACT` points can take these fields — on any other action they are ig
 | `JUMP` | Jumps once |
 | `FIGHT` | Attacks once |
 | `INTERACT` | Interacts once; with `interact_text` it becomes an async interaction instead, see [Async Interaction](#async-interaction-interact) |
-| `COLLECT` | Collect: stops moving, triggers OCR recognition and clicks to collect, see [Collecting and Digging](#collecting-and-digging-collect--dig) |
+| `COLLECT` | Collect: stops for OCR recognition and clicks to collect when a prompt shows up on the approach; a point with nothing collected on the way is walked onto and recognized once more, see [Collecting and Digging](#collecting-and-digging-collect--dig) |
 | `DIG` | Dig: stops moving and triggers the digging subtask, see [Collecting and Digging](#collecting-and-digging-collect--dig) |
 | `FIND` | Finds and approaches a target that exists only as a recognition box: turns the camera to search and walks toward the box; done once `find_stop` hits or the character gets near `find_arrive`, see [Finding and Approaching a Target](#finding-and-approaching-a-target-find) |
 | `TRIGGER` | Route end point: recognizes `trigger_node` while walking; navigation succeeds on a hit or on reaching `target`, see [Ending on a Recognition Hit](#ending-on-a-recognition-hit-trigger) |
@@ -647,7 +647,7 @@ Running jumps are hooked up only by the full expansion; local re-planning, the b
 
 ## Collecting and Digging `COLLECT` / `DIG`
 
-`COLLECT` and `DIG` are MapNavigator's built-in collection/digging semantic points. In `path`, write the corresponding action as the third element of the collection coordinate; after arriving precisely, the navigator automatically stops, synchronously triggers the corresponding Pipeline subtask, and continues to the next segment once it finishes, **without leaving navigation (`RunNavigation`) throughout**:
+`COLLECT` and `DIG` are MapNavigator's built-in collection/digging semantic points. In `path`, write the corresponding action as the third element of the collection coordinate; at the moments listed below, the navigator automatically stops, synchronously triggers the corresponding Pipeline subtask, and continues to the next segment once it finishes, **without leaving navigation (`RunNavigation`) throughout**:
 
 ```json
 "path": [
@@ -660,7 +660,7 @@ Running jumps are hooked up only by the full expansion; local re-planning, the b
 ]
 ```
 
-- `[x, y, "COLLECT"]`: Triggers OCR recognition + automatic click collection (`AutoCollectClickStart`) upon reaching this point.
+- `[x, y, "COLLECT"]`: As soon as an interaction prompt shows up on the approach, the navigator stops, triggers OCR recognition + automatic click collection (`AutoCollectClickStart`), and walks on. When it enters the arrival band and nothing has been collected for this point on the way, it keeps walking onto the point and stops there to recognize once more; if it cannot get there within a few seconds, it recognizes where it stands. So `COLLECT` points do not need `strict`.
 - `[x, y, "DIG"]`: Triggers unconditional click digging (`AutoCollectDigStart`) upon reaching this point.
 - Any number of `COLLECT` and `DIG` points can be mixed within the same `MapNavigateAction` node.
 - **No need** to write `anchor` on the node or point `next` to `AutoCollectClickStart`.
