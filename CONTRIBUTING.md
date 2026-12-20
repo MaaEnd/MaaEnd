@@ -18,7 +18,10 @@ MaaEnd 本身就有大量 AI 参与开发，我们欢迎 AI。但每一个 issue
 
 - 先搜一下现有的 issue 和 PR，确认没有人在做同样的事。新功能先开 issue 或到交流群讨论，确认方向后再动手。
 - 通读 [编码规范](./docs/zh_cn/developers/coding-standards.md)。
-- 创建 PR 后确认勾选「允许维护员编辑」的选项，方便维护者直接修小问题。
+- 创建 PR 后，在页面右侧栏的 Notifications（通知）下方找到 **Allow edits and access to secrets by maintainers**（没有 GitHub Actions 工作流时显示为 **Allow edits by maintainers**；中文界面为「允许维护员编辑」），确认它已勾选，方便维护者直接修小问题。
+
+    ![PR 右侧栏中的 Allow edits and access to secrets by maintainers 复选框](https://github.com/user-attachments/assets/6f6e6ce1-b0b4-4452-bcd8-66a1250409e9)
+
 - 保持简单：一个能解决 90% 问题的简单方案，往往比解决 100% 问题的复杂方案更好。
 
 我们喜欢的 PR：

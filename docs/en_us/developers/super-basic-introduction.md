@@ -529,7 +529,7 @@ The effect is the same as `-u`. After that, you only need `git push`. The first 
 5. Click "Create pull request"
 6. After the PR is open, in the right sidebar under Notifications, find **Allow edits and access to secrets by maintainers** (shown as **Allow edits by maintainers** when there are no GitHub Actions workflows), and make sure it is checked:
 
-    ![The Allow edits and access to secrets by maintainers checkbox in the PR sidebar](https://github.com/user-attachments/assets/4a5dc151-97e1-43b6-9bcb-b8e2e2411f4a)
+    ![The Allow edits and access to secrets by maintainers checkbox in the PR sidebar](https://github.com/user-attachments/assets/6f6e6ce1-b0b4-4452-bcd8-66a1250409e9)
 
 ### Commit Message Format
 

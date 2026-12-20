@@ -465,7 +465,9 @@ Pipeline 跑通后，补齐配套：
 git push origin feat/auto-sell-items
 ```
 
-在 GitHub 把 Draft PR 改为 **Ready for Review**，Base 分支选择 `v2`，并确认勾选「允许维护员编辑」，等待 maintainer review。
+在 GitHub 把 Draft PR 改为 **Ready for Review**，Base 分支选择 `v2`，再在页面右侧栏的 Notifications（通知）下方找到 **Allow edits and access to secrets by maintainers**（没有 GitHub Actions 工作流时显示为 **Allow edits by maintainers**；中文界面为「允许维护员编辑」），确认它已勾选，等待 maintainer review。
+
+![PR 右侧栏中的 Allow edits and access to secrets by maintainers 复选框](https://github.com/user-attachments/assets/6f6e6ce1-b0b4-4452-bcd8-66a1250409e9)
 
 > 如果你修的 Bug 在最新正式版（Stable）里也存在，需要往 `release/vX.Y` 分支提，详见[发版流程](./release-process.md)。
 
