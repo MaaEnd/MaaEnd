@@ -105,6 +105,7 @@ export function buildPipeline(clicks, levels) {
                 recognition: "DirectHit",
                 action: {type: "Click", param: {target: entry.click}},
                 next: [successName(region, map)],
+                focus: {"Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"},
             };
             successes[successName(region, map)] = {
                 desc: `在地图界面，成功进入${regionName}-${mapName}地图；${placeholderHint}`,

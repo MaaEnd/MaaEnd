@@ -2,6 +2,7 @@
 
 #include <array>
 #include <optional>
+#include <utility>
 #include <vector>
 
 #include "GridProfiles.h"
@@ -38,6 +39,15 @@ struct TrustedRarityGridFit
     int supporting_cells = 0;
     double mean_confidence = 0.0;
 };
+
+// 先按相位筛选互相一致的色带，再以直接观测数、色带可信度和拟合质量选择轴。
+std::optional<RegularAxisFit> BestTrustedAxis(
+    const std::vector<LatticeObservation>& observations,
+    int maximum_count,
+    std::pair<double, double> pitch_range,
+    double preferred_pitch,
+    double phase_tolerance,
+    double observed_pitch_tolerance);
 
 std::optional<RarityGridFit> FitRarityGrid(
     const cv::Mat& image,

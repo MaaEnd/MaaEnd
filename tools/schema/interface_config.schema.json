@@ -31,10 +31,16 @@
                     "type": "string",
                     "enum": [
                         "Adb",
-                        "IOS",
                         "Win32",
                         "PlayCover",
-                        "Linux"
+                        "MacOS",
+                        "Linux",
+                        "Browser",
+                        "IOS",
+                        "HarmonyOS",
+                        "Gamepad",
+                        "Custom",
+                        "Win32ChildSession"
                     ]
                 }
             }
@@ -56,6 +62,96 @@
                     "type": "object"
                 }
             }
+        },
+        "win32": {
+            "title": "Win32配置",
+            "type": "object"
+        },
+        "playcover": {
+            "title": "PlayCover配置",
+            "type": "object",
+            "properties": {
+                "address": {
+                    "title": "服务地址",
+                    "type": "string"
+                },
+                "uuid": {
+                    "title": "Bundle Identifier",
+                    "type": "string"
+                }
+            }
+        },
+        "linux": {
+            "title": "Linux配置",
+            "type": "object",
+            "properties": {
+                "wlr_socket_path": {
+                    "title": "Wayland Socket 路径",
+                    "type": "string"
+                },
+                "weston_socket_path": {
+                    "title": "Weston Wayland Socket 路径",
+                    "type": "string"
+                },
+                "uinput_screen_width": {
+                    "title": "UInput 屏幕宽度（像素）",
+                    "type": "integer"
+                },
+                "uinput_screen_height": {
+                    "title": "UInput 屏幕高度（像素）",
+                    "type": "integer"
+                },
+                "eis_socket_path": {
+                    "title": "EIS socket 路径",
+                    "type": "string"
+                }
+            }
+        },
+        "browser": {
+            "title": "浏览器控制器配置",
+            "oneOf": [
+                {
+                    "type": "object",
+                    "properties": {
+                        "connection": { "const": "Attach", "default": "Attach" },
+                        "input": { "type": "string", "enum": ["Mouse", "Touch"], "default": "Mouse" },
+                        "target_id": { "type": "string", "minLength": 1 },
+                        "user_data_dir": { "type": "string" }
+                    },
+                    "additionalProperties": false,
+                    "required": ["target_id"]
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "connection": { "const": "Launch" },
+                        "input": { "type": "string", "enum": ["Mouse", "Touch"], "default": "Mouse" },
+                        "user_data_dir": { "type": "string" },
+                        "executable": { "type": "string", "minLength": 1 },
+                        "url": { "type": "string", "pattern": "^https?://[^/\\s]+" },
+                        "headless": { "type": "boolean", "default": false },
+                        "width": { "type": "integer", "minimum": 1, "maximum": 16384 },
+                        "height": { "type": "integer", "minimum": 1, "maximum": 16384 }
+                    },
+                    "additionalProperties": false,
+                    "required": ["connection", "url"],
+                    "dependencies": { "width": ["height"], "height": ["width"] }
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "connection": { "const": "Endpoint" },
+                        "input": { "type": "string", "enum": ["Mouse", "Touch"], "default": "Mouse" },
+                        "target_id": { "type": "string", "minLength": 1 },
+                        "endpoint": {
+                            "type": "string",
+                            "pattern": "^(http://[^/@?#\\s]+(/(json/version)?)?|ws://[^/@?#\\s]+/devtools/browser(/[^#\\s]+)?)$"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": ["connection", "endpoint", "target_id"]
+                }
+            ]
         },
         "ios": {
             "type": "object",
@@ -88,45 +184,23 @@
             },
             "additionalProperties": false
         },
-        "win32": {
-            "title": "Win32配置",
-            "type": "object"
-        },
-        "playcover": {
-            "title": "PlayCover配置",
+        "harmonyos": {
             "type": "object",
+            "title": "已选择的 HarmonyOS 设备",
             "properties": {
-                "address": {
-                    "title": "服务地址",
-                    "type": "string"
+                "hdc_path": {
+                    "type": "string",
+                    "title": "HDC 可执行文件路径",
+                    "minLength": 1
                 },
-                "uuid": {
-                    "title": "Bundle Identifier",
-                    "type": "string"
+                "hdc_serial": {
+                    "type": "string",
+                    "title": "HDC 设备序列号",
+                    "minLength": 1
                 }
-            }
-        },
-        "linux": {
-            "title": "Linux配置",
-            "type": "object",
-            "properties": {
-                "wlr_socket_path": {
-                    "title": "Wayland Socket 路径",
-                    "type": "string"
-                },
-                "uinput_screen_width": {
-                    "title": "UInput 屏幕宽度（像素）",
-                    "type": "integer"
-                },
-                "uinput_screen_height": {
-                    "title": "UInput 屏幕高度（像素）",
-                    "type": "integer"
-                },
-                "eis_socket_path": {
-                    "title": "EIS socket 路径",
-                    "type": "string"
-                }
-            }
+            },
+            "required": ["hdc_path", "hdc_serial"],
+            "additionalProperties": false
         },
         "resource": {
             "title": "激活的资源",

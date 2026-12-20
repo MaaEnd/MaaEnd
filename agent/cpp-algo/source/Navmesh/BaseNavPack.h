@@ -122,6 +122,15 @@ inline bool OffMeshLinkAnchored(const BaseNavOffMeshLink& link)
            && link.start_triangle != link.end_triangle;
 }
 
+// 传送后游戏把人放下的位置, 坐标同所在几何区的三角顶点
+struct BaseNavTeleportSpawn
+{
+    uint16_t zone_id = 0;
+    float u = 0.0F;
+    float v = 0.0F;
+    float height = 0.0F;
+};
+
 // v4 起包尾的附加段, 由头里的段目录定位, 认不出的 tag 跳过
 struct BaseNavSection
 {
@@ -144,6 +153,7 @@ struct BaseNavPack
     std::vector<BaseNavLink> links;
     std::vector<BaseNavSurface> surfaces;
     std::vector<BaseNavOffMeshLink> off_mesh_links;
+    std::vector<BaseNavTeleportSpawn> teleport_spawns;
     std::vector<BaseNavSection> sections;
 };
 

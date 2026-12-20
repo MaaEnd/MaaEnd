@@ -1,0 +1,837 @@
+{
+    "AutoSellSlideQuantityRecognition": {
+        "desc": "售卖弹窗当前出售数量的 OCR 参数（BetterSliding.SliderQuantity 以节点引用方式复用；ADB 等资源按需覆写 roi）",
+        "recognition": "OCR",
+        "roi": [
+            370,
+            510,
+            78,
+            35
+        ],
+        "only_rec": true,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "AutoSellSellPageTicketBalance": {
+        "desc": "售卖页：识别右上角调度券余额并写入虚拟物品（全量数字；与稳定物资共用同一 HUD 节点，好友船与本地商店都有）",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "AutoStockCurrentStockBill"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_wait_freezes": 100,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SetItemQuantity",
+                "custom_action_param": {
+                    "item": "scratch_autosell_ticket_balance"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellSellPagePrice",
+            "AutoSellSlideSkip"
+        ]
+    },
+    "AutoSellSellPagePrice": {
+        "desc": "售卖页：识别今日售价（单个物品进账）并写入虚拟物品",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    1025,
+                    239,
+                    72,
+                    23
+                ],
+                "expected": [
+                    "\\d"
+                ],
+                "only_rec": true
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SetItemQuantity",
+                "custom_action_param": {
+                    "item": "scratch_autosell_price"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellSellPageStock",
+            "AutoSellSlideSkip"
+        ]
+    },
+    "AutoSellSellPageStock": {
+        "desc": "售卖页：识别库存数量并写入虚拟物品（分档的百分比基准；roi 向右留足大数字宽度）",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    507,
+                    228,
+                    120,
+                    28
+                ],
+                "expected": [
+                    "\\d"
+                ],
+                "only_rec": true
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SetItemQuantity",
+                "custom_action_param": {
+                    "item": "scratch_autosell_stock"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellSlideP100",
+            "AutoSellSlideP90",
+            "AutoSellSlideP80",
+            "AutoSellSlideP70",
+            "AutoSellSlideP60",
+            "AutoSellSlideP50",
+            "AutoSellSlideP40",
+            "AutoSellSlideP30",
+            "AutoSellSlideP20",
+            "AutoSellSlideP10",
+            "AutoSellSlideP5",
+            "AutoSellSlideP1",
+            "AutoSellSlideOne",
+            "AutoSellSlideNoRoom",
+            "AutoSellSlideSkip"
+        ]
+    },
+    "AutoSellSellPageTotal": {
+        "desc": "售卖页：识别总计可获得（滑条当前数量的实际进账）并写入虚拟物品，用于点击出售前的复核",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    992,
+                    512,
+                    80,
+                    24
+                ],
+                "expected": [
+                    "\\d"
+                ],
+                "only_rec": true
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SetItemQuantity",
+                "custom_action_param": {
+                    "item": "scratch_autosell_total"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellSellPageTotalFits",
+            "AutoSellSellPageTotalExceeds"
+        ]
+    },
+    "AutoSellSellPageTotalFits": {
+        "desc": "复核：本次进账不会突破调度券上限，可以出售",
+        "recognition": "Custom",
+        "custom_recognition": "ItemQuantitySatisfied",
+        "custom_recognition_param": {
+            "expression": "{scratch_autosell_ticket_balance}+{scratch_autosell_total}<={scratch_autosell_ticket_cap}"
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellFriendsPricesExpectedBuyClick"
+        ]
+    },
+    "AutoSellSellPageTotalExceeds": {
+        "desc": "复核：本次进账会突破调度券上限，退到只卖 1 件",
+        "recognition": "Custom",
+        "custom_recognition": "ItemQuantitySatisfied",
+        "custom_recognition_param": {
+            "expression": "{scratch_autosell_ticket_balance}+{scratch_autosell_total}>{scratch_autosell_ticket_cap}"
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellSlideOne",
+            "AutoSellSlideSkip"
+        ]
+    },
+    "AutoSellSlideP100": {
+        "desc": "调度券余量允许时按库存 100% 出售（百分比基准为滑条最大值）",
+        "recognition": "Custom",
+        "custom_recognition": "ItemQuantitySatisfied",
+        "custom_recognition_param": {
+            "expression": "{scratch_autosell_stock}>1 && {scratch_autosell_price}>0 && {scratch_autosell_ticket_cap}>{scratch_autosell_ticket_balance} && {scratch_autosell_price}<=({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance}) && {scratch_autosell_price}*(({scratch_autosell_stock}*100+50)/100) <= ({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance})"
+        },
+        "pre_wait_freezes": 100,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "BetterSliding",
+                "custom_action_param": {
+                    "ClampTargetToSliderMax": true,
+                    "DecreaseButton": {
+                        "template": "AutoStockpile/DecreaseButton.png"
+                    },
+                    "Direction": "right",
+                    "IncreaseButton": {
+                        "template": "AutoStockpile/IncreaseButton.png"
+                    },
+                    "SliderQuantity": "AutoSellSlideQuantityRecognition",
+                    "TargetQuantityType": "Percentage"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellSellPageTotal",
+            "AutoSellFriendsPricesExpectedBuyClick"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "按库存 100% 调整出售数量"
+        },
+        "attach": {
+            "TargetQuantity": 100
+        }
+    },
+    "AutoSellSlideP90": {
+        "desc": "调度券余量允许时按库存 90% 出售（百分比基准为滑条最大值）",
+        "recognition": "Custom",
+        "custom_recognition": "ItemQuantitySatisfied",
+        "custom_recognition_param": {
+            "expression": "{scratch_autosell_stock}>1 && {scratch_autosell_price}>0 && {scratch_autosell_ticket_cap}>{scratch_autosell_ticket_balance} && {scratch_autosell_price}<=({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance}) && {scratch_autosell_price}*(({scratch_autosell_stock}*90+50)/100) <= ({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance})"
+        },
+        "pre_wait_freezes": 100,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "BetterSliding",
+                "custom_action_param": {
+                    "ClampTargetToSliderMax": true,
+                    "DecreaseButton": {
+                        "template": "AutoStockpile/DecreaseButton.png"
+                    },
+                    "Direction": "right",
+                    "IncreaseButton": {
+                        "template": "AutoStockpile/IncreaseButton.png"
+                    },
+                    "SliderQuantity": "AutoSellSlideQuantityRecognition",
+                    "TargetQuantityType": "Percentage"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellSellPageTotal",
+            "AutoSellFriendsPricesExpectedBuyClick"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "按库存 90% 调整出售数量"
+        },
+        "attach": {
+            "TargetQuantity": 90
+        }
+    },
+    "AutoSellSlideP80": {
+        "desc": "调度券余量允许时按库存 80% 出售（百分比基准为滑条最大值）",
+        "recognition": "Custom",
+        "custom_recognition": "ItemQuantitySatisfied",
+        "custom_recognition_param": {
+            "expression": "{scratch_autosell_stock}>1 && {scratch_autosell_price}>0 && {scratch_autosell_ticket_cap}>{scratch_autosell_ticket_balance} && {scratch_autosell_price}<=({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance}) && {scratch_autosell_price}*(({scratch_autosell_stock}*80+50)/100) <= ({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance})"
+        },
+        "pre_wait_freezes": 100,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "BetterSliding",
+                "custom_action_param": {
+                    "ClampTargetToSliderMax": true,
+                    "DecreaseButton": {
+                        "template": "AutoStockpile/DecreaseButton.png"
+                    },
+                    "Direction": "right",
+                    "IncreaseButton": {
+                        "template": "AutoStockpile/IncreaseButton.png"
+                    },
+                    "SliderQuantity": "AutoSellSlideQuantityRecognition",
+                    "TargetQuantityType": "Percentage"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellSellPageTotal",
+            "AutoSellFriendsPricesExpectedBuyClick"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "按库存 80% 调整出售数量"
+        },
+        "attach": {
+            "TargetQuantity": 80
+        }
+    },
+    "AutoSellSlideP70": {
+        "desc": "调度券余量允许时按库存 70% 出售（百分比基准为滑条最大值）",
+        "recognition": "Custom",
+        "custom_recognition": "ItemQuantitySatisfied",
+        "custom_recognition_param": {
+            "expression": "{scratch_autosell_stock}>1 && {scratch_autosell_price}>0 && {scratch_autosell_ticket_cap}>{scratch_autosell_ticket_balance} && {scratch_autosell_price}<=({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance}) && {scratch_autosell_price}*(({scratch_autosell_stock}*70+50)/100) <= ({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance})"
+        },
+        "pre_wait_freezes": 100,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "BetterSliding",
+                "custom_action_param": {
+                    "ClampTargetToSliderMax": true,
+                    "DecreaseButton": {
+                        "template": "AutoStockpile/DecreaseButton.png"
+                    },
+                    "Direction": "right",
+                    "IncreaseButton": {
+                        "template": "AutoStockpile/IncreaseButton.png"
+                    },
+                    "SliderQuantity": "AutoSellSlideQuantityRecognition",
+                    "TargetQuantityType": "Percentage"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellSellPageTotal",
+            "AutoSellFriendsPricesExpectedBuyClick"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "按库存 70% 调整出售数量"
+        },
+        "attach": {
+            "TargetQuantity": 70
+        }
+    },
+    "AutoSellSlideP60": {
+        "desc": "调度券余量允许时按库存 60% 出售（百分比基准为滑条最大值）",
+        "recognition": "Custom",
+        "custom_recognition": "ItemQuantitySatisfied",
+        "custom_recognition_param": {
+            "expression": "{scratch_autosell_stock}>1 && {scratch_autosell_price}>0 && {scratch_autosell_ticket_cap}>{scratch_autosell_ticket_balance} && {scratch_autosell_price}<=({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance}) && {scratch_autosell_price}*(({scratch_autosell_stock}*60+50)/100) <= ({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance})"
+        },
+        "pre_wait_freezes": 100,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "BetterSliding",
+                "custom_action_param": {
+                    "ClampTargetToSliderMax": true,
+                    "DecreaseButton": {
+                        "template": "AutoStockpile/DecreaseButton.png"
+                    },
+                    "Direction": "right",
+                    "IncreaseButton": {
+                        "template": "AutoStockpile/IncreaseButton.png"
+                    },
+                    "SliderQuantity": "AutoSellSlideQuantityRecognition",
+                    "TargetQuantityType": "Percentage"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellSellPageTotal",
+            "AutoSellFriendsPricesExpectedBuyClick"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "按库存 60% 调整出售数量"
+        },
+        "attach": {
+            "TargetQuantity": 60
+        }
+    },
+    "AutoSellSlideP50": {
+        "desc": "调度券余量允许时按库存 50% 出售（百分比基准为滑条最大值）",
+        "recognition": "Custom",
+        "custom_recognition": "ItemQuantitySatisfied",
+        "custom_recognition_param": {
+            "expression": "{scratch_autosell_stock}>1 && {scratch_autosell_price}>0 && {scratch_autosell_ticket_cap}>{scratch_autosell_ticket_balance} && {scratch_autosell_price}<=({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance}) && {scratch_autosell_price}*(({scratch_autosell_stock}*50+50)/100) <= ({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance})"
+        },
+        "pre_wait_freezes": 100,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "BetterSliding",
+                "custom_action_param": {
+                    "ClampTargetToSliderMax": true,
+                    "DecreaseButton": {
+                        "template": "AutoStockpile/DecreaseButton.png"
+                    },
+                    "Direction": "right",
+                    "IncreaseButton": {
+                        "template": "AutoStockpile/IncreaseButton.png"
+                    },
+                    "SliderQuantity": "AutoSellSlideQuantityRecognition",
+                    "TargetQuantityType": "Percentage"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellSellPageTotal",
+            "AutoSellFriendsPricesExpectedBuyClick"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "按库存 50% 调整出售数量"
+        },
+        "attach": {
+            "TargetQuantity": 50
+        }
+    },
+    "AutoSellSlideP40": {
+        "desc": "调度券余量允许时按库存 40% 出售（百分比基准为滑条最大值）",
+        "recognition": "Custom",
+        "custom_recognition": "ItemQuantitySatisfied",
+        "custom_recognition_param": {
+            "expression": "{scratch_autosell_stock}>1 && {scratch_autosell_price}>0 && {scratch_autosell_ticket_cap}>{scratch_autosell_ticket_balance} && {scratch_autosell_price}<=({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance}) && {scratch_autosell_price}*(({scratch_autosell_stock}*40+50)/100) <= ({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance})"
+        },
+        "pre_wait_freezes": 100,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "BetterSliding",
+                "custom_action_param": {
+                    "ClampTargetToSliderMax": true,
+                    "DecreaseButton": {
+                        "template": "AutoStockpile/DecreaseButton.png"
+                    },
+                    "Direction": "right",
+                    "IncreaseButton": {
+                        "template": "AutoStockpile/IncreaseButton.png"
+                    },
+                    "SliderQuantity": "AutoSellSlideQuantityRecognition",
+                    "TargetQuantityType": "Percentage"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellSellPageTotal",
+            "AutoSellFriendsPricesExpectedBuyClick"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "按库存 40% 调整出售数量"
+        },
+        "attach": {
+            "TargetQuantity": 40
+        }
+    },
+    "AutoSellSlideP30": {
+        "desc": "调度券余量允许时按库存 30% 出售（百分比基准为滑条最大值）",
+        "recognition": "Custom",
+        "custom_recognition": "ItemQuantitySatisfied",
+        "custom_recognition_param": {
+            "expression": "{scratch_autosell_stock}>1 && {scratch_autosell_price}>0 && {scratch_autosell_ticket_cap}>{scratch_autosell_ticket_balance} && {scratch_autosell_price}<=({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance}) && {scratch_autosell_price}*(({scratch_autosell_stock}*30+50)/100) <= ({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance})"
+        },
+        "pre_wait_freezes": 100,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "BetterSliding",
+                "custom_action_param": {
+                    "ClampTargetToSliderMax": true,
+                    "DecreaseButton": {
+                        "template": "AutoStockpile/DecreaseButton.png"
+                    },
+                    "Direction": "right",
+                    "IncreaseButton": {
+                        "template": "AutoStockpile/IncreaseButton.png"
+                    },
+                    "SliderQuantity": "AutoSellSlideQuantityRecognition",
+                    "TargetQuantityType": "Percentage"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellSellPageTotal",
+            "AutoSellFriendsPricesExpectedBuyClick"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "按库存 30% 调整出售数量"
+        },
+        "attach": {
+            "TargetQuantity": 30
+        }
+    },
+    "AutoSellSlideP20": {
+        "desc": "调度券余量允许时按库存 20% 出售（百分比基准为滑条最大值）",
+        "recognition": "Custom",
+        "custom_recognition": "ItemQuantitySatisfied",
+        "custom_recognition_param": {
+            "expression": "{scratch_autosell_stock}>1 && {scratch_autosell_price}>0 && {scratch_autosell_ticket_cap}>{scratch_autosell_ticket_balance} && {scratch_autosell_price}<=({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance}) && {scratch_autosell_price}*(({scratch_autosell_stock}*20+50)/100) <= ({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance})"
+        },
+        "pre_wait_freezes": 100,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "BetterSliding",
+                "custom_action_param": {
+                    "ClampTargetToSliderMax": true,
+                    "DecreaseButton": {
+                        "template": "AutoStockpile/DecreaseButton.png"
+                    },
+                    "Direction": "right",
+                    "IncreaseButton": {
+                        "template": "AutoStockpile/IncreaseButton.png"
+                    },
+                    "SliderQuantity": "AutoSellSlideQuantityRecognition",
+                    "TargetQuantityType": "Percentage"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellSellPageTotal",
+            "AutoSellFriendsPricesExpectedBuyClick"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "按库存 20% 调整出售数量"
+        },
+        "attach": {
+            "TargetQuantity": 20
+        }
+    },
+    "AutoSellSlideP10": {
+        "desc": "调度券余量允许时按库存 10% 出售（百分比基准为滑条最大值）",
+        "recognition": "Custom",
+        "custom_recognition": "ItemQuantitySatisfied",
+        "custom_recognition_param": {
+            "expression": "{scratch_autosell_stock}>1 && {scratch_autosell_price}>0 && {scratch_autosell_ticket_cap}>{scratch_autosell_ticket_balance} && {scratch_autosell_price}<=({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance}) && {scratch_autosell_price}*(({scratch_autosell_stock}*10+50)/100) <= ({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance})"
+        },
+        "pre_wait_freezes": 100,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "BetterSliding",
+                "custom_action_param": {
+                    "ClampTargetToSliderMax": true,
+                    "DecreaseButton": {
+                        "template": "AutoStockpile/DecreaseButton.png"
+                    },
+                    "Direction": "right",
+                    "IncreaseButton": {
+                        "template": "AutoStockpile/IncreaseButton.png"
+                    },
+                    "SliderQuantity": "AutoSellSlideQuantityRecognition",
+                    "TargetQuantityType": "Percentage"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellSellPageTotal",
+            "AutoSellFriendsPricesExpectedBuyClick"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "按库存 10% 调整出售数量"
+        },
+        "attach": {
+            "TargetQuantity": 10
+        }
+    },
+    "AutoSellSlideP5": {
+        "desc": "调度券余量允许时按库存 5% 出售（百分比基准为滑条最大值）",
+        "recognition": "Custom",
+        "custom_recognition": "ItemQuantitySatisfied",
+        "custom_recognition_param": {
+            "expression": "{scratch_autosell_stock}>1 && {scratch_autosell_price}>0 && {scratch_autosell_ticket_cap}>{scratch_autosell_ticket_balance} && {scratch_autosell_price}<=({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance}) && {scratch_autosell_price}*(({scratch_autosell_stock}*5+50)/100) <= ({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance})"
+        },
+        "pre_wait_freezes": 100,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "BetterSliding",
+                "custom_action_param": {
+                    "ClampTargetToSliderMax": true,
+                    "DecreaseButton": {
+                        "template": "AutoStockpile/DecreaseButton.png"
+                    },
+                    "Direction": "right",
+                    "IncreaseButton": {
+                        "template": "AutoStockpile/IncreaseButton.png"
+                    },
+                    "SliderQuantity": "AutoSellSlideQuantityRecognition",
+                    "TargetQuantityType": "Percentage"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellSellPageTotal",
+            "AutoSellFriendsPricesExpectedBuyClick"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "按库存 5% 调整出售数量"
+        },
+        "attach": {
+            "TargetQuantity": 5
+        }
+    },
+    "AutoSellSlideP1": {
+        "desc": "调度券余量允许时按库存 1% 出售（百分比基准为滑条最大值）",
+        "recognition": "Custom",
+        "custom_recognition": "ItemQuantitySatisfied",
+        "custom_recognition_param": {
+            "expression": "{scratch_autosell_stock}>1 && {scratch_autosell_price}>0 && {scratch_autosell_ticket_cap}>{scratch_autosell_ticket_balance} && {scratch_autosell_price}<=({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance}) && {scratch_autosell_price}*(({scratch_autosell_stock}*1+50)/100) <= ({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance})"
+        },
+        "pre_wait_freezes": 100,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "BetterSliding",
+                "custom_action_param": {
+                    "ClampTargetToSliderMax": true,
+                    "DecreaseButton": {
+                        "template": "AutoStockpile/DecreaseButton.png"
+                    },
+                    "Direction": "right",
+                    "IncreaseButton": {
+                        "template": "AutoStockpile/IncreaseButton.png"
+                    },
+                    "SliderQuantity": "AutoSellSlideQuantityRecognition",
+                    "TargetQuantityType": "Percentage"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellSellPageTotal",
+            "AutoSellFriendsPricesExpectedBuyClick"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "按库存 1% 调整出售数量"
+        },
+        "attach": {
+            "TargetQuantity": 1
+        }
+    },
+    "AutoSellSlideOne": {
+        "desc": "调度券余量只够一件时只卖 1 件（先复位滑条再确认，避免沿用上次数量）",
+        "recognition": "Custom",
+        "custom_recognition": "ItemQuantitySatisfied",
+        "custom_recognition_param": {
+            "expression": "{scratch_autosell_stock}>1 && {scratch_autosell_price}>0 && {scratch_autosell_ticket_cap}>{scratch_autosell_ticket_balance} && {scratch_autosell_price}<=({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance})"
+        },
+        "pre_wait_freezes": 100,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "BetterSliding",
+                "custom_action_param": {
+                    "ClampTargetToSliderMax": true,
+                    "DecreaseButton": {
+                        "template": "AutoStockpile/DecreaseButton.png"
+                    },
+                    "Direction": "right",
+                    "IncreaseButton": {
+                        "template": "AutoStockpile/IncreaseButton.png"
+                    },
+                    "SliderQuantity": "AutoSellSlideQuantityRecognition",
+                    "TargetQuantityType": "Value",
+                    "TargetQuantity": 1,
+                    "ResetBeforeFindStart": true
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellFriendsPricesExpectedBuyClick"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "调度券余量不足一档，只出售 1 件"
+        }
+    },
+    "AutoSellSlideNoRoom": {
+        "desc": "调度券余量已不足一件（余额贴上限或已超上限）：关闭售卖窗口，本地区不再继续售卖",
+        "recognition": "Custom",
+        "custom_recognition": "ItemQuantitySatisfied",
+        "custom_recognition_param": {
+            "expression": "{scratch_autosell_price}>0 && {scratch_autosell_stock}>1 && {scratch_autosell_ticket_cap}>0 && ({scratch_autosell_ticket_cap}<={scratch_autosell_ticket_balance} || {scratch_autosell_price}>({scratch_autosell_ticket_cap}-{scratch_autosell_ticket_balance}))"
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellFriendsPricesBackToView0"
+        ],
+        "focus": {
+            "Node.Recognition.Succeeded": "调度券余量不足，结束本地区售卖"
+        }
+    },
+    "AutoSellSlideSkip": {
+        "desc": "分档数据没采到、算不出数量：跳过当前物资、关闭售卖窗口，继续下一件",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellFriendsPricesBackToView0"
+        ],
+        "focus": {
+            "Node.Recognition.Succeeded": "分档数据没采到，跳过该物资"
+        }
+    },
+    "AutoSellScanValleyIVClearCap": {
+        "desc": "四号谷地扫描：先把上限缓存清 0，避免沿用上一个地区的上限（本地区采集失败时按 0 处理，宁可不卖）",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SetItemQuantity",
+                "custom_action_param": {
+                    "item": "scratch_autosell_ticket_cap",
+                    "value": 0
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellScanValleyIVTicketCap",
+            "AutoSellScanValleyIVSave",
+            "AutoSellScanRegionNull"
+        ]
+    },
+    "AutoSellScanValleyIVTicketCap": {
+        "desc": "四号谷地扫描：识别右上角「余额/上限」里的上限并写入虚拟物品（上限不会变动，每地区采一次；失败则退回正常扫描）",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "AutoStockCurrentStockBillCap"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SetItemQuantity",
+                "custom_action_param": {
+                    "item": "scratch_autosell_ticket_cap"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellScanValleyIVSave",
+            "AutoSellScanRegionNull"
+        ]
+    },
+    "AutoSellScanWulingClearCap": {
+        "desc": "武陵扫描：先把上限缓存清 0，避免沿用上一个地区的上限（本地区采集失败时按 0 处理，宁可不卖）",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SetItemQuantity",
+                "custom_action_param": {
+                    "item": "scratch_autosell_ticket_cap",
+                    "value": 0
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellScanWulingTicketCap",
+            "AutoSellScanWulingSave",
+            "AutoSellScanRegionNull"
+        ]
+    },
+    "AutoSellScanWulingTicketCap": {
+        "desc": "武陵扫描：识别右上角「余额/上限」里的上限并写入虚拟物品（上限不会变动，每地区采一次；失败则退回正常扫描）",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "AutoStockCurrentStockBillCap"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SetItemQuantity",
+                "custom_action_param": {
+                    "item": "scratch_autosell_ticket_cap"
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellScanWulingSave",
+            "AutoSellScanRegionNull"
+        ]
+    }
+}

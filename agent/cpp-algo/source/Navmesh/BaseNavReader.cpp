@@ -57,6 +57,10 @@ constexpr size_t kOffMeshHeaderSize = 16;
 constexpr uint16_t kSurfaceSectionVersion = 1;
 constexpr uint16_t kSurfaceRecordSize = 8;
 constexpr size_t kSurfaceHeaderSize = 16;
+constexpr char kSpawnSectionTag[5] = "BTPS";
+constexpr uint16_t kSpawnSectionVersion = 1;
+constexpr uint16_t kSpawnRecordSize = 16;
+constexpr size_t kSpawnHeaderSize = 16;
 constexpr size_t kGeoHeaderSize = 72;
 constexpr size_t kGeoChunkEntrySize = 16;
 constexpr size_t kInflateChunkSize = 1U << 16U;
@@ -199,6 +203,34 @@ bool parse_surface_section(const uint8_t* data, size_t size, std::vector<BaseNav
         (void)read_u16(&cursor);
         surface.flags = read_u32(&cursor);
         surfaces->push_back(surface);
+    }
+    return cursor == data + size;
+}
+
+bool parse_spawn_section(const uint8_t* data, size_t size, std::vector<BaseNavTeleportSpawn>* spawns)
+{
+    spawns->clear();
+    if (size < kSpawnHeaderSize || std::memcmp(data, kSpawnSectionTag, 4) != 0) {
+        return false;
+    }
+    const uint8_t* cursor = data + 4;
+    const uint16_t version = read_u16(&cursor);
+    const uint16_t record_size = read_u16(&cursor);
+    const uint32_t count = read_u32(&cursor);
+    (void)read_u32(&cursor);
+    if (version != kSpawnSectionVersion || record_size != kSpawnRecordSize
+        || size != kSpawnHeaderSize + static_cast<size_t>(count) * kSpawnRecordSize) {
+        return false;
+    }
+    spawns->reserve(count);
+    for (uint32_t index = 0; index < count; ++index) {
+        BaseNavTeleportSpawn spawn;
+        spawn.zone_id = read_u16(&cursor);
+        (void)read_u16(&cursor);
+        spawn.u = read_f32(&cursor);
+        spawn.v = read_f32(&cursor);
+        spawn.height = read_f32(&cursor);
+        spawns->push_back(spawn);
     }
     return cursor == data + size;
 }
@@ -1209,6 +1241,17 @@ BaseNavLoadResult LoadBaseNavPack(const std::filesystem::path& path, std::string
         }
     }
 
+    std::vector<BaseNavTeleportSpawn> teleport_spawns;
+    for (size_t i = 0; i < sections.size(); ++i) {
+        if (std::memcmp(sections[i].tag.data(), kSpawnSectionTag, 4) == 0
+            && !parse_spawn_section(section_raw[i].first, section_raw[i].second, &teleport_spawns)) {
+            return fail(BaseNavLoadStatus::InvalidSize, "nav teleport spawn section is malformed");
+        }
+    }
+    if (zone_scoped) {
+        std::erase_if(teleport_spawns, [&](const BaseNavTeleportSpawn& spawn) { return spawn.zone_id != selected_zone->zone_id; });
+    }
+
     BaseNavLoadResult result;
     result.pack = BaseNavPack {
         .path = path,
@@ -1220,6 +1263,7 @@ BaseNavLoadResult LoadBaseNavPack(const std::filesystem::path& path, std::string
         .links = std::move(links),
         .surfaces = std::move(surfaces),
         .off_mesh_links = std::move(off_mesh_links),
+        .teleport_spawns = std::move(teleport_spawns),
         .sections = std::move(sections),
     };
     return result;

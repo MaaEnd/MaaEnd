@@ -1029,7 +1029,7 @@
                                 "弭弗",
                                 "Mi Fu",
                                 "ミ・フ",
-                                "미푸"
+                                "미브"
                             ]
                         }
                     }
@@ -1350,6 +1350,46 @@
                                 "Kay",
                                 "ケーちゃん",
                                 "케르"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "next": [
+            "GiftOperatorSelectSpecifiedOpSuccess"
+        ]
+    },
+    "GiftOperatorSelect_Mimino": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": "GiftOperatorSelectGiftOp",
+                "roi_offset": [
+                    -48,
+                    -36,
+                    165,
+                    128
+                ],
+                "template": [
+                    "GiftOperator/Operators/Mimino.png"
+                ],
+                "green_mask": true
+            }
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorName": {
+                            "expected": [
+                                "米米诺",
+                                "米米諾",
+                                "Mimino",
+                                "ミミノ",
+                                "미미노"
                             ]
                         }
                     }

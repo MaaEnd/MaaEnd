@@ -1,10 +1,9 @@
 #pragma once
 
 #include <optional>
+#include <stop_token>
 #include <string>
 #include <vector>
-
-#include <MaaFramework/MaaAPI.h>
 
 #include "../../Navmesh/BaseNavPlanner.h"
 #include "../../Zipline/ZiplineFrames.h"
@@ -21,8 +20,9 @@ struct ZiplineOutcome
 {
     bool used = false;
     bool account_unknown = false;
-    bool no_data = false; // 没导入坐标, 或本区一根通电的架子都没有
+    bool no_data = false;       // 没导入坐标, 或本区一根通电的架子都没有
     bool not_chosen = false;
+    bool outdated_data = false; // 读到的坐标导入早于中心坐标口径变更, 照常使用
 };
 
 // 按调用线程记账, 寻路入口开始时清零、结束时取用
@@ -64,7 +64,7 @@ struct ZiplineLegRequest
     // 有值时只从这根架子起滑, 上索不用走
     std::optional<ZiplineNodeRef> start_tower;
     std::optional<double> zone_floor_y;
-    MaaContext* maa_context = nullptr;
+    std::stop_token stop;
     bool capture_diagnostics = false;
     // 上下索两段步行与作者路线避开同一批禁区
     const std::vector<VirtualNoGoDisc>* no_go = nullptr;

@@ -160,6 +160,14 @@ std::optional<navmesh::WorldPoint> ProjectToMapBase(const NaviParam& param, cons
     return navmesh::WorldPoint { .x = projection->x, .y = projection->y };
 }
 
+std::optional<navmesh::WorldPoint> AuthoredPointOnBase(const NaviParam& param, const Waypoint& waypoint)
+{
+    if (waypoint.target_tier.empty()) {
+        return navmesh::WorldPoint { .x = waypoint.x, .y = waypoint.y };
+    }
+    return ProjectToMapBase(param, waypoint.target_tier, waypoint.x, waypoint.y);
+}
+
 std::optional<NavmeshSnap> NavmeshSnapAt(
     const NaviParam& param,
     const std::string& locator_zone,
@@ -243,6 +251,49 @@ std::vector<std::vector<uint32_t>>
         return std::vector<std::vector<uint32_t>>(points.size());
     }
     return navmesh::recast::RecastRegionsNear(&zone.mesh->engine, zone.navmesh_zone, points);
+}
+
+std::vector<double>
+    NavmeshDecksNear(const NaviParam& param, const std::string& locator_zone, const navmesh::WorldPoint& point, double radius)
+{
+    const ZoneNavmesh zone = LoadZoneNavmesh(param, locator_zone);
+    if (!zone.mesh) {
+        return {};
+    }
+    const auto proj = navmesh::ProjectToBase(zone.mesh->pack, zone.navmesh_zone, point.x, point.y);
+    if (!proj || proj->geometry_zone == nullptr) {
+        return {};
+    }
+    return navmesh::recast::RecastDecksNear(
+        &zone.mesh->engine,
+        zone.mesh->pack,
+        zone.mesh->planner,
+        proj->geometry_zone->name,
+        { .x = proj->x, .y = proj->y },
+        radius);
+}
+
+std::optional<double>
+    NavmeshSpawnHeightNear(const NaviParam& param, const std::string& locator_zone, const navmesh::WorldPoint& point, double radius)
+{
+    const ZoneNavmesh zone = LoadZoneNavmesh(param, locator_zone);
+    if (!zone.mesh) {
+        return std::nullopt;
+    }
+    const auto proj = navmesh::ProjectToBase(zone.mesh->pack, zone.navmesh_zone, point.x, point.y);
+    if (!proj || proj->geometry_zone == nullptr) {
+        return std::nullopt;
+    }
+    std::optional<double> height;
+    double best = radius;
+    for (const navmesh::BaseNavTeleportSpawn& spawn : zone.mesh->pack.teleport_spawns) {
+        const double distance = std::hypot(spawn.u - proj->x, spawn.v - proj->y);
+        if (spawn.zone_id == proj->geometry_zone->zone_id && distance <= best) {
+            best = distance;
+            height = spawn.height;
+        }
+    }
+    return height;
 }
 
 double NavmeshOffMeshFraction(

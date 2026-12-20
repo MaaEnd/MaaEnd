@@ -198,7 +198,10 @@
         "action": "Click",
         "next": [
             "__ScenePrivateMapAnyEnterMap_region02_map02_lv001_Success"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
     },
     "__ScenePrivateMapOverviewEnterMapWulingWulingCity": {
         "desc": "在地图总览界面，进入武陵-武陵城地图",
@@ -245,7 +248,10 @@
         "action": "Click",
         "next": [
             "__ScenePrivateMapAnyEnterMap_region02_map02_lv002_Success"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
     },
     "__ScenePrivateMapOverviewEnterMapWulingQingboStockade": {
         "desc": "在地图总览界面，进入武陵-清波寨地图",
@@ -293,7 +299,10 @@
         "action": "Click",
         "next": [
             "__ScenePrivateMapAnyEnterMap_region02_map02_lv003_Success"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
     },
     "__ScenePrivateMapOverviewEnterMapWulingMarkerStone": {
         "desc": "在地图总览界面，进入武陵-首墩地图",
@@ -341,7 +350,10 @@
         "action": "Click",
         "next": [
             "__ScenePrivateMapAnyEnterMap_region02_map02_lv004_Success"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
     },
     "__ScenePrivateMapOverviewEnterMapWulingTestArea": {
         "desc": "在地图总览界面，进入武陵-试验园区地图",
@@ -390,7 +402,10 @@
         "action": "Click",
         "next": [
             "__ScenePrivateMapAnyEnterMap_region02_map02_lv005_Success"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
     },
     "__ScenePrivateMapOverviewEnterMapWulingSwordVaultDale": {
         "desc": "在地图总览界面，进入武陵-藏剑谷地图",
@@ -439,7 +454,10 @@
         "action": "Click",
         "next": [
             "__ScenePrivateMapAnyEnterMap_region02_map02_lv006_Success"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
     },
     "__ScenePrivateMapWulingWulingCityEnterWorldAnchor": {
         "desc": "在武陵-武陵城地图界面，进入[锚点]大世界",
@@ -514,7 +532,10 @@
             "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapWulingWulingCityEnterWorldAnchorWithPick": {
         "desc": "在武陵-武陵城地图界面，进入[锚点]大世界",
@@ -529,7 +550,10 @@
             "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapWulingQingboStockadeEnterWorldAnchorWithPick": {
         "desc": "在武陵-清波寨地图界面，进入[锚点]大世界",
@@ -544,7 +568,10 @@
             "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapWulingMarkerStoneEnterWorldAnchorWithPick": {
         "desc": "在武陵-首墩地图界面，进入[锚点]大世界",
@@ -559,7 +586,10 @@
             "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapWulingTestAreaEnterWorldAnchorWithPick": {
         "desc": "在武陵-试验园区地图界面，进入[锚点]大世界",
@@ -574,7 +604,10 @@
             "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapWulingSwordVaultDaleEnterWorldAnchorWithPick": {
         "desc": "在武陵-藏剑谷地图界面，进入[锚点]大世界",
@@ -589,7 +622,10 @@
             "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapAnyEnterMapWulingYinglungPass": {
         "desc": "在任意地图界面，进入武陵-应龙关地图",
@@ -660,7 +696,10 @@
         "action": "Click",
         "next": [
             "__ScenePrivateMapAnyEnterMap_region02_map02_lv007_Success"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
     },
     "__ScenePrivateMapWulingYinglungPassEnterWorldAnchorWithPick": {
         "desc": "在武陵-应龙关地图界面，进入[锚点]大世界",
@@ -675,7 +714,10 @@
             "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapAnyEnterMapWulingNorthWulingExclusionZone": {
         "desc": "在任意地图界面，进入武陵-北部禁区地图",
@@ -752,7 +794,10 @@
         ],
         "next": [
             "__ScenePrivateMapAnyEnterMap_region02_map02_lv008_Success"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
     },
     "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldAnchorWithPick": {
         "desc": "在武陵-北部禁区地图界面，进入[锚点]大世界",
@@ -767,7 +812,10 @@
             "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapAnyEnterMapWulingSnowyForest": {
         "desc": "在任意地图界面，进入武陵-雪松林地图",
@@ -836,7 +884,10 @@
         "action": "Click",
         "next": [
             "__ScenePrivateMapAnyEnterMap_region02_map02_lv009_Success"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
     },
     "__ScenePrivateMapWulingSnowyForestEnterWorldAnchorWithPick": {
         "desc": "在武陵-雪松林地图界面，进入[锚点]大世界",
@@ -851,7 +902,10 @@
             "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapAnyEnterMapWulingSisPainting": {
         "desc": "在任意地图界面，进入武陵-祀的画地图",
@@ -932,7 +986,10 @@
         },
         "next": [
             "__ScenePrivateMapAnyEnterMap_region02_map02_lv010_Success"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
     },
     "__ScenePrivateMapWulingSisPaintingEnterWorldAnchorWithPick": {
         "desc": "在武陵-祀的画地图界面，进入[锚点]大世界",
@@ -947,6 +1004,111 @@
             "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
+    },
+    "__ScenePrivateMapAnyEnterMapWulingOldDam": {
+        "desc": "在任意地图界面，进入武陵-旧水坝地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv011_Success",
+            "__ScenePrivateMapOverviewEnterMapWulingOldDam",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
         ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv011_Success": {
+        "desc": "在地图界面，成功进入武陵-旧水坝地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingOldDam"
+        ],
+        "pre_wait_freezes": 100,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "__ScenePrivateMapOverviewEnterMapWulingOldDam": {
+        "desc": "在地图总览界面，进入武陵-旧水坝地图",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    -450,
+                    -150,
+                    350,
+                    150
+                ],
+                "template": [
+                    "SceneManager/MapOverviewWulingChoose.png",
+                    "SceneManager/MapOverviewWulingNotChoose.png"
+                ],
+                "threshold": 0.9
+            }
+        },
+        "next": [
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
+            "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingOldDam",
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv011"
+        ]
+    },
+    "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingOldDam": {
+        "desc": "在武陵总览界面，识别并进入武陵-旧水坝地图",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    0,
+                    0,
+                    1280,
+                    720
+                ],
+                "expected": [
+                    "旧水坝",
+                    "舊水壩",
+                    "Old Dam",
+                    "廃ダム",
+                    "옛 댐"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    0,
+                    -15,
+                    -20,
+                    -10
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv011_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapWulingOldDamEnterWorldAnchorWithPick": {
+        "desc": "在武陵-旧水坝地图界面，进入[锚点]大世界",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingOldDam"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack]__ScenePrivateMapZoomOut",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     }
 }

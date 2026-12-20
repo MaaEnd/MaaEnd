@@ -29,7 +29,7 @@ func (c *HDRChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventStatus, det
 	}
 
 	log.Debug().
-		Uint64("task_id", detail.TaskID).
+		Int64("task_id", detail.TaskID).
 		Str("entry", detail.Entry).
 		Msg("Checking display HDR status before task execution")
 

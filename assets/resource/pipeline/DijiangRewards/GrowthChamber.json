@@ -785,13 +785,19 @@
             }
         },
         "action": {
-            "type": "Scroll",
+            "type": "Swipe",
             "param": {
-                "target": [
-                    231,
-                    381
+                "begin": [
+                    280,
+                    380
                 ],
-                "dx": -120
+                "end": [
+                    280,
+                    200
+                ],
+                // 抬手前按住 600ms，让抬手速度为 0，避免手指松开后列表靠惯性继续滑过头
+                "end_hold": 600,
+                "duration": 200
             }
         }
     },
@@ -961,7 +967,17 @@
         },
         "pre_delay": 0,
         "action": {
-            "type": "Click"
+            "type": "Click",
+            "param": {
+                // OCR 会把左侧的 “|” 分隔线一起框进识别框，点击区去掉左侧 13px 并固定取中心，避免点到旁边的排序方式下拉框
+                "target_offset": [
+                    13,
+                    0,
+                    -13,
+                    0
+                ],
+                "target_method": "Center"
+            }
         },
         "post_wait_freezes": {
             "time": 200,

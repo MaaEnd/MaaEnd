@@ -1,6 +1,7 @@
 package essencefilter
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 
@@ -42,6 +43,15 @@ func (r *rewardInventory) observe(row int, item inventoryItem) error {
 		r.originalMarks[row] = item.Mark
 	}
 	delete(r.expectedMarks, row)
+	return nil
+}
+
+// keep records a reward whose mark is left as it is.
+func (r *rewardInventory) keep(row int, item inventoryItem) error {
+	if err := r.observe(row, item); err != nil {
+		return err
+	}
+	r.expectedMarks[row] = item.Mark
 	return nil
 }
 
@@ -125,11 +135,21 @@ func decideRewardMark(ctx *maa.Context, st *RunState, ocr matchapi.OCRInput) (st
 	}
 	item := inventoryItem{Quality: r.quality, Mark: r.mark}
 	if item.Quality != purple {
-		var err error
-		item, err = observeItem(st.MatchEngine, ocr, r.quality, r.mark)
+		observed, err := observeItem(st.MatchEngine, ocr, r.quality, r.mark)
+		var unresolved *matchapi.UnresolvedError
+		if errors.As(err, &unresolved) {
+			// An affix that is not a known name is not guessed: the reward keeps its mark and stays
+			// out of the inventory, and the other rewards go on.
+			reportUnresolved(ctx, ocr.Skills[:], unresolved.Texts)
+			if err := r.keep(st.RowIndex, item); err != nil {
+				return "", inventoryFailed(err)
+			}
+			return unmarked, true
+		}
 		if err != nil {
 			return "", inventoryFailed(err)
 		}
+		item = observed
 	}
 	if err := r.observe(st.RowIndex, item); err != nil {
 		return "", inventoryFailed(err)

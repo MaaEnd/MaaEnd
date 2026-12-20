@@ -34,6 +34,9 @@ struct RegularAxisFit
     std::vector<int> direct_indices;
 };
 
+// 在轴拟合前按定位精度合并同一格点的观测，保留各次观测的累计权重。
+std::vector<LatticeObservation> NormalizeObservations(const std::vector<LatticeObservation>& source, double radius);
+
 std::optional<RegularAxisFit> FitRegularAxis(
     const std::vector<LatticeObservation>& observations,
     int maximum_count,

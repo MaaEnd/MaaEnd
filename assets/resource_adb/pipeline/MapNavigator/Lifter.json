@@ -1,0 +1,37 @@
+{
+    "MapNavigatorLifterCallText": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    720,
+                    330,
+                    332,
+                    312
+                ],
+                "expected": [
+                    "^呼叫$",
+                    "(?i)^Call$",
+                    "^呼び出し$",
+                    "^호출$"
+                ]
+            }
+        }
+    },
+    "MapNavigatorLifterFloorText": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    720,
+                    330,
+                    332,
+                    312
+                ],
+                "expected": [
+                    "__MapNavigatorLifterFloorTextNotInjected__"
+                ]
+            }
+        }
+    }
+}

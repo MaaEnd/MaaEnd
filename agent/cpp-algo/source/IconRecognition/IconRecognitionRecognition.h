@@ -1,9 +1,14 @@
 #pragma once
 
+#include <string>
+
 #include <MaaFramework/MaaAPI.h>
 
 namespace iconrecognition
 {
+
+// 物品和角色共用控制器信息读取；各自决定支持的平台和布局。
+std::string ControllerTypeFromContext(MaaContext* context);
 
 MaaBool MAA_CALL IconRecognitionRun(
     MaaContext* context,

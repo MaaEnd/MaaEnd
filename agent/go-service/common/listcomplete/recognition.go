@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"image"
+	"image/draw"
 	"strings"
 
-	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/minicv"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/rs/zerolog/log"
 )
@@ -227,8 +227,16 @@ func captureAndOverride(ctx *maa.Context, img image.Image, roi maa.Rect, templat
 }
 
 func cropROI(img image.Image, roi maa.Rect) *image.RGBA {
-	rgba := minicv.ImageConvertRGBA(img)
-	return minicv.ImageCropRect(rgba, image.Rect(roi[0], roi[1], roi[0]+roi[2], roi[1]+roi[3]))
+	if img == nil {
+		return nil
+	}
+	clipped := image.Rect(roi[0], roi[1], roi[0]+roi[2], roi[1]+roi[3]).Intersect(img.Bounds())
+	if clipped.Empty() {
+		return nil
+	}
+	dst := image.NewRGBA(image.Rect(0, 0, clipped.Dx(), clipped.Dy()))
+	draw.Draw(dst, dst.Bounds(), img, clipped.Min, draw.Src)
+	return dst
 }
 
 func matchTemplate(

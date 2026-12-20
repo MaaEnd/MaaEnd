@@ -21,7 +21,7 @@
             "[JumpBack]__ScenePrivateWorldStorySkip",
             "[JumpBack]__ScenePrivateLoggedOutConfirm",
             "[JumpBack]SceneWaitLoadingExit",
-            "[JumpBack]__ScenePrivateScreenshotStableAbnormal",
+            "[JumpBack]__ScenePrivateWhiteScreen1",
             "[JumpBack]__ScenePrivateAnyExit"
         ]
     },
@@ -45,6 +45,19 @@
             "__ScenePrivateWorldFactoryDisableEnterFactoryActive",
             "__ScenePrivateWorldFactoryNotActiveEnterFactoryActive",
             "__ScenePrivateWorldDijiangEnterFactoryActive",
+            "[JumpBack]SceneAnyEnterWorld"
+        ]
+    },
+    "SceneEnterWorldExplore": {
+        "desc": "从任意界面进入大世界探索模式",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateAnyEnterWorldExploreSuccess",
+            "__ScenePrivateWorldFactoryDisableEnterExplore",
+            "__ScenePrivateWorldFactoryActiveEnterExplore",
+            "__ScenePrivateWorldDijiangEnterExplore",
             "[JumpBack]SceneAnyEnterWorld"
         ]
     },
@@ -111,7 +124,6 @@
             }
         },
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "SceneNoticeRewardsConfirmClick"
         ]
@@ -132,18 +144,37 @@
         "action": {
             "type": "Click"
         },
-        "post_wait_freezes": {
-            "time": 400,
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "[JumpBack]SceneNoticeRewardsUpgrade",
+            "SceneNoticeRewardsConfirmClickSuccess"
+        ]
+    },
+    "SceneNoticeRewardsConfirmClickSuccess": {
+        "desc": "奖励界面：点击 CloseRewardsButton 关闭成功",
+        "recognition": {
+            "type": "Or",
+            "param": {
+                "any_of": [
+                    "InNoticeRewards",
+                    "CloseRewardsButton"
+                ]
+            }
+        },
+        "inverse": true,
+        "pre_wait_freezes": {
+            "time": 200,
             "target": [
                 500,
                 0,
                 280,
                 200
             ],
-            "timeout": 2000
+            "timeout": 1000
         },
+        "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "[JumpBack]SceneNoticeRewardsUpgrade",
             "__ScenePrivateNextTrue"
@@ -181,7 +212,6 @@
             }
         },
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "SceneNoticeRewardsConfirmWithAnchorClick"
         ]
@@ -202,18 +232,37 @@
         "action": {
             "type": "Click"
         },
-        "post_wait_freezes": {
-            "time": 400,
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "[JumpBack]SceneNoticeRewardsUpgrade",
+            "SceneNoticeRewardsConfirmWithAnchorClickSuccess"
+        ]
+    },
+    "SceneNoticeRewardsConfirmWithAnchorClickSuccess": {
+        "desc": "奖励界面：点击 CloseRewardsButton 关闭成功（带 Anchor next）",
+        "recognition": {
+            "type": "Or",
+            "param": {
+                "any_of": [
+                    "InNoticeRewards",
+                    "CloseRewardsButton"
+                ]
+            }
+        },
+        "inverse": true,
+        "pre_wait_freezes": {
+            "time": 200,
             "target": [
                 500,
                 0,
                 280,
                 200
             ],
-            "timeout": 2000
+            "timeout": 1000
         },
+        "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "[JumpBack]SceneNoticeRewardsUpgrade",
             "[Anchor]SceneNoticeRewardsConfirmNextAnchor"
@@ -288,9 +337,9 @@
                 "recognition": "TemplateMatch",
                 "roi": [
                     0,
-                    -200,
+                    -400,
                     250,
-                    200
+                    400
                 ],
                 "template": [
                     "SceneManager/MapLayersOther.png"
@@ -347,7 +396,9 @@
                     200
                 ],
                 "template": [
-                    "SceneManager/LoadingIcon.png"
+                    "SceneManager/LoadingIcon.png",
+                    // 英文客户端的加载界面显示英文 logo，与中文图标不同
+                    "SceneManager/LoadingIconEnglish.png"
                 ]
             }
         },

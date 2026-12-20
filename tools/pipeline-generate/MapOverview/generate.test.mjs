@@ -147,6 +147,7 @@ test("点击和占位描述包含地区及地图名，按地区和地图 key 命
             },
         },
         next: [next],
+        focus: {"Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"},
     });
     assert.deepEqual(generated.successes[next], {
         desc: "在地图界面，成功进入四号谷地-枢纽区地图；待实现地图成功确认，实现后启用",

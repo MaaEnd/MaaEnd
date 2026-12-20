@@ -94,8 +94,9 @@ func (a *ImportBluePrintsEnterCodeAction) Run(ctx *maa.Context, arg *maa.CustomA
 	}
 	code := blueprintCodes[0]
 	// 等待文本投递完成，否则后续的确认点击会与输入竞态
-	if job := ctrl.PostInputText(code).Wait(); job == nil || !job.Success() {
+	if job, err := ctrl.PostInputText(code); err != nil || job == nil || !job.Wait().Success() {
 		log.Error().
+			Err(err).
 			Str("component", "ImportBluePrints").
 			Str("code", code).
 			Msg("failed to input blueprint code")

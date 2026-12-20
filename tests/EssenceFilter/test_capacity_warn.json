@@ -1,0 +1,26 @@
+{
+    "configs": {
+        "name": "云终末地基质数量与上限提示",
+        "resource": "官服",
+        "controller": "CloudADB"
+    },
+    "cases": [
+        {
+            "name": "武器基质页，360/2000",
+            "image": "贵重品库_武器基质.png",
+            "hits": [
+                {
+                    "node": "EssenceFilterCapacityColor",
+                    "box": [
+                        188,
+                        64,
+                        88,
+                        21
+                    ]
+                },
+                "EssenceFilterCapacityCount",
+                "EssenceFilterCapacityLimit"
+            ]
+        }
+    ]
+}

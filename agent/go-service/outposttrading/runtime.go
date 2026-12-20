@@ -1,12 +1,11 @@
 package outposttrading
 
 import (
-	"encoding/json"
-	"fmt"
 	"strings"
 
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/goods"
 	sellstrategy "github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/goods/strategy"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/internal/location"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/internal/selectiondata"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/outposttrading/operator"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/i18n"
@@ -17,47 +16,28 @@ import (
 
 const locationPlanActionName = "OutpostTradingLocationPlan"
 
-type locationPlanActionParam struct {
-	Location string `json:"location"`
-}
-
 // LocationPlanAction 输出一个据点的货品与干员合并计划。
 type LocationPlanAction struct{}
 
 var _ maa.CustomActionRunner = (*LocationPlanAction)(nil)
 
-func (a *LocationPlanAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
-	param, err := parseLocationPlanActionParam(arg)
+func (a *LocationPlanAction) Run(ctx *maa.Context, _ *maa.CustomActionArg) bool {
+	currentLocation, err := location.Resolve(ctx)
 	if err != nil {
-		log.Error().Err(err).Str("component", locationPlanActionName).Msg("invalid params")
+		log.Error().Err(err).Str("component", locationPlanActionName).Msg("resolve current location failed")
 		return false
 	}
-	if err := printRuntimeLocationPlan(ctx, param.Location); err != nil {
+	if err := printRuntimeLocationPlan(ctx, currentLocation); err != nil {
 		log.Warn().Err(err).
 			Str("component", locationPlanActionName).
-			Str("location", param.Location).
+			Str("location", currentLocation).
 			Msg("failed to print outpost plan")
 		maafocus.Print(ctx, i18n.T(
 			"outposttrading.runtime.location_entered",
-			selectiondata.LocationName(param.Location),
+			selectiondata.LocationName(currentLocation),
 		))
 	}
 	return true
-}
-
-func parseLocationPlanActionParam(arg *maa.CustomActionArg) (*locationPlanActionParam, error) {
-	if arg == nil {
-		return nil, fmt.Errorf("custom action arg is nil")
-	}
-	var param locationPlanActionParam
-	if err := json.Unmarshal([]byte(arg.CustomActionParam), &param); err != nil {
-		return nil, fmt.Errorf("unmarshal custom_action_param: %w", err)
-	}
-	param.Location = strings.TrimSpace(param.Location)
-	if param.Location == "" {
-		return nil, fmt.Errorf("location is empty")
-	}
-	return &param, nil
 }
 
 type runtimeLocationPlan struct {

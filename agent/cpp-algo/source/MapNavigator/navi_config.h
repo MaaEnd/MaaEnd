@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -106,6 +107,7 @@ constexpr double kMicroThreshold = 3.0;
 constexpr int32_t kLocatorRetryIntervalMs = 20;
 constexpr int32_t kHighLatencyCaptureMs = 180;
 constexpr int32_t kStopWaitMs = 150;
+constexpr int32_t kTaskStopPollIntervalMs = 50;
 constexpr int32_t kTargetTickMs = 33;
 // 按住前进却没移动的拍数, 到数就重发按键
 constexpr int32_t kForwardHoldReassertTicks = 3;
@@ -251,8 +253,21 @@ constexpr int32_t kJumpPadMaxJumps = 3;
 constexpr int32_t kJumpPadMaxNudges = 8;         // 转镜头与前进脉冲合计
 constexpr int32_t kJumpPadBudgetMs = 20000;      // 从到板算到起飞
 
+constexpr int32_t kMoveJumpInputDelayMs = 60;    // 按跳到离地
+constexpr int32_t kMoveJumpCommitLeadMs = 400;   // 按跳前开始核对步态和朝向
+constexpr int32_t kMoveJumpDashReadyMs = 1700;   // 冲刺冷却
+constexpr int32_t kMoveJumpSprintQuietMs = 1500; // 到助跑起点前停自动冲刺
+constexpr double kMoveJumpMaxHeadingErrorDeg = 45.0;
+constexpr int32_t kMoveJumpPursuitMs = 600;      // 助跑瞄准点按跑速的前视时长
+constexpr int32_t kMoveJumpLandingCheckMs = 1000;
+constexpr int32_t kMoveJumpMaxFailures = 2;
+constexpr double kMoveJumpStepUpHeadingErrorDeg = 30.0;
+constexpr int32_t kMoveJumpStepUpLandingSlackMs = 150; // 上台跳按滞空时长核对落地的余量
+
 // 只认进入落点这一圈算滑完, 按位移判会在起滑瞬间成立
 constexpr double kZiplineLandingBandWu = 6.0;
+// 离开坐升降梯停下的位置这么远后, 规划起点不再钉在那一层
+constexpr double kLifterDeckBandWu = 6.0;
 // 落地冷启动时围绕各落点开的定位搜索窗半径, 不含模板半宽
 constexpr double kZiplineLandingHintRadiusWu = 24.0;
 constexpr int32_t kZiplineRideRetryIntervalMs = 150;
@@ -354,6 +369,10 @@ constexpr const char* kInteractRecognitionNode = "MapNavigatorInteract";
 constexpr const char* kInteractExitNode = "MapNavigatorInteractEnd";
 // 绳底交互点的识别文字取自该 OCR 节点的 expected
 constexpr const char* kRopeInteractTextNode = "MapNavigatorRopeUseText";
+constexpr const char* kMoveForwardKeyNode = "MapNavigatorMoveForwardKey";
+constexpr const char* kMoveLeftKeyNode = "MapNavigatorMoveLeftKey";
+constexpr const char* kMoveBackwardKeyNode = "MapNavigatorMoveBackwardKey";
+constexpr const char* kMoveRightKeyNode = "MapNavigatorMoveRightKey";
 // 确认上索要的是认不出, 必须走 Start 节点, 直接派发识别节点会耗满超时
 constexpr const char* kZiplineMountEntryNode = "MapNavigatorZiplineMountStart";
 constexpr const char* kZiplineMountRecognitionNode = "MapNavigatorZiplineMount";
@@ -364,6 +383,24 @@ constexpr const char* kZiplineOnGroundEntryNode = "MapNavigatorZiplineOnGroundSt
 constexpr const char* kZiplineOnGroundNode = "MapNavigatorZiplineOnGround";
 constexpr const char* kZiplineOnTowerHintEntryNode = "MapNavigatorZiplineOnTowerHintStart";
 constexpr const char* kZiplineOnTowerHintNode = "MapNavigatorZiplineOnTowerHint";
+constexpr const char* kBoatCallEntryNode = "MapNavigatorBoatCallStart";
+constexpr const char* kBoatCallNode = "MapNavigatorBoatCall";
+constexpr const char* kBoatCallTextNode = "MapNavigatorBoatCallText";
+constexpr const char* kBoatDepartEntryNode = "MapNavigatorBoatDepartStart";
+constexpr const char* kBoatDepartNode = "MapNavigatorBoatDepart";
+constexpr const char* kBoatDepartPromptNode = "MapNavigatorBoatDepartPrompt";
+constexpr const char* kLifterCallEntryNode = "MapNavigatorLifterCallStart";
+constexpr const char* kLifterCallNode = "MapNavigatorLifterCall";
+constexpr const char* kLifterCallTextNode = "MapNavigatorLifterCallText";
+constexpr const char* kLifterRideEntryNode = "MapNavigatorLifterRideStart";
+constexpr const char* kLifterRideNode = "MapNavigatorLifterRide";
+// 平台里的楼层行, expected 运行时换成要认的那层楼名
+constexpr const char* kLifterFloorTextNode = "MapNavigatorLifterFloorText";
+// 下标是烘焙给的楼层名键, 依次为 G、1、2、3、负1、负2 层
+constexpr std::array<const char*, 6> kLifterFloorNameNodes = {
+    "MapNavigatorLifterFloorGText", "MapNavigatorLifterFloor1Text",  "MapNavigatorLifterFloor2Text",
+    "MapNavigatorLifterFloor3Text", "MapNavigatorLifterFloorB1Text", "MapNavigatorLifterFloorB2Text",
+};
 constexpr int32_t kPromptPostSleepMs = 80;
 
 constexpr int32_t kPipelineRoiBaseWidth = 1280;
@@ -428,8 +465,6 @@ constexpr const char* kSceneRecoveryEntryNode = "SceneAnyEnterWorld";
 // 剧情与 NPC 对话不交给场景管理
 constexpr const char* kSceneRecoveryStoryNode = "__ScenePrivateWorldStorySkip";
 constexpr const char* kSceneRecoveryDialogNode = "__ScenePrivateWorldDialogLeave";
-// 静止的弹窗会被它判成截图卡死
-constexpr const char* kSceneRecoveryStableCheckNode = "__ScenePrivateScreenshotStableAbnormal";
 constexpr const char* kSceneRecoveryEscNode = "__ScenePrivateAnyExit";
 // 命中计数与外层任务共用, 只在已用次数上再放这么多次
 constexpr int32_t kSceneRecoveryEscBudget = 3;

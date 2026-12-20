@@ -9,7 +9,6 @@ namespace essencegridscan
 struct InventoryLayout
 {
     cv::Rect first_cell;
-    cv::Rect scrollbar_track;
     double pitch;
 };
 
@@ -17,12 +16,9 @@ struct InventoryPage
 {
     recogrid::GridFrame frame;
     bool empty_inventory = false;
-    bool has_scrollbar = false;
-    int thumb_offset = 0;
+    // The first complete row sits at the first cell, as on a freshly opened list.
     bool at_top = false;
-    bool at_bottom = false;
-    double estimated_start_row = 0;
-    double position_tolerance_rows = 0;
+    int first_row_y = 0;
 };
 
 InventoryPage ReadInventoryPage(
@@ -30,7 +26,5 @@ InventoryPage ReadInventoryPage(
     const recogrid::GridRecognitionOptions& options,
     const InventoryLayout& layout,
     int inventory_count);
-
-cv::Range ReadScrollThumb(const cv::Mat& image, cv::Size normalized_size, const cv::Rect& track);
 
 } // namespace essencegridscan

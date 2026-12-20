@@ -1,6 +1,6 @@
 {
-    "version": "1.7.2+12026241-3",
-    "sha256": "a24f10ab646367e5823d0883c972fcc7fdc26b77226278a0dcdd5ace1357b5b3",
+    "version": "1.7.2+12641590-7",
+    "sha256": "b163d920d562a0d0f5bee372b29c6bd0bab81a56bbd8da740a3272a51a3de440",
     "items": {
         "item_activity_xiranite_enr_hulu": {
             "id": "item_activity_xiranite_enr_hulu",
@@ -684,6 +684,16 @@
                 "ko_kr": "푸치나"
             }
         },
+        "chr_0039_mimino": {
+            "id": "chr_0039_mimino",
+            "names": {
+                "zh_cn": "米米诺",
+                "zh_tw": "米米諾",
+                "en_us": "Mimino",
+                "ja_jp": "ミミノ",
+                "ko_kr": "미미노"
+            }
+        },
         "chr_0040_sweetpie": {
             "id": "chr_0040_sweetpie",
             "names": {
@@ -979,7 +989,8 @@
                         "chr_0027_tangtang",
                         "chr_0031_mifu",
                         "chr_0032_lizhiyan",
-                        "chr_0037_minghe"
+                        "chr_0037_minghe",
+                        "chr_0039_mimino"
                     ]
                 }
             ]
@@ -1239,7 +1250,8 @@
                         "chr_0031_mifu",
                         "chr_0032_lizhiyan",
                         "chr_0036_jsspsi",
-                        "chr_0037_minghe"
+                        "chr_0037_minghe",
+                        "chr_0039_mimino"
                     ]
                 },
                 {
@@ -1529,7 +1541,8 @@
                         "chr_0026_lastrite",
                         "chr_0031_mifu",
                         "chr_0032_lizhiyan",
-                        "chr_0035_liino"
+                        "chr_0035_liino",
+                        "chr_0039_mimino"
                     ]
                 }
             ]
@@ -1936,7 +1949,8 @@
                         "chr_0011_seraph",
                         "chr_0017_yvonne",
                         "chr_0033_camille",
-                        "chr_0036_jsspsi"
+                        "chr_0036_jsspsi",
+                        "chr_0039_mimino"
                     ]
                 },
                 {

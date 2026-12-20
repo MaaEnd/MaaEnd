@@ -88,6 +88,27 @@ func handleRecordResource(ctx *maa.Context, arg *maa.CustomActionArg, convertedO
 	return true
 }
 
+// handleRecordGuaranteeQuota stores the recognized Bond Quota balance.
+func handleRecordGuaranteeQuota(ctx *maa.Context, arg *maa.CustomActionArg) bool {
+	session, ok := requireSession(ctx)
+	if !ok {
+		return false
+	}
+
+	label := i18n.T("pullcount.resource.guarantee_quota")
+	value, err := readIntegerFromRecognition(arg.RecognitionDetail)
+	if err != nil {
+		log.Warn().Err(err).Str("component", componentName).Str("resource", label).Msg("failed to read resource OCR")
+		maafocus.Print(ctx, i18n.T("pullcount.error.recognition_failed", fmt.Sprintf("%s: %s", label, err.Error())))
+		return false
+	}
+
+	session.Values.GuaranteeQuota = value
+	log.Info().Str("component", componentName).Str("resource", label).Int("value", value).Msg("resource recorded")
+	maafocus.Print(ctx, i18n.T("pullcount.resource_read_success", label, value))
+	return true
+}
+
 // handleFinish summarizes the session and prints the user-visible pull count result.
 func handleFinish(ctx *maa.Context) bool {
 	session, ok := requireSession(ctx)

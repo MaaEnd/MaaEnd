@@ -13,6 +13,7 @@
             "[JumpBack]DailyClaimDeliveryJobsRewardSub",
             "[JumpBack]DailyProtocolPassRewardSub",
             "[JumpBack]DailyEventRewardSub",
+            "[JumpBack]DailyExclusionZoneRebuildingRewardSub",
             "DailyRewardEnd"
         ]
     },
@@ -91,5 +92,14 @@
         "focus": {
             "Node.Recognition.Succeeded": "开始领取通行证奖励"
         }
+    },
+    "DailyExclusionZoneRebuildingRewardSub": {
+        "enabled": false,
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "ExclusionZoneRebuildingEntry"
+        ]
     }
 }

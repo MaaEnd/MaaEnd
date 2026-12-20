@@ -100,7 +100,7 @@ func (a *EssenceFilterInitAction) Run(ctx *maa.Context, arg *maa.CustomActionArg
 	}
 	currentRun = nil
 
-	engine, err := loadMatchEngine(ctx, ctrl, opts)
+	engine, err := loadMatchEngine(opts)
 	if err != nil {
 		log.Error().Err(err).Str("component", "EssenceFilter").Str("step", "LoadMatchEngine").Msg("load match data failed")
 		reportFocusByKey(ctx, "focus.error.load_engine_failed", err.Error())

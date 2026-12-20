@@ -6,11 +6,10 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
-	"os/exec"
-	"runtime"
 
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/i18n"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/maafocus"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/openurl"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/rs/zerolog/log"
 )
@@ -56,7 +55,9 @@ func (a *ShowInventoryAction) Run(ctx *maa.Context, _ *maa.CustomActionArg) bool
 		Str("url", url).
 		Msg("intel import url built")
 
-	if openBrowser(url) {
+	if err := openurl.Open(url); err != nil {
+		log.Warn().Err(err).Str("component", component).Msg("failed to open browser")
+	} else {
 		maafocus.Print(ctx, i18n.T("intelarchive.report_opened"))
 	}
 	return true
@@ -104,22 +105,4 @@ func buildIntelImportURL(collected, allUnlockIDs []string) (string, error) {
 	}
 
 	return "https://oem.re/i/MAE-0-" + base64.RawURLEncoding.EncodeToString(buf.Bytes()), nil
-}
-
-func openBrowser(path string) bool {
-	var cmd *exec.Cmd
-	switch runtime.GOOS {
-	case "windows":
-		cmd = exec.Command("cmd", "/c", "start", "", path)
-	case "darwin":
-		cmd = exec.Command("open", path)
-	default:
-		cmd = exec.Command("xdg-open", path)
-	}
-	if err := cmd.Start(); err != nil {
-		log.Warn().Err(err).Str("component", component).Msg("failed to open browser")
-		return false
-	}
-	go cmd.Wait() //nolint:errcheck
-	return true
 }

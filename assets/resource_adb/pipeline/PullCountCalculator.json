@@ -15,22 +15,15 @@
             41
         ],
         "next": [
-            "PullCountCalculatorClickHeadhuntCloseADB"
+            "PullCountCalculatorClickArsenalExchange"
         ]
     },
-    "PullCountCalculatorClickHeadhuntCloseADB": {
-        "recognition": "DirectHit",
-        "action": {
-            "type": "Click",
-            "param": {
-                "target": [
-                    1221,
-                    42
-                ]
-            }
-        },
-        "next": [
-            "PullCountCalculatorEnterValuables"
+    "PullCountCalculatorGuaranteeQuotaOCR": {
+        "roi": [
+            1030,
+            5,
+            169,
+            57
         ]
     },
     "PullCountCalculatorInStashValuablesTabADB": {

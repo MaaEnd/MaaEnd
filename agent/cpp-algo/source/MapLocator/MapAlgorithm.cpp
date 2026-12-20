@@ -2,6 +2,7 @@
 #include "MapTypes.h"
 #include <algorithm>
 #include <filesystem>
+#include <optional>
 #include <vector>
 
 namespace maplocator
@@ -13,6 +14,19 @@ namespace
 constexpr double kLocalContrastSigma = 3.0;
 constexpr double kLocalContrastStdFloor = 6.0;
 constexpr double kLocalContrastClip = 3.0;
+
+// 角色箭头只在小地图中心这个半径内找，避免拾取外围的白色图标
+constexpr int kArrowRadius = 12;
+constexpr int kArrowWhite = 220;
+// 正常画面里箭头本体三个通道的最低值
+constexpr double kArrowCoreWhite = 253.0;
+constexpr int kDimmedArrowMinArea = 24;
+constexpr int kDimmedArrowMaxArea = 60;
+constexpr int kDimmedArrowMaxSpan = 13;
+constexpr double kDimmedArrowMaxTint = 0.03;
+constexpr double kDimmedArrowMinPeak = 100.0;
+// 界面白色掩码会剔除值为 255 的像素，提亮后封顶在它之下
+constexpr double kRestoredCeiling = 254.0;
 
 } // namespace
 
@@ -150,24 +164,15 @@ bool estimate_arrow_forward(const std::vector<cv::Point>& contour, const cv::Poi
     return true;
 }
 
-} // namespace
-
-double InferYellowArrowRotation(const cv::Mat& minimap)
+cv::Mat arrow_patch(const cv::Mat& minimap)
 {
-    if (minimap.empty()) {
-        return -1.0;
-    }
-
     int cx = minimap.cols / 2;
     int cy = minimap.rows / 2;
-    // 限制取样半径为 12 像素：假定代表人物方向的中心箭头仅存在于该极小区域内，避免误拾取外围的其他白色元素
-    int radius = 12;
-
-    if (cx - radius < 0 || cy - radius < 0 || cx + radius > minimap.cols || cy + radius > minimap.rows) {
-        return -1.0;
+    if (cx - kArrowRadius < 0 || cy - kArrowRadius < 0 || cx + kArrowRadius > minimap.cols || cy + kArrowRadius > minimap.rows) {
+        return {};
     }
 
-    cv::Rect roi(cx - radius, cy - radius, radius * 2, radius * 2);
+    cv::Rect roi(cx - kArrowRadius, cy - kArrowRadius, kArrowRadius * 2, kArrowRadius * 2);
     cv::Mat patch = minimap(roi);
 
     cv::Mat patchBGR;
@@ -177,18 +182,22 @@ double InferYellowArrowRotation(const cv::Mat& minimap)
     else {
         patchBGR = patch.clone();
     }
+    return patchBGR;
+}
 
+cv::Mat center_blob(const cv::Mat& patchBGR, int white)
+{
     cv::Mat whiteMask;
-    cv::inRange(patchBGR, cv::Scalar(220, 220, 220), cv::Scalar(255, 255, 255), whiteMask);
+    cv::inRange(patchBGR, cv::Scalar::all(white), cv::Scalar::all(255), whiteMask);
 
     std::vector<std::vector<cv::Point>> contours;
     cv::findContours(whiteMask, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
 
     if (contours.empty()) {
-        return -1.0;
+        return {};
     }
 
-    cv::Point2f centerPt((float)radius, (float)radius);
+    cv::Point2f centerPt((float)kArrowRadius, (float)kArrowRadius);
     size_t bestContourIdx = SIZE_MAX;
     double minDistSq = 1e9;
 
@@ -211,11 +220,74 @@ double InferYellowArrowRotation(const cv::Mat& minimap)
 
     // 如果找到的最佳轮廓距离中心点太远 (平方距离 > 25)，说明这不是中心箭头，而是其他噪点，因此丢弃
     if (bestContourIdx == SIZE_MAX || minDistSq > 25.0) {
-        return -1.0;
+        return {};
     }
 
     cv::Mat isolatedMask = cv::Mat::zeros(whiteMask.size(), CV_8UC1);
     cv::drawContours(isolatedMask, contours, static_cast<int>(bestContourIdx), cv::Scalar(255), cv::FILLED);
+    return isolatedMask;
+}
+
+std::optional<double> dimmed_arrow_peak(const cv::Mat& patchBGR)
+{
+    cv::Mat channels[3];
+    cv::split(patchBGR, channels);
+    const cv::Mat darkest = cv::min(cv::min(channels[0], channels[1]), channels[2]);
+    double peak = 0.0;
+    cv::minMaxLoc(darkest, nullptr, &peak);
+    if (peak < kDimmedArrowMinPeak) {
+        return std::nullopt;
+    }
+
+    const cv::Mat blob = center_blob(patchBGR, cvRound(peak * kArrowWhite / kArrowCoreWhite));
+    if (blob.empty()) {
+        return std::nullopt;
+    }
+    const int area = cv::countNonZero(blob);
+    const cv::Rect box = cv::boundingRect(blob);
+    if (area < kDimmedArrowMinArea || area > kDimmedArrowMaxArea || std::max(box.width, box.height) > kDimmedArrowMaxSpan) {
+        return std::nullopt;
+    }
+
+    const cv::Mat brightest = cv::max(cv::max(channels[0], channels[1]), channels[2]);
+    cv::Mat tint;
+    cv::divide(brightest - darkest, brightest, tint, 1.0, CV_32F);
+    if (cv::mean(tint, blob)[0] > kDimmedArrowMaxTint) {
+        return std::nullopt;
+    }
+    return peak;
+}
+
+} // namespace
+
+cv::Mat RestoreDimmedMinimap(const cv::Mat& minimap)
+{
+    const cv::Mat patchBGR = arrow_patch(minimap);
+    if (patchBGR.empty() || !center_blob(patchBGR, kArrowWhite).empty()) {
+        return minimap;
+    }
+    const std::optional<double> peak = dimmed_arrow_peak(patchBGR);
+    if (!peak) {
+        return minimap;
+    }
+
+    cv::Mat restored;
+    minimap.convertTo(restored, -1, kArrowCoreWhite / *peak);
+    cv::min(restored, cv::Scalar::all(kRestoredCeiling), restored);
+    return restored;
+}
+
+double InferYellowArrowRotation(const cv::Mat& minimap)
+{
+    const cv::Mat patchBGR = arrow_patch(minimap);
+    if (patchBGR.empty()) {
+        return -1.0;
+    }
+
+    cv::Mat isolatedMask = center_blob(patchBGR, kArrowWhite);
+    if (isolatedMask.empty()) {
+        return -1.0;
+    }
 
     cv::Mat highResMask;
     // 上采样16倍：原箭头极小且有像素锯齿，放大16倍效果最好，以利用亚像素级平滑计算边界质心，提升角度结算的精确度

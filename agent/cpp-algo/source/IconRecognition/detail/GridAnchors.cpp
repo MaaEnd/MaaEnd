@@ -280,8 +280,15 @@ std::optional<VerticalBandFit> FitVerticalBands(
     return best;
 }
 
-std::optional<RegularAxisFit>
-    BestTrustedAxis(const std::vector<LatticeObservation>& observations, int maximum_count, const TransferGridProfile& profile)
+} // namespace
+
+std::optional<RegularAxisFit> BestTrustedAxis(
+    const std::vector<LatticeObservation>& observations,
+    int maximum_count,
+    std::pair<double, double> pitch_range,
+    double preferred_pitch,
+    double phase_tolerance,
+    double observed_pitch_tolerance)
 {
     if (observations.empty()) {
         return std::nullopt;
@@ -289,23 +296,18 @@ std::optional<RegularAxisFit>
     std::optional<RegularAxisFit> best;
     std::tuple<std::size_t, double, double> best_rank { 0, -1.0, -1.0 };
     for (const auto& seed : observations) {
-        for (double pitch = profile.pitch_min; pitch <= profile.pitch_max + kPitchLoopEpsilon; pitch += kTrustedAxisPitchStep) {
+        for (double pitch = pitch_range.first; pitch <= pitch_range.second + kPitchLoopEpsilon; pitch += kTrustedAxisPitchStep) {
             std::vector<LatticeObservation> consistent;
             double total_weight = 0.0;
             for (const auto& observation : observations) {
                 const int index = cvRound((observation.position - seed.position) / pitch);
                 const double residual = std::abs(observation.position - (seed.position + index * pitch));
-                if (residual <= profile.phase_tolerance) {
+                if (residual <= phase_tolerance) {
                     consistent.push_back(observation);
                     total_weight += observation.weight;
                 }
             }
-            const auto fit = FitRegularAxis(
-                consistent,
-                maximum_count,
-                { static_cast<double>(profile.pitch_min), static_cast<double>(profile.pitch_max) },
-                profile.preferred_pitch,
-                profile.observed_pitch_tolerance);
+            const auto fit = FitRegularAxis(consistent, maximum_count, pitch_range, preferred_pitch, observed_pitch_tolerance);
             if (!fit) {
                 continue;
             }
@@ -318,6 +320,9 @@ std::optional<RegularAxisFit>
     }
     return best;
 }
+
+namespace
+{
 
 double NearestResidual(int position, const std::vector<int>& starts)
 {
@@ -354,8 +359,17 @@ std::optional<TrustedRarityGridFit> FitTrustedRarityGrid(const cv::Mat& image, c
             { static_cast<double>(strip.box.y + strip.box.height - profile.rarity_anchor_offset), strip.confidence, true });
     }
     const int maximum_columns = std::max(1, (region.width - profile.cell_size) / profile.pitch_min + 1);
-    const auto x_axis = BestTrustedAxis(x_observations, maximum_columns, profile);
-    const auto y_axis = BestTrustedAxis(y_observations, profile.maximum_rows, profile);
+    const auto fit_axis = [&](const auto& observations, int count) {
+        return BestTrustedAxis(
+            observations,
+            count,
+            { profile.pitch_min, profile.pitch_max },
+            profile.preferred_pitch,
+            profile.phase_tolerance,
+            profile.observed_pitch_tolerance);
+    };
+    const auto x_axis = fit_axis(x_observations, maximum_columns);
+    const auto y_axis = fit_axis(y_observations, profile.maximum_rows);
     if (!x_axis || !y_axis) {
         return std::nullopt;
     }

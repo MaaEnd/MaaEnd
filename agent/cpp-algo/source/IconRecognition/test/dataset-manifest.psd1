@@ -1,6 +1,14 @@
 @{
     win32 = @{
         Root          = "tests/MaaEndTestset/Win32/Official_CN/IconRecognition"
+        CharacterRoot = "tests/MaaEndTestset/Win32/Official_CN/CharacterRecognition"
+        CharacterQuickFixtures = @{
+            character_sidebar    = @("character_sidebar/编队_5.png", "character_sidebar/角色详情-网格_11.png", "character_sidebar/培养总览_1.png")
+            character_switcher   = @("character_switcher/9.png")
+            character_stationing = @("character_stationing/4.png")
+            dijiang_selection    = @("dijiang_selection/干员联络_4.png", "dijiang_selection/恢复心情_5.png")
+            world                = @("world/1.png")
+        }
         QuickFixtures = @{
             trade         = @("trade/1.png")
             transfer      = @("transfer/25.png", "transfer/57.png")
@@ -14,6 +22,14 @@
     }
     adb   = @{
         Root          = "tests/MaaEndTestset/ADB/Official_CN/IconRecognition"
+        CharacterRoot = "tests/MaaEndTestset/ADB/Official_CN/CharacterRecognition"
+        CharacterQuickFixtures = @{
+            character_sidebar    = @("character_sidebar/编队_3.png", "character_sidebar/角色详情-网格_2.png", "character_sidebar/培养总览_1.png")
+            character_switcher   = @("character_switcher/2.png")
+            character_stationing = @("character_stationing/2.png")
+            dijiang_selection    = @("dijiang_selection/干员联络_3.png", "dijiang_selection/恢复心情_3.png")
+            world                = @("world/5.png")
+        }
         QuickFixtures = @{
             trade         = @("trade/1.png")
             transfer      = @("transfer/5.png")

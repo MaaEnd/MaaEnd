@@ -213,6 +213,19 @@
                 "MeanderingHike": "37900000291",
                 "RaintapGrottoSouth": "37900000296"
             }
+        },
+        "map02_lv011": {
+            "region": "Wuling",
+            "sub_region": "OldDam",
+            "anchors": {
+                "AbandonedWorkShacks": "42200020002",
+                "MaintenanceCorridor": "42200020006",
+                "EnergyFloorTop": "42200020059",
+                "FunctionalAreaUF": "42200020060",
+                "OfficesUF": "42200020063",
+                "ConstructionFloorInteriors": "42200021014",
+                "DamCrest": "42200021156"
+            }
         }
     }
 }

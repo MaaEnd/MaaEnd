@@ -286,6 +286,13 @@
         "desc": "切换到 1 号位干员",
         "enabled": false,
         "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldExplore"
+            ]
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -338,6 +345,13 @@
         "desc": "切换到 2 号位干员",
         "enabled": false,
         "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldExplore"
+            ]
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -390,6 +404,13 @@
         "desc": "切换到 3 号位干员",
         "enabled": false,
         "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldExplore"
+            ]
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -442,6 +463,13 @@
         "desc": "切换到 4 号位干员",
         "enabled": false,
         "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldExplore"
+            ]
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [

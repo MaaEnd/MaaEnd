@@ -1,0 +1,19 @@
+{
+    "DailyEventRecognitionRedDot": {
+        "recognition": {
+            "param": {
+                // ROI 继承 resource_adb（避开分组标题的橙色装饰点），这里只覆盖云终末地红点实测 HSV
+                "lower": [
+                    13,
+                    217,
+                    222
+                ],
+                "upper": [
+                    14,
+                    255,
+                    247
+                ]
+            }
+        }
+    }
+}

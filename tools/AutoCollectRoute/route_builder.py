@@ -501,6 +501,26 @@ def preview(
         route_id = registry.next_route_id(plan["region"], item_ids)
     route_path = registry.route_file(plan["region"], route_id)
     document = route_document(route_id, plan)
+    # 沿用原 id 时也沿用原采集物顺序，路线 id 由它命名，登记表校验要求两者一致
+    entry: dict[str, Any] = {
+        "id": route_id,
+        "region": plan["region"],
+        "items": old["items"] if route_id == replace else item_ids,
+    }
+    if kind == "rare":
+        points = [library.points[point_id] for point_id in plan["order"]]
+        entry["stock_areas"] = registry.suggest_stock_areas(plan["region"], [(p["u"], p["v"]) for p in points])
+        # 重录时沿用同一片区域手写的子区域地图：按对应的区域点位比较，手写坐标精度不同也能对上
+        areas = registry.load_area_points().get(registry.REGION_MAPS[plan["region"]], [])
+        maps = {
+            registry.match_area_point(areas, area["icon"], area["at"]): area["map"]
+            for area in (old or {}).get("stock_areas", [])
+            if "map" in area
+        }
+        maps.pop(None, None)
+        for area in entry["stock_areas"]:
+            if (point := registry.match_area_point(areas, area["icon"], area["at"])) in maps:
+                area["map"] = maps[point]
 
     files = [(route_path, "覆盖" if route_id == replace else "新建")]
     removed: list[dict[str, Any]] = []
@@ -509,14 +529,16 @@ def preview(
         removed = references(set(read_jsonc(old_path)) - set(document))
         if route_id != replace:
             files.append((old_path, "删除"))
-    if route_id != replace:
-        files += [(path, "修改") for path in (registry.REGISTRY_PATH, *registry.GENERATED_FILES)]
+    if entry != old:
+        files.append((registry.REGISTRY_PATH, "修改"))
+    files += [(path, "修改") for path in registry.GENERATED_FILES]
     return {
         **plan,
         "kind": kind,
         "id": route_id,
         "replace": replace,
         "item_ids": item_ids,
+        "entry": entry,
         "route_file": relative(route_path),
         "files": [{"path": relative(path), "action": action} for path, action in files],
         "references": removed,
@@ -544,14 +566,13 @@ def apply(
         registry.validate()
         route_path.parent.mkdir(parents=True, exist_ok=True)
         route_path.write_text(result["route_text"] + "\n", encoding="utf-8")
-        if route_id != replace:
-            if replace is None:
-                registry.add_route(route_id, result["region"], result["item_ids"])
-            else:
-                entry = {"id": route_id, "region": result["region"], "items": result["item_ids"]}
-                registry.replace_route(replace, entry)
+        if replace is None:
+            registry.add_route(result["entry"])
+        else:
+            registry.replace_route(replace, result["entry"])
+            if route_id != replace:
                 registry.route_file(result["region"], replace).unlink()
-            registry.generate()
+        registry.generate()
     return {**result, "written": [file["path"] for file in result["files"]]}
 
 

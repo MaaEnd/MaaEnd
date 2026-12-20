@@ -104,8 +104,9 @@ func (a *CharacterControllerRelativeMoveAction) Run(ctx *maa.Context, arg *maa.C
 			Msg("nil context, tasker or controller")
 		return false
 	}
-	if job := controller.PostRelativeMove(int32(dx), int32(dy)).Wait(); job == nil || !job.Success() {
+	if job, err := controller.PostRelativeMove(int32(dx), int32(dy)); err != nil || job == nil || !job.Wait().Success() {
 		log.Error().
+			Err(err).
 			Str("component", "CharacterController").
 			Str("action", "CharacterControllerRelativeMove").
 			Msg("failed to move cursor")

@@ -96,4 +96,7 @@ std::vector<ZoneSnapHit> ZoneSnapCandidates(const ZoneClean& zc, const WorldPoin
 // 优先取与 deck_y 相差 kDeckBand 内的面, 再按距离
 std::optional<ZoneSnapHit> ZoneSnapOnDeck(const ZoneClean& zc, const WorldPoint& p, double radius, double deck_y);
 
+// p 周围 radius 内各层可走面的高度, 相差不超过 kDeckBand 的算同一层, 从高到低
+std::vector<double> ZoneDecksNear(const ZoneClean& zc, const WorldPoint& p, double radius);
+
 }

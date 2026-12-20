@@ -61,13 +61,17 @@ func (a *WebEvent202605Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) b
 	// Estimate screen operations latency
 	for i := 0; i < latencySamples; i++ {
 		if tasker.Stopping() {
-			controller.PostTouchUp(0).Wait()
+			if job, err := controller.PostTouchUp(0); err == nil {
+				job.Wait()
+			}
 			log.Warn().Str("component", "WebEvent202605").Msg("task stopping, exiting")
 			return false
 		}
 
 		start := time.Now()
-		controller.PostScreencap().Wait()
+		if job, err := controller.PostScreencap(); err == nil {
+			job.Wait()
+		}
 		img, err := controller.CacheImage()
 		if err != nil {
 			log.Error().Err(err).Str("component", "WebEvent202605").Int("index", i).Msg("failed to cache image")
@@ -78,7 +82,9 @@ func (a *WebEvent202605Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) b
 			return false
 		}
 		_, _ = getPosition(img)
-		controller.PostTouchUp(0).Wait()
+		if job, err := controller.PostTouchUp(0); err == nil {
+			job.Wait()
+		}
 		total += time.Since(start)
 		time.Sleep(time.Duration(100) * time.Millisecond)
 	}
@@ -109,7 +115,9 @@ func (a *WebEvent202605Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) b
 	shots := 0
 	for shots < maxShot {
 		if tasker.Stopping() {
-			controller.PostTouchUp(0).Wait()
+			if job, err := controller.PostTouchUp(0); err == nil {
+				job.Wait()
+			}
 			log.Warn().Str("component", "WebEvent202605").Msg("task stopping, exiting")
 			return false
 		}
@@ -148,7 +156,9 @@ func (a *WebEvent202605Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) b
 			bounds := img.Bounds()
 			centerX := bounds.Min.X + bounds.Dx()/2
 			centerY := bounds.Min.Y + bounds.Dy()/2
-			controller.PostClick(int32(centerX), int32(centerY)).Wait()
+			if job, err := controller.PostClick(int32(centerX), int32(centerY)); err == nil {
+				job.Wait()
+			}
 			lastHitAt = time.Now()
 			shots++
 			log.Info().
@@ -251,7 +261,9 @@ func getSpeed(controller *maa.Controller, duration time.Duration) (float64, erro
 	computed := false
 
 	for time.Now().Before(deadline) {
-		controller.PostScreencap().Wait()
+		if job, err := controller.PostScreencap(); err == nil {
+			job.Wait()
+		}
 		img, err := controller.CacheImage()
 		if err != nil || img == nil {
 			continue
@@ -300,7 +312,9 @@ func predict(controller *maa.Controller, screenLatency float64, speed float64, t
 		return false, fmt.Errorf("tolerance must be non-negative")
 	}
 
-	controller.PostScreencap().Wait()
+	if job, err := controller.PostScreencap(); err == nil {
+		job.Wait()
+	}
 	img, err := controller.CacheImage()
 	if err != nil {
 		return false, err
@@ -314,7 +328,9 @@ func predict(controller *maa.Controller, screenLatency float64, speed float64, t
 		return false, err
 	}
 
-	controller.PostScreencap().Wait()
+	if job, err := controller.PostScreencap(); err == nil {
+		job.Wait()
+	}
 	img, err = controller.CacheImage()
 	if err != nil {
 		return false, err

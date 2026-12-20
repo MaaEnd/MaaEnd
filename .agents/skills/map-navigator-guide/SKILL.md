@@ -14,7 +14,7 @@ description: MaaEnd 自动寻路、地图定位、角色移动与路径导航开
 
 ### 重要文档
 
-当你判断确实正在进行 MapNavigator / MapLocator 相关工作时，*务必无条件地先读取下列文档*以快速了解详细内容：
+按本次工作范围查对应章节，不需要同时通读定位与寻路两份文档：
 
 - `docs/zh_cn/developers/components/map-navigator.md` 列出了 pipeline JSON 调用方视角下 MapNavigator 的使用方式，包含 `NAVMESH` 语义寻路与路径录制两种工作流；
 - `docs/zh_cn/developers/components/map-locator.md` 列出了 MapLocator 的节点参数、返回结构与调参方式。
@@ -118,7 +118,7 @@ description: MaaEnd 自动寻路、地图定位、角色移动与路径导航开
 
 Web 路径编辑器必须完整保留单点 `required` 与 `target_tier`：导入、规范化、撤销重做和导出均不能丢字段；两者均未声明的普通点继续导出旧数组格式，声明任一字段的点改用对象格式。
 
-工具的 A\* 预览与运行时寻路读取同一份 `base.nav.gz`、走同一套规划逻辑，因此 GUI 上看到的路线与实际执行的路线保持一致。
+工具预览与运行时使用同一份 `base.nav.gz` 和 C++ 路线展开逻辑。预览验证给定输入下的规划，不能代替实机轨迹；起跑位置、滑索数据、定位和游戏状态可能不同。
 
 ## 开发时的注意事项
 
