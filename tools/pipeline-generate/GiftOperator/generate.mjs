@@ -43,6 +43,7 @@ const data = readJsonc(resolve(dataDir, "sell_product.json"));
 if (!data.operators || Object.keys(data.operators).length === 0) {
     throw new Error("[GiftOperator] sell_product.operators 缺失，请先运行 pnpm fetch:zmdmap --only sell_product");
 }
+const characters = readJsonc(resolve(repoRoot, "assets/data/IconRecognition/recognition_characters.json"));
 const task = openDocument("assets/tasks/GiftOperator.json");
 const nodes = openDocument("assets/resource/pipeline/GiftOperator/Operator/Operator.json");
 const send = openDocument("assets/resource/pipeline/GiftOperator/Operator/GiftOperatorSend.json");
@@ -101,6 +102,11 @@ for (const [
     }
     usedCases.add(name);
     if (!entry) {
+        if (!Object.hasOwn(characters, id)) {
+            throw new Error(
+                `[GiftOperator] 共享角色目录缺少干员 ID: ${id}。请先同步并合并 IconRecognition 角色识别资源，再生成送礼配置`,
+            );
+        }
         entry = {
             name,
             label: `$iconRecognition.character.name.${id}`,
@@ -274,7 +280,7 @@ for (const [
                         patch: {
                             GiftOperatorSelectSpecifiedOp: {
                                 recognition: {
-                                    param: {custom_recognition_param}
+                                    param: {custom_recognition_param},
                                 },
                             },
                             GiftOperatorName: entry.pipeline_override.GiftOperatorName,

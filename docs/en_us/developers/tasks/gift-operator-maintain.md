@@ -26,7 +26,9 @@ This documentation was last updated on December 20, 2026.
 
 ## Incremental Generation for New Operators
 
-Run `pnpm generate:GiftOperator` to read operators from `tools/zmdmap/data/sell_product.json`, excluding the male and female Endministrators. The generator adds missing configuration and preserves existing options, nodes, and translations. Restore any missing baseline file from Git first.
+Before generating gift configuration, confirm that `assets/data/IconRecognition/recognition_characters.json` contains the new operator IDs. If any are missing, sync the character recognition resources as described in `tools/icon_recognition/README.md` and merge the resource changes first. The resource and Pipeline sync jobs submit separate PRs, so verify that the branch checked out by the generation job includes the resource changes.
+
+Run `pnpm generate:GiftOperator` to read operators from `tools/zmdmap/data/sell_product.json`, excluding the male and female Endministrators. The generator checks each new ID against the shared character catalog before writing and stops with a resource sync message if it is missing. It adds missing configuration and preserves existing options, nodes, and translations. Restore any missing baseline file from Git first.
 
 `CharacterRecognition` identifies avatars by `char_ids`. The gift flow uses the `dijiang_selection` grid. The generator writes the operator ID to `custom_recognition_param`, so gifting needs no separate PC or ADB avatar templates.
 

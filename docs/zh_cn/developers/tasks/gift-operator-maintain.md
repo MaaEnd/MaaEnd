@@ -26,7 +26,9 @@
 
 ## 新增干员的增量生成
 
-运行 `pnpm generate:GiftOperator`，从 `tools/zmdmap/data/sell_product.json` 的 `operators` 读取干员数据，排除男女管理员。生成器只补齐缺失配置，保留已有选项、节点和五语文案。若整份基线文件丢失，先从 Git 恢复。
+生成送礼配置前，先确认 `assets/data/IconRecognition/recognition_characters.json` 已包含新增干员 ID。缺失时先按 `tools/icon_recognition/README.md` 同步角色识别资源，合并资源变更后再生成送礼配置。角色资源和 Pipeline 同步作业分别提交 PR，需确认生成作业检出的分支已包含资源变更。
+
+运行 `pnpm generate:GiftOperator`，从 `tools/zmdmap/data/sell_product.json` 的 `operators` 读取干员数据，排除男女管理员。生成器会在写入前校验新增 ID 是否存在于共享角色目录，缺失时中止并提示同步资源。生成器只补齐缺失配置，保留已有选项、节点和五语文案。若整份基线文件丢失，先从 Git 恢复。
 
 头像由 `CharacterRecognition` 按 `char_ids` 识别。送礼流程使用 `dijiang_selection` 网格，生成器将干员 ID 写入 `custom_recognition_param`，无需为送礼单独生成 PC 或 ADB 头像模板。
 
