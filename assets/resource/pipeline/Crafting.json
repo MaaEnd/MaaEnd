@@ -164,19 +164,14 @@
             "CraftingTaskItemSelected"
         ]
     },
-    "CraftingItemListArea": {
-        "desc": "限定物品行右侧图案的搜索范围",
-        "recognition": "DirectHit",
+    "CraftingSelectedItemRow": {
+        "recognition": "TemplateMatch",
         "roi": [
             150,
             125,
             170,
             530
-        ]
-    },
-    "CraftingSelectedItemRow": {
-        "recognition": "TemplateMatch",
-        "roi": "CraftingItemListArea",
+        ],
         "template": [
             "Crafting/SelectedItem.png"
         ],
@@ -223,16 +218,20 @@
         "desc": "根据选中行右侧图案定位黑色名称",
         "recognition": "And",
         "all_of": [
-            "CraftingItemListArea",
             "CraftingSelectedItemRow",
             "CraftingSelectedItemText",
             "CraftingTaskFindSelectedItem"
         ],
-        "box_index": 3
+        "box_index": 2
     },
     "CraftingUnselectedItemRow": {
         "recognition": "TemplateMatch",
-        "roi": "CraftingItemListArea",
+        "roi": [
+            150,
+            125,
+            170,
+            530
+        ],
         "template": [
             "Crafting/UnselectedItem.png"
         ],
@@ -279,12 +278,11 @@
         "desc": "根据未选中行右侧图案定位白色名称",
         "recognition": "And",
         "all_of": [
-            "CraftingItemListArea",
             "CraftingUnselectedItemRow",
             "CraftingUnselectedItemText",
             "CraftingTaskFindItem"
         ],
-        "box_index": 3
+        "box_index": 2
     },
     "CraftingTaskItemSelected": {
         "desc": "确认右侧详情已切换到目标物品",

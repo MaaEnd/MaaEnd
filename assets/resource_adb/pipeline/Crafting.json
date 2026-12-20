@@ -29,7 +29,15 @@
             ]
         }
     },
-    "CraftingItemListArea": {
+    "CraftingSelectedItemRow": {
+        "roi": [
+            185,
+            160,
+            210,
+            465
+        ]
+    },
+    "CraftingUnselectedItemRow": {
         "roi": [
             185,
             160,
