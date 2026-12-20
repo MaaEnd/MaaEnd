@@ -13,6 +13,7 @@
 
 #include <MaaUtils/Logger.h>
 
+#include "detail/CandidatePrefilter.h"
 #include "detail/CandidateSelector.h"
 #include "detail/EdgeOcclusion.h"
 #include "detail/ForegroundTexture.h"
@@ -296,19 +297,21 @@ detail::SlotRanking detail::RankSlot(
     double accept,
     double subpixel,
     int search_radius,
+    detail::PrefilterLimits prefilter,
     detail::RecognitionPerformanceDiagnostics* performance)
 {
     const auto ranking_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
-    const auto passes = detail::BuildRarityCandidatePasses(templates, detected_rarity);
+    auto passes = detail::BuildRarityCandidatePasses(templates, detected_rarity);
     std::vector<RankedCandidate> baseline_candidates;
     baseline_candidates.reserve(templates.size());
     std::vector<std::optional<RankedCandidate>> refinement_cache(templates.size());
 
-    ScoreBaselineCandidates(image, slot, templates, passes.preferred_indices, search_radius, baseline_candidates, performance);
     if (performance && passes.prefiltered) {
         ++performance->ranking.rarity_prefiltered_cells;
         performance->ranking.rarity_preferred_candidates += passes.preferred_indices.size();
     }
+    PrefilterCandidates(image, slot, templates, passes.preferred_indices, search_radius, prefilter);
+    ScoreBaselineCandidates(image, slot, templates, passes.preferred_indices, search_radius, baseline_candidates, performance);
 
     SlotRanking ranking = EvaluateRankedCandidates(
         image,
@@ -323,11 +326,12 @@ detail::SlotRanking detail::RankSlot(
     ranking.rarity_prefiltered = passes.prefiltered;
     if (ranking.best.diagnostics.score < accept && !passes.remaining_indices.empty()) {
         const bool refinement_attempted = ranking.fallback_used;
-        ScoreBaselineCandidates(image, slot, templates, passes.remaining_indices, search_radius, baseline_candidates, performance);
         if (performance) {
             ++performance->ranking.rarity_fallback_cells;
             performance->ranking.rarity_remaining_candidates += passes.remaining_indices.size();
         }
+        PrefilterCandidates(image, slot, templates, passes.remaining_indices, search_radius, prefilter);
+        ScoreBaselineCandidates(image, slot, templates, passes.remaining_indices, search_radius, baseline_candidates, performance);
         ranking = EvaluateRankedCandidates(
             image,
             slot,
@@ -359,8 +363,9 @@ bool ValidateCandidateCell(
     double threshold,
     double subpixel_threshold)
 {
+    // 指定分类复核需要完整的竞争模板，不能因粗筛淘汰相似物品而误放行。
     const SlotRanking ranking =
-        RankSlot(image, cell_box, templates, std::nullopt, threshold, subpixel_threshold, kGridSearchRadius, nullptr);
+        RankSlot(image, cell_box, templates, std::nullopt, threshold, subpixel_threshold, kGridSearchRadius, {}, nullptr);
     const auto& actual = templates[ranking.best.template_index].record;
     return ranking.best.diagnostics.score >= threshold && actual.icon_id == expected.icon_id
            && actual.fluid_icon_id == expected.fluid_icon_id;
@@ -412,8 +417,16 @@ CellEvaluation EvaluateCellTemplates(
     if (performance) {
         performance->active_templates_ms += ElapsedMilliseconds(active_started);
     }
-    result.ranking =
-        RankSlot(image, slot, result.active, rarity, threshold, subpixel_threshold, detail::GridSearchRadius(grid_scale), performance);
+    result.ranking = RankSlot(
+        image,
+        slot,
+        result.active,
+        rarity,
+        threshold,
+        subpixel_threshold,
+        detail::GridSearchRadius(grid_scale),
+        single_roi ? detail::kSingleRoiPrefilter : detail::ProfileFor(grid_type).prefilter,
+        performance);
 
     // Transfer 已在逐格入口测量；未知值也直接复用，不能把区域不足重新解释为空格。
     result.foreground_texture = transfer_foreground_texture;
@@ -444,6 +457,7 @@ CellEvaluation EvaluateCellTemplates(
                 templ.mask = templ.mask.clone();
                 detail::ApplyEdgeOcclusionMask(templ.mask, *result.edge_occlusion);
             }
+            // 遮挡恢复依赖前两名分差，不能因粗筛排除次优模板而高估分差。
             SlotRanking recovered = RankSlot(
                 image,
                 slot,
@@ -452,6 +466,7 @@ CellEvaluation EvaluateCellTemplates(
                 threshold,
                 subpixel_threshold,
                 detail::GridSearchRadius(grid_scale),
+                {},
                 performance);
             const std::optional<double> recovered_margin =
                 recovered.ranked.size() > 1

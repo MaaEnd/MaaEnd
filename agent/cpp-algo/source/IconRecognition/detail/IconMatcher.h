@@ -4,6 +4,7 @@
 #include <optional>
 #include <vector>
 
+#include "CandidatePrefilter.h"
 #include "PerformanceDiagnostics.h"
 #include "SubpixelMatcher.h"
 
@@ -50,7 +51,7 @@ struct SlotRanking
     bool rarity_fallback_used = false;
 };
 
-// 定位完成后对同一格的非空候选集统一排名；无稀有度信息时直接比较全部候选。
+// 每批稀有度候选分别粗筛，只有精匹配结果决定是否命中及是否需要下一批。
 SlotRanking RankSlot(
     const cv::Mat& image,
     const cv::Rect& slot,
@@ -59,6 +60,7 @@ SlotRanking RankSlot(
     double accept,
     double subpixel,
     int search_radius,
+    PrefilterLimits prefilter,
     RecognitionPerformanceDiagnostics* performance);
 
 MatchDiagnostics
