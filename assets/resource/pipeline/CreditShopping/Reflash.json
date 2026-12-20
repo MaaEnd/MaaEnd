@@ -92,6 +92,18 @@
             "Node.Recognition.Succeeded": "$task.CreditShopping.refresh_limit_reached"
         }
     },
+    "CreditShoppingRefreshCanAfford": {
+        "desc": "刷新买得起（当前信用点不低于刷新花费），由 RefreshItem 的 And 链调用",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "ExpressionRecognition",
+                "custom_recognition_param": {
+                    "expression": "{CreditShoppingReserveCreditOCRInternal}>={RefreshCost}"
+                }
+            }
+        }
+    },
     "CreditShoppingRefreshReserveCreditGate": {
         "desc": "刷新商品的保留信用点准入判断（选项：刷新前检查保留信用点）",
         "recognition": "DirectHit"

@@ -1,0 +1,228 @@
+{
+    "configs": {
+        "name": "购买稳定物资-云安卓购买弹窗价格与数量识别",
+        "resource": "官服",
+        "controller": "CloudADB",
+        "imageRoot": "AutoStockStaple"
+    },
+    "cases": [
+        {
+            "name": "武陵精锻助剂选中 1 件，余额 19690681，折后单价和总计支付均为 60000",
+            "image": "武陵_精锻助剂_1.png",
+            "hits": [
+                {
+                    "node": "AutoStockStapleBalance",
+                    "box": [
+                        1018,
+                        23,
+                        98,
+                        26
+                    ]
+                },
+                "AutoStockStapleDiscountTag",
+                {
+                    "node": "AutoStockStapleUnitPrice",
+                    "box": [
+                        1048,
+                        210,
+                        75,
+                        21
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleSelectedQuantity",
+                    "box": [
+                        309,
+                        551,
+                        19,
+                        33
+                    ]
+                },
+                "AutoStockStapleSliderQuantity",
+                {
+                    "node": "AutoStockStapleTotalPayment",
+                    "box": [
+                        1070,
+                        552,
+                        80,
+                        32
+                    ]
+                },
+                "AutoStockStapleGoodsCountValidate",
+                "AutoStockStapleSliderMaximum",
+                {
+                    "node": "YellowConfirmButtonType1",
+                    "box": [
+                        1162,
+                        627,
+                        32,
+                        32
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "武陵精锻助剂选满 20 件，总计支付 6000000",
+            "image": "武陵_精锻助剂_20.png",
+            "hits": [
+                {
+                    "node": "AutoStockStapleBalance",
+                    "box": [
+                        1165,
+                        23,
+                        101,
+                        26
+                    ]
+                },
+                "AutoStockStapleDiscountTag",
+                {
+                    "node": "AutoStockStapleUnitPrice",
+                    "box": [
+                        1034,
+                        210,
+                        88,
+                        21
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleSelectedQuantity",
+                    "box": [
+                        309,
+                        551,
+                        46,
+                        33
+                    ]
+                },
+                "AutoStockStapleSliderQuantity",
+                {
+                    "node": "AutoStockStapleTotalPayment",
+                    "box": [
+                        1030,
+                        552,
+                        120,
+                        32
+                    ]
+                },
+                "AutoStockStapleGoodsCountValidate",
+                "AutoStockStapleSliderMaximum",
+                {
+                    "node": "YellowConfirmButtonType1",
+                    "box": [
+                        1161,
+                        627,
+                        32,
+                        32
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "二色环流灯持有量为 0，原价 12000000，无滑条",
+            "image": "武陵_二色环流灯_1.png",
+            "hits": [
+                {
+                    "node": "AutoStockStapleBalance",
+                    "box": [
+                        1165,
+                        23,
+                        101,
+                        26
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleUnitPrice",
+                    "box": [
+                        1086,
+                        205,
+                        121,
+                        30
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleSelectedQuantity",
+                    "box": [
+                        309,
+                        551,
+                        19,
+                        33
+                    ]
+                },
+                "AutoStockStapleSliderQuantity",
+                {
+                    "node": "AutoStockStapleTotalPayment",
+                    "box": [
+                        1030,
+                        552,
+                        120,
+                        32
+                    ]
+                },
+                "AutoStockStapleGoodsCountValidate",
+                "AutoStockStapleCheckSliding",
+                {
+                    "node": "YellowConfirmButtonType1",
+                    "box": [
+                        1161,
+                        627,
+                        32,
+                        32
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "二色环流灯持有量为 0，无滑条，余额 19690681，单价和总计支付均为 12000000",
+            "image": "武陵_二色环流灯_1_实机.png",
+            "hits": [
+                {
+                    "node": "AutoStockStapleBalance",
+                    "box": [
+                        1018,
+                        23,
+                        98,
+                        26
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleUnitPrice",
+                    "box": [
+                        1086,
+                        205,
+                        121,
+                        30
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleSelectedQuantity",
+                    "box": [
+                        309,
+                        551,
+                        19,
+                        33
+                    ]
+                },
+                "AutoStockStapleSliderQuantity",
+                {
+                    "node": "AutoStockStapleTotalPayment",
+                    "box": [
+                        1030,
+                        552,
+                        120,
+                        32
+                    ]
+                },
+                "AutoStockStapleGoodsCountValidate",
+                "AutoStockStapleCheckSliding",
+                {
+                    "node": "YellowConfirmButtonType1",
+                    "box": [
+                        1162,
+                        627,
+                        32,
+                        32
+                    ]
+                }
+            ]
+        }
+    ]
+}

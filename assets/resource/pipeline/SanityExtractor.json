@@ -294,11 +294,12 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
+            "SanityExtractorCarriedFull",
             "SanityExtractorNotEnoughSanity",
             "SanityExtractorInject"
         ],
         "on_error": [
-            // 注入面板内两个子项都识别失败：尝试退出面板
+            // 注入面板内各子项都识别失败：尝试退出面板
             "SanityExtractorInjectRecognitionFailed"
         ]
     },
@@ -322,6 +323,36 @@
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0
+    },
+    "SanityExtractorCarriedFull": {
+        "desc": "注入界面按钮显示「无法获得更多」：携带的理智精粹药剂已达上限，结束任务",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    904,
+                    553,
+                    216,
+                    54
+                ],
+                "expected": [
+                    "无法获得更多",
+                    "無法獲得更多",
+                    "(?i)Cannot\\s*get\\s*more",
+                    "これ以上獲得できません",
+                    "더\\s*이상\\s*획득할\\s*수\\s*없습니다"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "SanityExtractorCloseInjectPanel"
+        ],
+        "focus": {
+            "Node.Recognition.Succeeded": "$task.SanityExtractor.focus.carried_full"
+        }
     },
     "SanityExtractorTimesExhausted": {
         "desc": "注入次数已用完，结束任务",

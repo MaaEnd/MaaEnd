@@ -43,7 +43,7 @@ func (c *AspectRatioChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventSta
 	}
 
 	log.Debug().
-		Uint64("task_id", detail.TaskID).
+		Int64("task_id", detail.TaskID).
 		Str("entry", detail.Entry).
 		Msg("Checking aspect ratio before task execution")
 
@@ -74,7 +74,7 @@ func (c *AspectRatioChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventSta
 	if controlErr != nil {
 		log.Warn().
 			Err(controlErr).
-			Uint64("task_id", detail.TaskID).
+			Int64("task_id", detail.TaskID).
 			Str("entry", detail.Entry).
 			Str("controller_name", pienv.ControllerName()).
 			Str("controller_type_from_pi", pienv.ControllerType()).
@@ -87,7 +87,7 @@ func (c *AspectRatioChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventSta
 		// 所以三者统一走精确分辨率检查，不能只与 adb 比较。
 		isADBController = pienv.IsAdbLikeControllerType(controlType)
 		log.Debug().
-			Uint64("task_id", detail.TaskID).
+			Int64("task_id", detail.TaskID).
 			Str("entry", detail.Entry).
 			Str("controller_name", pienv.ControllerName()).
 			Str("controller_type", controlType).
@@ -101,7 +101,7 @@ func (c *AspectRatioChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventSta
 	if isADBController {
 		requirement := i18n.T("tasker.aspect_ratio_warning.requirement_exact", targetWidth, targetHeight)
 		log.Debug().
-			Uint64("task_id", detail.TaskID).
+			Int64("task_id", detail.TaskID).
 			Str("entry", detail.Entry).
 			Str("controller_name", pienv.ControllerName()).
 			Str("controller_type", controlType).
@@ -116,7 +116,7 @@ func (c *AspectRatioChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventSta
 
 		if int(width) == targetWidth && int(height) == targetHeight {
 			log.Debug().
-				Uint64("task_id", detail.TaskID).
+				Int64("task_id", detail.TaskID).
 				Str("entry", detail.Entry).
 				Str("controller_name", pienv.ControllerName()).
 				Str("controller_type", controlType).
@@ -130,7 +130,7 @@ func (c *AspectRatioChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventSta
 		}
 
 		log.Error().
-			Uint64("task_id", detail.TaskID).
+			Int64("task_id", detail.TaskID).
 			Str("entry", detail.Entry).
 			Str("controller_name", pienv.ControllerName()).
 			Str("controller_type", controlType).
@@ -150,7 +150,7 @@ func (c *AspectRatioChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventSta
 	aspectRatioOK, minResolutionOK, resolutionOK, scaledW, scaledH := isNonADBResolutionOK(width, height)
 
 	log.Debug().
-		Uint64("task_id", detail.TaskID).
+		Int64("task_id", detail.TaskID).
 		Str("entry", detail.Entry).
 		Str("controller_name", pienv.ControllerName()).
 		Str("controller_type", controlType).
@@ -177,7 +177,7 @@ func (c *AspectRatioChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventSta
 		aspectRatioOK, minResolutionOK, _, scaledW, scaledH = isNonADBResolutionOK(width, height)
 		actualRatio := calculateAspectRatio(int(width), int(height))
 		log.Error().
-			Uint64("task_id", detail.TaskID).
+			Int64("task_id", detail.TaskID).
 			Str("entry", detail.Entry).
 			Str("controller_name", pienv.ControllerName()).
 			Str("controller_type", controlType).
@@ -195,10 +195,11 @@ func (c *AspectRatioChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventSta
 			Float64("target_ratio", targetRatio).
 			Str("mode", "aspect_ratio_min_resolution").
 			Msg("resolution check failed")
-		fullScreen, _ := gamesetting.GetVideoFullScreen()
-		if fullScreen == 1 {
+		if !hasLocalGameSetting() {
+			c.stopWithWarning(tasker, controllerDisplay, int(width), int(height), i18n.T("tasker.aspect_ratio_warning.requirement_ratio"))
+		} else if fullScreen, _ := gamesetting.GetVideoFullScreen(); fullScreen == 1 {
 			c.stopWithWarning(tasker, controllerDisplay, int(width), int(height), i18n.T("tasker.aspect_ratio_warning.full_screen_illegal"))
-		} else if runtime.GOOS == "windows" {
+		} else {
 			registryWidth, wErr := gamesetting.GetVideoResolutionWidth()
 			registryHeight, hErr := gamesetting.GetVideoResolutionHeight()
 			if wErr == nil && hErr == nil && registryWidth > 0 && registryHeight > 0 &&
@@ -207,8 +208,6 @@ func (c *AspectRatioChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventSta
 			} else {
 				c.stopWithWarning(tasker, controllerDisplay, int(width), int(height), i18n.T("tasker.aspect_ratio_warning.requirement_ratio"))
 			}
-		} else {
-			c.stopWithWarning(tasker, controllerDisplay, int(width), int(height), i18n.T("tasker.aspect_ratio_warning.requirement_ratio"))
 		}
 		return
 	}
@@ -218,7 +217,7 @@ func (c *AspectRatioChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventSta
 	}
 
 	log.Debug().
-		Uint64("task_id", detail.TaskID).
+		Int64("task_id", detail.TaskID).
 		Str("entry", detail.Entry).
 		Str("controller_name", pienv.ControllerName()).
 		Str("controller_type", controlType).
@@ -241,8 +240,7 @@ func readResolutionWithRetry(controller *maa.Controller) (int32, int32, bool) {
 	const maxRetries = 20
 	var width, height int32
 	for i := 0; i < maxRetries; i++ {
-		screencap := controller.PostScreencap().Wait()
-		if !screencap.Success() {
+		if job, err := controller.PostScreencap(); err != nil || !job.Wait().Success() {
 			log.Debug().
 				Int("attempt", i+1).
 				Msg("Screencap failed, retrying")
@@ -298,13 +296,19 @@ func isNonADBResolutionOK(width, height int32) (bool, bool, bool, int, int) {
 	return aspectRatioOK, minResolutionOK, aspectRatioOK && minResolutionOK && scaledOK, scaledW, scaledH
 }
 
+// hasLocalGameSetting 本机是否有游戏客户端的设置可读：仅 Windows，且 CloudWeb 的游戏跑在云端。
+func hasLocalGameSetting() bool {
+	return runtime.GOOS == "windows" && !pienv.IsCloudWebController()
+}
+
 func trySwitchFullscreenToWindowedAndRecheck(controller *maa.Controller, detail maa.TaskerTaskDetail, width, height int32) (int32, int32, bool) {
-	if runtime.GOOS != "windows" {
+	if !hasLocalGameSetting() {
 		log.Debug().
-			Uint64("task_id", detail.TaskID).
+			Int64("task_id", detail.TaskID).
 			Str("entry", detail.Entry).
 			Str("goos", runtime.GOOS).
-			Msg("Skip Alt+Enter outside Windows")
+			Str("controller_name", pienv.ControllerName()).
+			Msg("Skip Alt+Enter without local game setting")
 		return width, height, false
 	}
 
@@ -312,14 +316,14 @@ func trySwitchFullscreenToWindowedAndRecheck(controller *maa.Controller, detail 
 	if err != nil {
 		log.Warn().
 			Err(err).
-			Uint64("task_id", detail.TaskID).
+			Int64("task_id", detail.TaskID).
 			Str("entry", detail.Entry).
 			Msg("Failed to read fullscreen setting, skip Alt+Enter")
 		return width, height, false
 	}
 	if fullScreen != 1 {
 		log.Debug().
-			Uint64("task_id", detail.TaskID).
+			Int64("task_id", detail.TaskID).
 			Str("entry", detail.Entry).
 			Uint32("video_full_screen", fullScreen).
 			Msg("Game is not fullscreen, skip Alt+Enter")
@@ -327,7 +331,7 @@ func trySwitchFullscreenToWindowedAndRecheck(controller *maa.Controller, detail 
 	}
 
 	log.Info().
-		Uint64("task_id", detail.TaskID).
+		Int64("task_id", detail.TaskID).
 		Str("entry", detail.Entry).
 		Int32("width", width).
 		Int32("height", height).
@@ -337,13 +341,13 @@ func trySwitchFullscreenToWindowedAndRecheck(controller *maa.Controller, detail 
 	if err != nil {
 		log.Warn().
 			Err(err).
-			Uint64("task_id", detail.TaskID).
+			Int64("task_id", detail.TaskID).
 			Str("entry", detail.Entry).
 			Msg("Failed to send Alt+Enter, skip resolution recheck")
 		return width, height, false
 	}
 	log.Debug().
-		Uint64("task_id", detail.TaskID).
+		Int64("task_id", detail.TaskID).
 		Str("entry", detail.Entry).
 		Msg("Alt+Enter completed, waiting for fullscreen toggle to settle")
 	time.Sleep(500 * time.Millisecond)
@@ -357,7 +361,7 @@ func recheckResolutionAfterFullscreenToggle(readResolution resolutionReader, det
 
 	if readResolution == nil {
 		log.Warn().
-			Uint64("task_id", detail.TaskID).
+			Int64("task_id", detail.TaskID).
 			Str("entry", detail.Entry).
 			Msg("Resolution reader is unavailable during Alt+Enter recheck")
 		return width, height, false
@@ -367,7 +371,7 @@ func recheckResolutionAfterFullscreenToggle(readResolution resolutionReader, det
 	if err != nil {
 		log.Warn().
 			Err(err).
-			Uint64("task_id", detail.TaskID).
+			Int64("task_id", detail.TaskID).
 			Str("entry", detail.Entry).
 			Msg("Failed to get resolution during Alt+Enter recheck")
 		return width, height, false
@@ -377,7 +381,7 @@ func recheckResolutionAfterFullscreenToggle(readResolution resolutionReader, det
 	height = recheckedHeight
 	aspectRatioOK, minResolutionOK, resolutionOK, scaledW, scaledH := isNonADBResolutionOK(width, height)
 	log.Debug().
-		Uint64("task_id", detail.TaskID).
+		Int64("task_id", detail.TaskID).
 		Str("entry", detail.Entry).
 		Int32("width", width).
 		Int32("height", height).
@@ -389,7 +393,7 @@ func recheckResolutionAfterFullscreenToggle(readResolution resolutionReader, det
 
 	if resolutionOK {
 		log.Info().
-			Uint64("task_id", detail.TaskID).
+			Int64("task_id", detail.TaskID).
 			Str("entry", detail.Entry).
 			Int32("width", width).
 			Int32("height", height).
@@ -411,7 +415,7 @@ var sendAltEnterWindowsImpl = func(*maa.Controller) (resolutionReader, error) {
 // stopIfFullscreenIllegal 在 PC 全屏时校验游戏设置里的分辨率。
 // 全屏截图是显示器尺寸，不能代表游戏内分辨率；读不到注册表时交给截图检测。
 func (c *AspectRatioChecker) stopIfFullscreenIllegal(tasker *maa.Tasker, controllerDisplay string, detail maa.TaskerTaskDetail) bool {
-	if runtime.GOOS != "windows" {
+	if !hasLocalGameSetting() {
 		return false
 	}
 
@@ -419,7 +423,7 @@ func (c *AspectRatioChecker) stopIfFullscreenIllegal(tasker *maa.Tasker, control
 	if err != nil {
 		log.Warn().
 			Err(err).
-			Uint64("task_id", detail.TaskID).
+			Int64("task_id", detail.TaskID).
 			Str("entry", detail.Entry).
 			Msg("Failed to read fullscreen game setting, falling back to screenshot check")
 		return false
@@ -432,7 +436,7 @@ func (c *AspectRatioChecker) stopIfFullscreenIllegal(tasker *maa.Tasker, control
 	if err != nil {
 		log.Warn().
 			Err(err).
-			Uint64("task_id", detail.TaskID).
+			Int64("task_id", detail.TaskID).
 			Str("entry", detail.Entry).
 			Msg("Failed to read game setting resolution width, falling back to screenshot check")
 		return false
@@ -441,7 +445,7 @@ func (c *AspectRatioChecker) stopIfFullscreenIllegal(tasker *maa.Tasker, control
 	if err != nil {
 		log.Warn().
 			Err(err).
-			Uint64("task_id", detail.TaskID).
+			Int64("task_id", detail.TaskID).
 			Str("entry", detail.Entry).
 			Msg("Failed to read game setting resolution height, falling back to screenshot check")
 		return false
@@ -449,7 +453,7 @@ func (c *AspectRatioChecker) stopIfFullscreenIllegal(tasker *maa.Tasker, control
 
 	aspectRatioOK, minResolutionOK, resolutionOK, scaledW, scaledH := isNonADBResolutionOK(int32(width), int32(height))
 	log.Debug().
-		Uint64("task_id", detail.TaskID).
+		Int64("task_id", detail.TaskID).
 		Str("entry", detail.Entry).
 		Uint32("width", width).
 		Uint32("height", height).
@@ -463,7 +467,7 @@ func (c *AspectRatioChecker) stopIfFullscreenIllegal(tasker *maa.Tasker, control
 	}
 
 	log.Error().
-		Uint64("task_id", detail.TaskID).
+		Int64("task_id", detail.TaskID).
 		Str("entry", detail.Entry).
 		Bool("stop_task", true).
 		Uint32("width", width).

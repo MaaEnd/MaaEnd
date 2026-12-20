@@ -29,6 +29,7 @@ public:
 private:
     bool InitializeUnlocked();
     const std::vector<PreparedTemplate>& loadUnlocked(int target_size);
+    std::vector<PreparedTemplate> buildTemplates(int target_size) const;
     std::filesystem::path data_root_;
     std::filesystem::path image_root_;
     std::vector<TemplateRecord> records_;

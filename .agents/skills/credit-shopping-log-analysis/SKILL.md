@@ -23,7 +23,7 @@ description: 分析 MaaEnd `CreditShoppingMain` 的日志。用于还原信用�
 | 保留阈值（表达式识别） | `CreditShoppingReserveCredit`、`CreditShoppingReserveCreditSatisfied` |
 | 刷新状态 | `RefreshButton`、`RefreshCost`、`RefreshUsedUp`、`RefreshItem` |
 
-> **已删除、勿再 grep**：`CreditIcon`、`CreditShoppingRecordShelfSlot`、`CreditShoppingRecordItem*`、`RecordItemDiscount`、`CreditShoppingScanItemAction`、`CreditShopping*NotSoldOut`、`BuyFirstOCR`、`Priority2OCR`、`IsDiscountPriority*`。货架记录模块与商品名 OCR 都已移除，分析**新日志**时必须用上表名称。
+> **旧节点名**：`CreditIcon`、`CreditShoppingRecordShelfSlot`、`CreditShoppingRecordItem*`、`RecordItemDiscount`、`CreditShoppingScanItemAction`、`CreditShopping*NotSoldOut`、`BuyFirstOCR`、`Priority2OCR`、`IsDiscountPriority*` 已随货架记录模块和商品名 OCR 一起移除。新日志用上表名称；只有日志早于该重构时才搜旧名，并在结论中注明「旧 Pipeline」。
 
 ## 适用范围
 
@@ -259,13 +259,4 @@ ExpressionRecognition.*CreditShoppingReserveCreditOCRInternal
 - **折扣**须来自 `CreditShoppingPriority{N}Discount`（或 `*DiscountCannotAfford`）；不得猜测。
 - 判断"没有购买"之前，必须确认目标 `task_id` 内无 `CreditShoppingBuyConfirm` Action.Succeeded + 奖励界面关闭的组合。
 - 信用点数值异常跳变标注 ⚠️。
-
-### 防幻觉（禁止编造）
-
-- **商品名**只能来自 `item_id` 对照表、`CreditShoppingPriority{N}Item` / `CreditShoppingShelfAnyItem` 的 detail、A3 Focus 或 logs 中明确字段。
-- **槽位**只能来自同一帧的 IconRecognition 结果；不得跨帧拼成 10 格。
-- 区分：**槽位（row/column）**、**商品（item_id）**、**折扣 OCR** 分开写，勿混为一谈。
-
-## 历史日志（重构前）
-
-若日志日期早于当前 Pipeline，可能仍出现 `CreditIcon`、`CreditShoppingRecordShelfSlot`、`BuyFirstOCR`、`IsDiscountPriority2` 等节点名；仅在对**旧包**做考古时使用旧 grep，并在结论中注明「旧 Pipeline」。**新日志一律用上文节点表。**
+- 商品名只取 `item_id` 对照表、`CreditShoppingPriority{N}Item` / `CreditShoppingShelfAnyItem` 的 detail 或日志中的明确字段；槽位（row/column）、商品（item_id）、折扣 OCR 分开写。

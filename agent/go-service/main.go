@@ -44,6 +44,8 @@ func main() {
 		Str("user_data_dir", userDataDir).
 		Msg("path roots resolved")
 
+	initLocalTimezone()
+
 	defer func() {
 		if r := recover(); r != nil {
 			buf := make([]byte, 64<<10)

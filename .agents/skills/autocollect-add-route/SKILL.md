@@ -208,9 +208,20 @@ argument-hint: 新建路线时提供地区（`ValleyIV` 或 `Wuling`）、采集
     "region": "Wuling",
     "items": [
         "item_plant_mushroom_2_2"
+    ],
+    "stock_areas": [
+        {
+            "icon": "RareCollectArea",
+            "at": [
+                1178.65,
+                1542.37
+            ]
+        }
     ]
 }
 ```
+
+稀有路线必须写 `stock_areas`，列出路线经过的稀有采集物区或稀有矿物区；常规路线不写。路线生成器会自动填写，手写时规则见 `tools/AutoCollectRoute/README.md` 的「稀有采集物区存量检查」。
 
 新的稀有采集物默认目标库存不是 32 时，在 `default_limits` 中补一项；常规采集物默认 0，不用写。
 

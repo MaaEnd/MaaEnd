@@ -5,11 +5,14 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
+const guaranteeQuotaPerVoucher = 25
+
 // --- Calculation And Display --- //
 
 type resourceValues struct {
 	ConvertedOriginiumOroberyl int
 	Oroberyl                   int
+	GuaranteeQuota             int
 }
 
 type calculationResult struct {
@@ -19,6 +22,7 @@ type calculationResult struct {
 	OroberylPulls             int
 	UsableOriginiumPulls      int
 	ResourcePulls             int
+	GuaranteeQuotaPulls       int
 	CarryToNextPulls          int
 	IntroLetterPulls          int
 	NextPoolShopPulls         int
@@ -36,9 +40,10 @@ func calculatePullCount(values resourceValues, summary voucherSummary) calculati
 	}
 
 	resourcePulls := (values.Oroberyl + usableOriginiumOroberyl) / oroberylPerPull
+	guaranteeQuotaPulls := values.GuaranteeQuota / guaranteeQuotaPerVoucher
 	oroberylPulls := values.Oroberyl / oroberylPerPull
 	usableOriginiumPulls := usableOriginiumOroberyl / oroberylPerPull
-	currentPoolTotal := resourcePulls + summary.CarryToNextPulls
+	currentPoolTotal := resourcePulls + guaranteeQuotaPulls + summary.CarryToNextPulls
 	nextPoolTotal := currentPoolTotal + summary.IntroLetterPulls + nextPoolShopPulls + nextPoolSigninPulls
 
 	return calculationResult{
@@ -48,6 +53,7 @@ func calculatePullCount(values resourceValues, summary voucherSummary) calculati
 		OroberylPulls:             oroberylPulls,
 		UsableOriginiumPulls:      usableOriginiumPulls,
 		ResourcePulls:             resourcePulls,
+		GuaranteeQuotaPulls:       guaranteeQuotaPulls,
 		CarryToNextPulls:          summary.CarryToNextPulls,
 		IntroLetterPulls:          summary.IntroLetterPulls,
 		NextPoolShopPulls:         nextPoolShopPulls,
@@ -69,6 +75,7 @@ func formatResultFocus(values resourceValues, result calculationResult) string {
 		result.ReservedOriginiumOroberyl,
 		result.UsableOriginiumOroberyl,
 		result.UsableOriginiumPulls,
+		result.GuaranteeQuotaPulls,
 		result.CarryToNextPulls,
 		result.IntroLetterPulls,
 		result.NextPoolShopPulls,

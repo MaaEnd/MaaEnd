@@ -58,7 +58,13 @@ body = """
 {%- endif %}
 """
 
-# Mirror酱 下载链接随下载表由 .github/scripts/release_body.py 放到正文顶部
+# 尾部
+footer = """
+
+---
+
+[已有 Mirror酱 CDK？点击前往高速下载](https://mirrorchyan.com/zh/projects?rid=MaaEnd&source=maaend-release)
+"""
 
 [git]
 # 过滤提交

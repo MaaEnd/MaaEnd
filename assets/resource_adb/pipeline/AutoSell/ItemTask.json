@@ -17,7 +17,15 @@
         ],
         "end_hold": 200
     },
+    "AutoSellFriendsPricesExpectedNeedSlide": {
+        "next": [
+            "AutoSellFriendsPricesExpectedBuySlide"
+        ]
+    },
     "AutoSellFriendsPricesExpectedBuySlide": {
+        "desc": "[ADB 旧路径] 滑动滑条选择售卖数量，固定上限（分档逻辑在移动端 ROI 适配前不启用）",
+        "pre_wait_freezes": 100,
+        "pre_delay": 0,
         "action": {
             "type": "Custom",
             "param": {
@@ -42,6 +50,14 @@
                     }
                 }
             }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoSellFriendsPricesExpectedBuyClick"
+        ],
+        "attach": {
+            "TargetQuantity": 320
         }
     }
 }

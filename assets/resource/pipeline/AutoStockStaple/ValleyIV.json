@@ -12,6 +12,9 @@
             }
         },
         "pre_delay": 0,
+        "anchor": {
+            "AutoStockStapleReserve": "AutoStockTargetCompareValleyIV"
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -32,7 +35,7 @@
             "param": {
                 "custom_recognition": "ExpressionRecognition",
                 "custom_recognition_param": {
-                    "expression": "240000> {AutoStockCurrentStockBill}"
+                    "expression": "240000>= {AutoStockCurrentStockBill}"
                 }
             }
         }
@@ -325,8 +328,7 @@
             "Node.Recognition.Succeeded": {
                 "content": "$task.AutoStockStaple.focus.stock_bill_overflow.valley_iv",
                 "display": [
-                    "log",
-                    "notification"
+                    "log"
                 ]
             }
         }

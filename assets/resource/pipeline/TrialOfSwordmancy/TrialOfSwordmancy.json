@@ -10,7 +10,6 @@
             ]
         },
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyDaily",
             "TrialOfSwordmancyFreeCalc"
@@ -21,7 +20,6 @@
         "enabled": false,
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyDailyRewardMode",
             "TrialOfSwordmancyRetryRewardMode",
@@ -36,7 +34,6 @@
         ],
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyRecognizeFullDeck"
         ]
@@ -50,7 +47,6 @@
         ],
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyAbandon"
         ]
@@ -63,15 +59,13 @@
             "TrialOfSwordmancyInTrialMenu"
         ],
         "pre_delay": 0,
-        "post_delay": 0,
-        "rate_limit": 0
+        "post_delay": 0
     },
     "TrialOfSwordmancyFreeCalc": {
         "desc": "自由演算",
         "enabled": false,
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyCoatingRewardMode",
             "TrialOfSwordmancyRecognizeFullDeck"
@@ -85,7 +79,6 @@
         ],
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "FailedNode"
         ],

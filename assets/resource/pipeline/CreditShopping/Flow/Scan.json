@@ -16,10 +16,11 @@
         "recognition": "And",
         "all_of": [
             "CreditShoppingScanItemTabSelected",
-            "CreditShoppingReserveCreditOCRInternal"
+            "CreditShoppingReserveCreditReadable"
         ],
         "next": [
             "AutoGetCredits",
+            "CreditShoppingCreditInsufficientNotice",
             "CreditShoppingBuyPriority1",
             "CreditShoppingBuyPriority2",
             "CreditShoppingBuyPriority3",

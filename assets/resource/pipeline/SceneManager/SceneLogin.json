@@ -26,9 +26,32 @@
             "[JumpBack]__ScenePrivateCloseErrorDialog",
             "[JumpBack]__ScenePrivateCloseLoginAnnouncement",
             "__ScenePrivateLoginAgreementUpdate",
+            "[JumpBack]__ScenePrivateLoginAccountConfirm",
             "__ScenePrivateLoginContinue",
             "__ScenePrivateLogin"
         ]
+    },
+    "__ScenePrivateLoginAccountConfirm": {
+        "desc": "登录界面弹出账号登录框，点击登录",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    471,
+                    309,
+                    328,
+                    400
+                ],
+                "expected": [
+                    "^\\s*登录\\s*$",
+                    "^\\s*登入\\s*$",
+                    "(?i)^\\s*Log\\s*in\\s*$",
+                    "^\\s*ログイン\\s*$",
+                    "^\\s*로그인\\s*$"
+                ]
+            }
+        },
+        "action": "Click"
     },
     "__ScenePrivateLoginAgreementUpdate": {
         "desc": "登录界面弹出协议更新，提示用户手动同意并停止任务",
@@ -89,6 +112,7 @@
                     "Click to continue",
                     "Tap to continue",
                     "クリックして続ける",
+                    "タップして続ける",
                     "아무 곳이나 눌러 계속하기"
                 ]
             }
@@ -122,6 +146,7 @@
                     "Click to continue",
                     "Tap to continue",
                     "クリックして続ける",
+                    "タップして続ける",
                     "아무 곳이나 눌러 계속하기"
                 ]
             }
@@ -132,8 +157,60 @@
             "[JumpBack]__ScenePrivateLoginMonthlyPassConfirm",
             "[JumpBack]__ScenePrivateLoginPristineMonthlyPassConfirm",
             "[JumpBack]__ScenePrivateLoginCompanionGiftConfirm",
+            "[JumpBack]__ScenePrivateConfirmCrossPlatformOrder",
             "__ScenePrivateLoginSuccess",
             "[JumpBack]__ScenePrivateLoginCloseDialog"
+        ]
+    },
+    "__ScenePrivateConfirmCrossPlatformOrder": {
+        "desc": "确认登录后的跨平台订单，等待该订单的奖励弹窗",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    {
+                        "recognition": {
+                            "type": "OCR",
+                            "param": {
+                                "roi": [
+                                    350,
+                                    250,
+                                    550,
+                                    202
+                                ],
+                                // "来自其他平台的衍质源石订单，将自动领取其中商品"
+                                // "来自其他平台的月卡订单，将自动领取其中商品"
+                                "expected": [
+                                    "将自动领取其中商品",
+                                    "將自動領取其中商品",
+                                    "(?i)platforms\\s*will\\s*be\\s*automatically\\s*claimed",
+                                    "商品は自動的に付与されます",
+                                    "자동으로\\s*해당\\s*상품을\\s*획득합니다"
+                                ]
+                            }
+                        }
+                    },
+                    "YellowConfirmButtonType1"
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_wait_freezes": {
+            "time": 200,
+            "target": [
+                420,
+                330,
+                440,
+                170
+            ]
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 0,
+        "next": [
+            "SceneNoticeRewardsConfirmClick"
         ]
     },
     "__ScenePrivateLoginMaintenance": {

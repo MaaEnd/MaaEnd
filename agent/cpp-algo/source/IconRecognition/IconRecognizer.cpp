@@ -24,14 +24,14 @@
 #include "detail/RarityClassifier.h"
 #include "detail/RecognitionDiagnostics.h"
 #include "detail/TemplateCatalog.h"
+#include "detail/TemplateTypes.h"
 
 namespace iconrecognition
 {
 namespace
 {
 
-// 常规网格允许模板相对 cell 中心平移的像素半径；调大提高错位容忍度，但增加匹配耗时和串格风险。
-constexpr int kGridSearchRadius = 2;
+using detail::kGridSearchRadius;
 // 据点交易图标在 96px cell 内的实际模板边长；调大会纳入更多卡片背景，调小会裁掉图标边缘。
 constexpr int kTradeTemplateSize = 88;
 // 信用交易卡片内图标区域的模板边长，按 720p 卡片截图标定。
@@ -47,12 +47,8 @@ constexpr int kShortlistCount = 5;
 // 除固定数量外允许进入细化的分数窗口；调大提高召回但增加耗时，调小更偏向首轮排名。
 constexpr double kShortlistScoreWindow = 0.08;
 
-using PerformanceClock = std::chrono::steady_clock;
-
-double ElapsedMilliseconds(PerformanceClock::time_point started_at)
-{
-    return std::chrono::duration<double, std::milli>(PerformanceClock::now() - started_at).count();
-}
+using detail::ElapsedMilliseconds;
+using detail::PerformanceClock;
 
 const std::vector<std::string>& DefaultItemFiltersImpl(GridType type)
 {
@@ -82,13 +78,6 @@ const std::vector<std::string>& DefaultItemFiltersImpl(GridType type)
         return normal;
     }
     return normal;
-}
-
-void ValidateThresholds(double accept, double subpixel)
-{
-    if (!(0.0 <= subpixel && subpixel < accept && accept <= 1.0)) {
-        throw std::invalid_argument("thresholds must satisfy 0 <= subpixel_threshold < threshold <= 1");
-    }
 }
 
 int TemplateSizeFor(GridType type, double grid_scale)
@@ -167,23 +156,8 @@ ActiveTemplateSelection
     return { .templates = std::move(active), .mask_kind = detail::MaskKind::ValuablesWeapon };
 }
 
-struct RankedCandidate
-{
-    std::size_t template_index = 0;
-    detail::MatchDiagnostics diagnostics;
-    detail::MatchDiagnostics baseline;
-    detail::Phase phase;
-};
-
-struct SlotRanking
-{
-    RankedCandidate best;
-    std::vector<RankedCandidate> ranked;
-    double baseline_score = 0.0;
-    bool fallback_used = false;
-    bool rarity_prefiltered = false;
-    bool rarity_fallback_used = false;
-};
+using detail::RankedCandidate;
+using detail::SlotRanking;
 
 bool CandidateLess(const RankedCandidate& left, const RankedCandidate& right, const std::vector<detail::PreparedTemplate>& templates)
 {
@@ -305,7 +279,16 @@ SlotRanking EvaluateRankedCandidates(
     return { refined.front(), std::move(refined), baseline_score, true };
 }
 
-SlotRanking RankSlot(
+} // namespace
+
+void detail::ValidateThresholds(double accept, double subpixel)
+{
+    if (!(0.0 <= subpixel && subpixel < accept && accept <= 1.0)) {
+        throw std::invalid_argument("thresholds must satisfy 0 <= subpixel_threshold < threshold <= 1");
+    }
+}
+
+detail::SlotRanking detail::RankSlot(
     const cv::Mat& image,
     const cv::Rect& slot,
     const std::vector<detail::PreparedTemplate>& templates,
@@ -364,6 +347,9 @@ SlotRanking RankSlot(
     }
     return ranking;
 }
+
+namespace
+{
 
 bool ValidateCandidateCell(
     const cv::Mat& image,
@@ -426,15 +412,8 @@ CellEvaluation EvaluateCellTemplates(
     if (performance) {
         performance->active_templates_ms += ElapsedMilliseconds(active_started);
     }
-    result.ranking = RankSlot(
-        image,
-        slot,
-        result.active,
-        rarity,
-        threshold,
-        subpixel_threshold,
-        std::max(1, cvRound(kGridSearchRadius * grid_scale)),
-        performance);
+    result.ranking =
+        RankSlot(image, slot, result.active, rarity, threshold, subpixel_threshold, detail::GridSearchRadius(grid_scale), performance);
 
     // Transfer 已在逐格入口测量；未知值也直接复用，不能把区域不足重新解释为空格。
     result.foreground_texture = transfer_foreground_texture;
@@ -472,7 +451,7 @@ CellEvaluation EvaluateCellTemplates(
                 rarity,
                 threshold,
                 subpixel_threshold,
-                std::max(1, cvRound(kGridSearchRadius * grid_scale)),
+                detail::GridSearchRadius(grid_scale),
                 performance);
             const std::optional<double> recovered_margin =
                 recovered.ranked.size() > 1
@@ -627,7 +606,7 @@ class IconRecognizer::Impl
 {
 public:
     explicit Impl(std::filesystem::path data_root)
-        : data_root_(std::move(data_root))
+        : data_root_(detail::NormalizeDataRoot(data_root))
         , image_root_(data_root_.parent_path().parent_path() / "resource" / "image" / "IconRecognition")
         , catalog_(data_root_, image_root_)
     {
@@ -726,7 +705,7 @@ public:
             if (image.empty()) {
                 return Error(request.roi, request.grid_type, "invalid_image", "Input image is empty");
             }
-            ValidateThresholds(request.threshold, request.subpixel_threshold);
+            detail::ValidateThresholds(request.threshold, request.subpixel_threshold);
             const bool recheck_enabled = !request.candidates.item_ids.empty() && !request.candidates.item_recheck_filters.empty();
             if (recheck_enabled) {
                 detail::ValidateCandidateFilterList(request.candidates.item_recheck_filters, "item_recheck_filters");
@@ -1063,23 +1042,7 @@ public:
             if (request.deduplicate && !recheck_enabled) {
                 DeduplicateMatches(result.matches);
             }
-            if (request.order_by == ResultOrder::Natural) {
-                std::ranges::stable_sort(result.matches, [](const ItemMatch& left, const ItemMatch& right) {
-                    return std::tuple(
-                               left.row.value_or(left.cell_box.y),
-                               left.column.value_or(left.cell_box.x),
-                               left.cell_box.y,
-                               left.cell_box.x)
-                           < std::tuple(
-                               right.row.value_or(right.cell_box.y),
-                               right.column.value_or(right.cell_box.x),
-                               right.cell_box.y,
-                               right.cell_box.x);
-                });
-            }
-            if (request.reverse) {
-                std::ranges::reverse(result.matches);
-            }
+            ApplyResultOrder(result.matches, request.order_by, request.reverse);
             if (performance) {
                 performance->result_sort_ms += ElapsedMilliseconds(sort_started);
             }

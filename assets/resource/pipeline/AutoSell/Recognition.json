@@ -263,11 +263,12 @@
     "AutoSellFriendsPricesExpectedGoToHighlightRecognition": {
         "desc": "识别好友列表最高价行是否为当前选中高亮",
         "recognition": "ColorMatch",
+        // 区域只框名字前的黄色竖条那一列，不含头像，避免黄色头像被当成竖条而点偏
         "roi": "AutoSellFriendsPriceFirstTicketRecognition",
         "roi_offset": [
-            -260,
+            -250,
             -20,
-            20,
+            -12,
             30
         ],
         "lower": [

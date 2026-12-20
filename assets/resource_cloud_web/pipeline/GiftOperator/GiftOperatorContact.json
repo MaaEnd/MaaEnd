@@ -1,0 +1,48 @@
+{
+    "GiftOperatorCheckSelectedLabelColor": {
+        "recognition": {
+            "param": {
+                "lower": [
+                    25,
+                    180,
+                    180
+                ],
+                "upper": [
+                    35,
+                    255,
+                    255
+                ]
+            }
+        }
+    },
+    "GiftOperatorNotSelect": {
+        "recognition": {
+            "param": {
+                "lower": [
+                    [
+                        36,
+                        0,
+                        0
+                    ],
+                    [
+                        0,
+                        0,
+                        0
+                    ]
+                ],
+                "upper": [
+                    [
+                        179,
+                        255,
+                        255
+                    ],
+                    [
+                        24,
+                        255,
+                        255
+                    ]
+                ]
+            }
+        }
+    }
+}

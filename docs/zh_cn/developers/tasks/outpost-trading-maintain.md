@@ -1,21 +1,21 @@
 # 开发手册 - OutpostTrading 据点交易
 
 `OutpostTrading` 按用户配置的地区/据点自动完成据点交易。任务遵循「Pipeline 管流程，Go 管算法」：Pipeline（`assets/resource/pipeline/OutpostTrading*.json`）负责界面识别与点击；Go Service（`agent/go-service/outposttrading/`）负责选品策略、保留规则、干员规划与缓存。  
-该文档更新于 2026 年 11 月 23 日。
+该文档更新于 2026 年 12 月 9 日。
 
 ## 要点速览
 
 - **入口**：`assets/tasks/OutpostTrading.json` 的 `SellProduct` 任务 → Pipeline 入口 `OutpostTradingSchedule`（按星期门控）。task 名与全部 option 名是 MXU 配置 `config/mxu-MaaEnd.json` 的持久化键，刻意保留旧名 `SellProduct*`，只有目录/文件/节点名改为 `OutpostTrading`。
 - **职责边界**：Go 侧只有两个业务包——`goods/`（货品选品、保留、缺货、优先表）与 `operator/`（干员识别、派驻规划、缓存），两者互不依赖；顶层 `runtime.go` 组合两者输出据点计划提示。
-- **生成产物不要手改**：`assets/data/OutpostTrading/selection_data.json`、`assets/tasks/OutpostTrading.json`、`pipeline/OutpostTrading/{OperatorSession.json, Loop.json, {地区}/}`（Win32 与 ADB 两套）。一律改 `tools/pipeline-generate/OutpostTrading/` 下的模型/模板/投影后重新生成。
-- **状态分两类**：缺货集合、已尝试、已满足保留量都是**任务级会话状态**，不落盘，下次任务初始化时清空；唯一落盘的是 `debug/record/OutpostTradingCache.json`（按哈希 UID 隔离的干员快照 + 据点发展值状态）。
+- **生成产物不要手改**：`assets/data/OutpostTrading/selection_data.json`、`assets/tasks/OutpostTrading.json`、`pipeline/OutpostTrading/{OperatorSession.json, Loop.json, {地区}/}`。一律改 `tools/pipeline-generate/OutpostTrading/` 下的模型/模板/投影后重新生成；通用售卖及 ADB 坐标覆盖手工维护。
+- **状态分两类**：缺货集合、已尝试、已满足保留量都是**任务级会话状态**，不落盘，下次任务初始化时清空；唯一落盘的是 `debug/record/OutpostTradingCache.json`（按掩码 UID 隔离的干员快照 + 据点发展值状态）。
 
 ## 流程总览
 
 ```text
 OutpostTradingSchedule ──命中星期──> OutpostTradingMain
   └─ OutpostTradingEnterRegionalDevelopment   SceneManager 进地区建设
-  └─ OutpostTradingCaptureUid                 捕获哈希 UID（隔离账号缓存）
+  └─ OutpostTradingCaptureUid                 捕获掩码 UID（隔离账号缓存）
   └─ OutpostTradingPrepareSession             SubTask 顺序执行 5 段初始化（先重置后配置）：
   │    ├─ InitializeReserveSession → RegisterReserveRule1..6   重置并注册保留规则（空槽位 no-op）
   │    ├─ InitializeOperatorSession → RegisterLocation × 6     重置干员会话并注册启用据点
@@ -31,26 +31,31 @@ OutpostTradingSchedule ──命中星期──> OutpostTradingMain
   └─ [JumpBack] 按固定顺序逐个执行本地区据点 → 回到 OutpostTradingLoop
 
 每个据点（OutpostTrading{LocationId}Sell）
-  ├─ 绑定本据点锚点（ZeroMoneyHandler / CurrentGoodsReady / SelectPriorityItem / PriorityItemsExhausted
-  │    / CommitPriorityItem / MarkOutOfStock / BetterSliding；售前售后 OperatorTarget 由下方 SetOperatorAnchors 绑定）
+  ├─ 绑定 CurrentLocation（指向入口节点的 attach.location）
   ├─ 识别据点发展值是否已满 → ReportLocationPlan（输出本据点售卖计划）
-  ├─ SetOperatorAnchors → OutpostTradingSellMain
-  │    ├─ BeforeSellOperator → [Anchor]…Target   售前：切到计划售卖干员
+  ├─ OutpostTradingSellStart
+  │    ├─ SubTask：PrepareSellingOperatorLiaison   售前：切到计划售卖干员
   │    ├─ OutpostTradingSellLoop                 通用售卖循环（见下）
-  │    └─ AfterSellOperator → [Anchor]…Target    售后：按全局方案派驻生产干员
+  │    └─ OutpostTradingSellEnd
+  │         └─ SubTask：RestoreProductionOperatorLiaison   售后：按全局方案派驻生产干员
   └─ 返回地区节点继续下一个据点
 
 OutpostTradingSellLoop（不限次数，每轮先查调度券）
-  ├─ [Anchor]ZeroMoneyHandler     调度券不足 → OutpostTradingSellLoopEnd（进售后）
-  ├─ [Anchor]CurrentGoodsReady    当前货品符合当前选品规则 → adopt 沿用 → OutpostTradingAtSell
+  ├─ InsufficientStockBills     调度券不足 → 提示 → OutpostTradingSellEnd（进售后）
+  ├─ CurrentGoodsReady    当前货品符合当前选品规则 → adopt 沿用 → OutpostTradingBeforeFirstTrade
   └─ OutpostTradingChangeGoods    点「更换货品」→ ResetGoodsSelection → ChangeGoodsRelay
-       ├─ [Anchor]SelectPriorityItem → SelectNewGoodConfirm → [Anchor]CommitPriorityItem
-       │    → OutpostTradingAtSell：再查调度券 → 缺货则 [Anchor]MarkOutOfStock 记缺货
-       │      → 提示需选货则重换一次 → [Anchor]BetterSliding 应用保留规则 → 交易/跳过
-       └─ [Anchor]PriorityItemsExhausted → CloseGoodsAfterExhausted → SellLoopEnd
+       ├─ SelectPriorityItem → SelectNewGoodConfirm → CommitPriorityItem
+       │    → OutpostTradingBeforeFirstTrade：再查调度券 → 提示需选货则重换一次 → 库存为 0 则记缺货
+       │      → ApplyReserve 应用保留规则 → BetterSliding → 交易
+       │      → 成交后 OutpostTradingCloseTradeResult → OutpostTradingBeforeNextTrade 复查剩余库存：
+       │        0～999 则 OutpostTradingLowStockAfterTrade → MarkOutOfStock 记缺货，
+       │        否则继续 ApplyReserve → BetterSliding 卖同一货品
+       └─ PriorityItemsExhausted → CloseGoodsAfterExhausted → SellEnd
 ```
 
-整任务级终止：据点管理未解锁时 SceneManager 进不去，任务终止；超出据点可兑换调度券上限的弹窗由 `OutpostTradingAidQuotaExceededStop` 直接 StopTask，不自动确认。
+各据点入口通过 `OutpostTradingCurrentLocation` 锚点指向自身，`attach.location` 保存地点标识。通用干员选择、货品以及售卖计划节点只从当前任务的锚点和节点附加信息读取地点，不接受显式地点覆盖。全量干员扫描使用 `usage: "all"`，与当前据点无关；仅注册据点时显式传入地点。需要当前据点的操作在缺失锚点时返回失败，不猜测地点。
+
+整任务级终止：据点管理未解锁时 SceneManager 进不去，任务终止；超出据点可兑换调度券上限的弹窗由 `OutpostTradingStopOnSupportStockBillLimitExceeded` 直接 StopTask，不自动确认。
 
 > [!IMPORTANT]
 >
@@ -99,7 +104,9 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 
 ### 缺货
 
-换货或沿用后识别到当前物品库存不足（`OutpostTradingCheckLowStockText`：识别到的库存为 0～999 即视为不足）→ `[Anchor]MarkOutOfStock` 按据点当前物品（最后一次 `commit` / `adopt`）的 `item_id` 写入任务级缺货集合，后续据点选品直接跳过；不落盘，下次任务初始化时清空。
+首次选中或沿用（`OutpostTradingBeforeFirstTrade`）时通过 `OutpostTradingCheckZeroStockText` **仅将库存为 0 的货品判为缺货**；库存为 1～999 的货品仍可首次成交，避免跳过本来库存就少的货品。
+
+当前货品在本据点成交后且仍需继续售卖时，`OutpostTradingBeforeNextTrade` 通过 `OutpostTradingCheckLowStockText` 将剩余库存 0～999 判为不足，以免反复处理交易后立即生产的少量同类货品。两种缺货分支均通过 `OutpostTradingMarkOutOfStock` 将据点当前物品（最后一次 `commit` / `adopt`）的 `item_id` 写入任务级缺货集合，后续据点选品跳过；不落盘，下次任务初始化时清空。已达到保留数量的货品仍优先按保留规则处理，不标记为缺货。
 
 ## 自动选择干员规则（Go `operator/`）
 
@@ -128,7 +135,7 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 
 ### 干员缓存（`debug/record/OutpostTradingCache.json`）
 
-- 按 CaptureUID 的 16 位小写十六进制加盐哈希分账号隔离，未捕获时为 `unknown`；键不做二次规范化，避免碰撞串号。
+- 按 CaptureUID 的掩码标识分账号隔离，未捕获时为 `unknown`；键不做二次规范化，避免碰撞串号。
 - `operators` 是 `updated_at` + `ids` 的完整列表快照（字段缺失 = 尚未扫描；空数组 = 扫完但没有相关干员）；`locations` 保存各据点发展值是否已满。两者都用 `selection_data.json` 的稳定 ID，不存中文名，与客户端语言无关。
 - 无快照 → 先完整扫描再开始售卖；「强制刷新干员缓存」→ 本次任务首次进地区时重扫一次，后续地区复用。据点内局部滚动扫描不覆盖快照。
 - 售前识别到已知干员却不在快照 → 快照失效并完整重扫一次（一次任务最多触发一次）。
@@ -148,7 +155,7 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 
 | 维护入口 | 生成产物 |
 | ------------------------------- | --------------------------------------------------------------- |
-| `pipeline(-adb)-template.jsonc` | `pipeline/OutpostTrading/{Region}/{Location}.json`（Win/ADB 两套） |
+| `pipeline-template.jsonc` | `pipeline/OutpostTrading/{Region}/{Location}.json`（地点专用入口） |
 | `sell-template.jsonc` | `pipeline/OutpostTrading/{Region}/OutpostTrading{Region}.json` |
 | `loop-template.jsonc` | `pipeline/OutpostTrading/Loop.json` |
 | `session-template.jsonc` | `pipeline/OutpostTrading/OperatorSession.json` |
@@ -159,10 +166,10 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 手工维护（生成器不碰）：
 
 - `pipeline/OutpostTrading.json`：任务入口与初始化链；
-- `OutpostTrading/SellCore.json`、`ChangeGoods.json`、`OutpostShared.json`：通用售卖循环、选货流程与据点界面识别；
-- `OutpostTrading/OperatorScan.json`、`Operator.json`：干员缓存扫描与联络干员界面识别；
+- `OutpostTrading/SellCore.json`、`OutpostShared.json`：通用售卖循环（含货品处理与选货界面操作）和据点界面识别（ADB 的坐标差异在 `resource_adb` 共用文件中覆盖）；
+- `OutpostTrading/OperatorFlow.json`、`OperatorScan.json`、`Operator.json`：共用售前售后切换、干员缓存扫描与联络干员界面识别；
 - `OutpostTrading/ReserveSession.json`：保留规则会话（`ConfigurePrioritySession` 也在此）；
-- `agent/go-service/outposttrading/` 全部 Go 代码：`goods/`（货品，含 `strategy/` 三个纯策略实现）、`operator/`（干员）、`internal/selectiondata/`（共享部署数据加载校验）、`internal/ocrmatch/`（共享 OCR 严格匹配）、`runtime.go`（`OutpostTradingLocationPlan` 组合提示）、`register.go`（聚合注册）。
+- `agent/go-service/outposttrading/` 全部 Go 代码：`goods/`（货品，含 `strategy/` 三个纯策略实现）、`operator/`（干员）、`internal/selectiondata/`（共享部署数据加载校验）、`internal/ocrmatch/`（共享 OCR 严格匹配）、`internal/location/`（从任务锚点解析当前据点）、`runtime.go`（`OutpostTradingLocationPlan` 组合提示）、`register.go`（聚合注册）。
 
 ```shell
 # 同步 zmdmap 精简游戏数据并完整重新生成
@@ -180,8 +187,8 @@ node tools/pipeline-generate/run-all.mjs OutpostTrading
 维护注意：
 
 - 新增货品通常只需同步 zmdmap 精简游戏数据；`sync-locales.mjs` 自动补齐五语言 `item.*` 键（中文名相同的复用旧键）。活动物品临时排除集中在 `selection-data.mjs`，原始数据移除后应清理并重新生成。
-- 新增据点后检查生成的地区 `next`、SceneManager 入口及 Win/ADB 两套产物。
-- 新增地区时先在两套资源包的 `OutpostTrading/` 下手动创建地区子目录再运行生成（生成器只创建 `outputDir`）。
+- 新增据点后检查生成的地区 `next`、SceneManager 入口及当前据点锚点。
+- 新增地区时先在基础资源包的 `OutpostTrading/` 下手动创建地区子目录再运行生成（生成器只创建 `outputDir`）；共用 ADB 坐标无需按地点复制。
 - 保留规则的物品 case 通过 `attach` 提供 `item_id`，数量 input 通过 `custom_action_param.quantity` 提供整数值。
 
 提交前检查：

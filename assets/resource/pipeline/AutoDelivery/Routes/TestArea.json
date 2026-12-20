@@ -291,6 +291,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "zip": false,
             "heading_source": "camera"
         },
@@ -351,6 +352,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "zip": true,
             "heading_source": "camera"
         },
@@ -412,6 +414,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "heading_source": "camera"
         },
         "post_delay": 0,
@@ -470,6 +473,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "zip": false,
             "heading_source": "camera"
         },
@@ -529,6 +533,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "zip": true,
             "heading_source": "camera"
         },
@@ -589,6 +594,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "heading_source": "camera"
         },
         "post_delay": 0,
@@ -647,6 +653,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "zip": false,
             "heading_source": "camera"
         },
@@ -706,6 +713,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "zip": true,
             "heading_source": "camera"
         },
@@ -766,6 +774,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "heading_source": "camera"
         },
         "post_delay": 0,

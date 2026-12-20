@@ -91,7 +91,9 @@ func (a *CharacterControllerRelativeMoveAction) Run(ctx *maa.Context, arg *maa.C
 		dy = arg.Box.Y() - params.Begin[1]
 	}
 
-	ctx.GetTasker().GetController().PostRelativeMove(int32(dx), int32(dy)).Wait()
+	if job, err := ctx.GetTasker().GetController().PostRelativeMove(int32(dx), int32(dy)); err == nil {
+		job.Wait()
+	}
 	return true
 }
 

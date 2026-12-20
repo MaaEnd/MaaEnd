@@ -18,11 +18,46 @@
                 "PlayCover"
             ],
             "option": [
-                "ZiplineImportClearLogin"
+                "ZiplineImportRegion",
+                "ZiplineImportClearLogin",
+                "ZiplineImportExportMobile"
             ]
         }
     ],
     "option": {
+        "ZiplineImportRegion": {
+            "type": "select",
+            "label": "$option.ZiplineImportRegion.label",
+            "cases": [
+                {
+                    "name": "Auto",
+                    "label": "$option.ZiplineImportRegion.cases.Auto.label"
+                },
+                {
+                    "name": "CN",
+                    "label": "$option.ZiplineImportRegion.cases.CN.label",
+                    "pipeline_override": {
+                        "ZiplineImportMain": {
+                            "attach": {
+                                "region": "CN"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Global",
+                    "label": "$option.ZiplineImportRegion.cases.Global.label",
+                    "pipeline_override": {
+                        "ZiplineImportMain": {
+                            "attach": {
+                                "region": "Global"
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "Auto"
+        },
         "ZiplineImportClearLogin": {
             "type": "switch",
             "controller": [
@@ -40,6 +75,24 @@
                             "attach": {
                                 "clear_login": true
                             }
+                        }
+                    }
+                },
+                {
+                    "name": "No"
+                }
+            ],
+            "default_case": "No"
+        },
+        "ZiplineImportExportMobile": {
+            "type": "switch",
+            "label": "$option.ZiplineImportExportMobile.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "ZiplineMobileGuide": {
+                            "enabled": true
                         }
                     }
                 },

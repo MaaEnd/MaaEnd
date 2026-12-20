@@ -1,0 +1,108 @@
+{
+    "AutoCollectStockPanelEmpty": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    1120,
+                    208,
+                    88,
+                    32
+                ]
+            }
+        }
+    },
+    "AutoCollectStockPanelRareCollectArea": {
+        "recognition": {
+            "param": {
+                "roi": [
+                    860,
+                    58,
+                    50,
+                    42
+                ]
+            }
+        },
+        "pre_wait_freezes": {
+            "time": 300,
+            "target": [
+                860,
+                58,
+                348,
+                182
+            ],
+            "rate_limit": 0
+        }
+    },
+    "AutoCollectStockPanelRareMineralArea": {
+        "recognition": {
+            "param": {
+                "roi": [
+                    860,
+                    58,
+                    50,
+                    42
+                ]
+            }
+        },
+        "pre_wait_freezes": {
+            "time": 300,
+            "target": [
+                860,
+                58,
+                348,
+                182
+            ],
+            "rate_limit": 0
+        }
+    },
+    "AutoCollectStockPanelRareCollectListEntry": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    955,
+                    300,
+                    65,
+                    360
+                ]
+            }
+        }
+    },
+    "AutoCollectStockPanelRareMineralListEntry": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    955,
+                    300,
+                    65,
+                    360
+                ]
+            }
+        }
+    },
+    // 触屏端详情面板按右上角放大约 1.27 倍，等待区域取面板标题到底部按钮之上
+    "AutoCollectStockPanelGone": {
+        "pre_wait_freezes": {
+            "time": 300,
+            "target": [
+                848,
+                57,
+                412,
+                553
+            ]
+        }
+    },
+    "AutoCollectStockPanelClose": {
+        "post_wait_freezes": {
+            "time": 300,
+            "target": [
+                848,
+                57,
+                412,
+                553
+            ]
+        }
+    }
+}

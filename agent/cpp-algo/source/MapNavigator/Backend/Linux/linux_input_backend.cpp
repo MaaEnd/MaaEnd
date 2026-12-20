@@ -18,10 +18,10 @@ constexpr int32_t kVkShift = 0x10;
 
 } // namespace
 
-InputBackend OpenLinuxInputBackend(MaaController* ctrl, std::string controller_type)
+InputBackend OpenLinuxInputBackend(MaaController* ctrl, std::string controller_type, const desktop::DesktopKeyCodes& key_codes)
 {
     LogInfo << "MapNavigator input backend selected." << VAR(controller_type) << " backend=linux";
-    InputBackend backend = desktop::MakeDesktopInputBackend(BackendKind::Linux, ctrl, std::move(controller_type), "linux");
+    InputBackend backend = desktop::MakeDesktopInputBackend(BackendKind::Linux, ctrl, std::move(controller_type), key_codes);
     desktop::EnableDesktopBackgroundInput(&backend);
     return backend;
 }

@@ -11,7 +11,9 @@
 #include <MaaUtils/Logger.h>
 
 #include "../Backend/backend.h"
+#include "../boat/boat_action.h"
 #include "../control/motion_controller.h"
+#include "../lifter/lifter_action.h"
 #include "../navi_config.h"
 #include "../navi_time.h"
 #include "../semantic/async_prompt_action.h"
@@ -25,6 +27,7 @@
 #include "../zipline/zipline_action.h"
 #include "internal.h"
 #include "localization.h"
+#include "replan.h"
 
 namespace mapnavigator
 {
@@ -93,7 +96,7 @@ void start_device_probe(Navigator* nav)
 // 返回扫描器这一拍是否在为这个滑索点工作
 bool sync_zipline_mount_scanner(Navigator* nav, const Waypoint& waypoint)
 {
-    if (waypoint.action != ActionType::ZIPLINE) {
+    if (!waypoint.zipline_hop) {
         nav->zipline_mount_scanner.reset();
         return false;
     }
@@ -129,6 +132,8 @@ void complete_waypoint_after_prompt_trigger(Navigator* nav)
 
     const ActionType action = CurrentWaypoint(*nav->session).action;
     const std::optional<RopeRideInfo> rope_ride = CurrentWaypoint(*nav->session).rope_ride;
+    const std::optional<BoatRideInfo> boat_ride = CurrentWaypoint(*nav->session).boat_ride;
+    const std::optional<LifterRideInfo> lifter_ride = CurrentWaypoint(*nav->session).lifter_ride;
     const std::optional<size_t> consumed_absolute_node_idx = CurrentAbsoluteNodeIndex(*nav->session);
     NoteCanonicalFinalGoalConsumed(nav->session, consumed_absolute_node_idx, *nav->position, "async_prompt_completed");
     if (MayOpenUi(action)) {
@@ -142,6 +147,17 @@ void complete_waypoint_after_prompt_trigger(Navigator* nav)
     }
     if (rope_ride) {
         semantic_nodes::StartRopeRide(nav, *rope_ride);
+        return;
+    }
+    if (boat_ride) {
+        boat_action::StartBoatRide(nav, *boat_ride);
+        return;
+    }
+    if (lifter_ride) {
+        const semantic_nodes::Result started = lifter_action::StartLifterRide(nav, *lifter_ride, std::chrono::steady_clock::now());
+        if (started.lifter_unavailable != 0) {
+            AbandonLifter(nav, started.lifter_unavailable);
+        }
         return;
     }
     semantic_nodes::SelectPhaseOrFinishRoute(nav, "async_prompt_completed");
@@ -227,7 +243,7 @@ TickStep HandlePrompts(Navigator* nav, const NavigateTick& tick)
         }
     }
 
-    if (waypoint.action == ActionType::ZIPLINE && !IsZiplineMounted(nav->runtime_state) && waypoint.zipline_hop) {
+    if (waypoint.zipline_hop && !IsZiplineMounted(nav->runtime_state)) {
         FollowMountTower(&nav->runtime_state.zipline_approach, waypoint.zipline_hop->mount);
         if (waypoint.zipline_hop->mount_spots.size() > 1 && route.waypoint_distance <= kZiplineWalkEnterBandWu
             && HardStalledMs(*nav->session, tick.now) >= kZiplineMountSpotStallMs) {
@@ -253,6 +269,8 @@ void StartScanners(Navigator* nav)
         .interact = &nav->interact_prompt,
         .device = &nav->device_recovery,
         .zipline_mount = &nav->zipline_mount_scanner,
+        .boat_board = &nav->boat_board_scanner,
+        .lifter_prompt = &nav->lifter_prompt_scanner,
     };
 }
 
@@ -263,6 +281,8 @@ void StopScanners(Navigator* nav)
     StopPromptAction(&nav->interact_prompt);
     StopDeviceRecovery(&nav->device_recovery);
     nav->zipline_mount_scanner.reset();
+    nav->boat_board_scanner.reset();
+    nav->lifter_prompt_scanner.reset();
 }
 
 void PreWarmPrompts(Navigator* nav)
@@ -285,7 +305,7 @@ PromptDistance NearestPromptDistance(const Navigator& nav)
     const std::vector<Waypoint>& path = nav.session->current_path;
     for (size_t index = nav.session->current_node_idx; index < path.size(); ++index) {
         const Waypoint& waypoint = path[index];
-        const bool is_zipline = waypoint.action == ActionType::ZIPLINE;
+        const bool is_zipline = waypoint.zipline_hop.has_value();
         if (!waypoint.has_position || (waypoint.action != ActionType::DIG && !is_zipline)
             || (is_zipline && IsZiplineMounted(nav.runtime_state))) {
             continue;

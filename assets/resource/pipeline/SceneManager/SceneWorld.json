@@ -68,7 +68,8 @@
         ],
         "template": "RealTimeTask/AutoSkipEsc.png",
         "threshold": 0.7,
-        "action": "Click",
+        "action": "Custom",
+        "custom_action": "AutoSwipeClickAction",
         "post_delay": 1000, // 在送礼界面会到其他地方，没有Confirm就交给上一层继续处理
         "next": [
             "__ScenePrivateWorldStorySkipConfirm",
@@ -133,6 +134,19 @@
         "action": {
             "type": "Click"
         },
+        "post_delay": 0,
+        "next": [
+            "__ScenePrivateWorldSpaceExitConfirmSuccess"
+        ]
+    },
+    "__ScenePrivateWorldSpaceExitConfirmSuccess": {
+        "desc": "确认左上角撤离按钮已消失",
+        "recognition": "And",
+        "all_of": [
+            "__ScenePrivateWorldSpaceExit"
+        ],
+        "inverse": true,
+        "pre_delay": 0,
         "post_delay": 0
     },
     "__ScenePrivateAnyEnterWorldSuccess": {
@@ -299,7 +313,7 @@
         ]
     },
     "__ScenePrivateWorldAnyEnterFactory": {
-        "desc": "在任意大世界界面，进入工厂模式",
+        "desc": "左上角没有可用的工厂图标时，传送到四号谷地-枢纽区",
         "recognition": {
             "type": "TemplateMatch",
             "param": {
@@ -330,5 +344,166 @@
         ],
         "pre_delay": 0,
         "post_delay": 0
+    },
+    "__ScenePrivateWorldFactoryActiveEnterExplore": {
+        "desc": "在大世界工厂模式，切换到探索模式",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    {
+                        "recognition": {
+                            "type": "TemplateMatch",
+                            "param": {
+                                "roi": [
+                                    0,
+                                    0,
+                                    60,
+                                    60
+                                ],
+                                "template": [
+                                    "SceneManager/WorldFactoryActive.png"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "recognition": {
+                            "type": "TemplateMatch",
+                            "param": {
+                                "roi": [
+                                    -200,
+                                    0,
+                                    200,
+                                    200
+                                ],
+                                "template": [
+                                    "SceneManager/WorldMenu.png"
+                                ],
+                                "green_mask": true
+                            }
+                        }
+                    }
+                ],
+                "box_index": 0
+            }
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "RepeatUntilFoundAction",
+                "custom_action_param": {
+                    "custom_action": "AutoAltClickAction",
+                    "wait_nodes": [
+                        "__ScenePrivateAnyEnterWorldExploreSuccess"
+                    ]
+                }
+            }
+        },
+        "next": [
+            "__ScenePrivateAnyEnterWorldExploreSuccess"
+        ]
+    },
+    "__ScenePrivateAnyEnterWorldExploreSuccess": {
+        "desc": "从任意界面进入大世界探索模式成功",
+        "recognition": "And",
+        "all_of": [
+            "InWorld",
+            {
+                "recognition": "TemplateMatch",
+                "roi": [
+                    0,
+                    0,
+                    60,
+                    60
+                ],
+                "template": [
+                    "SceneManager/WorldFactoryNotActive.png"
+                ]
+            }
+        ],
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "__ScenePrivateWorldFactoryDisableEnterExplore": {
+        "desc": "在大世界工厂模式不可用，例如战斗状态，进入探索模式",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    {
+                        "recognition": {
+                            "type": "TemplateMatch",
+                            "param": {
+                                "roi": [
+                                    0,
+                                    0,
+                                    60,
+                                    60
+                                ],
+                                "template": [
+                                    "SceneManager/WorldFactoryDisable.png"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "recognition": {
+                            "type": "TemplateMatch",
+                            "param": {
+                                "roi": [
+                                    -200,
+                                    0,
+                                    200,
+                                    200
+                                ],
+                                "template": [
+                                    "SceneManager/WorldMenu.png"
+                                ],
+                                "green_mask": true
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateAnyEnterWorldExploreSuccess",
+            "__ScenePrivateWorldFactoryActiveEnterExplore",
+            "[JumpBack]__ScenePrivateWorldAnyEnterFactory"
+        ]
+    },
+    "__ScenePrivateWorldDijiangEnterExplore": {
+        "desc": "在大世界帝江号，进入探索模式",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InDijiangWorld",
+                    {
+                        "recognition": {
+                            "type": "TemplateMatch",
+                            "param": {
+                                "roi": [
+                                    -200,
+                                    0,
+                                    200,
+                                    200
+                                ],
+                                "template": [
+                                    "SceneManager/WorldMenu.png"
+                                ],
+                                "green_mask": true
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateAnyEnterWorldExploreSuccess",
+            "__ScenePrivateWorldFactoryActiveEnterExplore",
+            "[JumpBack]__ScenePrivateWorldAnyEnterFactory"
+        ]
     }
 }

@@ -1,0 +1,88 @@
+{
+    "AutoCollectWulingLoquaciousShroom2Start": {
+        "enabled": false,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldWulingOldDamConstructionFloorInteriors"
+            ]
+        },
+        "next": [
+            "AutoCollectWulingLoquaciousShroom2AssertLocation"
+        ],
+        "focus": {
+            "Node.Recognition.Succeeded": "$task.AutoCollect.route.WulingLoquaciousShroom2.label"
+        }
+    },
+    "AutoCollectWulingLoquaciousShroom2End": {
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "AutoCollectWulingLoquaciousShroom2AssertLocation": {
+        "desc": "传送到采集点",
+        "recognition": "Custom",
+        "custom_recognition": "MapLocateAssertLocation",
+        "custom_recognition_param": {
+            "zone_id": "Wuling_Base",
+            "target": [
+                405.5,
+                2713.47,
+                20.0,
+                20.0
+            ]
+        },
+        "action": "DoNothing",
+        "next": [
+            "AutoCollectWulingLoquaciousShroom2Goto"
+        ]
+    },
+    "AutoCollectWulingLoquaciousShroom2Goto": {
+        "desc": "前往采集点",
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "MapNavigateAction",
+                "custom_action_param": {
+                    "path": [
+                        {
+                            "action": "ZONE",
+                            "zone_id": "Wuling_Base"
+                        },
+                        {
+                            "action": "NAVMESH",
+                            "target": [
+                                417.69,
+                                2716.08
+                            ],
+                            "target_deck_y": 205.28
+                        },
+                        [
+                            417.69,
+                            2716.08,
+                            "COLLECT",
+                            true
+                        ],
+                        [
+                            415.79,
+                            2715.2,
+                            "COLLECT",
+                            true
+                        ]
+                    ]
+                }
+            }
+        },
+        "next": [
+            "AutoCollectWulingLoquaciousShroom2End"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    }
+}

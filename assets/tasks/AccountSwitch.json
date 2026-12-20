@@ -11,6 +11,9 @@
             "controller": [
                 // TODO: CloudWeb 尚未实机验证，验证通过后取消注释
                 // "CloudWeb",
+                // TODO: CloudADB 尚未实机验证，验证通过后取消注释
+                // "CloudADB",
+                "ADB",
                 "Win32-Front"
             ],
             "option": [

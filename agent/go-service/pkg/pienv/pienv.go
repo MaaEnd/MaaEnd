@@ -235,6 +235,11 @@ func ControllerName() string {
 	return ""
 }
 
+// IsCloudWebController reports whether the current PI controller is CloudWeb (cloud shell).
+func IsCloudWebController() bool {
+	return ControllerName() == "CloudWeb"
+}
+
 /* ******** Controller Kind ******** */
 
 // Normalized controller kinds. Both the raw type injected by the Client

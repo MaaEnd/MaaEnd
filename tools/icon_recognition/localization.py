@@ -1,4 +1,4 @@
-"""把 catalog item ID 同步到 MaaEnd 各语言 locale 文件。
+"""把物品和角色名称同步到 MaaEnd 各语言 locale 文件。
 
 名字直接取自 zmdmap 数据与 ``fixed_items.json`` 里的 ``names``（多语言），不再查 ``lang_*.json`` 的
 哈希表。
@@ -24,6 +24,7 @@ LOCALE_MAP = {
     "ko_kr": ("KR", "ko-KR"),
 }
 ICON_NAME_PREFIX = "iconRecognition.name."
+CHARACTER_NAME_PREFIX = "iconRecognition.character.name."
 
 
 def _name(
@@ -44,6 +45,8 @@ def build_locale_values(
     catalog: Mapping[str, Any],
     source: Mapping[str, Any],
     language: str,
+    *,
+    prefix: str = ICON_NAME_PREFIX,
 ) -> dict[str, str]:
     by_icon = {
         payload.get("iconId"): payload
@@ -64,7 +67,7 @@ def build_locale_values(
             fluid_name = _name(fluid, fluid_icon, language, fluid_icon)
             container_name = localized.split("(", 1)[0]
             localized = f"{container_name}({fluid_name})"
-        values[f"iconRecognition.name.{item_id}"] = localized
+        values[f"{prefix}{item_id}"] = localized
     return values
 
 
@@ -73,44 +76,34 @@ def update_interface_locale(
     values: Mapping[str, str],
     *,
     remove_stale: bool = True,
+    prefix: str = ICON_NAME_PREFIX,
 ) -> None:
+    if any(not key.startswith(prefix) for key in values):
+        raise ValueError(f"名称键必须以 {prefix} 开头")
     target = Path(path)
     interface = json5.loads(target.read_text(encoding="utf-8"))
     if not isinstance(interface, dict):
         raise ValueError(f"locale must be an object: {target}")
 
-    existing_keys = [key for key in interface if key.startswith(ICON_NAME_PREFIX)]
-    retained_keys = (
-        [key for key in existing_keys if key in values]
-        if remove_stale
-        else existing_keys
-    )
-    retained_set = set(retained_keys)
-    item_keys = retained_keys + sorted(key for key in values if key not in retained_set)
+    # 物品和角色可以同 ID，只在当前命名空间内清理旧键，保留已有顺序。
+    existing_keys = [key for key in interface if key.startswith(prefix)]
+    group = {key: interface[key] for key in existing_keys if not remove_stale or key in values}
+    group.update(sorted(values.items()))
 
-    # 以首个既有物品键为锚集中重建分组，避免新增键散落到文件末尾。
+    # 已有分组原地更新，首次生成时按前缀顺序插入。
+    anchor = existing_keys[0] if existing_keys else next((key for key in interface if key > prefix), None)
     updated: dict[str, Any] = {}
-    item_group_written = False
     for key, value in interface.items():
-        if key.startswith(ICON_NAME_PREFIX):
-            if item_group_written:
-                continue
-            for item_key in item_keys:
-                updated[item_key] = (
-                    values[item_key]
-                    if item_key in values
-                    else interface[item_key]
-                )
-            item_group_written = True
-            continue
-        updated[key] = value
-    if not item_group_written:
-        for item_key in item_keys:
-            updated[item_key] = values[item_key]
+        if key == anchor:
+            updated.update(group)
+        if not key.startswith(prefix):
+            updated[key] = value
+    if anchor is None:
+        updated.update(group)
 
     if updated == interface:
         return
-    target.write_text(json.dumps(updated, ensure_ascii=False, indent=4) + "\n", encoding="utf-8")
+    target.write_text(json.dumps(updated, ensure_ascii=False, indent=4) + "\n", encoding="utf-8", newline="\n")
 
 
 def load_json_object(path: str | Path) -> dict[str, Any]:

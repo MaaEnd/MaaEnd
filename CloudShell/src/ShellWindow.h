@@ -26,6 +26,7 @@ struct ShellOptions
     std::vector<std::wstring> extra_scripts;
     bool devtools = false;
     int debug_port = 0;
+    bool hide_floating_ball = false;
 };
 
 // 所有逻辑都在主线程上运行：窗口消息、WebView2 回调与前台事件共用一个消息循环
@@ -33,6 +34,8 @@ class ShellWindow
 {
 public:
     static constexpr const wchar_t* kWindowClassName = L"MaaEnd.CloudShell";
+    // pretask 在外壳已运行时通过该消息实时同步隐藏悬浮球开关（wParam != 0 开启）
+    static constexpr UINT kMsgSetHideFloatingBall = WM_APP + 1;
 
     explicit ShellWindow(ShellOptions options);
     ~ShellWindow();

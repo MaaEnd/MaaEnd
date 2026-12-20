@@ -1,7 +1,5 @@
 #include "zipline_preference.h"
 
-#include <algorithm>
-#include <cctype>
 #include <string>
 
 #include <MaaFramework/MaaAPI.h>
@@ -10,6 +8,7 @@
 
 #include "../../Common/notice.h"
 #include "../../Zipline/ZiplineStore.h"
+#include "../../Zipline/account_identity.h"
 #include "../sensing/pipeline_node_reader.h"
 #include "zipline_leg_planner.h"
 
@@ -23,7 +22,6 @@ namespace
 constexpr const char* kPreferenceNode = "MapNavigatorZiplinePreference";
 constexpr const char* kAccountIdentityNode = "CurrentAccountIdentity";
 constexpr const char* kCaptureUidNode = "MapNavigatorZiplineCaptureUid";
-constexpr size_t kAccountIdLength = 16;
 
 bool read_preference(MaaContext* context, bool requested)
 {
@@ -50,9 +48,7 @@ std::string read_account_identity(MaaContext* context)
         return {};
     }
     const std::string account_id = node->at("attach").as_object().get("account_id", std::string {});
-    const bool valid = account_id.size() == kAccountIdLength
-                       && std::all_of(account_id.begin(), account_id.end(), [](unsigned char ch) { return std::isxdigit(ch) != 0; });
-    if (!account_id.empty() && !valid) {
+    if (!account_id.empty() && !zipline::IsValidAccountId(account_id)) {
         LogWarn << "ZiplineAccount: identity has invalid format" << VAR(account_id.size());
         return {};
     }
@@ -96,20 +92,20 @@ size_t ClaimLegacyZiplineRecords(const std::string& account_id)
     return store.claimLegacyRecords(account_id, path);
 }
 
-void NoticeClaimedLegacyZiplineRecords(MaaContext* context, size_t claimed)
-{
-    if (context == nullptr || claimed == 0) {
-        return;
-    }
-
-    LogInfo << "ZiplineAccount: claimed legacy zipline records for the current account" << VAR(claimed);
-    common::notice::Publish(context, common::notice::Text("zipline.legacy_claimed", { static_cast<int64_t>(claimed) }));
-}
-
 void NoticeZiplineOutcome(ZiplineNoticeLatch* latch, MaaContext* context, const ZiplineOutcome& outcome)
 {
     if (context == nullptr) {
         return;
+    }
+
+    if (outcome.outdated_data) {
+        if (!latch->told_outdated.exchange(true)) {
+            LogWarn << "Zipline records of this map were imported before the center-position change; ask for a re-import.";
+            common::notice::Publish(context, common::notice::Text("zipline.outdated_data"));
+        }
+    }
+    else if (outcome.used) {
+        latch->told_outdated.store(false);
     }
 
     if (outcome.used) {

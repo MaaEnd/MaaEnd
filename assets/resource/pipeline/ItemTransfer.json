@@ -1133,7 +1133,7 @@
             837,
             350
         ],
-        "dy": -180,
+        "dy": -120, // 丢弃模式下背包第四行会被挡住一半，背包查找只识别前三行，每页最多滚两行才不会漏行
         "anchor": {
             "MouseMoveResetAnchor": "MouseMoveReset"
         },

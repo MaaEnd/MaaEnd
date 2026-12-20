@@ -9,8 +9,6 @@ import (
 	"os"
 	"path/filepath"
 	"time"
-
-	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/fsutil"
 )
 
 // ziplineMark 是 Ziplines.json 里一条滑索记录。字段与 cpp-algo ZiplineStore 完全一致
@@ -27,7 +25,7 @@ type ziplineMark struct {
 // ziplineMapRecord 是一张森空岛地图在某个账号下的全部滑索，按 (account_id, map_id) 整张替换，
 // 不做逐条合并。
 //
-// account_id 是网页 roleId 经 captureuid 同款加盐哈希得到的伪匿名标识；空值表示旧版本遗留记录。
+// account_id 是网页 roleId 经 captureuid 同款掩码得到的账号标识；空值表示旧版本遗留记录。
 // 遗留记录不能自动归入当前账号，否则换号后仍会静默使用错误坐标。
 type ziplineMapRecord struct {
 	AccountID string        `json:"account_id,omitempty"`
@@ -39,11 +37,6 @@ type ziplineMapRecord struct {
 type recordFile struct {
 	UpdatedAt string             `json:"updated_at"`
 	Maps      []ziplineMapRecord `json:"maps"`
-}
-
-// defaultRecordPath anchors the record under the shared user data directory.
-func defaultRecordPath() string {
-	return fsutil.UserDataPath("debug", "record", "Ziplines.json")
 }
 
 // load 读取现有记录。文件不存在或为空返回空库且无错误；内容坏掉才返回错误（此时拒绝覆盖，

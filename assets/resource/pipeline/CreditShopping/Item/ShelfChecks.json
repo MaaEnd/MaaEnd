@@ -265,5 +265,35 @@
         ],
         "count": 30,
         "order_by": "Vertical"
+    },
+    "CreditShoppingPriority1UnaffordableCondition": {
+        "desc": "优先购买1目标物品在架且买不起。与 AutoGetCreditsBuyPriority1 判据相同，但不被「自动获取信用点」开关覆写，供买不起提示使用",
+        "recognition": "And",
+        "all_of": [
+            "CreditShoppingPriority1Item",
+            "CreditShoppingPriority1CanNotAfford",
+            "CreditShoppingPriority1DiscountCannotAfford"
+        ],
+        "box_index": 0
+    },
+    "CreditShoppingPriority2UnaffordableCondition": {
+        "desc": "优先购买2目标物品在架且买不起。与 AutoGetCreditsBuyPriority2 判据相同，但不被「自动获取信用点」开关覆写，供买不起提示使用",
+        "recognition": "And",
+        "all_of": [
+            "CreditShoppingPriority2Item",
+            "CreditShoppingPriority2CanNotAfford",
+            "CreditShoppingPriority2DiscountCannotAfford"
+        ],
+        "box_index": 0
+    },
+    "CreditShoppingPriority3UnaffordableCondition": {
+        "desc": "优先购买3目标物品在架且买不起。与 AutoGetCreditsBuyPriority3 判据相同，但不被「自动获取信用点」开关覆写，供买不起提示使用",
+        "recognition": "And",
+        "all_of": [
+            "CreditShoppingPriority3Item",
+            "CreditShoppingPriority3CanNotAfford",
+            "CreditShoppingPriority3DiscountCannotAfford"
+        ],
+        "box_index": 0
     }
 }

@@ -23,8 +23,8 @@ var _ maa.CustomActionRunner = &CaptureUidAction{}
 
 const accountIdentityNode = "CurrentAccountIdentity"
 
-// publishAccountIdentity 将当前账号的伪匿名标识写入 Resource 级通用状态节点，供独立的
-// cpp-algo 进程读取。原始 UID 仍只留在本进程内存中，跨进程传递的只有加盐哈希。
+// publishAccountIdentity 将当前账号的掩码标识写入 Resource 级通用状态节点，供独立的
+// cpp-algo 进程读取。原始 UID 仍只留在本进程内存中，跨进程传递的只有掩码。
 func publishAccountIdentity(ctx *maa.Context, accountID string) error {
 	if ctx == nil || ctx.GetTasker() == nil {
 		return fmt.Errorf("nil context or tasker")
@@ -58,7 +58,7 @@ func (a *CaptureUidAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool 
 	stayOnCurrentScreen := true
 	allowUnknown := true
 	clearCache := false
-	outputType := OutputTypeHashed
+	outputType := OutputTypeMasked
 
 	if arg != nil && arg.CustomActionParam != "" {
 		var params captureUidParam
@@ -105,7 +105,7 @@ func (a *CaptureUidAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool 
 
 	accountID := ""
 	if uid != "unknown" {
-		accountID = GetCachedUID(OutputTypeHashed)
+		accountID = GetCachedUID(OutputTypeMasked)
 	}
 	if err := publishAccountIdentity(ctx, accountID); err != nil {
 		log.Error().Err(err).Str("component", component).Msg("CaptureUid: failed to publish account identity")

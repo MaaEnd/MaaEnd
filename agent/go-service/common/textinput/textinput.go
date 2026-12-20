@@ -99,7 +99,7 @@ func (a *InputAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 
 	text := state.queue[0]
 	state.queue = state.queue[1:]
-	if job := controller.PostInputText(text).Wait(); job == nil || !job.Success() {
+	if job, err := controller.PostInputText(text); err != nil || !job.Wait().Success() {
 		log.Warn().
 			Str("component", componentName+".InputAction").
 			Msg("controller rejected text input, falling back to key-by-key input")
@@ -117,11 +117,15 @@ func (a *InputAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 			}
 			if upper {
 				// shift
-				controller.PostKeyDown(0x10).Wait()
+				if job, err := controller.PostKeyDown(0x10); err == nil {
+					job.Wait()
+				}
 			}
-			if job := controller.PostClickKey(int32(r)).Wait(); job == nil || !job.Success() {
+			if job, err := controller.PostClickKey(int32(r)); err != nil || !job.Wait().Success() {
 				if upper {
-					controller.PostKeyUp(0x10).Wait()
+					if job, err := controller.PostKeyUp(0x10); err == nil {
+						job.Wait()
+					}
 				}
 				log.Error().
 					Str("component", componentName+".InputAction").
@@ -129,7 +133,9 @@ func (a *InputAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 				return false
 			}
 			if upper {
-				controller.PostKeyUp(0x10).Wait()
+				if job, err := controller.PostKeyUp(0x10); err == nil {
+					job.Wait()
+				}
 			}
 		}
 	}

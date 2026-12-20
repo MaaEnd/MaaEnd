@@ -119,7 +119,9 @@ func retryResolveTargets(ctx *maa.Context, tasker *maa.Tasker, ctrl *maa.Control
 			return nil, err
 		}
 		time.Sleep(decideRetryInterval)
-		ctrl.PostScreencap().Wait()
+		if job, err := ctrl.PostScreencap(); err == nil {
+			job.Wait()
+		}
 		img, imgErr := ctrl.CacheImage()
 		if imgErr != nil || img == nil {
 			err = fmt.Errorf("screencap while retrying targets: %w", imgErr)

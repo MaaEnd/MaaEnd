@@ -22,6 +22,7 @@
 #include "bootstrap.h"
 #include "internal.h"
 #include "localization.h"
+#include "move_jump.h"
 #include "prompts.h"
 #include "recovery.h"
 #include "replan.h"
@@ -113,10 +114,10 @@ TickStep finish_navigate_tick(Navigator* nav, const NavigateTick& tick)
 {
     // 必须在冲刺判定之前
     const bool approaching_prompt = ApproachingPrompt(*nav);
-    if (approaching_prompt && SprintCancellable(*nav->motion_controller)) {
+    if ((approaching_prompt || MoveJumpDropsSprint(*nav)) && SprintCancellable(*nav->motion_controller)) {
         CancelSprint(nav->motion_controller);
     }
-    nav->motion_controller->sprint_suppressed = approaching_prompt;
+    nav->motion_controller->sprint_suppressed = approaching_prompt || MoveJumpSprintQuiet(*nav);
     UpdateAutoSprint(nav, tick);
 
     if (nav->param->arrival_timeout > 0 && tick.stalled_ms > nav->param->arrival_timeout) {
@@ -184,6 +185,10 @@ TickStep run_navigate_steps(Navigator* nav, NavigateTick* tick)
         return step;
     }
     tick->heading_error = SteerAlongCorridor(nav, *tick);
+    step = RunMoveJump(nav, *tick);
+    if (step != TickStep::Next) {
+        return step;
+    }
     return finish_navigate_tick(nav, *tick);
 }
 
@@ -231,6 +236,11 @@ CaptureParts CapturePartsOf(const Navigator& nav)
         .latency = &nav.process->latency,
         .normalize_param = nav.param->normalize_position_via_navmesh ? nav.param : nullptr,
     };
+}
+
+void MarkRecovered(Navigator* nav)
+{
+    nav->recovered = true;
 }
 
 bool RunNavigator(Navigator* nav)
@@ -299,10 +309,21 @@ bool TickPhase(Navigator* nav, NaviPhase phase)
     case NaviPhase::WaitZipline:
     case NaviPhase::WaitFind:
     case NaviPhase::WaitJumpPad:
-    case NaviPhase::WaitRope: {
+    case NaviPhase::WaitRope:
+    case NaviPhase::WaitBoat:
+    case NaviPhase::WaitLifter: {
         ResetStallCounters(&nav->runtime_state.flow);
         ForgetDeviceObservation(&nav->device_recovery);
         const semantic_nodes::Result semantic_result = semantic_nodes::TickWaitPhase(nav, phase);
+        if (semantic_result.boat_unavailable != 0) {
+            return AbandonBoat(nav, semantic_result.boat_unavailable);
+        }
+        if (semantic_result.lifter_unavailable != 0) {
+            return AbandonLifter(nav, semantic_result.lifter_unavailable);
+        }
+        if (semantic_result.jump_pad_unavailable != 0) {
+            return AbandonJumpPad(nav, semantic_result.jump_pad_unavailable);
+        }
         if (semantic_result.request_failure) {
             return FailNavigation(nav, semantic_result.failure_reason, semantic_result.failure_log_message, 0.0, 0.0, 0);
         }
