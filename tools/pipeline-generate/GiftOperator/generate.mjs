@@ -135,6 +135,8 @@ for (const [
         added++;
     }
 
+    const custom_recognition_param = entry.pipeline_override.GiftOperatorSelectSpecifiedOp.recognition.param.custom_recognition_param;
+
     //本区域为批量送礼自动化生成区域
     //涉及文件路径：assets\resource\pipeline\GiftOperator\
     //涉及文件和节点：
@@ -152,10 +154,7 @@ for (const [
                 type: "Custom",
                 param: {
                     custom_recognition: "CharacterRecognition",
-                    custom_recognition_param: {
-                        grid_type: "dijiang_selection",
-                        char_ids: [id],
-                    },
+                    custom_recognition_param,
                     roi: "GiftOperatorSelectGiftOp",
                     roi_offset: [
                         -48,
@@ -210,10 +209,7 @@ for (const [
                 type: "Custom",
                 param: {
                     custom_recognition: "CharacterRecognition",
-                    custom_recognition_param: {
-                        grid_type: "dijiang_selection",
-                        char_ids: [id],
-                    },
+                    custom_recognition_param,
                 },
             },
             pre_delay: 0,
@@ -277,12 +273,7 @@ for (const [
                         patch: {
                             GiftOperatorSelectSpecifiedOp: {
                                 recognition: {
-                                    param: {
-                                        custom_recognition_param: {
-                                            grid_type: "dijiang_selection",
-                                            char_ids: [id],
-                                        },
-                                    },
+                                    param: {custom_recognition_param}
                                 },
                             },
                             GiftOperatorName: entry.pipeline_override.GiftOperatorName,
