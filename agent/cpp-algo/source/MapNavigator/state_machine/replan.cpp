@@ -289,6 +289,7 @@ bool try_replan_remaining_authored_route(Navigator* nav, const char* reason)
 
     ReplaceRoute(nav->session, std::move(replanned), *nav->position, reason);
     RestartRouteTracking(&nav->runtime_state.route);
+    nav->runtime_state.prompt_approach = {};
     DropWedgeBaseline(&nav->runtime_state.offroute);
     MarkNavRunDirty(&nav->runtime_state);
     ClearDynamicReplanRequest(&nav->runtime_state);
