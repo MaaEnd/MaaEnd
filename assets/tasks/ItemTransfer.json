@@ -28306,20 +28306,6 @@
                                 "四號谷地",
                                 "Valley IV"
                             ]
-                        },
-                        "ItemTransferClickOriginReturn": {
-                            "expected": [
-                                "四号谷地",
-                                "四號谷地",
-                                "Valley IV"
-                            ]
-                        },
-                        "ItemTransferClickOriginReturnClicked": {
-                            "expected": [
-                                "四号谷地",
-                                "四號谷地",
-                                "Valley IV"
-                            ]
                         }
                     }
                 },
@@ -28337,18 +28323,6 @@
                             ]
                         },
                         "ItemTransferClickOriginClicked": {
-                            "expected": [
-                                "武陵",
-                                "Wuling"
-                            ]
-                        },
-                        "ItemTransferClickOriginReturn": {
-                            "expected": [
-                                "武陵",
-                                "Wuling"
-                            ]
-                        },
-                        "ItemTransferClickOriginReturnClicked": {
                             "expected": [
                                 "武陵",
                                 "Wuling"
@@ -28442,7 +28416,10 @@
                 {
                     "name": "No",
                     "pipeline_override": {
-                        "ItemTransferClickQuickStashReturn": {
+                        "ItemTransferClickQuickStashReturnForward": {
+                            "enabled": false
+                        },
+                        "ItemTransferClickQuickStashReturnReturn": {
                             "enabled": false
                         }
                     }

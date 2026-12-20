@@ -7,7 +7,7 @@
             "UseConsumablePrecheckStartSlot2",
             "UseConsumablePrecheckStartSlot3",
             "UseConsumablePrecheckStartSlot4",
-            "ItemTransferBagBottomReached",
+            "UseConsumableBagBottomReached",
             "[JumpBack]ItemTransferScrollDownwardBag",
             "ItemTransferStop"
         ]
@@ -123,12 +123,12 @@
                 "UseConsumableStockVerifyBagPage": {
                     "enabled": true
                 },
-                "ItemTransferBagTopReached": {
+                "UseConsumableBagTopReached": {
                     "next": [
                         "UseConsumableStockVerifyBagPage"
                     ]
                 },
-                "ItemTransferBagBottomReached": {
+                "UseConsumableBagBottomReached": {
                     "next": [
                         "UseConsumableStockWulingVerifyBagFinish"
                     ]
@@ -156,7 +156,7 @@
             }
         },
         "next": [
-            "ItemTransferResetBagScanBoundaries"
+            "UseConsumableResetBagScanBoundaries"
         ]
     },
     "UseConsumableStockWulingVerifyBagFinish": {
@@ -167,17 +167,17 @@
         "custom_action_param": {
             "allow_next": true,
             "patch": {
-                "ItemTransferBagTopReached": {
+                "UseConsumableBagTopReached": {
                     "next": [
-                        "ItemTransferBagScanFromTop"
+                        "UseConsumableBagScanFromTop"
                     ]
                 },
                 "UseConsumableStockVerifyBagPage": {
                     "enabled": false
                 },
-                "ItemTransferBagBottomReached": {
+                "UseConsumableBagBottomReached": {
                     "next": [
-                        "[Anchor]ItemTransferCurrentBagNotFound"
+                        "[Anchor]UseConsumableCurrentBagNotFound"
                     ]
                 }
             }
@@ -197,12 +197,12 @@
                 "UseConsumableStockVerifyBagPage": {
                     "enabled": true
                 },
-                "ItemTransferBagTopReached": {
+                "UseConsumableBagTopReached": {
                     "next": [
                         "UseConsumableStockVerifyBagPage"
                     ]
                 },
-                "ItemTransferBagBottomReached": {
+                "UseConsumableBagBottomReached": {
                     "next": [
                         "UseConsumableStockValleyIVVerifyBagFinish"
                     ]
@@ -230,7 +230,7 @@
             }
         },
         "next": [
-            "ItemTransferResetBagScanBoundaries"
+            "UseConsumableResetBagScanBoundaries"
         ]
     },
     "UseConsumableStockValleyIVVerifyBagFinish": {
@@ -241,17 +241,17 @@
         "custom_action_param": {
             "allow_next": true,
             "patch": {
-                "ItemTransferBagTopReached": {
+                "UseConsumableBagTopReached": {
                     "next": [
-                        "ItemTransferBagScanFromTop"
+                        "UseConsumableBagScanFromTop"
                     ]
                 },
                 "UseConsumableStockVerifyBagPage": {
                     "enabled": false
                 },
-                "ItemTransferBagBottomReached": {
+                "UseConsumableBagBottomReached": {
                     "next": [
-                        "[Anchor]ItemTransferCurrentBagNotFound"
+                        "[Anchor]UseConsumableCurrentBagNotFound"
                     ]
                 }
             }

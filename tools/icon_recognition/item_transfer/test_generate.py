@@ -57,7 +57,6 @@ class ItemTransferGeneratorTest(unittest.TestCase):
             "ItemTransferTransferReturnToBag",
             "ItemTransferTransferForwardToRepo",
             "ItemTransferTransferReturnToRepo",
-            "ItemTransferTransferToRepoReturn",
         )
 
         for node_name in ctrl_click_nodes:

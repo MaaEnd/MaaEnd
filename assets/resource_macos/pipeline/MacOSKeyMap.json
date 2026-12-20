@@ -218,14 +218,6 @@
             }
         }
     },
-    "ItemTransferClickEscOriginReturn": {
-        "action": {
-            "type": "ClickKey",
-            "param": {
-                "key": 53
-            }
-        }
-    },
     "MapNavigatorInteract": {
         "action": {
             "type": "ClickKey",

@@ -1,0 +1,199 @@
+{
+    "UseConsumableBagSearchCurrentPage": {
+        "next": [
+            "[Anchor]UseConsumableCurrentBagFind",
+            "UseConsumableResetBagScanBoundaries"
+        ]
+    },
+    "UseConsumableBagScanFromTop": {
+        "anchor": {
+            "MouseMoveResetAnchor": "MouseMoveReset"
+        },
+        "next": [
+            "[JumpBack][Anchor]MouseMoveResetAnchor",
+            "[Anchor]UseConsumableCurrentBagFind",
+            "UseConsumableBagBottomReached",
+            "[JumpBack]ItemTransferScrollDownwardBag",
+            "ItemTransferStop"
+        ]
+    },
+    "UseConsumableBagTopReached": {
+        "recognition": "Custom",
+        "custom_recognition": "ScrollbarCompleteRecognition",
+        "custom_recognition_param": {
+            "position_tolerance": 2
+        },
+        "roi": [
+            1119,
+            220,
+            5,
+            255
+        ],
+        "next": [
+            "UseConsumableBagScanFromTop"
+        ],
+        "attach": {
+            "ready": false
+        }
+    },
+    "UseConsumableBagBottomReached": {
+        "recognition": "Custom",
+        "custom_recognition": "ScrollbarCompleteRecognition",
+        "custom_recognition_param": {
+            "position_tolerance": 2
+        },
+        "roi": [
+            1119,
+            220,
+            5,
+            255
+        ],
+        "next": [
+            "[Anchor]UseConsumableCurrentBagNotFound"
+        ],
+        "attach": {
+            "ready": false
+        }
+    },
+    "UseConsumableResetBagScanBoundaries": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "PipelineOverride",
+        "custom_action_param": {
+            "patch": {
+                "UseConsumableBagTopReached": {
+                    "attach": {
+                        "ready": false
+                    }
+                },
+                "UseConsumableBagBottomReached": {
+                    "attach": {
+                        "ready": false
+                    }
+                }
+            }
+        },
+        "next": [
+            "UseConsumableResetBagScrollHitCount"
+        ]
+    },
+    "UseConsumableResetBagScrollHitCount": {
+        "desc": "每次完整扫描背包前清理上下滚动节点的命中计数",
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "ItemTransferScrollUpwardBag",
+                        "ItemTransferScrollDownwardBag"
+                    ],
+                    "strict": true
+                }
+            }
+        },
+        "next": [
+            "UseConsumableBagScrollToTop"
+        ]
+    },
+    "UseConsumableBagScrollToTop": {
+        "next": [
+            "UseConsumableBagTopReached",
+            "[JumpBack]ItemTransferScrollUpwardBag",
+            "ItemTransferStop"
+        ]
+    },
+    "UseConsumableRepoScanFromTop": {
+        "next": [
+            "UseConsumableRepoBottomReached",
+            "[JumpBack]ItemTransferScrollDownwardRepo",
+            "ItemTransferStop"
+        ]
+    },
+    "UseConsumableRepoTopReached": {
+        "recognition": "Custom",
+        "custom_recognition": "ScrollbarCompleteRecognition",
+        "custom_recognition_param": {
+            "position_tolerance": 2
+        },
+        "roi": [
+            713,
+            182,
+            24,
+            325
+        ],
+        "next": [
+            "UseConsumableRepoScanFromTop"
+        ],
+        "attach": {
+            "ready": false
+        }
+    },
+    "UseConsumableRepoBottomReached": {
+        "recognition": "Custom",
+        "custom_recognition": "ScrollbarCompleteRecognition",
+        "custom_recognition_param": {
+            "position_tolerance": 2
+        },
+        "roi": [
+            713,
+            216,
+            24,
+            262
+        ],
+        "next": [
+            "ItemTransferStop"
+        ],
+        "attach": {
+            "ready": false
+        }
+    },
+    "UseConsumableResetRepoScanBoundaries": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "PipelineOverride",
+        "custom_action_param": {
+            "patch": {
+                "UseConsumableRepoTopReached": {
+                    "attach": {
+                        "ready": false
+                    }
+                },
+                "UseConsumableRepoBottomReached": {
+                    "attach": {
+                        "ready": false
+                    }
+                }
+            }
+        },
+        "next": [
+            "UseConsumableResetRepoScrollHitCount"
+        ]
+    },
+    "UseConsumableResetRepoScrollHitCount": {
+        "desc": "每次完整扫描仓库前清理上下滚动节点的命中计数",
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "ItemTransferScrollUpwardRepo",
+                        "ItemTransferScrollDownwardRepo"
+                    ],
+                    "strict": true
+                }
+            }
+        },
+        "next": [
+            "UseConsumableRepoScrollToTop"
+        ]
+    },
+    "UseConsumableRepoScrollToTop": {
+        "next": [
+            "UseConsumableRepoTopReached",
+            "[JumpBack]ItemTransferScrollUpwardRepo",
+            "ItemTransferStop"
+        ]
+    }
+}

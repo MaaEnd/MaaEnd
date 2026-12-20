@@ -1,5 +1,6 @@
 {
     "ItemTransfer": {
+        "desc": "库存转移任务入口：在起点与终点仓库之间搬运所选物品",
         "recognition": "DirectHit",
         "next": [
             "ItemTransferSkipSameItem",
@@ -7,6 +8,7 @@
         ]
     },
     "ItemTransferSkipSameItem": {
+        "desc": "去程物品与返程物品相同时跳过任务",
         "enabled": false,
         "recognition": {
             "type": "Custom",
@@ -24,6 +26,7 @@
         }
     },
     "ItemTransferStart": {
+        "desc": "确认处于可开始转移的界面；必要时先进入帝江号大世界",
         "next": [
             "ItemTransferStartInDijiangBackpack",
             "ItemTransferStartOpenRepo",
@@ -100,6 +103,7 @@
         ]
     },
     "ItemTransferStartOpenRepoSuccess": {
+        "desc": "确认背包已打开，进入转移主流程",
         "recognition": "And",
         "all_of": [
             "InBackpack"
@@ -116,7 +120,7 @@
         ]
     },
     "ItemTransferInBackpack": {
-        "desc": "当前在背包界面，开始转移任务",
+        "desc": "当前在背包界面：按选项整理背包，然后清空仓库切换计数并出发",
         "recognition": "And",
         "all_of": [
             "InBackpack"
@@ -128,9 +132,6 @@
             "sub": [
                 "ItemTransferStashBackpackSubTask"
             ]
-        },
-        "anchor": {
-            "ItemTransferOriginArrivedNext": "ItemTransferOriginDispatch"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -147,17 +148,17 @@
                 "custom_action_param": {
                     "nodes": [
                         "ItemTransferSwitchRepoToOrigin",
-                        "ItemTransferSwitchRepoToDestination",
-                        "ItemTransferSwitchRepoToOriginReturn"
+                        "ItemTransferSwitchRepoToDestination"
                     ]
                 }
             }
         },
         "next": [
-            "ItemTransferSwitchRepoToOrigin"
+            "ItemTransferSwitchRepoToOriginForStart"
         ]
     },
     "ItemTransferStashBackpackSubTask": {
+        "desc": "开始转移前按选项执行整理背包子任务；未启用时直接结束子任务",
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0,
@@ -176,6 +177,7 @@
         ]
     },
     "ItemTransferRepoSwitchButton": {
+        "desc": "识别仓库切换按钮",
         "recognition": "OCR",
         "roi": [
             520,
@@ -193,6 +195,7 @@
         ]
     },
     "ItemTransferSwitchRepoToOrigin": {
+        "desc": "打开仓库切换并选择起点地区仓库（子任务入口：点击品牌后依次选地区、连接、关闭）",
         "max_hit": 3,
         "recognition": "And",
         "all_of": [
@@ -210,6 +213,7 @@
         ]
     },
     "ItemTransferClickOrigin": {
+        "desc": "选择起点地区仓库",
         "recognition": "OCR",
         "roi": [
             515,
@@ -228,6 +232,7 @@
         ]
     },
     "ItemTransferClickOriginClicked": {
+        "desc": "确认起点地区已选中；如有确认按钮先确认，否则已连接",
         "recognition": "OCR",
         "roi": [
             590,
@@ -242,6 +247,7 @@
         ]
     },
     "ItemTransferClickConfirmOrigin": {
+        "desc": "点击连接确认按钮，连接起点仓库",
         "recognition": "And",
         "all_of": [
             "YellowConfirmButtonType1"
@@ -256,6 +262,7 @@
         ]
     },
     "ItemTransferAtOrigin": {
+        "desc": "确认已连接到起点仓库",
         "recognition": "OCR",
         "roi": [
             970,
@@ -274,29 +281,254 @@
         ]
     },
     "ItemTransferClickEscOrigin": {
+        "desc": "关闭仓库切换界面（子任务出口：由调用方决定下一步）",
         "recognition": "And",
         "all_of": [
             "CloseButtonType1"
         ],
+        "action": "Click"
+    },
+    "ItemTransferSwitchRepoToDestination": {
+        "desc": "打开仓库切换并选择终点地区仓库（子任务入口：点击按钮后依次选地区、连接、关闭）",
+        "max_hit": 3,
+        "recognition": "And",
+        "all_of": [
+            "ItemTransferRepoSwitchButton"
+        ],
+        "box_index": 0,
         "action": "Click",
+        "post_wait_freezes": {
+            "time": 400,
+            "timeout": 3000
+        },
         "next": [
-            "[Anchor]ItemTransferOriginArrivedNext"
+            "ItemTransferClickDestination",
+            "ItemTransferSwitchRepoToDestination"
         ]
     },
-    "ItemTransferForwardGate": {
-        "recognition": "DirectHit",
+    "ItemTransferClickDestination": {
+        "desc": "选择终点地区仓库",
+        "recognition": "OCR",
+        "roi": [
+            515,
+            158,
+            481,
+            393
+        ],
+        "expected": "DESTINATION_REGION",
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 400,
+            "timeout": 3000
+        },
         "next": [
-            "[Anchor]ItemTransferForwardGateNext"
+            "ItemTransferClickDestinationClicked"
         ]
     },
-    "ItemTransferReturnGate": {
-        "enabled": false,
-        "recognition": "DirectHit",
+    "ItemTransferClickDestinationClicked": {
+        "desc": "确认终点地区已选中；如有确认按钮先确认，否则已连接",
+        "recognition": "OCR",
+        "roi": [
+            596,
+            346,
+            213,
+            23
+        ],
+        "expected": "DESTINATION_REGION",
         "next": [
-            "[Anchor]ItemTransferReturnGateNext"
+            "ItemTransferClickConfirmDestination",
+            "ItemTransferAtDestination"
+        ]
+    },
+    "ItemTransferClickConfirmDestination": {
+        "desc": "点击连接确认按钮，连接终点仓库",
+        "recognition": "OCR",
+        "roi": [
+            991,
+            560,
+            117,
+            41
+        ],
+        "expected": [
+            "确认",
+            "確定",
+            "Confirm"
+        ],
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 400,
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferAtDestination"
+        ]
+    },
+    "ItemTransferAtDestination": {
+        "desc": "确认已连接到终点仓库",
+        "recognition": "OCR",
+        "roi": [
+            970,
+            547,
+            310,
+            173
+        ],
+        "expected": [
+            "已连接",
+            "已連接",
+            "(?i)Connected",
+            "接続済み"
+        ],
+        "next": [
+            "ItemTransferClickEscDestination"
+        ]
+    },
+    "ItemTransferClickEscDestination": {
+        "desc": "关闭仓库切换界面（子任务出口：由调用方决定下一步）",
+        "action": "ClickKey",
+        "key": 27
+    },
+    "ItemTransferSwitchRepoToOriginForStart": {
+        "desc": "从背包界面切到起点仓库，完成后进入起点调度",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "ItemTransferSwitchRepoToOrigin"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferOriginDispatch"
+        ]
+    },
+    "ItemTransferTravelToOriginForForward": {
+        "desc": "去程：从终点仓库切回起点仓库继续下一次搬运",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "ItemTransferSwitchRepoToOrigin"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferRepoToBag"
+        ]
+    },
+    "ItemTransferSwitchRepoToOriginWithReturnItem": {
+        "desc": "返程：把返程物品从终点仓库带回起点仓库入库",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "ItemTransferSwitchRepoToOrigin"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferReturnBagToRepo"
+        ]
+    },
+    "ItemTransferTravelToOriginForForwardReturn": {
+        "desc": "去程失败：把未能存入终点仓库的去程物品带回起点仓库退回",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "ItemTransferSwitchRepoToOrigin"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferForwardReturnToOriginRepo"
+        ]
+    },
+    "ItemTransferTravelToDestinationForReturn": {
+        "desc": "返程：从起点仓库切到终点仓库取返程物品",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "ItemTransferSwitchRepoToDestination"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferReturnRepoToBag"
+        ]
+    },
+    "ItemTransferSwitchRepoToDestinationWithForwardItem": {
+        "desc": "去程：把起点仓库取出的去程物品带到终点仓库入库",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "ItemTransferSwitchRepoToDestination"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferBagToRepo"
+        ]
+    },
+    "ItemTransferTravelToDestinationForReturnReturn": {
+        "desc": "返程失败：把未能存入起点仓库的返程物品带回终点仓库退回",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "ItemTransferSwitchRepoToDestination"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferReturnReturnToDestinationRepo"
         ]
     },
     "ItemTransferOriginDispatch": {
+        "desc": "位于起点仓库的轮次调度：清空仓库切换计数，按闸门依次尝试去程、返程",
         "action": {
             "type": "Custom",
             "param": {
@@ -304,16 +536,43 @@
                 "custom_action_param": {
                     "nodes": [
                         "ItemTransferSwitchRepoToOrigin",
-                        "ItemTransferSwitchRepoToDestination",
-                        "ItemTransferSwitchRepoToOriginReturn"
+                        "ItemTransferSwitchRepoToDestination"
                     ]
                 }
             }
         },
-        "anchor": {
-            "ItemTransferForwardGateNext": "ItemTransferRepoToBag",
-            "ItemTransferReturnGateNext": "ItemTransferTravelToDestinationForReturn"
+        "next": [
+            "ItemTransferOriginDispatchSelect"
+        ]
+    },
+    "ItemTransferOriginDispatchSelect": {
+        "desc": "当前在起点仓库：选择起点侧的闸门去向（去程直接扫起点仓库，返程先去终点仓库）",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "ItemTransferForwardGateAtOrigin": {
+                            "enabled": true
+                        },
+                        "ItemTransferForwardGateAtDestination": {
+                            "enabled": false
+                        },
+                        "ItemTransferReturnGateAtOrigin": {
+                            "enabled": true
+                        },
+                        "ItemTransferReturnGateAtDestination": {
+                            "enabled": false
+                        }
+                    }
+                }
+            }
         },
+        "post_delay": 0,
+        "rate_limit": 0,
         "next": [
             "ItemTransferForwardGate",
             "ItemTransferReturnGate",
@@ -321,6 +580,7 @@
         ]
     },
     "ItemTransferDestinationDispatch": {
+        "desc": "位于终点仓库的轮次调度：清空仓库切换计数，按闸门依次尝试返程、去程",
         "action": {
             "type": "Custom",
             "param": {
@@ -328,118 +588,108 @@
                 "custom_action_param": {
                     "nodes": [
                         "ItemTransferSwitchRepoToOrigin",
-                        "ItemTransferSwitchRepoToDestination",
-                        "ItemTransferSwitchRepoToOriginReturn"
+                        "ItemTransferSwitchRepoToDestination"
                     ]
                 }
             }
         },
-        "anchor": {
-            "ItemTransferReturnGateNext": "ItemTransferReturnRepoToBag",
-            "ItemTransferForwardGateNext": "ItemTransferTravelToOriginForForward"
+        "next": [
+            "ItemTransferDestinationDispatchSelect"
+        ]
+    },
+    "ItemTransferDestinationDispatchSelect": {
+        "desc": "当前在终点仓库：选择终点侧的闸门去向（返程直接扫终点仓库，去程先回起点仓库）",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "ItemTransferForwardGateAtOrigin": {
+                            "enabled": false
+                        },
+                        "ItemTransferForwardGateAtDestination": {
+                            "enabled": true
+                        },
+                        "ItemTransferReturnGateAtOrigin": {
+                            "enabled": false
+                        },
+                        "ItemTransferReturnGateAtDestination": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
         },
+        "post_delay": 0,
+        "rate_limit": 0,
         "next": [
             "ItemTransferReturnGate",
             "ItemTransferForwardGate",
             "ItemTransferStop"
         ]
     },
-    "ItemTransferTravelToOriginForForward": {
+    "ItemTransferForwardGate": {
+        "desc": "去程搬运闸门：限制去程次数，未找到/满仓/无法确认时会被禁用；命中后按当前位置进入对应去向",
         "recognition": "DirectHit",
-        "anchor": {
-            "ItemTransferOriginArrivedNext": "ItemTransferRepoToBag"
-        },
         "next": [
-            "ItemTransferSwitchRepoToOrigin"
+            "ItemTransferForwardGateAtOrigin",
+            "ItemTransferForwardGateAtDestination"
         ]
     },
-    "ItemTransferTravelToDestinationForReturn": {
+    "ItemTransferReturnGate": {
+        "desc": "返程搬运闸门：受启用选项和返程次数限制，满仓/无法确认时会被禁用；命中后按当前位置进入对应去向",
+        "enabled": false,
         "recognition": "DirectHit",
-        "anchor": {
-            "ItemTransferDestinationArrivedNext": "ItemTransferReturnRepoToBag"
-        },
         "next": [
-            "ItemTransferSwitchRepoToDestination"
+            "ItemTransferReturnGateAtOrigin",
+            "ItemTransferReturnGateAtDestination"
         ]
     },
-    "ItemTransferSwitchRepoToDestinationWithForwardItem": {
+    "ItemTransferForwardGateAtOrigin": {
+        "desc": "去程闸门命中（位于起点仓库）：直接扫描起点仓库把物品搬入背包",
+        "enabled": true,
         "recognition": "DirectHit",
-        "anchor": {
-            "ItemTransferDestinationArrivedNext": "ItemTransferBagToRepo"
-        },
         "next": [
-            "ItemTransferSwitchRepoToDestination"
+            "ItemTransferRepoToBag"
         ]
     },
-    "ItemTransferSwitchRepoToOriginWithReturnItem": {
+    "ItemTransferForwardGateAtDestination": {
+        "desc": "去程闸门命中（位于终点仓库）：切回起点仓库继续下一次去程",
+        "enabled": false,
         "recognition": "DirectHit",
-        "anchor": {
-            "ItemTransferOriginArrivedNext": "ItemTransferReturnBagToRepo"
-        },
         "next": [
-            "ItemTransferSwitchRepoToOrigin"
+            "ItemTransferTravelToOriginForForward"
+        ]
+    },
+    "ItemTransferReturnGateAtOrigin": {
+        "desc": "返程闸门命中（位于起点仓库）：先去终点仓库取返程物品",
+        "enabled": true,
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferTravelToDestinationForReturn"
+        ]
+    },
+    "ItemTransferReturnGateAtDestination": {
+        "desc": "返程闸门命中（位于终点仓库）：直接扫描终点仓库把返程物品搬入背包",
+        "enabled": false,
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferReturnRepoToBag"
         ]
     },
     "ItemTransferRepoToBag": {
-        "anchor": {
-            "MouseMoveResetAnchor": "MouseMoveReset",
-            "ItemTransferCurrentItemCategory": "ItemTransferClickForwardItemCategory",
-            "ItemTransferCurrentRepoFind": "ItemTransferFindForwardItemInRepo",
-            "ItemTransferCurrentRepoNotFound": "ItemTransferForwardItemNotFound",
-            "ItemTransferCurrentRepoTransfer": "ItemTransferTransferForwardToBag",
-            "ItemTransferAfterRepoTransfer": "ItemTransferSwitchRepoToDestinationWithForwardItem"
-        },
+        "desc": "去程：在起点仓库尝试升序排序与目标分类，然后开始扫描仓库",
         "next": [
-            "ItemTransferClickSortAscending",
-            "[Anchor]ItemTransferCurrentItemCategory",
-            "[JumpBack][Anchor]MouseMoveResetAnchor",
-            "ItemTransferRepoSearchCurrentPage"
+            "ItemTransferClickSortAscendingForward",
+            "ItemTransferClickForwardItemCategory",
+            "ItemTransferResetMouseBeforeForwardRepoSearch"
         ]
     },
-    "ItemTransferReturnRepoToBag": {
-        "anchor": {
-            "MouseMoveResetAnchor": "MouseMoveReset",
-            "ItemTransferCurrentItemCategory": "ItemTransferClickReturnItemCategory",
-            "ItemTransferCurrentRepoFind": "ItemTransferFindReturnItemInRepo",
-            "ItemTransferCurrentRepoNotFound": "ItemTransferReturnItemNotFound",
-            "ItemTransferCurrentRepoTransfer": "ItemTransferTransferReturnToBag",
-            "ItemTransferAfterRepoTransfer": "ItemTransferSwitchRepoToOriginWithReturnItem"
-        },
-        "next": [
-            "ItemTransferClickSortAscending",
-            "[Anchor]ItemTransferCurrentItemCategory",
-            "[JumpBack][Anchor]MouseMoveResetAnchor",
-            "ItemTransferRepoSearchCurrentPage"
-        ]
-    },
-    "ItemTransferClickSortDescending": {
-        "recognition": "OCR",
-        "roi": [
-            371,
-            505,
-            48,
-            26
-        ],
-        "expected": [
-            "降序",
-            "(?i)DESC",
-            "降順"
-        ],
-        "action": "Click",
-        "anchor": {
-            "MouseMoveResetAnchor": "MouseMoveReset"
-        },
-        "post_wait_freezes": {
-            "time": 400,
-            "timeout": 3000
-        },
-        "next": [
-            "[Anchor]ItemTransferCurrentItemCategory",
-            "[JumpBack][Anchor]MouseMoveResetAnchor",
-            "ItemTransferRepoSearchCurrentPage"
-        ]
-    },
-    "ItemTransferClickSortAscending": {
+    "ItemTransferClickSortAscendingForward": {
+        "desc": "去程：点击升序排序按钮（若界面显示）",
         "recognition": "OCR",
         "roi": [
             281,
@@ -453,20 +703,17 @@
             "昇順"
         ],
         "action": "Click",
-        "anchor": {
-            "MouseMoveResetAnchor": "MouseMoveReset"
-        },
         "post_wait_freezes": {
             "time": 400,
             "timeout": 3000
         },
         "next": [
-            "[Anchor]ItemTransferCurrentItemCategory",
-            "[JumpBack][Anchor]MouseMoveResetAnchor",
-            "ItemTransferRepoSearchCurrentPage"
+            "ItemTransferClickForwardItemCategory",
+            "ItemTransferResetMouseBeforeForwardRepoSearch"
         ]
     },
     "ItemTransferClickForwardItemCategory": {
+        "desc": "去程：点击目标物品分类页签（模板由任务选项覆盖）",
         "recognition": "TemplateMatch",
         "roi": [
             150,
@@ -478,218 +725,60 @@
         "threshold": 0.8,
         "order_by": "Score",
         "action": "Click",
-        "anchor": {
-            "MouseMoveResetAnchor": "MouseMoveReset"
-        },
         "post_wait_freezes": {
             "time": 400,
             "timeout": 3000
         },
         "next": [
-            "[JumpBack][Anchor]MouseMoveResetAnchor",
-            "ItemTransferRepoSearchCurrentPage"
+            "ItemTransferResetMouseBeforeForwardRepoSearch"
         ]
     },
-    "ItemTransferClickReturnItemCategory": {
-        "recognition": "TemplateMatch",
-        "roi": [
-            150,
-            132,
-            549,
-            74
-        ],
-        "template": "ItemTransfer/All.png",
-        "threshold": 0.8,
-        "order_by": "Score",
-        "action": "Click",
-        "anchor": {
-            "MouseMoveResetAnchor": "MouseMoveReset"
-        },
-        "post_wait_freezes": {
-            "time": 400,
-            "timeout": 3000
-        },
-        "next": [
-            "[JumpBack][Anchor]MouseMoveResetAnchor",
-            "ItemTransferRepoSearchCurrentPage"
-        ]
-    },
-    "ItemTransferFindForwardItemInRepo": {
-        "recognition": {
-            "type": "Custom",
-            "param": {
-                "custom_recognition": "IconRecognition",
-                "custom_recognition_param": {
-                    "grid_type": "transfer"
-                },
-                "roi": [
-                    30,
-                    160,
-                    710,
-                    370
-                ]
-            }
-        },
-        "pre_wait_freezes": {
-            "time": 400,
-            "target": [
-                30,
-                160,
-                710,
-                370
-            ],
-            "timeout": 3000
-        },
-        "next": [
-            "[Anchor]ItemTransferCurrentRepoTransfer"
-        ]
-    },
-    "ItemTransferFindReturnItemInRepo": {
-        "recognition": {
-            "type": "Custom",
-            "param": {
-                "custom_recognition": "IconRecognition",
-                "custom_recognition_param": {
-                    "grid_type": "transfer"
-                },
-                "roi": [
-                    30,
-                    160,
-                    710,
-                    370
-                ]
-            }
-        },
-        "pre_wait_freezes": {
-            "time": 400,
-            "target": [
-                30,
-                160,
-                710,
-                370
-            ],
-            "timeout": 3000
-        },
-        "next": [
-            "[Anchor]ItemTransferCurrentRepoTransfer"
-        ]
-    },
-    "ItemTransferRepoSearchCurrentPage": {
-        "next": [
-            "[Anchor]ItemTransferCurrentRepoFind",
-            "ItemTransferResetRepoScanBoundaries"
-        ]
-    },
-    "ItemTransferResetRepoScanBoundaries": {
-        "recognition": "DirectHit",
-        "action": "Custom",
-        "custom_action": "PipelineOverride",
-        "custom_action_param": {
-            "patch": {
-                "ItemTransferRepoTopReached": {
-                    "attach": {
-                        "ready": false
-                    }
-                },
-                "ItemTransferRepoBottomReached": {
-                    "attach": {
-                        "ready": false
-                    }
-                }
-            }
-        },
-        "next": [
-            "ItemTransferResetRepoScrollHitCount"
-        ]
-    },
-    "ItemTransferResetRepoScrollHitCount": {
-        "desc": "每次完整扫描仓库前清理上下滚动节点的命中计数",
+    "ItemTransferResetMouseBeforeForwardRepoSearch": {
+        "desc": "去程：点击排序/分类后移开鼠标，避免悬停提示遮挡列表",
+        "pre_delay": 0,
         "action": {
             "type": "Custom",
             "param": {
-                "custom_action": "ClearHitCount",
+                "custom_action": "SubTask",
                 "custom_action_param": {
-                    "nodes": [
-                        "ItemTransferScrollUpwardRepo",
-                        "ItemTransferScrollDownwardRepo"
-                    ],
-                    "strict": true
+                    "sub": [
+                        "MouseMoveReset"
+                    ]
                 }
             }
         },
+        "post_delay": 0,
+        "rate_limit": 0,
         "next": [
-            "ItemTransferRepoScrollToTop"
+            "ItemTransferForwardRepoSearchCurrentPage"
         ]
     },
-    "ItemTransferRepoScrollToTop": {
+    "ItemTransferForwardRepoSearchCurrentPage": {
+        "desc": "去程：识别当前仓库页的目标物品；未命中则重置边界并从顶部逐页扫描",
+        "recognition": "DirectHit",
         "next": [
-            "ItemTransferRepoTopReached",
-            "[JumpBack]ItemTransferScrollUpwardRepo",
-            "ItemTransferStop"
+            "ItemTransferFindForwardItemInRepo",
+            "ItemTransferForwardResetRepoScanBoundaries"
         ]
     },
-    "ItemTransferRepoTopReached": {
-        "recognition": "Custom",
-        "custom_recognition": "ScrollbarCompleteRecognition",
-        "custom_recognition_param": {
-            "position_tolerance": 2
+    "ItemTransferFindForwardItemInRepo": {
+        "desc": "去程：在起点仓库网格中识别目标物品（参数由任务选项覆盖）",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "IconRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "transfer"
+                },
+                "roi": [
+                    30,
+                    160,
+                    710,
+                    370
+                ]
+            }
         },
-        "roi": [
-            713,
-            182,
-            24,
-            325
-        ],
-        "next": [
-            "ItemTransferRepoScanFromTop"
-        ],
-        "attach": {
-            "ready": false
-        }
-    },
-    "ItemTransferRepoScanFromTop": {
-        "anchor": {
-            "MouseMoveResetAnchor": "MouseMoveReset"
-        },
-        "next": [
-            "[JumpBack][Anchor]MouseMoveResetAnchor",
-            "[Anchor]ItemTransferCurrentRepoFind",
-            "ItemTransferRepoBottomReached",
-            "[JumpBack]ItemTransferScrollDownwardRepo",
-            "ItemTransferStop"
-        ]
-    },
-    "ItemTransferRepoBottomReached": {
-        "recognition": "Custom",
-        "custom_recognition": "ScrollbarCompleteRecognition",
-        "custom_recognition_param": {
-            "position_tolerance": 2
-        },
-        "roi": [
-            713,
-            216,
-            24,
-            262
-        ],
-        "next": [
-            "[Anchor]ItemTransferCurrentRepoNotFound"
-        ],
-        "attach": {
-            "ready": false
-        }
-    },
-    "ItemTransferScrollDownwardRepo": {
-        "max_hit": 20,
-        "action": "Scroll",
-        "target": [
-            640,
-            350
-        ],
-        "dy": -180,
-        "anchor": {
-            "MouseMoveResetAnchor": "MouseMoveReset"
-        },
-        "post_wait_freezes": {
+        "pre_wait_freezes": {
             "time": 400,
             "target": [
                 30,
@@ -698,68 +787,13 @@
                 370
             ],
             "timeout": 3000
-        }
-    },
-    "ItemTransferScrollUpwardRepo": {
-        "desc": "完整扫描前向上滚动一页",
-        "max_hit": 20,
-        "action": "Scroll",
-        "target": [
-            640,
-            350
-        ],
-        "dy": 180,
-        "anchor": {
-            "MouseMoveResetAnchor": "MouseMoveReset"
-        },
-        "post_wait_freezes": {
-            "time": 400,
-            "target": [
-                30,
-                160,
-                710,
-                370
-            ],
-            "timeout": 3000
-        }
-    },
-    "ItemTransferForwardItemNotFound": {
-        "recognition": "DirectHit",
-        "action": "Custom",
-        "custom_action": "PipelineOverride",
-        "custom_action_param": {
-            "patch": {
-                "ItemTransferForwardGate": {
-                    "enabled": false
-                }
-            }
         },
         "next": [
-            "ItemTransferOriginDispatch"
-        ],
-        "focus": {
-            "Node.Action.Succeeded": "$task.ItemTransfer.forward_item_not_found"
-        }
-    },
-    "ItemTransferReturnItemNotFound": {
-        "recognition": "DirectHit",
-        "action": "Custom",
-        "custom_action": "PipelineOverride",
-        "custom_action_param": {
-            "patch": {
-                "ItemTransferReturnGate": {
-                    "enabled": false
-                }
-            }
-        },
-        "next": [
-            "ItemTransferDestinationDispatch"
-        ],
-        "focus": {
-            "Node.Action.Succeeded": "$task.ItemTransfer.return_item_not_found"
-        }
+            "ItemTransferTransferForwardToBag"
+        ]
     },
     "ItemTransferTransferForwardToBag": {
+        "desc": "去程：将起点仓库中的目标物品移入背包（平台手势见 __ 子节点及资源覆写）",
         "action": "Custom",
         "custom_action": "AutoCtrlClickAction",
         "target": "ItemTransferFindForwardItemInRepo",
@@ -783,7 +817,267 @@
             "__ItemTransferTransferForwardToBagTouchDown"
         ]
     },
+    "ItemTransferForwardResetRepoScanBoundaries": {
+        "desc": "去程：重置仓库滚动条就绪状态并清空滚动命中计数，准备从顶部扫描",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "ItemTransferForwardRepoTopReached": {
+                            "attach": {
+                                "ready": false
+                            }
+                        },
+                        "ItemTransferForwardRepoBottomReached": {
+                            "attach": {
+                                "ready": false
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "next": [
+            "ItemTransferForwardResetRepoScrollHitCount"
+        ]
+    },
+    "ItemTransferForwardResetRepoScrollHitCount": {
+        "desc": "去程：清空仓库上下滚动节点的命中计数",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "ItemTransferScrollUpwardRepo",
+                        "ItemTransferScrollDownwardRepo"
+                    ],
+                    "strict": true
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferForwardRepoScrollToTop"
+        ]
+    },
+    "ItemTransferForwardRepoScrollToTop": {
+        "desc": "去程：把起点仓库列表滚回顶部",
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferForwardRepoTopReached",
+            "[JumpBack]ItemTransferScrollUpwardRepo",
+            "ItemTransferStop"
+        ]
+    },
+    "ItemTransferForwardRepoTopReached": {
+        "desc": "去程：识别起点仓库滚动条已到顶部",
+        "recognition": "Custom",
+        "custom_recognition": "ScrollbarCompleteRecognition",
+        "custom_recognition_param": {
+            "position_tolerance": 2
+        },
+        "roi": [
+            713,
+            182,
+            24,
+            325
+        ],
+        "next": [
+            "ItemTransferResetMouseBeforeForwardRepoScanFromTop"
+        ],
+        "attach": {
+            "ready": false
+        }
+    },
+    "ItemTransferResetMouseBeforeForwardRepoScanFromTop": {
+        "desc": "去程：从顶部开始扫描前移开鼠标",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "MouseMoveReset"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferForwardRepoScanFromTop"
+        ]
+    },
+    "ItemTransferForwardRepoScanFromTop": {
+        "desc": "去程：从当前页向下查找起点仓库目标物品，未命中则继续下滑",
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferFindForwardItemInRepo",
+            "ItemTransferForwardRepoBottomReached",
+            "[JumpBack]ItemTransferScrollDownwardRepo",
+            "ItemTransferStop"
+        ]
+    },
+    "ItemTransferForwardRepoBottomReached": {
+        "desc": "去程：起点仓库滚动条到底仍未找到目标物品",
+        "recognition": "Custom",
+        "custom_recognition": "ScrollbarCompleteRecognition",
+        "custom_recognition_param": {
+            "position_tolerance": 2
+        },
+        "roi": [
+            713,
+            216,
+            24,
+            262
+        ],
+        "next": [
+            "ItemTransferForwardItemNotFound"
+        ],
+        "attach": {
+            "ready": false
+        }
+    },
+    "ItemTransferForwardItemNotFound": {
+        "desc": "去程：起点仓库找不到目标物品，禁用去程闸门并回到起点调度",
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "PipelineOverride",
+        "custom_action_param": {
+            "patch": {
+                "ItemTransferForwardGate": {
+                    "enabled": false
+                }
+            }
+        },
+        "next": [
+            "ItemTransferOriginDispatch"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "$task.ItemTransfer.forward_item_not_found"
+        }
+    },
+    "ItemTransferReturnRepoToBag": {
+        "desc": "返程：在终点仓库尝试升序排序与目标分类，然后开始扫描仓库",
+        "next": [
+            "ItemTransferClickSortAscendingReturn",
+            "ItemTransferClickReturnItemCategory",
+            "ItemTransferResetMouseBeforeReturnRepoSearch"
+        ]
+    },
+    "ItemTransferClickSortAscendingReturn": {
+        "desc": "返程：点击升序排序按钮（若界面显示）",
+        "recognition": "OCR",
+        "roi": [
+            281,
+            478,
+            186,
+            130
+        ],
+        "expected": [
+            "升序",
+            "(?i)ASC",
+            "昇順"
+        ],
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 400,
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferClickReturnItemCategory",
+            "ItemTransferResetMouseBeforeReturnRepoSearch"
+        ]
+    },
+    "ItemTransferClickReturnItemCategory": {
+        "desc": "返程：点击目标物品分类页签（模板由任务选项覆盖）",
+        "recognition": "TemplateMatch",
+        "roi": [
+            150,
+            132,
+            549,
+            74
+        ],
+        "template": "ItemTransfer/All.png",
+        "threshold": 0.8,
+        "order_by": "Score",
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 400,
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferResetMouseBeforeReturnRepoSearch"
+        ]
+    },
+    "ItemTransferResetMouseBeforeReturnRepoSearch": {
+        "desc": "返程：点击排序/分类后移开鼠标，避免悬停提示遮挡列表",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "MouseMoveReset"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferReturnRepoSearchCurrentPage"
+        ]
+    },
+    "ItemTransferReturnRepoSearchCurrentPage": {
+        "desc": "返程：识别当前仓库页的返程物品；未命中则重置边界并从顶部逐页扫描",
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferFindReturnItemInRepo",
+            "ItemTransferReturnResetRepoScanBoundaries"
+        ]
+    },
+    "ItemTransferFindReturnItemInRepo": {
+        "desc": "返程：在终点仓库网格中识别返程物品（参数由任务选项覆盖）",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "IconRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "transfer"
+                },
+                "roi": [
+                    30,
+                    160,
+                    710,
+                    370
+                ]
+            }
+        },
+        "pre_wait_freezes": {
+            "time": 400,
+            "target": [
+                30,
+                160,
+                710,
+                370
+            ],
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferTransferReturnToBag"
+        ]
+    },
     "ItemTransferTransferReturnToBag": {
+        "desc": "返程：将终点仓库中的返程物品移入背包（平台手势见 __ 子节点及资源覆写）",
         "action": "Custom",
         "custom_action": "AutoCtrlClickAction",
         "target": "ItemTransferFindReturnItemInRepo",
@@ -807,18 +1101,155 @@
             "__ItemTransferTransferReturnToBagTouchDown"
         ]
     },
-    "__ItemTransferTransferForwardToBagTouchDown": {
-        "desc": "长按仓库物品，ADB 端由资源覆写为 TouchDown",
+    "ItemTransferReturnResetRepoScanBoundaries": {
+        "desc": "返程：重置仓库滚动条就绪状态并清空滚动命中计数，准备从顶部扫描",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "ItemTransferReturnRepoTopReached": {
+                            "attach": {
+                                "ready": false
+                            }
+                        },
+                        "ItemTransferReturnRepoBottomReached": {
+                            "attach": {
+                                "ready": false
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "next": [
+            "ItemTransferReturnResetRepoScrollHitCount"
+        ]
+    },
+    "ItemTransferReturnResetRepoScrollHitCount": {
+        "desc": "返程：清空仓库上下滚动节点的命中计数",
         "pre_delay": 0,
-        "action": "DoNothing",
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "ItemTransferScrollUpwardRepo",
+                        "ItemTransferScrollDownwardRepo"
+                    ],
+                    "strict": true
+                }
+            }
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "__ItemTransferTransferRepoToBagMenuDown"
+            "ItemTransferReturnRepoScrollToTop"
         ]
     },
-    "__ItemTransferTransferReturnToBagTouchDown": {
-        "desc": "长按仓库物品，ADB 端由资源覆写为 TouchDown",
+    "ItemTransferReturnRepoScrollToTop": {
+        "desc": "返程：把终点仓库列表滚回顶部",
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferReturnRepoTopReached",
+            "[JumpBack]ItemTransferScrollUpwardRepo",
+            "ItemTransferStop"
+        ]
+    },
+    "ItemTransferReturnRepoTopReached": {
+        "desc": "返程：识别终点仓库滚动条已到顶部",
+        "recognition": "Custom",
+        "custom_recognition": "ScrollbarCompleteRecognition",
+        "custom_recognition_param": {
+            "position_tolerance": 2
+        },
+        "roi": [
+            713,
+            182,
+            24,
+            325
+        ],
+        "next": [
+            "ItemTransferResetMouseBeforeReturnRepoScanFromTop"
+        ],
+        "attach": {
+            "ready": false
+        }
+    },
+    "ItemTransferResetMouseBeforeReturnRepoScanFromTop": {
+        "desc": "返程：从顶部开始扫描前移开鼠标",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "MouseMoveReset"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferReturnRepoScanFromTop"
+        ]
+    },
+    "ItemTransferReturnRepoScanFromTop": {
+        "desc": "返程：从当前页向下查找终点仓库返程物品，未命中则继续下滑",
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferFindReturnItemInRepo",
+            "ItemTransferReturnRepoBottomReached",
+            "[JumpBack]ItemTransferScrollDownwardRepo",
+            "ItemTransferStop"
+        ]
+    },
+    "ItemTransferReturnRepoBottomReached": {
+        "desc": "返程：终点仓库滚动条到底仍未找到返程物品",
+        "recognition": "Custom",
+        "custom_recognition": "ScrollbarCompleteRecognition",
+        "custom_recognition_param": {
+            "position_tolerance": 2
+        },
+        "roi": [
+            713,
+            216,
+            24,
+            262
+        ],
+        "next": [
+            "ItemTransferReturnItemNotFound"
+        ],
+        "attach": {
+            "ready": false
+        }
+    },
+    "ItemTransferReturnItemNotFound": {
+        "desc": "返程：终点仓库找不到返程物品，禁用返程闸门并回到终点调度",
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "PipelineOverride",
+        "custom_action_param": {
+            "patch": {
+                "ItemTransferReturnGate": {
+                    "enabled": false
+                }
+            }
+        },
+        "next": [
+            "ItemTransferDestinationDispatch"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "$task.ItemTransfer.return_item_not_found"
+        }
+    },
+    "__ItemTransferTransferForwardToBagTouchDown": {
+        "desc": "去程：长按仓库物品，ADB 端由资源覆写为 TouchDown",
         "pre_delay": 0,
         "action": "DoNothing",
         "post_delay": 0,
@@ -828,7 +1259,7 @@
         ]
     },
     "__ItemTransferTransferRepoToBagMenuDown": {
-        "desc": "按住右侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchDown",
+        "desc": "去程：按住右侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchDown",
         "pre_delay": 0,
         "action": "DoNothing",
         "post_delay": 0,
@@ -838,7 +1269,7 @@
         ]
     },
     "__ItemTransferTransferRepoToBagMenuUp": {
-        "desc": "抬起右侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchUp",
+        "desc": "去程：抬起右侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchUp",
         "pre_delay": 0,
         "action": "DoNothing",
         "post_delay": 0,
@@ -848,313 +1279,157 @@
         ]
     },
     "__ItemTransferTransferRepoToBagTouchUp": {
-        "desc": "松开仓库物品，ADB 端由资源覆写为 TouchUp",
+        "desc": "去程：松开仓库物品，ADB 端由资源覆写为 TouchUp",
         "pre_delay": 0,
         "action": "DoNothing",
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "[Anchor]ItemTransferAfterRepoTransfer"
+            "ItemTransferSwitchRepoToDestinationWithForwardItem"
         ]
     },
-    "ItemTransferSwitchRepoToDestination": {
-        "max_hit": 3,
-        "recognition": "And",
-        "all_of": [
-            "ItemTransferRepoSwitchButton"
-        ],
-        "box_index": 0,
-        "action": "Click",
-        "post_wait_freezes": {
-            "time": 400,
-            "timeout": 3000
-        },
+    "__ItemTransferTransferReturnToBagTouchDown": {
+        "desc": "返程：长按仓库物品，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
         "next": [
-            "ItemTransferClickDestination",
-            "ItemTransferSwitchRepoToDestination"
+            "__ItemTransferTransferReturnRepoToBagMenuDown"
         ]
     },
-    "ItemTransferClickDestination": {
-        "recognition": "OCR",
-        "roi": [
-            515,
-            158,
-            481,
-            393
-        ],
-        "expected": "DESTINATION_REGION",
-        "action": "Click",
-        "post_wait_freezes": {
-            "time": 400,
-            "timeout": 3000
-        },
+    "__ItemTransferTransferReturnRepoToBagMenuDown": {
+        "desc": "返程：按住右侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
         "next": [
-            "ItemTransferClickDestinationClicked"
+            "__ItemTransferTransferReturnRepoToBagMenuUp"
         ]
     },
-    "ItemTransferClickDestinationClicked": {
-        "recognition": "OCR",
-        "roi": [
-            596,
-            346,
-            213,
-            23
-        ],
-        "expected": "DESTINATION_REGION",
+    "__ItemTransferTransferReturnRepoToBagMenuUp": {
+        "desc": "返程：抬起右侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
         "next": [
-            "ItemTransferClickConfirmDestination",
-            "ItemTransferAtDestination"
+            "__ItemTransferTransferReturnRepoToBagTouchUp"
         ]
     },
-    "ItemTransferClickConfirmDestination": {
-        "recognition": "OCR",
-        "roi": [
-            991,
-            560,
-            117,
-            41
-        ],
-        "expected": [
-            "确认",
-            "確定",
-            "Confirm"
-        ],
-        "action": "Click",
-        "post_wait_freezes": {
-            "time": 400,
-            "timeout": 3000
-        },
+    "__ItemTransferTransferReturnRepoToBagTouchUp": {
+        "desc": "返程：松开仓库物品，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
         "next": [
-            "ItemTransferAtDestination"
-        ]
-    },
-    "ItemTransferAtDestination": {
-        "recognition": "OCR",
-        "roi": [
-            970,
-            547,
-            310,
-            173
-        ],
-        "expected": [
-            "已连接",
-            "已連接",
-            "(?i)Connected",
-            "接続済み"
-        ],
-        "next": [
-            "ItemTransferClickEscDestination"
-        ]
-    },
-    "ItemTransferClickEscDestination": {
-        "action": "ClickKey",
-        "key": 27,
-        "next": [
-            "[Anchor]ItemTransferDestinationArrivedNext"
+            "ItemTransferSwitchRepoToOriginWithReturnItem"
         ]
     },
     "ItemTransferBagToRepo": {
-        "anchor": {
-            "MouseMoveResetAnchor": "MouseMoveReset",
-            "ItemTransferCurrentBagFind": "ItemTransferFindForwardItemInBag",
-            "ItemTransferCurrentBagNotFound": "ItemTransferStoreUnverified",
-            "ItemTransferCurrentBagTransfer": "ItemTransferTransferForwardToRepo",
-            "ItemTransferAfterBagTransfer": "ItemTransferVerifyForwardStored"
-        },
-        "next": [
-            "[JumpBack][Anchor]MouseMoveResetAnchor",
-            "ItemTransferBagSearchCurrentPage"
-        ]
-    },
-    "ItemTransferReturnBagToRepo": {
-        "anchor": {
-            "MouseMoveResetAnchor": "MouseMoveReset",
-            "ItemTransferCurrentBagFind": "ItemTransferFindReturnItemInBag",
-            "ItemTransferCurrentBagNotFound": "ItemTransferStoreUnverified",
-            "ItemTransferCurrentBagTransfer": "ItemTransferTransferReturnToRepo",
-            "ItemTransferAfterBagTransfer": "ItemTransferVerifyReturnStored"
-        },
-        "next": [
-            "[JumpBack][Anchor]MouseMoveResetAnchor",
-            "ItemTransferBagSearchCurrentPage"
-        ]
-    },
-    "ItemTransferFindForwardItemInBag": {
-        "recognition": {
-            "type": "Custom",
-            "param": {
-                "custom_recognition": "IconRecognition",
-                "custom_recognition_param": {
-                    "grid_type": "transfer"
-                },
-                "roi": [
-                    739,
-                    160,
-                    511,
-                    370
-                ]
-            }
-        },
-        "pre_wait_freezes": {
-            "time": 400,
-            "target": [
-                739,
-                160,
-                511,
-                370
-            ],
-            "timeout": 3000
-        },
-        "next": [
-            "[Anchor]ItemTransferCurrentBagTransfer"
-        ]
-    },
-    "ItemTransferFindReturnItemInBag": {
-        "recognition": {
-            "type": "Custom",
-            "param": {
-                "custom_recognition": "IconRecognition",
-                "custom_recognition_param": {
-                    "grid_type": "transfer"
-                },
-                "roi": [
-                    739,
-                    160,
-                    511,
-                    370
-                ]
-            }
-        },
-        "pre_wait_freezes": {
-            "time": 400,
-            "target": [
-                739,
-                160,
-                511,
-                370
-            ],
-            "timeout": 3000
-        },
-        "next": [
-            "[Anchor]ItemTransferCurrentBagTransfer"
-        ]
-    },
-    "ItemTransferBagSearchCurrentPage": {
-        "next": [
-            "[Anchor]ItemTransferCurrentBagFind",
-            "ItemTransferResetBagScanBoundaries"
-        ]
-    },
-    "ItemTransferResetBagScanBoundaries": {
-        "recognition": "DirectHit",
-        "action": "Custom",
-        "custom_action": "PipelineOverride",
-        "custom_action_param": {
-            "patch": {
-                "ItemTransferBagTopReached": {
-                    "attach": {
-                        "ready": false
-                    }
-                },
-                "ItemTransferBagBottomReached": {
-                    "attach": {
-                        "ready": false
-                    }
-                }
-            }
-        },
-        "next": [
-            "ItemTransferResetBagScrollHitCount"
-        ]
-    },
-    "ItemTransferResetBagScrollHitCount": {
-        "desc": "每次完整扫描背包前清理上下滚动节点的命中计数",
+        "desc": "去程入库：在终点仓库扫描背包，把去程物品存入仓库并启用入库校验",
         "action": {
             "type": "Custom",
             "param": {
-                "custom_action": "ClearHitCount",
+                "custom_action": "PipelineOverride",
                 "custom_action_param": {
-                    "nodes": [
-                        "ItemTransferScrollUpwardBag",
-                        "ItemTransferScrollDownwardBag"
-                    ],
-                    "strict": true
+                    "patch": {
+                        "ItemTransferVerifyForwardStored": {
+                            "enabled": true
+                        },
+                        "ItemTransferVerifyForwardReturned": {
+                            "enabled": false
+                        },
+                        "ItemTransferVerifyReturnStored": {
+                            "enabled": false
+                        },
+                        "ItemTransferVerifyReturnReturned": {
+                            "enabled": false
+                        }
+                    }
                 }
             }
         },
         "next": [
-            "ItemTransferBagScrollToTop"
+            "ItemTransferResetMouseBeforeForwardBagSearch"
         ]
     },
-    "ItemTransferBagScrollToTop": {
+    "ItemTransferForwardReturnToOriginRepo": {
+        "desc": "去程失败退回：在起点仓库扫描背包，把去程物品放回起点仓库并启用退回校验",
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "ItemTransferVerifyForwardStored": {
+                            "enabled": false
+                        },
+                        "ItemTransferVerifyForwardReturned": {
+                            "enabled": true
+                        },
+                        "ItemTransferVerifyReturnStored": {
+                            "enabled": false
+                        },
+                        "ItemTransferVerifyReturnReturned": {
+                            "enabled": false
+                        }
+                    }
+                }
+            }
+        },
         "next": [
-            "ItemTransferBagTopReached",
-            "[JumpBack]ItemTransferScrollUpwardBag",
-            "ItemTransferStop"
+            "ItemTransferResetMouseBeforeForwardBagSearch"
         ]
     },
-    "ItemTransferBagTopReached": {
-        "recognition": "Custom",
-        "custom_recognition": "ScrollbarCompleteRecognition",
-        "custom_recognition_param": {
-            "position_tolerance": 2
+    "ItemTransferResetMouseBeforeForwardBagSearch": {
+        "desc": "去程：扫描背包前移开鼠标",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "MouseMoveReset"
+                    ]
+                }
+            }
         },
-        "roi": [
-            1119,
-            220,
-            5,
-            255
-        ],
+        "post_delay": 0,
+        "rate_limit": 0,
         "next": [
-            "ItemTransferBagScanFromTop"
-        ],
-        "attach": {
-            "ready": false
-        }
-    },
-    "ItemTransferBagScanFromTop": {
-        "anchor": {
-            "MouseMoveResetAnchor": "MouseMoveReset"
-        },
-        "next": [
-            "[JumpBack][Anchor]MouseMoveResetAnchor",
-            "[Anchor]ItemTransferCurrentBagFind",
-            "ItemTransferBagBottomReached",
-            "[JumpBack]ItemTransferScrollDownwardBag",
-            "ItemTransferStop"
+            "ItemTransferForwardBagSearchCurrentPage"
         ]
     },
-    "ItemTransferBagBottomReached": {
-        "recognition": "Custom",
-        "custom_recognition": "ScrollbarCompleteRecognition",
-        "custom_recognition_param": {
-            "position_tolerance": 2
-        },
-        "roi": [
-            1119,
-            220,
-            5,
-            255
-        ],
+    "ItemTransferForwardBagSearchCurrentPage": {
+        "desc": "去程：识别当前背包页的目标物品；未命中则重置边界并从顶部逐页扫描",
+        "recognition": "DirectHit",
         "next": [
-            "[Anchor]ItemTransferCurrentBagNotFound"
-        ],
-        "attach": {
-            "ready": false
-        }
+            "ItemTransferFindForwardItemInBag",
+            "ItemTransferForwardResetBagScanBoundaries"
+        ]
     },
-    "ItemTransferScrollDownwardBag": {
-        "max_hit": 20,
-        "action": "Scroll",
-        "target": [
-            837,
-            350
-        ],
-        "dy": -120, // 丢弃模式下背包第四行会被挡住一半，背包查找只识别前三行，每页最多滚两行才不会漏行
-        "anchor": {
-            "MouseMoveResetAnchor": "MouseMoveReset"
+    "ItemTransferFindForwardItemInBag": {
+        "desc": "去程：在背包网格中识别目标物品（参数由任务选项覆盖）",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "IconRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "transfer"
+                },
+                "roi": [
+                    739,
+                    160,
+                    511,
+                    370
+                ]
+            }
         },
-        "post_wait_freezes": {
+        "pre_wait_freezes": {
             "time": 400,
             "target": [
                 739,
@@ -1163,32 +1438,13 @@
                 370
             ],
             "timeout": 3000
-        }
-    },
-    "ItemTransferScrollUpwardBag": {
-        "desc": "完整扫描前向上滚动一页",
-        "max_hit": 20,
-        "action": "Scroll",
-        "target": [
-            837,
-            350
-        ],
-        "dy": 180,
-        "anchor": {
-            "MouseMoveResetAnchor": "MouseMoveReset"
         },
-        "post_wait_freezes": {
-            "time": 400,
-            "target": [
-                739,
-                160,
-                511,
-                370
-            ],
-            "timeout": 3000
-        }
+        "next": [
+            "ItemTransferTransferForwardToRepo"
+        ]
     },
     "ItemTransferTransferForwardToRepo": {
+        "desc": "去程：把背包中的目标物品移入仓库（平台手势见 __ 子节点及资源覆写）",
         "action": "Custom",
         "custom_action": "AutoCtrlClickAction",
         "target": "ItemTransferFindForwardItemInBag",
@@ -1212,7 +1468,251 @@
             "__ItemTransferTransferForwardToRepoTouchDown"
         ]
     },
+    "ItemTransferForwardResetBagScanBoundaries": {
+        "desc": "去程：重置背包滚动条就绪状态并清空滚动命中计数，准备从顶部扫描",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "ItemTransferForwardBagTopReached": {
+                            "attach": {
+                                "ready": false
+                            }
+                        },
+                        "ItemTransferForwardBagBottomReached": {
+                            "attach": {
+                                "ready": false
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "next": [
+            "ItemTransferForwardResetBagScrollHitCount"
+        ]
+    },
+    "ItemTransferForwardResetBagScrollHitCount": {
+        "desc": "去程：清空背包上下滚动节点的命中计数",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "ItemTransferScrollUpwardBag",
+                        "ItemTransferScrollDownwardBag"
+                    ],
+                    "strict": true
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferForwardBagScrollToTop"
+        ]
+    },
+    "ItemTransferForwardBagScrollToTop": {
+        "desc": "去程：把背包列表滚回顶部",
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferForwardBagTopReached",
+            "[JumpBack]ItemTransferScrollUpwardBag",
+            "ItemTransferStop"
+        ]
+    },
+    "ItemTransferForwardBagTopReached": {
+        "desc": "去程：识别背包滚动条已到顶部",
+        "recognition": "Custom",
+        "custom_recognition": "ScrollbarCompleteRecognition",
+        "custom_recognition_param": {
+            "position_tolerance": 2
+        },
+        "roi": [
+            1119,
+            220,
+            5,
+            255
+        ],
+        "next": [
+            "ItemTransferResetMouseBeforeForwardBagScanFromTop"
+        ],
+        "attach": {
+            "ready": false
+        }
+    },
+    "ItemTransferResetMouseBeforeForwardBagScanFromTop": {
+        "desc": "去程：从背包顶部开始扫描前移开鼠标",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "MouseMoveReset"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferForwardBagScanFromTop"
+        ]
+    },
+    "ItemTransferForwardBagScanFromTop": {
+        "desc": "去程：从当前页向下查找背包中的目标物品，未命中则继续下滑",
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferFindForwardItemInBag",
+            "ItemTransferForwardBagBottomReached",
+            "[JumpBack]ItemTransferScrollDownwardBag",
+            "ItemTransferStop"
+        ]
+    },
+    "ItemTransferForwardBagBottomReached": {
+        "desc": "去程：背包滚动到底仍未找到目标物品",
+        "recognition": "Custom",
+        "custom_recognition": "ScrollbarCompleteRecognition",
+        "custom_recognition_param": {
+            "position_tolerance": 2
+        },
+        "roi": [
+            1119,
+            220,
+            5,
+            255
+        ],
+        "next": [
+            "ItemTransferStoreUnverified"
+        ],
+        "attach": {
+            "ready": false
+        }
+    },
+    "ItemTransferReturnBagToRepo": {
+        "desc": "返程入库：在起点仓库扫描背包，把返程物品存入起点仓库并启用入库校验",
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "ItemTransferVerifyForwardStored": {
+                            "enabled": false
+                        },
+                        "ItemTransferVerifyForwardReturned": {
+                            "enabled": false
+                        },
+                        "ItemTransferVerifyReturnStored": {
+                            "enabled": true
+                        },
+                        "ItemTransferVerifyReturnReturned": {
+                            "enabled": false
+                        }
+                    }
+                }
+            }
+        },
+        "next": [
+            "ItemTransferResetMouseBeforeReturnBagSearch"
+        ]
+    },
+    "ItemTransferReturnReturnToDestinationRepo": {
+        "desc": "返程失败退回：在终点仓库扫描背包，把返程物品放回终点仓库并启用退回校验",
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "ItemTransferVerifyForwardStored": {
+                            "enabled": false
+                        },
+                        "ItemTransferVerifyForwardReturned": {
+                            "enabled": false
+                        },
+                        "ItemTransferVerifyReturnStored": {
+                            "enabled": false
+                        },
+                        "ItemTransferVerifyReturnReturned": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "next": [
+            "ItemTransferResetMouseBeforeReturnBagSearch"
+        ]
+    },
+    "ItemTransferResetMouseBeforeReturnBagSearch": {
+        "desc": "返程：扫描背包前移开鼠标",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "MouseMoveReset"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferReturnBagSearchCurrentPage"
+        ]
+    },
+    "ItemTransferReturnBagSearchCurrentPage": {
+        "desc": "返程：识别当前背包页的返程物品；未命中则重置边界并从顶部逐页扫描",
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferFindReturnItemInBag",
+            "ItemTransferReturnResetBagScanBoundaries"
+        ]
+    },
+    "ItemTransferFindReturnItemInBag": {
+        "desc": "返程：在背包网格中识别返程物品（参数由任务选项覆盖）",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "IconRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "transfer"
+                },
+                "roi": [
+                    739,
+                    160,
+                    511,
+                    370
+                ]
+            }
+        },
+        "pre_wait_freezes": {
+            "time": 400,
+            "target": [
+                739,
+                160,
+                511,
+                370
+            ],
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferTransferReturnToRepo"
+        ]
+    },
     "ItemTransferTransferReturnToRepo": {
+        "desc": "返程：把背包中的返程物品移入仓库（平台手势见 __ 子节点及资源覆写）",
         "action": "Custom",
         "custom_action": "AutoCtrlClickAction",
         "target": "ItemTransferFindReturnItemInBag",
@@ -1236,8 +1736,149 @@
             "__ItemTransferTransferReturnToRepoTouchDown"
         ]
     },
+    "ItemTransferReturnResetBagScanBoundaries": {
+        "desc": "返程：重置背包滚动条就绪状态并清空滚动命中计数，准备从顶部扫描",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "ItemTransferReturnBagTopReached": {
+                            "attach": {
+                                "ready": false
+                            }
+                        },
+                        "ItemTransferReturnBagBottomReached": {
+                            "attach": {
+                                "ready": false
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "next": [
+            "ItemTransferReturnResetBagScrollHitCount"
+        ]
+    },
+    "ItemTransferReturnResetBagScrollHitCount": {
+        "desc": "返程：清空背包上下滚动节点的命中计数",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "ItemTransferScrollUpwardBag",
+                        "ItemTransferScrollDownwardBag"
+                    ],
+                    "strict": true
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferReturnBagScrollToTop"
+        ]
+    },
+    "ItemTransferReturnBagScrollToTop": {
+        "desc": "返程：把背包列表滚回顶部",
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferReturnBagTopReached",
+            "[JumpBack]ItemTransferScrollUpwardBag",
+            "ItemTransferStop"
+        ]
+    },
+    "ItemTransferReturnBagTopReached": {
+        "desc": "返程：识别背包滚动条已到顶部",
+        "recognition": "Custom",
+        "custom_recognition": "ScrollbarCompleteRecognition",
+        "custom_recognition_param": {
+            "position_tolerance": 2
+        },
+        "roi": [
+            1119,
+            220,
+            5,
+            255
+        ],
+        "next": [
+            "ItemTransferResetMouseBeforeReturnBagScanFromTop"
+        ],
+        "attach": {
+            "ready": false
+        }
+    },
+    "ItemTransferResetMouseBeforeReturnBagScanFromTop": {
+        "desc": "返程：从背包顶部开始扫描前移开鼠标",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "MouseMoveReset"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferReturnBagScanFromTop"
+        ]
+    },
+    "ItemTransferReturnBagScanFromTop": {
+        "desc": "返程：从当前页向下查找背包中的返程物品，未命中则继续下滑",
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferFindReturnItemInBag",
+            "ItemTransferReturnBagBottomReached",
+            "[JumpBack]ItemTransferScrollDownwardBag",
+            "ItemTransferStop"
+        ]
+    },
+    "ItemTransferReturnBagBottomReached": {
+        "desc": "返程：背包滚动到底仍未找到返程物品",
+        "recognition": "Custom",
+        "custom_recognition": "ScrollbarCompleteRecognition",
+        "custom_recognition_param": {
+            "position_tolerance": 2
+        },
+        "roi": [
+            1119,
+            220,
+            5,
+            255
+        ],
+        "next": [
+            "ItemTransferStoreUnverified"
+        ],
+        "attach": {
+            "ready": false
+        }
+    },
+    "ItemTransferAfterBagTransferDispatch": {
+        "desc": "背包转移动作完成后的去向分发：按当前阶段启用对应校验节点",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferVerifyForwardStored",
+            "ItemTransferVerifyForwardReturned",
+            "ItemTransferVerifyReturnStored",
+            "ItemTransferVerifyReturnReturned"
+        ]
+    },
     "__ItemTransferTransferForwardToRepoTouchDown": {
-        "desc": "长按背包物品，ADB 端由资源覆写为 TouchDown",
+        "desc": "去程：长按背包物品，ADB 端由资源覆写为 TouchDown",
         "pre_delay": 0,
         "action": "DoNothing",
         "post_delay": 0,
@@ -1247,7 +1888,7 @@
         ]
     },
     "__ItemTransferTransferForwardToRepoMenuDown": {
-        "desc": "按住左侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchDown",
+        "desc": "去程：按住左侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchDown",
         "pre_delay": 0,
         "action": "DoNothing",
         "post_delay": 0,
@@ -1257,7 +1898,7 @@
         ]
     },
     "__ItemTransferTransferForwardToRepoMenuUp": {
-        "desc": "抬起左侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchUp",
+        "desc": "去程：抬起左侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchUp",
         "pre_delay": 0,
         "action": "DoNothing",
         "post_delay": 0,
@@ -1267,76 +1908,21 @@
         ]
     },
     "__ItemTransferTransferForwardToRepoTouchUp": {
-        "desc": "松开背包物品，ADB 端由资源覆写为 TouchUp",
+        "desc": "去程：松开背包物品，ADB 端由资源覆写为 TouchUp；若仍有残留则重试一次再分发",
         "pre_delay": 0,
         "action": "DoNothing",
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
             "__ItemTransferForwardResidualRetryDown",
-            "[Anchor]ItemTransferAfterBagTransfer"
-        ]
-    },
-    "__ItemTransferTransferReturnToRepoTouchDown": {
-        "desc": "长按背包物品，ADB 端由资源覆写为 TouchDown",
-        "pre_delay": 0,
-        "action": "DoNothing",
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "__ItemTransferTransferReturnToRepoMenuDown"
-        ]
-    },
-    "__ItemTransferTransferReturnToRepoMenuDown": {
-        "desc": "按住左侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchDown",
-        "pre_delay": 0,
-        "action": "DoNothing",
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "__ItemTransferTransferReturnToRepoMenuUp"
-        ]
-    },
-    "__ItemTransferTransferReturnToRepoMenuUp": {
-        "desc": "抬起左侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchUp",
-        "pre_delay": 0,
-        "action": "DoNothing",
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "__ItemTransferTransferReturnToRepoTouchUp"
-        ]
-    },
-    "__ItemTransferTransferReturnToRepoTouchUp": {
-        "desc": "松开背包物品，ADB 端由资源覆写为 TouchUp",
-        "pre_delay": 0,
-        "action": "DoNothing",
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "__ItemTransferReturnResidualRetryDown",
-            "[Anchor]ItemTransferAfterBagTransfer"
+            "ItemTransferAfterBagTransferDispatch"
         ]
     },
     "__ItemTransferForwardResidualRetryDown": {
-        "desc": "背包内仍有残留物品时再长按残留物品，ADB 端由资源覆写为 TouchDown",
+        "desc": "去程：背包内仍有残留物品时再长按残留物品，ADB 端由资源覆写为 TouchDown",
         "recognition": "And",
         "all_of": [
             "ItemTransferFindForwardItemInBag"
-        ],
-        "pre_delay": 0,
-        "action": "DoNothing",
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "__ItemTransferResidualRetryTopMenuDown"
-        ]
-    },
-    "__ItemTransferReturnResidualRetryDown": {
-        "desc": "背包内仍有残留物品时再长按残留物品，ADB 端由资源覆写为 TouchDown",
-        "recognition": "And",
-        "all_of": [
-            "ItemTransferFindReturnItemInBag"
         ],
         "pre_delay": 0,
         "action": "DoNothing",
@@ -1373,16 +1959,74 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "[Anchor]ItemTransferAfterBagTransfer"
+            "ItemTransferAfterBagTransferDispatch"
+        ]
+    },
+    "__ItemTransferTransferReturnToRepoTouchDown": {
+        "desc": "返程：长按背包物品，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferReturnToRepoMenuDown"
+        ]
+    },
+    "__ItemTransferTransferReturnToRepoMenuDown": {
+        "desc": "返程：按住左侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferReturnToRepoMenuUp"
+        ]
+    },
+    "__ItemTransferTransferReturnToRepoMenuUp": {
+        "desc": "返程：抬起左侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferReturnToRepoTouchUp"
+        ]
+    },
+    "__ItemTransferTransferReturnToRepoTouchUp": {
+        "desc": "返程：松开背包物品，ADB 端由资源覆写为 TouchUp；若仍有残留则重试一次再分发",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferReturnResidualRetryDown",
+            "ItemTransferAfterBagTransferDispatch"
+        ]
+    },
+    "__ItemTransferReturnResidualRetryDown": {
+        "desc": "返程：背包内仍有残留物品时再长按残留物品，ADB 端由资源覆写为 TouchDown",
+        "recognition": "And",
+        "all_of": [
+            "ItemTransferFindReturnItemInBag"
+        ],
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferResidualRetryTopMenuDown"
         ]
     },
     "ItemTransferVerifyForwardStored": {
+        "desc": "去程入库校验：确认背包中的去程物品是否已存入终点仓库",
+        "enabled": true,
         "next": [
             "ItemTransferForwardItemStillInBag",
             "ItemTransferDestinationDispatch"
         ]
     },
     "ItemTransferForwardItemStillInBag": {
+        "desc": "去程物品仍在背包：检查终点仓库是否已满",
         "recognition": "And",
         "all_of": [
             "ItemTransferFindForwardItemInBag"
@@ -1392,23 +2036,8 @@
             "ItemTransferForwardStoreUnverified"
         ]
     },
-    "ItemTransferVerifyReturnStored": {
-        "next": [
-            "ItemTransferReturnItemStillInBag",
-            "ItemTransferOriginDispatch"
-        ]
-    },
-    "ItemTransferReturnItemStillInBag": {
-        "recognition": "And",
-        "all_of": [
-            "ItemTransferFindReturnItemInBag"
-        ],
-        "next": [
-            "ItemTransferCheckIfFullReturnTarget",
-            "ItemTransferReturnStoreUnverified"
-        ]
-    },
     "ItemTransferCheckIfFull": {
+        "desc": "判断终点仓库是否已满（已充满/Full）",
         "recognition": "OCR",
         "roi": [
             493,
@@ -1428,7 +2057,172 @@
             "ItemTransferForwardTargetFull"
         ]
     },
+    "ItemTransferForwardTargetFull": {
+        "desc": "终点仓库已满：禁用去程闸门，把背包中的去程物品带回起点仓库",
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "PipelineOverride",
+        "custom_action_param": {
+            "patch": {
+                "ItemTransferForwardGate": {
+                    "enabled": false
+                }
+            }
+        },
+        "next": [
+            "ItemTransferTravelToOriginForForwardReturn"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "$task.ItemTransfer.forward_target_full"
+        }
+    },
+    "ItemTransferForwardStoreUnverified": {
+        "desc": "无法确认去程物品是否存入终点仓库：禁用去程闸门，把物品带回起点仓库",
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "PipelineOverride",
+        "custom_action_param": {
+            "patch": {
+                "ItemTransferForwardGate": {
+                    "enabled": false
+                }
+            }
+        },
+        "next": [
+            "ItemTransferTravelToOriginForForwardReturn"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "$task.ItemTransfer.forward_store_unverified"
+        }
+    },
+    "ItemTransferVerifyForwardReturned": {
+        "desc": "去程退回校验：确认去程物品是否已退回起点仓库",
+        "enabled": false,
+        "next": [
+            "ItemTransferForwardReturnedItemStillInBag",
+            "ItemTransferOriginDispatch"
+        ]
+    },
+    "ItemTransferForwardReturnedItemStillInBag": {
+        "desc": "去程退回后物品仍在背包：检查起点仓库是否已满",
+        "recognition": "And",
+        "all_of": [
+            "ItemTransferFindForwardItemInBag"
+        ],
+        "next": [
+            "ItemTransferCheckIfFullReturn",
+            "ItemTransferStoreUnverified"
+        ]
+    },
+    "ItemTransferCheckIfFullReturn": {
+        "desc": "去程退回时起点仓库已满：尝试一键存放背包物品，否则提示手动清理",
+        "recognition": "OCR",
+        "roi": [
+            493,
+            112,
+            291,
+            20
+        ],
+        "expected": [
+            "已充满",
+            "已充滿",
+            "(?i)Full",
+            "FULL",
+            "已满",
+            "已満"
+        ],
+        "next": [
+            "ItemTransferClickQuickStashReturnForward",
+            "ItemTransferBagReturnManualCleanup"
+        ]
+    },
+    "ItemTransferClickQuickStashReturnForward": {
+        "desc": "去程退回场景：点击一键存放按钮（可被任务选项禁用）",
+        "recognition": "TemplateMatch",
+        "roi": [
+            871,
+            472,
+            162,
+            125
+        ],
+        "template": [
+            "StashBackpack/QuickStash.png"
+        ],
+        "order_by": "Score",
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 400,
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferForwardQuickStashItemStillInBag",
+            "ItemTransferOriginDispatch"
+        ]
+    },
+    "ItemTransferForwardQuickStashItemStillInBag": {
+        "desc": "一键存放后去程物品仍在背包：停止并提示手动清理",
+        "recognition": "And",
+        "all_of": [
+            "ItemTransferFindForwardItemInBag"
+        ],
+        "next": [
+            "ItemTransferBagReturnManualCleanup"
+        ]
+    },
+    "ItemTransferReturnQuickStashItemStillInBag": {
+        "desc": "一键存放后返程物品仍在背包：停止并提示手动清理",
+        "recognition": "And",
+        "all_of": [
+            "ItemTransferFindReturnItemInBag"
+        ],
+        "next": [
+            "ItemTransferBagReturnManualCleanup"
+        ]
+    },
+    "ItemTransferClickQuickStashReturnReturn": {
+        "desc": "返程退回场景：点击一键存放按钮（可被任务选项禁用）",
+        "recognition": "TemplateMatch",
+        "roi": [
+            871,
+            472,
+            162,
+            125
+        ],
+        "template": [
+            "StashBackpack/QuickStash.png"
+        ],
+        "order_by": "Score",
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 400,
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferReturnQuickStashItemStillInBag",
+            "ItemTransferDestinationDispatch"
+        ]
+    },
+    "ItemTransferVerifyReturnStored": {
+        "desc": "返程入库校验：确认背包中的返程物品是否已存入起点仓库",
+        "enabled": false,
+        "next": [
+            "ItemTransferReturnItemStillInBag",
+            "ItemTransferOriginDispatch"
+        ]
+    },
+    "ItemTransferReturnItemStillInBag": {
+        "desc": "返程物品仍在背包：检查起点仓库是否已满",
+        "recognition": "And",
+        "all_of": [
+            "ItemTransferFindReturnItemInBag"
+        ],
+        "next": [
+            "ItemTransferCheckIfFullReturnTarget",
+            "ItemTransferReturnStoreUnverified"
+        ]
+    },
     "ItemTransferCheckIfFullReturnTarget": {
+        "desc": "判断起点仓库是否已满（已充满/Full）",
         "recognition": "OCR",
         "roi": [
             493,
@@ -1448,28 +2242,8 @@
             "ItemTransferReturnTargetFull"
         ]
     },
-    "ItemTransferForwardTargetFull": {
-        "recognition": "DirectHit",
-        "action": "Custom",
-        "custom_action": "PipelineOverride",
-        "custom_action_param": {
-            "patch": {
-                "ItemTransferForwardGate": {
-                    "enabled": false
-                }
-            }
-        },
-        "anchor": {
-            "ItemTransferOriginArrivedNext": "ItemTransferForwardReturnToOriginRepo"
-        },
-        "next": [
-            "ItemTransferSwitchRepoToOrigin"
-        ],
-        "focus": {
-            "Node.Action.Succeeded": "$task.ItemTransfer.forward_target_full"
-        }
-    },
     "ItemTransferReturnTargetFull": {
+        "desc": "起点仓库已满：禁用返程闸门，把背包中的返程物品带回终点仓库",
         "recognition": "DirectHit",
         "action": "Custom",
         "custom_action": "PipelineOverride",
@@ -1480,38 +2254,15 @@
                 }
             }
         },
-        "anchor": {
-            "ItemTransferDestinationArrivedNext": "ItemTransferReturnReturnToDestinationRepo"
-        },
         "next": [
-            "ItemTransferSwitchRepoToDestination"
+            "ItemTransferTravelToDestinationForReturnReturn"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.ItemTransfer.return_target_full"
         }
     },
-    "ItemTransferForwardStoreUnverified": {
-        "recognition": "DirectHit",
-        "action": "Custom",
-        "custom_action": "PipelineOverride",
-        "custom_action_param": {
-            "patch": {
-                "ItemTransferForwardGate": {
-                    "enabled": false
-                }
-            }
-        },
-        "anchor": {
-            "ItemTransferOriginArrivedNext": "ItemTransferForwardReturnToOriginRepo"
-        },
-        "next": [
-            "ItemTransferSwitchRepoToOrigin"
-        ],
-        "focus": {
-            "Node.Action.Succeeded": "$task.ItemTransfer.forward_store_unverified"
-        }
-    },
     "ItemTransferReturnStoreUnverified": {
+        "desc": "无法确认返程物品是否存入起点仓库：禁用返程闸门，把物品带回终点仓库",
         "recognition": "DirectHit",
         "action": "Custom",
         "custom_action": "PipelineOverride",
@@ -1522,65 +2273,23 @@
                 }
             }
         },
-        "anchor": {
-            "ItemTransferDestinationArrivedNext": "ItemTransferReturnReturnToDestinationRepo"
-        },
         "next": [
-            "ItemTransferSwitchRepoToDestination"
+            "ItemTransferTravelToDestinationForReturnReturn"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.ItemTransfer.return_store_unverified"
         }
     },
-    "ItemTransferForwardReturnToOriginRepo": {
-        "anchor": {
-            "MouseMoveResetAnchor": "MouseMoveReset",
-            "ItemTransferCurrentBagFind": "ItemTransferFindForwardItemInBag",
-            "ItemTransferCurrentBagNotFound": "ItemTransferStoreUnverified",
-            "ItemTransferCurrentBagTransfer": "ItemTransferTransferForwardToRepo",
-            "ItemTransferAfterBagTransfer": "ItemTransferVerifyForwardReturned"
-        },
-        "next": [
-            "[JumpBack][Anchor]MouseMoveResetAnchor",
-            "ItemTransferBagSearchCurrentPage"
-        ]
-    },
-    "ItemTransferReturnReturnToDestinationRepo": {
-        "anchor": {
-            "MouseMoveResetAnchor": "MouseMoveReset",
-            "ItemTransferCurrentBagFind": "ItemTransferFindReturnItemInBag",
-            "ItemTransferCurrentBagNotFound": "ItemTransferStoreUnverified",
-            "ItemTransferCurrentBagTransfer": "ItemTransferTransferReturnToRepo",
-            "ItemTransferAfterBagTransfer": "ItemTransferVerifyReturnReturned"
-        },
-        "next": [
-            "[JumpBack][Anchor]MouseMoveResetAnchor",
-            "ItemTransferBagSearchCurrentPage"
-        ]
-    },
-    "ItemTransferVerifyForwardReturned": {
-        "next": [
-            "ItemTransferForwardReturnedItemStillInBag",
-            "ItemTransferOriginDispatch"
-        ]
-    },
-    "ItemTransferForwardReturnedItemStillInBag": {
-        "recognition": "And",
-        "all_of": [
-            "ItemTransferFindForwardItemInBag"
-        ],
-        "next": [
-            "ItemTransferCheckIfFullReturn",
-            "ItemTransferStoreUnverified"
-        ]
-    },
     "ItemTransferVerifyReturnReturned": {
+        "desc": "返程退回校验：确认返程物品是否已退回终点仓库",
+        "enabled": false,
         "next": [
             "ItemTransferReturnReturnedItemStillInBag",
             "ItemTransferDestinationDispatch"
         ]
     },
     "ItemTransferReturnReturnedItemStillInBag": {
+        "desc": "返程退回后物品仍在背包：检查终点仓库是否已满",
         "recognition": "And",
         "all_of": [
             "ItemTransferFindReturnItemInBag"
@@ -1590,233 +2299,8 @@
             "ItemTransferStoreUnverified"
         ]
     },
-    "ItemTransferSwitchRepoToOriginReturn": {
-        "max_hit": 3,
-        "recognition": "And",
-        "all_of": [
-            "ItemTransferRepoSwitchButton"
-        ],
-        "box_index": 0,
-        "action": "Click",
-        "post_wait_freezes": {
-            "time": 400,
-            "timeout": 3000
-        },
-        "next": [
-            "ItemTransferClickOriginReturn",
-            "ItemTransferSwitchRepoToOriginReturn"
-        ]
-    },
-    "ItemTransferClickOriginReturn": {
-        "recognition": "OCR",
-        "roi": [
-            515,
-            158,
-            481,
-            393
-        ],
-        "expected": "ORIGIN_REGION",
-        "action": "Click",
-        "post_wait_freezes": {
-            "time": 400,
-            "timeout": 3000
-        },
-        "next": [
-            "ItemTransferClickOriginReturnClicked"
-        ]
-    },
-    "ItemTransferClickOriginReturnClicked": {
-        "recognition": "OCR",
-        "roi": [
-            596,
-            346,
-            213,
-            23
-        ],
-        "expected": "ORIGIN_REGION",
-        "next": [
-            "ItemTransferClickConfirmOriginReturn",
-            "ItemTransferAtOriginReturn"
-        ]
-    },
-    "ItemTransferClickConfirmOriginReturn": {
-        "recognition": "OCR",
-        "roi": [
-            991,
-            560,
-            117,
-            41
-        ],
-        "expected": [
-            "确认",
-            "確定",
-            "Confirm"
-        ],
-        "action": "Click",
-        "post_wait_freezes": {
-            "time": 400,
-            "timeout": 3000
-        },
-        "next": [
-            "ItemTransferAtOriginReturn"
-        ]
-    },
-    "ItemTransferAtOriginReturn": {
-        "recognition": "OCR",
-        "roi": [
-            991,
-            560,
-            117,
-            41
-        ],
-        "expected": [
-            "已连接",
-            "已連接",
-            "(?i)Connected",
-            "接続済み"
-        ],
-        "next": [
-            "ItemTransferClickEscOriginReturn"
-        ]
-    },
-    "ItemTransferClickEscOriginReturn": {
-        "action": "ClickKey",
-        "key": 27,
-        "next": [
-            "ItemTransferBagToOriginRepo"
-        ]
-    },
-    "ItemTransferBagToOriginRepo": {
-        "anchor": {
-            "MouseMoveResetAnchor": "MouseMoveReset"
-        },
-        "next": [
-            "[JumpBack][Anchor]MouseMoveResetAnchor",
-            "ItemTransferFindItemInBagReturn",
-            "ItemTransferScrollDownwardBagReturn"
-        ]
-    },
-    "ItemTransferFindItemInBagReturn": {
-        "recognition": {
-            "type": "Custom",
-            "param": {
-                "custom_recognition": "IconRecognition",
-                "custom_recognition_param": {
-                    "grid_type": "transfer"
-                },
-                "roi": [
-                    739,
-                    160,
-                    511,
-                    370
-                ]
-            }
-        },
-        "pre_wait_freezes": {
-            "time": 400,
-            "target": [
-                739,
-                160,
-                511,
-                370
-            ],
-            "timeout": 3000
-        },
-        "next": [
-            "ItemTransferTransferToRepoReturn"
-        ]
-    },
-    "ItemTransferScrollDownwardBagReturn": {
-        "action": "Scroll",
-        "target": [
-            837,
-            350
-        ],
-        "dy": -180,
-        "anchor": {
-            "MouseMoveResetAnchor": "MouseMoveReset"
-        },
-        "post_wait_freezes": {
-            "time": 400,
-            "timeout": 3000
-        },
-        "next": [
-            "[JumpBack][Anchor]MouseMoveResetAnchor",
-            "ItemTransferFindItemInBagReturn",
-            "ItemTransferScrollUpwardBagReturn"
-        ]
-    },
-    "ItemTransferScrollUpwardBagReturn": {
-        "desc": "触底后回顶",
-        "action": "Scroll",
-        "target": [
-            837,
-            350
-        ],
-        "dy": 180,
-        "anchor": {
-            "MouseMoveResetAnchor": "MouseMoveReset"
-        },
-        "post_wait_freezes": {
-            "time": 400,
-            "timeout": 3000
-        },
-        "next": [
-            "[JumpBack][Anchor]MouseMoveResetAnchor",
-            "ItemTransferFindItemInBagReturn"
-        ]
-    },
-    "ItemTransferTransferToRepoReturn": {
-        "action": "Custom",
-        "custom_action": "AutoCtrlClickAction",
-        "target": "ItemTransferFindItemInBagReturn",
-        "target_offset": [
-            26,
-            25,
-            -52,
-            -50
-        ],
-        "post_wait_freezes": {
-            "time": 400,
-            "target": [
-                739,
-                160,
-                511,
-                370
-            ],
-            "timeout": 3000
-        },
-        "next": [
-            "ItemTransferCheckIfFullReturn",
-            "ItemTransferBagReturnCompleted"
-        ]
-    },
-    "ItemTransferCheckIfFullReturn": {
-        "recognition": "OCR",
-        "roi": [
-            493,
-            112,
-            291,
-            20
-        ],
-        "expected": [
-            "已充满",
-            "已充滿",
-            "(?i)Full",
-            "FULL",
-            "已满",
-            "已満"
-        ],
-        "anchor": {
-            "ItemTransferQuickStashItemStillInBag": "ItemTransferForwardQuickStashItemStillInBag",
-            "ItemTransferAfterQuickStash": "ItemTransferOriginDispatch"
-        },
-        "next": [
-            "ItemTransferClickQuickStashReturn",
-            "ItemTransferBagReturnManualCleanup"
-        ]
-    },
     "ItemTransferCheckIfFullReturnSource": {
+        "desc": "返程退回时终点仓库已满：尝试一键存放背包物品，否则提示手动清理",
         "recognition": "OCR",
         "roi": [
             493,
@@ -1832,81 +2316,130 @@
             "已满",
             "已満"
         ],
-        "anchor": {
-            "ItemTransferQuickStashItemStillInBag": "ItemTransferReturnQuickStashItemStillInBag",
-            "ItemTransferAfterQuickStash": "ItemTransferDestinationDispatch"
-        },
         "next": [
-            "ItemTransferClickQuickStashReturn",
+            "ItemTransferClickQuickStashReturnReturn",
             "ItemTransferBagReturnManualCleanup"
         ]
-    },
-    "ItemTransferClickQuickStashReturn": {
-        "recognition": "TemplateMatch",
-        "roi": [
-            871,
-            472,
-            162,
-            125
-        ],
-        "template": [
-            "StashBackpack/QuickStash.png"
-        ],
-        "order_by": "Score",
-        "action": "Click",
-        "post_wait_freezes": {
-            "time": 400,
-            "timeout": 3000
-        },
-        "next": [
-            "[Anchor]ItemTransferQuickStashItemStillInBag",
-            "[Anchor]ItemTransferAfterQuickStash",
-            "ItemTransferBagReturnManualCleanup"
-        ]
-    },
-    "ItemTransferForwardQuickStashItemStillInBag": {
-        "recognition": "And",
-        "all_of": [
-            "ItemTransferFindForwardItemInBag"
-        ],
-        "next": [
-            "ItemTransferBagReturnManualCleanup"
-        ]
-    },
-    "ItemTransferReturnQuickStashItemStillInBag": {
-        "recognition": "And",
-        "all_of": [
-            "ItemTransferFindReturnItemInBag"
-        ],
-        "next": [
-            "ItemTransferBagReturnManualCleanup"
-        ]
-    },
-    "ItemTransferBagReturnCompleted": {
-        "action": "StopTask",
-        "focus": {
-            "Node.Action.Succeeded": "$task.ItemTransfer.bag_return_completed"
-        }
     },
     "ItemTransferBagReturnManualCleanup": {
+        "desc": "两侧仓库均满且无法存放：停止任务并提示手动清理背包",
         "action": "StopTask",
         "focus": {
             "Node.Action.Succeeded": "$task.ItemTransfer.bag_return_manual_cleanup"
         }
     },
-    "ItemTransferBagReturnStashCompleted": {
-        "action": "StopTask",
-        "focus": {
-            "Node.Action.Succeeded": "$task.ItemTransfer.bag_return_stash_completed"
-        }
-    },
     "ItemTransferStoreUnverified": {
+        "desc": "背包扫描未找到目标或无法确认已存入：停止任务并提示",
         "action": "StopTask",
         "focus": {
             "Node.Action.Succeeded": "$task.ItemTransfer.store_unverified"
         }
     },
     "ItemTransferStop": {
+        "desc": "结束任务",
         "action": "StopTask"
+    },
+    "ItemTransferResetMouseAfterScroll": {
+        "desc": "滚动后移开鼠标，避免悬停提示遮挡列表",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "MouseMoveReset"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "ItemTransferScrollUpwardRepo": {
+        "desc": "完整扫描前向上滚动仓库一页",
+        "max_hit": 20,
+        "action": "Scroll",
+        "target": [
+            640,
+            350
+        ],
+        "dy": 180,
+        "post_wait_freezes": {
+            "time": 400,
+            "target": [
+                30,
+                160,
+                710,
+                370
+            ],
+            "timeout": 3000
+        }
+    },
+    "ItemTransferScrollDownwardRepo": {
+        "desc": "向下滚动仓库一页",
+        "max_hit": 20,
+        "action": "Scroll",
+        "target": [
+            640,
+            350
+        ],
+        "dy": -180,
+        "post_wait_freezes": {
+            "time": 400,
+            "target": [
+                30,
+                160,
+                710,
+                370
+            ],
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferResetMouseAfterScroll"
+        ]
+    },
+    "ItemTransferScrollUpwardBag": {
+        "desc": "完整扫描前向上滚动背包一页",
+        "max_hit": 20,
+        "action": "Scroll",
+        "target": [
+            837,
+            350
+        ],
+        "dy": 180,
+        "post_wait_freezes": {
+            "time": 400,
+            "target": [
+                739,
+                160,
+                511,
+                370
+            ],
+            "timeout": 3000
+        }
+    },
+    "ItemTransferScrollDownwardBag": {
+        "desc": "向下滚动背包一页",
+        "max_hit": 20,
+        "action": "Scroll",
+        "target": [
+            837,
+            350
+        ],
+        "dy": -120, // 丢弃模式下背包第四行会被挡住一半，背包查找只识别前三行，每页最多滚两行才不会漏行
+        "post_wait_freezes": {
+            "time": 400,
+            "target": [
+                739,
+                160,
+                511,
+                370
+            ],
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferResetMouseAfterScroll"
+        ]
     }
 }

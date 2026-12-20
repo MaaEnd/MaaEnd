@@ -55,7 +55,7 @@ ItemTransfer 的 IconRecognition 节点接收 Task 覆盖注入的唯一 `item_i
 | `ItemTransferFindForwardItemInBag` | 背包 | 去程物品 |
 | `ItemTransferFindReturnItemInBag` | 背包 | 返程物品 |
 
-四个节点保留各自原有 ROI、锚点和点击目标，统一使用 `IconRecognition` 并由参数启用单格反查。识别未命中时继续使用 `ItemTransferRepoSearchCurrentPage` 或 `ItemTransferBagSearchCurrentPage` 的既有滚动逻辑。
+四个节点保留各自原有 ROI 和点击目标，统一使用 `IconRecognition` 并由参数启用单格反查。识别未命中时进入对应方向的仓库或背包逐页扫描节点（`ItemTransferForwardRepoSearchCurrentPage` / `ItemTransferReturnRepoSearchCurrentPage` / `ItemTransferForwardBagSearchCurrentPage` / `ItemTransferReturnBagSearchCurrentPage`），沿用既有滚动逻辑。
 
 ## 文件结构
 

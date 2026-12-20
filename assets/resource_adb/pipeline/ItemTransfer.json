@@ -1,20 +1,4 @@
 {
-    "ItemTransferBagTopReached": {
-        "roi": [
-            1240,
-            220,
-            5,
-            255
-        ]
-    },
-    "ItemTransferBagBottomReached": {
-        "roi": [
-            1240,
-            220,
-            5,
-            255
-        ]
-    },
     "ItemTransferScrollDownwardRepo": {
         "action": {
             "type": "Swipe",
@@ -82,56 +66,6 @@
                 "end_hold": 600,
                 "duration": 400
             }
-        }
-    },
-    "ItemTransferScrollDownwardBagReturn": {
-        "action": {
-            "type": "Swipe",
-            "param": {
-                "begin": [
-                    1000,
-                    480
-                ],
-                "end": [
-                    1000,
-                    260
-                ],
-                "end_hold": 600,
-                "duration": 400
-            }
-        },
-        "post_wait_freezes": {
-            "target": [
-                780,
-                160,
-                470,
-                370
-            ]
-        }
-    },
-    "ItemTransferScrollUpwardBagReturn": {
-        "action": {
-            "type": "Swipe",
-            "param": {
-                "begin": [
-                    1000,
-                    260
-                ],
-                "end": [
-                    1000,
-                    480
-                ],
-                "end_hold": 600,
-                "duration": 400
-            }
-        },
-        "post_wait_freezes": {
-            "target": [
-                780,
-                160,
-                470,
-                370
-            ]
         }
     },
     "__ItemTransferTransferForwardToBagTouchDown": {
@@ -400,5 +334,78 @@
         "action": {
             "type": "Click"
         }
+    },
+    "ItemTransferForwardBagTopReached": {
+        "desc": "ADB 背包滚动条边界识别区域",
+        "roi": [
+            1240,
+            220,
+            5,
+            255
+        ]
+    },
+    "ItemTransferReturnBagTopReached": {
+        "desc": "ADB 背包滚动条边界识别区域",
+        "roi": [
+            1240,
+            220,
+            5,
+            255
+        ]
+    },
+    "ItemTransferForwardBagBottomReached": {
+        "desc": "ADB 背包滚动条边界识别区域",
+        "roi": [
+            1240,
+            220,
+            5,
+            255
+        ]
+    },
+    "ItemTransferReturnBagBottomReached": {
+        "desc": "ADB 背包滚动条边界识别区域",
+        "roi": [
+            1240,
+            220,
+            5,
+            255
+        ]
+    },
+    "__ItemTransferTransferReturnRepoToBagMenuDown": {
+        "desc": "ADB 按住右侧“批量转移同类物品”",
+        "pre_delay": 0,
+        "action": "TouchDown",
+        "target": [
+            1086,
+            369
+        ],
+        "contact": 1,
+        "pressure": 1,
+        "post_delay": 1000,
+        "auto_up": true
+    },
+    "__ItemTransferTransferReturnRepoToBagMenuUp": {
+        "desc": "ADB 抬起右侧“批量转移同类物品”",
+        "pre_delay": 0,
+        "action": "TouchUp",
+        "contact": 1,
+        "post_delay": 500
+    },
+    "__ItemTransferTransferReturnRepoToBagTouchUp": {
+        "desc": "ADB 松开仓库物品并等待画面稳定",
+        "pre_delay": 0,
+        "action": "TouchUp",
+        "contact": 0,
+        "post_wait_freezes": {
+            "time": 400,
+            "target": [
+                30,
+                160,
+                710,
+                370
+            ],
+            "timeout": 3000
+        },
+        "post_delay": 0
     }
 }
