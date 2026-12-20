@@ -250,20 +250,23 @@
         ]
     },
     "OperatorGrowthTargetAvatar": {
-        "desc": "左侧干员卡片头像，由培养干员选项覆盖模板",
+        "desc": "左侧干员卡片头像，由培养干员选项覆盖候选干员 ID",
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "character_sidebar",
+                    "char_ids": [
+                        "chr_0004_pelica"
+                    ]
+                },
                 "roi": [
                     30,
                     70,
                     350,
                     565
-                ],
-                "template": [
-                    "OperatorGrowth/Operators/Perlica.png"
-                ],
-                "green_mask": true
+                ]
             }
         }
     },
