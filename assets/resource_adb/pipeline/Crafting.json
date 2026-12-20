@@ -37,7 +37,15 @@
             465
         ]
     },
-    "CraftingItemNameArea": {
+    "CraftingSelectedItemText": {
+        "roi_offset": [
+            -157,
+            4,
+            159,
+            -32
+        ]
+    },
+    "CraftingUnselectedItemText": {
         "roi_offset": [
             -157,
             4,

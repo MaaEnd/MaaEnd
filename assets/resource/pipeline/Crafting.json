@@ -174,94 +174,43 @@
             530
         ]
     },
-    "CraftingItemNameArea": {
-        "desc": "根据每行右侧图案定位名称区域",
-        "recognition": "DirectHit",
-        "roi": "itemRow",
+    "CraftingSelectedItemRow": {
+        "recognition": "TemplateMatch",
+        "roi": "CraftingItemListArea",
+        "template": [
+            "Crafting/SelectedItem.png"
+        ],
+        "threshold": 0.8,
+        "order_by": "Vertical"
+    },
+    "CraftingSelectedItemText": {
+        "recognition": "ColorMatch",
+        "roi": "CraftingSelectedItemRow",
         "roi_offset": [
             -126,
             3,
             128,
             -25
-        ]
-    },
-    "CraftingSelectedItem": {
-        "desc": "根据选中行右侧图案定位黑色名称",
-        "recognition": "And",
-        "all_of": [
-            "CraftingItemListArea",
-            {
-                "sub_name": "itemRow",
-                "recognition": "TemplateMatch",
-                "roi": "CraftingItemListArea",
-                "template": [
-                    "Crafting/SelectedItem.png"
-                ],
-                "threshold": 0.8,
-                "order_by": "Vertical"
-            },
-            "CraftingItemNameArea",
-            {
-                "sub_name": "itemText",
-                "recognition": "ColorMatch",
-                "roi": "CraftingItemNameArea",
-                "method": 6,
-                "lower": [
-                    0
-                ],
-                "upper": [
-                    150
-                ],
-                "count": 25
-            },
-            "CraftingTaskFindItem"
         ],
-        "box_index": 4
-    },
-    "CraftingUnselectedItem": {
-        "desc": "根据未选中行右侧图案定位白色名称",
-        "recognition": "And",
-        "all_of": [
-            "CraftingItemListArea",
-            {
-                "sub_name": "itemRow",
-                "recognition": "TemplateMatch",
-                "roi": "CraftingItemListArea",
-                "template": [
-                    "Crafting/UnselectedItem.png"
-                ],
-                "threshold": 0.8,
-                "order_by": "Vertical"
-            },
-            "CraftingItemNameArea",
-            {
-                "sub_name": "itemText",
-                "recognition": "ColorMatch",
-                "roi": "CraftingItemNameArea",
-                "method": 6,
-                "lower": [
-                    125
-                ],
-                "upper": [
-                    255
-                ],
-                "count": 25
-            },
-            "CraftingTaskFindItem"
+        "method": 6,
+        "lower": [
+            0
         ],
-        "box_index": 4
+        "upper": [
+            150
+        ],
+        "count": 25
     },
-    "CraftingTaskFindItem": {
-        "desc": "识别当前行的物品名称",
+    "CraftingTaskFindSelectedItem": {
+        "desc": "识别选中行的物品名称",
         "recognition": "OCR",
-        "roi": "itemText",
+        "roi": "CraftingSelectedItemText",
         "roi_offset": [
             -2,
             -2,
             4,
             4
         ],
-        // 由任务选项覆盖为对应物品
         "expected": [
             "^芽针粉末$",
             "^芽針粉末$",
@@ -269,6 +218,73 @@
             "^야침\\s*가루$"
         ],
         "only_rec": true
+    },
+    "CraftingSelectedItem": {
+        "desc": "根据选中行右侧图案定位黑色名称",
+        "recognition": "And",
+        "all_of": [
+            "CraftingItemListArea",
+            "CraftingSelectedItemRow",
+            "CraftingSelectedItemText",
+            "CraftingTaskFindSelectedItem"
+        ],
+        "box_index": 3
+    },
+    "CraftingUnselectedItemRow": {
+        "recognition": "TemplateMatch",
+        "roi": "CraftingItemListArea",
+        "template": [
+            "Crafting/UnselectedItem.png"
+        ],
+        "threshold": 0.8,
+        "order_by": "Vertical"
+    },
+    "CraftingUnselectedItemText": {
+        "recognition": "ColorMatch",
+        "roi": "CraftingUnselectedItemRow",
+        "roi_offset": [
+            -126,
+            3,
+            128,
+            -25
+        ],
+        "method": 6,
+        "lower": [
+            125
+        ],
+        "upper": [
+            255
+        ],
+        "count": 25
+    },
+    "CraftingTaskFindItem": {
+        "desc": "识别未选中行的物品名称",
+        "recognition": "OCR",
+        "roi": "CraftingUnselectedItemText",
+        "roi_offset": [
+            -2,
+            -2,
+            4,
+            4
+        ],
+        "expected": [
+            "^芽针粉末$",
+            "^芽針粉末$",
+            "(?i)^Yazhen\\s*Powder$",
+            "^야침\\s*가루$"
+        ],
+        "only_rec": true
+    },
+    "CraftingUnselectedItem": {
+        "desc": "根据未选中行右侧图案定位白色名称",
+        "recognition": "And",
+        "all_of": [
+            "CraftingItemListArea",
+            "CraftingUnselectedItemRow",
+            "CraftingUnselectedItemText",
+            "CraftingTaskFindItem"
+        ],
+        "box_index": 3
     },
     "CraftingTaskItemSelected": {
         "desc": "确认右侧详情已切换到目标物品",

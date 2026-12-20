@@ -117,6 +117,14 @@
                     "name": "YazhenPowder",
                     "label": "$option.CraftingEmergencyItem.cases.YazhenPowder.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^芽针粉末$",
+                                "^芽針粉末$",
+                                "(?i)^Yazhen\\s*Powder$",
+                                "^야침\\s*가루$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^芽针粉末$",
@@ -139,6 +147,14 @@
                     "name": "JincaoPowder",
                     "label": "$option.CraftingEmergencyItem.cases.JincaoPowder.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^锦草粉末$",
+                                "^錦草粉末$",
+                                "(?i)^Jincao\\s*Powder$",
+                                "^금초\\s*가루$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^锦草粉末$",
@@ -161,6 +177,15 @@
                     "name": "CitromePowder",
                     "label": "$option.CraftingEmergencyItem.cases.CitromePowder.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^柑实粉末$",
+                                "^柑實粉末$",
+                                "(?i)^Citrome\\s*Powder$",
+                                "^シトローム粉末$",
+                                "^시트론\\s*가루$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^柑实粉末$",
@@ -185,6 +210,14 @@
                     "name": "BuckflowerPowder",
                     "label": "$option.CraftingEmergencyItem.cases.BuckflowerPowder.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^荞花粉末$",
+                                "^蕎花粉末$",
+                                "(?i)^Buckflower\\s*Powder$",
+                                "^메밀꽃\\s*가루$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^荞花粉末$",
@@ -207,6 +240,15 @@
                     "name": "Citromix",
                     "label": "$option.CraftingEmergencyItem.cases.Citromix.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^柑实冲剂$",
+                                "^柑實沖泡劑$",
+                                "(?i)^Citromix$",
+                                "^黒銀シトローム粉薬$",
+                                "^다크\\s*시트론\\s*가루$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^柑实冲剂$",
@@ -231,6 +273,15 @@
                     "name": "FirebucklePowder",
                     "label": "$option.CraftingEmergencyItem.cases.FirebucklePowder.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^荞愈药粉$",
+                                "^蕎癒藥粉$",
+                                "(?i)^Firebuckle\\s*Powder$",
+                                "^火映蕎花粉薬$",
+                                "^화염\\s*메밀꽃\\s*가루$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^荞愈药粉$",
@@ -255,6 +306,15 @@
                     "name": "CannedCitromeB",
                     "label": "$option.CraftingEmergencyItem.cases.CannedCitromeB.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^优质柑实罐头$",
+                                "^優質柑實罐頭$",
+                                "(?i)^Canned\\s*Citrome\\s*\\[B\\]$",
+                                "^シトロームの缶詰Ⅱ$",
+                                "^시트론\\s*통조림\\(중\\)$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^优质柑实罐头$",
@@ -279,6 +339,15 @@
                     "name": "CannedCitromeC",
                     "label": "$option.CraftingEmergencyItem.cases.CannedCitromeC.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^柑实罐头$",
+                                "^柑實罐頭$",
+                                "(?i)^Canned\\s*Citrome\\s*\\[C\\]$",
+                                "^シトロームの缶詰Ⅰ$",
+                                "^시트론\\s*통조림$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^柑实罐头$",
@@ -303,6 +372,15 @@
                     "name": "BuckCapsuleB",
                     "label": "$option.CraftingEmergencyItem.cases.BuckCapsuleB.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^优质荞愈胶囊$",
+                                "^優質蕎癒膠囊$",
+                                "(?i)^Buck\\s*Capsule\\s*\\[B\\]$",
+                                "^蕎花カプセルⅡ$",
+                                "^메밀꽃\\s*치유\\s*캡슐\\(중\\)$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^优质荞愈胶囊$",
@@ -327,6 +405,15 @@
                     "name": "BuckCapsuleC",
                     "label": "$option.CraftingEmergencyItem.cases.BuckCapsuleC.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^荞愈胶囊$",
+                                "^蕎癒膠囊$",
+                                "(?i)^Buck\\s*Capsule\\s*\\[C\\]$",
+                                "^蕎花カプセルⅠ$",
+                                "^메밀꽃\\s*치유\\s*캡슐$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^荞愈胶囊$",
@@ -351,6 +438,15 @@
                     "name": "FluffedJincaoPowder",
                     "label": "$option.CraftingEmergencyItem.cases.FluffedJincaoPowder.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^蓬茸锦草粉末$",
+                                "^蓬茸錦草粉末$",
+                                "(?i)^Fluffed\\s*Jincao\\s*Powder$",
+                                "^毛羽錦草粉薬$",
+                                "^우거진\\s*금초\\s*가루$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^蓬茸锦草粉末$",
@@ -375,6 +471,15 @@
                     "name": "ThornyYazhenPowder",
                     "label": "$option.CraftingEmergencyItem.cases.ThornyYazhenPowder.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^荆刺芽针粉末$",
+                                "^荊刺芽針粉末$",
+                                "(?i)^Thorny\\s*Yazhen\\s*Powder$",
+                                "^茨芽針粉薬$",
+                                "^가시\\s*야침\\s*가루$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^荆刺芽针粉末$",
@@ -406,6 +511,15 @@
                     "name": "MiniHoneySlugpudding",
                     "label": "$option.CraftingFineItem.cases.MiniHoneySlugpudding.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^小蜜虫布丁$",
+                                "^小蜜蟲布丁$",
+                                "(?i)^Mini\\s*Honey\\s*Slugpudding$",
+                                "^異香プリン$",
+                                "^꿀벌레\\s*푸딩$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^小蜜虫布丁$",
@@ -430,6 +544,15 @@
                     "name": "StewMeeting",
                     "label": "$option.CraftingFineItem.cases.StewMeeting.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^炖肉会议$",
+                                "^燉肉會議$",
+                                "(?i)^Stew\\s*Meeting$",
+                                "^豪快肉煮込み$",
+                                "^고기들의\\s*회의$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^炖肉会议$",
@@ -454,6 +577,15 @@
                     "name": "InstantBoneSoup",
                     "label": "$option.CraftingFineItem.cases.InstantBoneSoup.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^速食骨汤$",
+                                "^即食骨湯$",
+                                "(?i)^Instant\\s*Bone\\s*Soup$",
+                                "^即席骨だしスープ$",
+                                "^즉석\\s*곰탕$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^速食骨汤$",
@@ -478,6 +610,15 @@
                     "name": "SesqaStyleFillet",
                     "label": "$option.CraftingFineItem.cases.SesqaStyleFillet.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^塞什卡风肉排$",
+                                "^塞什卡風肉排$",
+                                "(?i)^Seš'qa\\s*Style\\s*Fillet$",
+                                "^セシュカ風ステーキ$",
+                                "^세쉬카풍\\s*스테이크$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^塞什卡风肉排$",
@@ -502,6 +643,14 @@
                     "name": "HandmadeWeirdrop",
                     "label": "$option.CraftingFineItem.cases.HandmadeWeirdrop.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^手工怪味酸糖$",
+                                "(?i)^Handmade\\s*Weirdrop$",
+                                "^手作りの酸っぱい飴$",
+                                "^이상한\\s*수제\\s*사탕$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^手工怪味酸糖$",
@@ -524,6 +673,15 @@
                     "name": "MeatyBuckflowerStew",
                     "label": "$option.CraftingFineItem.cases.MeatyBuckflowerStew.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^仿荤烩荞花$",
+                                "^仿葷燴蕎花$",
+                                "(?i)^Meaty\\s*Buckflower\\s*Stew$",
+                                "^蕎花の精進煮込み$",
+                                "^대체육\\s*메밀꽃\\s*볶음$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^仿荤烩荞花$",
@@ -548,6 +706,15 @@
                     "name": "SimplePainReliefSalve",
                     "label": "$option.CraftingFineItem.cases.SimplePainReliefSalve.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^简易镇痛药膏$",
+                                "^簡易鎮痛藥膏$",
+                                "(?i)^Simple\\s*Pain\\s*Relief\\s*Salve$",
+                                "^即席鎮痛軟膏$",
+                                "^간편\\s*진통\\s*연고$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^简易镇痛药膏$",
@@ -572,6 +739,14 @@
                     "name": "SecretStimulatingTisane",
                     "label": "$option.CraftingFineItem.cases.SecretStimulatingTisane.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^秘方醒神茶$",
+                                "(?i)^Secret\\s*Stimulating\\s*Tisane$",
+                                "^秘伝目覚まし茶$",
+                                "^비법의\\s*성신차$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^秘方醒神茶$",
@@ -594,6 +769,15 @@
                     "name": "SuperhotSlugGratin",
                     "label": "$option.CraftingFineItem.cases.SuperhotSlugGratin.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^爆辣焗烤源石虫$",
+                                "^爆辣焗烤源石蟲$",
+                                "(?i)^Superhot\\s*Slug\\s*Gratin$",
+                                "^オリジムシの激辛オーブン焼き$",
+                                "^매운\\s*원석충\\s*구이$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^爆辣焗烤源石虫$",
@@ -618,6 +802,15 @@
                     "name": "CosmoMeltoJelly",
                     "label": "$option.CraftingFineItem.cases.CosmoMeltoJelly.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^星融果冻$",
+                                "^星融果凍$",
+                                "(?i)^Cosmo-Melto\\s*Jelly$",
+                                "^星解けのゼリー$",
+                                "^스타\\s*퓨전\\s*젤리$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^星融果冻$",
@@ -642,6 +835,15 @@
                     "name": "OldManJohnsBurger",
                     "label": "$option.CraftingFineItem.cases.OldManJohnsBurger.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^约翰老爹汉堡$",
+                                "^約翰老爹漢堡$",
+                                "(?i)^Old\\s*Man\\s*John's\\s*Burger$",
+                                "^ダディ・ジョンズバーガー$",
+                                "^빠빠존스\\s*햄버거$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^约翰老爹汉堡$",
@@ -666,6 +868,15 @@
                     "name": "HazefyreBlossom",
                     "label": "$option.CraftingFineItem.cases.HazefyreBlossom.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^雾火之花$",
+                                "^霧火之花$",
+                                "(?i)^Hazefyre\\s*Blossom$",
+                                "^霧火の花$",
+                                "^안갯불에\\s*물든\\s*꽃$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^雾火之花$",
@@ -690,6 +901,15 @@
                     "name": "KunstVial",
                     "label": "$option.CraftingFineItem.cases.KunstVial.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^附术瓶$",
+                                "^附術瓶$",
+                                "(?i)^Kunst\\s*Vial$",
+                                "^付術瓶$",
+                                "^아츠가\\s*부여된\\s*병$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^附术瓶$",
@@ -714,6 +934,14 @@
                     "name": "EdibleDenstack",
                     "label": "$option.CraftingFineItem.cases.EdibleDenstack.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^可食用巢雕$",
+                                "(?i)^Edible\\s*Denstack$",
+                                "^巣彫風味ソース$",
+                                "^식용\\s*지옥의\\s*용광로$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^可食用巢雕$",
@@ -736,6 +964,14 @@
                     "name": "ArtsVial",
                     "label": "$option.CraftingFineItem.cases.ArtsVial.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^刻术瓶$",
+                                "^刻術瓶$",
+                                "(?i)^Arts\\s*Vial$",
+                                "^아츠를\\s*각인한\\s*병$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^刻术瓶$",
@@ -758,6 +994,15 @@
                     "name": "CartilageTack",
                     "label": "$option.CraftingFineItem.cases.CartilageTack.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^软骨饼干$",
+                                "^軟骨餅乾$",
+                                "(?i)^Cartilage\\s*Tack$",
+                                "^軟骨入りサブレ$",
+                                "^연골\\s*과자$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^软骨饼干$",
@@ -782,6 +1027,15 @@
                     "name": "SodTurningMeatSoup",
                     "label": "$option.CraftingFineItem.cases.SodTurningMeatSoup.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^开工日肉汤$",
+                                "^開工日肉湯$",
+                                "(?i)^Sod-Turning\\s*Meat\\s*Soup$",
+                                "^着工日の肉スープ$",
+                                "^개업일\\s*고깃국$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^开工日肉汤$",
@@ -806,6 +1060,15 @@
                     "name": "BambooSproutsAndMeat",
                     "label": "$option.CraftingFineItem.cases.BambooSproutsAndMeat.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^竹笋炒肉$",
+                                "^竹筍炒肉$",
+                                "(?i)^Bamboo\\s*Sprouts\\s*and\\s*Meat$",
+                                "^筍と肉の炒め物$",
+                                "^죽순\\s*고기볶음$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^竹笋炒肉$",
@@ -830,6 +1093,15 @@
                     "name": "MysterySoda",
                     "label": "$option.CraftingFineItem.cases.MysterySoda.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^神秘气泡饮料$",
+                                "^神秘氣泡飲料$",
+                                "(?i)^Mystery\\s*Soda$",
+                                "^不思議な炭酸飲料$",
+                                "^신비한\\s*탄산음료$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^神秘气泡饮料$",
@@ -854,6 +1126,15 @@
                     "name": "MiniSugarPainting",
                     "label": "$option.CraftingFineItem.cases.MiniSugarPainting.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^小糖画$",
+                                "^小糖畫$",
+                                "(?i)^Mini\\s*Sugar\\s*Painting$",
+                                "^飴細工$",
+                                "^작은\\s*설탕\\s*그림$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^小糖画$",
@@ -878,6 +1159,15 @@
                     "name": "EchoingRemedy",
                     "label": "$option.CraftingFineItem.cases.EchoingRemedy.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^回响秘剂$",
+                                "^迴響秘劑$",
+                                "(?i)^Echoing\\s*Remedy$",
+                                "^回響の秘薬$",
+                                "^메아리의\\s*비약$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^回响秘剂$",
@@ -902,6 +1192,15 @@
                     "name": "HerbalTisane",
                     "label": "$option.CraftingFineItem.cases.HerbalTisane.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^草本清凉饮$",
+                                "^草本清涼飲$",
+                                "(?i)^Herbal\\s*Tisane$",
+                                "^薬草清涼飲料$",
+                                "^약초\\s*청량\\s*음료$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^草本清凉饮$",
@@ -926,6 +1225,15 @@
                     "name": "SearToastedLiver",
                     "label": "$option.CraftingFineItem.cases.SearToastedLiver.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^香焗兽肝$",
+                                "^香焗獸肝$",
+                                "(?i)^Sear-Toasted\\s*Liver$",
+                                "^レバーの塩蒸し焼き$",
+                                "^향신료로\\s*구운\\s*비스트의\\s*간$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^香焗兽肝$",
@@ -950,6 +1258,15 @@
                     "name": "RuinPurgerRemedy",
                     "label": "$option.CraftingFineItem.cases.RuinPurgerRemedy.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^洗灾秘剂$",
+                                "^洗災秘劑$",
+                                "(?i)^Ruin-Purger\\s*Remedy$",
+                                "^厄除の秘薬$",
+                                "^재앙\\s*정화의\\s*비약$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^洗灾秘剂$",
@@ -974,6 +1291,15 @@
                     "name": "StoneholdRemedy",
                     "label": "$option.CraftingFineItem.cases.StoneholdRemedy.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^蓄石秘剂$",
+                                "^蓄石秘劑$",
+                                "(?i)^Stonehold\\s*Remedy$",
+                                "^蓄石の秘薬$",
+                                "^축석의\\s*비약$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^蓄石秘剂$",
@@ -998,6 +1324,15 @@
                     "name": "RindFlavoredSprouts",
                     "label": "$option.CraftingFineItem.cases.RindFlavoredSprouts.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^陈皮拌笋$",
+                                "^陳皮拌筍$",
+                                "(?i)^Rind-Flavored\\s*Sprouts$",
+                                "^陳皮と筍の和え物$",
+                                "^진피\\s*죽순\\s*무침$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^陈皮拌笋$",
@@ -1022,6 +1357,15 @@
                     "name": "PulledSlugMeat",
                     "label": "$option.CraftingFineItem.cases.PulledSlugMeat.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^手撕虫肉$",
+                                "^手撕蟲肉$",
+                                "(?i)^Pulled\\s*Slug\\s*Meat$",
+                                "^虫肉ジャーキー$",
+                                "^손으로\\s*찢은\\s*벌레\\s*고기$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^手撕虫肉$",
@@ -1046,6 +1390,15 @@
                     "name": "JakubsLegacy",
                     "label": "$option.CraftingFineItem.cases.JakubsLegacy.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^雅各布的遗产$",
+                                "^雅各布的遺產$",
+                                "(?i)^Jakub's\\s*Legacy$",
+                                "^ヤコブの遺産$",
+                                "^제이컵의\\s*유산$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^雅各布的遗产$",
@@ -1070,6 +1423,15 @@
                     "name": "SuperhotFruitPreserves",
                     "label": "$option.CraftingFineItem.cases.SuperhotFruitPreserves.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^爆辣腌渍水果$",
+                                "^爆辣醃漬水果$",
+                                "(?i)^Superhot\\s*Fruit\\s*Preserves$",
+                                "^フルーツの激辛塩漬け$",
+                                "^매운\\s*절임\\s*과일$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^爆辣腌渍水果$",
@@ -1094,6 +1456,15 @@
                     "name": "HubEmergencyRation",
                     "label": "$option.CraftingFineItem.cases.HubEmergencyRation.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^枢纽区应急餐$",
+                                "^樞紐區緊急餐$",
+                                "(?i)^Hub\\s*Emergency\\s*Ration$",
+                                "^中枢基地の非常食$",
+                                "^거점\\s*지역의\\s*비상식량$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^枢纽区应急餐$",
@@ -1118,6 +1489,15 @@
                     "name": "KunstTube",
                     "label": "$option.CraftingFineItem.cases.KunstTube.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^附术铁瓶$",
+                                "^附術鐵瓶$",
+                                "(?i)^Kunst\\s*Tube$",
+                                "^付術鉄瓶$",
+                                "^아츠가\\s*부여된\\s*금속\\s*병$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^附术铁瓶$",
@@ -1142,6 +1522,15 @@
                     "name": "ArtsTube",
                     "label": "$option.CraftingFineItem.cases.ArtsTube.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^刻术铁瓶$",
+                                "^刻術鐵瓶$",
+                                "(?i)^Arts\\s*Tube$",
+                                "^刻術鉄瓶$",
+                                "^아츠를\\s*각인한\\s*금속\\s*병$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^刻术铁瓶$",
@@ -1166,6 +1555,15 @@
                     "name": "BizarroChili",
                     "label": "$option.CraftingFineItem.cases.BizarroChili.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^怪味肉酱$",
+                                "^怪味肉醬$",
+                                "(?i)^Bizarro\\s*Chili$",
+                                "^複雑な味のミートソース$",
+                                "^이상한\\s*고기\\s*소스$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^怪味肉酱$",
@@ -1190,6 +1588,15 @@
                     "name": "PerplexingMedication",
                     "label": "$option.CraftingFineItem.cases.PerplexingMedication.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^意乱药剂$",
+                                "^意亂藥劑$",
+                                "(?i)^Perplexing\\s*Medication$",
+                                "^混乱の薬$",
+                                "^혼란의\\s*약제$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^意乱药剂$",
@@ -1214,6 +1621,15 @@
                     "name": "CitromixL",
                     "label": "$option.CraftingFineItem.cases.CitromixL.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^大瓶柑实冲剂$",
+                                "^大瓶柑實沖泡劑$",
+                                "(?i)^Citromix\\s*\\[L\\]$",
+                                "^黒銀シトローム粉剤Ⅱ$",
+                                "^시트론\\s*혼합제\\(대\\)$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^大瓶柑实冲剂$",
@@ -1238,6 +1654,15 @@
                     "name": "CitromixS",
                     "label": "$option.CraftingFineItem.cases.CitromixS.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^小瓶柑实冲剂$",
+                                "^小瓶柑實沖泡劑$",
+                                "(?i)^Citromix\\s*\\[S\\]$",
+                                "^黒銀シトローム粉剤Ⅰ$",
+                                "^시트론\\s*혼합제\\(소\\)$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^小瓶柑实冲剂$",
@@ -1262,6 +1687,15 @@
                     "name": "BuckpillL",
                     "label": "$option.CraftingFineItem.cases.BuckpillL.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^大瓶荞复锭剂$",
+                                "^大瓶蕎復錠劑$",
+                                "(?i)^Buckpill\\s*\\[L\\]$",
+                                "^火映蕎花錠剤Ⅱ$",
+                                "^메밀꽃\\s*회복제\\(대\\)$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^大瓶荞复锭剂$",
@@ -1286,6 +1720,15 @@
                     "name": "BuckpillS",
                     "label": "$option.CraftingFineItem.cases.BuckpillS.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^小瓶荞复锭剂$",
+                                "^小瓶蕎復錠劑$",
+                                "(?i)^Buckpill\\s*\\[S\\]$",
+                                "^火映蕎花錠剤Ⅰ$",
+                                "^메밀꽃\\s*회복제\\(소\\)$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^小瓶荞复锭剂$",
@@ -1310,6 +1753,15 @@
                     "name": "JincaoTisane",
                     "label": "$option.CraftingFineItem.cases.JincaoTisane.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^锦草凉茶$",
+                                "^錦草涼茶$",
+                                "(?i)^Jincao\\s*Tisane$",
+                                "^錦草漢方茶Ⅰ$",
+                                "^금초\\s*냉차$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^锦草凉茶$",
@@ -1334,6 +1786,15 @@
                     "name": "YazhenSprayS",
                     "label": "$option.CraftingFineItem.cases.YazhenSprayS.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^芽针喷剂$",
+                                "^芽針噴劑$",
+                                "(?i)^Yazhen\\s*Spray\\s*\\[S\\]$",
+                                "^芽針スプレーⅠ$",
+                                "^야침\\s*스프레이$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^芽针喷剂$",
@@ -1358,6 +1819,15 @@
                     "name": "FortifyingInfusion",
                     "label": "$option.CraftingFineItem.cases.FortifyingInfusion.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^正本补元汤剂$",
+                                "^正本補元湯劑$",
+                                "(?i)^Fortifying\\s*Infusion$",
+                                "^滋養強壮の煎じ薬$",
+                                "^원기\\s*회복\\s*탕약$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^正本补元汤剂$",
@@ -1382,6 +1852,15 @@
                     "name": "GardenFriedRice",
                     "label": "$option.CraftingFineItem.cases.GardenFriedRice.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^锦素炒饭$",
+                                "^錦素炒飯$",
+                                "(?i)^Garden\\s*Fried\\s*Rice$",
+                                "^野菜たっぷりチャーハン$",
+                                "^채소\\s*볶음밥$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^锦素炒饭$",
@@ -1406,6 +1885,15 @@
                     "name": "GardenStirFry",
                     "label": "$option.CraftingFineItem.cases.GardenStirFry.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^炝炒时蔬$",
+                                "^熗炒時蔬$",
+                                "(?i)^Garden\\s*Stir-Fry$",
+                                "^野菜炒め$",
+                                "^제철\\s*채소볶음$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^炝炒时蔬$",
@@ -1430,6 +1918,15 @@
                     "name": "MasterPansEggPudding",
                     "label": "$option.CraftingFineItem.cases.MasterPansEggPudding.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^潘师傅蛋羹$",
+                                "^潘師傅蒸蛋$",
+                                "(?i)^Master\\s*Pan's\\s*Egg\\s*Pudding$",
+                                "^ダパン師匠の茶碗蒸し$",
+                                "^판\\s*사부의\\s*계란찜$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^潘师傅蛋羹$",
@@ -1454,6 +1951,15 @@
                     "name": "ChubbyLungJelliedGreens",
                     "label": "$option.CraftingFineItem.cases.ChubbyLungJelliedGreens.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^龙泡泡蔬菜冻$",
+                                "^龍泡泡蔬菜凍$",
+                                "(?i)^Chubby\\s*Lung\\s*Jellied\\s*Greens$",
+                                "^龍泡泡の野菜羊羹$",
+                                "^드래곤\\s*버블\\s*채소\\s*젤리$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^龙泡泡蔬菜冻$",
@@ -1478,6 +1984,15 @@
                     "name": "PanFriedDoubleCrisp",
                     "label": "$option.CraftingFineItem.cases.PanFriedDoubleCrisp.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^油爆[“”「」\"]?双脆[“”「」\"]?$",
+                                "^油爆[“”「」\"]?雙脆[“”「」\"]?$",
+                                "(?i)^Pan-Fried\\s*Double\\s*Crisp$",
+                                "^レバーとガツの強火炒め$",
+                                "^기름\\s*폭발\\s*볶음$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^油爆[“”「」\"]?双脆[“”「」\"]?$",
@@ -1502,6 +2017,15 @@
                     "name": "WulingFlameBoyance",
                     "label": "$option.CraftingFineItem.cases.WulingFlameBoyance.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^武陵乱炒$",
+                                "^武陵亂炒$",
+                                "(?i)^Wuling\\s*Flame-Boyance$",
+                                "^武陵炒め$",
+                                "^무릉\\s*볶음$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^武陵乱炒$",
@@ -1526,6 +2050,15 @@
                     "name": "SimmeredXiraniteBall",
                     "label": "$option.CraftingFineItem.cases.SimmeredXiraniteBall.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^清炖息壤球$",
+                                "^清燉息壤球$",
+                                "(?i)^Simmered\\s*Xiranite\\s*Ball$",
+                                "^息壌肉団子スープ$",
+                                "^삶은\\s*식양\\s*완자$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^清炖息壤球$",
@@ -1550,6 +2083,15 @@
                     "name": "NumbingCrispyPupae",
                     "label": "$option.CraftingFineItem.cases.NumbingCrispyPupae.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^酥麻炸虫蛹$",
+                                "^酥麻炸蟲蛹$",
+                                "(?i)^Numbing\\s*Crispy\\s*Pupae$",
+                                "^シビカリさなぎフライ$",
+                                "^바삭한\\s*번데기\\s*튀김$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^酥麻炸虫蛹$",
@@ -1574,6 +2116,15 @@
                     "name": "TiansBraisedMeatNoodles",
                     "label": "$option.CraftingFineItem.cases.TiansBraisedMeatNoodles.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^田家特色烂肉面$",
+                                "^田家特色爛肉麵$",
+                                "(?i)^Tian's\\s*Braised\\s*Meat\\s*Noodles$",
+                                "^テンの名物爛肉麺$",
+                                "^전씨네\\s*특제\\s*고기국수$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^田家特色烂肉面$",
@@ -1598,6 +2149,15 @@
                     "name": "RhodesIslandSpecialRation",
                     "label": "$option.CraftingFineItem.cases.RhodesIslandSpecialRation.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^罗德岛特制口粮$",
+                                "^羅德島特製口糧$",
+                                "(?i)^Rhodes\\s*Island\\s*Special\\s*Ration$",
+                                "^ロドス特製レーション$",
+                                "^로도스\\s*아일랜드\\s*특별\\s*제작\\s*식량$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^罗德岛特制口粮$",
@@ -1622,6 +2182,15 @@
                     "name": "BuckpillRf",
                     "label": "$option.CraftingFineItem.cases.BuckpillRf.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^精选荞复锭剂$",
+                                "^精選蕎復錠劑$",
+                                "(?i)^Buckpill\\s*\\[Rf\\.\\]$",
+                                "^火映蕎花錠剤Ⅲ$",
+                                "^메밀꽃\\s*회복제\\(특\\)$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^精选荞复锭剂$",
@@ -1646,6 +2215,15 @@
                     "name": "CitromixRf",
                     "label": "$option.CraftingFineItem.cases.CitromixRf.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^精选柑实冲剂$",
+                                "^精選柑實沖泡劑$",
+                                "(?i)^Citromix\\s*\\[Rf\\.\\]$",
+                                "^黒銀シトローム粉剤Ⅲ$",
+                                "^시트론\\s*혼합제\\(특\\)$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^精选柑实冲剂$",
@@ -1670,6 +2248,15 @@
                     "name": "ValleyPie",
                     "label": "$option.CraftingFineItem.cases.ValleyPie.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^谷地馅饼$",
+                                "^谷地餡餅$",
+                                "(?i)^Valley\\s*Pie$",
+                                "^谷地パイ$",
+                                "^협곡\\s*파이$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^谷地馅饼$",
@@ -1694,6 +2281,14 @@
                     "name": "MeatStirFry",
                     "label": "$option.CraftingFineItem.cases.MeatStirFry.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^辣炒肉丁$",
+                                "(?i)^Meat\\s*Stir-Fry$",
+                                "^角切り肉の辛炒め$",
+                                "^매운\\s*볶음\\s*고기$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^辣炒肉丁$",
@@ -1716,6 +2311,15 @@
                     "name": "JincaoInfusion",
                     "label": "$option.CraftingFineItem.cases.JincaoInfusion.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^大碗锦草凉茶$",
+                                "^大碗錦草涼茶$",
+                                "(?i)^Jincao\\s*Infusion$",
+                                "^錦草漢方茶Ⅱ$",
+                                "^금초\\s*냉차\\(대\\)$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^大碗锦草凉茶$",
@@ -1740,6 +2344,15 @@
                     "name": "YazhenSprayL",
                     "label": "$option.CraftingFineItem.cases.YazhenSprayL.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^大瓶芽针喷剂$",
+                                "^大瓶芽針噴劑$",
+                                "(?i)^Yazhen\\s*Spray\\s*\\[L\\]$",
+                                "^芽針スプレーⅡ$",
+                                "^야침\\s*스프레이\\(대\\)$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^大瓶芽针喷剂$",
@@ -1764,6 +2377,15 @@
                     "name": "GinsengMeatStew",
                     "label": "$option.CraftingFineItem.cases.GinsengMeatStew.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^清炖兽排参须汤$",
+                                "^清燉獸排蔘鬚湯$",
+                                "(?i)^Ginseng\\s*Meat\\s*Stew$",
+                                "^獣肉と玉葉人参のスープ$",
+                                "^푹\\s*삶은\\s*갈비\\s*미삼탕$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^清炖兽排参须汤$",
@@ -1788,6 +2410,15 @@
                     "name": "WulingFriedRice",
                     "label": "$option.CraftingFineItem.cases.WulingFriedRice.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^武陵炒饭$",
+                                "^武陵炒飯$",
+                                "(?i)^Wuling\\s*Fried\\s*Rice$",
+                                "^武陵チャーハン$",
+                                "^무릉\\s*볶음밥$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^武陵炒饭$",
@@ -1819,6 +2450,15 @@
                     "name": "OilseedBloomPlot",
                     "label": "$option.CraftingFarmingItem.cases.OilseedBloomPlot.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^籽油花田块$",
+                                "^籽油花田塊$",
+                                "(?i)^Oilseed\\s*Bloom\\s*Plot$",
+                                "^アブラ花畑$",
+                                "^유채꽃\\s*논배미$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^籽油花田块$",
@@ -1843,6 +2483,15 @@
                     "name": "WhitemelonPlot",
                     "label": "$option.CraftingFarmingItem.cases.WhitemelonPlot.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^白瓜田块$",
+                                "^白瓜田塊$",
+                                "(?i)^Whitemelon\\s*Plot$",
+                                "^白瓜畑$",
+                                "^월과\\s*논배미$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^白瓜田块$",
@@ -1867,6 +2516,15 @@
                     "name": "SourberryPlot",
                     "label": "$option.CraftingFarmingItem.cases.SourberryPlot.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^青叶莓田块$",
+                                "^青葉莓田塊$",
+                                "(?i)^Sourberry\\s*Plot$",
+                                "^サワーベリー畑$",
+                                "^푸른잎베리\\s*논배미$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^青叶莓田块$",
@@ -1891,6 +2549,15 @@
                     "name": "RelishroomPlot",
                     "label": "$option.CraftingFarmingItem.cases.RelishroomPlot.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^多味菇田块$",
+                                "^多味菇田塊$",
+                                "(?i)^Relishroom\\s*Plot$",
+                                "^百味キノコ畑$",
+                                "^다미버섯\\s*논배미$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^多味菇田块$",
@@ -1915,6 +2582,15 @@
                     "name": "BallpeaPlot",
                     "label": "$option.CraftingFarmingItem.cases.BallpeaPlot.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^球豆田块$",
+                                "^球豆田塊$",
+                                "(?i)^Ballpea\\s*Plot$",
+                                "^丸豆畑$",
+                                "^둥근\\s*콩\\s*논배미$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^球豆田块$",
@@ -1939,6 +2615,15 @@
                     "name": "CrunchcanePlot",
                     "label": "$option.CraftingFarmingItem.cases.CrunchcanePlot.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^脆蔗田块$",
+                                "^脆蔗田塊$",
+                                "(?i)^Crunchcane\\s*Plot$",
+                                "^シャキキビ畑$",
+                                "^사탕수수\\s*논배미$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^脆蔗田块$",
@@ -1963,6 +2648,15 @@
                     "name": "CabbagePlot",
                     "label": "$option.CraftingFarmingItem.cases.CabbagePlot.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^青菜田块$",
+                                "^青菜田塊$",
+                                "(?i)^Cabbage\\s*Plot$",
+                                "^青野菜畑$",
+                                "^청경채\\s*논배미$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^青菜田块$",
@@ -1987,6 +2681,15 @@
                     "name": "MatoberryPlot",
                     "label": "$option.CraftingFarmingItem.cases.MatoberryPlot.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^茄果田块$",
+                                "^茄果田塊$",
+                                "(?i)^Matoberry\\s*Plot$",
+                                "^トマベリー畑$",
+                                "^토마토\\s*논배미$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^茄果田块$",
@@ -2011,6 +2714,15 @@
                     "name": "PingtuberPlot",
                     "label": "$option.CraftingFarmingItem.cases.PingtuberPlot.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^平薯田块$",
+                                "^平薯田塊$",
+                                "(?i)^Pingtuber\\s*Plot$",
+                                "^ひらいも畑$",
+                                "^납작\\s*감자\\s*논배미$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^平薯田块$",
@@ -2035,6 +2747,15 @@
                     "name": "AmberRicePlot",
                     "label": "$option.CraftingFarmingItem.cases.AmberRicePlot.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^金石稻田块$",
+                                "^金石稻田塊$",
+                                "(?i)^Amber\\s*Rice\\s*Plot$",
+                                "^金石稲畑$",
+                                "^금석벼\\s*논배미$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^金石稻田块$",
@@ -2059,6 +2780,15 @@
                     "name": "TartpepperPlot",
                     "label": "$option.CraftingFarmingItem.cases.TartpepperPlot.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^苦叶椒田块$",
+                                "^苦葉椒田塊$",
+                                "(?i)^Tartpepper\\s*Plot$",
+                                "^苦葉椒畑$",
+                                "^쓴맛\\s*나는\\s*고추\\s*논배미$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^苦叶椒田块$",
@@ -2083,6 +2813,15 @@
                     "name": "ReedRyePlot",
                     "label": "$option.CraftingFarmingItem.cases.ReedRyePlot.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^灰芦麦田块$",
+                                "^灰蘆麥田塊$",
+                                "(?i)^Reed\\s*Rye\\s*Plot$",
+                                "^灰麦畑$",
+                                "^회보리\\s*논배미$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^灰芦麦田块$",
@@ -2107,6 +2846,15 @@
                     "name": "YazhenPlot",
                     "label": "$option.CraftingFarmingItem.cases.YazhenPlot.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^芽针田块$",
+                                "^芽針田塊$",
+                                "(?i)^Yazhen\\s*Plot$",
+                                "^芽針畑$",
+                                "^야침\\s*논배미$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^芽针田块$",
@@ -2131,6 +2879,15 @@
                     "name": "JincaoPlot",
                     "label": "$option.CraftingFarmingItem.cases.JincaoPlot.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^锦草田块$",
+                                "^錦草田塊$",
+                                "(?i)^Jincao\\s*Plot$",
+                                "^錦草畑$",
+                                "^금초\\s*논배미$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^锦草田块$",
@@ -2155,6 +2912,15 @@
                     "name": "AketinePlot",
                     "label": "$option.CraftingFarmingItem.cases.AketinePlot.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^酮化灌木田块$",
+                                "^酮化灌木田塊$",
+                                "(?i)^Aketine\\s*Plot$",
+                                "^アケトン樹木畑$",
+                                "^아케톤\\s*논배미$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^酮化灌木田块$",
@@ -2179,6 +2945,15 @@
                     "name": "SandleafPlot",
                     "label": "$option.CraftingFarmingItem.cases.SandleafPlot.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^砂叶田块$",
+                                "^砂葉田塊$",
+                                "(?i)^Sandleaf\\s*Plot$",
+                                "^サンドリーフ畑$",
+                                "^샌드리프\\s*논배미$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^砂叶田块$",
@@ -2203,6 +2978,15 @@
                     "name": "CitromePlot",
                     "label": "$option.CraftingFarmingItem.cases.CitromePlot.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^柑实田块$",
+                                "^柑實田塊$",
+                                "(?i)^Citrome\\s*Plot$",
+                                "^シトローム畑$",
+                                "^시트론\\s*논배미$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^柑实田块$",
@@ -2227,6 +3011,15 @@
                     "name": "BuckflowerPlot",
                     "label": "$option.CraftingFarmingItem.cases.BuckflowerPlot.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^荞花田块$",
+                                "^蕎花田塊$",
+                                "(?i)^Buckflower\\s*Plot$",
+                                "^蕎花畑$",
+                                "^메밀꽃\\s*논배미$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^荞花田块$",
@@ -2251,6 +3044,15 @@
                     "name": "RedjadeGinsengPlot",
                     "label": "$option.CraftingFarmingItem.cases.RedjadeGinsengPlot.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^琼叶参田块$",
+                                "^瓊葉蔘田塊$",
+                                "(?i)^Redjade\\s*Ginseng\\s*Plot$",
+                                "^玉葉人参畑$",
+                                "^홍옥\\s*인삼\\s*논배미$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^琼叶参田块$",
@@ -2282,6 +3084,14 @@
                     "name": "Dawnbreaker",
                     "label": "$option.CraftingDeviceItem.cases.Dawnbreaker.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^破曙之光$",
+                                "(?i)^Dawnbreaker$",
+                                "^夜を裂く光$",
+                                "^여명을\\s*가르는\\s*빛$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^破曙之光$",
@@ -2304,6 +3114,14 @@
                     "name": "FlamingResin",
                     "label": "$option.CraftingDeviceItem.cases.FlamingResin.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^燃松之脂$",
+                                "(?i)^Flaming\\s*Resin$",
+                                "^燃ゆる松脂$",
+                                "^불타는\\s*소나무의\\s*송진$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^燃松之脂$",
@@ -2326,6 +3144,14 @@
                     "name": "RimeTip",
                     "label": "$option.CraftingDeviceItem.cases.RimeTip.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^寒冰之簇$",
+                                "(?i)^Rime\\s*Tip$",
+                                "^凍てつく矢$",
+                                "^혹한의\\s*결정$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^寒冰之簇$",
@@ -2348,6 +3174,15 @@
                     "name": "BeastlyRage",
                     "label": "$option.CraftingDeviceItem.cases.BeastlyRage.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^蛮兽之怒$",
+                                "^蠻獸之怒$",
+                                "(?i)^Beastly\\s*Rage$",
+                                "^狂獣激昂$",
+                                "^비스트의\\s*분노$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^蛮兽之怒$",
@@ -2372,6 +3207,15 @@
                     "name": "PersistentEcho",
                     "label": "$option.CraftingDeviceItem.cases.PersistentEcho.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^游荡之声$",
+                                "^遊蕩之聲$",
+                                "(?i)^Persistent\\s*Echo$",
+                                "^迷える声$",
+                                "^떠도는\\s*메아리$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^游荡之声$",
@@ -2396,6 +3240,15 @@
                     "name": "AeroSalvager3",
                     "label": "$option.CraftingDeviceItem.cases.AeroSalvager3.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            // 列表 OCR 可能把“浮空回收器Ⅲ”末尾的 Ⅲ 读成 IⅢ、ⅢI 或 ⅢⅢ
+                            "expected": [
+                                "^浮空回收器(?:Ⅲ|III|IⅢ|ⅢI|ⅢⅢ)$",
+                                "(?i)^Aero-Salvager\\s*(?:Ⅲ|III)$",
+                                "^空中回収装置(?:Ⅲ|III)$",
+                                "^부유식\\s*회수기\\s*(?:Ⅲ|III)$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             // 列表 OCR 可能把“浮空回收器Ⅲ”末尾的 Ⅲ 读成 IⅢ、ⅢI 或 ⅢⅢ
                             "expected": [
@@ -2420,6 +3273,15 @@
                     "name": "AeroSalvager2",
                     "label": "$option.CraftingDeviceItem.cases.AeroSalvager2.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                // 罗马数字 Ⅱ 在各语言文本表中有 Ⅱ 与 II 两种写法
+                                "^浮空回收器(?:Ⅱ|II)$",
+                                "(?i)^Aero-Salvager\\s*(?:Ⅱ|II)$",
+                                "^空中回収装置(?:Ⅱ|II)$",
+                                "^부유식\\s*회수기\\s*(?:Ⅱ|II)$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 // 罗马数字 Ⅱ 在各语言文本表中有 Ⅱ 与 II 两种写法
@@ -2444,6 +3306,15 @@
                     "name": "AeroSalvager1",
                     "label": "$option.CraftingDeviceItem.cases.AeroSalvager1.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                // 罗马数字 Ⅰ 在各语言文本表中有 Ⅰ 与 I 两种写法
+                                "^浮空回收器(?:Ⅰ|I)$",
+                                "(?i)^Aero-Salvager\\s*(?:Ⅰ|I)$",
+                                "^空中回収装置(?:Ⅰ|I)$",
+                                "^부유식\\s*회수기\\s*(?:Ⅰ|I)$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 // 罗马数字 Ⅰ 在各语言文本表中有 Ⅰ 与 I 两种写法
@@ -2468,6 +3339,15 @@
                     "name": "BlightMiasmaScannerPlugin",
                     "label": "$option.CraftingDeviceItem.cases.BlightMiasmaScannerPlugin.label",
                     "pipeline_override": {
+                        "CraftingTaskFindSelectedItem": {
+                            "expected": [
+                                "^侵蚀瘴扫描插件$",
+                                "^侵蝕瘴掃描零件$",
+                                "(?i)^Blight\\s*Miasma\\s*Scanner\\s*Plugin$",
+                                "^侵蝕霧スキャン装置$",
+                                "^침식\\s*안개\\s*스캔\\s*모듈$"
+                            ]
+                        },
                         "CraftingTaskFindItem": {
                             "expected": [
                                 "^侵蚀瘴扫描插件$",
