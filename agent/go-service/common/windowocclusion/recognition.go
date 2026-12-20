@@ -17,7 +17,13 @@ const componentName = "WindowOcclusion"
 
 // hitBlacklist 按命中测试判定：适合带全屏透明画布的叠加层，只有真正拦截点击时才算遮挡。
 var hitBlacklist = []string{
-	"wuwatappo.exe", // 鸣潮桌宠
+	"wuwatappo.exe",           // 鸣潮桌宠
+	"LenovoAppStore.exe",      // 联想应用商店
+	"avpui.exe",               // 卡巴斯基
+	"BaiduNetdiskUnite.exe",   // 百度网盘
+	"TX Mascot.exe",           // 华硕天选姬
+	"QMBootTimeOptimizer.exe", // 腾讯电脑管家开机优化
+	"WiseTurbo.exe",           // Wise Care 365
 }
 
 // overlapBlacklist 按窗口矩形重叠判定：适合窗口大小即内容大小、锁定后可穿透点击的窗口。
