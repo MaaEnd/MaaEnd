@@ -233,6 +233,25 @@ std::optional<double> WalkedFloorY(const Session& session, const NaviPosition& p
     return *from->route_floor_y + t * (*to.route_floor_y - *from->route_floor_y);
 }
 
+bool ShortOfDrop(const Waypoint& waypoint, const NaviPosition& position)
+{
+    if (!waypoint.drop_from) {
+        return false;
+    }
+    const double dx = waypoint.x - (*waypoint.drop_from)[0];
+    const double dy = waypoint.y - (*waypoint.drop_from)[1];
+    return (position.x - waypoint.x) * dx + (position.y - waypoint.y) * dy < 0.0;
+}
+
+bool ShortOfMoveJumpLanding(const Session& session, const NaviPosition& position)
+{
+    if (!HasCurrentWaypoint(session)) {
+        return false;
+    }
+    const Waypoint& waypoint = CurrentWaypoint(session);
+    return waypoint.move_jump && ShortOfDrop(waypoint, position);
+}
+
 std::optional<size_t> CanonicalIndexAtCurrent(const Session& session)
 {
     if (!require_current_waypoint(session, "CanonicalIndexAtCurrent")) {
@@ -299,6 +318,15 @@ bool RouteAheadHasPlannedJumpPad(const Session& session)
         session.current_path.begin() + static_cast<std::ptrdiff_t>(begin),
         session.current_path.end(),
         [](const Waypoint& waypoint) { return waypoint.jump_pad_uid != 0; });
+}
+
+bool RouteAheadHasMoveJump(const Session& session)
+{
+    const size_t begin = std::min(session.current_node_idx, session.current_path.size());
+    return std::any_of(
+        session.current_path.begin() + static_cast<std::ptrdiff_t>(begin),
+        session.current_path.end(),
+        [](const Waypoint& waypoint) { return waypoint.move_jump.has_value(); });
 }
 
 bool FinalSuccessReady(const Session& session, const NaviPosition& position)

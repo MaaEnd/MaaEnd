@@ -51,6 +51,23 @@
         "pre_delay": 0,
         "post_delay": 0
     },
+    "GameLauncherLinuxEntry": {
+        "desc": "Linux 启动入口：游戏已运行时跳过启动流程",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "GameLauncherAlreadyRunning",
+            "GameLauncherMain"
+        ]
+    },
+    "GameLauncherAlreadyRunning": {
+        "desc": "Endfield.exe 已运行，跳过启动",
+        "recognition": "Custom",
+        "custom_recognition": "ProcessRunningRecognition",
+        "custom_recognition_param": {
+            "process_name": "Endfield.exe"
+        }
+    },
     "GameLauncherMain": {
         "desc": "在鹰角启动器中启动终末地；Windows 第二阶段（后台截图+后台输入）",
         "pre_delay": 0,
@@ -151,7 +168,6 @@
         ],
         "template": "GameLauncher/EndfieldIcon.png",
         "green_mask": true,
-        "pre_wait_freezes": 100,
         "action": "Click",
         "next": [
             "GameLauncherEndfieldSelected"
@@ -163,9 +179,6 @@
         "all_of": [
             "GameLauncherStartGameYellow"
         ],
-        "pre_wait_freezes": 100,
-        "pre_delay": 0,
-        "post_delay": 0,
         "next": [
             "GameLauncherClickStartGame",
             "GameLauncherClickUpdateGame"
@@ -179,7 +192,7 @@
             "GameLauncherUpdateGameText"
         ],
         "box_index": 1,
-        "pre_wait_freezes": 500,
+        "pre_delay": 500,
         "action": "Click",
         // 确认弹窗打开时有滑入动画，动画中途识别会拿到偏移的按钮位置
         "post_delay": 1000,
@@ -195,7 +208,6 @@
             "GameLauncherUpdateConfirmText"
         ],
         "box_index": 1,
-        "pre_wait_freezes": 100,
         "action": "Click",
         "next": [
             "GameLauncherUpdating"
@@ -209,7 +221,8 @@
             "GameLauncherUpdatingText"
         ],
         // 更新耗时取决于补丁大小与网速，可达数十分钟，放慢识别频率
-        "rate_limit": 5000,
+        "pre_delay": 5000,
+        "post_delay": 0,
         "next": [
             "GameLauncherClickStartGame",
             "GameLauncherUpdating"
@@ -223,12 +236,13 @@
             "GameLauncherStartGameText"
         ],
         "box_index": 1,
-        "pre_wait_freezes": 500,
+        "pre_delay": 500,
         "action": "Click",
+        "post_delay": 0,
         "next": [
             "GameLauncherInGame",
             "GameLauncherDriverTipIgnore",
-            "GameLauncherMinimized"
+            "GameLauncherWindowNotVisible"
         ]
     },
     "GameLauncherDriverTipIgnore": {
@@ -244,11 +258,10 @@
             "忽略并继续",
             "忽略並繼續"
         ],
-        "pre_wait_freezes": 100,
         "action": "Click",
         "next": [
             "GameLauncherInGame",
-            "GameLauncherMinimized"
+            "GameLauncherWindowNotVisible"
         ]
     },
     "GameLauncherInGame": {
@@ -258,6 +271,14 @@
             "GameLauncherInGameText",
             "GameLauncherInGameGray"
         ]
+    },
+    "GameLauncherLoginAnnouncement": {
+        "desc": "Linux: 公告会遮挡游戏画面"
+    },
+    "GameLauncherExit": {
+        "desc": "Linux: 退出鹰角启动器",
+        "action": "Custom",
+        "custom_action": "ExitGameLauncherAction"
     },
     "GameLauncherMenuButton": {
         "desc": "右下角开始游戏按钮右侧的三横线菜单按钮",
@@ -316,31 +337,11 @@
             "(?i)\\bRunning\\b"
         ]
     },
-    "GameLauncherMinimized": {
-        "desc": "启动器点击开始游戏后会最小化，截图变为全黑，开始游戏按钮所在区域几乎全黑时视为启动成功",
-        // 启动器窗口为圆角，未最小化时截图四角也是黑边，不能只看角落
-        "recognition": "ColorMatch",
-        "roi": [
-            -320,
-            -200,
-            320,
-            200
-        ],
-        "lower": [
-            0,
-            0,
-            0
-        ],
-        "upper": [
-            10,
-            10,
-            10
-        ],
-        "connected": true,
-        "count": 40000
-    },
-    "GameLauncherExit": {
-        "desc": "不写这个节点 CI 会报错"
+    "GameLauncherWindowNotVisible": {
+        "desc": "启动器窗口已隐藏或关闭，交给前置程序等待游戏窗口",
+        "recognition": "Custom",
+        "custom_recognition": "WindowVisible",
+        "inverse": true
     },
     "GameLauncherStartGameYellow": {
         "desc": "右下角开始游戏按钮的黄色底",

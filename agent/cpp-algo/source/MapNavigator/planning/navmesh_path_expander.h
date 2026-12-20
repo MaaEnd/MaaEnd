@@ -3,10 +3,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <stop_token>
 #include <string>
 #include <vector>
-
-#include <MaaFramework/MaaAPI.h>
 
 #include "../../Navmesh/BaseNavPlanner.h"
 #include "../navi_domain_types.h"
@@ -42,14 +41,14 @@ inline constexpr double kBlindTargetMaxExtension = 30.0;
 
 std::string InitialExpectedZone(const NaviParam& param);
 void PreloadNavmeshWaypoints(const NaviParam& param);
-// maa_context 在路点之间查停止, 状态机还没建好, 规划期间只有这里能响应停止
+// stop 在路点之间查停止, 状态机还没建好, 规划期间只有这里能响应停止
 bool ExpandNavmeshWaypoints(
     std::vector<Waypoint>* out_path,
     NavmeshExpansionFailure* out_failure,
     ZiplineOutcome* zipline_outcome,
     const NaviParam& param,
     const NaviPosition& initial_pos,
-    MaaContext* maa_context,
+    const std::stop_token& stop,
     std::vector<NavmeshRouteDiagnostic>* out_diagnostics = nullptr,
     const std::vector<VirtualNoGoDisc>* no_go = nullptr,
     std::optional<double> start_deck_y = std::nullopt);

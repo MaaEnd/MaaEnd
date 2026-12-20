@@ -149,9 +149,9 @@
             "param": {
                 "roi": [
                     943,
-                    328,
+                    300,
                     123,
-                    123
+                    330
                 ],
                 "template": [
                     "YuanyuanManor/PantryShop/CheckGoods.png"

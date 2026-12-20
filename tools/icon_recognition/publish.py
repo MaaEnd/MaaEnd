@@ -4,7 +4,7 @@ import argparse
 import json
 import shutil
 from collections import OrderedDict
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -16,6 +16,7 @@ from download import (
     validate_icon_png_bytes,
 )
 from fixed_items import FIXED_ITEMS
+from image_utils import same_image_pixels
 from localization import (
     LOCALE_MAP,
     build_locale_values,
@@ -24,7 +25,6 @@ from localization import (
     load_json_object,
     update_interface_locale,
 )
-from PIL import Image
 from text import validate_identifier
 from ui_icons.generate import generate_ui_icons
 
@@ -57,12 +57,32 @@ def default_publish_paths(repo_root: str | Path | None = None) -> PublishPaths:
     )
 
 
+def _skipped_images(paths: PublishPaths, *, big: bool = False) -> dict[Path, Path]:
+    # 下载和发布在两个进程中执行。失败项不能使用上轮残留缓存，只认本轮表对应的已发布图。
+    report_path = paths.image_root.parent / "download_report.json"
+    if not report_path.is_file():
+        return {}
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    root = paths.asset_image_root
+    if big:
+        report = report.get("bigImages", {})
+        root /= "Big"
+    skipped = {}
+    for key in ("preservedIcons", "unpublishedIcons", "failures"):
+        for row in report.get(key, []):
+            relative = Path(str(row["rarity"])) / f"{row['iconId']}.png"
+            skipped[relative] = root / relative
+    return skipped
+
+
 def sync_published_images(
     image_root: Path,
     asset_image_root: Path,
     catalog: dict[str, dict[str, object]],
     item_source: Mapping[str, object],
     removed_items: Sequence[Mapping[str, object]] = (),
+    *,
+    skipped: Collection[Path] = (),
 ) -> set[str]:
     """按 catalog 同步图标并清理不再使用的已发布图标。"""
     expected_images: set[Path] = set()
@@ -106,6 +126,8 @@ def sync_published_images(
 
     changed_icon_ids: set[str] = set()
     for relative_path in expected_images:
+        if relative_path in skipped:
+            continue
         destination = asset_image_root / relative_path
         source = image_root / relative_path
         stale_paths = []
@@ -116,14 +138,14 @@ def sync_published_images(
         if destination.exists():
             for stale in stale_paths:
                 stale.unlink()
-            if source.is_file() and not _same_image_pixels(source, destination):
+            if source.is_file() and not same_image_pixels(source, destination):
                 shutil.copy2(source, destination)
                 changed_icon_ids.add(relative_path.stem)
             continue
         if len(stale_paths) == 1:
             destination.parent.mkdir(parents=True, exist_ok=True)
             stale_paths[0].replace(destination)
-            if source.is_file() and not _same_image_pixels(source, destination):
+            if source.is_file() and not same_image_pixels(source, destination):
                 shutil.copy2(source, destination)
             changed_icon_ids.add(relative_path.stem)
             continue
@@ -140,6 +162,8 @@ def sync_published_big_images(
     asset_image_root: Path,
     catalog: Mapping[str, Mapping[str, object]],
     big_icon_ids: set[str],
+    *,
+    skipped: Collection[Path] = (),
 ) -> None:
     source_root = image_root.parent / "big_images"
     target_root = asset_image_root / "Big"
@@ -149,34 +173,24 @@ def sync_published_big_images(
         if icon_id not in big_icon_ids:
             continue
         relative_path = Path(str(record["rarity"])) / f"{icon_id}.png"
+        expected.add(relative_path)
+        target = target_root / relative_path
+        if relative_path in skipped:
+            if not target.is_file():
+                raise FileNotFoundError(f"大图名单中的图标下载失败且没有已发布图片: {target}")
+            continue
         source = source_root / relative_path
         if not source.is_file():
             raise FileNotFoundError(f"大图名单中的下载缓存不存在: {source}")
         validate_icon_png_bytes(source.read_bytes())
-        target = target_root / relative_path
         target.parent.mkdir(parents=True, exist_ok=True)
-        if not target.is_file() or not _same_image_pixels(source, target):
+        if not same_image_pixels(source, target):
             shutil.copy2(source, target)
-        expected.add(relative_path)
     if target_root.is_dir():
         for rarity_directory in rarity_directories(target_root):
             for path in rarity_directory.glob("*.png"):
                 if path.relative_to(target_root) not in expected:
                     path.unlink()
-
-
-def _same_image_pixels(source: Path, destination: Path) -> bool:
-    if source.read_bytes() == destination.read_bytes():
-        return True
-    try:
-        with Image.open(source) as source_image, Image.open(destination) as existing:
-            return (
-                source_image.size == existing.size
-                and source_image.convert("RGBA").tobytes()
-                == existing.convert("RGBA").tobytes()
-            )
-    except OSError:
-        return False
 
 
 def publish(paths: PublishPaths) -> tuple[int, dict[str, int]]:
@@ -189,7 +203,8 @@ def publish(paths: PublishPaths) -> tuple[int, dict[str, int]]:
     if not isinstance(source, dict):
         raise ValueError(f"JSON 顶层必须是对象: {paths.item_source}")
     source, removals = apply_item_blacklist(source)
-    catalog = build_catalog(source, paths.image_root)
+    skipped = _skipped_images(paths)
+    catalog = build_catalog(source, paths.image_root, image_overrides=skipped)
     localization_source = build_source_index(
         read_payload(paths.localization_item_source),
         read_payload(paths.weapon_source),
@@ -207,8 +222,11 @@ def publish(paths: PublishPaths) -> tuple[int, dict[str, int]]:
         catalog,
         source,
         removals,
+        skipped=skipped,
     )
-    sync_published_big_images(paths.image_root, paths.asset_image_root, catalog, load_big_icon_ids())
+    sync_published_big_images(
+        paths.image_root, paths.asset_image_root, catalog, load_big_icon_ids(), skipped=_skipped_images(paths, big=True)
+    )
     paths.catalog_output.parent.mkdir(parents=True, exist_ok=True)
     write_catalog(catalog, paths.catalog_output)
     refresh_item_ids = {
@@ -246,8 +264,12 @@ def publish_fixed_items(paths: PublishPaths) -> int:
         for item_id, payload in FIXED_ITEMS.items()
     }
     existing_rarity_directories = rarity_directories(paths.asset_image_root)
+    skipped = _skipped_images(paths)
     for payload in FIXED_ITEMS.values():
-        source = paths.image_root / str(payload["rarity"]) / f"{payload['iconId']}.png"
+        relative = Path(str(payload["rarity"])) / f"{payload['iconId']}.png"
+        if relative in skipped:
+            continue
+        source = paths.image_root / relative
         validate_icon_png_bytes(source.read_bytes())
         for rarity_directory in existing_rarity_directories:
             stale = rarity_directory / source.name
@@ -256,7 +278,8 @@ def publish_fixed_items(paths: PublishPaths) -> int:
                 stale.unlink()
         destination = paths.asset_image_root / str(payload["rarity"]) / source.name
         destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, destination)
+        if not same_image_pixels(source, destination):
+            shutil.copy2(source, destination)
 
     fixed_catalog = build_catalog(fixed_source, paths.asset_image_root)
     if len(fixed_catalog) != len(FIXED_ITEMS):

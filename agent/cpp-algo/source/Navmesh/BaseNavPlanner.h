@@ -50,6 +50,7 @@ struct BaseNavRouteRequest
     std::optional<std::vector<uint32_t>> lifter_off;
     // 为空表示不用跳台, 有值时列出用不了的跳台实体 uid
     std::optional<std::vector<uint32_t>> jump_pad_off;
+    bool move_jumps = false;
 };
 
 enum class BaseNavRouteStatus

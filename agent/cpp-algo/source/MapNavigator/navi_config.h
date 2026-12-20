@@ -107,6 +107,7 @@ constexpr double kMicroThreshold = 3.0;
 constexpr int32_t kLocatorRetryIntervalMs = 20;
 constexpr int32_t kHighLatencyCaptureMs = 180;
 constexpr int32_t kStopWaitMs = 150;
+constexpr int32_t kTaskStopPollIntervalMs = 50;
 constexpr int32_t kTargetTickMs = 33;
 // 按住前进却没移动的拍数, 到数就重发按键
 constexpr int32_t kForwardHoldReassertTicks = 3;
@@ -251,6 +252,17 @@ constexpr int32_t kJumpPadLaunchWindowMs = 1200; // 按跳后等起飞的时长,
 constexpr int32_t kJumpPadMaxJumps = 3;
 constexpr int32_t kJumpPadMaxNudges = 8;         // 转镜头与前进脉冲合计
 constexpr int32_t kJumpPadBudgetMs = 20000;      // 从到板算到起飞
+
+constexpr int32_t kMoveJumpInputDelayMs = 60;    // 按跳到离地
+constexpr int32_t kMoveJumpCommitLeadMs = 400;   // 按跳前开始核对步态和朝向
+constexpr int32_t kMoveJumpDashReadyMs = 1700;   // 冲刺冷却
+constexpr int32_t kMoveJumpSprintQuietMs = 1500; // 到助跑起点前停自动冲刺
+constexpr double kMoveJumpMaxHeadingErrorDeg = 45.0;
+constexpr int32_t kMoveJumpPursuitMs = 600;      // 助跑瞄准点按跑速的前视时长
+constexpr int32_t kMoveJumpLandingCheckMs = 1000;
+constexpr int32_t kMoveJumpMaxFailures = 2;
+constexpr double kMoveJumpStepUpHeadingErrorDeg = 30.0;
+constexpr int32_t kMoveJumpStepUpLandingSlackMs = 150; // 上台跳按滞空时长核对落地的余量
 
 // 只认进入落点这一圈算滑完, 按位移判会在起滑瞬间成立
 constexpr double kZiplineLandingBandWu = 6.0;

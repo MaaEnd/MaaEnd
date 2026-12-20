@@ -12,14 +12,15 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/windowocclusion"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/fsutil"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/gamesetting"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/openurl"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/processutil"
 	"github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/MaaXYZ/maa-framework-go/v4/controller/win32"
 	"github.com/bytedance/sonic"
 	"github.com/rs/zerolog/log"
-	"github.com/shirou/gopsutil/v4/process"
 )
 
 const (
@@ -387,7 +388,7 @@ func parseOptions(args []string) launchGamePCOptions {
 
 // isProcessRunning 按进程名查找。
 func isProcessRunning(name string) bool {
-	procs, err := process.Processes()
+	running, err := processutil.IsRunning(name)
 	if err != nil {
 		log.Warn().
 			Err(err).
@@ -395,14 +396,7 @@ func isProcessRunning(name string) bool {
 			Msg("failed to enumerate processes")
 		return false
 	}
-
-	for _, p := range procs {
-		procName, err := p.Name()
-		if err == nil && strings.EqualFold(procName, name) {
-			return true
-		}
-	}
-	return false
+	return running
 }
 
 func startLauncher(installDir string) error {
@@ -523,6 +517,11 @@ func runPipeline(hWnd unsafe.Pointer, windowRegex *regexp.Regexp) error {
 		return err
 	}
 	defer res.Destroy()
+	if err := res.RegisterCustomRecognition(
+		windowocclusion.WindowVisible, maa.CustomRecognitionFunc(windowocclusion.RecognizeWindowVisible),
+	); err != nil {
+		return fmt.Errorf("register launcher window recognition: %w", err)
+	}
 	resourceDir := fsutil.InstallPath("resource")
 	if job, err := res.PostBundle(resourceDir); err != nil || !job.Wait().Success() {
 		return fmt.Errorf("failed to load resource: %s", resourceDir)

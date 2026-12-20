@@ -22,6 +22,7 @@
 #include "bootstrap.h"
 #include "internal.h"
 #include "localization.h"
+#include "move_jump.h"
 #include "prompts.h"
 #include "recovery.h"
 #include "replan.h"
@@ -113,10 +114,10 @@ TickStep finish_navigate_tick(Navigator* nav, const NavigateTick& tick)
 {
     // 必须在冲刺判定之前
     const bool approaching_prompt = ApproachingPrompt(*nav);
-    if (approaching_prompt && SprintCancellable(*nav->motion_controller)) {
+    if ((approaching_prompt || MoveJumpDropsSprint(*nav)) && SprintCancellable(*nav->motion_controller)) {
         CancelSprint(nav->motion_controller);
     }
-    nav->motion_controller->sprint_suppressed = approaching_prompt;
+    nav->motion_controller->sprint_suppressed = approaching_prompt || MoveJumpSprintQuiet(*nav);
     UpdateAutoSprint(nav, tick);
 
     if (nav->param->arrival_timeout > 0 && tick.stalled_ms > nav->param->arrival_timeout) {
@@ -184,6 +185,10 @@ TickStep run_navigate_steps(Navigator* nav, NavigateTick* tick)
         return step;
     }
     tick->heading_error = SteerAlongCorridor(nav, *tick);
+    step = RunMoveJump(nav, *tick);
+    if (step != TickStep::Next) {
+        return step;
+    }
     return finish_navigate_tick(nav, *tick);
 }
 

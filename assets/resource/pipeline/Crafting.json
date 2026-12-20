@@ -64,6 +64,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
+            "CraftingCategorySelected",
             "CraftingSelectCategory"
         ]
     },
@@ -142,6 +143,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
+            "CraftingTaskItemSelected",
             "CraftingTaskFindItem",
             "CraftingTaskItemListEnd",
             "[JumpBack]CraftingTaskSwipeItemList"
@@ -338,13 +340,33 @@
         ],
         "pre_delay": 0,
         "action": "Click",
-        "anchor": {
-            "SceneNoticeRewardsConfirmNextAnchor": "CraftingTaskProduceDone"
-        },
         "post_delay": 0,
         "rate_limit": 100,
         "next": [
-            "SceneNoticeRewardsConfirmWithAnchor"
+            "CraftingTaskCloseRewards"
+        ]
+    },
+    "CraftingTaskCloseRewards": {
+        "desc": "点击关闭奖励界面",
+        "recognition": "And",
+        "all_of": [
+            "CloseRewardsButton"
+        ],
+        "pre_wait_freezes": {
+            "time": 100,
+            "target": [
+                542,
+                255,
+                196,
+                196
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "CraftingTaskProduceDone"
         ]
     },
     "CraftingTaskProduceDone": {
@@ -360,8 +382,7 @@
                 0,
                 0,
                 0
-            ],
-            "threshold": 0.95
+            ]
         },
         "pre_delay": 0,
         "post_delay": 0,

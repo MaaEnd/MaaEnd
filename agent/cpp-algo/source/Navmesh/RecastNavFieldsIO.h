@@ -174,6 +174,48 @@ struct FieldsJumpPadRec
     float cost_px = 0.0F;
 };
 
+struct FieldsJumpGait
+{
+    float start_speed = 0.0F;
+    float air_max_speed = 0.0F;
+    float air_deceleration = 0.0F;
+};
+
+// 米与秒
+struct FieldsJumpKinematics
+{
+    float gravity = 0.0F;
+    float apex_gravity = 0.0F;
+    float falling_gravity = 0.0F;
+    float max_jump_height = 0.0F;
+    float apex_time = 0.0F;
+    FieldsJumpGait run;
+    FieldsJumpGait sprint;
+};
+
+// take_x/y 与 land_x/y 是两侧台沿, take 与 land 是从台沿往里退过格的落脚格
+struct FieldsJumpLinkRec
+{
+    FieldsLinkSide take;
+    FieldsLinkSide land;
+    float take_x = 0.0F;
+    float take_y = 0.0F;
+    float land_x = 0.0F;
+    float land_y = 0.0F;
+    float rise_m = 0.0F;
+    float width_m = 0.0F;
+    float runway_m = 0.0F;
+    float runout_m = 0.0F;
+};
+
+struct FieldsJumpLinkZone
+{
+    uint16_t zone_id = 0;
+    uint32_t first = 0;
+    uint32_t len = 0;
+    float px_per_m = 0.0F;
+};
+
 struct FieldsLinkZone
 {
     uint16_t zone_id = 0;
@@ -213,6 +255,9 @@ struct FieldsPack
     std::vector<FieldsLinkZone> lifter_zones;
     std::vector<FieldsJumpPadRec> jump_pads;
     std::vector<FieldsLinkZone> jump_pad_zones;
+    FieldsJumpKinematics jump_kinematics;
+    std::vector<FieldsJumpLinkRec> jump_links;
+    std::vector<FieldsJumpLinkZone> jump_link_zones;
 };
 
 bool LoadFieldsPack(FieldsPack* pack, const std::filesystem::path& path, const BaseNavPack& main, const GridPack& grid);
@@ -236,6 +281,10 @@ std::span<const FieldsBoatRec> FieldsBoatsOfZone(const FieldsPack& pack, uint16_
 std::span<const FieldsLifterRec> FieldsLiftersOfZone(const FieldsPack& pack, uint16_t zone_id);
 
 std::span<const FieldsJumpPadRec> FieldsJumpPadsOfZone(const FieldsPack& pack, uint16_t zone_id);
+
+std::span<const FieldsJumpLinkRec> FieldsJumpLinksOfZone(const FieldsPack& pack, uint16_t zone_id);
+
+float FieldsJumpLinkPxPerM(const FieldsPack& pack, uint16_t zone_id);
 
 bool LoadSharedFieldsPack(
     std::shared_ptr<const FieldsPack>* out,

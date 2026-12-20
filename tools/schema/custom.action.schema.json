@@ -502,6 +502,10 @@
                             "jump_pad": {
                                 "type": "boolean",
                                 "default": true
+                            },
+                            "jump": {
+                                "type": "boolean",
+                                "default": true
                             }
                         }
                     }

@@ -579,8 +579,13 @@ struct NaviTransitInput
     bool boat_ = true;
     bool lifter_ = true;
     bool jump_pad_ = true;
+    bool jump_ = true;
 
-    MEO_FROMJSON(MEO_OPT MEO_KEY("boat") boat_, MEO_OPT MEO_KEY("lifter") lifter_, MEO_OPT MEO_KEY("jump_pad") jump_pad_)
+    MEO_FROMJSON(
+        MEO_OPT MEO_KEY("boat") boat_,
+        MEO_OPT MEO_KEY("lifter") lifter_,
+        MEO_OPT MEO_KEY("jump_pad") jump_pad_,
+        MEO_OPT MEO_KEY("jump") jump_)
 };
 
 NaviParam build_navi_param(const json::value& custom_action_param, const NaviParamInput& input, const NaviTransitInput& transit)
@@ -596,6 +601,7 @@ NaviParam build_navi_param(const json::value& custom_action_param, const NaviPar
     param.boat_enabled = transit.boat_;
     param.lifter_enabled = transit.lifter_;
     param.jump_pad_enabled = transit.jump_pad_;
+    param.move_jump_enabled = transit.jump_;
     param.enable_bootstrap_navmesh = input.enable_bootstrap_navmesh_;
     param.navmesh_file = authored_navmesh_file(custom_action_param, input, param.navmesh_file);
     param.navmesh_snap_radius = authored_snap_radius(custom_action_param, input, param.navmesh_snap_radius);

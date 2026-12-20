@@ -633,6 +633,16 @@ uv run map-navigator --port 9000 --no-browser
 
 跳台只在整段展开里接，局部重规划不接；行进中要重规划时，前方路线里还有规划出的跳台就从当前位置重新展开剩余路线。规划结果里板心是一个 `JUMP_PAD` 点，后面紧跟落脚点，站上、按跳与起飞判定同 [跳板 `JUMP_PAD`](#跳板-jump_pad)；落地站定就算到了落脚点，接着走后面的路线。没站上板心（`jump_pad_not_reached`）、按跳没起飞（`jump_pad_not_launched`）或走向跳台时脱困超时，这个跳台在本次导航里标为不可用，从当前位置重新展开剩余路线；起飞后没站定（`jump_pad_landing_timeout`）仍然导航失败。作者写的 `JUMP_PAD` 点不受影响，失败时照旧返回 false。运行时放弃跳台会记一行 `Jump pad abandoned; handing off to replan without this pad.`，走向跳台时脱困超时而放弃会记 `Recovery timed out approaching a planned jump pad; dropping this pad and replanning.`，日志分析都显示为「放弃跳台」。
 
+### 跑跳
+
+`base.fields.nav.gz` 的可选段收录了台沿之间的跳边，按游戏的跳跃参数（重力、最大跳高、起跳和空中的水平速度）配对，并留出余量：落点按比量到的高 0.5 m 算，起跳高度取助跑段及两侧最低的地面，助跑头顶、两沿之间和落地后 1 m 的净空按人偏离起跳线 0.8 m 再加人体半径量。留足余量仍够不着、步行绕得不远（省不到 8 m）、扫过的范围碰到碰撞体的都不收。每条跳边带起跳台沿、落地台沿、落脚点和起跳可行的区间；起跳线两侧较窄一侧可站宽度不到 0.8 m、可起跳的区间不到 1 m 的不用。空气墙不在碰撞体里，跳边看不见它。
+
+路线是否考虑跑跳由 `custom_action_param` 的 `jump` 决定：不写或写 `true` 都会考虑，写 `false` 则这条路线不跑跳，与没有这项功能时逐点一致。一次跑跳的代价按助跑起点到落脚点的直线距离再加 20 m 计，于是步行走得通时每跳一次至少要省 20 m 才会跳。每段先带跑跳规划一遍，没用上跳就直接采用（规划途中经过跳边、最终路线却没跳的，这段改按步行重新规划）；用上了跳或没走通时再按步行规划一遍，带跑跳的结果总代价低于步行（步行不通时只要能通）才采用，否则这段与不开跑跳逐点一致。
+
+跑跳分两档：跑速够得着用跑档，只有疾跑够得着用疾跑档。助跑起点就是按跳点（疾跑档再往回加点冲刺那一小段），之前的路线从哪个方向拐进来都行：游戏里跑步约 0.13 秒就到全速、转身极快、空中还能转向，起跳前不需要直线助跑。离助跑起点还有约 1.5 秒路程时两档都停掉自动冲刺：跑档同时收掉疾跑，在提前量处直接按跳；疾跑档留着已有的疾跑，仍在疾跑就在疾跑提前量处直接按跳，已掉回跑速就提前一小段先点一次冲刺，隔 100 ms 再按跳。离起跳台沿还剩按跳提前量再加约 0.6 秒跑步路程时就开始跑跳流程，不必先走到助跑起点：瞄准起跳线上人前方约 0.6 秒跑步路程处的点，偏出起跳线会收回来，不刹车也不切走路。按跳时机按当前档位的速度，由当前定位的时延加 60 ms 输入延迟推算，离起跳沿还有多远按人到落地台沿的直线距离减去两沿间距算，人偏在起跳线一侧时也按实际要跳的距离定时机；按跳点取在可行起跳区间正中，从按跳点到最晚能按的位置按当前档位速度折成能晚按的时长，最晚能按的位置最多越过起跳沿 0.133 秒路程，离开台沿后这段时间内仍能起跳。离按跳还有 400 ms 起每拍核对一次，人没在往前跑就等下一拍；跑档仍在疾跑、要点的冲刺还没冷却好，或已经晚出这个时长，就停下放弃这次跑跳；朝向偏出 45° 时先不按，下一拍仍在这个时长内就接着转向，否则停下放弃；离起跳线横偏多少不影响按跳。按跳后到落地核验前一直沿起跳方向，按跳 1 秒后人还没过落地台沿算落空。
+
+跑跳只在整段展开里接，局部重规划、盲走兜底的探测，以及走向和离开升降索、升降梯、竹筏、跳台的那几段都只按步行；局部重规划和卡住后的绕行把目标点停在下一个跑跳的起跳这一侧；行进中局部重规划走不通时，前方路线里还有跑跳就从当前位置重新展开剩余路线，跑跳照接。放弃或落空后都从当前位置重新展开剩余路线；起跳前放弃满 2 次，或落空 1 次，余下路线不再跑跳。运行时按跳记 `Running jump fired.`，落地核验记 `Running jump landed.` 或 `Running jump fell short of the landing rim.`，起跳前放弃记 `Running jump called off before takeoff.`，转去重新展开时记 `Running jump failed; re-expanding the remaining route.`，日志分析显示为「放弃跑跳」。
+
 ---
 
 ## 采集与挖掘 `COLLECT` / `DIG`
@@ -664,7 +674,7 @@ uv run map-navigator --port 9000 --no-browser
 | 文件 | 职责 | 何时需要修改 |
 | --- | --- | --- |
 | `assets/resource/pipeline/AutoCollect/<地区>/<路线 id>.json` | 路线定义，包含 `MapNavigateAction` 节点和采集坐标 | 新增路线、调坐标、增减采集点 |
-| `tools/AutoCollectRoute/routes.json` | 路线登记表：每条路线的地区与覆盖的采集物，以及稀有采集物的默认目标库存 | 新增路线、调整默认目标库存 |
+| `tools/AutoCollectRoute/routes.json` | 路线登记表：每条路线的地区与覆盖的采集物，稀有路线的存量区域 `stock_areas`，以及稀有采集物的默认目标库存 | 新增路线、调整默认目标库存 |
 | `assets/resource/pipeline/AutoCollect/Dispatch.json` | 目标库存预判与按采集物调度路线，由登记表生成 | 不手改，改登记表后重新生成 |
 | `assets/resource/pipeline/AutoCollect/AutoCollectInventory.json` | 目标库存模式的仓库同步、同步失败兜底 | 调整库存同步流程 |
 | `assets/resource/pipeline/AutoCollect/AutoCollectClick.json` | `COLLECT` 触发的 OCR 与点击子任务，入口 `AutoCollectClickStart` | 增删 OCR 识别的采集物名称 |
@@ -695,7 +705,7 @@ uv run map-navigator --port 9000 --no-browser
 
 1. 在 `assets/resource/pipeline/AutoCollect/<地区>/` 下新建 `<路线 id>.json`，参照现有路线编写 `Start` → `AssertLocation` → `Goto` → `End` 四节点骨架，节点名以 `AutoCollect<路线 id>` 开头。路线 id 由地区、各采集物的 PascalCase 英文名与序号依次拼接而成，多种采集物按 `routes.json` 中 `items` 的登记顺序全部拼上，序号在同一前缀下递增：武陵星门菌的第二条路线是 `WulingCosmagaric2`，同时采血菌与武陵石的路线是 `WulingBloodcapWulingstone1`。
 2. 使用工具录制路径，将采集目标点动作改为 `COLLECT` 或 `DIG`，复制 `path` 并粘贴到 `Goto` 节点的 `custom_action_param.path`。
-3. 在 `tools/AutoCollectRoute/routes.json` 登记路线的 `id`、`region` 与 `items`，再运行 `uv run autocollect-route generate`，生成调度节点、任务选项与五种语言的文案。
+3. 在 `tools/AutoCollectRoute/routes.json` 登记路线的 `id`、`region` 与 `items`；稀有路线还必须声明 `stock_areas`（路线生成器会自动填写，见[存量检查说明](../../../../tools/AutoCollectRoute/README.md#稀有采集物区存量检查)）。再运行 `uv run autocollect-route generate`，生成调度节点、任务选项与五种语言的文案。
 4. 无需修改 `AutoCollectClick.json`、`AutoCollectDig.json` 及任何 cpp-algo 源文件。
 
 ---

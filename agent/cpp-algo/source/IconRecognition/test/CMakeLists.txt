@@ -118,6 +118,7 @@ configure_icon_recognition_test(icon-recognition-expected-tests)
 add_executable(
     icon-recognition-manual-runner
     test_full_diff.cpp
+    audit_labels.cpp
     expected_results.cpp
     manual_runner_executor.cpp
     manual_runner_config.cpp
@@ -137,6 +138,13 @@ target_compile_definitions(
 )
 configure_icon_recognition_test(icon-recognition-manual-runner)
 
+add_executable(character-runner character_runner.cpp audit_labels.cpp)
+target_link_libraries(character-runner PRIVATE icon-recognition-core)
+if(WIN32)
+    target_link_libraries(character-runner PRIVATE gdi32 user32)
+endif()
+configure_icon_recognition_test(character-runner)
+
 add_custom_target(
     icon-recognition-tests
     DEPENDS
@@ -147,4 +155,5 @@ add_custom_target(
         icon-recognition-debug-tests
         icon-recognition-expected-tests
         icon-recognition-manual-runner
+        character-runner
 )

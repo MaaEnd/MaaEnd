@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -75,6 +76,30 @@ struct JumpPadRide
     double landing_height = 0.0;
 };
 
+// 距离从起跳台沿往回量
+struct MoveJumpTakeoff
+{
+    std::optional<double> run_lead_px;
+    std::optional<double> sprint_lead_px;
+    double dash_px = 0.0;
+    double approach_px = 0.0;
+    double run_speed_px_s = 0.0;
+    double sprint_speed_px_s = 0.0;
+    double late_slack_px = 0.0;
+    bool step_up = false;
+    double air_s = 0.0;
+};
+
+// index 是落脚点在 points 里的下标, 助跑起点是它前一个点
+struct MoveJumpRide
+{
+    size_t index = 0;
+    WorldPoint take_rim;
+    WorldPoint land_rim;
+    MoveJumpTakeoff takeoff;
+    double landing_height = 0.0;
+};
+
 struct WorldPath
 {
     uint16_t zone_id = 0;
@@ -92,6 +117,7 @@ struct WorldPath
     std::vector<BoatRide> boats;
     std::vector<LifterRide> lifters;
     std::vector<JumpPadRide> jump_pads;
+    std::vector<MoveJumpRide> move_jumps;
 };
 
 }

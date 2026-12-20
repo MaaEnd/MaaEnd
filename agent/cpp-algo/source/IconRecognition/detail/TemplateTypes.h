@@ -1,6 +1,7 @@
 #pragma once
 
 #include <filesystem>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -9,6 +10,9 @@
 
 namespace iconrecognition::detail
 {
+
+// 只保留超过此透明度的像素，调高可抑制半透明边缘噪声，调低可保留更多细节。
+inline constexpr int kTemplateAlphaThreshold = 230;
 
 struct TemplateAlias
 {
@@ -41,9 +45,21 @@ struct PreparedTemplate
     bool region_unavailable = false;
 };
 
+// 调用方持有各自目录的锁。构建成功才写入，资源缺失或解码失败后仍可重试。
+template <typename Key, typename Builder>
+const std::vector<PreparedTemplate>& CachedTemplates(std::map<Key, std::vector<PreparedTemplate>>& cache, const Key& key, Builder build)
+{
+    if (const auto it = cache.find(key); it != cache.end()) {
+        return it->second;
+    }
+    return cache.emplace(key, build()).first->second;
+}
+
+std::filesystem::path NormalizeDataRoot(const std::filesystem::path& path);
 cv::Mat DecodeBgra(const std::filesystem::path& path);
 cv::Mat ResizeAndCenter(const cv::Mat& source, int target_size);
 PreparedTemplate PrepareStandardTemplate(const TemplateRecord& record, const cv::Mat& source, int target_size, int alpha_threshold);
+PreparedTemplate PrepareStandardTemplate(const TemplateRecord& record, const cv::Mat& source, const cv::Mat& mask, int alpha_threshold);
 PreparedTemplate PrepareCompositeTemplate(
     const TemplateRecord& record,
     const cv::Mat& base,

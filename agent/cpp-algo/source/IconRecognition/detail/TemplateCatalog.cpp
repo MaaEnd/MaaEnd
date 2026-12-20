@@ -18,8 +18,6 @@ namespace iconrecognition::detail
 namespace
 {
 
-// 透明度低于该值的像素不参与模板匹配；调高可抑制半透明边缘噪声，调低可保留更多细节。
-constexpr int kTemplateAlphaThreshold = 230;
 // 地区不可用横条源素材在 128px 图标基准下的像素宽高；加载时严格校验，避免误用裁剪或缩放后的资源。
 constexpr int kRegionUnavailableBandSourceWidth = 120;
 constexpr int kRegionUnavailableBandSourceHeight = 28;
@@ -192,9 +190,11 @@ const std::vector<PreparedTemplate>& TemplateCatalog::loadUnlocked(int target_si
     if (target_size <= 0) {
         throw std::invalid_argument("template size must be positive");
     }
-    if (const auto it = cache_.find(target_size); it != cache_.end()) {
-        return it->second;
-    }
+    return CachedTemplates(cache_, target_size, [&] { return buildTemplates(target_size); });
+}
+
+std::vector<PreparedTemplate> TemplateCatalog::buildTemplates(int target_size) const
+{
     std::vector<PreparedTemplate> result;
     result.reserve(records_.size());
     for (const auto& record : records_) {
@@ -212,7 +212,7 @@ const std::vector<PreparedTemplate>& TemplateCatalog::loadUnlocked(int target_si
                 kTemplateAlphaThreshold));
         }
     }
-    return cache_.emplace(target_size, std::move(result)).first->second;
+    return result;
 }
 
 const std::vector<PreparedTemplate>& TemplateCatalog::loadBig(int target_size)

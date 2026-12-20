@@ -56,6 +56,7 @@ struct Navigator
     std::vector<uint32_t> lifter_off {};
     // 本次导航封禁的跳台实体 uid
     std::vector<uint32_t> jump_pad_off {};
+    int32_t move_jump_failures = 0;
     // 走过换路、恢复、丢定位或落水的导航不记到达面
     bool recovered = false;
 

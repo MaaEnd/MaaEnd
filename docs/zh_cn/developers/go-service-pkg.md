@@ -25,9 +25,11 @@
 | [`levenshtein`](#levenshtein编辑距离) | rune 级编辑距离 | OCR / 名称模糊匹配 |
 | [`iconrecognition`](#iconrecognition--iconqty) | IconRecognition 参数与 detail 的公共结构 | IMS（经 `iconqty`）、据点交易商品识别 |
 | [`iconqty`](#iconrecognition--iconqty) | 扫格 + 格内数量 OCR | IMS A2 / A3 |
+| [`characterrecognition`](#characterrecognition) | CharacterRecognition 参数与 detail 的公共结构 | 干员头像识别 |
 | [`gamesetting`](#gamesetting游戏设置注册表) | 读写游戏设置注册表、判定区服、定位启动器安装目录（仅 Windows） | `LaunchGamePC`、`CloseGamePC`、分辨率 / HDR 检查 |
 | [`openurl`](#openurl用默认程序打开链接) | 用系统默认程序打开网页或自定义协议链接，不依赖 PATH | `IntelArchiveShowInventoryAction`、`LaunchGamePC` |
 | [`parentwatch`](#parentwatch父进程监视) | 父进程退出则结束自身，避免孤儿 Agent | 仅 `main` 启动期 |
+| [`processutil`](#processutil进程查询) | 按进程名检测进程是否运行（忽略大小写） | `LaunchGamePC`、`ProcessRunningRecognition` |
 
 ---
 
@@ -300,6 +302,12 @@ resource := fsutil.InstallPath("resource")
 
 详细协议与 Pipeline 用法见 [IconRecognition](./components/icon-recognition.md)、[IMS](./components/ims.md)。
 
+### `characterrecognition`
+
+路径：`pkg/characterrecognition/`
+
+提供 `CharacterRecognition` 的 `Params`、`GridType`、`Match`、`Detail` 和结果解析接口。通过 `NewParams` 构造参数，使用 `NewRecognitionDetail` 封装框架识别结果。详细调用方式见 [CharacterRecognition](./components/character-recognition.md#go-service-调用)。
+
 ### `openurl`：用默认程序打开链接
 
 路径：`pkg/openurl/`
@@ -313,6 +321,12 @@ resource := fsutil.InstallPath("resource")
 路径：`pkg/parentwatch/`
 
 仅在 `main` 启动时 `Start()` 一次：父进程退出则 `os.Exit(0)`，防止 MaaAgentServer 变孤儿。业务包不要依赖它。
+
+### `processutil`：进程查询
+
+路径：`pkg/processutil/`
+
+`IsRunning(name) (bool, error)` 按进程名查找当前进程列表（忽略大小写，使用 `gopsutil`），枚举失败时返回错误。需要判断某进程是否正在运行时统一用本包，不要在业务侧再遍历 `process.Processes()`。
 
 ---
 
@@ -331,6 +345,7 @@ resource := fsutil.InstallPath("resource")
 | 决定日志 / 记录 / 导出文件写到哪 | `fsutil.UserDataPath` |
 | 写文件不留半截内容 | `fsutil.WriteFileAtomic` |
 | 用默认浏览器 / 协议处理程序打开链接 | `openurl.Open` |
+| 判断某个进程是否正在运行 | `processutil.IsRunning` |
 
 ## 相关文档
 
@@ -338,4 +353,5 @@ resource := fsutil.InstallPath("resource")
 - [编码规范 · Go Service](./coding-standards.md#go-service-规范)
 - [组件指南](./components-guide.md)
 - [IconRecognition](./components/icon-recognition.md)
+- [CharacterRecognition](./components/character-recognition.md)
 - [IMS](./components/ims.md)

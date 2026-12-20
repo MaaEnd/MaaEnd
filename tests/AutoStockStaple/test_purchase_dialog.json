@@ -1,0 +1,239 @@
+{
+    "configs": {
+        "name": "购买稳定物资-购买弹窗价格与数量识别",
+        "resource": "官服",
+        "controller": "Win32",
+        "imageRoot": "AutoStockStaple"
+    },
+    "cases": [
+        {
+            "name": "武陵精锻助剂选中 1 件，滑条位于起点",
+            "image": "武陵_精锻助剂_1.png",
+            "hits": [
+                {
+                    "node": "AutoStockStapleBalance",
+                    "box": [
+                        1112,
+                        18,
+                        83,
+                        23
+                    ]
+                },
+                "AutoStockStapleDiscountTag",
+                {
+                    "node": "AutoStockStapleUnitPrice",
+                    "box": [
+                        956,
+                        240,
+                        71,
+                        17
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleSelectedQuantity",
+                    "box": [
+                        374,
+                        512,
+                        22,
+                        28
+                    ]
+                },
+                "AutoStockStapleSliderQuantity",
+                {
+                    "node": "AutoStockStapleTotalPayment",
+                    "box": [
+                        950,
+                        514,
+                        99,
+                        23
+                    ]
+                },
+                "AutoStockStapleGoodsCountValidate",
+                "AutoStockStapleSliderMaximum"
+            ]
+        },
+        {
+            "name": "武陵精锻助剂选中 2 件，总计支付 600000",
+            "image": "武陵_精锻助剂_2.png",
+            "hits": [
+                {
+                    "node": "AutoStockStapleBalance",
+                    "box": [
+                        1112,
+                        18,
+                        83,
+                        23
+                    ]
+                },
+                "AutoStockStapleDiscountTag",
+                {
+                    "node": "AutoStockStapleUnitPrice",
+                    "box": [
+                        956,
+                        240,
+                        71,
+                        17
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleSelectedQuantity",
+                    "box": [
+                        374,
+                        512,
+                        22,
+                        28
+                    ]
+                },
+                "AutoStockStapleSliderQuantity",
+                {
+                    "node": "AutoStockStapleTotalPayment",
+                    "box": [
+                        950,
+                        514,
+                        99,
+                        23
+                    ]
+                },
+                "AutoStockStapleGoodsCountValidate",
+                "AutoStockStapleSliderMaximum"
+            ]
+        },
+        {
+            "name": "武陵精锻助剂选满 20 件，仍有滑条",
+            "image": "武陵_精锻助剂_20.png",
+            "hits": [
+                {
+                    "node": "AutoStockStapleBalance",
+                    "box": [
+                        1112,
+                        18,
+                        83,
+                        23
+                    ]
+                },
+                "AutoStockStapleDiscountTag",
+                {
+                    "node": "AutoStockStapleUnitPrice",
+                    "box": [
+                        956,
+                        240,
+                        71,
+                        17
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleSelectedQuantity",
+                    "box": [
+                        374,
+                        512,
+                        39,
+                        28
+                    ]
+                },
+                "AutoStockStapleSliderQuantity",
+                {
+                    "node": "AutoStockStapleTotalPayment",
+                    "box": [
+                        950,
+                        514,
+                        99,
+                        23
+                    ]
+                },
+                "AutoStockStapleGoodsCountValidate",
+                "AutoStockStapleSliderMaximum"
+            ]
+        },
+        {
+            "name": "武陵刻写券折后单价 120000，最多购买 15 件",
+            "image": "武陵_刻写券_1.png",
+            "hits": [
+                {
+                    "node": "AutoStockStapleBalance",
+                    "box": [
+                        1112,
+                        18,
+                        83,
+                        23
+                    ]
+                },
+                "AutoStockStapleDiscountTag",
+                {
+                    "node": "AutoStockStapleUnitPrice",
+                    "box": [
+                        959,
+                        240,
+                        68,
+                        17
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleSelectedQuantity",
+                    "box": [
+                        374,
+                        512,
+                        22,
+                        28
+                    ]
+                },
+                "AutoStockStapleSliderQuantity",
+                {
+                    "node": "AutoStockStapleTotalPayment",
+                    "box": [
+                        950,
+                        514,
+                        99,
+                        23
+                    ]
+                },
+                "AutoStockStapleGoodsCountValidate",
+                "AutoStockStapleSliderMaximum"
+            ]
+        },
+        {
+            "name": "二色环流灯原价 12000000，库存 1 件，无滑条",
+            "image": "武陵_二色环流灯_1.png",
+            "hits": [
+                {
+                    "node": "AutoStockStapleBalance",
+                    "box": [
+                        1112,
+                        18,
+                        83,
+                        23
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleUnitPrice",
+                    "box": [
+                        999,
+                        237,
+                        96,
+                        23
+                    ]
+                },
+                {
+                    "node": "AutoStockStapleSelectedQuantity",
+                    "box": [
+                        374,
+                        512,
+                        22,
+                        28
+                    ]
+                },
+                "AutoStockStapleSliderQuantity",
+                {
+                    "node": "AutoStockStapleTotalPayment",
+                    "box": [
+                        950,
+                        514,
+                        99,
+                        23
+                    ]
+                },
+                "AutoStockStapleGoodsCountValidate",
+                "AutoStockStapleCheckSliding"
+            ]
+        }
+    ]
+}
