@@ -27,22 +27,42 @@ func (q quote) valid() bool {
 		q.Total%q.Price == 0 && q.Total/q.Price == q.Selected
 }
 
-func (q quote) target(limit, reserve int64) int64 {
+// target 返回本次购买数量和是否允许为凑够最后一件而低于保留额。
+// 正常情况仍按保留额向下取整；只有余额高于保留额、还能再买且预算不足一件时，
+// 才允许买一件穿越保留额，随后由列表扫描的保留额判断停止。
+func (q quote) target(limit, reserve int64) (int64, bool) {
 	if !q.valid() || reserve <= 0 || q.Balance <= reserve || limit <= q.Owned {
-		return 0
+		return 0, false
 	}
-	return min(limit-q.Owned, (q.Balance-reserve)/q.Price)
+	affordable := (q.Balance - reserve) / q.Price
+	if affordable == 0 {
+		if q.Price > q.Balance {
+			return 0, false
+		}
+		return 1, true
+	}
+	return min(limit-q.Owned, affordable), false
 }
 
 // purchasePlan 只存放在当前任务支付复核节点的 attach 中，每次进入 Buy 时整体覆盖。
 type purchasePlan struct {
 	Goods, Region                          string
 	Reserve, Balance, Price, Owned, Target int64
+	// AllowReserveOvershoot 仅用于预算不足一件、仍计划买一件穿越保留额的情况。
+	AllowReserveOvershoot bool
 }
 
 func (p purchasePlan) accepts(q quote, maximum int64) bool {
-	if !q.valid() || p.Reserve <= 0 || p.Balance != q.Balance || p.Price != q.Price || p.Owned != q.Owned ||
-		q.Balance-q.Total < p.Reserve || q.Selected > p.Target {
+	if !q.valid() || p.Reserve <= 0 || p.Target <= 0 || p.Balance != q.Balance || p.Price != q.Price || p.Owned != q.Owned ||
+		q.Selected > p.Target {
+		return false
+	}
+	if p.AllowReserveOvershoot {
+		// 最后一件必须由同一帧证实为单价 1 件、余额够付，且扣款后确实低于保留额。
+		return p.Target == 1 && p.Balance > p.Reserve && p.Balance-p.Reserve < p.Price && p.Price <= p.Balance &&
+			q.Selected == 1 && q.Total == p.Price && q.Balance-q.Total >= 0 && q.Balance-q.Total < p.Reserve
+	}
+	if q.Balance-q.Total < p.Reserve {
 		return false
 	}
 	// BetterSliding 可能将计划量截到游戏上限。仅在同帧证实已达上限时接受更小数量。
