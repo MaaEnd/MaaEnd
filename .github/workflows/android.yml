@@ -228,7 +228,7 @@ jobs:
 
       # 临时：PI 的预设不能按控制器区分，桌面预设带不了只支持移动端的 AndroidOpenGame，
       # 只在打 Android 包时把它插到这三个预设的第一个
-      - name: Prepend AndroidOpenGame to presets
+      - name: Prepare Android tasks
         shell: python
         run: |
           import json
@@ -243,6 +243,13 @@ jobs:
                       tasks.insert(0, {"name": "AndroidOpenGame"})
                   print(f"{path}: {preset['name']} -> {[t['name'] for t in tasks[:3]]}")
               path.write_text(json.dumps(data, ensure_ascii=False, indent=4) + "\n", encoding="utf-8")
+
+          # 桌面 ADB 和手机共用控制器，只有桌面浏览器支持主动清除登录态。
+          path = Path("assets/tasks/ZiplineImport.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          data["task"][0]["option"].remove("ZiplineImportClearLogin")
+          del data["option"]["ZiplineImportClearLogin"]
+          path.write_text(json.dumps(data, ensure_ascii=False, indent=4) + "\n", encoding="utf-8")
 
       - uses: actions/setup-java@v5
         with:

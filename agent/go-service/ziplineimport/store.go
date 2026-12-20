@@ -9,7 +9,14 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/fsutil"
 )
+
+// 与 cpp-algo 的 ZiplineStore::DefaultPath 保持一致。
+func defaultRecordPath() string {
+	return fsutil.UserDataPath("debug", "record", "Ziplines.json")
+}
 
 // ziplineMark 是 Ziplines.json 里一条滑索记录。字段与 cpp-algo ZiplineStore 完全一致
 // （template_id / level_id / x / y / z；x/z 张成水平面、y 是高度），保证 Go 写出、
