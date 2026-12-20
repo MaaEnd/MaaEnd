@@ -151,11 +151,13 @@
     },
     "CraftingTaskClickItem": {
         "desc": "在物品列表中点击目标物品",
-        "recognition": "Or",
-        "any_of": [
-            "CraftingSelectedItem",
-            "CraftingUnselectedItem"
+        "recognition": "And",
+        "all_of": [
+            "CraftingUnselectedItemRow",
+            "CraftingUnselectedItemText",
+            "CraftingTaskFindItem"
         ],
+        "box_index": 2,
         "pre_delay": 0,
         "action": "Click",
         "post_delay": 0,
@@ -163,66 +165,6 @@
         "next": [
             "CraftingTaskItemSelected"
         ]
-    },
-    "CraftingSelectedItemRow": {
-        "recognition": "TemplateMatch",
-        "roi": [
-            150,
-            125,
-            170,
-            530
-        ],
-        "template": [
-            "Crafting/SelectedItem.png"
-        ],
-        "threshold": 0.8,
-        "order_by": "Vertical"
-    },
-    "CraftingSelectedItemText": {
-        "recognition": "ColorMatch",
-        "roi": "CraftingSelectedItemRow",
-        "roi_offset": [
-            -126,
-            3,
-            128,
-            -25
-        ],
-        "method": 6,
-        "lower": [
-            0
-        ],
-        "upper": [
-            150
-        ],
-        "count": 25
-    },
-    "CraftingTaskFindSelectedItem": {
-        "desc": "识别选中行的物品名称",
-        "recognition": "OCR",
-        "roi": "CraftingSelectedItemText",
-        "roi_offset": [
-            -2,
-            -2,
-            4,
-            4
-        ],
-        "expected": [
-            "^芽针粉末$",
-            "^芽針粉末$",
-            "(?i)^Yazhen\\s*Powder$",
-            "^야침\\s*가루$"
-        ],
-        "only_rec": true
-    },
-    "CraftingSelectedItem": {
-        "desc": "根据选中行右侧图案定位黑色名称",
-        "recognition": "And",
-        "all_of": [
-            "CraftingSelectedItemRow",
-            "CraftingSelectedItemText",
-            "CraftingTaskFindSelectedItem"
-        ],
-        "box_index": 2
     },
     "CraftingUnselectedItemRow": {
         "recognition": "TemplateMatch",
@@ -273,16 +215,6 @@
             "^야침\\s*가루$"
         ],
         "only_rec": true
-    },
-    "CraftingUnselectedItem": {
-        "desc": "根据未选中行右侧图案定位白色名称",
-        "recognition": "And",
-        "all_of": [
-            "CraftingUnselectedItemRow",
-            "CraftingUnselectedItemText",
-            "CraftingTaskFindItem"
-        ],
-        "box_index": 2
     },
     "CraftingTaskItemSelected": {
         "desc": "确认右侧详情已切换到目标物品",
