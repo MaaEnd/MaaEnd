@@ -348,7 +348,7 @@ uv run map-navigator --port 9000 --no-browser
 | `JUMP` | 跳跃一次 |
 | `FIGHT` | 攻击一次 |
 | `INTERACT` | 交互一次；写了 `interact_text` 时升级为异步交互，见[异步交互](#异步交互-interact) |
-| `COLLECT` | 采集：停止移动，触发 OCR 识别并点击采集，见[采集与挖掘](#采集与挖掘-collect--dig) |
+| `COLLECT` | 采集：走近时看到交互提示就停下 OCR 识别并点击采集；路上没采到东西的点会走到点上再识别一次，见[采集与挖掘](#采集与挖掘-collect--dig) |
 | `DIG` | 挖掘：停止移动，触发挖掘子任务，见[采集与挖掘](#采集与挖掘-collect--dig) |
 | `FIND` | 寻找并接近一个只有识别框的目标：转视角搜索、按框前进，命中 `find_stop` 或走到 `find_arrive` 附近即算到位，见[寻找并接近目标](#寻找并接近目标-find) |
 | `TRIGGER` | 路线终点：边走边识别 `trigger_node`，命中或走到 `target` 就算导航成功，见[识别命中即结束](#识别命中即结束-trigger) |
@@ -647,7 +647,7 @@ uv run map-navigator --port 9000 --no-browser
 
 ## 采集与挖掘 `COLLECT` / `DIG`
 
-`COLLECT` 与 `DIG` 是 MapNavigator 内置的采集 / 挖掘语义点。在 `path` 中将采集坐标的第三位写为对应动作，导航器精确到点后自动停止、同步触发对应的 Pipeline 子任务，完成后继续下一段，**全程不退出导航（`RunNavigation`）**：
+`COLLECT` 与 `DIG` 是 MapNavigator 内置的采集 / 挖掘语义点。在 `path` 中将采集坐标的第三位写为对应动作，导航器按下面列出的时机自动停下、同步触发对应的 Pipeline 子任务，完成后继续下一段，**全程不退出导航（`RunNavigation`）**：
 
 ```json
 "path": [
@@ -660,7 +660,7 @@ uv run map-navigator --port 9000 --no-browser
 ]
 ```
 
-- `[x, y, "COLLECT"]`：到点后触发 OCR 识别 + 自动点击采集（`AutoCollectClickStart`）。
+- `[x, y, "COLLECT"]`：走近时一看到交互提示就停下，触发 OCR 识别 + 自动点击采集（`AutoCollectClickStart`），然后继续走。进入到点判定圈时，如果这个点在路上还没采到过东西，导航会继续走到点上，再停下识别一次；几秒内走不到就在当前位置识别。所以 `COLLECT` 点不需要写 `strict`。
 - `[x, y, "DIG"]`：到点后触发无条件点击挖掘（`AutoCollectDigStart`）。
 - 同一节点中 `COLLECT` 与 `DIG` 可混合使用，数量不限。
 - **不需要**在节点上写 `anchor`，也不需要把 `next` 指向 `AutoCollectClickStart`。

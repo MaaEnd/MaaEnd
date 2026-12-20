@@ -322,8 +322,10 @@ double ResolveArrivalDistance(const Navigator& nav, const NavigateTick& tick)
             arrival_distance = std::min(arrival_distance, kZiplineRestandBandWu);
         }
     }
-    if (IsAsyncInteract(waypoint) && PromptMissedAt(nav.runtime_state.interact_approach, CurrentAbsoluteNodeIndex(*nav.session))
-        && tick.now - nav.runtime_state.interact_approach.missed_at <= std::chrono::milliseconds(kCollectArrivalRelaxMs)) {
+    const PromptApproachState& approach = nav.runtime_state.prompt_approach;
+    const std::optional<size_t> node = CurrentAbsoluteNodeIndex(*nav.session);
+    if (StopsOnPromptDetection(waypoint) && PromptMissedAt(approach, node) && !CollectedAt(approach, node)
+        && tick.now - approach.missed_at <= std::chrono::milliseconds(kCollectArrivalRelaxMs)) {
         arrival_distance = std::min(arrival_distance, kStrictSettleAcceptBandWu);
     }
     return arrival_distance;

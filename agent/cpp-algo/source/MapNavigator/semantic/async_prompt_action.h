@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -108,6 +109,7 @@ void PreWarmPromptRecognition(const Navigator& nav, const AsyncPromptAction& act
 
 // 未启动、未定位或没有剩余同类点时返回 -1
 double NearestPromptDistanceSq(const AsyncPromptAction& action, const Session* session, const NaviPosition* position);
+std::optional<size_t> NearestPromptNode(const AsyncPromptAction& action, const Session* session, const NaviPosition* position);
 
 // 非 NotTriggered 表示本拍已用掉, 只有 Recognized 才让路线命名的点算走完
 PromptTriggerOutcome TryTriggerPromptWhileWalking(Navigator* nav, AsyncPromptAction* action, double waypoint_distance);
