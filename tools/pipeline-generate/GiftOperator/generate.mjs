@@ -1,5 +1,4 @@
-import {spawnSync} from "node:child_process";
-import {existsSync, readFileSync, writeFileSync} from "node:fs";
+import {readFileSync, writeFileSync} from "node:fs";
 import {resolve} from "node:path";
 
 import {applyEdits, modify} from "jsonc-parser";
@@ -56,7 +55,6 @@ const messages = Object.fromEntries(
         openDocument(`assets/locales/interface/${locale}.json`),
     ]),
 );
-const avatars = [];
 const usedCases = new Set();
 let added = 0;
 
@@ -105,12 +103,22 @@ for (const [
     if (!entry) {
         entry = {
             name,
-            label: `$operator.${name}`,
+            label: `$iconRecognition.character.name.${id}`,
             pipeline_override: {
                 GiftOperatorContacSortOrder: {enabled: false},
                 GiftOperatorContacSortBy: {enabled: false},
                 GiftOperatorSelectOp1: {enabled: false},
-                GiftOperatorSelectSpecifiedOp: {enabled: true, template: [`GiftOperator/Operators/${name}.png`]},
+                GiftOperatorSelectSpecifiedOp: {
+                    enabled: true,
+                    recognition: {
+                        param: {
+                            custom_recognition_param: {
+                                grid_type: "dijiang_selection",
+                                char_ids: [id],
+                            },
+                        },
+                    },
+                },
                 GiftOperatorName: {expected},
             },
         };
@@ -127,16 +135,6 @@ for (const [
         added++;
     }
 
-    const template = entry.pipeline_override.GiftOperatorSelectSpecifiedOp.template;
-    if (template.length !== 1 || !/^GiftOperator\/Operators\/[A-Za-z0-9]+\.png$/.test(template[0])) {
-        throw new Error(`[GiftOperator] ${name} 的头像路径不符合约定`);
-    }
-    const missingResources = [
-        "resource",
-        "resource_adb",
-    ].filter((resource) => !existsSync(resolve(repoRoot, "assets", resource, "image", template[0])));
-    if (missingResources.length) avatars.push({id, template: template[0], resources: missingResources});
-
     //本区域为批量送礼自动化生成区域
     //涉及文件路径：assets\resource\pipeline\GiftOperator\
     //涉及文件和节点：
@@ -151,8 +149,13 @@ for (const [
     if (!Object.hasOwn(nodes.value, nodeName)) {
         insert(nodes, [nodeName], {
             recognition: {
-                type: "TemplateMatch",
+                type: "Custom",
                 param: {
+                    custom_recognition: "CharacterRecognition",
+                    custom_recognition_param: {
+                        grid_type: "dijiang_selection",
+                        char_ids: [id],
+                    },
                     roi: "GiftOperatorSelectGiftOp",
                     roi_offset: [
                         -48,
@@ -160,8 +163,6 @@ for (const [
                         165,
                         128,
                     ],
-                    template,
-                    green_mask: true,
                 },
             },
             action: {
@@ -206,8 +207,14 @@ for (const [
         insert(sendEnable, [enableSearchNodeName], {
             max_hit: 1,
             recognition: {
-                type: "TemplateMatch",
-                param: {template, green_mask: true},
+                type: "Custom",
+                param: {
+                    custom_recognition: "CharacterRecognition",
+                    custom_recognition_param: {
+                        grid_type: "dijiang_selection",
+                        char_ids: [id],
+                    },
+                },
             },
             pre_delay: 0,
             action: {
@@ -256,7 +263,7 @@ for (const [
             ],
         );
     }
-    // 名单节点写入头像模板和干员名称，并在首次使用时追加到完整名单。
+    // 名单节点写入干员识别参数和名称，并在首次使用时追加到完整名单。
     if (!Object.hasOwn(send.value, sendNodeName)) {
         insert(send, [sendNodeName], {
             enabled: false,
@@ -268,7 +275,16 @@ for (const [
                     custom_action: "PipelineOverride",
                     custom_action_param: {
                         patch: {
-                            GiftOperatorSelectSpecifiedOp: {template},
+                            GiftOperatorSelectSpecifiedOp: {
+                                recognition: {
+                                    param: {
+                                        custom_recognition_param: {
+                                            grid_type: "dijiang_selection",
+                                            char_ids: [id],
+                                        },
+                                    },
+                                },
+                            },
                             GiftOperatorName: entry.pipeline_override.GiftOperatorName,
                         },
                     },
@@ -312,26 +328,5 @@ for (const document of documents) {
     const text = await format(document.text, {...(await resolveConfig(document.path)), filepath: document.path});
     changes.push({...document, text});
 }
-// 所有数据先校验；头像全部下载、解码成功后才落盘并发布配置，避免引用未生成的图片。
-if (avatars.length) {
-    const result = spawnSync(
-        "uv",
-        [
-            "run",
-            "tools/gift_operator/build_avatars.py",
-        ],
-        {
-            cwd: repoRoot,
-            input: JSON.stringify(avatars),
-            stdio: [
-                "pipe",
-                "inherit",
-                "inherit",
-            ],
-        },
-    );
-    if (result.error) throw result.error;
-    if (result.status !== 0) throw new Error("[GiftOperator] 头像生成失败，未写入配置");
-}
 for (const {path, text} of changes) writeFileSync(path, text, "utf8");
-console.log(`[GiftOperator] 新增 ${added} 名干员，补齐 ${avatars.length} 名干员的头像，更新 ${changes.length} 份配置`);
+console.log(`[GiftOperator] 新增 ${added} 名干员，更新 ${changes.length} 份配置`);

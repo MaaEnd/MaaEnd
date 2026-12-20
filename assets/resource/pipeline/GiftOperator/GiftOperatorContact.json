@@ -183,18 +183,15 @@
         "desc": "选择指定干员",
         "enabled": false,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "roi": [
-                    546,
-                    181,
-                    550,
-                    309
-                ],
-                "template": [
-                    "GiftOperator/Operators/Perlica.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0004_pelica"
+                    ]
+                }
             }
         },
         "action": {
