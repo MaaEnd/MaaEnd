@@ -218,14 +218,6 @@
             }
         }
     },
-    "ItemTransferClickEscOrigin": {
-        "action": {
-            "type": "ClickKey",
-            "param": {
-                "key": 53
-            }
-        }
-    },
     "ItemTransferClickEscOriginReturn": {
         "action": {
             "type": "ClickKey",
