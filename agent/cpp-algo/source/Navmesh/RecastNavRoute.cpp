@@ -4281,6 +4281,7 @@ struct RegionHop
     double from_h = 0.0;
     double to_h = 0.0;
     double ride = 0.0;
+    double landing_room_m = 0.0;
     size_t rec = 0;
     uint32_t uid = 0;
 };
@@ -4471,10 +4472,12 @@ std::vector<PendingHop> mechanism_hops(std::vector<SideQuery>* sides, const Fiel
     const double px_per_m = FieldsJumpLinkPxPerM(fp, zone_id);
     for (size_t i = 0; i < jumps.size(); ++i) {
         const FieldsJumpLinkRec& r = jumps[i];
-        if (r.take.rid == r.land.rid) {
-            continue;
+        double room = r.runout_m;
+        std::optional<MoveJumpHop> jump = move_jump_hop(fp.jump_kinematics, r, room, px_per_m);
+        if (!jump) {
+            room = std::numeric_limits<double>::infinity();
+            jump = move_jump_hop(fp.jump_kinematics, r, room, px_per_m);
         }
-        const std::optional<MoveJumpHop> jump = move_jump_hop(fp.jump_kinematics, r, r.runout_m, px_per_m);
         if (!jump) {
             continue;
         }
@@ -4484,6 +4487,7 @@ std::vector<PendingHop> mechanism_hops(std::vector<SideQuery>* sides, const Fiel
         PendingHop p = pending_hop(sides, HopKind::MoveJump, run_start, r.land);
         p.hop.from = jump->approach;
         p.hop.ride = jump->cost_px;
+        p.hop.landing_room_m = room;
         p.hop.rec = i;
         out.push_back(p);
     }
@@ -4712,6 +4716,64 @@ void add_links(RegionGraph* graph, const std::vector<PendingLink>& links, const 
     }
 }
 
+bool reaches(const std::vector<uint8_t>& reach, uint32_t scc)
+{
+    return scc < reach.size() && reach[scc] != 0;
+}
+
+void spread_over_links(std::vector<uint8_t>* hit, const FieldsZone& fz, uint32_t rid, const std::vector<SccLink>& links)
+{
+    bool grew = true;
+    while (grew) {
+        grew = false;
+        for (const SccLink& link : links) {
+            if (!reaches(*hit, link.from) || reaches(*hit, link.to)) {
+                continue;
+            }
+            const std::vector<uint8_t> more = FieldsZoneReachFrom(fz, rid, link.to);
+            for (size_t c = 0; c < more.size() && c < hit->size(); ++c) {
+                if (more[c] != 0 && (*hit)[c] == 0) {
+                    (*hit)[c] = 1;
+                    grew = true;
+                }
+            }
+        }
+    }
+}
+
+const std::vector<uint8_t>& comp_reach(ReachCache* cache, const RegionGraph& graph, const FieldsZone& fz, RegionComp from)
+{
+    const uint64_t key = (static_cast<uint64_t>(from.rid) << 32) | from.scc;
+    if (cache->contains(key)) {
+        return cache->at(key);
+    }
+    std::vector<uint8_t> hit = FieldsZoneReachFrom(fz, from.rid, from.scc);
+    if (graph.links.contains(from.rid)) {
+        spread_over_links(&hit, fz, from.rid, graph.links.at(from.rid));
+    }
+    return cache->emplace(key, std::move(hit)).first->second;
+}
+
+size_t drop_walkable_jumps(RegionGraph* graph, const FieldsZone& fz)
+{
+    ReachCache reach;
+    std::vector<RegionHop> kept;
+    kept.reserve(graph->hops.size());
+    for (const RegionHop& hop : graph->hops) {
+        if (hop.kind != HopKind::MoveJump || hop.from_rid != hop.to_rid) {
+            kept.push_back(hop);
+            continue;
+        }
+        const std::vector<uint8_t>& walk = comp_reach(&reach, *graph, fz, { .rid = hop.from_rid, .scc = hop.from_scc });
+        if (!reaches(walk, hop.to_scc)) {
+            kept.push_back(hop);
+        }
+    }
+    const size_t dropped = graph->hops.size() - kept.size();
+    graph->hops = std::move(kept);
+    return dropped;
+}
+
 RegionGraph build_region_graph(const ZoneData& z, const std::string& zone_name)
 {
     const double t0 = now_ms();
@@ -4742,11 +4804,13 @@ RegionGraph build_region_graph(const ZoneData& z, const std::string& zone_name)
     add_links(&graph, links, sides);
     const size_t mechanisms = graph.hops.size() - drops;
     const size_t unresolved = pending.size() - mechanisms;
+    const size_t walkable_jumps = drop_walkable_jumps(&graph, *z.fz);
     for (size_t i = 0; i < graph.hops.size(); ++i) {
         graph.hops_from[graph.hops[i].from_rid].push_back(static_cast<uint32_t>(i));
     }
     const double ms = now_ms() - t0;
-    LogInfo << "Region graph built." << VAR(zone_name) << VAR(drops) << VAR(raw_drops) << VAR(mechanisms) << VAR(unresolved) << VAR(ms);
+    LogInfo << "Region graph built." << VAR(zone_name) << VAR(drops) << VAR(raw_drops) << VAR(mechanisms) << VAR(unresolved)
+            << VAR(walkable_jumps) << VAR(ms);
     return graph;
 }
 
@@ -4813,7 +4877,10 @@ HopState initial_hop_state(const PlanScope& scope, const RegionHop& hop)
     case HopKind::JumpPad:
         return tool_off(scope.jump_pad_off, hop.uid) || nested ? HopState::Bad : HopState::Unchecked;
     case HopKind::MoveJump:
-        return scope.move_jumps ? HopState::Ok : HopState::Bad;
+        if (!scope.move_jumps) {
+            return HopState::Bad;
+        }
+        return std::isinf(hop.landing_room_m) ? HopState::Unchecked : HopState::Ok;
     }
     return HopState::Bad;
 }
@@ -4857,44 +4924,6 @@ bool hop_usable(const GraphSearch& g, size_t i)
     return g.hop_state[i] == HopState::Ok || (g.hop_state[i] == HopState::Unchecked && !g.frozen);
 }
 
-bool reaches(const std::vector<uint8_t>& reach, uint32_t scc)
-{
-    return scc < reach.size() && reach[scc] != 0;
-}
-
-void spread_over_links(std::vector<uint8_t>* hit, const FieldsZone& fz, uint32_t rid, const std::vector<SccLink>& links)
-{
-    bool grew = true;
-    while (grew) {
-        grew = false;
-        for (const SccLink& link : links) {
-            if (!reaches(*hit, link.from) || reaches(*hit, link.to)) {
-                continue;
-            }
-            const std::vector<uint8_t> more = FieldsZoneReachFrom(fz, rid, link.to);
-            for (size_t c = 0; c < more.size() && c < hit->size(); ++c) {
-                if (more[c] != 0 && (*hit)[c] == 0) {
-                    (*hit)[c] = 1;
-                    grew = true;
-                }
-            }
-        }
-    }
-}
-
-const std::vector<uint8_t>& comp_reach(ReachCache* cache, const GraphSearch& g, RegionComp from)
-{
-    const uint64_t key = (static_cast<uint64_t>(from.rid) << 32) | from.scc;
-    if (cache->contains(key)) {
-        return cache->at(key);
-    }
-    std::vector<uint8_t> hit = FieldsZoneReachFrom(*g.zone.fz, from.rid, from.scc);
-    if (g.graph->links.contains(from.rid)) {
-        spread_over_links(&hit, *g.zone.fz, from.rid, g.graph->links.at(from.rid));
-    }
-    return cache->emplace(key, std::move(hit)).first->second;
-}
-
 RegionComp state_comp(const GraphSearch& g, size_t state)
 {
     if (state == 0) {
@@ -4925,7 +4954,7 @@ std::optional<std::vector<size_t>> cheapest_chain(ReachCache* cache, const Graph
             break;
         }
         const RegionComp at = state_comp(g, s);
-        const std::vector<uint8_t>& reach = comp_reach(cache, g, at);
+        const std::vector<uint8_t>& reach = comp_reach(cache, *g.graph, *g.zone.fz, at);
         if (at.rid == g.goal.rid && reaches(reach, g.goal.scc)) {
             const double total = d + leg_cost(g, s, kGoalTarget);
             if (total < best) {
@@ -5064,6 +5093,44 @@ void check_jump_pad_hop(GraphSearch* g, size_t i)
     g->hop_state[i] = saves ? HopState::Ok : HopState::Bad;
 }
 
+bool load_fields_patch(GridPatch* p, const ZoneData& z, const WorldPoint& at, int64_t r)
+{
+    const int64_t gx0 = cell_of(at.x) - r;
+    const int64_t gy0 = cell_of(at.y) - r;
+    p->nx = 2 * r + 1;
+    p->ny = 2 * r + 1;
+    p->x0 = static_cast<double>(gx0) * kCS;
+    p->y0 = static_cast<double>(gy0) * kCS;
+    const std::span<const FieldsOpenRec> opn = FieldsOpensOfZone(*z.fields, z.zc->zone_id);
+    return load_grid_window(&p->gw, *z.grid, *z.gz, z.fzd, opn.data(), opn.size(), gx0, gy0, p->nx, p->ny);
+}
+
+void check_move_jump_hop(GraphSearch* g, size_t i)
+{
+    const uint16_t zone_id = g->zone.zc->zone_id;
+    const FieldsJumpLinkRec& r = FieldsJumpLinksOfZone(*g->zone.fields, zone_id)[g->hops[i].rec];
+    const double px_per_m = FieldsJumpLinkPxPerM(*g->zone.fields, zone_id);
+    const int64_t radius = static_cast<int64_t>(std::ceil(static_cast<double>(r.runout_m) * px_per_m / kCS)) + kRiserScanCells + 1;
+    GridPatch p;
+    if (!load_fields_patch(&p, g->zone, { .x = r.land_x, .y = r.land_y }, radius)) {
+        g->hop_state[i] = HopState::Bad;
+        return;
+    }
+    std::vector<int32_t> cells;
+    std::vector<float> heights;
+    for (int64_t c = 0; c < p.nx * p.ny; ++c) {
+        for (int32_t k = p.gw.head[static_cast<size_t>(c)]; k >= 0; k = p.gw.next[static_cast<size_t>(k)]) {
+            const GridSpanRec& q = p.gw.rec[static_cast<size_t>(k)];
+            if (layer_member(q, r.land.rid)) {
+                cells.push_back(static_cast<int32_t>(c));
+                heights.push_back(q.h);
+            }
+        }
+    }
+    const WindowInfo landing { .x0 = p.x0, .y0 = p.y0, .nx = p.nx, .ny = p.ny, .st3 = PackSpans(std::move(cells), std::move(heights)) };
+    g->hop_state[i] = std::isinf(landing_room_m(landing, r, px_per_m)) ? HopState::Ok : HopState::Bad;
+}
+
 void check_hop(GraphSearch* g, size_t i)
 {
     switch (g->hops[i].kind) {
@@ -5083,7 +5150,7 @@ void check_hop(GraphSearch* g, size_t i)
         check_jump_pad_hop(g, i);
         return;
     case HopKind::MoveJump:
-        g->hop_state[i] = HopState::Ok;
+        check_move_jump_hop(g, i);
         return;
     }
 }
@@ -5219,7 +5286,7 @@ std::optional<std::vector<size_t>> search_chain(GraphSearch* g, ReachCache* reac
 std::optional<MoveJumpHop> graph_move_jump(const FieldsPack& fp, uint16_t zone_id, const RegionHop& hop)
 {
     const FieldsJumpLinkRec& r = FieldsJumpLinksOfZone(fp, zone_id)[hop.rec];
-    return move_jump_hop(fp.jump_kinematics, r, r.runout_m, FieldsJumpLinkPxPerM(fp, zone_id));
+    return move_jump_hop(fp.jump_kinematics, r, hop.landing_room_m, FieldsJumpLinkPxPerM(fp, zone_id));
 }
 
 RecastPlanResult join_hop(RecastPlanResult a, const RecastPlanResult& b, const GraphSearch& g, size_t i)
@@ -5271,18 +5338,6 @@ const char* hop_kind_name(HopKind kind)
         return "move_jump";
     }
     return "";
-}
-
-bool load_fields_patch(GridPatch* p, const ZoneData& z, const WorldPoint& at, int64_t r)
-{
-    const int64_t gx0 = cell_of(at.x) - r;
-    const int64_t gy0 = cell_of(at.y) - r;
-    p->nx = 2 * r + 1;
-    p->ny = 2 * r + 1;
-    p->x0 = static_cast<double>(gx0) * kCS;
-    p->y0 = static_cast<double>(gy0) * kCS;
-    const std::span<const FieldsOpenRec> opn = FieldsOpensOfZone(*z.fields, z.zc->zone_id);
-    return load_grid_window(&p->gw, *z.grid, *z.gz, z.fzd, opn.data(), opn.size(), gx0, gy0, p->nx, p->ny);
 }
 
 uint32_t start_component(const GraphQuery& q)
