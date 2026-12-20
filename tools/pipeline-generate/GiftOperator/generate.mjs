@@ -75,7 +75,7 @@ for (const [
         ...names,
         ...expected,
     ]);
-
+    //本区域为GiftOperator task自动化生成区域
     // 通过现有名称找到基线，不维护另一份干员 ID 绑定表。
     const matches = task.value.option.SelectOperator.cases.filter(
         (item) =>
@@ -137,16 +137,7 @@ for (const [
 
     const custom_recognition_param = entry.pipeline_override.GiftOperatorSelectSpecifiedOp.recognition.param.custom_recognition_param;
 
-    //本区域为批量送礼自动化生成区域
-    //涉及文件路径：assets\resource\pipeline\GiftOperator\
-    //涉及文件和节点：
-    //*****  GiftOperatorSend.json  ******/
-    //新增GiftOperatorSendSelect_<Name>
-    //*****  GiftOperatorSendEnableOverride.json  ******/
-    //新增GiftOperatorSendEnable_<Name> 和 GiftOperatorSendSearch_<Name>
-    //*****  GiftOperatorSendAllMain.json  ******/
-    //GiftOperatorSendAllMain：新增GiftOperatorSendSelect_<Name>
-    //GiftOperatorSendALLEnableOperatorNodesMain和GiftOperatorSendALLClearEnableHitCount：新增GiftOperatorSendEnable_<Name>
+    //本区域为收礼GiftOperator\Operator\Operator.json自动化生成区域
     const nodeName = `GiftOperatorSelect_${name}`;
     if (!Object.hasOwn(nodes.value, nodeName)) {
         insert(nodes, [nodeName], {
@@ -185,6 +176,16 @@ for (const [
             nodeName,
         );
     }
+    //本区域为批量送礼自动化生成区域
+    //涉及文件路径：assets\resource\pipeline\GiftOperator\
+    //涉及文件和节点：
+    //*****  GiftOperatorSend.json  ******/
+    //新增GiftOperatorSendSelect_<Name>
+    //*****  GiftOperatorSendEnableOverride.json  ******/
+    //新增GiftOperatorSendEnable_<Name> 和 GiftOperatorSendSearch_<Name>
+    //*****  GiftOperatorSendAllMain.json  ******/
+    //GiftOperatorSendAllMain：新增GiftOperatorSendSelect_<Name>
+    //GiftOperatorSendALLEnableOperatorNodesMain和GiftOperatorSendALLClearEnableHitCount：新增GiftOperatorSendEnable_<Name>
     const sendNodeName = `GiftOperatorSendSelect_${name}`;
     const enableSearchNodeName = `GiftOperatorSendSearch_${name}`;
     const enableNodeName = `GiftOperatorSendEnable_${name}`;
