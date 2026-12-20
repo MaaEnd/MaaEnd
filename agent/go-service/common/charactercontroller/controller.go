@@ -25,15 +25,38 @@ func absInt(v int) int {
 	return v
 }
 
-func rotateView(ctx *maa.Context, dx, dy int) {
+// runControllerAction runs one helper node and reports whether it actually succeeded.
+func runControllerAction(ctx *maa.Context, entry string, override any) bool {
+	detail, err := ctx.RunAction(entry, maa.Rect{0, 0, 0, 0}, "", override)
+	if err != nil || detail == nil || !detail.Success {
+		log.Error().
+			Err(err).
+			Str("component", "CharacterController").
+			Str("action", entry).
+			Msg("failed to run controller action")
+		return false
+	}
+	return true
+}
+
+// rotateView only advances the tracked cursor offset after the swipe really ran,
+// otherwise the offset drifts away from the actual view.
+func rotateView(ctx *maa.Context, dx, dy int) bool {
+	if ctx == nil {
+		log.Error().
+			Str("component", "CharacterController").
+			Msg("nil context")
+		return false
+	}
 	cx, cy := screenW/2, screenH/2
 	if absInt(cursorDX) > screenW/4 || absInt(cursorDY) > screenH/4 {
-		ctx.RunAction("__CharacterControllerDeltaAltKeyDownAction",
-			maa.Rect{0, 0, 0, 0}, "", nil)
-		ctx.RunAction("__CharacterControllerDeltaClickCenterAction",
-			maa.Rect{0, 0, 0, 0}, "", nil)
-		ctx.RunAction("__CharacterControllerDeltaAltKeyUpAction",
-			maa.Rect{0, 0, 0, 0}, "", nil)
+		// 无论前两步是否成功都要松开 Alt，避免 Alt 一直处于按下状态
+		down := runControllerAction(ctx, "__CharacterControllerDeltaAltKeyDownAction", nil)
+		click := down && runControllerAction(ctx, "__CharacterControllerDeltaClickCenterAction", nil)
+		up := runControllerAction(ctx, "__CharacterControllerDeltaAltKeyUpAction", nil)
+		if !down || !click || !up {
+			return false
+		}
 		cursorDX, cursorDY = 0, 0
 	}
 
@@ -49,10 +72,12 @@ func rotateView(ctx *maa.Context, dx, dy int) {
 			},
 		},
 	}
-	ctx.RunAction("__CharacterControllerDeltaSwipeAction",
-		maa.Rect{0, 0, 0, 0}, "", override)
+	if !runControllerAction(ctx, "__CharacterControllerDeltaSwipeAction", override) {
+		return false
+	}
 	cursorDX += dx
 	cursorDY += dy
+	return true
 }
 
 type characterControllerRelativeMoveParam struct {
@@ -156,9 +181,8 @@ func moveAxis(ctx *maa.Context, controller *maa.Controller, duration int) bool {
 }
 
 // sprintForward taps Shift once to sprint.
-func sprintForward(ctx *maa.Context) {
-	ctx.RunAction("__CharacterControllerShiftClickAction",
-		maa.Rect{0, 0, 0, 0}, "", nil)
+func sprintForward(ctx *maa.Context) bool {
+	return runControllerAction(ctx, "__CharacterControllerShiftClickAction", nil)
 }
 
 type CharacterControllerYawDeltaAction struct{}
@@ -173,8 +197,7 @@ func (a *CharacterControllerYawDeltaAction) Run(ctx *maa.Context, arg *maa.Custo
 	}
 	delta := params.Delta % 360
 	dx := delta * 2 // 视角旋转灵敏度：1 度偏航对应 2 像素横向拖动
-	rotateView(ctx, dx, 0)
-	return true
+	return rotateView(ctx, dx, 0)
 }
 
 type CharacterControllerPitchDeltaAction struct{}
@@ -189,8 +212,7 @@ func (a *CharacterControllerPitchDeltaAction) Run(ctx *maa.Context, arg *maa.Cus
 	}
 	delta := params.Delta % 360
 	dy := delta * 2
-	rotateView(ctx, 0, dy)
-	return true
+	return rotateView(ctx, 0, dy)
 }
 
 type CharacterControllerForwardAxisAction struct{}
@@ -237,9 +259,13 @@ func moveToTarget(ctx *maa.Context, arg *maa.CustomActionArg, alignThreshold int
 			return false
 		}
 		time.Sleep(300 * time.Millisecond)
-		sprintForward(ctx)
+		if !sprintForward(ctx) {
+			return false
+		}
 		time.Sleep(2 * time.Second)
-		sprintForward(ctx)
+		if !sprintForward(ctx) {
+			return false
+		}
 		log.Debug().
 			Int("width", box.Width()).
 			Int("far_target_width", *farTargetWidth).
@@ -259,13 +285,17 @@ func moveToTarget(ctx *maa.Context, arg *maa.CustomActionArg, alignThreshold int
 	case offsetX < -alignThreshold:
 		// Target is to the left — turn left.
 		dx := offsetX / 3
-		rotateView(ctx, dx, 0)
+		if !rotateView(ctx, dx, 0) {
+			return false
+		}
 		log.Debug().Int("offsetX", offsetX).Int("dx", dx).Msg("turning left toward target")
 
 	case offsetX > alignThreshold:
 		// Target is to the right — turn right.
 		dx := offsetX / 3
-		rotateView(ctx, dx, 0)
+		if !rotateView(ctx, dx, 0) {
+			return false
+		}
 		log.Debug().Int("offsetX", offsetX).Int("dx", dx).Msg("turning right toward target")
 
 	case targetCenterY > lowerThreshold:
@@ -399,7 +429,5 @@ func (a *CharacterMoveToTargetNotFoundAction) Run(ctx *maa.Context, arg *maa.Cus
 	}
 
 	dx := signedDelta * 2 // 视角旋转灵敏度：1 度偏航对应 2 像素横向拖动
-	rotateView(ctx, dx, 0)
-
-	return true
+	return rotateView(ctx, dx, 0)
 }
