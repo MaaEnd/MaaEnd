@@ -83,6 +83,7 @@
                 "IntelArchiveShowInventoryAction",
                 "ItemTransferFallbackAction",
                 "ItemTransferOCRAction",
+                "ItemTransferStableCtrlClickAction",
                 "MapNavigateAction",
                 "OutpostTradingLocationPlan",
                 "OutpostTradingOperatorSession",
@@ -147,6 +148,37 @@
                 "required": ["custom_action_param"],
                 "properties": {
                     "custom_action_param": {"$ref": "./components/auto_alt.schema.json#/$defs/AutoAltSwipeParam"}
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "custom_action": {"const": "ItemTransferStableCtrlClickAction"}
+                },
+                "required": ["custom_action"]
+            },
+            "then": {
+                "type": "object",
+                "required": ["custom_action_param"],
+                "properties": {
+                    "custom_action_param": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["recognition_node"],
+                        "properties": {
+                            "recognition_node": {
+                                "type": "string",
+                                "minLength": 1
+                            },
+                            "target_offset": {
+                                "type": "array",
+                                "items": {"type": "integer"},
+                                "minItems": 4,
+                                "maxItems": 4
+                            }
+                        }
+                    }
                 }
             }
         },

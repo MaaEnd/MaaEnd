@@ -17,4 +17,8 @@ func Register() {
 		"ItemTransferOCRAction",
 		&ItemTransferOCRAction{},
 	)
+	maa.AgentServerRegisterCustomAction(
+		"ItemTransferStableCtrlClickAction",
+		&ItemTransferStableCtrlClickAction{},
+	)
 }

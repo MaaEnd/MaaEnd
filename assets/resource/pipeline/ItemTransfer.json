@@ -794,14 +794,17 @@
     },
     "ItemTransferTransferForwardToBag": {
         "action": "Custom",
-        "custom_action": "AutoCtrlClickAction",
+        "custom_action": "ItemTransferStableCtrlClickAction",
+        "custom_action_param": {
+            "recognition_node": "ItemTransferFindForwardItemInRepo",
+            "target_offset": [
+                26,
+                25,
+                -52,
+                -50
+            ]
+        },
         "target": "ItemTransferFindForwardItemInRepo",
-        "target_offset": [
-            26,
-            25,
-            -52,
-            -50
-        ],
         "post_wait_freezes": {
             "time": 400,
             "target": [
@@ -818,14 +821,17 @@
     },
     "ItemTransferTransferReturnToBag": {
         "action": "Custom",
-        "custom_action": "AutoCtrlClickAction",
+        "custom_action": "ItemTransferStableCtrlClickAction",
+        "custom_action_param": {
+            "recognition_node": "ItemTransferFindReturnItemInRepo",
+            "target_offset": [
+                26,
+                25,
+                -52,
+                -50
+            ]
+        },
         "target": "ItemTransferFindReturnItemInRepo",
-        "target_offset": [
-            26,
-            25,
-            -52,
-            -50
-        ],
         "post_wait_freezes": {
             "time": 400,
             "target": [
@@ -1173,14 +1179,17 @@
     },
     "ItemTransferTransferForwardToRepo": {
         "action": "Custom",
-        "custom_action": "AutoCtrlClickAction",
+        "custom_action": "ItemTransferStableCtrlClickAction",
+        "custom_action_param": {
+            "recognition_node": "ItemTransferFindForwardItemInBag",
+            "target_offset": [
+                26,
+                25,
+                -52,
+                -50
+            ]
+        },
         "target": "ItemTransferFindForwardItemInBag",
-        "target_offset": [
-            26,
-            25,
-            -52,
-            -50
-        ],
         "post_wait_freezes": {
             "time": 400,
             "target": [
@@ -1197,14 +1206,17 @@
     },
     "ItemTransferTransferReturnToRepo": {
         "action": "Custom",
-        "custom_action": "AutoCtrlClickAction",
+        "custom_action": "ItemTransferStableCtrlClickAction",
+        "custom_action_param": {
+            "recognition_node": "ItemTransferFindReturnItemInBag",
+            "target_offset": [
+                26,
+                25,
+                -52,
+                -50
+            ]
+        },
         "target": "ItemTransferFindReturnItemInBag",
-        "target_offset": [
-            26,
-            25,
-            -52,
-            -50
-        ],
         "post_wait_freezes": {
             "time": 400,
             "target": [

@@ -45,26 +45,40 @@ class ItemTransferGeneratorTest(unittest.TestCase):
             ),
         )
 
-    def test_ctrl_click_uses_common_cross_platform_action(self) -> None:
+    def test_bidirectional_transfer_relocates_item_before_ctrl_click(self) -> None:
         repo_root = Path(__file__).resolve().parents[3]
         pipeline = json5.loads(
             (repo_root / "assets/resource/pipeline/ItemTransfer.json").read_text(
                 encoding="utf-8"
             )
         )
-        ctrl_click_nodes = (
-            "ItemTransferTransferForwardToBag",
-            "ItemTransferTransferReturnToBag",
-            "ItemTransferTransferForwardToRepo",
-            "ItemTransferTransferReturnToRepo",
-            "ItemTransferTransferToRepoReturn",
-        )
+        stable_click_nodes = {
+            "ItemTransferTransferForwardToBag": "ItemTransferFindForwardItemInRepo",
+            "ItemTransferTransferReturnToBag": "ItemTransferFindReturnItemInRepo",
+            "ItemTransferTransferForwardToRepo": "ItemTransferFindForwardItemInBag",
+            "ItemTransferTransferReturnToRepo": "ItemTransferFindReturnItemInBag",
+        }
 
-        for node_name in ctrl_click_nodes:
+        for node_name, recognition_node in stable_click_nodes.items():
+            node = pipeline[node_name]
             self.assertEqual(
-                pipeline[node_name]["custom_action"],
-                "AutoCtrlClickAction",
+                node["custom_action"],
+                "ItemTransferStableCtrlClickAction",
             )
+            self.assertEqual(
+                node["custom_action_param"]["recognition_node"],
+                recognition_node,
+            )
+            self.assertEqual(
+                node["custom_action_param"]["target_offset"],
+                [26, 25, -52, -50],
+            )
+            self.assertNotIn("target_offset", node)
+
+        self.assertEqual(
+            pipeline["ItemTransferTransferToRepoReturn"]["custom_action"],
+            "AutoCtrlClickAction",
+        )
 
     def test_ctrl_click_pipeline_nodes_generate_macos_key_mapping(self) -> None:
         repo_root = Path(__file__).resolve().parents[3]
@@ -112,6 +126,7 @@ class ItemTransferGeneratorTest(unittest.TestCase):
         custom_actions = schema["properties"]["custom_action"]["enum"]
 
         self.assertIn("AutoCtrlClickAction", custom_actions)
+        self.assertIn("ItemTransferStableCtrlClickAction", custom_actions)
         self.assertNotIn("ItemTransferCtrlClickAction", custom_actions)
 
     def test_select_transfer_items_filters_categories_and_ore_allowlist(self) -> None:
