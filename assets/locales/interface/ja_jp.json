@@ -2850,7 +2850,6 @@
     "task.ItemTransfer.return_store_unverified": "復路アイテムが出発元の倉庫に収納されたことを確認できないため、復路転送を終了してアイテムを戻します",
     "task.ItemTransfer.return_target_full": "出発元の倉庫が満杯のため、復路転送を終了してアイテムを戻します",
     "task.ItemTransfer.same_item_skipped": "往路と復路のアイテムが同じため、双方向転送をスキップしました",
-    "task.ItemTransfer.same_region_skipped": "目的地と出発元の倉庫が同じため、スキップしました",
     "task.ItemTransfer.store_unverified": "現在のアイテムが倉庫に収納されたことを確認できないため、タスクを停止しました",
     "task.Keymap.focus.interact_failed": "インタラクトに失敗しました。 ゲーム-設定-操作 と MaaEnd-設定-タスク設定-キー割り当て設定 が一致しているか確認してください。",
     "task.LaunchGameLinux.description": "ハイパーグリフランチャー画面内の「ゲーム開始」ボタンをクリックするだけです。ハイパーグリフランチャー自体の起動は、前置プログラムまたは独自のスクリプトで行ってください。",
