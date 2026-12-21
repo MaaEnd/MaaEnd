@@ -476,6 +476,7 @@
         },
         "post_delay": 800, // 等待移动结束，大世界界面无法使用wait_freeze
         "next": [
+            "[JumpBack]WarEchoMechanismPopupClose", // 弹窗可能在离开 WarEchoStageStart 之后才出现
             "WarEchoTouchStart",
             "WarEchoTouchMove",
             "[JumpBack]WarEchoTouchMoveToTarget",
