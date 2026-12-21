@@ -40,7 +40,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Yvonne": {
@@ -83,7 +83,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Ardelia": {
@@ -126,7 +126,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Gilberta": {
@@ -169,7 +169,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_ChenQianyu": {
@@ -212,7 +212,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Wulfgard": {
@@ -255,7 +255,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Antal": {
@@ -298,7 +298,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Xaihi": {
@@ -341,7 +341,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Lifeng": {
@@ -384,7 +384,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Catcher": {
@@ -427,7 +427,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Arclight": {
@@ -470,7 +470,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Avywenna": {
@@ -513,7 +513,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Laevatain": {
@@ -556,7 +556,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Alesh": {
@@ -599,7 +599,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Pogranichnik": {
@@ -642,7 +642,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_LastRite": {
@@ -685,7 +685,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Ember": {
@@ -728,7 +728,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Snowshine": {
@@ -771,7 +771,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_DaPan": {
@@ -814,7 +814,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Fluorite": {
@@ -857,7 +857,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Akekuri": {
@@ -900,7 +900,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Estella": {
@@ -943,7 +943,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Rossi": {
@@ -986,7 +986,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Tangtang": {
@@ -1029,7 +1029,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_ZhuangFangyi": {
@@ -1072,7 +1072,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_MiFu": {
@@ -1115,7 +1115,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Camille": {
@@ -1158,7 +1158,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Arcane": {
@@ -1201,7 +1201,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Liino": {
@@ -1244,7 +1244,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Typhoeus": {
@@ -1287,7 +1287,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Purrchena": {
@@ -1330,7 +1330,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Si": {
@@ -1373,7 +1373,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_ArgentFlow": {
@@ -1416,7 +1416,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Kay": {
@@ -1459,7 +1459,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     },
     "GiftOperatorSelect_Mimino": {
@@ -1502,7 +1502,7 @@
             }
         },
         "next": [
-            "GiftOperatorSelectSpecifiedOpSuccess"
+            "GiftOperatorSelectGiftOpClick"
         ]
     }
 }

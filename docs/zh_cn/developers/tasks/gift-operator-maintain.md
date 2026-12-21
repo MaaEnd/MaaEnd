@@ -1,7 +1,7 @@
 # 开发手册 - 赠送干员礼物维护文档
 
 本文说明 `GiftOperator` 的文件分布与两条执行路线。  
-该文档更新于 2026 年 12 月 20 日。
+该文档更新于 2026 年 12 月 21 日。
 
 ## 文件路径
 
@@ -37,7 +37,7 @@
 | # | 路径 | 说明 |
 | --- | --- | --- |
 | 1 | `assets/tasks/GiftOperator.json` → `SelectOperator` | 新增选项，设置 `GiftOperatorSelectSpecifiedOp` 的干员 ID 和名称白名单 |
-| 2 | `assets/resource/pipeline/GiftOperator/Operator/Operator.json` | 使用干员 ID 识别收礼目标，并覆盖名称白名单 |
+| 2 | `assets/resource/pipeline/GiftOperator/Operator/Operator.json` | 使用干员 ID 识别收礼目标、覆盖名称白名单，再进入 `GiftOperatorSelectGiftOpClick` 点击 |
 | 3 | `assets/resource/pipeline/GiftOperator/GiftOperatorContact.json` → `GiftOperatorSelectGiftOp.next` | 插入 `GiftOperatorSelect_<Name>` 的引用 |
 | 4 | `assets/locales/interface/*.json` | 补齐选项的 `iconRecognition.character.name.<id>` 文案 |
 | 5 | `assets/resource/pipeline/GiftOperator/Operator/GiftOperatorSend.json` | 补齐单人送礼节点 |
@@ -122,26 +122,26 @@
 
 ### 收礼模式：如何正确选中目标干员
 
-收礼不能靠干员名字 OCR 直接点列表，而是**先找礼物、再认头像、最后校验名字**，逻辑分布在 `GiftOperatorContact.json` 与 `Operator/Operator.json`。
+收礼不能靠干员名字 OCR 直接点列表，而是**先找礼物、再认头像并覆盖名字、最后点击并校验选中态**，逻辑分布在 `GiftOperatorContact.json` 与 `Operator/Operator.json`。
 
 1. **第一步：定位「有礼物的行」**  
-   在联络列表区域用 `Gift.png` 模板匹配礼物图标（`green_mask`）。命中后向右偏移 40 px 点击，选中该行干员。
+   在联络列表区域用 `Gift.png` 模板匹配礼物图标（`green_mask`）。`GiftOperatorSelectGiftOp` 只识别、不点击（`DoNothing`），其 `next` 是全部 `GiftOperatorSelect_<Name>`。
 
-2. **第二步：确认是哪位干员**  
-   以礼物图标命中位置为锚点，在相邻区域通过 `CharacterRecognition` 和 `char_ids` 匹配该干员。
-   匹配成功后，临时把后续对话阶段使用的干员名称 OCR 白名单改成这名干员的多语言名字。  
-   这一步写在 `Operator/Operator.json`，每名干员各一条；新增干员时必须同步维护。
+2. **第二步：点击前确认是哪位干员并覆盖名字**
+   以礼物图标命中框为锚点（`roi: "GiftOperatorSelectGiftOp"`、`roi_offset: [-48, -36, 165, 128]`），在相邻区域通过 `CharacterRecognition` 和 `char_ids` 匹配该干员；此时列表尚未点击，头像在未选中态识别。
+   匹配成功后，先由 `PipelineOverride` 临时把后续对话阶段使用的干员名称 OCR 白名单改成这名干员的多语言名字。
+   这一步写在 `Operator/Operator.json`，每名干员各一条，命中后进入 `GiftOperatorSelectGiftOpClick`；新增干员时必须同步维护。
 
     > **举例**：联络列表里礼物行旁二次匹配到洁尔佩塔的干员 ID，白名单即收窄为「洁尔佩塔 / Gilberta / …」仅这名干员。呼唤后在大世界等待对话时，须同时看到对话图标且名称 OCR 命中该白名单才会点击；场上出现佩丽卡、伊冯等其他干员时，名称对不上，**不会误点**。
 
-3. **第三步：确认选中态**  
-   复用上方[选中态校验](#选中态校验)逻辑，确认列表行高亮且序号为 `1`，再点击黄色确认按钮呼唤。
+3. **第三步：点击已识别的行并确认选中态**
+   全部 `GiftOperatorSelect_<Name>` 命中后的下一步都是 `GiftOperatorSelectGiftOpClick`（`DirectHit`）。它的 `Click` 动作以 `action.target: "GiftOperatorSelectGiftOp"` 引用刚才礼物图标的识别框，并保留 `target_offset: [40, 0, 0, 0]` 向右偏移 40 px 点击该行；随后进入 `GiftOperatorSelectSpecifiedOpSuccess`，复用上方[选中态校验](#选中态校验)逻辑，确认列表行高亮且序号为 `1`，再点击黄色确认按钮呼唤。
 
 4. **第四步：对话阶段二次校验**  
    干员到场后，同时识别「对话图标」和「干员名称 OCR」，两者都命中才发起交互。  
    这样即使列表里点中了礼物行，也能在对话前再挡一次「叫错人」的情况。
 
-ADB 的指定干员节点 `GiftOperatorSelectSpecifiedOp` 与收礼节点 `GiftOperatorSelectGiftOp` 均使用 `[520, 130, 690, 390]` 搜索列表，覆盖首排与左右边缘；头像由 `CharacterRecognition` 识别。
+ADB 的指定干员节点 `GiftOperatorSelectSpecifiedOp` 与收礼节点 `GiftOperatorSelectGiftOp` 均使用 `[520, 130, 690, 390]` 搜索列表，覆盖首排与左右边缘；收礼路线的头像由 `CharacterRecognition` 识别，`GiftOperatorSelectGiftOpClick` 复用礼物图标框完成点击，无需单独的 ADB 覆盖。
 
 当前屏找不到目标干员时，列表最多滑动 4 次，每次滑动返回联络界面识别后再次查找；仍找不到则落入「无可选干员」，在开启「接受全部礼物」时可作为整轮结束条件。
 

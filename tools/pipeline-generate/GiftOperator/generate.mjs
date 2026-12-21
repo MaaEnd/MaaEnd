@@ -168,7 +168,7 @@ for (const [
                     custom_action_param: {patch: {GiftOperatorName: entry.pipeline_override.GiftOperatorName}},
                 },
             },
-            next: ["GiftOperatorSelectSpecifiedOpSuccess"],
+            next: ["GiftOperatorSelectGiftOpClick"],
         });
     }
     if (!contact.value.GiftOperatorSelectGiftOp.next.includes(nodeName)) {

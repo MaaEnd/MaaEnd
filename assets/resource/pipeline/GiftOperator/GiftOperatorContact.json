@@ -37,7 +37,7 @@
             // ── 指定干员 / 批量：列表里按头像匹配 ──
             "GiftOperatorSendALLEnableOperatorNodesMain",
             "GiftOperatorSelectSpecifiedOp",
-            // ── 只收礼物：先找礼物图标，再由 Operator/Operator.json 二次认头像 ──
+            // ── 只收礼物：先找礼物图标，再由 Operator/Operator.json 二次认头像并覆盖名字，最后点击 ──
             "GiftOperatorSelectGiftOp",
             // ── 兜底 ──
             "[JumpBack]GiftOperatorSwipe", //滑动四次后会关闭
@@ -111,7 +111,7 @@
         }
     },
     "GiftOperatorSelectGiftOp": {
-        "desc": "选择有礼物的干员",
+        "desc": "定位有礼物的干员行（只识别不点击）",
         "enabled": false,
         "recognition": {
             "type": "TemplateMatch",
@@ -130,18 +130,10 @@
             }
         },
         "action": {
-            "type": "Click",
-            "param": {
-                "target_offset": [
-                    40,
-                    0,
-                    0,
-                    0
-                ]
-            }
+            "type": "DoNothing"
         },
         "next": [
-            //每一个节点命中后,将GiftOperatorName覆盖为对应干员名字
+            // 每一个节点命中后，将 GiftOperatorName 覆盖为对应干员名字，再由 GiftOperatorSelectGiftOpClick 点击
             "GiftOperatorSelect_Akekuri",
             "GiftOperatorSelect_Alesh",
             "GiftOperatorSelect_Antal",
@@ -177,6 +169,29 @@
             "GiftOperatorSelect_ArgentFlow",
             "GiftOperatorSelect_Kay",
             "GiftOperatorSelect_Mimino"
+        ]
+    },
+    "GiftOperatorSelectGiftOpClick": {
+        "desc": "点击已通过礼物图标定位并识别身份的干员行",
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": "GiftOperatorSelectGiftOp",
+                "target_offset": [
+                    40,
+                    0,
+                    0,
+                    0
+                ]
+            }
+        },
+        "post_delay": 0,
+        "next": [
+            "GiftOperatorSelectSpecifiedOpSuccess"
         ]
     },
     "GiftOperatorSelectSpecifiedOp": {

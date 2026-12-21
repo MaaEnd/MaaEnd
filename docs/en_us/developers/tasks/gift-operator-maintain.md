@@ -1,7 +1,7 @@
 # Development Manual - Gift to Operator Maintenance Documentation
 
 This document explains the file distribution and two execution routes of `GiftOperator`.  
-This documentation was last updated on December 20, 2026.
+This documentation was last updated on December 21, 2026.
 
 ## File Paths
 
@@ -37,7 +37,7 @@ Run `pnpm generate:GiftOperator` to read operators from `tools/zmdmap/data/sell_
 | # | Path | Description |
 | --- | --- | --- |
 | 1 | `assets/tasks/GiftOperator.json` → `SelectOperator` | Add the option, operator ID for `GiftOperatorSelectSpecifiedOp`, and name whitelist |
-| 2 | `assets/resource/pipeline/GiftOperator/Operator/Operator.json` | Identify the gift recipient by ID and override the name whitelist |
+| 2 | `assets/resource/pipeline/GiftOperator/Operator/Operator.json` | Identify the gift recipient by ID, override the name whitelist, then enter `GiftOperatorSelectGiftOpClick` to click |
 | 3 | `assets/resource/pipeline/GiftOperator/GiftOperatorContact.json` → `GiftOperatorSelectGiftOp.next` | Insert the `GiftOperatorSelect_<Name>` reference |
 | 4 | `assets/locales/interface/*.json` | Add the `iconRecognition.character.name.<id>` text |
 | 5 | `assets/resource/pipeline/GiftOperator/Operator/GiftOperatorSend.json` | Add individual gifting nodes |
@@ -122,26 +122,26 @@ When maintaining, if selection state recognition drifts, prioritize checking the
 
 ### Receive Mode: How to Correctly Select the Target Operator
 
-Receive mode cannot rely on OCR of operator names to directly click the list. Instead, it **first finds the gift, then recognizes the avatar, and finally verifies the name**. Logic is distributed in `GiftOperatorContact.json` and `Operator/Operator.json`.
+Receive mode cannot rely on OCR of operator names to directly click the list. Instead, it **first finds the gift, then recognizes the avatar and overrides the name before clicking, finally clicks and verifies the selection state**. Logic is distributed in `GiftOperatorContact.json` and `Operator/Operator.json`.
 
 1. **Step 1: Locate the "Row with a Gift"**  
-   In the contact list area, use `Gift.png` template matching to find the gift icon (`green_mask`). After a hit, click 40 px to the right of it to select that operator row.
+   In the contact list area, use `Gift.png` template matching to find the gift icon (`green_mask`). `GiftOperatorSelectGiftOp` only recognizes and does not click (`DoNothing`); its `next` contains all `GiftOperatorSelect_<Name>` nodes.
 
-2. **Step 2: Confirm Which Operator**  
-   Use the gift icon hit position as an anchor, and in the adjacent area, match the operator using `CharacterRecognition` and `char_ids`.
-   After a successful match, temporarily change the operator name OCR whitelist used in subsequent dialogue stages to this operator's multilingual name.  
-   This step is written in `Operator/Operator.json`, one entry per operator; must be maintained synchronously when adding new operators.
+2. **Step 2: Identify the Operator and Override the Name Before Clicking**
+   Use the gift icon hit box as an anchor (`roi: "GiftOperatorSelectGiftOp"`, `roi_offset: [-48, -36, 165, 128]`), and in the adjacent area, match the operator using `CharacterRecognition` and `char_ids`; the list has not been clicked yet, so the avatar is recognized in its unselected state.
+   After a successful match, `PipelineOverride` first temporarily changes the operator name OCR whitelist used in subsequent dialogue stages to this operator's multilingual name.
+   This step is written in `Operator/Operator.json`, one entry per operator; after a hit it enters `GiftOperatorSelectGiftOpClick`, and must be maintained synchronously when adding new operators.
 
     > **Example**: If Gilberta's operator ID is secondarily matched next to a gift row in the contact list, the whitelist is narrowed to "洁尔佩塔 / Gilberta / …" for only that operator. After the call, when waiting for dialogue in the world, it must simultaneously see the dialogue icon and the name OCR hit that whitelist before clicking; if other operators like Perlica or Yvonne appear on the field, the names don't match, **no mis-clicks**.
 
-3. **Step 3: Confirm Selection State**  
-   Reuse the [Selection State Verification](#selection-state-verification) logic above, confirm the list row is highlighted and the sequence number is `1`, then click the yellow confirm button to call.
+3. **Step 3: Click the Identified Row and Confirm Selection State**
+   All `GiftOperatorSelect_<Name>` nodes continue to `GiftOperatorSelectGiftOpClick` (`DirectHit`) on a hit. Its `Click` action references the gift icon recognition box via `action.target: "GiftOperatorSelectGiftOp"` and keeps `target_offset: [40, 0, 0, 0]` to click 40 px to the right on that row. It then enters `GiftOperatorSelectSpecifiedOpSuccess` and reuses the [Selection State Verification](#selection-state-verification) logic above to confirm the list row is highlighted and the sequence number is `1`, then clicks the yellow confirm button to call.
 
 4. **Step 4: Secondary Verification During Dialogue Stage**  
    After the operator arrives, simultaneously recognize the "dialogue icon" and "operator name OCR"; interaction is initiated only if both hit.  
    This way, even if a gift row is clicked in the list, another check prevents "calling the wrong person" before dialogue.
 
-On ADB, both the specific-operator node `GiftOperatorSelectSpecifiedOp` and the gift-receiving node `GiftOperatorSelectGiftOp` search the list within `[520, 130, 690, 390]`, covering the first row and both edges. Avatars are identified by `CharacterRecognition`.
+On ADB, both the specific-operator node `GiftOperatorSelectSpecifiedOp` and the gift-receiving node `GiftOperatorSelectGiftOp` search the list within `[520, 130, 690, 390]`, covering the first row and both edges. In receive mode, avatars are identified by `CharacterRecognition`, and `GiftOperatorSelectGiftOpClick` reuses the gift icon box to click, so no separate ADB override is needed.
 
 If the target operator is not found on the current screen, the list scrolls up to 4 times, returning to contact-screen recognition and another search after each swipe. If still not found, it falls into "no selectable operator", which can serve as a round-end condition when "Accept all gifts" is enabled.
 
