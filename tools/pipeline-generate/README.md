@@ -36,7 +36,7 @@ zmdmap 发布精简游戏数据（只有世界坐标）
 pnpm fetch:zmdmap                                # 下载（必要时）+ 投影到 tools/zmdmap/data/*.json
 uv run zmdmap fetch --force                      # 忽略清单判断直接重下，并带时间戳不走远端缓存
 uv run zmdmap fetch --no-download                # 不下载，只用 data/raw/ 重新投影
-uv run zmdmap fetch --nav path/to/base.nav.gz    # 指定 nav 数据
+uv run zmdmap fetch --nav path/to/navmesh        # 指定 nav 数据目录
 uv run zmdmap fetch --only collect_points        # 只下载/投影其中几份
 ```
 
@@ -60,7 +60,7 @@ pnpm generate:AutoEssence
 
 `tools/zmdmap/utils/project.py` 做的事就是换算：把条目里的 `x` / `z` 按原位置换成 `u = sx*x + tx`、`v = -sy*z + ty`（`y` 是世界高度，不参与换算、原样保留），加上 `maps` 块（本次用到的底图及其 zone 参数），并把不需要投影的数据原样带到入库目录。
 
-- nav 数据缺省读 `assets/resource/model` 子模块的 `map/navmesh/base.nav.gz`；本地没有时按该子模块当前版本从远端取，`--nav` 可指定别的本地文件或 URL。
+- nav 数据缺省读 `assets/resource/model` 子模块 `map/navmesh/` 下各区域的地形文件 `<区域>.mesh.nav.gz`；本地不全时按该子模块当前版本从远端取，`--nav` 可指定别的本地目录或远端目录 URL。
 - 没有对应 zone 的底图（如 `blackbox`）整图跳过并打印一行。
 - nav 数据与精简数据不是同一版本时，坐标会落在底图外，直接报错而不是静默丢弃。
 

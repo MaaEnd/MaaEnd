@@ -29,7 +29,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_PATH = PROJECT_ROOT / "assets" / "data" / "AutoMission" / "missions.json.gz"
 sys.path.insert(0, str(PROJECT_ROOT / "tools" / "MapNavigator"))
 
-from navmesh_backend import NavmeshBackend, default_pack_path  # noqa: E402
+from navmesh_backend import NAVMESH_DIR, NavmeshBackend  # noqa: E402
 
 # 与 cpp-algo 的 kDeckBand 一致：高度相差在此范围内算同一层。
 DECK_BAND = 2.0
@@ -50,7 +50,7 @@ def main() -> int:
         print("missions.json.gz 不是紧凑 JSON，重新序列化会改动无关内容，先检查数据格式", file=sys.stderr)
         return 1
 
-    backend = NavmeshBackend(default_pack_path())
+    backend = NavmeshBackend(NAVMESH_DIR)
     try:
         zones = backend.query("zones")
         if not zones.get("ok"):

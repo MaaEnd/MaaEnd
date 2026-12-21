@@ -5561,11 +5561,11 @@ RecastPlanResult plan_in_zone(RecastNavEngine* engine, const PlanScope& scope, c
     const std::vector<BaseNavNoGoDisc>& no_go_discs = req.no_go_discs;
     const double t_all0 = now_ms();
     RecastPlanResult res;
-    if (!GridPackParsed(engine->grid)) {
+    if (!GridPackParsed(engine->fields->grid)) {
         res.failure = RouteFailure::GridUnavailable;
         return res;
     }
-    const GridZoneDir* gz = FindGridZone(engine->grid, zone_name);
+    const GridZoneDir* gz = FindGridZone(engine->fields->grid, zone_name);
     if (gz == nullptr) {
         res.failure = RouteFailure::ZoneHasNoGrid;
         return res;
@@ -5600,8 +5600,8 @@ RecastPlanResult plan_in_zone(RecastNavEngine* engine, const PlanScope& scope, c
     uint32_t deck_region = 0;
     if (gdk.has_value()) {
         // 起点块盖住兜底吸附半径内任一吸附点再外扩一个定类半径
-        patched = load_patch(&ps, engine->grid, *gz, zone_opens, start, start, kSnapFallbackRadius + kSnapRadius)
-                  && load_patch(&pg, engine->grid, *gz, zone_opens, goal, goal, kSnapRadius);
+        patched = load_patch(&ps, engine->fields->grid, *gz, zone_opens, start, start, kSnapFallbackRadius + kSnapRadius)
+                  && load_patch(&pg, engine->fields->grid, *gz, zone_opens, goal, goal, kSnapRadius);
         const int64_t deck_rec = patched ? pick_deck_rec(
                                                pg.gw,
                                                pg.nx,
@@ -5653,7 +5653,7 @@ RecastPlanResult plan_in_zone(RecastNavEngine* engine, const PlanScope& scope, c
         pz != nullptr ? LoadOccluderScene(OccluderSidecarPath(pack.path), zone_name) : nullptr;
 
     // 全区锚距是任何窗口里锚距的下界, 过不了这道闸的腿换多大窗口也接不上
-    const auto [zsa, zga] = core_anchor_px(engine->grid, *gz, { start, goal });
+    const auto [zsa, zga] = core_anchor_px(engine->fields->grid, *gz, { start, goal });
     if (zsa > kSnapRadius || zga > kSnapRadius) {
         LogDebug << "Plan endpoints are too far from the walkable layer." << VAR(zsa) << VAR(zga);
         res.failure = RouteFailure::EndpointsOffWalkableLayer;
@@ -5661,8 +5661,8 @@ RecastPlanResult plan_in_zone(RecastNavEngine* engine, const PlanScope& scope, c
     }
 
     if (!patched
-        && (!load_patch(&ps, engine->grid, *gz, zone_opens, start, ss->point, kSnapRadius)
-            || (gdk.has_value() && !load_patch(&pg, engine->grid, *gz, zone_opens, goal, goal, kSnapRadius)))) {
+        && (!load_patch(&ps, engine->fields->grid, *gz, zone_opens, start, ss->point, kSnapRadius)
+            || (gdk.has_value() && !load_patch(&pg, engine->fields->grid, *gz, zone_opens, goal, goal, kSnapRadius)))) {
         res.failure = RouteFailure::GridDecodeFailed;
         return res;
     }
@@ -5676,7 +5676,7 @@ RecastPlanResult plan_in_zone(RecastNavEngine* engine, const PlanScope& scope, c
     ps = GridPatch {};
     pg = GridPatch {};
     const GraphQuery graph_query {
-        .zone = ZoneData { .grid = &engine->grid,
+        .zone = ZoneData { .grid = &engine->fields->grid,
                            .gz = gz,
                            .fields = engine->fields.get(),
                            .fzd = fzd,
@@ -5699,7 +5699,7 @@ RecastPlanResult plan_in_zone(RecastNavEngine* engine, const PlanScope& scope, c
     const int64_t by0 = std::min({ cell_of(start.y), cell_of(ss->point.y), cell_of(goal.y) });
     const int64_t by1 = std::max({ cell_of(start.y), cell_of(ss->point.y), cell_of(goal.y) });
     // 外扩 kFieldHalo 后类边缘的场与整区图上算的相同
-    const ZoneBoundsPx zb = cached_region_bounds(ze.get(), engine->grid, *gz, region);
+    const ZoneBoundsPx zb = cached_region_bounds(ze.get(), engine->fields->grid, *gz, region);
     if (ZoneBoundsEmpty(zb)) {
         res.failure = RouteFailure::RegionHasNoGridCells;
         return res;
@@ -5791,7 +5791,7 @@ RecastPlanResult plan_in_zone(RecastNavEngine* engine, const PlanScope& scope, c
             info = build_window(
                 &failure,
                 fall,
-                engine->grid,
+                engine->fields->grid,
                 *gz,
                 *engine->fields,
                 *fzd,
@@ -5995,15 +5995,8 @@ bool FallLands(FallGate* gate, const SpanTable& st, int64_t a, int64_t b, float 
 
 void LoadRecastNavEngine(RecastNavEngine* engine, const BaseNavPack& pack, const std::filesystem::path& nogo_table)
 {
-    const BaseNavSection* sec = FindBaseNavSection(pack, kGridSectionTag);
-    if (sec == nullptr || sec->bytes == nullptr) {
-        LogError << "Navmesh pack has no baked grid section.";
-        return;
-    }
-    if (!ParseGridPack(&engine->grid, sec->bytes->data(), sec->bytes->size())
-        || !LoadSharedFieldsPack(&engine->fields, FieldsSidecarPath(pack.path), pack, engine->grid)
-        || !LoadNoGoTable(&engine->nogo, nogo_table, pack)) {
-        engine->grid = GridPack();
+    if (!LoadSharedFieldsPack(&engine->fields, pack) || !LoadNoGoTable(&engine->nogo, nogo_table, pack)) {
+        engine->fields = std::make_shared<const FieldsPack>();
         LogError << "Navmesh grid is unavailable, planning is disabled.";
     }
 }
@@ -6071,7 +6064,7 @@ std::vector<std::vector<uint32_t>>
     RecastRegionsNear(RecastNavEngine* engine, const std::string& zone_name, const std::vector<WorldPoint>& points)
 {
     std::vector<std::vector<uint32_t>> out(points.size());
-    const GridZoneDir* gz = GridPackParsed(engine->grid) ? FindGridZone(engine->grid, zone_name) : nullptr;
+    const GridZoneDir* gz = GridPackParsed(engine->fields->grid) ? FindGridZone(engine->fields->grid, zone_name) : nullptr;
     if (gz == nullptr || points.empty()) {
         return out;
     }
@@ -6089,7 +6082,7 @@ std::vector<std::vector<uint32_t>>
             }
         }
     }
-    const double cs = engine->grid.cell_size;
+    const double cs = engine->fields->grid.cell_size;
     const auto rad = static_cast<int64_t>(std::ceil(kSnapRadius / cs));
     std::unordered_map<const GridTileRef*, std::vector<size_t>> by_tile;
     std::vector<int64_t> pcx(points.size());
@@ -6105,7 +6098,7 @@ std::vector<std::vector<uint32_t>>
     }
     GridTile tile;
     for (const auto& [t, idx] : by_tile) {
-        if (!DecodeGridPackTile(&tile, engine->grid, *t)) {
+        if (!DecodeGridPackTile(&tile, engine->fields->grid, *t)) {
             continue;
         }
         for (const GridSpanRec& r : tile.rec) {

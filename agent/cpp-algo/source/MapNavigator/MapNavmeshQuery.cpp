@@ -53,7 +53,7 @@ constexpr double kPreviewPointMergeEpsilon = 1e-6;
 struct QueryParam
 {
     std::string op;
-    std::string navmesh_file;
+    std::string navmesh_dir;
     int zone_id = -1;
     std::vector<std::vector<double>> points;
     std::vector<double> point;
@@ -73,7 +73,7 @@ struct QueryParam
 
     MEO_JSONIZATION(
         op,
-        MEO_OPT navmesh_file,
+        MEO_OPT navmesh_dir,
         MEO_OPT zone_id,
         MEO_OPT points,
         MEO_OPT point,
@@ -106,13 +106,12 @@ json::object fail(const std::string& message)
 }
 
 // 建好就不再销毁, 返回的指针长期有效
-QueryContext* acquire_context(std::string* error, const std::string& configured_path)
+QueryContext* acquire_context(std::string* error, const std::filesystem::path& mesh_pack)
 {
     std::error_code ec;
-    const std::filesystem::path resolved = mapnavigator::ResolveNavmeshFilePath(configured_path);
-    std::filesystem::path absolute = std::filesystem::absolute(resolved, ec);
+    std::filesystem::path absolute = std::filesystem::absolute(mesh_pack, ec);
     if (ec) {
-        absolute = resolved;
+        absolute = mesh_pack;
     }
     const std::filesystem::path normalized = absolute.lexically_normal();
     const std::string key = MAA_NS::path_to_utf8_string(normalized);
@@ -140,32 +139,59 @@ QueryContext* acquire_context(std::string* error, const std::string& configured_
     return raw;
 }
 
+std::vector<QueryContext*> acquire_contexts(std::string* error, const std::string& configured_dir)
+{
+    std::vector<QueryContext*> contexts;
+    for (const std::filesystem::path& mesh_pack : mapnavigator::AllNavmeshPackPaths(configured_dir)) {
+        QueryContext* context = acquire_context(error, mesh_pack);
+        if (context == nullptr) {
+            return {};
+        }
+        contexts.push_back(context);
+    }
+    return contexts;
+}
+
+QueryContext* context_of_zone(const std::vector<QueryContext*>& contexts, int zone_id)
+{
+    for (QueryContext* context : contexts) {
+        if (navmesh::FindBaseNavZone(context->pack, static_cast<uint16_t>(zone_id)) != nullptr) {
+            return context;
+        }
+    }
+    return nullptr;
+}
+
 float floor_or_none(const std::vector<double>& slot)
 {
     return slot.empty() ? navmesh::kBaseNavFloorYNone : static_cast<float>(slot.front());
 }
 
-json::object build_zones(const navmesh::BaseNavPack& pack)
+json::object build_zones(const std::vector<QueryContext*>& contexts)
 {
     json::array zones;
-    for (const navmesh::BaseNavZone& zone : pack.zones) {
-        json::object item {
-            { "zone_id", zone.zone_id },
-            { "name", zone.name },
-            { "map_zone", mapnavigator::BaseZoneName(pack, zone.name) },
-            { "is_tier", navmesh::IsTierZone(zone) },
-            { "geometry_zone_id", navmesh::GeometryZoneId(pack, zone.zone_id) },
-            { "width", static_cast<double>(zone.width) },
-            { "height", static_cast<double>(zone.height) },
-            { "transform",
-              json::array { static_cast<double>(zone.transform[0]),
-                            static_cast<double>(zone.transform[1]),
-                            static_cast<double>(zone.transform[2]),
-                            static_cast<double>(zone.transform[3]) } },
-            { "floor_y", zone.floor_y > navmesh::kBaseNavFloorYValidMin ? json::value(static_cast<double>(zone.floor_y)) : json::value() },
-            { "triangle_count", zone.triangle_count },
-        };
-        zones.emplace_back(std::move(item));
+    for (const QueryContext* context : contexts) {
+        const navmesh::BaseNavPack& pack = context->pack;
+        for (const navmesh::BaseNavZone& zone : pack.zones) {
+            json::object item {
+                { "zone_id", zone.zone_id },
+                { "name", zone.name },
+                { "map_zone", mapnavigator::BaseZoneName(pack, zone.name) },
+                { "is_tier", navmesh::IsTierZone(zone) },
+                { "geometry_zone_id", navmesh::GeometryZoneId(pack, zone.zone_id) },
+                { "width", static_cast<double>(zone.width) },
+                { "height", static_cast<double>(zone.height) },
+                { "transform",
+                  json::array { static_cast<double>(zone.transform[0]),
+                                static_cast<double>(zone.transform[1]),
+                                static_cast<double>(zone.transform[2]),
+                                static_cast<double>(zone.transform[3]) } },
+                { "floor_y",
+                  zone.floor_y > navmesh::kBaseNavFloorYValidMin ? json::value(static_cast<double>(zone.floor_y)) : json::value() },
+                { "triangle_count", zone.triangle_count },
+            };
+            zones.emplace_back(std::move(item));
+        }
     }
     return json::object { { "ok", true }, { "zones", std::move(zones) } };
 }
@@ -639,7 +665,7 @@ json::object diagnostic_to_json(const mapnavigator::NavmeshRouteDiagnostic& diag
 
 void fill_preview_param(mapnavigator::NaviParam* param, const QueryParam& query)
 {
-    param->navmesh_file = query.navmesh_file;
+    param->navmesh_dir = query.navmesh_dir;
     param->normalize_position_via_navmesh = true;
     param->rope_interact_text = query.rope_interact_text;
     if (param->zipline_enabled) {
@@ -959,13 +985,16 @@ json::object dispatch(const QueryParam& param)
         return build_route_preview(param);
     }
     std::string error;
-    QueryContext* context = acquire_context(&error, param.navmesh_file);
-    if (context == nullptr) {
+    const std::vector<QueryContext*> contexts = acquire_contexts(&error, param.navmesh_dir);
+    if (contexts.empty()) {
         return fail("navmesh 加载失败: " + error);
     }
-
     if (param.op == "zones") {
-        return build_zones(context->pack);
+        return build_zones(contexts);
+    }
+    QueryContext* context = context_of_zone(contexts, param.zone_id);
+    if (context == nullptr) {
+        return fail("未知 zone: " + std::to_string(param.zone_id));
     }
     if (param.op == "mesh") {
         return build_mesh(*context, static_cast<uint16_t>(param.zone_id), param.out_file);

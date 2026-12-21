@@ -326,7 +326,6 @@ WorldMapAssets* SharedAssets(std::string_view controller_type)
 {
     static WorldMapAssets assets {
         .image_roots = mapnavigator::ResourceImageRoots(controller_type),
-        .navmesh_pack = mapnavigator::ResolveNavmeshFilePath(),
     };
     return &assets;
 }
@@ -371,10 +370,11 @@ const std::vector<TierPatch>& LoadZoneTiers(WorldMapAssets* assets, const std::s
         LogInfo << "WorldMap: zone has no tier images" << VAR(zone) << VAR(navmesh_zone);
         return tiers;
     }
-    const navmesh::BaseNavLoadResult loaded = navmesh::LoadBaseNavPack(assets->navmesh_pack, navmesh_zone);
+    const std::filesystem::path navmesh_pack = mapnavigator::NavmeshPackPath({}, navmesh_zone);
+    const navmesh::BaseNavLoadResult loaded = navmesh::LoadBaseNavPack(navmesh_pack, navmesh_zone);
     if (!loaded.pack) {
         LogError << "WorldMap: failed to read tier placements" << VAR(zone) << VAR(navmesh_zone)
-                 << VAR(MAA_NS::path_to_utf8_string(assets->navmesh_pack)) << VAR(loaded.message);
+                 << VAR(MAA_NS::path_to_utf8_string(navmesh_pack)) << VAR(loaded.message);
         return tiers;
     }
 

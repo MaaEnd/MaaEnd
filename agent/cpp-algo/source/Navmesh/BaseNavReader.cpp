@@ -7,18 +7,17 @@
 #include <filesystem>
 #include <fstream>
 #include <memory>
-#include <mutex>
 #include <optional>
 #include <set>
 #include <string>
 #include <string_view>
-#include <unordered_map>
 #include <utility>
 #include <vector>
 
 #include <zlib.h>
 
 #include <MaaUtils/Logger.h>
+#include <MaaUtils/Platform.h>
 
 #include "BaseNavReader.h"
 #include "NavParallel.h"
@@ -47,7 +46,6 @@ constexpr size_t kGzipReadChunkSize = 4 << 20;
 constexpr char kGeometrySectionTag[5] = "BGEO";
 constexpr char kOffMeshSectionTag[5] = "BOML";
 constexpr char kSurfaceSectionTag[5] = "BSRF";
-constexpr char kGridSectionTag[5] = "BGRD";
 constexpr uint32_t kGeometrySectionVersion = 1;
 // v1 = 80 B, 尾部 4 B 补零, v2 = 88 B, 从补零处起写方向位与两沿三角
 constexpr uint16_t kOffMeshSectionVersion = 2;
@@ -712,24 +710,23 @@ BaseNavLoadResult ReadNavFileBytes(const std::filesystem::path& path, std::vecto
     return {};
 }
 
+uint64_t Fnv64(const std::vector<uint8_t>& bytes)
+{
+    return fnv64_update(kFnvOffset, bytes.data(), bytes.size());
+}
+
+std::filesystem::path RegionSiblingPath(const std::filesystem::path& mesh_pack, std::string_view suffix)
+{
+    std::string name = MAA_NS::path_to_utf8_string(mesh_pack.filename());
+    if (name.ends_with(kMeshPackSuffix)) {
+        name.resize(name.size() - kMeshPackSuffix.size());
+    }
+    name += suffix;
+    return mesh_pack.parent_path() / MAA_NS::path(name);
+}
+
 namespace
 {
-
-std::shared_ptr<const std::vector<uint8_t>> shared_section_bytes(uint64_t file_fnv, const uint8_t* at, size_t size)
-{
-    static std::mutex mutex;
-    static std::unordered_map<uint64_t, std::weak_ptr<const std::vector<uint8_t>>> cache;
-    const std::lock_guard lock(mutex);
-    if (const auto it = cache.find(file_fnv); it != cache.end()) {
-        std::shared_ptr<const std::vector<uint8_t>> hit = it->second.lock();
-        if (hit != nullptr && hit->size() == size && (size == 0 || std::memcmp(hit->data(), at, size) == 0)) {
-            return hit;
-        }
-    }
-    auto fresh = std::make_shared<const std::vector<uint8_t>>(at, at + size);
-    cache[file_fnv] = fresh;
-    return fresh;
-}
 
 struct TriangleSelection
 {
@@ -845,7 +842,7 @@ BaseNavLoadResult LoadBaseNavPack(const std::filesystem::path& path, std::string
     if (file_size < kHeaderSize) {
         return fail(BaseNavLoadStatus::InvalidSize, "nav file is smaller than header");
     }
-    const uint64_t file_fnv = fnv64_update(kFnvOffset, file_bytes.data(), file_bytes.size());
+    const uint64_t file_fnv = Fnv64(file_bytes);
 
     if (std::memcmp(file_bytes.data(), "BNAV", 4) != 0) {
         return fail(BaseNavLoadStatus::InvalidMagic, "invalid nav magic");
@@ -904,9 +901,6 @@ BaseNavLoadResult LoadBaseNavPack(const std::filesystem::path& path, std::string
         }
         const uint8_t* at = file_bytes.data() + offset;
         section_raw.emplace_back(at, static_cast<size_t>(size));
-        if (std::memcmp(sec.tag.data(), kGridSectionTag, 4) == 0) {
-            sec.bytes = shared_section_bytes(file_fnv, at, static_cast<size_t>(size));
-        }
         sections.push_back(std::move(sec));
     }
 

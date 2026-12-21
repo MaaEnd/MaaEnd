@@ -210,7 +210,7 @@ MapNavigator 是用于 C++ MapNavigator 模块使用的地图路径录制与编�
 
 ### 使用方式
 
-1. 打开工具，默认进入 `路径编辑` 页签；BaseNav 在后台自动加载，优先读取 `base.nav.gz`，缺失时回退 `base.nav`。
+1. 打开工具，默认进入 `路径编辑` 页签；导航数据在后台自动加载。
 2. 点击地图顶部工具栏右端显示当前底图 / 层级的按钮，在 `选择底图与层级` 中选择目标所在的基础底图或 tier。路线已有点后再选择只切换显示，不会转换已有路点的坐标；切到其他底图时路点暂不显示，切回原底图即可继续编辑。
 3. 选择 `添加/选择`，在地图上点击一个或多个目标。基础底图上的点按 base 坐标导出；真实 tier 上的点会同时导出 `target_tier`。
 4. 只测试任意两点时，点击地图顶部工具栏的 `两点测线`，再依次单击起点和终点；需要从作者路径以外的位置测试完整片段时，点击侧栏 `NavMesh起点` 一栏的 `地图点选` 并在同一区域的地图上取点，勾选 `自动展开` 时会自动规划，否则点击 `重新展开`。两种方式都使用 C++ 运行时路线展开逻辑；需要评估滑索时，先勾选 `滑索规划`。
@@ -220,15 +220,16 @@ MapNavigator 是用于 C++ MapNavigator 模块使用的地图路径录制与编�
 
 BaseNav 用于直接从 GLB 三角面生成寻路数据。它不是展示图，而是可直接做 A\* 的三角拓扑图，内部 magic 为 `BNAV`。
 
-默认读取：
+导航数据按区域拆成文件，谷地 `map01`、武陵 `map02`、副本 `dungeon` 各四个，默认读取：
 
 ```text
-assets/resource/model/map/navmesh/base.nav.gz
-assets/resource/model/map/navmesh/base.fields.nav.gz   # 与主包配对的预烘场旁包
-assets/resource/model/map/navmesh/base.nav      # optional local fallback
+assets/resource/model/map/navmesh/<区域>.mesh.nav.gz    # 地形：三角面、连边、区表
+assets/resource/model/map/navmesh/<区域>.grid.nav.gz    # 寻路：格图与可达域
+assets/resource/model/map/navmesh/<区域>.mech.nav.gz    # 机关：升降索、竹筏、升降梯、跳台、跳边
+assets/resource/model/map/navmesh/<区域>.occluder.gz    # 遮挡体
 ```
 
-当前 BaseNav 格式版本为 5（v4 起带段目录，v5 起几何分段存放）；寻路要求包内带预烘格图段 `BGRD`，没有这一段的包仍可显示网格与底图，但点不出线路。运行时还会从主包同目录读取同名的 `*.fields.nav.gz` 旁包（magic `BNVF`），里面是按类烘好的可达域分量图、禁步重判位、留墙表、台阶税边、封缝净空与中轴（BNVF v2）；旁包缺失、或其记录的主包哈希与当前主包不符时，规划直接报错而不会退回运行期重建，换主包必须连旁包一起换。
+地形文件是 BaseNav 格式版本 5（magic `BNAV`，v4 起带段目录，v5 起几何分段存放）。寻路文件（magic `BNVF` v3）带格图段 `BGRD` 与按类烘好的可达域分量图、禁步重判位、留墙表、台阶税边、封缝净空与中轴；机关文件（magic `BNVM` v1）带各类机关记录。三者按哈希配对：寻路文件记着同区域地形文件的哈希，机关文件记着寻路文件的哈希；缺文件或哈希对不上时该区域能显示网格与底图，但点不出线路，换数据必须同区域三个文件一起换。
 
 可选 zone：
 

@@ -112,8 +112,8 @@ std::optional<double> OccluderFloorAt(const OccluderScene& scene, const Occluder
 // 输入须是解压后的整份容器, 数据有误返回 nullptr
 std::shared_ptr<const OccluderScene> DecodeOccluderScene(const uint8_t* data, size_t size, std::string_view zone_name);
 
-// base.nav.gz → base.occluder.gz
-std::filesystem::path OccluderSidecarPath(const std::filesystem::path& main_pack);
+// map01.mesh.nav.gz → map01.occluder.gz
+std::filesystem::path OccluderSidecarPath(const std::filesystem::path& mesh_pack);
 
 std::shared_ptr<const OccluderScene> LoadOccluderScene(const std::filesystem::path& path, const std::string& zone_name);
 

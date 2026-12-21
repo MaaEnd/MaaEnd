@@ -13,6 +13,11 @@ import numpy as np
 
 QUERY_NODE = "MapNavmeshConnectivityQuery"
 CASE_KEYS = {"name", "zone_id", "start", "goal", "goal_tier", "goal_deck_y"}
+NAVMESH_FILES = [
+    f"{region}.{kind}"
+    for region in ("map01", "map02", "dungeon")
+    for kind in ("mesh.nav.gz", "grid.nav.gz", "mech.nav.gz", "occluder.gz")
+]
 
 
 def is_point(value) -> bool:
@@ -69,8 +74,9 @@ def run_cases(root: Path, log_dir: Path, cases: list[dict], report: dict) -> Non
     executable = install / "agent" / ("cpp-algo.exe" if os.name == "nt" else "cpp-algo")
     if not executable.is_file():
         raise FileNotFoundError(f"缺少 C++ Agent，请先构建当前源码: {executable}")
-    if not any((install / "resource/model/map/navmesh" / name).is_file() for name in ("base.nav.gz", "base.nav")):
-        raise FileNotFoundError("缺少 install/resource/model/map/navmesh/base.nav(.gz)，请先准备安装目录资源")
+    missing = [name for name in NAVMESH_FILES if not (install / "resource/model/map/navmesh" / name).is_file()]
+    if missing:
+        raise FileNotFoundError(f"install/resource/model/map/navmesh/ 下缺少 {missing}，请先准备安装目录资源")
     # maa 包导入时即加载动态库，必须在导入前选定与 Agent 相同的运行库。
     os.environ["MAAFW_BINARY_PATH"] = str(install / "maafw")
     from maa.agent_client import AgentClient

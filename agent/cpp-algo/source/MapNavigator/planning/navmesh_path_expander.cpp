@@ -1601,7 +1601,7 @@ void PreloadNavmeshWaypoints(const NaviParam& param)
     if (!navmesh_zone) {
         return;
     }
-    PreloadNavmesh(ResolveNavmeshFilePath(param.navmesh_file), *navmesh_zone);
+    PreloadNavmesh(NavmeshPackPath(param.navmesh_dir, *navmesh_zone), *navmesh_zone);
 }
 
 bool ExpandNavmeshWaypoints(
@@ -1654,7 +1654,7 @@ bool ExpandNavmeshWaypoints(
         return false;
     }
 
-    const std::filesystem::path navmesh_path = ResolveNavmeshFilePath(param.navmesh_file);
+    const std::filesystem::path navmesh_path = NavmeshPackPath(param.navmesh_dir, state.navmesh_zone);
     const auto expand_started_at = std::chrono::steady_clock::now();
     const auto mesh = LoadCachedNavmesh(navmesh_path, state.navmesh_zone);
     const int64_t navmesh_load_ms = ElapsedMs(expand_started_at);
@@ -1736,7 +1736,7 @@ std::optional<navmesh::BaseNavRouteResult> PlanNavmeshRoute(
         return std::nullopt;
     }
 
-    const std::filesystem::path navmesh_path = ResolveNavmeshFilePath(param.navmesh_file);
+    const std::filesystem::path navmesh_path = NavmeshPackPath(param.navmesh_dir, navmesh_zone);
     const auto load_started_at = std::chrono::steady_clock::now();
     const auto mesh = LoadCachedNavmesh(navmesh_path, navmesh_zone);
     const int64_t navmesh_load_ms = ElapsedMs(load_started_at);
