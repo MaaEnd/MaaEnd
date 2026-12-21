@@ -190,5 +190,39 @@
         "expected": [
             "^\\d\\s*m$"
         ]
+    },
+    "AutoMissionWorldChatOptionColor": {
+        "desc": "大世界右侧联络对话底部的白色选项按钮，每个按钮各成一块，按从上到下排，取最上面一个；按钮约 360x30，count 卡掉聊天记录里较小的白色气泡",
+        "recognition": "ColorMatch",
+        "roi": [
+            680,
+            380,
+            440,
+            260
+        ],
+        "lower": [
+            235,
+            235,
+            235
+        ],
+        "upper": [
+            255,
+            255,
+            255
+        ],
+        "connected": true,
+        "count": 8000,
+        "order_by": "Vertical"
+    },
+    "AutoMissionWorldChatOption": {
+        "desc": "白色按钮里要有字才算对话选项，免得把雪地、天空等大块白色当成按钮；选项文字随对话变化，不限定内容",
+        "recognition": "And",
+        "all_of": [
+            "AutoMissionWorldChatOptionColor",
+            {
+                "recognition": "OCR",
+                "roi": "AutoMissionWorldChatOptionColor"
+            }
+        ]
     }
 }
