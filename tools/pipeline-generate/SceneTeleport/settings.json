@@ -1,0 +1,35 @@
+{
+    "regions": {
+        "ValleyIV": {
+            "map": "map01",
+            "overview": "region01",
+            "name": "四号谷地",
+            "any_anchor_level": "map01_lv001"
+        },
+        "Wuling": {
+            "map": "map02",
+            "overview": "region02",
+            "name": "武陵"
+        }
+    },
+    "core_entry_names": {
+        "map02_lv002": {
+            "name": "CoreIcon",
+            "alias": "Core",
+            "rate_limit": 1000
+        },
+        "stm_hongs_2": {
+            "name": "CoreIcon",
+            "alias": "Core",
+            "rate_limit": 1000
+        },
+        "stm_tundra_2": {
+            "name": "Infra"
+        }
+    },
+    "ship_entry_names": {
+        "9800000001": "0",
+        "9800000002": "1",
+        "9800000031": "2"
+    }
+}
