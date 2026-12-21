@@ -158,7 +158,6 @@
             "type": "Or",
             "param": {
                 "any_of": [
-                    "InNoticeRewards",
                     "CloseRewardsButton"
                 ]
             }
@@ -246,7 +245,6 @@
             "type": "Or",
             "param": {
                 "any_of": [
-                    "InNoticeRewards",
                     "CloseRewardsButton"
                 ]
             }
