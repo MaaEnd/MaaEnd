@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <filesystem>
 #include <mutex>
 #include <tuple>
 #include <unordered_map>
@@ -599,27 +600,92 @@ int64_t unzig(uint64_t u)
     return static_cast<int64_t>(u >> 1) ^ -static_cast<int64_t>(u & 1U);
 }
 
-bool ends_with(const std::string& name, const char* suffix)
+struct Sec
 {
-    const size_t n = std::strlen(suffix);
-    return name.size() >= n && name.compare(name.size() - n, n, suffix) == 0;
+    const uint8_t* p = nullptr;
+    size_t len = 0;
+};
+
+struct Container
+{
+    uint16_t flags = 0;
+    uint64_t build_hash = 0;
+    uint64_t fnv = 0;
+    std::unordered_map<std::string, Sec> secs;
+};
+
+bool read_container(
+    Container* out,
+    std::vector<uint8_t>* bytes,
+    const std::filesystem::path& path,
+    const char (&magic)[5],
+    uint16_t version)
+{
+    const BaseNavLoadResult read = ReadNavFileBytes(path, bytes);
+    if (read.status != BaseNavLoadStatus::Success) {
+        LogError << "Fields file unreadable." << VAR(MAA_NS::path_to_utf8_string(path)) << VAR(read.message);
+        return false;
+    }
+    const size_t size = bytes->size();
+    const uint8_t* base = bytes->data();
+    if (size < kHeaderSize || std::memcmp(base, magic, 4) != 0) {
+        LogError << "Fields file has a bad magic." << VAR(MAA_NS::path_to_utf8_string(path)) << VAR(size);
+        return false;
+    }
+    const uint16_t got_version = peek_u16(base + 4);
+    out->flags = peek_u16(base + 6);
+    out->build_hash = peek_u64(base + 8);
+    out->fnv = peek_u64(base + 16);
+    const uint32_t rules = peek_u32(base + 24);
+    const uint32_t section_count = peek_u32(base + 28);
+    const uint64_t dir_off = peek_u64(base + 32);
+    if (got_version != version) {
+        LogError << "Fields file format version mismatch." << VAR(MAA_NS::path_to_utf8_string(path)) << VAR(got_version) << VAR(version);
+        return false;
+    }
+    if (rules != kFieldsRulesVersion) {
+        LogError << "Fields file rules version mismatch." << VAR(MAA_NS::path_to_utf8_string(path)) << VAR(rules)
+                 << VAR(kFieldsRulesVersion);
+        return false;
+    }
+    if (dir_off > size || static_cast<uint64_t>(section_count) * kSectionEntrySize > size - dir_off) {
+        LogError << "Fields section directory is out of bounds." << VAR(MAA_NS::path_to_utf8_string(path)) << VAR(dir_off)
+                 << VAR(section_count) << VAR(size);
+        return false;
+    }
+    for (uint32_t i = 0; i < section_count; ++i) {
+        const uint8_t* e = base + dir_off + static_cast<size_t>(i) * kSectionEntrySize;
+        const std::string tag(reinterpret_cast<const char*>(e), 4);
+        const uint64_t off = peek_u64(e + 8);
+        const uint64_t len = peek_u64(e + 16);
+        if (off > size || len > size - off) {
+            LogError << "Fields file section out of range." << VAR(MAA_NS::path_to_utf8_string(path)) << VAR(tag) << VAR(off) << VAR(len)
+                     << VAR(size);
+            return false;
+        }
+        out->secs[tag] = Sec { base + off, static_cast<size_t>(len) };
+    }
+    return true;
 }
 
-}
-
-std::filesystem::path FieldsSidecarPath(const std::filesystem::path& main_pack)
+std::string file_stamp(const std::filesystem::path& path)
 {
-    std::string name = MAA_NS::path_to_utf8_string(main_pack.filename());
-    if (ends_with(name, ".nav.gz")) {
-        name.insert(name.size() - 7, ".fields");
+    std::error_code ec;
+    const std::filesystem::path abs = std::filesystem::absolute(path, ec).lexically_normal();
+    if (ec) {
+        return {};
     }
-    else if (ends_with(name, ".nav")) {
-        name.insert(name.size() - 4, ".fields");
+    const uintmax_t size = std::filesystem::file_size(abs, ec);
+    if (ec) {
+        return {};
     }
-    else {
-        name += ".fields";
+    const auto ticks = std::filesystem::last_write_time(abs, ec).time_since_epoch().count();
+    if (ec) {
+        return {};
     }
-    return main_pack.parent_path() / MAA_NS::path(name);
+    return MAA_NS::path_to_utf8_string(abs) + '\n' + std::to_string(size) + '\n'
+           + std::string(reinterpret_cast<const char*>(&ticks), sizeof(ticks));
+}
 }
 
 std::vector<uint8_t> FieldsZoneReachFrom(const FieldsZone& zone, uint32_t rid, uint32_t s0)
@@ -662,71 +728,44 @@ bool FieldsZoneWallKeep(bool* known, const FieldsZone& zone, int32_t tri, int k,
     return std::binary_search(b, e, rid);
 }
 
-bool LoadFieldsPack(FieldsPack* pack, const std::filesystem::path& path, const BaseNavPack& main, const GridPack& grid)
+bool LoadFieldsPack(FieldsPack* pack, const BaseNavPack& main)
 {
     pack->loaded = false;
     pack->zones.clear();
     pack->bytes.clear();
-    const BaseNavLoadResult read = ReadNavFileBytes(path, &pack->bytes);
-    if (read.status != BaseNavLoadStatus::Success) {
-        LogError << "Fields pack unreadable." << VAR(MAA_NS::path_to_utf8_string(path)) << VAR(read.message);
+    Container grid_file;
+    if (!read_container(&grid_file, &pack->bytes, RegionSiblingPath(main.path, ".grid.nav.gz"), "BNVF", kFieldsFormatVersion)) {
         return false;
     }
-    const size_t size = pack->bytes.size();
-    const uint8_t* base = pack->bytes.data();
-    if (size < kHeaderSize || std::memcmp(base, "BNVF", 4) != 0) {
-        LogError << "Fields pack has a bad magic." << VAR(MAA_NS::path_to_utf8_string(path)) << VAR(size);
-        return false;
-    }
-    const uint16_t version = peek_u16(base + 4);
-    pack->flags = peek_u16(base + 6);
-    const uint64_t build_hash = peek_u64(base + 8);
-    const uint64_t fnv = peek_u64(base + 16);
-    const uint32_t rules = peek_u32(base + 24);
-    const uint32_t section_count = peek_u32(base + 28);
-    const uint64_t dir_off = peek_u64(base + 32);
-    if (version != kFieldsFormatVersion) {
-        LogError << "Fields pack format version mismatch." << VAR(version) << VAR(kFieldsFormatVersion);
-        return false;
-    }
-    if (build_hash != main.build_hash || fnv != main.file_fnv) {
-        LogError << "Fields pack does not match the main pack." << VAR(build_hash) << VAR(main.build_hash) << VAR(fnv)
+    if (grid_file.build_hash != main.build_hash || grid_file.fnv != main.file_fnv) {
+        LogError << "Grid file does not match the mesh pack." << VAR(grid_file.build_hash) << VAR(main.build_hash) << VAR(grid_file.fnv)
                  << VAR(main.file_fnv);
         return false;
     }
-    if (rules != kFieldsRulesVersion) {
-        LogError << "Fields pack rules version mismatch." << VAR(rules) << VAR(kFieldsRulesVersion);
+    std::vector<uint8_t> mech_bytes;
+    Container mech_file;
+    if (!read_container(&mech_file, &mech_bytes, RegionSiblingPath(main.path, ".mech.nav.gz"), "BNVM", kMechFormatVersion)) {
         return false;
     }
-    if (dir_off > size || static_cast<uint64_t>(section_count) * kSectionEntrySize > size - dir_off) {
-        LogError << "Fields section directory is out of bounds." << VAR(dir_off) << VAR(section_count) << VAR(size);
+    const uint64_t grid_fnv = Fnv64(pack->bytes);
+    if (mech_file.build_hash != main.build_hash || mech_file.fnv != grid_fnv) {
+        LogError << "Mechanism file does not match the grid file." << VAR(mech_file.build_hash) << VAR(main.build_hash)
+                 << VAR(mech_file.fnv) << VAR(grid_fnv);
         return false;
     }
-
-    struct Sec
-    {
-        const uint8_t* p = nullptr;
-        size_t len = 0;
-    };
-
-    std::unordered_map<std::string, Sec> secs;
-    for (uint32_t i = 0; i < section_count; ++i) {
-        const uint8_t* e = base + dir_off + static_cast<size_t>(i) * kSectionEntrySize;
-        const std::string tag(reinterpret_cast<const char*>(e), 4);
-        const uint64_t off = peek_u64(e + 8);
-        const uint64_t len = peek_u64(e + 16);
-        if (off > size || len > size - off) {
-            LogError << "Fields pack section out of range." << VAR(tag) << VAR(off) << VAR(len) << VAR(size);
-            return false;
-        }
-        secs[tag] = Sec { base + off, static_cast<size_t>(len) };
-    }
-    for (const char* tag : { "FCON", "FZON", "FSPN", "FSCC", "FWAL" }) {
+    pack->flags = grid_file.flags;
+    std::unordered_map<std::string, Sec>& secs = grid_file.secs;
+    for (const char* tag : { "FCON", "FZON", "FSPN", "FSCC", "FWAL", kGridSectionTag }) {
         if (secs.find(tag) == secs.end()) {
-            LogError << "Fields pack section missing." << VAR(tag);
+            LogError << "Grid file section missing." << VAR(tag);
             return false;
         }
     }
+    const Sec bgrd = secs[kGridSectionTag];
+    if (!ParseGridPack(&pack->grid, bgrd.p, bgrd.len)) {
+        return false;
+    }
+    const GridPack& grid = pack->grid;
     pack->links.clear();
     pack->link_zones.clear();
     if (const auto it = secs.find("FLNK"); it != secs.end()) {
@@ -741,30 +780,31 @@ bool LoadFieldsPack(FieldsPack* pack, const std::filesystem::path& path, const B
             return false;
         }
     }
+    const std::unordered_map<std::string, Sec>& mech = mech_file.secs;
     pack->ropes.clear();
     pack->rope_zones.clear();
-    if (const auto it = secs.find("FROP"); it != secs.end()) {
+    if (const auto it = mech.find("FROP"); it != mech.end()) {
         if (!parse_ropes(&pack->ropes, &pack->rope_zones, it->second.p, it->second.len)) {
             return false;
         }
     }
     pack->boats.clear();
     pack->boat_zones.clear();
-    if (const auto it = secs.find("FBOT"); it != secs.end()) {
+    if (const auto it = mech.find("FBOT"); it != mech.end()) {
         if (!parse_boats(&pack->boats, &pack->boat_zones, it->second.p, it->second.len)) {
             return false;
         }
     }
     pack->lifters.clear();
     pack->lifter_zones.clear();
-    if (const auto it = secs.find("FLFT"); it != secs.end()) {
+    if (const auto it = mech.find("FLFT"); it != mech.end()) {
         if (!parse_lifters(&pack->lifters, &pack->lifter_zones, it->second.p, it->second.len)) {
             return false;
         }
     }
     pack->jump_pads.clear();
     pack->jump_pad_zones.clear();
-    if (const auto it = secs.find("FJMP"); it != secs.end()) {
+    if (const auto it = mech.find("FJMP"); it != mech.end()) {
         if (!parse_jump_pads(&pack->jump_pads, &pack->jump_pad_zones, it->second.p, it->second.len)) {
             return false;
         }
@@ -772,7 +812,7 @@ bool LoadFieldsPack(FieldsPack* pack, const std::filesystem::path& path, const B
     pack->jump_kinematics = FieldsJumpKinematics {};
     pack->jump_links.clear();
     pack->jump_link_zones.clear();
-    if (const auto it = secs.find("FJLK"); it != secs.end()) {
+    if (const auto it = mech.find("FJLK"); it != mech.end()) {
         if (!parse_jump_links(&pack->jump_kinematics, &pack->jump_links, &pack->jump_link_zones, it->second.p, it->second.len)) {
             return false;
         }
@@ -845,7 +885,6 @@ bool LoadFieldsPack(FieldsPack* pack, const std::filesystem::path& path, const B
         }
         pack->zones.push_back(std::move(z));
     }
-    // 主包按区裁剪载入时格图仍是整份, 所以按区名配对
     for (const GridZoneDir& g : grid.zones) {
         const FieldsZoneDir* z = nullptr;
         for (const FieldsZoneDir& c : pack->zones) {
@@ -875,27 +914,14 @@ bool LoadFieldsPack(FieldsPack* pack, const std::filesystem::path& path, const B
     return true;
 }
 
-bool LoadSharedFieldsPack(
-    std::shared_ptr<const FieldsPack>* out,
-    const std::filesystem::path& path,
-    const BaseNavPack& main,
-    const GridPack& grid)
+bool LoadSharedFieldsPack(std::shared_ptr<const FieldsPack>* out, const BaseNavPack& main)
 {
-    std::string key;
-    std::error_code ec;
-    const std::filesystem::path abs = std::filesystem::absolute(path, ec).lexically_normal();
-    if (!ec) {
-        const uintmax_t size = std::filesystem::file_size(abs, ec);
-        if (!ec) {
-            const auto mtime = std::filesystem::last_write_time(abs, ec);
-            if (!ec) {
-                const auto ticks = mtime.time_since_epoch().count();
-                key = MAA_NS::path_to_utf8_string(abs) + '\n' + std::to_string(size) + '\n'
-                      + std::string(reinterpret_cast<const char*>(&ticks), sizeof(ticks)) + '\n' + std::to_string(main.build_hash) + '\n'
-                      + std::to_string(main.file_fnv);
-            }
-        }
-    }
+    const std::string grid_stamp = file_stamp(RegionSiblingPath(main.path, ".grid.nav.gz"));
+    const std::string mech_stamp = file_stamp(RegionSiblingPath(main.path, ".mech.nav.gz"));
+    const std::string key =
+        grid_stamp.empty() || mech_stamp.empty()
+            ? std::string()
+            : grid_stamp + '\n' + mech_stamp + '\n' + std::to_string(main.build_hash) + '\n' + std::to_string(main.file_fnv);
     static std::mutex mutex;
     static std::unordered_map<std::string, std::weak_ptr<const FieldsPack>> cache;
     const std::lock_guard lock(mutex);
@@ -908,7 +934,7 @@ bool LoadSharedFieldsPack(
         }
     }
     auto fresh = std::make_shared<FieldsPack>();
-    const bool ok = LoadFieldsPack(fresh.get(), path, main, grid);
+    const bool ok = LoadFieldsPack(fresh.get(), main);
     if (ok && !key.empty()) {
         cache[key] = fresh;
     }

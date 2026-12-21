@@ -17,8 +17,6 @@ struct WorldMapAssets
 {
     // 控制器自己的资源层排在基础层之前, 同名图标由前者胜出
     std::vector<std::filesystem::path> image_roots;
-    // 提供分层在底图上的摆放
-    std::filesystem::path navmesh_pack;
     std::mutex mutex;
     std::map<std::string, cv::Mat> zone_bases;
 

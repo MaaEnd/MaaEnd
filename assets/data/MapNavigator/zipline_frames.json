@@ -5,7 +5,7 @@
         "plane 是 6 项仿射，缺项、非数字、长度不为 6 的整条丢弃：",
         "    nav_x = plane[0] * sx + plane[1] * sz + plane[2]",
         "    nav_y = plane[3] * sx + plane[4] * sz + plane[5]",
-        "要标一个新的区，plane 取 navmesh 包里该区的变换（resource/model/map/navmesh/base.nav.gz 的区表）。",
+        "要标一个新的区，plane 取 navmesh 包里该区的变换（resource/model/map/navmesh/ 下该区所属区域的 <区域>.mesh.nav.gz 的区表）。",
         "两边必须同源：包里的变换换了而这里没跟着换，滑索就会落在错的像素上，且不会有任何报错。",
         "高度是一条直线：nav_height = height_scale * sy + height_offset。包里的顶点高度与森空岛给的 y",
         "是同一把尺子，所以恒等即可。",

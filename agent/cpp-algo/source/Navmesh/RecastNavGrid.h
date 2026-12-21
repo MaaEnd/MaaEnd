@@ -38,7 +38,7 @@ inline constexpr double kBktPad = 1e-6;         // 入桶时给挡线包围盒�
 inline constexpr double kSnapRadius = 8.0;      // 起终点吸附半径 px
 inline constexpr double kDeckBand = 2.0;        // 声明面高度匹配容差 px, 需远小于相邻面间距
 inline constexpr int64_t kHoleMaxCells = 32;    // 封闭小洞填充上限(格 = 2px²)
-// 类窗口在类范围外多留的格数, 须盖过各场算子的依赖半径且与旁包一致
+// 类窗口在类范围外多留的格数, 须盖过各场算子的依赖半径且与寻路文件一致
 inline constexpr int64_t kFieldHalo = 32;
 inline constexpr int64_t kMaxCells = 400'000'000;
 

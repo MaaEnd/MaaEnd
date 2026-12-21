@@ -2,7 +2,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <filesystem>
 #include <memory>
 #include <span>
 #include <string>
@@ -14,12 +13,10 @@
 namespace navmesh::recast
 {
 
-// 旁包 BNVF, 主包每条 span 在此另有六列, 外加每类的分量图与每条边界边的留墙类表
+// 寻路文件 BNVF 带格图与每条 span 另外的六列, 机关文件 BNVM 带各类机关记录, 两者都与同区域的地形文件配对
 inline constexpr uint32_t kFieldsRulesVersion = 2;
-inline constexpr uint16_t kFieldsFormatVersion = 2;
-
-// base.nav.gz → base.fields.nav.gz, 同一目录
-std::filesystem::path FieldsSidecarPath(const std::filesystem::path& main_pack);
+inline constexpr uint16_t kFieldsFormatVersion = 3;
+inline constexpr uint16_t kMechFormatVersion = 1;
 
 struct FieldsTileRef
 {
@@ -242,6 +239,7 @@ struct FieldsPack
     std::vector<uint8_t> bytes;
     bool loaded = false;
     uint16_t flags = 0;
+    GridPack grid; // 指进 bytes
     std::vector<FieldsZoneDir> zones;
     std::vector<FieldsLinkRec> links;
     std::vector<FieldsLinkZone> link_zones;
@@ -260,7 +258,7 @@ struct FieldsPack
     std::vector<FieldsJumpLinkZone> jump_link_zones;
 };
 
-bool LoadFieldsPack(FieldsPack* pack, const std::filesystem::path& path, const BaseNavPack& main, const GridPack& grid);
+bool LoadFieldsPack(FieldsPack* pack, const BaseNavPack& main);
 
 const FieldsZoneDir* FindFieldsZone(const FieldsPack& pack, const std::string& name);
 
@@ -286,10 +284,5 @@ std::span<const FieldsJumpLinkRec> FieldsJumpLinksOfZone(const FieldsPack& pack,
 
 float FieldsJumpLinkPxPerM(const FieldsPack& pack, uint16_t zone_id);
 
-bool LoadSharedFieldsPack(
-    std::shared_ptr<const FieldsPack>* out,
-    const std::filesystem::path& path,
-    const BaseNavPack& main,
-    const GridPack& grid);
-
+bool LoadSharedFieldsPack(std::shared_ptr<const FieldsPack>* out, const BaseNavPack& main);
 }

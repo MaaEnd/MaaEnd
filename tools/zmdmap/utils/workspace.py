@@ -144,7 +144,7 @@ def preflight(
         problems.append(f"缺少 LuaScripts 目录：{lua_dir}")
     if assets_dir is not None and not assets_dir.is_dir():
         problems.append(f"缺少解包资源目录：{assets_dir}")
-    if check_navmesh and not any((NAVMESH_DIR / name).exists() for name in NAVMESH_FILES):
+    if check_navmesh and not all((NAVMESH_DIR / name).exists() for name in NAVMESH_FILES):
         problems.append("本地没有 navmesh（投影会改用远端 nav 数据，需要联网）")
     return problems
 

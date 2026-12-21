@@ -207,7 +207,7 @@ std::vector<std::optional<navmesh::OccluderHit>>
     if (navmesh_zone.empty()) {
         return blocks;
     }
-    const std::filesystem::path occluder_path = navmesh::OccluderSidecarPath(ResolveNavmeshFilePath(param.navmesh_file));
+    const std::filesystem::path occluder_path = navmesh::OccluderSidecarPath(NavmeshPackPath(param.navmesh_dir, navmesh_zone));
     const auto scene = navmesh::LoadOccluderScene(occluder_path, navmesh_zone);
     if (!scene) {
         LogWarn << "No occluder scene, every air line passes." << VAR(occluder_path) << VAR(navmesh_zone) << VAR(lines.size());
@@ -233,7 +233,8 @@ std::vector<double>
     if (navmesh_zone.empty()) {
         return heights;
     }
-    const auto scene = navmesh::LoadOccluderScene(navmesh::OccluderSidecarPath(ResolveNavmeshFilePath(param.navmesh_file)), navmesh_zone);
+    const auto scene =
+        navmesh::LoadOccluderScene(navmesh::OccluderSidecarPath(NavmeshPackPath(param.navmesh_dir, navmesh_zone)), navmesh_zone);
     if (!scene) {
         return heights;
     }
