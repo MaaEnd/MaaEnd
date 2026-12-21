@@ -2,7 +2,7 @@
 
 本文说明 `CreditShopping` 的文件分布与执行流程。  
 购买条件不是几个独立开关，而是从 `Item/` 串到 `Flow/` 的整条筛选链，维护时需按链路理解。  
-该文档更新于 2026 年 11 月 18 日。
+该文档更新于 2026 年 12 月 21 日。
 
 ## 文件路径
 
@@ -78,7 +78,7 @@ CreditShopping/
 
 `CreditShoppingBuyPriority{N}` 是 And 链：物品 → 买得起 → 折扣 → 保留阈值门控。点击取折扣节点的识别框（`box_index: 2`），再按 `target_offset: [-45, 58, 0, 0]` 偏移到物品图标区，所以**折扣节点的识别框必须落在物品格上**——「任意」档换成恒真的颜色匹配时，必须把 `roi` 一起写进覆写（见[折扣选项](#折扣选项)）。**前层未命中则整条链失效**，排查时按 物品 → 买得起 → 折扣 顺序看。
 
-控制器差异分开维护：ADB 的 IconRecognition ROI 在 `assets/resource_adb/pipeline/CreditShopping/IconRecognitionRoi.json`，云端颜色阈值在 `assets/resource_cloud/pipeline/CreditShopping/Item.json`。Pipeline 不写死 ROI，改区域时只改对应资源覆盖。
+ADB 的物品识别区域在 `assets/resource_adb/pipeline/CreditShopping/IconRecognitionRoi.json` 中配置。CloudWeb 和 CloudADB 分别在 `assets/resource_cloud_web/pipeline/CreditShopping/Item.json` 和 `assets/resource_cloud_adb/pipeline/CreditShopping/Item.json` 中覆盖四个 `*CanAfford` 节点的颜色阈值。调整时用对应控制器的截图检查可购买、余额不足和售罄三种状态。
 
 ### 三档购买优先级
 
