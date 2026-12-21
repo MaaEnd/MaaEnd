@@ -96,10 +96,12 @@ class AdbRecordingConnector(RecordingConnector):
         return controller
 
     def attach_resource(self, resource: Any) -> None:
-        attach_path = getattr(resource, "post_path", None)
-        if callable(attach_path) and RESOURCE_ADB_DIR.exists():
+        if RESOURCE_ADB_DIR.exists():
             try:
-                attach_path(str(RESOURCE_ADB_DIR)).wait()
+                job = resource.post_bundle(str(RESOURCE_ADB_DIR))
+                job.wait()
+                if not job.succeeded:
+                    raise RuntimeError("资源装载未成功。")
             except Exception as exc:
                 raise RuntimeError(f"附加 ADB 资源失败: {exc}") from exc
 
@@ -127,10 +129,12 @@ class PlayCoverRecordingConnector(RecordingConnector):
         return controller
 
     def attach_resource(self, resource: Any) -> None:
-        attach_path = getattr(resource, "post_path", None)
-        if callable(attach_path) and RESOURCE_ADB_DIR.exists():
+        if RESOURCE_ADB_DIR.exists():
             try:
-                attach_path(str(RESOURCE_ADB_DIR)).wait()
+                job = resource.post_bundle(str(RESOURCE_ADB_DIR))
+                job.wait()
+                if not job.succeeded:
+                    raise RuntimeError("资源装载未成功。")
             except Exception as exc:
                 raise RuntimeError(f"PlayCover 附加资源失败: {exc}") from exc
 
