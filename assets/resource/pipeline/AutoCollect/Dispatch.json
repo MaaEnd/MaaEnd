@@ -4638,23 +4638,60 @@
             }
         }
     },
-    "AutoCollectStockPanelRareCollectListEntry": {
-        "desc": "图标重叠时在选择列表中点选稀有采集物区",
+    "AutoCollectStockPanelRareCollectListEntryIcon": {
+        "desc": "选择列表图标列中的稀有采集物区图标",
         "recognition": {
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    860,
-                    300,
-                    140,
-                    360
+                    900,
+                    400,
+                    38,
+                    166
                 ],
                 "template": [
                     "AutoCollect/RareCollectListEntry.png"
                 ],
-                "threshold": 0.8
+                "threshold": 0.7,
+                "order_by": "Score"
             }
-        },
+        }
+    },
+    "AutoCollectStockPanelRareCollectListEntryBar": {
+        "desc": "稀有采集物区图标右侧的列表灰底",
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": "AutoCollectStockPanelRareCollectListEntryIcon",
+                "roi_offset": [
+                    30,
+                    -4,
+                    110,
+                    -4
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    0,
+                    40
+                ],
+                "upper": [
+                    180,
+                    30,
+                    115
+                ],
+                "count": 1400
+            }
+        }
+    },
+    "AutoCollectStockPanelRareCollectListEntry": {
+        "desc": "图标重叠时在选择列表中点选稀有采集物区：图标右侧要有列表底条，避免误点地图上的同类图标",
+        "recognition": "And",
+        "all_of": [
+            "AutoCollectStockPanelRareCollectListEntryIcon",
+            "AutoCollectStockPanelRareCollectListEntryBar"
+        ],
+        "box_index": 0,
         "pre_delay": 0,
         "action": "Click",
         "post_delay": 0,
@@ -4726,23 +4763,60 @@
             "AutoCollectStockPanelLeave"
         ]
     },
-    "AutoCollectStockPanelRareMineralListEntry": {
-        "desc": "图标重叠时在选择列表中点选稀有矿物区",
+    "AutoCollectStockPanelRareMineralListEntryIcon": {
+        "desc": "选择列表图标列中的稀有矿物区图标",
         "recognition": {
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    860,
-                    300,
-                    140,
-                    360
+                    900,
+                    400,
+                    38,
+                    166
                 ],
                 "template": [
                     "AutoCollect/RareMineralListEntry.png"
                 ],
-                "threshold": 0.8
+                "threshold": 0.7,
+                "order_by": "Score"
             }
-        },
+        }
+    },
+    "AutoCollectStockPanelRareMineralListEntryBar": {
+        "desc": "稀有矿物区图标右侧的列表灰底",
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": "AutoCollectStockPanelRareMineralListEntryIcon",
+                "roi_offset": [
+                    30,
+                    -4,
+                    110,
+                    -4
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    0,
+                    40
+                ],
+                "upper": [
+                    180,
+                    30,
+                    115
+                ],
+                "count": 1400
+            }
+        }
+    },
+    "AutoCollectStockPanelRareMineralListEntry": {
+        "desc": "图标重叠时在选择列表中点选稀有矿物区：图标右侧要有列表底条，避免误点地图上的同类图标",
+        "recognition": "And",
+        "all_of": [
+            "AutoCollectStockPanelRareMineralListEntryIcon",
+            "AutoCollectStockPanelRareMineralListEntryBar"
+        ],
+        "box_index": 0,
         "pre_delay": 0,
         "action": "Click",
         "post_delay": 0,
