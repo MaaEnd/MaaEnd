@@ -1,7 +1,6 @@
-// 换号时跳过首屏。地图登录、退出后都会刷新，先移除标记，避免刷新后反复跳过。
-const switching = location.hash === "#maaend-switch-account";
-const previousRoleKey = "maaend.zipline.previousRole";
-if (switching) {
+// 换号只跳过首批请求，先移除标记，避免登录或退出刷新后再次跳过。
+let skipFirstBatch = location.hash === "#maaend-switch-account";
+if (skipFirstBatch) {
     history.replaceState(history.state, "", location.pathname + location.search);
 }
 
@@ -9,6 +8,7 @@ if (switching) {
 const marks = [];
 const roles = new Set();
 const covered = new Set();
+const batchIdleMs = 1200;
 let pending = 0;
 let timer;
 
@@ -17,16 +17,11 @@ function markRequest(input) {
     if (!url.pathname.endsWith("/map/mark/list")) return;
     const role = url.searchParams.get("roleId");
     if (!/^\d{8,12}$/.test(role)) return;
-    if (switching) {
-        sessionStorage.setItem(previousRoleKey, role);
-        return;
-    }
-    // 用户可能在退出前刷新网页，仍不能提交原账号的标记。
-    if (role === sessionStorage.getItem(previousRoleKey)) return;
     return {role, mapId: url.searchParams.get("mapId")};
 }
 
 function collect(request, body) {
+    if (skipFirstBatch) return;
     const entries = body?.data?.saveMarks;
     if (!Array.isArray(entries)) return;
     for (const entry of entries) {
@@ -41,7 +36,15 @@ function collect(request, body) {
 }
 
 function finishRequest() {
-    if (--pending || !marks.length) return;
+    if (--pending) return;
+    if (skipFirstBatch) {
+        // 首屏会分多次请求各张地图，等整批请求静默后再开始收集。
+        timer = setTimeout(() => {
+            skipFirstBatch = false;
+        }, batchIdleMs);
+        return;
+    }
+    if (!marks.length) return;
     if (roles.size !== 1) {
         MaaWeb.postMessage("submit", JSON.stringify({error: "multiple_roles"}));
         return;
@@ -53,7 +56,7 @@ function finishRequest() {
             const [roleId] = roles;
             MaaWeb.postMessage("submit", JSON.stringify({role_id: roleId, marks}));
         },
-        complete ? 1200 : 20000,
+        complete ? batchIdleMs : 20000,
     );
 }
 
