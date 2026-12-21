@@ -411,7 +411,21 @@ The client UI can display images from the `assets/resource/` directory. Put the 
 }
 ```
 
-Image paths are relative to the `assets/` directory, so do not include the `assets/` prefix; always start from `resource/`. To display a UI icon generated from item recognition, build the path as `resource/image/UI/Item/<item ID>.png`, where `<item ID>` is a top-level key in `assets/data/IconRecognition/recognition_items.json`.
+Image paths are relative to the `assets/` directory, so do not include the `assets/` prefix; always start from `resource/`. For item and character icons, use a top-level key from the corresponding JSON file as the ID in the path below. Check that the PNG has been published before referencing it.
+
+| Type | `icon` path | ID source |
+| --- | --- | --- |
+| Item | `resource/image/UI/Item/<item_id>.png` | `assets/data/IconRecognition/recognition_items.json` |
+| Character | `resource/image/UI/Character/<char_id>.png` | `assets/data/IconRecognition/recognition_characters.json` |
+
+In `label`, use `$iconRecognition.name.<item_id>` for items and `$iconRecognition.character.name.<char_id>` for characters to display their names in any of the five supported languages. For example, to show Perlica’s name and portrait:
+
+```json
+{
+    "label": "$iconRecognition.character.name.chr_0004_pelica",
+    "icon": "resource/image/UI/Character/chr_0004_pelica.png"
+}
+```
 
 ### i18n Text
 
@@ -451,7 +465,9 @@ Launch `install/mxu.exe` and confirm that the task displays and runs correctly i
 git push origin feat/auto-sell-items
 ```
 
-On GitHub, change the Draft PR to **Ready for Review**, select `v2` as the Base branch, and wait for maintainer review.
+On GitHub, change the Draft PR to **Ready for Review**, select `v2` as the Base branch, then in the right sidebar under Notifications find **Allow edits and access to secrets by maintainers** (shown as **Allow edits by maintainers** when there are no GitHub Actions workflows), make sure it is checked, and wait for maintainer review.
+
+![The Allow edits and access to secrets by maintainers checkbox in the PR sidebar](https://github.com/user-attachments/assets/6f6e6ce1-b0b4-4452-bcd8-66a1250409e9)
 
 > If the Bug you fixed also exists in the latest stable release, you need to submit to the `release/vX.Y` branch. See the [Release Process](./release-process.md) for details.
 

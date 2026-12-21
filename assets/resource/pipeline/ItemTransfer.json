@@ -2,37 +2,9 @@
     "ItemTransfer": {
         "recognition": "DirectHit",
         "next": [
-            "ItemTransferSkipSameRegionValleyIV",
-            "ItemTransferSkipSameRegionWuling",
             "ItemTransferSkipSameItem",
             "ItemTransferStart"
         ]
-    },
-    "ItemTransferSkipSameRegionValleyIV": {
-        "enabled": false,
-        "recognition": "DirectHit",
-        "pre_delay": 0,
-        "post_delay": 0,
-        "next": [
-            "ItemTransferSkipSameRegionStop"
-        ]
-    },
-    "ItemTransferSkipSameRegionWuling": {
-        "enabled": false,
-        "recognition": "DirectHit",
-        "pre_delay": 0,
-        "post_delay": 0,
-        "next": [
-            "ItemTransferSkipSameRegionStop"
-        ]
-    },
-    "ItemTransferSkipSameRegionStop": {
-        "pre_delay": 0,
-        "action": "StopTask",
-        "post_delay": 0,
-        "focus": {
-            "Node.Action.Succeeded": "$task.ItemTransfer.same_region_skipped"
-        }
     },
     "ItemTransferSkipSameItem": {
         "enabled": false,
@@ -206,10 +178,10 @@
     "ItemTransferRepoSwitchButton": {
         "recognition": "OCR",
         "roi": [
-            607,
-            128,
-            65,
-            24
+            520,
+            21,
+            246,
+            179
         ],
         "expected": [
             "仓库切换",
@@ -245,7 +217,7 @@
             481,
             393
         ],
-        "expected": "ORIGIN_REGION",
+        "expected": "ORIGIN_REGION", // 进入起点仓库(四号谷地/武陵)
         "action": "Click",
         "post_wait_freezes": {
             "time": 400,
@@ -258,29 +230,21 @@
     "ItemTransferClickOriginClicked": {
         "recognition": "OCR",
         "roi": [
-            596,
+            590,
             346,
             213,
             23
         ],
-        "expected": "ORIGIN_REGION",
+        "expected": "ORIGIN_REGION", // 进入起点仓库(四号谷地/武陵)
         "next": [
             "ItemTransferClickConfirmOrigin",
             "ItemTransferAtOrigin"
         ]
     },
     "ItemTransferClickConfirmOrigin": {
-        "recognition": "OCR",
-        "roi": [
-            991,
-            560,
-            117,
-            41
-        ],
-        "expected": [
-            "确认",
-            "確定",
-            "Confirm"
+        "recognition": "And",
+        "all_of": [
+            "YellowConfirmButtonType1"
         ],
         "action": "Click",
         "post_wait_freezes": {
@@ -294,10 +258,10 @@
     "ItemTransferAtOrigin": {
         "recognition": "OCR",
         "roi": [
-            991,
-            560,
-            117,
-            41
+            970,
+            547,
+            310,
+            173
         ],
         "expected": [
             "已连接",
@@ -310,8 +274,11 @@
         ]
     },
     "ItemTransferClickEscOrigin": {
-        "action": "ClickKey",
-        "key": 27,
+        "recognition": "And",
+        "all_of": [
+            "CloseButtonType1"
+        ],
+        "action": "Click",
         "next": [
             "[Anchor]ItemTransferOriginArrivedNext"
         ]
@@ -475,10 +442,10 @@
     "ItemTransferClickSortAscending": {
         "recognition": "OCR",
         "roi": [
-            371,
-            505,
-            48,
-            26
+            281,
+            478,
+            186,
+            130
         ],
         "expected": [
             "升序",
@@ -502,10 +469,10 @@
     "ItemTransferClickForwardItemCategory": {
         "recognition": "TemplateMatch",
         "roi": [
-            168,
-            171,
-            531,
-            35
+            150,
+            132,
+            549,
+            74
         ],
         "template": "ItemTransfer/All.png",
         "threshold": 0.8,
@@ -526,10 +493,10 @@
     "ItemTransferClickReturnItemCategory": {
         "recognition": "TemplateMatch",
         "roi": [
-            168,
-            171,
-            531,
-            35
+            150,
+            132,
+            549,
+            74
         ],
         "template": "ItemTransfer/All.png",
         "threshold": 0.8,
@@ -556,20 +523,20 @@
                     "grid_type": "transfer"
                 },
                 "roi": [
-                    154,
-                    202,
-                    585,
-                    291
+                    30,
+                    160,
+                    710,
+                    370
                 ]
             }
         },
         "pre_wait_freezes": {
             "time": 400,
             "target": [
-                154,
-                202,
-                585,
-                291
+                30,
+                160,
+                710,
+                370
             ],
             "timeout": 3000
         },
@@ -586,20 +553,20 @@
                     "grid_type": "transfer"
                 },
                 "roi": [
-                    154,
-                    202,
-                    585,
-                    291
+                    30,
+                    160,
+                    710,
+                    370
                 ]
             }
         },
         "pre_wait_freezes": {
             "time": 400,
             "target": [
-                154,
-                202,
-                585,
-                291
+                30,
+                160,
+                710,
+                370
             ],
             "timeout": 3000
         },
@@ -669,9 +636,9 @@
         },
         "roi": [
             713,
-            216,
-            5,
-            262
+            182,
+            24,
+            325
         ],
         "next": [
             "ItemTransferRepoScanFromTop"
@@ -701,7 +668,7 @@
         "roi": [
             713,
             216,
-            5,
+            24,
             262
         ],
         "next": [
@@ -725,10 +692,10 @@
         "post_wait_freezes": {
             "time": 400,
             "target": [
-                154,
-                202,
-                585,
-                291
+                30,
+                160,
+                710,
+                370
             ],
             "timeout": 3000
         }
@@ -748,10 +715,10 @@
         "post_wait_freezes": {
             "time": 400,
             "target": [
-                154,
-                202,
-                585,
-                291
+                30,
+                160,
+                710,
+                370
             ],
             "timeout": 3000
         }
@@ -805,15 +772,15 @@
         "post_wait_freezes": {
             "time": 400,
             "target": [
-                154,
-                202,
-                585,
-                291
+                30,
+                160,
+                710,
+                370
             ],
             "timeout": 3000
         },
         "next": [
-            "[Anchor]ItemTransferAfterRepoTransfer"
+            "__ItemTransferTransferForwardToBagTouchDown"
         ]
     },
     "ItemTransferTransferReturnToBag": {
@@ -829,13 +796,63 @@
         "post_wait_freezes": {
             "time": 400,
             "target": [
-                154,
-                202,
-                585,
-                291
+                30,
+                160,
+                710,
+                370
             ],
             "timeout": 3000
         },
+        "next": [
+            "__ItemTransferTransferReturnToBagTouchDown"
+        ]
+    },
+    "__ItemTransferTransferForwardToBagTouchDown": {
+        "desc": "长按仓库物品，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferRepoToBagMenuDown"
+        ]
+    },
+    "__ItemTransferTransferReturnToBagTouchDown": {
+        "desc": "长按仓库物品，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferRepoToBagMenuDown"
+        ]
+    },
+    "__ItemTransferTransferRepoToBagMenuDown": {
+        "desc": "按住右侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferRepoToBagMenuUp"
+        ]
+    },
+    "__ItemTransferTransferRepoToBagMenuUp": {
+        "desc": "抬起右侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferRepoToBagTouchUp"
+        ]
+    },
+    "__ItemTransferTransferRepoToBagTouchUp": {
+        "desc": "松开仓库物品，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
         "next": [
             "[Anchor]ItemTransferAfterRepoTransfer"
         ]
@@ -914,10 +931,10 @@
     "ItemTransferAtDestination": {
         "recognition": "OCR",
         "roi": [
-            991,
-            560,
-            117,
-            41
+            970,
+            547,
+            310,
+            173
         ],
         "expected": [
             "已连接",
@@ -972,9 +989,9 @@
                 },
                 "roi": [
                     739,
-                    202,
-                    398,
-                    291
+                    160,
+                    511,
+                    370
                 ]
             }
         },
@@ -982,9 +999,9 @@
             "time": 400,
             "target": [
                 739,
-                202,
-                398,
-                291
+                160,
+                511,
+                370
             ],
             "timeout": 3000
         },
@@ -1002,9 +1019,9 @@
                 },
                 "roi": [
                     739,
-                    202,
-                    398,
-                    291
+                    160,
+                    511,
+                    370
                 ]
             }
         },
@@ -1012,9 +1029,9 @@
             "time": 400,
             "target": [
                 739,
-                202,
-                398,
-                291
+                160,
+                511,
+                370
             ],
             "timeout": 3000
         },
@@ -1133,7 +1150,7 @@
             837,
             350
         ],
-        "dy": -180,
+        "dy": -120, // 丢弃模式下背包第四行会被挡住一半，背包查找只识别前三行，每页最多滚两行才不会漏行
         "anchor": {
             "MouseMoveResetAnchor": "MouseMoveReset"
         },
@@ -1141,9 +1158,9 @@
             "time": 400,
             "target": [
                 739,
-                202,
-                398,
-                291
+                160,
+                511,
+                370
             ],
             "timeout": 3000
         }
@@ -1164,9 +1181,9 @@
             "time": 400,
             "target": [
                 739,
-                202,
-                398,
-                291
+                160,
+                511,
+                370
             ],
             "timeout": 3000
         }
@@ -1185,14 +1202,14 @@
             "time": 400,
             "target": [
                 739,
-                202,
-                398,
-                291
+                160,
+                511,
+                370
             ],
             "timeout": 3000
         },
         "next": [
-            "[Anchor]ItemTransferAfterBagTransfer"
+            "__ItemTransferTransferForwardToRepoTouchDown"
         ]
     },
     "ItemTransferTransferReturnToRepo": {
@@ -1209,12 +1226,152 @@
             "time": 400,
             "target": [
                 739,
-                202,
-                398,
-                291
+                160,
+                511,
+                370
             ],
             "timeout": 3000
         },
+        "next": [
+            "__ItemTransferTransferReturnToRepoTouchDown"
+        ]
+    },
+    "__ItemTransferTransferForwardToRepoTouchDown": {
+        "desc": "长按背包物品，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferForwardToRepoMenuDown"
+        ]
+    },
+    "__ItemTransferTransferForwardToRepoMenuDown": {
+        "desc": "按住左侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferForwardToRepoMenuUp"
+        ]
+    },
+    "__ItemTransferTransferForwardToRepoMenuUp": {
+        "desc": "抬起左侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferForwardToRepoTouchUp"
+        ]
+    },
+    "__ItemTransferTransferForwardToRepoTouchUp": {
+        "desc": "松开背包物品，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferForwardResidualRetryDown",
+            "[Anchor]ItemTransferAfterBagTransfer"
+        ]
+    },
+    "__ItemTransferTransferReturnToRepoTouchDown": {
+        "desc": "长按背包物品，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferReturnToRepoMenuDown"
+        ]
+    },
+    "__ItemTransferTransferReturnToRepoMenuDown": {
+        "desc": "按住左侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferReturnToRepoMenuUp"
+        ]
+    },
+    "__ItemTransferTransferReturnToRepoMenuUp": {
+        "desc": "抬起左侧“批量转移同类物品”按钮，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferTransferReturnToRepoTouchUp"
+        ]
+    },
+    "__ItemTransferTransferReturnToRepoTouchUp": {
+        "desc": "松开背包物品，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferReturnResidualRetryDown",
+            "[Anchor]ItemTransferAfterBagTransfer"
+        ]
+    },
+    "__ItemTransferForwardResidualRetryDown": {
+        "desc": "背包内仍有残留物品时再长按残留物品，ADB 端由资源覆写为 TouchDown",
+        "recognition": "And",
+        "all_of": [
+            "ItemTransferFindForwardItemInBag"
+        ],
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferResidualRetryTopMenuDown"
+        ]
+    },
+    "__ItemTransferReturnResidualRetryDown": {
+        "desc": "背包内仍有残留物品时再长按残留物品，ADB 端由资源覆写为 TouchDown",
+        "recognition": "And",
+        "all_of": [
+            "ItemTransferFindReturnItemInBag"
+        ],
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferResidualRetryTopMenuDown"
+        ]
+    },
+    "__ItemTransferResidualRetryTopMenuDown": {
+        "desc": "按住左侧“转移到仓库”按钮，ADB 端由资源覆写为 TouchDown",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferResidualRetryTopMenuUp"
+        ]
+    },
+    "__ItemTransferResidualRetryTopMenuUp": {
+        "desc": "抬起左侧“转移到仓库”按钮，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ItemTransferResidualRetryTopTouchUp"
+        ]
+    },
+    "__ItemTransferResidualRetryTopTouchUp": {
+        "desc": "松开残留物品，ADB 端由资源覆写为 TouchUp",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
         "next": [
             "[Anchor]ItemTransferAfterBagTransfer"
         ]
@@ -1549,9 +1706,9 @@
                 },
                 "roi": [
                     739,
-                    202,
-                    398,
-                    291
+                    160,
+                    511,
+                    370
                 ]
             }
         },
@@ -1559,9 +1716,9 @@
             "time": 400,
             "target": [
                 739,
-                202,
-                398,
-                291
+                160,
+                511,
+                370
             ],
             "timeout": 3000
         },
@@ -1623,9 +1780,9 @@
             "time": 400,
             "target": [
                 739,
-                202,
-                398,
-                291
+                160,
+                511,
+                370
             ],
             "timeout": 3000
         },

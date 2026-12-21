@@ -218,14 +218,6 @@
             }
         }
     },
-    "ItemTransferClickEscOrigin": {
-        "action": {
-            "type": "ClickKey",
-            "param": {
-                "key": 53
-            }
-        }
-    },
     "ItemTransferClickEscOriginReturn": {
         "action": {
             "type": "ClickKey",
@@ -239,6 +231,38 @@
             "type": "ClickKey",
             "param": {
                 "key": 3
+            }
+        }
+    },
+    "MapNavigatorMoveBackwardKey": {
+        "action": {
+            "type": "ClickKey",
+            "param": {
+                "key": 1
+            }
+        }
+    },
+    "MapNavigatorMoveForwardKey": {
+        "action": {
+            "type": "ClickKey",
+            "param": {
+                "key": 13
+            }
+        }
+    },
+    "MapNavigatorMoveLeftKey": {
+        "action": {
+            "type": "ClickKey",
+            "param": {
+                "key": 0
+            }
+        }
+    },
+    "MapNavigatorMoveRightKey": {
+        "action": {
+            "type": "ClickKey",
+            "param": {
+                "key": 2
             }
         }
     },
@@ -275,14 +299,6 @@
         }
     },
     "RealTimeAutoZiplineClick": {
-        "action": {
-            "type": "ClickKey",
-            "param": {
-                "key": 14
-            }
-        }
-    },
-    "RestaurantRuntimeNextKitchen": {
         "action": {
             "type": "ClickKey",
             "param": {
@@ -799,14 +815,6 @@
             "type": "ClickKey",
             "param": {
                 "key": 53
-            }
-        }
-    },
-    "__ScenePrivateWorldEnterMenuEmail": {
-        "action": {
-            "type": "ClickKey",
-            "param": {
-                "key": 40
             }
         }
     },

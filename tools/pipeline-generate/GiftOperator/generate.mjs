@@ -1,5 +1,4 @@
-import {spawnSync} from "node:child_process";
-import {existsSync, readFileSync, writeFileSync} from "node:fs";
+import {readFileSync, writeFileSync} from "node:fs";
 import {resolve} from "node:path";
 
 import {applyEdits, modify} from "jsonc-parser";
@@ -44,9 +43,12 @@ const data = readJsonc(resolve(dataDir, "sell_product.json"));
 if (!data.operators || Object.keys(data.operators).length === 0) {
     throw new Error("[GiftOperator] sell_product.operators 缺失，请先运行 pnpm fetch:zmdmap --only sell_product");
 }
+const characters = readJsonc(resolve(repoRoot, "assets/data/IconRecognition/recognition_characters.json"));
 const task = openDocument("assets/tasks/GiftOperator.json");
 const nodes = openDocument("assets/resource/pipeline/GiftOperator/Operator/Operator.json");
 const send = openDocument("assets/resource/pipeline/GiftOperator/Operator/GiftOperatorSend.json");
+const sendEnable = openDocument("assets/resource/pipeline/GiftOperator/Operator/GiftOperatorSendEnableOverride.json");
+const sendMain = openDocument("assets/resource/pipeline/GiftOperator/GiftOperatorSendALLMain.json");
 const contact = openDocument("assets/resource/pipeline/GiftOperator/GiftOperatorContact.json");
 const messages = Object.fromEntries(
     locales.map((locale) => [
@@ -54,7 +56,6 @@ const messages = Object.fromEntries(
         openDocument(`assets/locales/interface/${locale}.json`),
     ]),
 );
-const avatars = [];
 const usedCases = new Set();
 let added = 0;
 
@@ -75,7 +76,7 @@ for (const [
         ...names,
         ...expected,
     ]);
-
+    //本区域为GiftOperator task自动化生成区域
     // 通过现有名称找到基线，不维护另一份干员 ID 绑定表。
     const matches = task.value.option.SelectOperator.cases.filter(
         (item) =>
@@ -101,14 +102,29 @@ for (const [
     }
     usedCases.add(name);
     if (!entry) {
+        if (!Object.hasOwn(characters, id)) {
+            throw new Error(
+                `[GiftOperator] 共享角色目录缺少干员 ID: ${id}。请先同步并合并 IconRecognition 角色识别资源，再生成送礼配置`,
+            );
+        }
         entry = {
             name,
-            label: `$operator.${name}`,
+            label: `$iconRecognition.character.name.${id}`,
             pipeline_override: {
                 GiftOperatorContacSortOrder: {enabled: false},
                 GiftOperatorContacSortBy: {enabled: false},
                 GiftOperatorSelectOp1: {enabled: false},
-                GiftOperatorSelectSpecifiedOp: {enabled: true, template: [`GiftOperator/Operators/${name}.png`]},
+                GiftOperatorSelectSpecifiedOp: {
+                    enabled: true,
+                    recognition: {
+                        param: {
+                            custom_recognition_param: {
+                                grid_type: "dijiang_selection",
+                                char_ids: [id],
+                            },
+                        },
+                    },
+                },
                 GiftOperatorName: {expected},
             },
         };
@@ -125,22 +141,17 @@ for (const [
         added++;
     }
 
-    const template = entry.pipeline_override.GiftOperatorSelectSpecifiedOp.template;
-    if (template.length !== 1 || !/^GiftOperator\/Operators\/[A-Za-z0-9]+\.png$/.test(template[0])) {
-        throw new Error(`[GiftOperator] ${name} 的头像路径不符合约定`);
-    }
-    const missingResources = [
-        "resource",
-        "resource_adb",
-    ].filter((resource) => !existsSync(resolve(repoRoot, "assets", resource, "image", template[0])));
-    if (missingResources.length) avatars.push({id, template: template[0], resources: missingResources});
+    const custom_recognition_param = entry.pipeline_override.GiftOperatorSelectSpecifiedOp.recognition.param.custom_recognition_param;
 
+    //本区域为收礼GiftOperator\Operator\Operator.json自动化生成区域
     const nodeName = `GiftOperatorSelect_${name}`;
     if (!Object.hasOwn(nodes.value, nodeName)) {
         insert(nodes, [nodeName], {
             recognition: {
-                type: "TemplateMatch",
+                type: "Custom",
                 param: {
+                    custom_recognition: "CharacterRecognition",
+                    custom_recognition_param,
                     roi: "GiftOperatorSelectGiftOp",
                     roi_offset: [
                         -48,
@@ -148,8 +159,6 @@ for (const [
                         165,
                         128,
                     ],
-                    template,
-                    green_mask: true,
                 },
             },
             action: {
@@ -173,9 +182,94 @@ for (const [
             nodeName,
         );
     }
+    //本区域为批量送礼自动化生成区域
+    //涉及文件路径：assets\resource\pipeline\GiftOperator\
+    //涉及文件和节点：
+    //*****  GiftOperatorSend.json  ******/
+    //新增GiftOperatorSendSelect_<Name>
+    //*****  GiftOperatorSendEnableOverride.json  ******/
+    //新增GiftOperatorSendEnable_<Name> 和 GiftOperatorSendSearch_<Name>
+    //*****  GiftOperatorSendAllMain.json  ******/
+    //GiftOperatorSendAllMain：新增GiftOperatorSendSelect_<Name>
+    //GiftOperatorSendALLEnableOperatorNodesMain和GiftOperatorSendALLClearEnableHitCount：新增GiftOperatorSendEnable_<Name>
     const sendNodeName = `GiftOperatorSendSelect_${name}`;
+    const enableSearchNodeName = `GiftOperatorSendSearch_${name}`;
+    const enableNodeName = `GiftOperatorSendEnable_${name}`;
+    // 启用节点只负责串到头像搜索节点，避免在同一轮候选识别中直接扫描全部干员。
+    if (!Object.hasOwn(sendEnable.value, enableNodeName)) {
+        insert(sendEnable, [enableNodeName], {
+            max_hit: 1,
+            pre_delay: 0,
+            post_delay: 0,
+            rate_limit: 0,
+            next: [
+                enableSearchNodeName,
+                `GiftOperatorSendALLEnableOperatorFail`,
+            ],
+        });
+    }
+    // 搜索节点命中当前干员头像后启用其送礼名单节点。
+    if (!Object.hasOwn(sendEnable.value, enableSearchNodeName)) {
+        insert(sendEnable, [enableSearchNodeName], {
+            max_hit: 1,
+            recognition: {
+                type: "Custom",
+                param: {
+                    custom_recognition: "CharacterRecognition",
+                    custom_recognition_param,
+                },
+            },
+            pre_delay: 0,
+            action: {
+                type: "Custom",
+                param: {
+                    custom_action: "PipelineOverride",
+                    custom_action_param: {patch: {[sendNodeName]: {enabled: true}}},
+                },
+            },
+            post_delay: 0,
+            rate_limit: 0,
+        });
+    }
+    // JumpBack 让每个干员头像依次参与当前界面的识别；缺失引用时插入列表头部。
+    const enableNext = sendMain.value.GiftOperatorSendALLEnableOperatorNodesMain.next;
+    const enableReference = `[JumpBack]${enableNodeName}`;
+    if (!enableNext.includes(enableReference)) {
+        insert(
+            sendMain,
+            [
+                "GiftOperatorSendALLEnableOperatorNodesMain",
+                "next",
+            ],
+            [
+                enableReference,
+                ...enableNext,
+            ],
+        );
+    }
+    // 每轮进入激活流程前清空启用节点的命中计数，允许下一轮重新扫描。
+    const enableClearNode = sendMain.value.GiftOperatorSendALLClearEnableHitCount.action.param.custom_action_param.nodes;
+    const enableClearReference = `${enableNodeName}`;
+    if (!enableClearNode.includes(enableClearReference)) {
+        insert(
+            sendMain,
+            [
+                "GiftOperatorSendALLClearEnableHitCount",
+                "action",
+                "param",
+                "custom_action_param",
+                "nodes",
+            ],
+            [
+                enableNodeName,
+                ...enableClearNode,
+            ],
+        );
+    }
+    // 名单节点写入干员识别参数和名称，并在首次使用时追加到完整名单。
     if (!Object.hasOwn(send.value, sendNodeName)) {
         insert(send, [sendNodeName], {
+            enabled: false,
             max_hit: 1,
             pre_delay: 0,
             action: {
@@ -184,7 +278,11 @@ for (const [
                     custom_action: "PipelineOverride",
                     custom_action_param: {
                         patch: {
-                            GiftOperatorSelectSpecifiedOp: {template},
+                            GiftOperatorSelectSpecifiedOp: {
+                                recognition: {
+                                    param: {custom_recognition_param},
+                                },
+                            },
                             GiftOperatorName: entry.pipeline_override.GiftOperatorName,
                         },
                     },
@@ -199,10 +297,10 @@ for (const [
         });
     }
     const sendReference = sendNodeName;
-    const sendNext = send.value.GiftOperatorSendAllMain.next;
+    const sendNext = sendMain.value.GiftOperatorSendAllMain.next;
     if (!sendNext.includes(sendReference)) {
         insert(
-            send,
+            sendMain,
             [
                 "GiftOperatorSendAllMain",
                 "next",
@@ -213,6 +311,7 @@ for (const [
             ],
         );
     }
+    //*******************批量送礼自动化生成结束***************
     const label = entry.label.slice(1);
     for (const locale of locales) {
         if (!Object.hasOwn(messages[locale].value, label)) {
@@ -227,26 +326,5 @@ for (const document of documents) {
     const text = await format(document.text, {...(await resolveConfig(document.path)), filepath: document.path});
     changes.push({...document, text});
 }
-// 所有数据先校验；头像全部下载、解码成功后才落盘并发布配置，避免引用未生成的图片。
-if (avatars.length) {
-    const result = spawnSync(
-        "uv",
-        [
-            "run",
-            "tools/gift_operator/build_avatars.py",
-        ],
-        {
-            cwd: repoRoot,
-            input: JSON.stringify(avatars),
-            stdio: [
-                "pipe",
-                "inherit",
-                "inherit",
-            ],
-        },
-    );
-    if (result.error) throw result.error;
-    if (result.status !== 0) throw new Error("[GiftOperator] 头像生成失败，未写入配置");
-}
 for (const {path, text} of changes) writeFileSync(path, text, "utf8");
-console.log(`[GiftOperator] 新增 ${added} 名干员，补齐 ${avatars.length} 名干员的头像，更新 ${changes.length} 份配置`);
+console.log(`[GiftOperator] 新增 ${added} 名干员，更新 ${changes.length} 份配置`);

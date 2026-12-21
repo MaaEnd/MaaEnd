@@ -1,7 +1,7 @@
 # Development Manual - Gift to Operator Maintenance Documentation
 
 This document explains the file distribution and two execution routes of `GiftOperator`.  
-This documentation was last updated on November 29, 2026.
+This documentation was last updated on December 20, 2026.
 
 ## File Paths
 
@@ -15,48 +15,52 @@ This documentation was last updated on November 29, 2026.
 | `assets/resource/pipeline/GiftOperator/GiftOperatorGiftFlow.json` | Gift giving / receiving during dialogue |
 | `assets/resource/pipeline/GiftOperator/GiftOperatorBagFull.json` | Bag full handling |
 | `assets/resource/pipeline/GiftOperator/Operator/Operator.json` | Operator identification for "Only Receive Gifts" mode |
-| `assets/resource/pipeline/GiftOperator/Operator/GiftOperatorSend.json` | Gift roster and individual entry points for all operators mode |
+| `assets/resource/pipeline/GiftOperator/GiftOperatorSendALLMain.json` | Batch gift roster, progression to the next operator, and completion |
+| `assets/resource/pipeline/GiftOperator/Operator/GiftOperatorSend.json` | Individual gift entry points |
+| `assets/resource/pipeline/GiftOperator/Operator/GiftOperatorSendEnableOverride.json` | Batch pre-scan: enables the operator nodes currently visible in the list by avatar |
 | `assets/resource/image/GiftOperator/` | Win32 recognition images |
 | `assets/resource_adb/image/GiftOperator/` | ADB recognition images |
 | `assets/resource_adb/pipeline/GiftOperator/` | ADB Pipeline mirror |
-| `tools/gift_operator/fill_gift_operator_green_box.py` | Operator avatar green_mask formatting |
-| `tools/pipeline-generate/GiftOperator/generate.mjs` | Add missing operator configuration from zmdmap data and invoke avatar generation |
-| `tools/gift_operator/build_avatars.py` | Generate missing PC / ADB avatar templates from CharIcon images |
+| `tools/pipeline-generate/GiftOperator/generate.mjs` | Add missing operator configuration from zmdmap data |
 | `assets/locales/interface/*.json` | Task, option, and operator name text |
 
 ## Incremental Generation for New Operators
 
-Run `pnpm generate:GiftOperator`: the existing zmdmap downloader updates `tools/zmdmap/data/sell_product.json`, then the generator reads its `operators`, excludes the male and female Endministrators, and adds the configuration and templates listed below for new operators. The Pipeline data synchronization job in `.github/workflows/sync-zmdmap.yml` also runs this command.
+Before generating gift configuration, confirm that `assets/data/IconRecognition/recognition_characters.json` contains the new operator IDs. If any are missing, sync the character recognition resources as described in `tools/icon_recognition/README.md` and merge the resource changes first. The resource and Pipeline sync jobs submit separate PRs, so verify that the branch checked out by the generation job includes the resource changes.
 
-Existing options, nodes, translations, and templates are preserved; only missing entries are added. Existing options are never renamed, reordered, or removed. The existing configuration is the baseline, with no separate operator ID mapping. If an entire baseline file is missing, restore it from Git before running the generator. Source avatars are downloaded on demand without requiring a local image cache.
+Run `pnpm generate:GiftOperator` to read operators from `tools/zmdmap/data/sell_product.json`, excluding the male and female Endministrators. The generator checks each new ID against the shared character catalog before writing and stops with a resource sync message if it is missing. It adds missing configuration and preserves existing options, nodes, and translations. Restore any missing baseline file from Git first.
 
-Names come from `sell_product.operators`; source images come from `https://voice.fz.wiki/assets/beyond/dynamicassets/gameplay/ui/sprites/charicon/icon_<charId>.png@raw`. Each 152×212 PNG is alpha-composited onto a light gray background, bilinearly scaled, and cropped with a fixed offset: PC uses scale 0.55, horizontal offset −1 pixel, and output 80×72; ADB uses scale 0.6875, horizontal offset −1.25 pixels, and output 100×90. Both templates are generated directly from the source. Fixed green masks cover the information icon, gift icon, upper-right status icon, and borders, with no per-operator tuning.
+`CharacterRecognition` identifies avatars by `char_ids`. The gift flow uses the `dijiang_selection` grid. The generator writes the operator ID to `custom_recognition_param`, so gifting needs no separate PC or ADB avatar templates.
 
-Download, decoding, or source dimension failures stop generation before configuration is written; check the upstream image and crop parameters before rerunning. The fixed ADB parameters have been verified on one real 1280×720 screenshot: all 12 fully visible operators matched correctly, with a minimum score of 0.904 and no incorrect operator hits. Si is absent from that image; a positive ADB sample for Si and the complete interaction flow still need device validation. In the table below, `<Name>` follows the existing option naming convention; new names default to a value derived from the upstream English name.
+`<Name>` follows the existing option name. New names are derived from the upstream English name.
 
 | # | Path | Description |
-| --- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 | `assets/resource/image/GiftOperator/Operators/<Name>.png` | PC operator avatar template, generated with green_mask included |
-| 2 | `assets/resource_adb/image/GiftOperator/Operators/<Name>.png` | ADB operator avatar template, generated with green_mask included |
-| 3 | `assets/tasks/GiftOperator.json` → `SelectOperator` | Add a case to provide the operator in the UI and supply the avatar template and name whitelist for the "Specific Operator" route |
-| 4 | `assets/resource/pipeline/GiftOperator/Operator/Operator.json` | Avatar re-matching and name OCR whitelist for each operator in "Only Receive Gifts" mode |
-| 5 | `assets/resource/pipeline/GiftOperator/GiftOperatorContact.json` → `GiftOperatorSelectGiftOp.next` | Append `GiftOperatorSelect_<Name>` to the `next` array at the "Only Receive Gifts" operator selection node; otherwise, the operator node will not be triggered |
-| 6 | `assets/locales/interface/*.json` → `operator.<Name>` | Operator display name for each language |
-| 7 | `assets/resource/pipeline/GiftOperator/Operator/GiftOperatorSend.json` | Add missing individual gift nodes and roster references for all operators mode |
+| --- | --- | --- |
+| 1 | `assets/tasks/GiftOperator.json` → `SelectOperator` | Add the option, operator ID for `GiftOperatorSelectSpecifiedOp`, and name whitelist |
+| 2 | `assets/resource/pipeline/GiftOperator/Operator/Operator.json` | Identify the gift recipient by ID and override the name whitelist |
+| 3 | `assets/resource/pipeline/GiftOperator/GiftOperatorContact.json` → `GiftOperatorSelectGiftOp.next` | Insert the `GiftOperatorSelect_<Name>` reference |
+| 4 | `assets/locales/interface/*.json` | Add the `iconRecognition.character.name.<id>` text |
+| 5 | `assets/resource/pipeline/GiftOperator/Operator/GiftOperatorSend.json` | Add individual gifting nodes |
+| 6 | `assets/resource/pipeline/GiftOperator/GiftOperatorSendALLMain.json` | Add roster, activation, and count-reset references |
+| 7 | `assets/resource/pipeline/GiftOperator/Operator/GiftOperatorSendEnableOverride.json` | Add activation nodes and ID-based search nodes |
 
 ### Incrementally Update the Gift Roster for All Operators
 
-`pnpm generate:GiftOperator` incrementally maintains `GiftOperatorSend.json` in the same generation flow. It reuses the avatar path and name whitelist from the matched task option, adds only missing `GiftOperatorSendSelect_<Name>` nodes, and inserts each missing plain node reference at the beginning of `GiftOperatorSendAllMain.next`.
+`pnpm generate:GiftOperator` reuses the character recognition parameters and name whitelist from the matched task option to add missing `GiftOperatorSendSelect_<Name>` nodes to `GiftOperatorSend.json`. It prepends each missing node reference to `GiftOperatorSendAllMain.next` in `GiftOperatorSendALLMain.json`. It also adds the matching `GiftOperatorSendEnable_<Name>` / `GiftOperatorSendSearch_<Name>` nodes to `GiftOperatorSendEnableOverride.json`, and inserts the enable reference into `GiftOperatorSendALLEnableOperatorNodesMain.next` and the `GiftOperatorSendALLClearEnableHitCount` node list.
 
 Existing operator nodes, the relative order of roster references, and `focus` are preserved; new gift nodes use the task option's `label` as the `Node.Action.Starting` hint to display the operator name. When adding a missing reference, the generator reads the existing `next`, prepends the new reference, and writes back the entire array, so comments inside that array are not preserved. `GiftOperatorSendAllMain` and `GiftOperatorSendFinished` remain manually maintained baseline nodes and must be restored from Git if missing. New individual nodes enter `GiftOperatorSendALLSelectNext`, which routes them to reopen the contact screen or enter the individual flow. The generator excludes `Any` and `ALL` by option name, then compares whitelist entries with operator names from the data using exact string equality. `TrustNotFull` and `AllTrustNotFull` use `GiftOperatorName.expected: [".*"]` as a placeholder. The generator compares this value as a literal string, so it does not match actual operator names. During batch gifting, roster nodes override the target name.
 
 ### Continuing Batch Gifting
 
-"All Operators" and "All Operators Below Max Trust" enable `GiftOperatorSendAllMain` at task entry. The roster node sets the target avatar and name before entering the individual flow. Other modes skip the roster entry, which is disabled by default. The latter applies the trust filter whenever the contact screen opens. Each individual node uses `max_hit: 1` to track roster progress. The individual entry preserves these counts, and the flow reaches `GiftOperatorSendFinished` after exhausting the roster.
+"All Operators" and "All Operators Below Max Trust" enable `GiftOperatorSendAllMain` and `GiftOperatorSendALLEnableOperatorNodesMain` at task entry. After opening the contact screen, the flow runs a pre-scan: each `GiftOperatorSendEnable_<Name>` checks the current screen for that operator's avatar, and a hit makes `GiftOperatorSendSearch_<Name>` enable the matching `GiftOperatorSendSelect_<Name>` node; a miss skips the operator. Both enable and search nodes use `max_hit: 1`, so a miss is not retested within the same pass.
+
+Each pass first checks the bottom in `GiftOperatorSendALLEnableOperatorEndReached` (`ListCompleteRecognition`). If the bottom is reached, the flow enters the roster; otherwise `GiftOperatorSendALLEnableOperatorScrollEnd` swipes down one screen, waits for the list to settle, and `GiftOperatorSendALLClearEnableHitCount` clears the enable-node counts so scanning resumes, for up to 10 swipes. After the pre-scan, the roster invokes the enabled `GiftOperatorSendSelect_<Name>` nodes in order; all other operators stay disabled, and other modes skip these two batch nodes, which are disabled by default. The latter applies the trust filter whenever the contact screen opens.
+
+The roster node sets the target avatar and name before entering the individual flow. Each individual node uses `max_hit: 1` to track roster progress. The individual entry preserves these counts, and the flow reaches `GiftOperatorSendFinished` after exhausting the roster.
 
 When the target is unavailable, `GiftOperatorSendALLSearchFail` uses `allow_next: true` to set the next individual node's successor to `GiftOperatorClickContact`. The flow then closes the contact screen, verifies the world screen, resets the contact-entry and downward-swipe counts, and selects the next operator in the roster before reopening the screen.
 
-After leaving a conversation normally, the flow verifies the world screen before `GiftOperatorSendALLSuccess` restores the successor to `GiftOperatorEntry` and selects the next operator.
+After leaving a conversation normally, the flow verifies the world screen before `GiftOperatorSendALLSuccess` restores the successor to `GiftOperatorEntry` and selects the next operator. The same fallback runs when 10 swipes still fail to detect the bottom, so the pre-scan cannot stall.
 
 ## Route 1: Default (Give + Receive)
 
@@ -66,7 +70,7 @@ Corresponds to the "Only Receive Gifts" option being disabled. Configurable gift
 2. Navigate to the Operator Contact Panel and open the contact interface.
 3. Select operators (must pass [Selection State Verification](#selection-state-verification) after clicking; implementation in `GiftOperatorContact.json`):
     - **Any**: Switch to trust ascending order, select three consecutive operators (including those at max trust); verify sequence number 1 → 2 → 3 for each click, confirm the call only after all three are selected.
-    - **Specific Operator**: Match the target operator in the list using the avatar template, then verify the selection state before calling.
+    - **Specific Operator**: Match the target operator in the list using `CharacterRecognition`, then verify the selection state before calling.
 4. Confirm the call; if the operator is not in position, fall back to [stepping in preset directions](#after-calling-operator-what-to-do-if-dialogue-button-not-found) (implementation in `GiftOperatorNavigation.json`).
 5. Wait for the operator to appear, enter dialogue.
 6. Handle dialogue based on priority:
@@ -124,11 +128,11 @@ Receive mode cannot rely on OCR of operator names to directly click the list. In
    In the contact list area, use `Gift.png` template matching to find the gift icon (`green_mask`). After a hit, click 40 px to the right of it to select that operator row.
 
 2. **Step 2: Confirm Which Operator**  
-   Use the gift icon hit position as an anchor, and in the adjacent area, perform secondary matching of that operator's avatar (`Operators/<Name>.png`, also `green_mask`).  
+   Use the gift icon hit position as an anchor, and in the adjacent area, match the operator using `CharacterRecognition` and `char_ids`.
    After a successful match, temporarily change the operator name OCR whitelist used in subsequent dialogue stages to this operator's multilingual name.  
    This step is written in `Operator/Operator.json`, one entry per operator; must be maintained synchronously when adding new operators.
 
-    > **Example**: If `Operators/Gilberta.png` is secondarily matched next to a gift row in the contact list, the whitelist is narrowed to "洁尔佩塔 / Gilberta / …" for only that operator. After the call, when waiting for dialogue in the world, it must simultaneously see the dialogue icon and the name OCR hit that whitelist before clicking; if other operators like Perlica or Yvonne appear on the field, the names don't match, **no mis-clicks**.
+    > **Example**: If Gilberta's operator ID is secondarily matched next to a gift row in the contact list, the whitelist is narrowed to "洁尔佩塔 / Gilberta / …" for only that operator. After the call, when waiting for dialogue in the world, it must simultaneously see the dialogue icon and the name OCR hit that whitelist before clicking; if other operators like Perlica or Yvonne appear on the field, the names don't match, **no mis-clicks**.
 
 3. **Step 3: Confirm Selection State**  
    Reuse the [Selection State Verification](#selection-state-verification) logic above, confirm the list row is highlighted and the sequence number is `1`, then click the yellow confirm button to call.
@@ -137,9 +141,7 @@ Receive mode cannot rely on OCR of operator names to directly click the list. In
    After the operator arrives, simultaneously recognize the "dialogue icon" and "operator name OCR"; interaction is initiated only if both hit.  
    This way, even if a gift row is clicked in the list, another check prevents "calling the wrong person" before dialogue.
 
-Generated avatar templates already include green masks and do not need `fill_gift_operator_green_box.py`. Manually captured templates still use that script (green border + upper-right mask); Win32 and ADB each have their own set of images and must be processed separately.
-
-On ADB, both the specific-operator node `GiftOperatorSelectSpecifiedOp` and the gift-receiving node `GiftOperatorSelectGiftOp` search the list within `[520, 130, 690, 390]`, covering the first row and both edges. Avatars retain the fixed generation parameters; enlarging the ROI does not require recropping templates.
+On ADB, both the specific-operator node `GiftOperatorSelectSpecifiedOp` and the gift-receiving node `GiftOperatorSelectGiftOp` search the list within `[520, 130, 690, 390]`, covering the first row and both edges. Avatars are identified by `CharacterRecognition`.
 
 If the target operator is not found on the current screen, the list scrolls up to 4 times, returning to contact-screen recognition and another search after each swipe. If still not found, it falls into "no selectable operator", which can serve as a round-end condition when "Accept all gifts" is enabled.
 
@@ -171,4 +173,4 @@ Two other similar retries handle click offsets caused by the operator walking ov
 ### Differences in Default Mode Operator Selection (Compared to Receive)
 
 The "Any" route doesn't rely on avatars, but instead: switches to trust ascending order → from top to bottom, finds **unselected** rows, and clicks three consecutively.  
-The "Specific Operator" route is similar to receive mode's second step, directly matching in the list using the avatar template, but without needing to first find the gift icon.
+The "Specific Operator" route is similar to receive mode's second step, directly matching in the list using `CharacterRecognition`, but without needing to first find the gift icon.

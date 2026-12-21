@@ -127,10 +127,10 @@ type MatchResult struct {
 	Levels [3]int
 
 	// Extension rule detail — only populated for the corresponding Kind.
-	ExtLevelSum int // MatchFuturePromising: sum of three slot levels
-	ExtMinTotal int // MatchFuturePromising: required minimum
-	ExtSlot3Lv  int // MatchSlot3Level3Practical: matched slot-3 level
-	ExtMinLevel int // MatchSlot3Level3Practical: required minimum
+	ExtEquivTotal int // MatchFuturePromising: equivalent total level (see equivalentTotal)
+	ExtMinTotal   int // MatchFuturePromising: required minimum
+	ExtSlot3Lv    int // MatchSlot3Level3Practical: matched slot-3 level
+	ExtMinLevel   int // MatchSlot3Level3Practical: required minimum
 
 	// Unresolved lists the OCR texts that are not affix names (MatchUnresolved only).
 	Unresolved []string

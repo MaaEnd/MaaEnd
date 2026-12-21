@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"image"
 	"regexp"
-	"strconv"
 	"strings"
 
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
@@ -17,10 +16,7 @@ const (
 	defaultSlidingNodeName            = "AutoStockStapleBetterSliding"
 )
 
-var (
-	validatorExpressionPattern = regexp.MustCompile(`\{([^{}]+)\}`)
-	firstIntegerPattern        = regexp.MustCompile(`-?\d+`)
-)
+var validatorExpressionPattern = regexp.MustCompile(`^([0-9]{1,18})\s*(>=?)\s*\{([A-Za-z0-9_]+)\}$`)
 
 var _ maa.CustomActionRunner = &QuantityControlAction{}
 
@@ -40,119 +36,97 @@ type quantityValidatorNode struct {
 	} `json:"recognition"`
 }
 
-// QuantityControlAction calculates the purchase quantity for an AutoStockStaple item
-// from its validator expression and overrides BetterSliding attach.TargetQuantity via pipeline.
-// Sliding itself is executed by the sibling CheckSliding / BetterSliding branch after Buy.
+// QuantityControlAction 在购买弹窗中计算持有缺口和保留调度券后可买的数量，预算不足一件时允许最后一件穿越保留额。
 type QuantityControlAction struct{}
 
+// Run 为当前商品更新滑条、支付复核及取消分支。读数失败也必须覆盖上一笔计划。
 func (a *QuantityControlAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
-	if ctx == nil {
-		log.Error().Str("component", autoStockStapleQuantityActionName).Msg("context is nil")
-		return false
-	}
-	if arg == nil {
-		log.Error().Str("component", autoStockStapleQuantityActionName).Msg("custom action arg is nil")
+	if ctx == nil || arg == nil || !strings.HasPrefix(arg.CurrentTaskName, "AutoStockStapleQuantityControl") || !strings.HasSuffix(arg.CurrentTaskName, "Buy") {
 		return false
 	}
 
 	param, err := parseQuantityControlActionParam(arg.CustomActionParam)
 	if err != nil {
-		log.Error().
-			Err(err).
-			Str("component", autoStockStapleQuantityActionName).
-			Str("custom_action_param", arg.CustomActionParam).
-			Msg("failed to parse custom action param")
+		log.Error().Err(err).Str("component", autoStockStapleQuantityActionName).Msg("invalid action parameters")
 		return false
 	}
-
-	validatorNode := param.ValidatorNode
-	if validatorNode == "" {
-		validatorNode = buildValidatorNodeName(param.ItemName)
+	if param.SlidingNode == "" {
+		param.SlidingNode = defaultSlidingNodeName
+	}
+	if param.ValidatorNode == "" {
+		param.ValidatorNode = buildValidatorNodeName(param.ItemName)
 	}
 
-	threshold, countNode, expression, err := resolveValidatorSpec(ctx, validatorNode)
+	plan, err := planPurchase(ctx, param.ValidatorNode)
 	if err != nil {
-		log.Error().
-			Err(err).
-			Str("component", autoStockStapleQuantityActionName).
-			Str("item_name", param.ItemName).
-			Str("validator_node", validatorNode).
-			Msg("failed to resolve validator spec")
+		log.Warn().Err(err).Str("component", autoStockStapleQuantityActionName).Str("item_name", param.ItemName).Msg("cancel purchase: cannot verify budget")
+		plan = purchasePlan{}
+	}
+	if err := ctx.OverridePipeline(buildQuantityControlOverride(arg.CurrentTaskName, param.SlidingNode, plan)); err != nil {
+		log.Error().Err(err).Str("component", autoStockStapleQuantityActionName).Msg("cannot set purchase plan")
 		return false
 	}
-
-	img, err := captureCurrentImage(ctx)
-	if err != nil {
-		log.Error().
-			Err(err).
-			Str("component", autoStockStapleQuantityActionName).
-			Msg("failed to capture current image")
-		return false
-	}
-
-	currentCount, err := runCountRecognition(ctx, img, countNode)
-	if err != nil {
-		log.Error().
-			Err(err).
-			Str("component", autoStockStapleQuantityActionName).
-			Str("item_name", param.ItemName).
-			Str("count_node", countNode).
-			Msg("failed to read current item count")
-		return false
-	}
-
-	target := threshold - currentCount
-	if target <= 0 {
-		log.Info().
-			Str("component", autoStockStapleQuantityActionName).
-			Str("item_name", param.ItemName).
-			Str("validator_node", validatorNode).
-			Str("expression", expression).
-			Int("threshold", threshold).
-			Int("current_count", currentCount).
-			Int("target", target).
-			Msg("computed target is non-positive, skip BetterSliding")
-		return true
-	}
-
-	slidingNode := param.SlidingNode
-	if slidingNode == "" {
-		slidingNode = defaultSlidingNodeName
-	}
-
-	if err := ctx.OverridePipeline(buildQuantityControlOverride(slidingNode, target)); err != nil {
-		log.Error().
-			Err(err).
-			Str("component", autoStockStapleQuantityActionName).
-			Str("item_name", param.ItemName).
-			Str("sliding_node", slidingNode).
-			Int("target", target).
-			Msg("failed to override BetterSliding pipeline")
-		return false
-	}
-
-	log.Info().
-		Str("component", autoStockStapleQuantityActionName).
-		Str("item_name", param.ItemName).
-		Str("validator_node", validatorNode).
-		Str("count_node", countNode).
-		Str("sliding_node", slidingNode).
-		Str("expression", expression).
-		Int("threshold", threshold).
-		Int("current_count", currentCount).
-		Int("target", target).
-		Msg("BetterSliding target resolved")
-
+	log.Info().Str("component", autoStockStapleQuantityActionName).Str("item_name", param.ItemName).
+		Int64("balance", plan.Balance).Int64("reserve", plan.Reserve).Int64("price", plan.Price).
+		Int64("current_count", plan.Owned).Int64("target", plan.Target).
+		Bool("allow_reserve_overshoot", plan.AllowReserveOvershoot).
+		Int64("expected_balance_after", plan.Balance-plan.Price*plan.Target).Msg("purchase plan resolved")
 	return true
 }
 
-func buildQuantityControlOverride(slidingNode string, target int) map[string]any {
+func planPurchase(ctx *maa.Context, validator string) (purchasePlan, error) {
+	limit, countNode, err := resolveValidatorSpec(ctx, validator)
+	if err != nil {
+		return purchasePlan{}, err
+	}
+	if countNode != ownedNode || !strings.HasSuffix(validator, "Validate") {
+		return purchasePlan{}, fmt.Errorf("unexpected stock validator %q: %s", validator, countNode)
+	}
+	region, reserve, err := resolveReserve(ctx)
+	if err != nil {
+		return purchasePlan{}, err
+	}
+
+	tasker := ctx.GetTasker()
+	if tasker == nil {
+		return purchasePlan{}, fmt.Errorf("tasker is nil")
+	}
+	ctrl := tasker.GetController()
+	if ctrl == nil {
+		return purchasePlan{}, fmt.Errorf("controller is nil")
+	}
+	img, err := captureCurrentImage(ctrl)
+	if err != nil {
+		return purchasePlan{}, err
+	}
+
+	goods := strings.TrimSuffix(validator, "Validate")
+	q, err := readQuote(ctx, img, goods)
+	if err != nil {
+		return purchasePlan{}, err
+	}
+	target, allowReserveOvershoot := q.target(limit, reserve)
+	return purchasePlan{
+		Goods: goods, Region: region, Reserve: reserve, Balance: q.Balance, Price: q.Price, Owned: q.Owned,
+		Target: target, AllowReserveOvershoot: allowReserveOvershoot,
+	}, nil
+}
+
+func buildQuantityControlOverride(buy, slidingNode string, plan purchasePlan) map[string]any {
+	next := []string{"AutoStockStapleCheckSliding", slidingNode}
+	if plan.Target <= 0 {
+		next = []string{"AutoStockStapleCancelBuy"}
+	}
 	return map[string]any{
+		buy: map[string]any{"next": next},
+		"AutoStockStapleCancelBuy": map[string]any{"next": []string{
+			"[JumpBack]" + strings.TrimSuffix(buy, "Buy") + "RemoveFilter",
+			"AutoStockStapleQuantityControlCloseBuyWindow",
+		}},
+		paymentCheckNode: map[string]any{"attach": map[string]any{"Plan": plan}},
 		slidingNode: map[string]any{
-			"enabled": target > 0,
-			"attach": map[string]any{
-				"TargetQuantity": target,
-			},
+			"enabled": plan.Target > 0,
+			"attach":  map[string]any{"TargetQuantity": plan.Target},
 		},
 	}
 }
@@ -197,157 +171,62 @@ func buildValidatorNodeName(itemName string) string {
 	return builder.String()
 }
 
-func resolveValidatorSpec(ctx *maa.Context, validatorNode string) (threshold int, countNode string, expression string, err error) {
-	if validatorNode == "" {
-		return 0, "", "", fmt.Errorf("validator node is empty")
-	}
+type validatorContext interface {
+	GetNodeJSON(string) (string, error)
+	GetAnchor(string) (string, error)
+}
 
+func resolveReserve(ctx validatorContext) (string, int64, error) {
+	region, err := ctx.GetAnchor("AutoStockStapleReserve")
+	if err != nil {
+		return "", 0, err
+	}
+	if region != "AutoStockTargetCompareValleyIV" && region != "AutoStockTargetCompareWuling" {
+		return "", 0, fmt.Errorf("unexpected reserve anchor %q", region)
+	}
+	reserve, node, err := resolveValidatorSpec(ctx, region)
+	if err != nil {
+		return "", 0, err
+	}
+	if node != "AutoStockCurrentStockBill" || reserve < 240000 || reserve > 999999999 {
+		return "", 0, fmt.Errorf("invalid reserve for %s: %d > {%s}", region, reserve, node)
+	}
+	return region, reserve, nil
+}
+
+func resolveValidatorSpec(ctx validatorContext, validatorNode string) (int64, string, error) {
 	raw, err := ctx.GetNodeJSON(validatorNode)
 	if err != nil {
-		return 0, "", "", fmt.Errorf("get node json: %w", err)
+		return 0, "", err
 	}
-	if strings.TrimSpace(raw) == "" {
-		return 0, "", "", fmt.Errorf("node json is empty")
-	}
-
 	var node quantityValidatorNode
 	if err := json.Unmarshal([]byte(raw), &node); err != nil {
-		return 0, "", "", fmt.Errorf("unmarshal node json: %w", err)
+		return 0, "", err
 	}
-
-	expression = strings.TrimSpace(node.Recognition.Param.CustomRecognitionParam.Expression)
-	if expression == "" {
-		return 0, "", "", fmt.Errorf("validator expression is empty")
-	}
-
-	threshold, countNode, err = parseValidatorExpression(expression)
-	if err != nil {
-		return 0, "", "", err
-	}
-
-	return threshold, countNode, expression, nil
+	return parseValidatorExpression(node.Recognition.Param.CustomRecognitionParam.Expression)
 }
 
-func parseValidatorExpression(expression string) (int, string, error) {
-	intToken := firstIntegerPattern.FindString(expression)
-	if intToken == "" {
-		return 0, "", fmt.Errorf("expression %q does not contain integer threshold", expression)
+func parseValidatorExpression(expression string) (int64, string, error) {
+	matches := validatorExpressionPattern.FindStringSubmatch(strings.TrimSpace(expression))
+	if len(matches) != 4 || (matches[2] == ">=" && matches[3] != "AutoStockCurrentStockBill") {
+		return 0, "", fmt.Errorf("invalid threshold expression %q", expression)
 	}
-
-	threshold, err := strconv.Atoi(intToken)
-	if err != nil {
-		return 0, "", fmt.Errorf("parse threshold: %w", err)
-	}
-
-	matches := validatorExpressionPattern.FindStringSubmatch(expression)
-	if len(matches) != 2 {
-		return 0, "", fmt.Errorf("expression %q does not contain exactly one node placeholder", expression)
-	}
-
-	countNode := strings.TrimSpace(matches[1])
-	if countNode == "" {
-		return 0, "", fmt.Errorf("expression %q contains empty node placeholder", expression)
-	}
-
-	return threshold, countNode, nil
+	threshold, err := parseNumber(matches[1], 18)
+	return threshold, matches[3], err
 }
 
-func runCountRecognition(ctx *maa.Context, img image.Image, nodeName string) (int, error) {
-	detail, err := ctx.RunRecognition(nodeName, img)
-	if err != nil {
-		return 0, err
-	}
-	if detail == nil {
-		return 0, fmt.Errorf("recognition detail is empty")
-	}
-
-	text, ok := findFirstOCRText(detail)
-	if !ok {
-		return 0, fmt.Errorf("recognition does not contain OCR result")
-	}
-
-	match := firstIntegerPattern.FindString(text)
-	if match == "" {
-		return 0, fmt.Errorf("ocr text %q does not contain integer", text)
-	}
-
-	value, err := strconv.Atoi(match)
-	if err != nil {
-		return 0, err
-	}
-	return value, nil
+type screenController interface {
+	PostScreencap() (*maa.Job, error)
+	CacheImage() (image.Image, error)
 }
 
-func findFirstOCRText(detail *maa.RecognitionDetail) (string, bool) {
-	if detail == nil {
-		return "", false
+func captureCurrentImage(controller screenController) (image.Image, error) {
+	job, err := controller.PostScreencap()
+	if err != nil {
+		return nil, err
 	}
-
-	// Prefer standard results buckets (Best -> Filtered -> All),
-	// consistent with common custom recognition consumers.
-	ocrTextFromResults := func(results *maa.RecognitionResults) (string, bool) {
-		if results == nil {
-			return "", false
-		}
-		for _, bucket := range [][]*maa.RecognitionResult{
-			{results.Best},
-			results.Filtered,
-			results.All,
-		} {
-			for _, r := range bucket {
-				if r == nil {
-					continue
-				}
-				ocr, ok := r.AsOCR()
-				if !ok || ocr == nil {
-					continue
-				}
-				if ocr.Text != "" {
-					return ocr.Text, true
-				}
-			}
-		}
-		return "", false
-	}
-
-	// Non-combined recognition (direct OCR etc.).
-	if text, ok := ocrTextFromResults(detail.Results); ok {
-		return text, true
-	}
-
-	// Combined recognition (And/Or): Results is nil by design, use CombinedResult.
-	// Use the final box (already determined by box_index in pipeline) to select the child.
-	if len(detail.CombinedResult) == 0 {
-		return "", false
-	}
-
-	for _, child := range detail.CombinedResult {
-		if child == nil {
-			continue
-		}
-		if child.Box == detail.Box {
-			if text, ok := ocrTextFromResults(child.Results); ok {
-				return text, true
-			}
-		}
-	}
-
-	return "", false
-}
-
-func captureCurrentImage(ctx *maa.Context) (image.Image, error) {
-	tasker := ctx.GetTasker()
-	if tasker == nil {
-		return nil, fmt.Errorf("tasker is nil")
-	}
-
-	controller := tasker.GetController()
-	if controller == nil {
-		return nil, fmt.Errorf("controller is nil")
-	}
-
-	if job, err := controller.PostScreencap(); err == nil {
-		job.Wait()
+	if job == nil || !job.Wait().Success() {
+		return nil, fmt.Errorf("screencap failed")
 	}
 	img, err := controller.CacheImage()
 	if err != nil {
@@ -356,6 +235,5 @@ func captureCurrentImage(ctx *maa.Context) (image.Image, error) {
 	if img == nil {
 		return nil, fmt.Errorf("cached image is nil")
 	}
-
 	return img, nil
 }

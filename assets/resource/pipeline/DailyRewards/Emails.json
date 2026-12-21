@@ -51,94 +51,17 @@
     "DailyEmailStart": {
         "desc": "邮件奖励流程入口",
         "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterMenuEmail"
+            ]
+        },
         "post_delay": 0,
-        "next": [
-            "DailyEmailWorldEnterMenuEmail",
-            "[JumpBack]SceneAnyEnterWorld"
-        ]
-    },
-    "DailyEmailWorldEnterMenuEmail": {
-        "desc": "从大世界进入邮箱界面",
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "roi": [
-                    -200,
-                    0,
-                    200,
-                    200
-                ],
-                "template": [
-                    "SceneManager/WorldMenu.png"
-                ],
-                "green_mask": true
-            }
-        },
-        "pre_delay": 0,
-        "post_delay": 0,
-        "next": [
-            "DailyEmailHasUnreadMessage",
-            "DailyEmailNoUnreadMessage"
-        ]
-    },
-    "DailyEmailHasUnreadMessage": {
-        "desc": "大世界有未读邮件,尝试打开邮件",
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "roi": [
-                    0,
-                    0,
-                    400,
-                    80
-                ],
-                "template": [
-                    "CheckEmail/email.png",
-                    "CheckEmail/email2.png"
-                ]
-            }
-        },
-        "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "RepeatUntilFoundAction",
-                "custom_action_param": {
-                    "custom_action": "AutoAltClickAction",
-                    "wait_nodes": [
-                        "DailyEmailAlreadyInEmail"
-                    ],
-                    "interval_ms": 6000
-                }
-            }
-        },
-        "post_wait_freezes": 400,
         "next": [
             "DailyEmailAlreadyInEmail"
-        ],
-        "focus": {
-            "Node.Action.Succeeded": "尝试打开邮件"
-        }
-    },
-    "DailyEmailNoUnreadMessage": {
-        "desc": "大世界没有未读邮件，不进行操作",
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "roi": [
-                    0,
-                    0,
-                    400,
-                    80
-                ],
-                "template": [
-                    "CheckEmail/email.png"
-                ]
-            }
-        },
-        "inverse": true,
-        "focus": {
-            "Node.Recognition.Succeeded": "没有未读邮件"
-        }
+        ]
     },
     "DailyEmailConfirmEmail": {
         "recognition": {

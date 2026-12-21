@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <chrono>
 #include <cstddef>
 #include <deque>
@@ -63,6 +64,8 @@ void ResetStallCounters(FlowState* flow);
 struct JumpPadState
 {
     NaviPosition pad {};
+    // 规划器选的跳台实体 uid, 作者写的跳台为 0
+    uint32_t pad_uid = 0;
     std::chrono::steady_clock::time_point started {};
     std::chrono::steady_clock::time_point jumped_at {};
     std::chrono::steady_clock::time_point launched_at {};
@@ -72,6 +75,19 @@ struct JumpPadState
     int nudges = 0;
     bool launched = false;
 };
+
+struct MoveJumpState
+{
+    std::optional<MoveJumpInfo> fired;
+    std::chrono::steady_clock::time_point fired_at {};
+    bool landing_checked = false;
+};
+
+void FireMoveJump(MoveJumpState* jump, const MoveJumpInfo& info, TimePoint fired_at);
+
+void MarkMoveJumpLanded(MoveJumpState* jump);
+
+void ClearMoveJump(MoveJumpState* jump);
 
 struct TransferWaitState
 {
@@ -112,12 +128,81 @@ struct RopeRideState
 
 void BeginRopeRide(RopeRideState* rope, int64_t ride_ms, TimePoint started);
 
+enum class BoatStage
+{
+    Idle,
+    SettleAtDock,
+    CallAtDock,
+    SmallTriggerNudge,
+    WalkToApron,
+    BoardToAnchor,
+    DepartClick,
+    Cruise,
+    DisembarkDeck,
+    DisembarkShore,
+};
+
+struct BoatStall
+{
+    std::optional<std::array<double, 2>> pos;
+    TimePoint moved_at {};
+};
+
+struct BoatRideState
+{
+    BoatStage stage = BoatStage::Idle;
+    BoatRideInfo ride {};
+    TimePoint stage_started {};
+    int stage_attempts = 0;
+    int empty_call_reads = 0;
+    bool depart_clicked = false;
+    BoatStall stall {};
+    TimePoint cruise_started {};
+    std::optional<std::array<double, 2>> cruise_last_pos;
+    int cruise_still_reads = 0;
+    bool small_trigger_nudged = false;
+    bool fell_retried = false;
+};
+
+enum class LifterStage
+{
+    Idle,
+    SettleAtButton,
+    CallAtButton,
+    WalkToDoor,
+    WaitPlatform,
+    BoardToAnchor,
+    CheckPlatform,
+    ReturnToButton,
+    RideClick,
+    Ride,
+    Disembark,
+};
+
+struct LifterRideState
+{
+    LifterStage stage = LifterStage::Idle;
+    LifterRideInfo ride {};
+    TimePoint stage_started {};
+    int stage_attempts = 0;
+    int empty_call_reads = 0;
+    size_t door_index = 0;
+    std::string to_floor_override;
+    std::string from_floor_override;
+    TimePoint called_at {};
+    bool returned_to_button = false;
+    bool ride_clicked = false;
+    TimePoint ride_started {};
+};
+
 struct SemanticState
 {
     JumpPadState jump_pad;
     TransferWaitState transfer;
     PortalTransitState portal;
     RopeRideState rope;
+    BoatRideState boat;
+    LifterRideState lifter;
     // 这次上索由行进预筛叫停, 认不出提示时只说明预筛看错了
     bool zipline_prompt_probe = false;
 };
@@ -298,15 +383,18 @@ void FollowMountTower(ZiplineApproachState* approach, const ZiplineNodeRef& moun
 
 void CountZiplineApproachReplan(ZiplineApproachState* approach);
 
-// 到点认空过一次的交互点, 身份记 canonical 下标
-struct InteractApproachState
+// 提示点到点认空过一次、或路上已采到过东西, 身份都记 canonical 下标
+struct PromptApproachState
 {
     std::optional<size_t> prompt_missed_node;
     // 收紧的判定圈从认空这一刻起算
     std::chrono::steady_clock::time_point missed_at {};
+    std::vector<size_t> collected_nodes;
 };
 
-bool PromptMissedAt(const InteractApproachState& approach, const std::optional<size_t>& node);
+bool PromptMissedAt(const PromptApproachState& approach, const std::optional<size_t>& node);
+bool CollectedAt(const PromptApproachState& approach, const std::optional<size_t>& node);
+void NoteCollectedAt(PromptApproachState* approach, size_t node);
 
 struct PromptRepeatState
 {
@@ -340,6 +428,7 @@ struct NavigationRuntimeState
     LateralBypassState bypass;
     SteeringRateState steering_rate;
     OffRouteWedgeState offroute;
+    MoveJumpState move_jump;
     // 不进任何 reset, 只在走出盘或换区时自清, 或由 BeginNavigation 清
     DwellWatchdogState dwell;
     // 推进点位或重开导航就清
@@ -348,7 +437,7 @@ struct NavigationRuntimeState
     TriggerState trigger;
     // 不进任何 reset, 换了上索点按身份自清, 或由 BeginNavigation 清
     ZiplineApproachState zipline_approach;
-    InteractApproachState interact_approach;
+    PromptApproachState prompt_approach;
     PromptRepeatState prompt_repeat;
     ZiplineRecoveryState zipline_recovery;
     // 账本跨越丢链和重规划, 只由 BeginNavigation 清

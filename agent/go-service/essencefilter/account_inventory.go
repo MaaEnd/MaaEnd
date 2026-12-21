@@ -256,7 +256,7 @@ func currentInventoryUID(ctx *maa.Context, ctrl *maa.Controller) string {
 	if ctrl == nil {
 		return ""
 	}
-	uid, err := captureuid.Capture(ctx, ctrl, false, true, true, captureuid.OutputTypeHashed)
+	uid, err := captureuid.Capture(ctx, ctrl, false, true, true, captureuid.OutputTypeMasked)
 	if err != nil || uid == "unknown" {
 		return ""
 	}
@@ -297,7 +297,7 @@ func (a *inventoryAccount) observedUID(ctx *maa.Context, ctrl *maa.Controller) s
 	if a.id == "" {
 		return ""
 	}
-	uid, err := captureuid.Observe(ctx, ctrl, captureuid.OutputTypeHashed)
+	uid, err := captureuid.Observe(ctx, ctrl, captureuid.OutputTypeMasked)
 	if err != nil {
 		return ""
 	}

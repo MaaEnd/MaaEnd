@@ -133,20 +133,7 @@
                 }
             ],
             "default_case": [
-                "VFTheHub",
-                "VFOriginiumSciencePark",
-                "VFOriginLodespring",
-                "VFPowerPlateau",
-                "WLWulingCity",
-                "WLQingboStockade",
-                "WLMarkerStone",
-                "WLTestArea",
-                "WLSwordVaultDale",
-                "WLYinglungPass",
-                "WLNorthWulingExclusionZone",
-                "WLSnowyForest",
-                "WLSisPainting",
-                "WLOldDam"
+                "VFTheHub"
             ]
         }
     }

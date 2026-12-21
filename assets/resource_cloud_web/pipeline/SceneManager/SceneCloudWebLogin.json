@@ -5,6 +5,7 @@
         "recognition": "Or",
         "any_of": [
             "__ScenePrivateCloudWebLoginRequired",
+            "__ScenePrivateCloudWebRetry",
             "__ScenePrivateCloudWebQueue",
             "__ScenePrivateCloudWebStarting",
             "__ScenePrivateCloudWebStartGame"
@@ -12,10 +13,46 @@
         "next": [
             "__ScenePrivateCloudWebEnterGameSuccess",
             "__ScenePrivateCloudWebLoginRequired",
+            // 长时间未操作被云端结束、或刚关外壳马上重开时弹的提示框，点「知道了」回官网页；排在「开始游戏」前面先处理
+            "[JumpBack]__ScenePrivateCloudWebRetry",
             "[JumpBack]__ScenePrivateCloudWebQueue",
             "[JumpBack]__ScenePrivateCloudWebStarting",
             "[JumpBack]__ScenePrivateCloudWebStartGame"
         ]
+    },
+    "__ScenePrivateCloudWebRetry": {
+        "desc": "云端提示框，点知道了回官网页",
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [
+                    410,
+                    227,
+                    459,
+                    262
+                ],
+                "expected": [
+                    "您上次游戏的数据正在火速处理中",
+                    "由于您长时间未操作"
+                ]
+            },
+            {
+                "recognition": "OCR",
+                "roi": [
+                    410,
+                    227,
+                    459,
+                    262
+                ],
+                "expected": [
+                    "知道了"
+                ]
+            }
+        ],
+        "box_index": 1,
+        "action": "Click",
+        "post_wait_freezes": 500
     },
     "__ScenePrivateCloudWebEnterGameSuccess": {
         "desc": "串流已出现游戏画面",
@@ -71,15 +108,16 @@
             480,
             320
         ],
+        // 完整原文：「游戏启动中，请耐心等待」；OCR 常在逗号处断成「游戏启动中，」「请耐心等待」两段，整句对不上，只写前半句
         "expected": [
             "正在检测网络环境",
-            "游戏启动中，请耐心等待",
+            "游戏启动中",
             "游戏正在重连中",
             "游戏已重连"
         ]
     },
     "__ScenePrivateCloudWebStartGame": {
-        "desc": "点击官网页开始游戏",
+        "desc": "官网页出现开始游戏，等按钮不变后再确认",
         "recognition": "OCR",
         "roi": [
             780,
@@ -90,6 +128,24 @@
         "expected": [
             "开始游戏"
         ],
+        // 启动途中加载层之间会露出一下原样的官网页，这时点开始游戏会让云端重新开一局，连点几次就被踢（「您已在其他设备登录云游戏」）；
+        // 加载层盖上时按钮变暗变糊，等待重新计时，按钮连续 3 秒不变才算真停在官网页
+        "post_wait_freezes": 3000,
+        "next": [
+            "__ScenePrivateCloudWebStartGameClick",
+            "__ScenePrivateCloudWebStartGameChanged"
+        ]
+    },
+    "__ScenePrivateCloudWebStartGameClick": {
+        "desc": "按钮不变后仍是开始游戏，点击",
+        "recognition": "And",
+        "all_of": [
+            "__ScenePrivateCloudWebStartGame"
+        ],
         "action": "Click"
+    },
+    "__ScenePrivateCloudWebStartGameChanged": {
+        "desc": "等待期间画面变了（加载层、排队或游戏画面），回去接着认",
+        "recognition": "DirectHit"
     }
 }

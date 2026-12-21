@@ -1,20 +1,4 @@
 {
-    "ItemTransferRepoTopReached": {
-        "roi": [
-            732,
-            216,
-            5,
-            262
-        ]
-    },
-    "ItemTransferRepoBottomReached": {
-        "roi": [
-            732,
-            216,
-            5,
-            262
-        ]
-    },
     "ItemTransferBagTopReached": {
         "roi": [
             1240,
@@ -43,7 +27,8 @@
                     640,
                     260
                 ],
-                "end_hold": 200,
+                // 抬手前按住 600ms，让抬手速度为 0，避免松手后列表靠惯性继续滑过头
+                "end_hold": 600,
                 "duration": 400
             }
         }
@@ -60,7 +45,7 @@
                     640,
                     480
                 ],
-                "end_hold": 200,
+                "end_hold": 600,
                 "duration": 400
             }
         }
@@ -75,9 +60,9 @@
                 ],
                 "end": [
                     1000,
-                    260
-                ],
-                "end_hold": 200,
+                    330
+                ], // 丢弃模式下背包第四行会被挡住一半，背包查找只识别前三行，每页最多滑两行才不会漏行
+                "end_hold": 600,
                 "duration": 400
             }
         }
@@ -94,7 +79,7 @@
                     1000,
                     480
                 ],
-                "end_hold": 200,
+                "end_hold": 600,
                 "duration": 400
             }
         }
@@ -111,9 +96,17 @@
                     1000,
                     260
                 ],
-                "end_hold": 200,
+                "end_hold": 600,
                 "duration": 400
             }
+        },
+        "post_wait_freezes": {
+            "target": [
+                780,
+                160,
+                470,
+                370
+            ]
         }
     },
     "ItemTransferScrollUpwardBagReturn": {
@@ -128,9 +121,284 @@
                     1000,
                     480
                 ],
-                "end_hold": 200,
+                "end_hold": 600,
                 "duration": 400
             }
+        },
+        "post_wait_freezes": {
+            "target": [
+                780,
+                160,
+                470,
+                370
+            ]
+        }
+    },
+    "__ItemTransferTransferForwardToBagTouchDown": {
+        "desc": "ADB 长按仓库物品",
+        "pre_delay": 0,
+        "action": "TouchDown",
+        "target": "ItemTransferFindForwardItemInRepo",
+        "target_offset": [
+            26,
+            25,
+            -52,
+            -50
+        ],
+        "contact": 0,
+        "pressure": 1,
+        "auto_up": true,
+        "post_delay": 1100
+    },
+    "__ItemTransferTransferReturnToBagTouchDown": {
+        "desc": "ADB 长按仓库物品",
+        "pre_delay": 0,
+        "action": "TouchDown",
+        "target": "ItemTransferFindReturnItemInRepo",
+        "target_offset": [
+            26,
+            25,
+            -52,
+            -50
+        ],
+        "contact": 0,
+        "pressure": 1,
+        "auto_up": true,
+        "post_delay": 1100
+    },
+    "__ItemTransferTransferRepoToBagMenuDown": {
+        "desc": "ADB 按住右侧“批量转移同类物品”",
+        "pre_delay": 0,
+        "action": "TouchDown",
+        "target": [
+            1086,
+            369
+        ],
+        "contact": 1,
+        "pressure": 1,
+        "auto_up": true,
+        "post_delay": 1000
+    },
+    "__ItemTransferTransferRepoToBagMenuUp": {
+        "desc": "ADB 抬起右侧“批量转移同类物品”",
+        "pre_delay": 0,
+        "action": "TouchUp",
+        "contact": 1,
+        "post_delay": 500
+    },
+    "__ItemTransferTransferRepoToBagTouchUp": {
+        "desc": "ADB 松开仓库物品并等待画面稳定",
+        "pre_delay": 0,
+        "action": "TouchUp",
+        "contact": 0,
+        "post_wait_freezes": {
+            "time": 400,
+            "target": [
+                30,
+                160,
+                710,
+                370
+            ],
+            "timeout": 3000
+        },
+        "post_delay": 0
+    },
+    "__ItemTransferTransferForwardToRepoTouchDown": {
+        "desc": "ADB 长按背包物品",
+        "pre_delay": 0,
+        "action": "TouchDown",
+        "target": "ItemTransferFindForwardItemInBag",
+        "target_offset": [
+            26,
+            25,
+            -52,
+            -50
+        ],
+        "contact": 0,
+        "pressure": 1,
+        "auto_up": true,
+        "post_delay": 1100
+    },
+    "__ItemTransferTransferForwardToRepoMenuDown": {
+        "desc": "ADB 按住左侧“批量转移同类物品”",
+        "pre_delay": 0,
+        "action": "TouchDown",
+        "target": [
+            188,
+            369
+        ],
+        "contact": 1,
+        "pressure": 1,
+        "auto_up": true,
+        "post_delay": 1000
+    },
+    "__ItemTransferTransferForwardToRepoMenuUp": {
+        "desc": "ADB 抬起左侧“批量转移同类物品”",
+        "pre_delay": 0,
+        "action": "TouchUp",
+        "contact": 1,
+        "post_delay": 500
+    },
+    "__ItemTransferTransferForwardToRepoTouchUp": {
+        "desc": "ADB 松开背包物品并等待画面稳定",
+        "pre_delay": 0,
+        "action": "TouchUp",
+        "contact": 0,
+        "post_wait_freezes": {
+            "time": 400,
+            "target": [
+                780,
+                160,
+                470,
+                370
+            ],
+            "timeout": 3000
+        },
+        "post_delay": 0
+    },
+    "__ItemTransferTransferReturnToRepoTouchDown": {
+        "desc": "ADB 长按背包物品",
+        "pre_delay": 0,
+        "action": "TouchDown",
+        "target": "ItemTransferFindReturnItemInBag",
+        "target_offset": [
+            26,
+            25,
+            -52,
+            -50
+        ],
+        "contact": 0,
+        "pressure": 1,
+        "auto_up": true,
+        "post_delay": 1100
+    },
+    "__ItemTransferTransferReturnToRepoMenuDown": {
+        "desc": "ADB 按住左侧“批量转移同类物品”",
+        "pre_delay": 0,
+        "action": "TouchDown",
+        "target": [
+            188,
+            369
+        ],
+        "contact": 1,
+        "pressure": 1,
+        "auto_up": true,
+        "post_delay": 1000
+    },
+    "__ItemTransferTransferReturnToRepoMenuUp": {
+        "desc": "ADB 抬起左侧“批量转移同类物品”",
+        "pre_delay": 0,
+        "action": "TouchUp",
+        "contact": 1,
+        "post_delay": 500
+    },
+    "__ItemTransferTransferReturnToRepoTouchUp": {
+        "desc": "ADB 松开背包物品并等待画面稳定",
+        "pre_delay": 0,
+        "action": "TouchUp",
+        "contact": 0,
+        "post_wait_freezes": {
+            "time": 400,
+            "target": [
+                780,
+                160,
+                470,
+                370
+            ],
+            "timeout": 3000
+        },
+        "post_delay": 0
+    },
+    "__ItemTransferForwardResidualRetryDown": {
+        "desc": "ADB 长按背包残留物品",
+        "pre_delay": 0,
+        "action": "TouchDown",
+        "target": "ItemTransferFindForwardItemInBag",
+        "target_offset": [
+            26,
+            25,
+            -52,
+            -50
+        ],
+        "contact": 0,
+        "pressure": 1,
+        "auto_up": true,
+        "post_delay": 1100
+    },
+    "__ItemTransferReturnResidualRetryDown": {
+        "desc": "ADB 长按背包残留物品",
+        "pre_delay": 0,
+        "action": "TouchDown",
+        "target": "ItemTransferFindReturnItemInBag",
+        "target_offset": [
+            26,
+            25,
+            -52,
+            -50
+        ],
+        "contact": 0,
+        "pressure": 1,
+        "auto_up": true,
+        "post_delay": 1100
+    },
+    "__ItemTransferResidualRetryTopMenuDown": {
+        "desc": "ADB 按住左侧“转移到仓库”",
+        "pre_delay": 0,
+        "action": "TouchDown",
+        "target": [
+            188,
+            216
+        ],
+        "contact": 1,
+        "pressure": 1,
+        "auto_up": true,
+        "post_delay": 1000
+    },
+    "__ItemTransferResidualRetryTopMenuUp": {
+        "desc": "ADB 抬起左侧“转移到仓库”",
+        "pre_delay": 0,
+        "action": "TouchUp",
+        "contact": 1,
+        "post_delay": 500
+    },
+    "__ItemTransferResidualRetryTopTouchUp": {
+        "desc": "ADB 松开背包残留物品并等待画面稳定",
+        "pre_delay": 0,
+        "action": "TouchUp",
+        "contact": 0,
+        "post_wait_freezes": {
+            "time": 400,
+            "target": [
+                780,
+                160,
+                470,
+                370
+            ],
+            "timeout": 3000
+        },
+        "post_delay": 0
+    },
+    "ItemTransferClickConfirmDestination": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "YellowConfirmButtonType1"
+                ]
+            }
+        }
+    },
+    "ItemTransferClickEscDestination": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "CloseButtonType1"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
         }
     }
 }

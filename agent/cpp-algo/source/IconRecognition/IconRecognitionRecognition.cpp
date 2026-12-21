@@ -88,18 +88,6 @@ std::string ReadString(const json::object& object, const char* key, std::string 
     return object.at(key).as_string();
 }
 
-std::optional<ResultOrder> ReadResultOrder(const json::object& object)
-{
-    const std::string order = ReadString(object, "order_by", "score");
-    if (order == "score") {
-        return ResultOrder::Score;
-    }
-    if (order == "natural") {
-        return ResultOrder::Natural;
-    }
-    return std::nullopt;
-}
-
 IconRecognizer& GetRecognizer()
 {
     static std::once_flag flag;
@@ -110,6 +98,8 @@ IconRecognizer& GetRecognizer()
     });
     return *recognizer;
 }
+
+} // namespace
 
 std::string ControllerTypeFromContext(MaaContext* context)
 {
@@ -135,19 +125,25 @@ std::string ControllerTypeFromContext(MaaContext* context)
     return type.is_string() ? type.as_string() : std::string {};
 }
 
-void WriteDetail(MaaStringBuffer* buffer, const RecognitionResult& result)
+namespace
+{
+
+bool WriteDetail(MaaStringBuffer* buffer, const json::value& detail)
 {
     if (buffer == nullptr) {
-        return;
+        return true;
     }
-    const std::string text = json::value(result).dumps();
-    MaaStringBufferSet(buffer, text.c_str());
+    if (MaaStringBufferSet(buffer, detail.dumps().c_str()) == MAA_FALSE) {
+        LogError << "IconRecognition failed to write detail";
+        return false;
+    }
+    return true;
 }
 
-void WriteMultiResultDetail(MaaStringBuffer* buffer, const RecognitionResult& result)
+bool WriteMultiResultDetail(MaaStringBuffer* buffer, const RecognitionResult& result)
 {
     if (buffer == nullptr) {
-        return;
+        return true;
     }
 
     json::array filtered;
@@ -158,8 +154,7 @@ void WriteMultiResultDetail(MaaStringBuffer* buffer, const RecognitionResult& re
                 { "detail", match.to_json() },
             });
     }
-    const std::string text = json::value(json::object { { "$filtered", std::move(filtered) } }).dumps();
-    MaaStringBufferSet(buffer, text.c_str());
+    return WriteDetail(buffer, json::object { { "$filtered", std::move(filtered) } });
 }
 
 void SaveDebugCaptureBestEffort(const cv::Mat& image, const RecognitionResult& result, MaaTaskId task_id) noexcept
@@ -237,36 +232,7 @@ MaaBool MAA_CALL IconRecognitionRun(
         if (!parsed || !parsed->is_object()) {
             throw std::invalid_argument("IconRecognition custom param must be a JSON object");
         }
-        json::object data;
-        if (context != nullptr && node_name != nullptr && *node_name != '\0') {
-            ScopedStringBuffer buffer;
-            // 分配失败不能视为缺少 attach，否则会静默使用原参数。
-            if (buffer.Get() == nullptr) {
-                RecognitionResult result;
-                result.has_grid_type = false;
-                result.error_code = "exception";
-                result.message = "Failed to allocate IconRecognition node data buffer";
-                WriteDetail(out_detail, result);
-                LogError << "IconRecognition failed" << VAR(result.message);
-                return MAA_FALSE;
-            }
-            // 内联识别的 sub_name 不一定对应实体节点，此时没有 attach，仍使用传入的原参数。
-            if (MaaContextGetNodeData(context, node_name, buffer.Get())) {
-                const char* raw = MaaStringBufferGet(buffer.Get());
-                const auto parsed_data = raw == nullptr ? std::optional<json::value> {} : json::parse(raw);
-                if (!parsed_data || !parsed_data->is_object()) {
-                    RecognitionResult result;
-                    result.has_grid_type = false;
-                    result.error_code = "invalid_argument";
-                    result.message = "IconRecognition calling node data must be an object";
-                    WriteDetail(out_detail, result);
-                    LogError << "IconRecognition rejected invalid input" << VAR(result.message);
-                    return MAA_FALSE;
-                }
-                data = parsed_data->as_object();
-            }
-        }
-        const auto object = detail::ApplyAttach(parsed->as_object(), data);
+        const auto object = detail::ApplyNodeAttach(parsed->as_object(), context, node_name, detail::AttachKind::Item);
         if (!object.contains("grid_type")) {
             throw std::invalid_argument("IconRecognition grid_type is required");
         }
@@ -295,7 +261,7 @@ MaaBool MAA_CALL IconRecognitionRun(
         request.subpixel_threshold = ReadDouble(object, "subpixel_threshold", request.subpixel_threshold);
         request.deduplicate = ReadBool(object, "deduplicate", request.deduplicate);
         request.recognize_region_unavailable = ReadBool(object, "recognize_region_unavailable", request.recognize_region_unavailable);
-        const auto order = ReadResultOrder(object);
+        const auto order = ParseResultOrder(ReadString(object, "order_by", "score"));
         if (!order) {
             RecognitionResult result;
             result.grid_type = request.grid_type;
@@ -318,7 +284,9 @@ MaaBool MAA_CALL IconRecognitionRun(
             WriteDetail(out_detail, result);
             return MAA_FALSE;
         }
-        WriteMultiResultDetail(out_detail, result);
+        if (!WriteMultiResultDetail(out_detail, result)) {
+            return MAA_FALSE;
+        }
         return MAA_TRUE;
     }
     catch (const std::invalid_argument& e) {

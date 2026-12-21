@@ -150,6 +150,9 @@ void AdvancePassedRunWaypoints(Session* session, RouteTrackerState* state, const
     const double position_quantum = tracking_position_quantum();
     while (HasCurrentWaypoint(*session)) {
         const size_t current_idx = session->current_node_idx;
+        if (ShortOfMoveJumpLanding(*session, position)) {
+            break;
+        }
         const std::optional<SegmentProjection> segment = project_onto_serial_route_segment(session->current_path, current_idx, position);
         if (!segment.has_value()) {
             ResetRouteTracking(state);

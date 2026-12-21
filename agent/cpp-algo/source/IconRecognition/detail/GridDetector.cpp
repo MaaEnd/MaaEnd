@@ -65,10 +65,6 @@ constexpr int kCreditTradeMaximumColumns = 7;
 constexpr int kCreditTradeCellOffsetX = 10;
 // 从信用交易卡片顶边到 128px 图标 cell 的纵向偏移；数值增大时 cell 向下移动。
 constexpr int kCreditTradeCellOffsetY = 6;
-// 顶部被 ROI 裁切时保留 cell 所需的默认可见比例；调高更严格，调低可保留更多残缺首行。
-constexpr double kDefaultMinimumTopVisibility = 0.90;
-// 底部被 ROI 裁切时保留 cell 所需的默认可见比例；调高更严格，调低可保留更多残缺末行。
-constexpr double kDefaultMinimumBottomVisibility = 0.70;
 // ADB 放大贵重品库的底部工具栏会裁掉末行约三分之一；强卡片边界成立时允许保留至少 65% 可见的末行。
 constexpr double kScaledValuablesMinimumBottomVisibility = 0.65;
 // 自动 profile 为 1.0 和 1.25，取中点区分 Win32 基准布局与 ADB 放大布局；调低会让更多显式比例采用宽松底边策略。
@@ -219,23 +215,6 @@ constexpr int kShipmentCardClosingSize = 3;
 bool CoversImageCenter(const cv::Rect& bounds, const cv::Size& image_size)
 {
     return bounds.contains(cv::Point(image_size.width / 2, image_size.height / 2));
-}
-
-bool IsFormal(
-    const cv::Rect& cell,
-    const cv::Rect& roi,
-    double minimum_top_visibility = kDefaultMinimumTopVisibility,
-    double minimum_bottom_visibility = kDefaultMinimumBottomVisibility)
-{
-    const cv::Rect intersection = cell & roi;
-    if (intersection.empty()) {
-        return false;
-    }
-    const double visible_x = static_cast<double>(intersection.width) / cell.width;
-    const double visible_y = static_cast<double>(intersection.height) / cell.height;
-    const bool top_ok = cell.y >= roi.y || visible_y >= minimum_top_visibility;
-    const bool bottom_ok = cell.y + cell.height <= roi.y + roi.height || visible_y >= minimum_bottom_visibility;
-    return visible_x >= kMinimumHorizontalVisibility && top_ok && bottom_ok;
 }
 
 GridLayout DetectSingleLattice(const cv::Mat& image, GridType type, const cv::Rect& roi)
@@ -2628,6 +2607,19 @@ void Append(GridDetection& result, GridLayout layout)
 }
 
 } // namespace
+
+bool IsFormal(const cv::Rect& cell, const cv::Rect& roi, double minimum_top_visibility, double minimum_bottom_visibility)
+{
+    const cv::Rect intersection = cell & roi;
+    if (intersection.empty()) {
+        return false;
+    }
+    const double visible_x = static_cast<double>(intersection.width) / cell.width;
+    const double visible_y = static_cast<double>(intersection.height) / cell.height;
+    const bool top_ok = cell.y >= roi.y || visible_y >= minimum_top_visibility;
+    const bool bottom_ok = cell.y + cell.height <= roi.y + roi.height || visible_y >= minimum_bottom_visibility;
+    return visible_x >= kMinimumHorizontalVisibility && top_ok && bottom_ok;
+}
 
 bool HasFormalCardExtent(const cv::Rect& cell, const cv::Rect& roi, GridType type, double source_grid_scale)
 {

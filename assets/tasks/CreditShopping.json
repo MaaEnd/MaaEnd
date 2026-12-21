@@ -208,7 +208,7 @@
                 {
                     "name": "No",
                     "pipeline_override": {
-                        "CreditShoppingBuyPriority1": {
+                        "AutoGetCreditsBuyPriority1": {
                             "recognition": {
                                 "type": "OCR",
                                 "param": {
@@ -224,7 +224,7 @@
                                 }
                             }
                         },
-                        "AutoGetCreditsBuyPriority1": {
+                        "CreditShoppingPriority1UnaffordableCondition": {
                             "recognition": {
                                 "type": "OCR",
                                 "param": {
@@ -290,6 +290,9 @@
                             "recognition": {
                                 "type": "DirectHit"
                             }
+                        },
+                        "CreditShoppingCreditInsufficientNotice": {
+                            "enabled": true
                         }
                     }
                 },
@@ -668,7 +671,7 @@
                 {
                     "name": "No",
                     "pipeline_override": {
-                        "CreditShoppingBuyPriority2": {
+                        "AutoGetCreditsBuyPriority2": {
                             "recognition": {
                                 "type": "OCR",
                                 "param": {
@@ -684,7 +687,7 @@
                                 }
                             }
                         },
-                        "AutoGetCreditsBuyPriority2": {
+                        "CreditShoppingPriority2UnaffordableCondition": {
                             "recognition": {
                                 "type": "OCR",
                                 "param": {
@@ -750,6 +753,9 @@
                             "recognition": {
                                 "type": "DirectHit"
                             }
+                        },
+                        "CreditShoppingCreditInsufficientNotice": {
+                            "enabled": true
                         }
                     }
                 },
@@ -1140,7 +1146,7 @@
                 {
                     "name": "No",
                     "pipeline_override": {
-                        "CreditShoppingBuyPriority3": {
+                        "AutoGetCreditsBuyPriority3": {
                             "recognition": {
                                 "type": "OCR",
                                 "param": {
@@ -1156,7 +1162,7 @@
                                 }
                             }
                         },
-                        "AutoGetCreditsBuyPriority3": {
+                        "CreditShoppingPriority3UnaffordableCondition": {
                             "recognition": {
                                 "type": "OCR",
                                 "param": {
@@ -1222,6 +1228,9 @@
                             "recognition": {
                                 "type": "DirectHit"
                             }
+                        },
+                        "CreditShoppingCreditInsufficientNotice": {
+                            "enabled": true
                         }
                     }
                 },
@@ -1695,7 +1704,8 @@
                         "CreditShoppingRefreshBalanceGate": {
                             "next": [
                                 "CreditShoppingPrudentRefresh",
-                                "RefreshItem"
+                                "RefreshItem",
+                                "CreditShoppingNothingToBuy"
                             ],
                             "focus": {
                                 "Node.Recognition.Succeeded": "$task.CreditShopping.prudent_refresh_triggered"
@@ -1725,7 +1735,7 @@
                                 "param": {
                                     "all_of": [
                                         "RefreshCost",
-                                        "CreditShoppingReserveCreditOCRInternal"
+                                        "CreditShoppingReserveCreditReadable"
                                     ]
                                 }
                             }

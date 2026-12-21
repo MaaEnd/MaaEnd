@@ -227,6 +227,7 @@ void TriggerSprint(Motion* motion, walkmode::WalkBelief* walk)
 {
     ArmSteeringQuietPeriod(motion);
     TriggerSprintSync(motion->input_backend);
+    motion->last_sprint_sent_at = std::chrono::steady_clock::now();
     walkmode::NoteSprintTriggered(walk);
     MarkSprintActive(motion);
 }

@@ -92,6 +92,7 @@ flowchart TD
 | [IMS 物品管理系统](./components/ims.md) | 培养道具缓存：A2 同步 / A1 加减 / A3 累加 / A4 设值，R1 数量门禁 / R2 就绪门禁 |
 | [CaptureUid 获取 UID](./components/capture-uid.md) | 通用 UID 获取与缓存，按 `output_type` 输出哈希（默认）、打码或原始 UID |
 | [IconRecognition 物品图标识别](./components/icon-recognition.md) | C++ Custom Recognition，在已知界面和 ROI 内定位并分类物品图标 |
+| [CharacterRecognition 干员头像识别](./components/character-recognition.md) | C++ Custom Recognition，在已知界面定位并分类干员头像，ROI 可选、默认全屏 |
 
 ### 任务维护文档（`tasks/`）
 

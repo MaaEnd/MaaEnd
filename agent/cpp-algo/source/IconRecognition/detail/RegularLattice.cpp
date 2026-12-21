@@ -29,7 +29,9 @@ constexpr double kDirectSingletonConfidence = 0.55;
 // 只有一个间接结构观测时使用的低置信度；调高会增加弱证据生成晶格的风险。
 constexpr double kIndirectSingletonConfidence = 0.25;
 
-std::vector<LatticeObservation> NormalizeObservations(const std::vector<LatticeObservation>& source)
+} // namespace
+
+std::vector<LatticeObservation> NormalizeObservations(const std::vector<LatticeObservation>& source, double radius)
 {
     std::vector<LatticeObservation> ordered;
     for (const auto& observation : source) {
@@ -40,7 +42,7 @@ std::vector<LatticeObservation> NormalizeObservations(const std::vector<LatticeO
     std::ranges::sort(ordered, {}, &LatticeObservation::position);
     std::vector<LatticeObservation> clustered;
     for (const auto& observation : ordered) {
-        if (clustered.empty() || observation.position - clustered.back().position > kObservationClusterRadius) {
+        if (clustered.empty() || observation.position - clustered.back().position > radius) {
             clustered.push_back(observation);
             continue;
         }
@@ -52,6 +54,9 @@ std::vector<LatticeObservation> NormalizeObservations(const std::vector<LatticeO
     }
     return clustered;
 }
+
+namespace
+{
 
 std::optional<RegularAxisFit> FitCandidate(
     const std::vector<LatticeObservation>& observations,
@@ -171,7 +176,7 @@ std::optional<RegularAxisFit> FitRegularAxis(
     double preferred_pitch,
     double observed_pitch_tolerance)
 {
-    const auto observations = NormalizeObservations(source);
+    const auto observations = NormalizeObservations(source, kObservationClusterRadius);
     if (observations.empty() || maximum_count <= 0 || pitch_range.first <= 0.0 || pitch_range.second < pitch_range.first) {
         return std::nullopt;
     }

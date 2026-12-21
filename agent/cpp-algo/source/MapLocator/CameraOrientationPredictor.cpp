@@ -174,7 +174,7 @@ std::optional<CameraOrientation> decode_pmf(const float* pmf, size_t count, std:
         LogWarn << "CameraOrientation: decoded direction diverges from resultant" << VAR(decoded) << VAR(resultantAngle);
     }
 
-    LogTrace << "CameraOrientation pmf:" << std::vector<float>(pmf, pmf + count);
+    // LogTrace << "CameraOrientation pmf:" << std::vector<float>(pmf, pmf + count);
     LogDebug << "CameraOrientation:" << VAR(decoded) << VAR(confidence) << VAR(center) << VAR(primary_center) << VAR(used_prior)
              << VAR(camera_heading_prior);
 

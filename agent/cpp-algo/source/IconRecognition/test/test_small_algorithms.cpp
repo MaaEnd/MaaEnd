@@ -1,12 +1,14 @@
 #ifdef ICON_RECOGNITION_TEST_MAIN
 
 #include "../IconRecognizer.h"
+#include "../character/PortraitCatalog.h"
 #include "../detail/CandidateSelector.h"
 #include "../detail/EdgeOcclusion.h"
 #include "../detail/GridAnchors.h"
 #include "../detail/GridDetector.h"
 #include "../detail/GridGeometry.h"
 #include "../detail/GridProfiles.h"
+#include "../detail/IconMatcher.h"
 #include "../detail/MaskPolicy.h"
 #include "../detail/RarityCandidates.h"
 #include "../detail/RegularLattice.h"
@@ -23,11 +25,15 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <optional>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <tuple>
 #include <vector>
+
+#include <MaaUtils/ImageIo.h>
 
 namespace
 {
@@ -717,11 +723,77 @@ void TestCatalogConcurrentLoadIsStable()
     Check(counts[0] == catalog.records().size() && counts[1] == catalog.records().size(), "concurrent catalog load must be complete");
 }
 
+void CheckPrefilter(
+    const std::string& fixture,
+    const cv::Rect& slot,
+    const std::vector<iconrecognition::detail::PreparedTemplate>& templates,
+    iconrecognition::detail::PrefilterLimits limits,
+    const std::string& expected_id)
+{
+    namespace matcher = iconrecognition::detail;
+    const auto image = MAA_NS::imread(std::filesystem::path("tests/MaaEndTestset/Win32/Official_CN") / fixture);
+    Check(!image.empty() && !templates.empty(), fixture + ": missing image or templates");
+
+    // 同一格、同一批真实模板，只切换粗筛，不绑定候选上限或模板库大小。
+    const auto score_calls = [&](matcher::PrefilterLimits prefilter) {
+        matcher::RecognitionPerformanceDiagnostics perf;
+        const auto best = matcher::RankSlot(
+                              image,
+                              slot,
+                              templates,
+                              std::nullopt,
+                              iconrecognition::kDefaultThreshold,
+                              iconrecognition::kDefaultSubpixelThreshold,
+                              matcher::kGridSearchRadius,
+                              prefilter,
+                              &perf)
+                              .best;
+        Check(best.diagnostics.score >= iconrecognition::kDefaultThreshold, fixture + ": no match");
+        Check(templates.at(best.template_index).record.item_id == expected_id, fixture + ": expected " + expected_id);
+        return perf.matcher.score_calls;
+    };
+    const auto full = score_calls({});
+    const auto filtered = score_calls(limits);
+    std::cout << fixture << " score calls: " << full << " -> " << filtered << '\n';
+    Check(filtered > 0 && filtered < full, fixture + ": prefilter must reduce score calls");
+}
+
+void TestItemPrefilter()
+{
+    iconrecognition::detail::TemplateCatalog catalog("assets/data/IconRecognition", "assets/resource/image/IconRecognition");
+    const cv::Rect slot(1177, 450, 54, 54);
+    CheckPrefilter(
+        "IconRecognition/single_roi/1177-450-54/1.png",
+        slot,
+        catalog.load(slot.width),
+        iconrecognition::detail::kSingleRoiPrefilter,
+        "item_proc_battery_3");
+}
+
+void TestCharacterPrefilter()
+{
+    namespace chars = characterrecognition;
+    chars::detail::PortraitCatalog catalog("assets/data/IconRecognition", "assets/resource/image/IconRecognition/char");
+    const auto& layout = chars::detail::GetLayout(chars::GridType::World, chars::Platform::Win32);
+    CheckPrefilter(
+        "CharacterRecognition/world/1.png",
+        { layout.origin, layout.size },
+        catalog.select(layout, {}),
+        layout.prefilter,
+        "chr_0036_jsspsi");
+}
+
 } // namespace
 
-int main()
+int main(int argc, char** argv)
 {
     try {
+        if (argc > 1) {
+            Check(argc == 2 && std::string_view(argv[1]) == "--prefilter", "usage: icon-recognition-small-tests [--prefilter]");
+            TestItemPrefilter();
+            TestCharacterPrefilter();
+            return 0;
+        }
         TestCandidateSelectionUsesDocumentedSetOrder();
         TestCandidateSelectionWithoutIdsSkipsIntersection();
         TestCandidateSelectionTreatsDuplicateValuesAsOne();

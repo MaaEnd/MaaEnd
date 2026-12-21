@@ -1,0 +1,1440 @@
+{
+    //本文件由自动化脚本tools\pipeline-generate\GiftOperator\generate.mjs生成
+    //由于向下滑动需要等待图像稳定，反复滑动在干员数量较多情况下会增加时间开支，需要先预扫描角色
+    //为了避免预扫描遍历屏幕出现重复扫描未匹配干员的情况，把尝试和识别拆分
+    "GiftOperatorSendEnable_Perlica": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Perlica",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Perlica": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0004_pelica"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Perlica": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_ChenQianyu": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_ChenQianyu",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_ChenQianyu": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0005_chen"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_ChenQianyu": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Wulfgard": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Wulfgard",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Wulfgard": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0006_wolfgd"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Wulfgard": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Arclight": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Arclight",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Arclight": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0007_ikut"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Arclight": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Ember": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Ember",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Ember": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0009_azrila"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Ember": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Xaihi": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Xaihi",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Xaihi": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0011_seraph"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Xaihi": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Avywenna": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Avywenna",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Avywenna": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0012_avywen"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Avywenna": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Gilberta": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Gilberta",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Gilberta": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0013_aglina"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Gilberta": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Snowshine": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Snowshine",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Snowshine": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0014_aurora"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Snowshine": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Lifeng": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Lifeng",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Lifeng": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0015_lifeng"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Lifeng": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Laevatain": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Laevatain",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Laevatain": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0016_laevat"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Laevatain": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Yvonne": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Yvonne",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Yvonne": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0017_yvonne"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Yvonne": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_DaPan": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_DaPan",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_DaPan": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0018_dapan"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_DaPan": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Akekuri": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Akekuri",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Akekuri": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0019_karin"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Akekuri": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Catcher": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Catcher",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Catcher": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0020_meurs"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Catcher": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Estella": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Estella",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Estella": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0021_whiten"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Estella": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Fluorite": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Fluorite",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Fluorite": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0022_bounda"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Fluorite": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Antal": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Antal",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Antal": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0023_antal"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Antal": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Alesh": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Alesh",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Alesh": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0024_deepfin"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Alesh": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Ardelia": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Ardelia",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Ardelia": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0025_ardelia"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Ardelia": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_LastRite": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_LastRite",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_LastRite": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0026_lastrite"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_LastRite": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Tangtang": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Tangtang",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Tangtang": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0027_tangtang"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Tangtang": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Rossi": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Rossi",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Rossi": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0028_wulfa"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Rossi": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Pogranichnik": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Pogranichnik",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Pogranichnik": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0029_pograni"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Pogranichnik": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_ZhuangFangyi": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_ZhuangFangyi",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_ZhuangFangyi": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0030_zhuangfy"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_ZhuangFangyi": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_MiFu": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_MiFu",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_MiFu": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0031_mifu"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_MiFu": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Arcane": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Arcane",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Arcane": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0032_lizhiyan"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Arcane": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Camille": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Camille",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Camille": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0033_camille"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Camille": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Typhoeus": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Typhoeus",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Typhoeus": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0034_typhoea"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Typhoeus": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Liino": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Liino",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Liino": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0035_liino"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Liino": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Si": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Si",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Si": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0036_jsspsi"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Si": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_ArgentFlow": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_ArgentFlow",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_ArgentFlow": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0037_minghe"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_ArgentFlow": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Purrchena": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Purrchena",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Purrchena": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0038_purrche"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Purrchena": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Kay": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Kay",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Kay": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0040_sweetpie"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Kay": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Mimino": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Mimino",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Mimino": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0039_mimino"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Mimino": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    }
+}

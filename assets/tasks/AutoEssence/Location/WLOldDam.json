@@ -1,5 +1,56 @@
 {
     "option": {
+        "AutoEssenceUseEngraveTicket_WLOldDam": {
+            "type": "switch",
+            "label": "$option.AutoEssenceUseEngraveTicket.label",
+            "description": "$option.AutoEssenceUseEngraveTicket.description",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "AutoEssenceLocationSlot1",
+                        "AutoEssenceLocationSecondary_WLOldDam"
+                    ],
+                    "pipeline_override": {
+                        "AutoEssenceChooseOverrideOff": {
+                            "enabled": false
+                        },
+                        "AutoEssenceChooseOverrideOn": {
+                            "enabled": true
+                        },
+                        "AutoEssenceDismissWarningEngravePermitInsufficientContinue": {
+                            "enabled": false
+                        },
+                        "AutoEssenceDismissWarningEngravePermitInsufficientCancel": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "AutoEssenceChooseOverrideOff": {
+                            "enabled": true
+                        },
+                        "AutoEssenceChooseOverrideOn": {
+                            "enabled": false
+                        },
+                        "AutoEssenceDismissWarningEngravePermitInsufficientContinue": {
+                            "enabled": true
+                        },
+                        "AutoEssenceDismissWarningEngravePermitInsufficientCancel": {
+                            "enabled": false
+                        },
+                        "AutoEssenceClickEssenceStartPrepare": {
+                            "next": [
+                                "AutoEssenceClickEssenceStartButton"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "default_case": "Yes"
+        },
         "AutoEssenceLocationSecondary_WLOldDam": {
             "type": "select",
             "label": "$option.AutoEssenceLocationSecondary.label",

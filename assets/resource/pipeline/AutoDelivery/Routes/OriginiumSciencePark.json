@@ -164,6 +164,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "zip": false,
             "heading_source": "camera"
         },
@@ -215,6 +216,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "zip": true,
             "heading_source": "camera"
         },
@@ -275,6 +277,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "heading_source": "camera"
         },
         "post_delay": 0,
@@ -302,33 +305,17 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1144.79,
-                        818.27
+                        1161.842,
+                        826.062
                     ],
-                    "target_deck_y": 96.97
-                },
-                {
-                    "action": "INTERACT",
-                    "target": [
-                        1148.13,
-                        820.42
-                    ],
-                    "interact_text": "G层"
-                },
-                {
-                    "action": "NAVMESH",
-                    "target": [
-                        1161.84,
-                        826.06
-                    ],
-                    "target_deck_y": 87.27,
+                    "target_deck_y": 87.394,
                     "required": true
                 },
                 {
                     "action": "INTERACT",
                     "target": [
-                        1161.84,
-                        826.06
+                        1161.842,
+                        826.062
                     ],
                     "required": true,
                     "interact_text": [
@@ -341,6 +328,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "zip": false,
             "heading_source": "camera"
         },
@@ -369,33 +357,17 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1144.79,
-                        818.27
+                        1161.842,
+                        826.062
                     ],
-                    "target_deck_y": 96.97
-                },
-                {
-                    "action": "INTERACT",
-                    "target": [
-                        1148.13,
-                        820.42
-                    ],
-                    "interact_text": "G层"
-                },
-                {
-                    "action": "NAVMESH",
-                    "target": [
-                        1161.84,
-                        826.06
-                    ],
-                    "target_deck_y": 87.27,
+                    "target_deck_y": 87.394,
                     "required": true
                 },
                 {
                     "action": "INTERACT",
                     "target": [
-                        1161.84,
-                        826.06
+                        1161.842,
+                        826.062
                     ],
                     "required": true,
                     "interact_text": [
@@ -408,6 +380,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "zip": true,
             "heading_source": "camera"
         },
@@ -468,6 +441,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "heading_source": "camera"
         },
         "post_delay": 0,
@@ -518,6 +492,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "zip": false,
             "heading_source": "camera"
         },
@@ -569,6 +544,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "zip": true,
             "heading_source": "camera"
         },
@@ -629,6 +605,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "heading_source": "camera"
         },
         "post_delay": 0,
@@ -685,6 +662,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "zip": false,
             "heading_source": "camera"
         },
@@ -742,6 +720,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "zip": true,
             "heading_source": "camera"
         },
@@ -799,6 +778,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "heading_source": "camera"
         },
         "post_delay": 0,
@@ -855,6 +835,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "zip": false,
             "heading_source": "camera"
         },
@@ -912,6 +893,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "zip": true,
             "heading_source": "camera"
         },
@@ -969,6 +951,7 @@
                     "interact_rec": true
                 }
             ],
+            "jump": false,
             "heading_source": "camera"
         },
         "post_delay": 0,

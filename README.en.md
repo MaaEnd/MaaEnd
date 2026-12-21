@@ -114,7 +114,7 @@ Thanks to [zmdmap](https://zmdmap.com/) for providing information support to Maa
 
 Come hang out and chat with everyone:
 
-- 💬 **User QQ Group**: [315101779](https://qm.qq.com/q/eXVfrZsbmg)  
+- 💬 **User QQ Group**: [1140532839](https://qm.qq.com/q/y4Zir71Hwc)  
   For usage questions, feature requests, and casual chatting.
 - 👨‍💻 **Developer QQ Group**: [1072587329](https://qm.qq.com/q/EyirQpBiW4)  
   Dedicated to development discussion. (For general usage questions, please go to the user group above.)

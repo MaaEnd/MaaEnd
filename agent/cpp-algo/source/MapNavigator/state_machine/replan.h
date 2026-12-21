@@ -22,6 +22,11 @@ bool TryVirtualNoGoReplan(
     double stuck_heading);
 bool HandleZiplineRecoveryReplan(Navigator* nav);
 bool AbandonRope(Navigator* nav, uint32_t uid);
+bool AbandonBoat(Navigator* nav, uint32_t raft_uid);
+bool AbandonLifter(Navigator* nav, uint32_t lifter_uid);
+bool AbandonJumpPad(Navigator* nav, uint32_t pad_uid);
+bool AbandonMoveJump(Navigator* nav, const char* reason);
+bool StopMoveJumps(Navigator* nav, const char* reason);
 bool HandleDynamicReplanRequest(Navigator* nav, const char* reason);
 
 } // namespace mapnavigator

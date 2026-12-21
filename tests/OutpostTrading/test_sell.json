@@ -14,14 +14,14 @@
         {
             "image": "交易完成_获得物品.png",
             "hits": [
-                "OutpostTradingCheckResultHeader",
-                "OutpostTradingSellCheck"
+                "OutpostTradingCheckTradeResultHeader",
+                "OutpostTradingCloseTradeResult"
             ]
         },
         {
             "image": "据点_调度券不足.png",
             "hits": [
-                "OutpostTradingZeroMoney"
+                "OutpostTradingInsufficientStockBills"
             ]
         }
     ]

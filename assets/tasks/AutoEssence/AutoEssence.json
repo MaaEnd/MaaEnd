@@ -237,6 +237,12 @@
                         },
                         "AutoEssenceDismissWarningSanityLowContinue": {
                             "enabled": true
+                        },
+                        "AutoEssenceDismissWarningEngravePermitInsufficientContinue": {
+                            "enabled": true
+                        },
+                        "AutoEssenceDismissWarningEngravePermitInsufficientCancel": {
+                            "enabled": false
                         }
                     }
                 },
@@ -300,8 +306,8 @@
                 {
                     "name": "ObtainScaling1",
                     "label": "$option.AutoEssenceObtainMode.cases.ObtainScaling1.label",
+                    // 刻写券的使用由指定地区模式的「使用刻写券」开关控制，这里不再重复提供
                     "option": [
-                        "AutoEssenceDoOverride",
                         "AutoUseSpMedication"
                     ],
                     "pipeline_override": {
@@ -326,7 +332,6 @@
                     "name": "ObtainScaling2",
                     "label": "$option.AutoEssenceObtainMode.cases.ObtainScaling2.label",
                     "option": [
-                        "AutoEssenceDoOverride",
                         "AutoUseSpMedication"
                     ],
                     "pipeline_override": {
@@ -530,7 +535,15 @@
                         "__AutoUseSpMedicationOCRRecognitionEmergencySanityBoosterRemainingTime": {
                             "expected": [
                                 // 剩余时间 OCR：行首锚定，避免匹配「剩余23小时」「剩余1天」等带前缀文本
-                                "^(\\d+小时|([1-9]|1[0-3])天)"
+                                "^\\d+小时",
+                                "^\\d+小時",
+                                "^\\d+h",
+                                "^\\d+時間",
+                                "^\\d+시간",
+                                "^([1-9]|1[0-3])天",
+                                "^([1-9]|1[0-3])d",
+                                "^([1-9]|1[0-3])日",
+                                "^([1-9]|1[0-3])일"
                             ]
                         }
                     }
@@ -542,7 +555,15 @@
                         "__AutoUseSpMedicationOCRRecognitionEmergencySanityBoosterRemainingTime": {
                             "expected": [
                                 // 剩余时间 OCR：行首锚定，避免匹配「剩余23小时」「剩余1天」等带前缀文本
-                                "^(\\d+小时|([1-9]|10)天)"
+                                "^\\d+小时",
+                                "^\\d+小時",
+                                "^\\d+h",
+                                "^\\d+時間",
+                                "^\\d+시간",
+                                "^([1-9]|10)天",
+                                "^([1-9]|10)d",
+                                "^([1-9]|10)日",
+                                "^([1-9]|10)일"
                             ]
                         }
                     }
@@ -554,7 +575,15 @@
                         "__AutoUseSpMedicationOCRRecognitionEmergencySanityBoosterRemainingTime": {
                             "expected": [
                                 // 剩余时间 OCR：行首锚定，避免匹配「剩余23小时」「剩余1天」等带前缀文本
-                                "^(\\d+小时|[1-7]天)"
+                                "^\\d+小时",
+                                "^\\d+小時",
+                                "^\\d+h",
+                                "^\\d+時間",
+                                "^\\d+시간",
+                                "^([1-7])天",
+                                "^([1-7])d",
+                                "^([1-7])日",
+                                "^([1-7])일"
                             ]
                         }
                     }
@@ -566,7 +595,15 @@
                         "__AutoUseSpMedicationOCRRecognitionEmergencySanityBoosterRemainingTime": {
                             "expected": [
                                 // 剩余时间 OCR：行首锚定，避免匹配「剩余23小时」「剩余1天」等带前缀文本
-                                "^(\\d+小时|[1-3]天)"
+                                "^\\d+小时",
+                                "^\\d+小時",
+                                "^\\d+h",
+                                "^\\d+時間",
+                                "^\\d+시간",
+                                "^([1-3])天",
+                                "^([1-3])d",
+                                "^([1-3])日",
+                                "^([1-3])일"
                             ]
                         }
                     }
@@ -578,7 +615,15 @@
                         "__AutoUseSpMedicationOCRRecognitionEmergencySanityBoosterRemainingTime": {
                             "expected": [
                                 // 剩余时间 OCR：行首锚定，避免匹配「剩余23小时」「剩余1天」等带前缀文本
-                                "^(\\d+小时|1天)"
+                                "^\\d+小时",
+                                "^\\d+小時",
+                                "^\\d+h",
+                                "^\\d+時間",
+                                "^\\d+시간",
+                                "^1天",
+                                "^1d",
+                                "^1日",
+                                "^1일"
                             ]
                         }
                     }

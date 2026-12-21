@@ -14,6 +14,7 @@
                 "AutoSellDownArrowRecognition",
                 "AutoSellScanItemRecognition",
                 "AutoStockpile.Recognition",
+                "AutoStockStaplePaymentCheck",
                 "BatchAddFriendsStrangersPickRowRecognition",
                 "EssenceRewardRecognition",
                 "EssenceFilterAfterBattleNthRecognition",
@@ -24,7 +25,9 @@
                 "ExpendableRecognition",
                 "ExpressionRecognition",
                 "IconRecognition",
-                "ImageCheckNotPassedRecognition",
+                "CharacterRecognition",
+                "InnkeepingMenuRecognition",
+                "InnkeepingOrderRecognition",
                 "IntelArchiveScanDetailRecognition",
                 "IntelArchiveScanItemsRecognition",
                 "IsWin32FrontController",
@@ -45,9 +48,11 @@
                 "OutpostTradingOperatorScanOutcome",
                 "OutpostTradingPriorityItem",
                 "OutpostTradingSelectBestOperator",
+                "ProcessRunningRecognition",
                 "PuzzleRecognition",
                 "ReceptionRoomExchangeCountdownWithinThresholdRecognition",
                 "ReceptionRoomWaitExchangeKeepAliveDueRecognition",
+                "RunOnce",
                 "ScheduleRecognition",
                 "ScrollbarCompleteRecognition",
                 "ScrollbarRecognition",
@@ -60,6 +65,7 @@
                 "TrialOfSwordmancy.RecognizeRemainAbandon",
                 "VisitFriendsBtwSellFinishedRecognition",
                 "WindowOcclusion",
+                "WindowVisible",
                 "autoEcoFarmCalculateSwipeTarget",
                 "autoEcoFarmFindNearestRecognitionResult"
             ]
@@ -230,6 +236,79 @@
                             },
                             "focus_unmatched_resolved_expression": {
                                 "type": "boolean"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "type": "object",
+                "required": ["custom_recognition"],
+                "properties": {
+                    "custom_recognition": {
+                        "const": "CharacterRecognition"
+                    }
+                }
+            },
+            "then": {
+                "type": "object",
+                "required": ["custom_recognition_param"],
+                "properties": {
+                    "custom_recognition_param": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["grid_type"],
+                        "properties": {
+                            "grid_type": {
+                                "type": "string",
+                                "enum": [
+                                    "character_sidebar",
+                                    "dijiang_selection",
+                                    "character_stationing",
+                                    "world",
+                                    "character_switcher"
+                                ],
+                                "description": "Character portrait layout at 1280x720 on Win32 and ADB."
+                            },
+                            "char_ids": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "minLength": 1
+                                },
+                                "description": "Candidate character IDs. Omit or leave empty to match all available portraits."
+                            },
+                            "order_by": {
+                                "type": "string",
+                                "enum": [
+                                    "score",
+                                    "natural"
+                                ],
+                                "default": "score"
+                            },
+                            "reverse": {
+                                "type": "boolean",
+                                "default": false
+                            },
+                            "debug": {
+                                "type": "boolean",
+                                "default": false,
+                                "description": "Log internal recognition timings."
+                            },
+                            "threshold": {
+                                "type": "number",
+                                "exclusiveMinimum": 0,
+                                "maximum": 1,
+                                "default": 0.85
+                            },
+                            "subpixel_threshold": {
+                                "type": "number",
+                                "minimum": 0,
+                                "exclusiveMaximum": 1,
+                                "default": 0.6,
+                                "description": "Minimum base score for subpixel refinement. Must be lower than threshold."
                             }
                         }
                     }
@@ -584,6 +663,30 @@
                 "properties": {
                     "custom_recognition_param": {
                         "$ref": "./components/outpost_trading.schema.json#/$defs/PriorityItemRecognitionParam"
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "type": "object",
+                "required": ["custom_recognition"],
+                "properties": {"custom_recognition": {"const": "ProcessRunningRecognition"}}
+            },
+            "then": {
+                "type": "object",
+                "required": ["custom_recognition_param"],
+                "properties": {
+                    "custom_recognition_param": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["process_name"],
+                        "properties": {
+                            "process_name": {
+                                "type": "string",
+                                "minLength": 1
+                            }
+                        }
                     }
                 }
             }

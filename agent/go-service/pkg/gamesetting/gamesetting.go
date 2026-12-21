@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/rs/zerolog/log"
@@ -121,6 +122,22 @@ func ApplyAll(region string, s Settings) error {
 	}
 
 	return ApplyAutoHDR(s.AutoHDR)
+}
+
+// ApplyMasterVolume 在游戏未运行时按 0–10 档位写入国服总音量。
+func ApplyMasterVolume(region, option string) error {
+	if region != regionCN || option == "" || option == optionUnchanged {
+		return nil
+	}
+	level, err := strconv.Atoi(option)
+	if err != nil || level < 0 || level > 10 {
+		return fmt.Errorf("gamesetting: invalid master volume %q", option)
+	}
+	if err := setMasterVolume(level); err != nil {
+		return err
+	}
+	log.Info().Str("component", "gamesetting").Int("master_volume", level).Msg("applied game master volume")
+	return nil
 }
 
 // ApplyTextLanguage 按选项写入游戏文本语言：Unchanged 或空值不修改，非法值返回错误。

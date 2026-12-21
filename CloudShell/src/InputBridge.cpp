@@ -30,8 +30,8 @@ constexpr int kButtonForward = 16;
 constexpr UINT_PTR kWatchdogTimer = 1;
 // 页面对话框或渲染进程卡死时 CDP 命令可能永远不返回，超时就丢弃，后面的输入才能继续
 constexpr UINT kCommandTimeoutMs = 3000;
-// 云端对单次鼠标位移有上限（实测约 145 px 以上即饱和），排队合并不能越过安全阈值
-constexpr LONG kMaxMergedRelativeDelta = 128;
+// 页面放大 3 倍后仍要在 SDK 的 ±127 截断内，排队合并不能越过
+constexpr LONG kMaxMergedRelativeDelta = 42;
 
 std::string jsonEscape(std::string_view src)
 {
@@ -294,6 +294,22 @@ void InputBridge::onMouseWheel(bool horizontal, WPARAM wparam, LPARAM lparam)
     // 滚轮正值向上，CDP 的 deltaY 正值向下；水平方向一致
     const int delta = GET_WHEEL_DELTA_WPARAM(wparam);
     log::Info("wheel horizontal={} delta={} ({}, {})", horizontal, delta, pointer_.x, pointer_.y);
+
+    // 云端在自己记下的指针位置滚动，这个位置只跟着移动和点击走。外壳不转发不带按键的移动，
+    // 云端指针就停在上一次点击处，滚不到列表。先在滚轮坐标补一次登记过的 1px 移动，把云端指针带过来
+    const std::string expect = std::format("window.__maaShellExpect&&window.__maaShellExpect({},{},1,0)", pointer_.x, pointer_.y);
+    queue_.push_back(Command { .method = "Runtime.evaluate", .params = std::format(R"({{"expression":"{}"}})", jsonEscape(expect)) });
+    queue_.push_back(Command {
+        .method = "Input.dispatchMouseEvent",
+        .params = std::format(
+            R"({{"type":"mouseMoved","x":{},"y":{},"button":"{}","buttons":{},"modifiers":{}}})",
+            pointer_.x,
+            pointer_.y,
+            buttonName(buttons_ & -buttons_),
+            buttons_,
+            modifiers_),
+    });
+
     dispatchMouse("mouseWheel", "none", 0, horizontal ? delta : 0, horizontal ? 0 : -delta);
 }
 

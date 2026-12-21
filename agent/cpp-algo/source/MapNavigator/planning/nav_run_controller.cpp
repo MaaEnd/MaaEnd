@@ -577,7 +577,7 @@ std::optional<navmesh::BaseNavRouteResult>
         {
             .start = start,
             .start_floor_y = WalkedFloorY(input.session, position),
-            .start_deck_y = LandedTowerDeckY(input.session, position),
+            .start_deck_y = LandedDeckY(input.session, position),
             .goal = goal,
             .goal_deck_y = anchor.target_deck_y,
             .zone_floor_y = position.zone_floor_y,
@@ -784,7 +784,7 @@ NavRunTickResult TickNavRun(
     }
     for (const navmesh::DropLanding& drop : nav_run->plan.path.drops) {
         if (nav_run->plan.cursor + 1 >= drop.index) {
-            LeaveLandedTowerDeck(session);
+            LeaveLandedDeck(session);
             break;
         }
     }
