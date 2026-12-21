@@ -1,3 +1,10 @@
+// 换号时跳过首屏。地图登录、退出后都会刷新，先移除标记，避免刷新后反复跳过。
+const switching = location.hash === "#maaend-switch-account";
+const previousRoleKey = "maaend.zipline.previousRole";
+if (switching) {
+    history.replaceState(history.state, "", location.pathname + location.search);
+}
+
 // 只复制地图页自己取回的标记，不重放请求，也不读取登录凭据。
 const marks = [];
 const roles = new Set();
@@ -10,6 +17,12 @@ function markRequest(input) {
     if (!url.pathname.endsWith("/map/mark/list")) return;
     const role = url.searchParams.get("roleId");
     if (!/^\d{8,12}$/.test(role)) return;
+    if (switching) {
+        sessionStorage.setItem(previousRoleKey, role);
+        return;
+    }
+    // 用户可能在退出前刷新网页，仍不能提交原账号的标记。
+    if (role === sessionStorage.getItem(previousRoleKey)) return;
     return {role, mapId: url.searchParams.get("mapId")};
 }
 

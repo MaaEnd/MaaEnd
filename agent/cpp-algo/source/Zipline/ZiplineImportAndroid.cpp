@@ -22,7 +22,7 @@ bool CaptureMarks(MaaContext* context, const ImportParam& param, ImportCapture& 
     constexpr const char* kNode = "ZiplineImportWebView";
     constexpr const char* kOutput = "zipline-import.json";
     const json::object params {
-        { "url", param.url },
+        { "url", param.clear_login ? param.url + "#maaend-switch-account" : param.url },
         { "script", "resource_android/data/web/zipline-import.js" },
         { "output", kOutput },
         { "timeout_ms", param.timeout },
@@ -31,9 +31,12 @@ bool CaptureMarks(MaaContext* context, const ImportParam& param, ImportCapture& 
         { "type", "Custom" },
         { "param", json::object { { "custom_action", "MaaFwAppWebView" }, { "custom_action_param", params } } },
     };
-    const json::value pipeline = json::object { { kNode, json::object { { "action", action } } } };
+    const auto hint = common::notice::Text(param.clear_login ? "zipline.import_android_switch_account" : "zipline.import_android_sign_in");
+    const json::object focus {
+        { "Node.Action.Starting", json::object { { "content", hint }, { "display", json::array { "log", "toast" } } } },
+    };
+    const json::value pipeline = json::object { { kNode, json::object { { "action", action }, { "focus", focus } } } };
 
-    common::notice::Publish(context, common::notice::Text("zipline.import_sign_in_hint"));
     MaaTasker* tasker = MaaContextGetTasker(context);
     MaaRect box {};
     const auto id = MaaContextRunAction(context, kNode, pipeline.to_string().c_str(), &box, "");
