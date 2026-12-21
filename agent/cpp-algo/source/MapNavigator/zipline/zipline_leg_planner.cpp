@@ -236,6 +236,16 @@ constexpr double kRopeInterceptDropWu = 11.5;
 // 绳端在塔底上方的高度, 判索撞不撞地要按抬升后的两端连线量
 constexpr double kRopeEndHeightWu = 5.72;
 
+// 记录里两架高差与实际高差的最大误差
+constexpr double kRecordedRiseErrorWu = 1.0;
+
+bool within_span(const std::vector<zipline::ZiplineNode>& nodes, const std::vector<double>& span_limit, size_t a, size_t b)
+{
+    const double rise = std::max(0.0, std::abs(nodes[b].world_y - nodes[a].world_y) - kRecordedRiseErrorWu);
+    const double distance = std::hypot(nodes[b].world_x - nodes[a].world_x, rise, nodes[b].world_z - nodes[a].world_z);
+    return distance <= std::min(span_limit[a], span_limit[b]);
+}
+
 navmesh::OccluderPoint tower_base_point(const zipline::ZiplineNode& node)
 {
     return navmesh::OccluderPoint { .x = node.world_x, .y = node.world_y, .z = node.world_z };
@@ -335,7 +345,7 @@ std::optional<RopeInterceptors> rope_intercepted(
                 continue;
             }
         }
-        if (std::hypot(offset_x, offset_y, offset_z) > std::min(span_limit[from], span_limit[k])) {
+        if (!within_span(nodes, span_limit, from, k)) {
             continue;
         }
         if (along < near_from_along) {
@@ -373,9 +383,7 @@ ZipLinkGraph build_links(
             if (node_record[i] != node_record[j] || span_limit[j] <= 0.0) {
                 continue;
             }
-            const double span =
-                std::hypot(nodes[j].world_x - nodes[i].world_x, nodes[j].world_y - nodes[i].world_y, nodes[j].world_z - nodes[i].world_z);
-            if (span > std::min(span_limit[i], span_limit[j])) {
+            if (!within_span(nodes, span_limit, i, j)) {
                 continue;
             }
             graph.all[i].push_back(j);
