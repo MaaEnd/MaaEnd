@@ -33,16 +33,11 @@ namespace zipline
 namespace
 {
 
-constexpr const char* kMarkListPathFragment = "/map/mark/list";
-// 窗口存活上限, 主要留给用户登录
-constexpr int64_t kDefaultTimeoutMs = 180000;
 constexpr int kPollIntervalMs = 200;
 // 标定过的地图全抓到后再静默这么久就关窗
 constexpr int kSettleMs = 1200;
 // 凑不齐标定过的地图时静默这么久也关窗
 constexpr int kIdleCloseMs = 20000;
-constexpr int kDefaultWindowWidth = 1280;
-constexpr int kDefaultWindowHeight = 720;
 
 struct CapturedResponse
 {
@@ -102,6 +97,34 @@ std::string RedactAccountQuery(std::string url)
         }
     }
     return url;
+}
+
+bool ParseMarks(
+    const std::string& body,
+    const std::vector<std::string>& template_ids,
+    const std::string& fallback_map_id,
+    std::unordered_map<std::string, std::vector<ZiplineMark>>& out)
+{
+    const auto parsed = json::parse(body);
+    if (!parsed || !parsed->is_object()) {
+        LogError << "ZiplineImport: response is not a json object";
+        return false;
+    }
+
+    const auto& root = parsed->as_object();
+    if (!root.contains("data") || !root.at("data").is_object()) {
+        LogWarn << "ZiplineImport: response has no data object";
+        return false;
+    }
+
+    const auto& data = root.at("data").as_object();
+    if (!data.contains("saveMarks") || !data.at("saveMarks").is_array()) {
+        LogWarn << "ZiplineImport: response has no saveMarks array";
+        return false;
+    }
+
+    ParseMarkArray(data.at("saveMarks").as_array(), template_ids, fallback_map_id, out);
+    return true;
 }
 
 #ifdef MAAEND_HAVE_WEBKIT
@@ -228,17 +251,17 @@ void SubscribeSniffers(const std::shared_ptr<WebView2>& webview, const std::shar
 
 } // namespace
 
-bool CaptureMarks(MaaContext* context, const std::string& url, bool clear_login, ImportCapture& out)
+bool CaptureMarks(MaaContext* context, const ImportParam& param, ImportCapture& out)
 {
 #ifdef MAAEND_HAVE_WEBKIT
     auto webview = std::make_shared<WebKitWindow>();
-    webview->SetSize(kDefaultWindowWidth, kDefaultWindowHeight);
-    webview->SetURL(url);
-    webview->SetClearWebData(clear_login);
+    webview->SetSize(param.width, param.height);
+    webview->SetURL(param.url);
+    webview->SetClearWebData(param.clear_login);
     auto state = std::make_shared<SniffState>();
-    SubscribeSniffers(webview, state, kMarkListPathFragment);
+    SubscribeSniffers(webview, state, param.mark_list_path);
     if (!webview->Open()) {
-        LogError << "ZiplineImport: webview open failed" << VAR(url);
+        LogError << "ZiplineImport: webview open failed" << VAR(param.url);
         return false;
     }
     common::notice::Publish(context, common::notice::Text("zipline.import_sign_in_hint"));
@@ -247,17 +270,17 @@ bool CaptureMarks(MaaContext* context, const std::string& url, bool clear_login,
     webview->SetContextMenuEnabled(false);
     webview->SetTouchEmulation(true);
     webview->SetTopMost(true);
-    webview->SetSize(kDefaultWindowWidth, kDefaultWindowHeight);
-    webview->SetURL(url);
-    webview->SetClearWebData(clear_login);
+    webview->SetSize(param.width, param.height);
+    webview->SetURL(param.url);
+    webview->SetClearWebData(param.clear_login);
     if (!webview->Open()) {
-        LogError << "ZiplineImport: webview open failed" << VAR(url);
+        LogError << "ZiplineImport: webview open failed" << VAR(param.url);
         return false;
     }
     common::notice::Publish(context, common::notice::Text("zipline.import_sign_in_hint"));
 
     auto state = std::make_shared<SniffState>();
-    SubscribeSniffers(webview, state, kMarkListPathFragment);
+    SubscribeSniffers(webview, state, param.mark_list_path);
     // 订阅必须先于 Network.enable 排队
     webview->CallDevToolsMethod("Network.enable", "{}", [](bool ok, std::string) {
         if (!ok) {
@@ -272,18 +295,19 @@ bool CaptureMarks(MaaContext* context, const std::string& url, bool clear_login,
     });
 #endif
 
-    LogInfo << "ZiplineImport: waiting for the page to fetch its marks" << VAR(url) << VAR(kMarkListPathFragment) << VAR(kDefaultTimeoutMs);
+    LogInfo << "ZiplineImport: waiting for the page to fetch its marks" << VAR(param.url) << VAR(param.mark_list_path)
+            << VAR(param.timeout);
 
     MaaTasker* tasker = MaaContextGetTasker(context);
     const auto started_at = std::chrono::steady_clock::now();
-    const auto deadline = started_at + std::chrono::milliseconds(kDefaultTimeoutMs);
+    const auto deadline = started_at + std::chrono::milliseconds(param.timeout);
 
     ZiplineFrames frames;
     frames.load(ZiplineFrames::DefaultPath());
     const std::vector<std::string> expected = frames.mapIds();
 
-    size_t response_count = 0;
-    const auto& covered = out.by_map;
+    std::vector<CapturedResponse> captured;
+    std::unordered_set<std::string> covered;
     bool signin_hint_logged = false;
     // 同一列表先空后非空表示窗口里刚完成登录
     std::unordered_map<std::string, bool> list_first_parse_empty;
@@ -304,41 +328,29 @@ bool CaptureMarks(MaaContext* context, const std::string& url, bool clear_login,
             last_event = state->last_event;
         }
 
-        response_count += fresh.size();
-        for (const auto& response : fresh) {
-            const auto body = json::parse(response.body);
-            if (!body || !body->is_object()) {
-                LogWarn << "ZiplineImport: response is not a JSON object";
+        for (auto& response : fresh) {
+            std::unordered_map<std::string, std::vector<ZiplineMark>> by_map;
+            if (!ParseMarks(response.body, {}, QueryValue(response.url, "mapId"), by_map)) {
+                captured.push_back(std::move(response));
                 continue;
             }
 
-            const auto map_id = QueryValue(response.url, "mapId");
-            const auto role_id = QueryValue(response.url, "roleId");
-            MarksByMap by_map;
-            ParseMarks(body->get("data", "saveMarks", json::array {}), map_id, by_map);
-            const bool account_ready = !by_map.empty() && IsValidRawUid(role_id);
-            const std::string list_key = map_id + "|" + QueryValue(response.url, "levelId");
+            const bool non_empty = !by_map.empty();
+            const bool account_ready = non_empty && IsValidRawUid(QueryValue(response.url, "roleId"));
+            const std::string list_key = QueryValue(response.url, "mapId") + "|" + QueryValue(response.url, "levelId");
             const auto [it, inserted] = list_first_parse_empty.try_emplace(list_key, !account_ready);
-            if (!account_ready) {
-                if (!by_map.empty()) {
-                    LogDebug << "ZiplineImport: marks arrived before account identity, keep waiting"
-                             << VAR(RedactAccountQuery(response.url));
+            if (account_ready) {
+                for (const auto& entry : by_map) {
+                    covered.insert(entry.first);
                 }
-                continue;
+                if (!inserted && it->second) {
+                    login_transition_seen = true;
+                }
             }
-            if (!out.role_id.empty() && out.role_id != role_id) {
-                LogError << "ZiplineImport: more than one role in this import; refuse to persist";
-                webview->Close();
-                return false;
+            else if (non_empty) {
+                LogDebug << "ZiplineImport: marks arrived before account identity, keep waiting" << VAR(RedactAccountQuery(response.url));
             }
-            out.role_id = role_id;
-            if (!inserted && it->second) {
-                login_transition_seen = true;
-            }
-            for (auto& [id, entries] : by_map) {
-                auto& target = out.by_map[id];
-                target.insert(target.end(), std::make_move_iterator(entries.begin()), std::make_move_iterator(entries.end()));
-            }
+            captured.push_back(std::move(response));
         }
 
         if (!covered.empty() && !signed_in_notice_decided) {
@@ -356,7 +368,7 @@ bool CaptureMarks(MaaContext* context, const std::string& url, bool clear_login,
             const bool all_covered =
                 std::all_of(expected.begin(), expected.end(), [&covered](const std::string& id) { return covered.count(id) != 0; });
             if (all_covered && quiet >= std::chrono::milliseconds(kSettleMs)) {
-                LogInfo << "ZiplineImport: marks captured, closing" << VAR(response_count) << VAR(covered.size());
+                LogInfo << "ZiplineImport: marks captured, closing" << VAR(captured.size()) << VAR(covered.size());
                 break;
             }
             if (quiet >= std::chrono::milliseconds(kIdleCloseMs)) {
@@ -366,13 +378,13 @@ bool CaptureMarks(MaaContext* context, const std::string& url, bool clear_login,
                         missing += (missing.empty() ? "" : ",") + id;
                     }
                 }
-                LogWarn << "ZiplineImport: closing without every calibrated map" << VAR(missing) << VAR(response_count);
+                LogWarn << "ZiplineImport: closing without every calibrated map" << VAR(missing) << VAR(captured.size());
                 break;
             }
         }
-        else if (response_count != 0 && !inflight && !signin_hint_logged && now - last_event >= std::chrono::milliseconds(kIdleCloseMs)) {
+        else if (!captured.empty() && !inflight && !signin_hint_logged && now - last_event >= std::chrono::milliseconds(kIdleCloseMs)) {
             signin_hint_logged = true;
-            LogInfo << "ZiplineImport: no account-scoped marks yet, waiting for sign-in or role selection" << VAR(response_count);
+            LogInfo << "ZiplineImport: no account-scoped marks yet, waiting for sign-in or role selection" << VAR(captured.size());
         }
         if (now >= deadline) {
             LogWarn << "ZiplineImport: timed out waiting for the mark list";
@@ -396,11 +408,36 @@ bool CaptureMarks(MaaContext* context, const std::string& url, bool clear_login,
     }
 
     if (covered.empty()) {
-        LogWarn << "ZiplineImport: no account-scoped marks captured, was the page signed in with a role selected?" << VAR(response_count);
+        LogWarn << "ZiplineImport: no account-scoped marks captured, was the page signed in with a role selected?" << VAR(captured.size());
         return false;
     }
 
-    out.account_id = *MaskUidForAccount(out.role_id);
+    out.response_count = captured.size();
+    // 先合并再落盘, 同一张图可能来自多条响应, 逐条 replaceMap 会互相覆盖
+    for (const auto& response : captured) {
+        const std::string fallback_map_id = QueryValue(response.url, "mapId");
+        std::unordered_map<std::string, std::vector<ZiplineMark>> all_marks;
+        if (!ParseMarks(response.body, {}, fallback_map_id, all_marks) || all_marks.empty()) {
+            continue;
+        }
+
+        const std::string role_id = QueryValue(response.url, "roleId");
+        if (!IsValidRawUid(role_id)) {
+            LogDebug << "ZiplineImport: ignore mark response without valid roleId" << VAR(role_id.size())
+                     << VAR(RedactAccountQuery(response.url));
+            continue;
+        }
+        out.role_ids.insert(role_id);
+
+        std::unordered_map<std::string, std::vector<ZiplineMark>> filtered;
+        if (!ParseMarks(response.body, param.template_ids, fallback_map_id, filtered)) {
+            continue;
+        }
+        for (auto& [map_id, marks] : filtered) {
+            auto& target = out.by_map[map_id];
+            target.insert(target.end(), std::make_move_iterator(marks.begin()), std::make_move_iterator(marks.end()));
+        }
+    }
     return true;
 }
 

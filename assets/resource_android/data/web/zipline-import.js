@@ -38,8 +38,7 @@ function finishRequest() {
     timer = setTimeout(
         () => {
             const [roleId] = roles;
-            const account_id = roleId.slice(0, 3) + "xxx" + roleId.slice(6);
-            MaaWeb.postMessage("submit", JSON.stringify({account_id, marks}));
+            MaaWeb.postMessage("submit", JSON.stringify({role_id: roleId, marks}));
         },
         complete ? 1200 : 20000,
     );

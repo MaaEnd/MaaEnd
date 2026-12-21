@@ -8,6 +8,7 @@
 #include <tuple>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 #include <meojson/json.hpp>
 
@@ -19,53 +20,16 @@
 #include "../utils.h"
 #include "ZiplineImportCapture.h"
 #include "ZiplineStore.h"
+#include "account_identity.h"
 
 namespace zipline
 {
-
-void ParseMarks(const json::array& marks, const std::string& fallback_map_id, MarksByMap& out)
-{
-    // 供电桩等也参与寻路，导入时不按标记类型过滤。
-    for (const auto& item : marks) {
-        if (!item.is_object()) {
-            continue;
-        }
-        const auto& mark_obj = item.as_object();
-
-        ZiplineMark mark;
-        mark.template_id = mark_obj.get("templateId", std::string {});
-        std::string map_id = mark_obj.get("mapId", std::string {});
-        if (map_id.empty()) {
-            map_id = fallback_map_id;
-        }
-        if (map_id.empty()) {
-            continue;
-        }
-
-        if (!mark_obj.contains("pos") || !mark_obj.at("pos").is_object()) {
-            continue;
-        }
-        const auto& pos = mark_obj.at("pos").as_object();
-        mark.level_id = mark_obj.get("levelId", std::string {});
-        mark.x = pos.get("x", 0.0);
-        mark.y = pos.get("y", 0.0);
-        mark.z = pos.get("z", 0.0);
-        out[map_id].push_back(std::move(mark));
-    }
-}
 
 namespace
 {
 
 constexpr const char* kMapUrlCN = "https://game.skland.com/map/endfield";
 constexpr const char* kMapUrlGlobal = "https://game.skport.com/map/endfield";
-
-struct ImportParam
-{
-    std::string region;
-    std::string url;
-    bool clear_login = false;
-};
 
 ImportParam LoadParam(MaaContext* context, const char* node_name)
 {
@@ -101,16 +65,79 @@ ImportParam LoadParam(MaaContext* context, const char* node_name)
     return out;
 }
 
-bool persist_captured(MaaContext* context, ImportCapture& capture)
+} // namespace
+
+void ParseMarkArray(
+    const json::array& marks,
+    const std::vector<std::string>& template_ids,
+    const std::string& fallback_map_id,
+    MarksByMap& out)
 {
-    const auto path = ZiplineStore::DefaultPath();
+    for (const auto& item : marks) {
+        if (!item.is_object()) {
+            continue;
+        }
+        const auto& mark_obj = item.as_object();
+
+        ZiplineMark mark;
+        mark.template_id = mark_obj.get("templateId", std::string {});
+        if (!template_ids.empty() && std::find(template_ids.begin(), template_ids.end(), mark.template_id) == template_ids.end()) {
+            continue;
+        }
+
+        std::string map_id = mark_obj.get("mapId", std::string {});
+        if (map_id.empty()) {
+            map_id = fallback_map_id;
+        }
+        if (map_id.empty()) {
+            continue;
+        }
+
+        if (!mark_obj.contains("pos") || !mark_obj.at("pos").is_object()) {
+            continue;
+        }
+        const auto& pos = mark_obj.at("pos").as_object();
+        mark.level_id = mark_obj.get("levelId", std::string {});
+        mark.x = pos.get("x", 0.0);
+        mark.y = pos.get("y", 0.0);
+        mark.z = pos.get("z", 0.0);
+        out[map_id].push_back(std::move(mark));
+    }
+}
+
+namespace
+{
+
+struct PersistResult
+{
+    size_t total = 0;
+    size_t disk_account_count = 0;
+    std::string role_id; // 本次原始 roleId, 仅供提示, 不落盘
+};
+
+PersistResult PersistCaptured(ImportCapture& capture)
+{
+    PersistResult result;
+    const std::filesystem::path path = ZiplineStore::DefaultPath();
+
     ZiplineStore store;
     if (!store.load(path)) {
         LogError << "ZiplineImport: load existing record failed, refuse to overwrite" << VAR(path);
-        return false;
+        return result;
     }
 
-    // 同一地图可分多次返回，合并去重后再按账号和地图整张替换。
+    const auto& role_ids = capture.role_ids;
+    if (role_ids.size() != 1) {
+        LogError << "ZiplineImport: one import must contain exactly one roleId; refuse to persist" << VAR(role_ids.size());
+        return result;
+    }
+    const std::string role_id = *role_ids.begin();
+    const auto account_id = MaskUidForAccount(role_id);
+    if (!account_id) {
+        LogError << "ZiplineImport: failed to derive account identity; refuse to persist";
+        return result;
+    }
+
     size_t total = 0;
     for (auto& [map_id, marks] : capture.by_map) {
         auto key = [](const ZiplineMark& m) {
@@ -133,30 +160,31 @@ bool persist_captured(MaaContext* context, ImportCapture& capture)
         total += marks.size();
 
         ZiplineMapRecord record;
-        record.account_id = capture.account_id;
+        record.account_id = *account_id;
         record.map_id = map_id;
         record.fetched_at = CurrentTimestamp();
         record.marks = std::move(marks);
         store.replaceMap(std::move(record));
     }
 
-    if (total == 0 || !store.save(path)) {
-        return false;
+    if (total == 0) {
+        return result;
     }
-    std::unordered_set<std::string> accounts;
-    for (const auto& record : store.maps()) {
-        if (!record.account_id.empty()) {
-            accounts.insert(record.account_id);
+    if (!store.save(path)) {
+        return result;
+    }
+    result.total = total;
+    result.role_id = role_id;
+    {
+        std::unordered_set<std::string> accounts;
+        for (const auto& record : store.maps()) {
+            if (!record.account_id.empty()) {
+                accounts.insert(record.account_id);
+            }
         }
+        result.disk_account_count = accounts.size();
     }
-    LogInfo << "ZiplineImport: done" << VAR(total) << VAR(accounts.size());
-    const auto count = static_cast<int64_t>(total);
-    const auto account_count = static_cast<int64_t>(accounts.size());
-    const auto message = capture.role_id.empty()
-                             ? common::notice::Text("zipline.import_done_android", { count, account_count })
-                             : common::notice::Text("zipline.import_done", { std::stoll(capture.role_id), count, account_count });
-    common::notice::Publish(context, message);
-    return true;
+    return result;
 }
 
 } // namespace
@@ -205,7 +233,22 @@ MaaBool MAA_CALL ZiplineImportActionRun(
     }
 
     ImportCapture capture;
-    return CaptureMarks(context, param.url, param.clear_login, capture) && persist_captured(context, capture);
+    if (!CaptureMarks(context, param, capture)) {
+        return false;
+    }
+
+    const PersistResult persisted = PersistCaptured(capture);
+    LogInfo << "ZiplineImport: done" << VAR(capture.response_count) << VAR(persisted.total);
+    if (persisted.total > 0) {
+        common::notice::Publish(
+            context,
+            common::notice::Text(
+                "zipline.import_done",
+                { std::stoll(persisted.role_id),
+                  static_cast<int64_t>(persisted.total),
+                  static_cast<int64_t>(persisted.disk_account_count) }));
+    }
+    return persisted.total > 0;
 }
 
 } // namespace zipline

@@ -13,20 +13,19 @@
 #include "../Common/notice.h"
 #include "../Common/paths.h"
 #include "../utils.h"
-#include "account_identity.h"
 
 namespace zipline
 {
 
-bool CaptureMarks(MaaContext* context, const std::string& url, [[maybe_unused]] bool clear_login, ImportCapture& out)
+bool CaptureMarks(MaaContext* context, const ImportParam& param, ImportCapture& out)
 {
     constexpr const char* kNode = "ZiplineImportWebView";
     constexpr const char* kOutput = "zipline-import.json";
     const json::object params {
-        { "url", url },
+        { "url", param.url },
         { "script", "resource_android/data/web/zipline-import.js" },
         { "output", kOutput },
-        { "timeout_ms", 180000 },
+        { "timeout_ms", param.timeout },
     };
     const json::object action {
         { "type", "Custom" },
@@ -51,6 +50,7 @@ bool CaptureMarks(MaaContext* context, const std::string& url, [[maybe_unused]] 
 
     const auto path = common::InstallPath("webview") / kOutput;
     const auto result = json::open(path);
+    // 中转文件含完整 UID，读完即删除，不等后续校验和保存。
     std::error_code ec;
     std::filesystem::remove(path, ec);
     if (ec) {
@@ -61,12 +61,14 @@ bool CaptureMarks(MaaContext* context, const std::string& url, [[maybe_unused]] 
         return false;
     }
     const auto& data = result->as_object();
-    out.account_id = data.get("account_id", std::string {});
-    if (!IsValidAccountId(out.account_id) || !data.contains("marks") || !data.at("marks").is_array()) {
+    const auto role_id = data.get("role_id", std::string {});
+    if (role_id.empty() || !data.contains("marks") || !data.at("marks").is_array()) {
         LogError << "ZiplineImport: expected marks from a single account";
         return false;
     }
-    ParseMarks(data.at("marks").as_array(), {}, out.by_map);
+    out.response_count = 1;
+    out.role_ids.insert(role_id);
+    ParseMarkArray(data.at("marks").as_array(), param.template_ids, {}, out.by_map);
     return !out.by_map.empty();
 }
 
