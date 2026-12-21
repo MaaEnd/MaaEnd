@@ -1014,6 +1014,13 @@ int64_t link_span(const WindowInfo& info, int64_t cell, float h)
     return best;
 }
 
+// 两端各自吸到的 span 往上爬的高度, 最多比连线两端自身的高差多 kClimb
+bool link_rise_backed(const SpanTable& st, int64_t from_span, int64_t to_span, float from_h, float to_h)
+{
+    const double rise = static_cast<double>(st.sp_h[static_cast<size_t>(to_span)] - st.sp_h[static_cast<size_t>(from_span)]);
+    return rise <= std::max(static_cast<double>(to_h - from_h), 0.0) + kClimb;
+}
+
 constexpr int64_t kRiserScanCells = 3;
 constexpr double kRiserMaxRise = 2.0;
 
@@ -1289,12 +1296,12 @@ std::optional<WindowInfo> build_window(
             }
             const float cost = std::max(r.cost_modifier, 1.0F)
                                * static_cast<float>(std::hypot(static_cast<double>(hx - lx), static_cast<double>(hy - ly)));
-            if (link_lands(fall, info.st3, cl, ch, sl, sh)) {
+            if (link_rise_backed(info.st3, sl, sh, r.lo.h, r.hi.h) && link_lands(fall, info.st3, cl, ch, sl, sh)) {
                 AddJumpEdge(&info.links_cell, cl, ch, cost);
                 AddJumpEdge(&info.links_span, sl, sh, cost);
                 AddJumpEdge(&info.links_span_rev, sh, sl, cost);
             }
-            if (r.bidirectional != 0 && link_lands(fall, info.st3, ch, cl, sh, sl)) {
+            if (r.bidirectional != 0 && link_rise_backed(info.st3, sh, sl, r.hi.h, r.lo.h) && link_lands(fall, info.st3, ch, cl, sh, sl)) {
                 AddJumpEdge(&info.links_cell, ch, cl, cost);
                 AddJumpEdge(&info.links_span, sh, sl, cost);
                 AddJumpEdge(&info.links_span_rev, sl, sh, cost);
