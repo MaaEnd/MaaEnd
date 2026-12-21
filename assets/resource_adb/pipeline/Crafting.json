@@ -29,13 +29,20 @@
             ]
         }
     },
-    "CraftingTaskFindItem": {
-        // 只覆盖完整显示的行，避免识别并点击列表边缘只露出一部分的物品
+    "CraftingUnselectedItemRow": {
         "roi": [
-            110,
-            190,
-            230,
-            395
+            185,
+            160,
+            210,
+            465
+        ]
+    },
+    "CraftingUnselectedItemText": {
+        "roi_offset": [
+            -157,
+            4,
+            159,
+            -32
         ]
     },
     "CraftingTaskItemListEnd": {

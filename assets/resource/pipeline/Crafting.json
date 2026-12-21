@@ -144,28 +144,20 @@
         "rate_limit": 0,
         "next": [
             "CraftingTaskItemSelected",
-            "CraftingTaskFindItem",
+            "CraftingTaskClickItem",
             "CraftingTaskItemListEnd",
             "[JumpBack]CraftingTaskSwipeItemList"
         ]
     },
-    "CraftingTaskFindItem": {
+    "CraftingTaskClickItem": {
         "desc": "在物品列表中点击目标物品",
-        "recognition": "OCR",
-        // 只覆盖完整显示的行，避免识别并点击列表边缘只露出一部分的物品
-        "roi": [
-            85,
-            150,
-            195,
-            462
+        "recognition": "And",
+        "all_of": [
+            "CraftingUnselectedItemRow",
+            "CraftingUnselectedItemText",
+            "CraftingTaskFindItem"
         ],
-        // 由任务选项覆盖为对应物品
-        "expected": [
-            "^芽针粉末$",
-            "^芽針粉末$",
-            "(?i)^Yazhen\\s*Powder$",
-            "^야침\\s*가루$"
-        ],
+        "box_index": 2,
         "pre_delay": 0,
         "action": "Click",
         "post_delay": 0,
@@ -173,6 +165,56 @@
         "next": [
             "CraftingTaskItemSelected"
         ]
+    },
+    "CraftingUnselectedItemRow": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            150,
+            125,
+            170,
+            530
+        ],
+        "template": [
+            "Crafting/UnselectedItem.png"
+        ],
+        "threshold": 0.8,
+        "order_by": "Vertical"
+    },
+    "CraftingUnselectedItemText": {
+        "recognition": "ColorMatch",
+        "roi": "CraftingUnselectedItemRow",
+        "roi_offset": [
+            -126,
+            3,
+            128,
+            -25
+        ],
+        "method": 6,
+        "lower": [
+            125
+        ],
+        "upper": [
+            255
+        ],
+        "count": 25
+    },
+    "CraftingTaskFindItem": {
+        "desc": "识别未选中行的物品名称",
+        "recognition": "OCR",
+        "roi": "CraftingUnselectedItemText",
+        "roi_offset": [
+            -2,
+            -2,
+            4,
+            4
+        ],
+        "expected": [
+            "^芽针粉末$",
+            "^芽針粉末$",
+            "(?i)^Yazhen\\s*Powder$",
+            "^야침\\s*가루$"
+        ],
+        "only_rec": true
     },
     "CraftingTaskItemSelected": {
         "desc": "确认右侧详情已切换到目标物品",
@@ -234,7 +276,7 @@
         }
     },
     "CraftingTaskSwipeItemList": {
-        "desc": "下滑物品列表",
+        "desc": "下滑物品列表后将鼠标移到左上角，避免悬停影响名称识别",
         "recognition": "And",
         "all_of": [
             "InCrafting"
@@ -266,7 +308,10 @@
             "threshold": 0.98
         },
         "post_delay": 0,
-        "rate_limit": 0
+        "rate_limit": 0,
+        "next": [
+            "MouseMoveReset"
+        ]
     },
     "CraftingTaskRound": {
         "desc": "开始一轮制作",
