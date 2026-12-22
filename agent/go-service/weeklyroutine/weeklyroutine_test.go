@@ -154,12 +154,12 @@ func TestBuildGapPlanPrioritiesAndMergedEssenceRuns(t *testing.T) {
 	if plan1.Steps[0].Kind != "auto_essence" || plan1.Steps[0].AutoEssenceRuns != 15 || plan1.Steps[0].ExpectedPoints != 3 {
 		t.Errorf("unexpected plan1 step 0: %+v", plan1.Steps[0])
 	}
-	// Step 1: anomaly fallback capped at 10
-	if plan1.Steps[1].Kind != "anomaly_fallback" || plan1.Steps[1].MaxFallbackTries != DefaultMaxAnomalyAttempts {
+	// Step 1: credit shop before anomaly (matching top-to-bottom UI order)
+	if plan1.Steps[1].Kind != "credit_shop_fallback" {
 		t.Errorf("unexpected plan1 step 1: %+v", plan1.Steps[1])
 	}
-	// Step 2: credit fallback
-	if plan1.Steps[2].Kind != "credit_shop_fallback" {
+	// Step 2: anomaly capped at 10
+	if plan1.Steps[2].Kind != "anomaly_fallback" || plan1.Steps[2].MaxFallbackTries != DefaultMaxAnomalyAttempts {
 		t.Errorf("unexpected plan1 step 2: %+v", plan1.Steps[2])
 	}
 	// Remaining 2 points are non-completable login + sanity

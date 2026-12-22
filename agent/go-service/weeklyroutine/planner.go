@@ -148,7 +148,19 @@ func BuildGapPlanWithConfig(
 		}
 	}
 
-	// Priority 3: Best-effort fallback tasks only when P1 + P2 are still not enough.
+	// Best-effort tasks (matching top-to-bottom UI order: Credit Shop before Trigger Anomaly).
+	if cfg.EnableCreditShop && canAttempt(StepKindCreditShop, 1) {
+		if creditObs, needCredit := uncompletedByID[TaskCreditShop]; needCredit && remainingGap > 0 {
+			plan.Steps = append(plan.Steps, PlanStep{
+				Priority:       3,
+				Kind:           StepKindCreditShop,
+				CoveredTasks:   []FixedTaskID{TaskCreditShop},
+				ExpectedPoints: 1,
+				RemainingCount: creditObs.Remaining(),
+			})
+			remainingGap -= 1
+		}
+	}
 	if cfg.EnableAnomalyFallback && canAttempt(StepKindAnomalyFallback, 1) {
 		if _, needAnomaly := uncompletedByID[TaskTriggerAnomaly]; needAnomaly && remainingGap > 0 {
 			maxTries := cfg.AnomalyMaxTries
@@ -161,18 +173,6 @@ func BuildGapPlanWithConfig(
 				CoveredTasks:     []FixedTaskID{TaskTriggerAnomaly},
 				ExpectedPoints:   1,
 				MaxFallbackTries: maxTries,
-			})
-			remainingGap -= 1
-		}
-	}
-	if cfg.EnableCreditShop && canAttempt(StepKindCreditShop, 1) {
-		if creditObs, needCredit := uncompletedByID[TaskCreditShop]; needCredit && remainingGap > 0 {
-			plan.Steps = append(plan.Steps, PlanStep{
-				Priority:       3,
-				Kind:           StepKindCreditShop,
-				CoveredTasks:   []FixedTaskID{TaskCreditShop},
-				ExpectedPoints: 1,
-				RemainingCount: creditObs.Remaining(),
 			})
 			remainingGap -= 1
 		}

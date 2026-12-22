@@ -40,8 +40,8 @@
                 "WeeklyRoutineEnableGiftOperator",
                 "WeeklyRoutineEnableBuyElasticGoods",
                 "WeeklyRoutineEnableEnergySiltation",
-                "WeeklyRoutineEnableAnomalyFallback",
-                "WeeklyRoutineEnableCreditShop"
+                "WeeklyRoutineEnableCreditShop",
+                "WeeklyRoutineEnableAnomalyFallback"
             ]
         }
     ],
@@ -173,8 +173,7 @@
                         "AutoStockpileServerTime",
                         "AutoStockpileAllowDataUpload",
                         "AutoStockpileElasticValleyIV",
-                        "AutoStockpileElasticWuling",
-                        "AutoStockpileMinBuy"
+                        "AutoStockpileElasticWuling"
                     ],
                     "pipeline_override": {
                         "WeeklyRoutineConfig": {
@@ -264,6 +263,7 @@
         "WeeklyRoutineEnableAnomalyFallback": {
             "type": "switch",
             "label": "$option.WeeklyRoutineEnableAnomalyFallback.label",
+            "description": "$option.WeeklyRoutineEnableAnomalyFallback.description",
             "cases": [
                 {
                     "name": "Yes",
@@ -476,6 +476,7 @@
         "WeeklyRoutineEnableCreditShop": {
             "type": "switch",
             "label": "$option.WeeklyRoutineEnableCreditShop.label",
+            "description": "$option.WeeklyRoutineEnableCreditShop.description",
             "cases": [
                 {
                     "name": "Yes",
