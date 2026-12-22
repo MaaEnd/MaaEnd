@@ -395,6 +395,10 @@ func prepareAutoEssenceOverrides(
 
 	if sanityMode == EssenceModeClaimThenDisc {
 		// Keep user's claim/medication overrides; intercept LowSpStop to seamlessly switch into Discard mode.
+		// LowSpStop can be reached from 3 UI states:
+		//  1. Pre-battle low-sanity warning popup still open -> AutoEssenceDismissWarningSanityLowContinue
+		//  2. Pre-battle challenge prepare panel (after closing quick-use medication popup) -> AutoEssenceClickEssenceStartButton
+		//  3. World view after cancelling post-battle reward claim -> AutoEssenceDispatcher
 		overrides["AutoEssenceLowSpStop"] = map[string]any{
 			"action": map[string]any{
 				"type": "Custom",
@@ -403,6 +407,8 @@ func prepareAutoEssenceOverrides(
 				},
 			},
 			"next": []string{
+				"AutoEssenceDismissWarningSanityLowContinue",
+				"AutoEssenceClickEssenceStartButton",
 				"AutoEssenceDispatcher",
 			},
 		}
@@ -444,6 +450,10 @@ func autoEssenceDiscardModeOverrides() map[string]any {
 		},
 		"AutoEssenceDismissWarningEngravePermitInsufficientCancel": map[string]any{
 			"enabled": false,
+		},
+		// Once in Discard mode, skip engrave-slot checks on subsequent rounds.
+		"AutoEssenceClickEssenceStartPrepare": map[string]any{
+			"next": []string{"AutoEssenceClickEssenceStartButton"},
 		},
 	}
 }
