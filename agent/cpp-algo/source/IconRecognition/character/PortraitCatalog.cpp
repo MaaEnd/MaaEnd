@@ -75,8 +75,11 @@ cv::Mat card_mask(const Layout& layout)
         constexpr int kFrame = 2;
         constexpr int kFacilityTop = 64;
         const cv::Point kInfoAndGift { 19, 35 };
+        // 80×112 标定下的联络选中序号外接范围，保留头像中央；ADB 随卡片尺寸等比换算。
+        const cv::Point kSelection { 56, 24 };
         return geometry_mask(layout.size, reference, [&](double x, double y) {
-            return x >= kFrame && x < kCardWidth - kFrame && y >= kFrame && y < kFacilityTop && !(x < kInfoAndGift.x && y < kInfoAndGift.y);
+            return x >= kFrame && x < kCardWidth - kFrame && y >= kFrame && y < kFacilityTop && !(x < kInfoAndGift.x && y < kInfoAndGift.y)
+                   && !(x >= kSelection.x && y < kSelection.y);
         });
     }
     // 去掉 1px 卡边。派驻标签比侧栏等级区更高，但没有职业、星标或培养目标遮挡。
