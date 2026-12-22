@@ -53,6 +53,32 @@ Result finalize_portal_transit_zone(Navigator* nav, const std::string& zone_id, 
     return Handled();
 }
 
+Result tick_carrier_ride(Navigator* nav)
+{
+    RopeRideState& rope = nav->runtime_state.semantic.rope;
+    HoldPosition(nav->motion_controller);
+    const int64_t waited_ms = ElapsedMs(rope.started);
+    if (waited_ms > kRelocationWaitTimeoutMs) {
+        LogWarn << "Carrier ride timed out." << VAR(waited_ms) << VAR(rope.landing_layer) << VAR(nav->position->layer);
+        rope = {};
+        ResumeAfterRelocation(nav, "carrier_ride_timeout");
+        return Handled();
+    }
+    const bool captured = CaptureTracked(CapturePartsOf(*nav), nav->position, {});
+    if (!captured || nav->position->layer != rope.landing_layer) {
+        rope.stable_reads = 0;
+        return WaitNextFix(kRelocationRetryIntervalMs);
+    }
+    ++rope.stable_reads;
+    if (rope.stable_reads < kRelocationStableFixes) {
+        return WaitNextFix(kRelocationRetryIntervalMs);
+    }
+    LogInfo << "Carrier ride finished." << VAR(waited_ms) << VAR(rope.landing_layer) << VAR(nav->position->x) << VAR(nav->position->y);
+    rope = {};
+    ResumeAfterRelocation(nav, "carrier_ride_completed");
+    return Handled();
+}
+
 } // namespace
 
 Result TickPortalTransit(Navigator* nav)
@@ -145,6 +171,9 @@ Result TickTransferWait(Navigator* nav)
 Result TickRopeRide(Navigator* nav)
 {
     RopeRideState& rope = nav->runtime_state.semantic.rope;
+    if (!rope.landing_layer.empty()) {
+        return tick_carrier_ride(nav);
+    }
     HoldPosition(nav->motion_controller);
     const int64_t waited_ms = ElapsedMs(rope.started);
     if (waited_ms < rope.ride_ms) {

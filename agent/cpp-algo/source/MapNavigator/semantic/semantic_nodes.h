@@ -64,6 +64,7 @@ Result ConsumeInlineSemantics(Navigator* nav);
 Result HandleArrival(Navigator* nav, const Waypoint& waypoint, double actual_distance);
 // 调用前绳底交互须已按下, 当前点须已推进到绳顶落脚点
 Result StartRopeRide(Navigator* nav, const RopeRideInfo& ride);
+Result StartCarrierRide(Navigator* nav, const std::string& landing_layer);
 
 } // namespace semantic_nodes
 

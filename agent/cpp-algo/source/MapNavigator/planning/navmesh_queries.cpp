@@ -91,6 +91,7 @@ std::string BaseZoneName(const navmesh::BaseNavPack& pack, const std::string& zo
 void NormalizeLivePositionToBase(NaviPosition* pos, const NaviParam& param)
 {
     pos->zone_floor_y.reset();
+    pos->layer = pos->zone_id;
     if (pos->zone_id.empty()) {
         return;
     }
@@ -139,11 +140,13 @@ void FlattenWaypointZones(std::vector<Waypoint>* path, const NaviParam& param)
         if (waypoint.zone_id.empty()) {
             continue;
         }
+        waypoint.declared_layer = waypoint.target_tier.empty() ? waypoint.zone_id : waypoint.target_tier;
         const ZoneNavmesh zone = LoadZoneNavmesh(param, waypoint.zone_id);
         if (zone.mesh) {
             waypoint.zone_floor_y = zone_main_floor(zone.mesh->pack, waypoint.zone_id);
             waypoint.zone_id = BaseZoneName(zone.mesh->pack, waypoint.zone_id);
         }
+        waypoint.declared_on_tier = waypoint.declared_layer != waypoint.zone_id;
     }
 }
 

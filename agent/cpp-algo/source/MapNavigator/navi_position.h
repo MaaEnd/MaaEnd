@@ -28,6 +28,8 @@ struct NaviPosition
     // 位置与选定朝向都可用
     bool valid = false;
     std::string zone_id;
+    // 小地图认出的区名, 未压成底图区名
+    std::string layer;
     std::chrono::steady_clock::time_point timestamp;
 };
 

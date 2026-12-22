@@ -1,7 +1,10 @@
 #pragma once
 
+#include <optional>
+
 #include "control/walk_mode.h"
 #include "navigation_entry.h"
+#include "planning/fall_rejoin.h"
 #include "planning/start_floor_hint.h"
 #include "semantic/pulse_history.h"
 #include "sensing/latency_observer.h"
@@ -24,6 +27,7 @@ struct NavProcessState
     // 子任务 pipeline 可能重入导航动作, 按 tasker 把导航嵌套深度限制为 1
     NavigatingTaskers navigating;
     ArrivalDecks arrival_decks;
+    std::optional<LegTail> leg_tail;
 };
 
 } // namespace mapnavigator

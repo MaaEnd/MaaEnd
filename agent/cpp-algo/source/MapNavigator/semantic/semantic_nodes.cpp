@@ -3,6 +3,7 @@
 #include <chrono>
 #include <cmath>
 #include <optional>
+#include <string>
 
 #include <MaaFramework/MaaAPI.h>
 #include <MaaUtils/Logger.h>
@@ -140,9 +141,10 @@ Result arrive_async_interact(Navigator* nav, const Waypoint& waypoint, const std
     LogInfo << "Action: INTERACT reached, running the authoritative recognition." << VAR(actual_distance)
             << VAR(waypoint.interact_text.size()) << VAR(waypoint.interact_scan) << VAR(waypoint.interact_rec);
     const bool recognized = RunPromptSubtask(nav->maa_context, kInteractPromptSpec, &waypoint.interact_text, PromptRunModeOf(waypoint));
-    if (!recognized && waypoint.has_position && node_idx && !PromptMissedAt(nav->runtime_state.prompt_approach, node_idx)
+    const std::optional<size_t> prompt_node = CurrentPromptNode(*nav->session);
+    if (!recognized && waypoint.has_position && prompt_node && !PromptMissedAt(nav->runtime_state.prompt_approach, prompt_node)
         && actual_distance > kStrictSettleAcceptBandWu) {
-        return walk_on_onto_point(nav, node_idx, actual_distance);
+        return walk_on_onto_point(nav, prompt_node, actual_distance);
     }
     RestartRouteTracking(&nav->runtime_state.route);
     if (waypoint.boat_ride) {
@@ -161,7 +163,11 @@ Result arrive_async_interact(Navigator* nav, const Waypoint& waypoint, const std
         return lifter_action::StartLifterRide(nav, ride, called_at);
     }
     if (!waypoint.rope_ride) {
+        const std::string landing_layer = waypoint.carrier_landing_layer;
         CompleteArrival(nav, waypoint, node_idx, "async_interact_completed");
+        if (recognized && !landing_layer.empty()) {
+            return StartCarrierRide(nav, landing_layer);
+        }
         return Handled();
     }
 
@@ -197,7 +203,11 @@ Result arrive_key_interact(Navigator* nav, const Waypoint& waypoint, const std::
         HoldPosition(nav->motion_controller);
         ExecuteInteract(nav->input_backend);
     }
+    const std::string landing_layer = waypoint.carrier_landing_layer;
     CompleteArrival(nav, waypoint, node_idx, "waypoint_action_completed");
+    if (!landing_layer.empty()) {
+        return StartCarrierRide(nav, landing_layer);
+    }
     return Handled();
 }
 
@@ -268,6 +278,16 @@ Result StartRopeRide(Navigator* nav, const RopeRideInfo& ride)
         LogWarn << "Rope ride started without a top landing as the next point." << VAR(ride.uid);
     }
     UpdatePhase(nav->session, NaviPhase::WaitRope, "rope_ride_started");
+    return Handled();
+}
+
+Result StartCarrierRide(Navigator* nav, const std::string& landing_layer)
+{
+    HoldAndArmCameraAlign(nav);
+    BeginCarrierRide(&nav->runtime_state.semantic.rope, landing_layer, std::chrono::steady_clock::now());
+    ResetSensorTracking(nav->position_provider);
+    LogInfo << "Carrier ride started." << VAR(landing_layer) << VAR(nav->position->layer);
+    UpdatePhase(nav->session, NaviPhase::WaitRope, "carrier_ride_started");
     return Handled();
 }
 
