@@ -29,7 +29,8 @@ bool is_plain_interact(const Waypoint& waypoint)
 bool is_layer_carrier(const Waypoint& interact, const Waypoint& next)
 {
     return is_plain_interact(interact) && next.has_position && !interact.declared_layer.empty() && !next.declared_layer.empty()
-           && interact.declared_layer != next.declared_layer && interact.zone_id == next.zone_id
+           && interact.declared_layer != next.declared_layer
+           && (interact.zone_id.empty() || next.zone_id.empty() || interact.zone_id == next.zone_id)
            && std::hypot(next.x - interact.x, next.y - interact.y) <= kLayerCarrierReachPx;
 }
 

@@ -70,6 +70,15 @@ std::optional<bool> point_on_mesh(const ZoneNavmesh& zone, const navmesh::WorldP
     return navmesh::PointOnMesh(zone.mesh->planner, zone.mesh->pack, proj->geometry_zone->zone_id, { .x = proj->x, .y = proj->y });
 }
 
+std::string base_zone_of(const NaviParam& param, const std::string& zone_id)
+{
+    if (zone_id.empty()) {
+        return zone_id;
+    }
+    const ZoneNavmesh zone = LoadZoneNavmesh(param, zone_id);
+    return zone.mesh ? BaseZoneName(zone.mesh->pack, zone_id) : zone_id;
+}
+
 } // namespace
 
 std::string BaseZoneName(const navmesh::BaseNavPack& pack, const std::string& zone_id)
@@ -137,16 +146,16 @@ std::vector<std::string> ZonesOnSameMap(const NaviParam& param, const std::strin
 void FlattenWaypointZones(std::vector<Waypoint>* path, const NaviParam& param)
 {
     for (Waypoint& waypoint : *path) {
+        waypoint.declared_layer = waypoint.target_tier.empty() ? waypoint.zone_id : waypoint.target_tier;
+        waypoint.declared_on_tier = waypoint.declared_layer != base_zone_of(param, waypoint.declared_layer);
         if (waypoint.zone_id.empty()) {
             continue;
         }
-        waypoint.declared_layer = waypoint.target_tier.empty() ? waypoint.zone_id : waypoint.target_tier;
         const ZoneNavmesh zone = LoadZoneNavmesh(param, waypoint.zone_id);
         if (zone.mesh) {
             waypoint.zone_floor_y = zone_main_floor(zone.mesh->pack, waypoint.zone_id);
             waypoint.zone_id = BaseZoneName(zone.mesh->pack, waypoint.zone_id);
         }
-        waypoint.declared_on_tier = waypoint.declared_layer != waypoint.zone_id;
     }
 }
 

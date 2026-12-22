@@ -60,9 +60,7 @@ Result tick_carrier_ride(Navigator* nav)
     const int64_t waited_ms = ElapsedMs(rope.started);
     if (waited_ms > kRelocationWaitTimeoutMs) {
         LogWarn << "Carrier ride timed out." << VAR(waited_ms) << VAR(rope.landing_layer) << VAR(nav->position->layer);
-        rope = {};
-        ResumeAfterRelocation(nav, "carrier_ride_timeout");
-        return Handled();
+        return Failure("carrier_ride_timeout", "The character never reached the route's layer after the interact.");
     }
     const bool captured = CaptureTracked(CapturePartsOf(*nav), nav->position, {});
     if (!captured || nav->position->layer != rope.landing_layer) {

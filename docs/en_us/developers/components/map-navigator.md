@@ -153,7 +153,7 @@ This form applies to `RUN / SPRINT / JUMP / FIGHT / INTERACT / PORTAL / TRANSFER
 
 The field also supports camelCase `targetTier`. An unknown tier on `NAVMESH` keeps the compatibility behavior of logging a warning and treating the target as base coordinates. An ordinary coordinate point that explicitly declares a nonexistent tier fails outright instead of silently moving toward the wrong location.
 
-Points with a declared tier are also used to detect falls: if the character drops off that tier and two jumps do not free it, the navigator walks back to the tier before continuing, at most 2 times per navigation.
+Points with a declared tier are also used to detect falls: if the character drops off that tier and two jumps do not free it, the navigator gets back onto the route before continuing, at most 2 times per navigation; if getting back up needs an interaction and that fails, the navigation fails.
 
 ### Overlapping Deck Target: `target_deck_y`
 

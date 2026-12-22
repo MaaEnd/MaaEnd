@@ -156,6 +156,10 @@ Result arrive_async_interact(Navigator* nav, const Waypoint& waypoint, const std
         LogWarn << "Action: INTERACT prompt still missing in rec mode." << VAR(actual_distance) << VAR(waypoint.interact_text_node);
         return Failure("interact_prompt_missing", "Interact prompt not recognized on the point.");
     }
+    if (!recognized && !waypoint.carrier_landing_layer.empty()) {
+        LogWarn << "Action: carrier prompt missing at the bottom." << VAR(actual_distance) << VAR(waypoint.carrier_landing_layer);
+        return Failure("carrier_prompt_missing", "The prompt that leads back to the route's layer was not recognized.");
+    }
     if (waypoint.lifter_ride) {
         const LifterRideInfo ride = *waypoint.lifter_ride;
         const TimePoint called_at = recognized ? std::chrono::steady_clock::now() : TimePoint {};
@@ -165,7 +169,7 @@ Result arrive_async_interact(Navigator* nav, const Waypoint& waypoint, const std
     if (!waypoint.rope_ride) {
         const std::string landing_layer = waypoint.carrier_landing_layer;
         CompleteArrival(nav, waypoint, node_idx, "async_interact_completed");
-        if (recognized && !landing_layer.empty()) {
+        if (!landing_layer.empty()) {
             return StartCarrierRide(nav, landing_layer);
         }
         return Handled();
