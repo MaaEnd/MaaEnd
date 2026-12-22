@@ -1,9 +1,11 @@
 #include "WorldMapFind.h"
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <cstring>
+#include <limits>
 #include <mutex>
 #include <optional>
 #include <random>
@@ -15,6 +17,7 @@
 #include <MaaUtils/Logger.h>
 #include <meojson/json.hpp>
 
+#include "MapNavigator/control/controller_type_utils.h"
 #include "WorldMapAssets.h"
 #include "WorldMapIcon.h"
 #include "WorldMapViewport.h"
@@ -61,14 +64,40 @@ struct Target
     std::string next;
 };
 
-// 大地图铺满全屏，UI 只是浮在四角的几块。图标要认要点，只需躲开这几块，
-// 与视口求解那块窄 ROI 不是一回事：那块是为了别让浮层污染相关性才收得那么紧。
-// 拿它当「图标必须落进来」的判据会把大片能点的地方判成点不到，
-// 而地图拖到边界就不动了，判进不来又拖不动，只能空转到放弃
-constexpr ScreenMapRoi kIconArea { 0.02, 0.13, 0.80, 0.85 };
+// 锚点是屏幕比例，四边是 1280×720 移动端布局里相对锚点的像素
+struct HudBlock
+{
+    double anchor_x;
+    double anchor_y;
+    double left;
+    double top;
+    double right;
+    double bottom;
+};
+
+constexpr std::array<HudBlock, 8> kHudBlocks { {
+    { 0.0, 0.0, 0.0, 0.0, 217.0, 121.0 },     // 标题与事务提醒
+    { 0.0, 0.0, 0.0, 121.0, 420.0, 244.0 },   // 任务追踪
+    { 0.0, 1.0, 0.0, -495.0, 276.0, -93.0 },  // 楼层列表
+    { 0.0, 1.0, 0.0, -93.0, 223.0, -44.0 },   // 筛选
+    { 0.5, 1.0, -281.0, -114.0, 281.0, 0.0 }, // 底部统计
+    { 1.0, 1.0, -301.0, -104.0, 0.0, -33.0 }, // 地区总览
+    { 1.0, 0.0, -301.0, 0.0, 0.0, 140.0 },    // 右上角按钮
+    { 1.0, 0.5, -81.0, -162.0, 0.0, 122.0 },  // 缩放条
+} };
+
+constexpr double kDesktopHudScale = 0.8;
+
+// 必须避开所有 kHudBlocks
+constexpr ScreenMapRoi kPanArea { 0.36, 0.26, 0.90, 0.79 };
 
 // 目标离可用区边界不足这些像素就先平移，免得图标被 UI 压住或裁掉一半
-constexpr int kIconMargin = 30;
+constexpr double kIconMargin = 30.0;
+
+// 拖不到 kIconMargin 以外时，点击位置离按钮至少留这么多
+constexpr double kTapMargin = 3.0;
+
+constexpr double kGapStep = 4.0; // 屏幕像素
 
 // 拖动按恒定速度发，别按恒定时长：同样 420ms，244px 的拖动兑现了六成、688px 只兑现四成，
 // 拉长时长把速度压回来才是对症的。上下限只防极短拖动抖成点击、极长拖动等太久。
@@ -88,6 +117,8 @@ constexpr int kRetryMillis = 350;
 
 // 平移单独记账：把目标挪进画面是这一步该干的事，不该算作识别失败
 constexpr int kMaxPans = 16;
+
+constexpr int kMaxZooms = 4;
 
 // 各端把发出的滑动兑现成多少地图位移并不一样，实测能差三分之一。
 // 拿相邻两拍量到的比值现补；上限只防测偏时越补越远。
@@ -111,6 +142,13 @@ constexpr double kNudgeRatio = 0.35;
 // 缩放档位是视口求解的未知量，进来先压到最小钉死。按钮坐标各端不同，
 // 交给 pipeline 的 SceneMapZoomOutWithoutReco 处理，cpp 只触发一次子任务
 constexpr const char* kZoomOutNode = "SceneMapZoomOutWithoutReco";
+constexpr const char* kZoomInNode = "SceneMapZoomInWithoutReco";
+
+// 尺度已经小于它就不再放大
+constexpr double kZoomInMinScale = 0.28;
+
+// 放大后的尺度会低于 ViewportConfig 的下限，求解时改用这个
+constexpr double kZoomedScaleMin = 0.15;
 
 // 一个候选的三种收场：认出来了、这次没认出来、不该再往下跑的硬错
 enum class Probe
@@ -130,6 +168,20 @@ enum class ProbeStep
     Fatal,
 };
 
+// 拖不动时探到的地图边界，用底图坐标记，没探到的方向是无穷大
+struct MapEdges
+{
+    cv::Point2d low { -std::numeric_limits<double>::infinity(), -std::numeric_limits<double>::infinity() };
+    cv::Point2d high { std::numeric_limits<double>::infinity(), std::numeric_limits<double>::infinity() };
+};
+
+// 地图朝各个方向还能拖多远，屏幕像素
+struct PanRoom
+{
+    cv::Point2d low;
+    cv::Point2d high;
+};
+
 // 跨候选留着的画面状态。画面没动就不重截屏、不重解视口，拖动兑现率也接着上一次记账。
 // screen 是 buffer 那块裸数据的视图，两者必须同生共死
 struct MapView
@@ -142,12 +194,16 @@ struct MapView
     double gain = 1.0;
     int stall_x = 0;
     int stall_y = 0;
+    MapEdges edges;
+    bool zoomed_in = false;
 };
 
 // 一次调用里所有候选共用的东西
 struct FindSession
 {
+    MaaContext* context = nullptr;
     MaaController* controller = nullptr;
+    double hud_scale = 1.0;
     WorldMapAssets* assets = nullptr;
     std::mt19937* rng = nullptr;
     const FindParam* param = nullptr;
@@ -162,6 +218,7 @@ struct TargetProbe
     std::size_t index = 0;
     int attempt = 0;
     int pans = 0;
+    int zooms = 0;
     int nudges = 0;
     json::object detail;
     MaaRect box {};
@@ -269,10 +326,10 @@ bool capture_screen(MaaController* controller, ScopedImageBuffer* buffer, cv::Ma
     return !out->empty();
 }
 
-void zoom_map_out(MaaContext* context)
+void run_zoom_node(MaaContext* context, const char* node)
 {
-    if (MaaContextRunTask(context, kZoomOutNode, "{}") == MaaInvalidId) {
-        LogWarn << "WorldMap: zoom-out subtask failed to dispatch" << VAR(kZoomOutNode);
+    if (MaaContextRunTask(context, node, "{}") == MaaInvalidId) {
+        LogWarn << "WorldMap: zoom subtask failed to dispatch" << VAR(node);
     }
 }
 
@@ -314,19 +371,79 @@ cv::Point2d drag_map(MaaController* controller, std::mt19937* rng, const cv::Rec
     return { static_cast<double>(to.x - from.x), static_cast<double>(to.y - from.y) };
 }
 
-// 只把出了可用区的那根轴挪回中心。另一根轴本来就在画面里，跟着动一下纯属白挪，
-// 还会把画面推到地图边界或没渲染的地方去
-cv::Point2d pan_delta(const cv::Rect& safe, const cv::Point2d& expected)
+bool clear_of_hud(const FindSession& session, const cv::Point2d& at, double margin)
 {
-    const cv::Point2d center(safe.x + safe.width / 2.0, safe.y + safe.height / 2.0);
-    cv::Point2d need { 0.0, 0.0 };
-    if (expected.x < safe.x || expected.x > safe.x + safe.width) {
-        need.x = center.x - expected.x;
+    const cv::Size screen_size = session.view.screen.size();
+    const cv::Point2d scaled = at / session.hud_scale;
+    const cv::Point2d corner(screen_size.width / session.hud_scale, screen_size.height / session.hud_scale);
+    if (scaled.x < margin || scaled.y < margin || scaled.x >= corner.x - margin || scaled.y >= corner.y - margin) {
+        return false;
     }
-    if (expected.y < safe.y || expected.y > safe.y + safe.height) {
-        need.y = center.y - expected.y;
+    for (const HudBlock& block : kHudBlocks) {
+        const double x = scaled.x - corner.x * block.anchor_x;
+        const double y = scaled.y - corner.y * block.anchor_y;
+        if (x > block.left - margin && x < block.right + margin && y > block.top - margin && y < block.bottom + margin) {
+            return false;
+        }
     }
-    return need;
+    return true;
+}
+
+PanRoom pan_room(const MapView& view)
+{
+    const cv::Point2d low = ViewportToScreen(*view.viewport, view.edges.low);
+    const cv::Point2d high = ViewportToScreen(*view.viewport, view.edges.high);
+    return PanRoom {
+        .low = { std::min(view.screen.cols - high.x, 0.0), std::min(view.screen.rows - high.y, 0.0) },
+        .high = { std::max(-low.x, 0.0), std::max(-low.y, 0.0) },
+    };
+}
+
+// 位移不到 kPinCommand 的轴判断不了是否到了边界
+bool can_judge_pan(double offset)
+{
+    return offset == 0.0 || std::abs(offset) >= kPinCommand;
+}
+
+bool can_pan(const PanRoom& room, const cv::Point2d& delta)
+{
+    return (delta.x != 0.0 || delta.y != 0.0) && can_judge_pan(delta.x) && can_judge_pan(delta.y) && delta.x >= room.low.x
+           && delta.x <= room.high.x && delta.y >= room.low.y && delta.y <= room.high.y;
+}
+
+// 拖不到画面中间时，在地图还能拖到的范围里找离中间最近的空档
+std::optional<cv::Point2d> gap_delta(const FindSession& session, const cv::Point2d& at, const cv::Point2d& middle, double margin)
+{
+    const PanRoom room = pan_room(session.view);
+    const int columns = static_cast<int>(session.view.screen.cols / kGapStep);
+    const int rows = static_cast<int>(session.view.screen.rows / kGapStep);
+    std::optional<cv::Point2d> best;
+    double nearest = std::numeric_limits<double>::infinity();
+    for (int row = -rows; row <= rows; ++row) {
+        for (int column = -columns; column <= columns; ++column) {
+            const cv::Point2d delta(column * kGapStep, row * kGapStep);
+            const cv::Point2d left = middle - at - delta;
+            const double distance = std::hypot(left.x, left.y);
+            if (distance < nearest && can_pan(room, delta) && clear_of_hud(session, at + delta, margin + kGapStep)) {
+                nearest = distance;
+                best = delta;
+            }
+        }
+    }
+    return best;
+}
+
+std::optional<cv::Point2d> pan_delta(const FindSession& session, const cv::Rect& safe, const cv::Point2d& at, double margin)
+{
+    const PanRoom room = pan_room(session.view);
+    const cv::Point2d middle(safe.x + safe.width / 2.0, safe.y + safe.height / 2.0);
+    const cv::Point2d whole = middle - at;
+    for (const cv::Point2d& delta : { cv::Point2d(0.0, whole.y), cv::Point2d(whole.x, 0.0), whole }) {
+        if (can_pan(room, delta) && clear_of_hud(session, at + delta, margin)) {
+            return delta;
+        }
+    }
+    return gap_delta(session, at, middle, margin);
 }
 
 // 解不出来时先把上一拍拖过去的挪回一半——那边刚解出来过；没拖过就绕四个方向轮着试
@@ -494,20 +611,25 @@ std::optional<Viewport> solve_for_target(FindSession* session, const ViewportCon
     return solve_on_base(session->assets, session->view.screen, zone, cfg);
 }
 
-// 拖动只挪地图，缩放进图时压到底就不再动，上一趟解出来的尺度照旧成立。
+// 拖动只挪地图，上一趟解出来的尺度照旧成立。
 // 钉住它只搜位置，整条尺度阶梯都省了；缩放真被动过则这一趟解不出来，下一趟按整条阶梯解
 std::optional<Viewport> solve_view(FindSession* session, const Target& target)
 {
     const MapView& view = session->view;
+    ViewportConfig cfg;
+    if (view.zoomed_in) {
+        cfg.scale_min = kZoomedScaleMin;
+    }
     if (view.previous) {
-        const ViewportConfig pinned { .scale_hint = view.previous->scale };
+        ViewportConfig pinned = cfg;
+        pinned.scale_hint = view.previous->scale;
         std::optional<Viewport> viewport = solve_for_target(session, pinned, target.at);
         if (viewport) {
             return viewport;
         }
         LogInfo << "WorldMap: pinned scale rejected, rescanning full ladder" << VAR(view.previous->scale);
     }
-    return solve_for_target(session, ViewportConfig {}, target.at);
+    return solve_for_target(session, cfg, target.at);
 }
 
 ProbeStep capture_if_released(FindSession* session, TargetProbe* probe)
@@ -544,6 +666,34 @@ ProbeStep nudge_or_retry(FindSession* session, TargetProbe* probe, const cv::Rec
     return ProbeStep::Again;
 }
 
+void update_map_edges(MapView* view)
+{
+    const Viewport& viewport = *view->viewport;
+    const cv::Point2d first = viewport.base_origin - viewport.roi_origin * viewport.scale;
+    const cv::Point2d last = first + cv::Point2d(view->screen.cols, view->screen.rows) * viewport.scale;
+    MapEdges& edges = view->edges;
+    edges.low = { std::min(edges.low.x, first.x), std::min(edges.low.y, first.y) };
+    edges.high = { std::max(edges.high.x, last.x), std::max(edges.high.y, last.y) };
+    if (view->stall_x >= kPinStreak) {
+        if (view->issued.x > 0.0) {
+            edges.low.x = first.x;
+        }
+        else {
+            edges.high.x = last.x;
+        }
+        view->stall_x = 0;
+    }
+    if (view->stall_y >= kPinStreak) {
+        if (view->issued.y > 0.0) {
+            edges.low.y = first.y;
+        }
+        else {
+            edges.high.y = last.y;
+        }
+        view->stall_y = 0;
+    }
+}
+
 // 上一拍发出的位移兑现了多少：不动的那根轴是顶到了地图边界，兑现不足的比例现补回去
 void record_drag_delivered(MapView* view)
 {
@@ -552,8 +702,13 @@ void record_drag_delivered(MapView* view)
         const cv::Point2d moved(
             (view->previous->base_origin.x - view->viewport->base_origin.x) / view->viewport->scale,
             (view->previous->base_origin.y - view->viewport->base_origin.y) / view->viewport->scale);
-        view->stall_x = std::abs(view->issued.x) >= kPinCommand && std::abs(moved.x) < kPinMoved ? view->stall_x + 1 : 0;
-        view->stall_y = std::abs(view->issued.y) >= kPinCommand && std::abs(moved.y) < kPinMoved ? view->stall_y + 1 : 0;
+        if (std::abs(view->issued.x) >= kPinCommand) {
+            view->stall_x = std::abs(moved.x) < kPinMoved ? view->stall_x + 1 : 0;
+        }
+        if (std::abs(view->issued.y) >= kPinCommand) {
+            view->stall_y = std::abs(moved.y) < kPinMoved ? view->stall_y + 1 : 0;
+        }
+        update_map_edges(view);
 
         const double want = std::hypot(view->issued.x, view->issued.y);
         const double got = std::hypot(moved.x, moved.y);
@@ -565,45 +720,49 @@ void record_drag_delivered(MapView* view)
     }
 }
 
-// 挪不动了也别空手回去。出了安全区不等于出了能点的地方——那圈边距是留给识别的余量，
-// 目标只要还落在可用区里就照常认、照常点
-bool reachable_in_place(const FindSession& session, const TargetProbe& probe, const cv::Point2d& expected)
+void zoom_map(FindSession* session, bool closer)
 {
-    const FindParam& param = *session.param;
-    const MapView& view = session.view;
-    const cv::Rect usable = SafeArea(view.screen.size(), kIconArea, 0);
-    const cv::Point at(static_cast<int>(std::lround(expected.x)), static_cast<int>(std::lround(expected.y)));
-    if (!usable.contains(at)) {
-        LogWarn << "WorldMap: the map will not pan any further and the target is out of reach" << VAR(param.zone) << VAR(probe.index)
-                << VAR(probe.pans) << VAR(expected.x) << VAR(expected.y) << VAR(view.stall_x) << VAR(view.stall_y);
-        return false;
-    }
-    LogWarn << "WorldMap: the map will not pan any further, taking the target where it stands" << VAR(param.zone) << VAR(probe.pans)
-            << VAR(expected.x) << VAR(expected.y) << VAR(view.stall_x) << VAR(view.stall_y);
-    return true;
+    run_zoom_node(session->context, closer ? kZoomInNode : kZoomOutNode);
+    MapView& view = session->view;
+    view.zoomed_in = closer;
+    view.screen.release();
+    view.previous.reset();
+    view.stall_x = 0;
+    view.stall_y = 0;
 }
 
-ProbeStep pan_toward(FindSession* session, TargetProbe* probe, const cv::Rect& safe, const cv::Point2d& expected)
+ProbeStep bring_into_reach(FindSession* session, TargetProbe* probe, const cv::Rect& safe, const cv::Point2d& at)
 {
     MapView& view = session->view;
-    const cv::Point2d need = pan_delta(safe, expected);
-    if (std::hypot(need.x, need.y) < 1.0) {
+    if (clear_of_hud(*session, at, kIconMargin)) {
         return ProbeStep::Next;
     }
-
-    // 换了几条路径还是纹丝不动，才认这根轴真到边了；只零一拍多半是触控被压在起手点上的控件吃了
-    const bool pinned_x = view.stall_x >= kPinStreak;
-    const bool pinned_y = view.stall_y >= kPinStreak;
-    const bool stuck = (std::abs(need.x) < 1.0 || pinned_x) && (std::abs(need.y) < 1.0 || pinned_y);
-    if (probe->pans >= kMaxPans || stuck) {
-        return reachable_in_place(*session, *probe, expected) ? ProbeStep::Next : ProbeStep::Miss;
+    std::optional<cv::Point2d> need = pan_delta(*session, safe, at, kIconMargin);
+    // 拖了没动就先在原地认，认不出再接着拖
+    const bool stalled = probe->attempt <= 1 && (view.stall_x > 0 || view.stall_y > 0);
+    if ((!need || stalled) && clear_of_hud(*session, at, kTapMargin)) {
+        return ProbeStep::Next;
+    }
+    if (!need) {
+        need = pan_delta(*session, safe, at, kTapMargin);
+    }
+    if (!need && probe->zooms < kMaxZooms && view.viewport->scale >= kZoomInMinScale) {
+        ++probe->zooms;
+        probe->pans = 0;
+        LogInfo << "WorldMap: no free spot within reach, zooming in" << VAR(at.x) << VAR(at.y) << VAR(view.viewport->scale);
+        zoom_map(session, true);
+        return ProbeStep::Again;
+    }
+    if (!need || probe->pans >= kMaxPans) {
+        LogWarn << "WorldMap: the map will not pan any further and the target is out of reach" << VAR(session->param->zone)
+                << VAR(probe->index) << VAR(probe->pans) << VAR(at.x) << VAR(at.y) << VAR(view.stall_x) << VAR(view.stall_y);
+        return ProbeStep::Miss;
     }
 
     ++probe->pans;
-    LogInfo << "WorldMap: target outside safe area, panning" << VAR(expected.x) << VAR(expected.y) << VAR(need.x) << VAR(need.y)
-            << VAR(view.gain);
+    LogInfo << "WorldMap: target outside safe area, panning" << VAR(at.x) << VAR(at.y) << VAR(need->x) << VAR(need->y) << VAR(view.gain);
     view.screen.release();
-    view.issued = drag_map(session->controller, session->rng, safe, need * view.gain);
+    view.issued = drag_map(session->controller, session->rng, safe, *need * view.gain);
     if (std::hypot(view.issued.x, view.issued.y) < 1.0) {
         LogWarn << "WorldMap: target outside safe area but pan distance is degenerate" << VAR(probe->index);
         return ProbeStep::Miss;
@@ -645,14 +804,13 @@ ProbeStep record_hit(TargetProbe* probe, const json::object& detail, const MaaRe
     return ProbeStep::Hit;
 }
 
-ProbeStep confirm_target(FindSession* session, TargetProbe* probe, const cv::Point2d& expected)
+ProbeStep confirm_target(FindSession* session, TargetProbe* probe, const cv::Rect& safe, const cv::Point2d& expected)
 {
     const FindParam& param = *session->param;
     MapView& view = session->view;
     const Viewport& viewport = *view.viewport;
     const bool want_unlocked = param.state != "locked";
 
-    ++probe->attempt;
     json::object detail = probe_detail(param, *probe, expected, viewport);
 
     // 图标名没给就只把坐标解出来，认不认得出图标由调用方自己接着判
@@ -669,6 +827,10 @@ ProbeStep confirm_target(FindSession* session, TargetProbe* probe, const cv::Poi
         return ProbeStep::Miss;
     }
     if (icon) {
+        const ProbeStep reach = bring_into_reach(session, probe, safe, icon->hotspot);
+        if (reach != ProbeStep::Next) {
+            return reach;
+        }
         detail.emplace("icon", param.icon);
         detail.emplace("template", icon->template_name);
         detail.emplace("score", icon->score);
@@ -691,6 +853,7 @@ ProbeStep confirm_target(FindSession* session, TargetProbe* probe, const cv::Poi
         }
     }
 
+    ++probe->attempt;
     LogWarn << "WorldMap: icon not confirmed at expected position" << VAR(probe->attempt) << VAR(probe->index) << VAR(expected.x)
             << VAR(expected.y) << VAR(viewport.tier);
     view.screen.release();
@@ -706,7 +869,7 @@ ProbeStep probe_once(FindSession* session, TargetProbe* probe)
         return captured;
     }
 
-    const cv::Rect safe = SafeArea(view.screen.size(), kIconArea, kIconMargin);
+    const cv::Rect safe = SafeArea(view.screen.size(), kPanArea, 0);
     if (safe.empty()) {
         LogError << "WorldMap: safe area degenerated" << VAR(view.screen.cols) << VAR(view.screen.rows);
         return ProbeStep::Fatal;
@@ -714,6 +877,11 @@ ProbeStep probe_once(FindSession* session, TargetProbe* probe)
 
     if (!view.viewport) {
         view.viewport = solve_view(session, probe->target);
+        if (!view.viewport && view.zoomed_in) {
+            LogInfo << "WorldMap: viewport unsolved after zooming in, zooming back out" << VAR(probe->index) << VAR(probe->zooms);
+            zoom_map(session, false);
+            return ProbeStep::Again;
+        }
         if (!view.viewport) {
             view.previous.reset();
             view.screen.release();
@@ -725,16 +893,21 @@ ProbeStep probe_once(FindSession* session, TargetProbe* probe)
     }
 
     const cv::Point2d expected = ViewportToScreen(*view.viewport, probe->target.at);
-    const ProbeStep panned = pan_toward(session, probe, safe, expected);
-    if (panned != ProbeStep::Next) {
-        return panned;
+    const ProbeStep reach = bring_into_reach(session, probe, safe, expected);
+    if (reach != ProbeStep::Next) {
+        return reach;
     }
-    return confirm_target(session, probe, expected);
+    return confirm_target(session, probe, safe, expected);
 }
 
 // 把一个候选认到底。重试、平移、放弃都只影响这一个候选，画面与视口留给下一个接着用
 Probe probe_target(FindSession* session, TargetProbe* probe)
 {
+    session->view.stall_x = 0;
+    session->view.stall_y = 0;
+    if (session->view.zoomed_in) {
+        zoom_map(session, false);
+    }
     while (probe->attempt < session->param->max_attempts) {
         switch (probe_once(session, probe)) {
         case ProbeStep::Next:
@@ -781,7 +954,8 @@ MaaBool MAA_CALL MapFindRun(
         return false;
     }
 
-    WorldMapAssets* assets = SharedAssets(controller_type(controller));
+    const std::string type = controller_type(controller);
+    WorldMapAssets* assets = SharedAssets(type);
 
     // 图标名给了就必须在表里查得到：查不到照样跑下去等于把认图标这一步悄悄跳过
     std::optional<IconSpec> spec;
@@ -812,10 +986,17 @@ MaaBool MAA_CALL MapFindRun(
     LogInfo << "WorldMap: find" << VAR(param.zone) << VAR(targets.size()) << VAR(param.icon) << VAR(param.state) << VAR(param.tier)
             << VAR(param.max_attempts);
 
-    zoom_map_out(context);
+    run_zoom_node(context, kZoomOutNode);
 
     static thread_local std::mt19937 rng(std::random_device {}());
-    FindSession session { .controller = controller, .assets = assets, .rng = &rng, .param = &param, .spec = spec, .tier = tier };
+    FindSession session { .context = context,
+                          .controller = controller,
+                          .hud_scale = mapnavigator::IsAdbLikeControllerType(type) ? 1.0 : kDesktopHudScale,
+                          .assets = assets,
+                          .rng = &rng,
+                          .param = &param,
+                          .spec = spec,
+                          .tier = tier };
 
     // 一组候选共用这一次缩放，也共用它留下的画面：缩放那几趟自己会截屏，框架给进来的那一帧已过期。
     // 认下来一个就收场，剩下的候选连地图都不用再挪
