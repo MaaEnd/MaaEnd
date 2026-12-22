@@ -1,7 +1,7 @@
 # 开发手册 - AutoStockpile 维护文档
 
 本文说明 `AutoStockpile` 如何在版本更新时进行维护  
-该文档更新于 2026 年 11 月 14 日。
+该文档更新于 2026 年 12 月 22 日。
 
 ## 概念说明
 
@@ -39,6 +39,16 @@ AutoStockpile/Goods/{Region}/{BaseName}.Tier{N}.png
 ```text
 assets/resource/image/AutoStockpile/Goods/{Region}/{BaseName}.Tier{N}.png
 ```
+
+### 价格 icon 模板路径
+
+价格读取以价格前的货币 icon 为锚点：`AutoStockpileLocatePriceIcon` 用 TemplateMatch 找出所有 icon box；`AutoStockpileGetPrice` 的 `roi` 引用该节点并用 `roi_offset: [20, 0, 52, 7]` 把每个 icon box 偏移成价格 ROI，`only_rec: true` 逐个识别。`AutoStockpileGetGoods` 是 `And`，`all_of` 依次为这两个节点、`box_index: 1`；Go 用 `recogtarget.SelectDetail` 取出 OCR 子结果并读取其全部 filtered results。对应地区的模板路径为：
+
+```text
+AutoStockpile/PriceIcon/{Region}.png
+```
+
+基础资源中的 `assets/resource/image/AutoStockpile/PriceIcon/{Region}.png` 供 Win32-Front 等控制器使用；ADB / PlayCover 的模板位于 `assets/resource_adb/image/AutoStockpile/PriceIcon/{Region}.png`。
 
 ### 地区与价格选项
 
@@ -93,6 +103,7 @@ assets/resource/image/AutoStockpile/Goods/{Region}/{BaseName}.Tier{N}.png
 ### 1. 准备资源
 
 - 建立 `assets/resource/image/AutoStockpile/Goods/{NewRegion}/` 目录并放入模板图片。
+- 在 `assets/resource/image/AutoStockpile/PriceIcon/` 与对应控制器覆盖目录（如 `assets/resource_adb/image/AutoStockpile/PriceIcon/`）放入该地区价格前的货币 icon 模板 `{NewRegion}.png`。
 - 在 `agent/go-service/autostockpile/item_map.json` 中加入新地区的商品名称到商品 ID 的映射。
 
 ### 2. 配置任务选项
@@ -185,7 +196,7 @@ var regionBases = map[string]int{
 
 识别阶段会对弹性货架做**逐屏扫描**：固定最多 3 帧（进入时 1 帧 + 两次下滑各 1 帧），与识别到的商品数量无关。
 
-1. 对首屏截图执行 OCR + 模板匹配。
+1. 对首屏截图，价格通过 `AutoStockpileGetGoods` 的 `And` 识别读取：先由 `AutoStockpileLocatePriceIcon` 匹配价格前的货币 icon，`AutoStockpileGetPrice` 再以 icon 的每个 filtered box 偏移 ROI 并 `only_rec` 逐个 OCR；商品名和位置用商品模板匹配。
 2. 调用 `AutoStockpileSwipeShelfDown` 下滑一段，再截图与上一屏比较；像素完全一致说明已经到底（或当前控制器本来就不需要滑动，如 Win32），结束扫描。
 3. 像素有差异时扫描该屏，再把本屏商品 ID 集合与上一屏比较：集合相同说明这次下滑没有让货架前进（谷地界面存在微动画，单靠像素比较会一直判为「有变化」），同样结束扫描。
 4. 货架确实前进则记录该屏，随后重复第 2 步。单次下滑距离远小于识别区高度，任意一行商品都会在至少一屏里完整出现，不会跳行。
