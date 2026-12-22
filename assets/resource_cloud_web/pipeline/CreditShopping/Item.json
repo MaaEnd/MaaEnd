@@ -1,0 +1,52 @@
+{
+    // CloudWeb 压缩后的灰色价格字会偏色，放宽色相和饱和度范围。
+    // 亮度下限排除售罄遮罩，上限限制信用点图标边缘的干扰（#8034）。
+    "CreditShoppingPriority1CanAfford": {
+        "lower": [
+            0,
+            0,
+            95
+        ],
+        "upper": [
+            180,
+            30,
+            150
+        ]
+    },
+    "CreditShoppingPriority2CanAfford": {
+        "lower": [
+            0,
+            0,
+            95
+        ],
+        "upper": [
+            180,
+            30,
+            150
+        ]
+    },
+    "CreditShoppingPriority3CanAfford": {
+        "lower": [
+            0,
+            0,
+            95
+        ],
+        "upper": [
+            180,
+            30,
+            150
+        ]
+    },
+    "CreditShoppingShelfAnyCanAfford": {
+        "lower": [
+            0,
+            0,
+            95
+        ],
+        "upper": [
+            180,
+            30,
+            150
+        ]
+    }
+}
