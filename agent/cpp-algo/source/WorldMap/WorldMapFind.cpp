@@ -417,10 +417,12 @@ std::optional<cv::Point2d> gap_delta(const FindSession& session, const cv::Point
     const PanRoom room = pan_room(session.view);
     const int columns = static_cast<int>(session.view.screen.cols / kGapStep);
     const int rows = static_cast<int>(session.view.screen.rows / kGapStep);
+    // 位移只取 kGapStep 的整数倍，不能动的轴才能正好取到 0
+    const cv::Point first(static_cast<int>(std::ceil(-at.x / kGapStep)), static_cast<int>(std::ceil(-at.y / kGapStep)));
     std::optional<cv::Point2d> best;
     double nearest = std::numeric_limits<double>::infinity();
-    for (int row = -rows; row <= rows; ++row) {
-        for (int column = -columns; column <= columns; ++column) {
+    for (int row = first.y; row <= first.y + rows; ++row) {
+        for (int column = first.x; column <= first.x + columns; ++column) {
             const cv::Point2d delta(column * kGapStep, row * kGapStep);
             const cv::Point2d left = middle - at - delta;
             const double distance = std::hypot(left.x, left.y);
