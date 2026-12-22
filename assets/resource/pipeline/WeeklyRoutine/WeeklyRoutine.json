@@ -577,7 +577,7 @@
             "WeeklyRoutineRescanLoop"
         ],
         "on_error": [
-            "WeeklyRoutineRescanLoop"
+            "WeeklyRoutineRescanOnError"
         ]
     },
     "WeeklyRoutineRunAutoStockpile": {
@@ -600,7 +600,7 @@
             "WeeklyRoutineRescanLoop"
         ],
         "on_error": [
-            "WeeklyRoutineRescanLoop"
+            "WeeklyRoutineRescanOnError"
         ]
     },
     "WeeklyRoutineRunAutoEssence": {
@@ -623,7 +623,7 @@
             "WeeklyRoutineRescanLoop"
         ],
         "on_error": [
-            "WeeklyRoutineRescanLoop"
+            "WeeklyRoutineRescanOnError"
         ]
     },
     "WeeklyRoutineRunCreditShopping": {
@@ -646,6 +646,18 @@
             "WeeklyRoutineRescanLoop"
         ],
         "on_error": [
+            "WeeklyRoutineRescanOnError"
+        ]
+    },
+    "WeeklyRoutineRescanOnError": {
+        "desc": "子任务异常退出后中转返回周常页复查",
+        "pre_delay": 0,
+        "action": {
+            "type": "DoNothing"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
             "WeeklyRoutineRescanLoop"
         ]
     },
