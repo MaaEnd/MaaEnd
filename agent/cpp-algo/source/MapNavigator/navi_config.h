@@ -168,6 +168,7 @@ constexpr int32_t kNearTargetRecoveryBudgetMs = 12000;
 constexpr int32_t kRecoveryJumpAttemptsBeforeDetour = 2;
 constexpr double kDynamicRecoveryResetDistance = 2.0;
 constexpr int32_t kRecoveryDetourAttemptsBeforeUnstick = 3;
+constexpr int32_t kFallRejoinMaxAttempts = 2;
 // 卡住处前方放的禁行圆, 同处再卡半径加一档, 角色和目标锚点须在圆外留出间距
 constexpr double kVirtualNoGoRadius = 2.0;
 constexpr double kVirtualNoGoRadiusStep = 1.5;

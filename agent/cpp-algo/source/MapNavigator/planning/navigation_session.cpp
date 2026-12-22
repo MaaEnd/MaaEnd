@@ -185,6 +185,15 @@ std::optional<size_t> CurrentAbsoluteNodeIndex(const Session& session)
     return canonical_index_of(session, session.current_node_idx);
 }
 
+std::optional<size_t> CurrentPromptNode(const Session& session)
+{
+    const std::optional<size_t> canonical = CurrentAbsoluteNodeIndex(session);
+    if (canonical || !HasCurrentWaypoint(session) || CurrentWaypoint(session).carrier_landing_layer.empty()) {
+        return canonical;
+    }
+    return session.original_path.size() + session.current_node_idx;
+}
+
 bool HasCurrentWaypoint(const Session& session)
 {
     return session.current_node_idx < session.current_path.size();

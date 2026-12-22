@@ -63,6 +63,7 @@ bool navigate_with_backend(
 {
     MaaTasker* tasker = MaaContextGetTasker(ctx);
     const std::optional<ArrivalDeck> arrival = TakeArrivalDeck(&process->arrival_decks, tasker);
+    const std::optional<LegTail> leg_tail = std::exchange(process->leg_tail, std::nullopt);
     PositionSensor position_provider = MakePositionSensor(input_backend->ctrl, maplocator::getOrInitLocator(), param->heading_source);
     ResetSensorTracking(&position_provider);
     const char* controller_type = input_backend->controller_type.c_str();
@@ -136,6 +137,7 @@ bool navigate_with_backend(
     motion_controller.enable_sprint = param->enable_sprint;
     Navigator navigator =
         MakeNavigator(expanded_param, input_backend, &position_provider, &session, &motion_controller, &pos, process, zipline_outcome, ctx);
+    navigator.previous_leg_carrier = CarrierFromLegTail(leg_tail, expanded_param.path, std::chrono::steady_clock::now());
     walkmode::RestoreJogIfBeliefSurvived(&process->walk, input_backend);
     const walkmode::RestoreJogOnExit restore_jog_on_exit { &process->walk, input_backend };
     LogInfo << "Navigation route runner selected. backend=orchestrated";
@@ -144,6 +146,9 @@ bool navigate_with_backend(
     StopScanners(&navigator);
     if (succeeded && !navigator.recovered) {
         StoreArrivalDeck(&process->arrival_decks, tasker, ArrivalDeckOf(expanded_param, pos, std::chrono::steady_clock::now()));
+    }
+    if (succeeded) {
+        process->leg_tail = LegTailOf(expanded_param.path, std::chrono::steady_clock::now());
     }
     return succeeded;
 }

@@ -134,6 +134,7 @@ void complete_waypoint_after_prompt_trigger(Navigator* nav)
     const std::optional<RopeRideInfo> rope_ride = CurrentWaypoint(*nav->session).rope_ride;
     const std::optional<BoatRideInfo> boat_ride = CurrentWaypoint(*nav->session).boat_ride;
     const std::optional<LifterRideInfo> lifter_ride = CurrentWaypoint(*nav->session).lifter_ride;
+    const std::string landing_layer = CurrentWaypoint(*nav->session).carrier_landing_layer;
     const std::optional<size_t> consumed_absolute_node_idx = CurrentAbsoluteNodeIndex(*nav->session);
     NoteCanonicalFinalGoalConsumed(nav->session, consumed_absolute_node_idx, *nav->position, "async_prompt_completed");
     if (MayOpenUi(action)) {
@@ -158,6 +159,10 @@ void complete_waypoint_after_prompt_trigger(Navigator* nav)
         if (started.lifter_unavailable != 0) {
             AbandonLifter(nav, started.lifter_unavailable);
         }
+        return;
+    }
+    if (!landing_layer.empty()) {
+        semantic_nodes::StartCarrierRide(nav, landing_layer);
         return;
     }
     semantic_nodes::SelectPhaseOrFinishRoute(nav, "async_prompt_completed");

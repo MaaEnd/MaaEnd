@@ -79,6 +79,7 @@ struct Session
 Session MakeSession(const std::vector<Waypoint>& path, const NaviPosition& initial_pos);
 
 std::optional<size_t> CurrentAbsoluteNodeIndex(const Session& session);
+std::optional<size_t> CurrentPromptNode(const Session& session);
 bool HasCurrentWaypoint(const Session& session);
 const Waypoint& CurrentWaypoint(const Session& session);
 const Waypoint& CurrentPathAt(const Session& session, size_t index);
