@@ -403,7 +403,8 @@ TickStep RunObstacleRecovery(Navigator* nav, const NavigateTick& tick)
                                              && !StopsOnPromptDetection(waypoint) && !waypoint.zipline_hop;
     const bool far_or_strict = far_or_strict_target(tick.effective_progress, waypoint);
     const bool stalled =
-        nav->session->phase == NaviPhase::Navigate && (tick.stalled_ms >= kObstacleRecoveryMinTriggerMs || forward_hold_futile);
+        nav->session->phase == NaviPhase::Navigate
+        && (tick.stalled_ms >= kObstacleRecoveryMinTriggerMs || (forward_hold_futile && !nav->runtime_state.flow.standing_after_dig));
     if (!stalled) {
         nav->runtime_state.recovery_escalation.blocked_reason.clear();
         return TickStep::Next;

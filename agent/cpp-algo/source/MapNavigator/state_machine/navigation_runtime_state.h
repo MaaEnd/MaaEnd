@@ -50,6 +50,7 @@ struct FlowState
     int32_t futile_forward_reasserts = 0;
     NaviPosition last_steer_position {};
     bool has_last_steer_position = false;
+    bool standing_after_dig = false;
     // 相邻两个转向拍之间的间隔
     std::vector<int64_t> steer_periods_ms;
     std::chrono::steady_clock::time_point last_steer_tick_at {};
@@ -60,6 +61,8 @@ struct FlowState
 };
 
 void ResetStallCounters(FlowState* flow);
+
+void BeginStandAfterDig(FlowState* flow);
 
 // pad 的 x/y 是板心, zone_id 是起跳所在区
 struct JumpPadState
