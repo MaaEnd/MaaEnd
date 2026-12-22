@@ -1,4 +1,20 @@
 {
+    "WeeklyRoutineConfig": {
+        "desc": "每周事务补齐子任务开关与参数配置（由任务选项覆写 attach）",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "attach": {
+            "enable_gift_operator": true,
+            "enable_buy_elastic_goods": true,
+            "enable_energy_siltation": true,
+            "essence_sanity_mode": "discard",
+            "enable_anomaly_fallback": true,
+            "anomaly_max_tries": 10,
+            "anomaly_location": "WLSwordVaultDale",
+            "enable_credit_shop": true
+        }
+    },
     "WeeklyRoutineSchedule": {
         "desc": "每周事务补齐计划入口",
         "pre_delay": 0,
@@ -44,7 +60,22 @@
         "rate_limit": 0
     },
     "WeeklyRoutineStart": {
-        "desc": "重置每周事务扫描状态",
+        "desc": "初始化整次每周事务补齐运行状态并快照 P2 淤积点地区配置",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "WeeklyRoutineResetAllAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "WeeklyRoutineRescanLoop"
+        ]
+    },
+    "WeeklyRoutineRescanLoop": {
+        "desc": "重置单轮每周事务扫描状态并重新进入活动中心复查",
         "pre_delay": 0,
         "action": {
             "type": "Custom",
@@ -223,7 +254,7 @@
         "rate_limit": 0
     },
     "WeeklyRoutinePageReady": {
-        "desc": "确认已进入每周事务页面，先领取已有积分并检查是否满 10 点",
+        "desc": "确认已进入每周事务页面，先领取已有积分与阶段奖励，再检查是否满 10 点",
         "recognition": {
             "type": "And",
             "param": {
@@ -512,7 +543,7 @@
         ]
     },
     "WeeklyRoutinePlanGap": {
-        "desc": "汇总每周事务缺口并生成优先级补齐方案",
+        "desc": "汇总每周事务缺口、配置运行时覆写并按优先级分派下一个子任务",
         "pre_delay": 0,
         "action": {
             "type": "Custom",
@@ -526,8 +557,141 @@
             "WeeklyRoutineFinish"
         ]
     },
+    "WeeklyRoutineRunGiftOperator": {
+        "desc": "执行优先级 1 子任务：帝江号赠送干员礼物，完成后回周常页复查",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "GiftOperatorMain"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "WeeklyRoutineRescanLoop"
+        ],
+        "on_error": [
+            "WeeklyRoutineRescanLoop"
+        ]
+    },
+    "WeeklyRoutineRunAutoStockpile": {
+        "desc": "执行优先级 1 子任务：物资调度购买弹性物资，完成后回周常页复查",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "AutoStockpileMain"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "WeeklyRoutineRescanLoop"
+        ],
+        "on_error": [
+            "WeeklyRoutineRescanLoop"
+        ]
+    },
+    "WeeklyRoutineRunAutoEssence": {
+        "desc": "执行优先级 2/3 子任务：清理能量淤积点（合并轮数或异常兜底），完成后回周常页复查",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "AutoEssenceMain"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "WeeklyRoutineRescanLoop"
+        ],
+        "on_error": [
+            "WeeklyRoutineRescanLoop"
+        ]
+    },
+    "WeeklyRoutineRunCreditShopping": {
+        "desc": "执行优先级 3 兜底子任务：信用交易所按剩余次数限购，完成后回周常页复查",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "CreditShoppingMain"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "WeeklyRoutineRescanLoop"
+        ],
+        "on_error": [
+            "WeeklyRoutineRescanLoop"
+        ]
+    },
+    "WeeklyRoutineCreditQuotaReached": {
+        "desc": "信用购物已达到每周事务剩余购买次数上限，直接退出商店",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "WeeklyRoutineCreditQuotaReachedRecognition"
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "DoNothing"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "CreditShoppingNothingToBuy"
+        ]
+    },
+    "WeeklyRoutineCreditCountPurchase": {
+        "desc": "仅在购买成功弹窗出现时累加信用购买次数（忽略每日领取信用点）",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "CreditShoppingBuySuccess"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "WeeklyRoutineCreditCountAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "CreditShoppingClaimConfirmClick"
+        ]
+    },
     "WeeklyRoutineFinish": {
-        "desc": "每周事务扫描与缺口计算结束",
+        "desc": "每周事务补齐结束",
         "pre_delay": 0,
         "action": {
             "type": "DoNothing"

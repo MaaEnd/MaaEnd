@@ -61,6 +61,7 @@
                 "TrialOfSwordmancy.RecognizeFullDeck",
                 "TrialOfSwordmancy.RecognizeRemainAbandon",
                 "VisitFriendsBtwSellFinishedRecognition",
+                "WeeklyRoutineCreditQuotaReachedRecognition",
                 "WeeklyRoutineScanScreenRecognition",
                 "WindowOcclusion",
                 "autoEcoFarmCalculateSwipeTarget",

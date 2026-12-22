@@ -93,6 +93,15 @@ func (a *ResetScanAction) Run(ctx *maa.Context, _ *maa.CustomActionArg) bool {
 				Str("node", listCompleteNodeName).
 				Msg("failed to reset list complete ready state")
 		}
+		for _, swipeNode := range []string{"WeeklyRoutineSwipeSidebar", "WeeklyRoutineSwipeCardList"} {
+			if err := ctx.ClearHitCount(swipeNode); err != nil {
+				log.Warn().
+					Err(err).
+					Str("component", componentName).
+					Str("node", swipeNode).
+					Msg("failed to clear swipe node hit count")
+			}
+		}
 	}
 	log.Info().
 		Str("component", componentName).

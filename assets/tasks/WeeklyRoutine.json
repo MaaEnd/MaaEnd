@@ -15,13 +15,33 @@
                 "Linux-Gamescope",
                 "Linux-ScreenCast",
                 "Linux-Wlroots",
-                "MacOS-Background",
-                "MacOS-Front",
                 "PlayCover",
                 "Win32-Front"
             ],
+            "pipeline_override": {
+                "ReceptionRoomCollectClues": {
+                    "enabled": false
+                },
+                "ReceptionRoomReceiveClues": {
+                    "enabled": false
+                },
+                "ReceptionRoomSetClues": {
+                    "enabled": false
+                },
+                "ReceptionRoomStartExchange": {
+                    "enabled": true
+                },
+                "ReceptionRoomSetCluesQuickAdd": {
+                    "enabled": true
+                }
+            },
             "option": [
-                "WeeklyRoutineSchedule"
+                "WeeklyRoutineSchedule",
+                "WeeklyRoutineEnableGiftOperator",
+                "WeeklyRoutineEnableBuyElasticGoods",
+                "WeeklyRoutineEnableEnergySiltation",
+                "WeeklyRoutineEnableAnomalyFallback",
+                "WeeklyRoutineEnableCreditShop"
             ]
         }
     ],
@@ -111,6 +131,822 @@
             "default_case": [
                 "WeeklyRoutineScheduleSunday"
             ]
+        },
+        "WeeklyRoutineEnableGiftOperator": {
+            "type": "switch",
+            "label": "$option.WeeklyRoutineEnableGiftOperator.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "StashBackpackSubTask",
+                        "OnlyReceiveGift"
+                    ],
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "enable_gift_operator": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "enable_gift_operator": false
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "Yes"
+        },
+        "WeeklyRoutineEnableBuyElasticGoods": {
+            "type": "switch",
+            "label": "$option.WeeklyRoutineEnableBuyElasticGoods.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "AutoStockpileServerTime",
+                        "AutoStockpileAllowDataUpload",
+                        "AutoStockpileElasticValleyIV",
+                        "AutoStockpileElasticWuling",
+                        "AutoStockpileMinBuy"
+                    ],
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "enable_buy_elastic_goods": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "enable_buy_elastic_goods": false
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "Yes"
+        },
+        "WeeklyRoutineEnableEnergySiltation": {
+            "type": "switch",
+            "label": "$option.WeeklyRoutineEnableEnergySiltation.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "AutoEssenceSelectLocation",
+                        "WeeklyRoutineEssenceSanityMode",
+                        "AutoFightSettingFull"
+                    ],
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "enable_energy_siltation": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "enable_energy_siltation": false
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "Yes"
+        },
+        "WeeklyRoutineEssenceSanityMode": {
+            "type": "select",
+            "label": "$option.WeeklyRoutineEssenceSanityMode.label",
+            "cases": [
+                {
+                    "name": "Discard",
+                    "label": "$option.WeeklyRoutineEssenceSanityMode.cases.Discard.label",
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "essence_sanity_mode": "discard"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "ClaimThenDiscard",
+                    "label": "$option.WeeklyRoutineEssenceSanityMode.cases.ClaimThenDiscard.label",
+                    "option": [
+                        "AutoEssenceObtainModeClaimOnly"
+                    ],
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "essence_sanity_mode": "claim_then_discard"
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "Discard"
+        },
+        "WeeklyRoutineEnableAnomalyFallback": {
+            "type": "switch",
+            "label": "$option.WeeklyRoutineEnableAnomalyFallback.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "WeeklyRoutineAnomalyLocation",
+                        "WeeklyRoutineAnomalyMaxTries"
+                    ],
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "enable_anomaly_fallback": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "enable_anomaly_fallback": false
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "Yes"
+        },
+        "WeeklyRoutineAnomalyLocation": {
+            "type": "select",
+            "label": "$option.AutoEssenceSelectLocation.label",
+            "cases": [
+                {
+                    "name": "VFTheHub",
+                    "label": "$global.region.TheHub",
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "anomaly_location": "VFTheHub"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "VFOriginiumSciencePark",
+                    "label": "$global.region.OriginiumSciencePark",
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "anomaly_location": "VFOriginiumSciencePark"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "VFOriginLodespring",
+                    "label": "$global.region.OriginLodespring",
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "anomaly_location": "VFOriginLodespring"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "VFPowerPlateau",
+                    "label": "$global.region.PowerPlateau",
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "anomaly_location": "VFPowerPlateau"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WLWulingCity",
+                    "label": "$global.region.WulingCity",
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "anomaly_location": "WLWulingCity"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WLQingboStockade",
+                    "label": "$global.region.QingboStockade",
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "anomaly_location": "WLQingboStockade"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WLMarkerStone",
+                    "label": "$global.region.MarkerStone",
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "anomaly_location": "WLMarkerStone"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WLTestArea",
+                    "label": "$global.region.TestArea",
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "anomaly_location": "WLTestArea"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WLSwordVaultDale",
+                    "label": "$global.region.SwordVaultDale",
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "anomaly_location": "WLSwordVaultDale"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WLYinglungPass",
+                    "label": "$global.region.YinglungPass",
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "anomaly_location": "WLYinglungPass"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WLNorthWulingExclusionZone",
+                    "label": "$global.region.NorthWulingExclusionZone",
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "anomaly_location": "WLNorthWulingExclusionZone"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WLSnowyForest",
+                    "label": "$global.region.SnowyForest",
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "anomaly_location": "WLSnowyForest"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WLSisPainting",
+                    "label": "$global.region.SisPainting",
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "anomaly_location": "WLSisPainting"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WLOldDam",
+                    "label": "$global.region.OldDam",
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "anomaly_location": "WLOldDam"
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "WLSwordVaultDale"
+        },
+        "WeeklyRoutineAnomalyMaxTries": {
+            "type": "input",
+            "label": "$option.WeeklyRoutineAnomalyMaxTries.label",
+            "inputs": [
+                {
+                    "name": "MaxTries",
+                    "label": "$option.WeeklyRoutineAnomalyMaxTries.inputs.MaxTries.label",
+                    "default": "10",
+                    "pipeline_type": "int",
+                    "verify": "^[1-9]\\d*$"
+                }
+            ],
+            "pipeline_override": {
+                "WeeklyRoutineConfig": {
+                    "attach": {
+                        "anomaly_max_tries": "{MaxTries}"
+                    }
+                }
+            }
+        },
+        "WeeklyRoutineEnableCreditShop": {
+            "type": "switch",
+            "label": "$option.WeeklyRoutineEnableCreditShop.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "CreditShoppingReserve",
+                        "CreditShoppingClueSend",
+                        "CreditShoppingQuickGiveDuplicateClues",
+                        "CreditShoppingClueStockLimit",
+                        "CreditShoppingPriority1",
+                        "WeeklyRoutineCreditPriority2",
+                        "CreditShoppingPriority3",
+                        "CreditShoppingForce"
+                    ],
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "enable_credit_shop": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "WeeklyRoutineConfig": {
+                            "attach": {
+                                "enable_credit_shop": false
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "Yes"
+        },
+        "WeeklyRoutineCreditPriority2": {
+            "type": "switch",
+            "label": "$option.CreditShoppingPriority2.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "CreditShoppingPriority2AutoGetCredits",
+                        "WeeklyRoutineCreditPriority2UnconditionalPurchase",
+                        "WeeklyRoutineCreditPriority2Items",
+                        "WeeklyRoutineCreditPriority2DiscountValue"
+                    ],
+                    "pipeline_override": {
+                        "CreditShoppingBuyPriority2": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "AutoGetCreditsBuyPriority2": {
+                            "recognition": {
+                                "type": "OCR",
+                                "param": {
+                                    "roi": [
+                                        0,
+                                        0,
+                                        1,
+                                        1
+                                    ],
+                                    "expected": [
+                                        "a^"
+                                    ]
+                                }
+                            }
+                        },
+                        "CreditShoppingPriority2UnaffordableCondition": {
+                            "recognition": {
+                                "type": "OCR",
+                                "param": {
+                                    "roi": [
+                                        0,
+                                        0,
+                                        1,
+                                        1
+                                    ],
+                                    "expected": [
+                                        "a^"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "Yes"
+        },
+        "WeeklyRoutineCreditPriority2UnconditionalPurchase": {
+            "type": "switch",
+            "label": "$option.CreditShoppingUnconditionalPurchase.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2ReserveCreditGate": {
+                            "recognition": {
+                                "type": "DirectHit"
+                            }
+                        },
+                        "CreditShoppingCreditInsufficientNotice": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2ReserveCreditGate": {
+                            "recognition": {
+                                "type": "And",
+                                "param": {
+                                    "all_of": [
+                                        "CreditShoppingReserveCreditSatisfied"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "Yes"
+        },
+        "WeeklyRoutineCreditPriority2Items": {
+            "type": "checkbox",
+            "label": "$option.CreditShoppingPriority2Items.label",
+            "cases": [
+                {
+                    "name": "ArsenalTicket",
+                    "label": "$option.CreditShoppingItems.cases.ArsenalTicket.label",
+                    "icon": "resource/image/UI/Item/item_gachabyproducts_weapongold.png",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2Item": {
+                            "attach": {
+                                "IconRecognition.item_ids.item_gachabyproducts_weapongold": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Oroberyl",
+                    "label": "$option.CreditShoppingItems.cases.Oroberyl.label",
+                    "icon": "resource/image/UI/Item/item_diamond.png",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2Item": {
+                            "attach": {
+                                "IconRecognition.item_ids.item_diamond": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "TCreds",
+                    "label": "$option.CreditShoppingItems.cases.TCreds.label",
+                    "icon": "resource/image/UI/Item/item_gold.png",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2Item": {
+                            "attach": {
+                                "IconRecognition.item_ids.item_gold": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "ElementaryCognitiveCarrier",
+                    "label": "$option.CreditShoppingItems.cases.ElementaryCognitiveCarrier.label",
+                    "icon": "resource/image/UI/Item/item_expcard_stage2_low.png",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2Item": {
+                            "attach": {
+                                "IconRecognition.item_ids.item_expcard_stage2_low": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "ElementaryCombatRecord",
+                    "label": "$option.CreditShoppingItems.cases.ElementaryCombatRecord.label",
+                    "icon": "resource/image/UI/Item/item_expcard_stage1_low.png",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2Item": {
+                            "attach": {
+                                "IconRecognition.item_ids.item_expcard_stage1_low": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "IntermediateCombatRecord",
+                    "label": "$option.CreditShoppingItems.cases.IntermediateCombatRecord.label",
+                    "icon": "resource/image/UI/Item/item_expcard_stage1_mid.png",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2Item": {
+                            "attach": {
+                                "IconRecognition.item_ids.item_expcard_stage1_mid": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "ArmsInspector",
+                    "label": "$option.CreditShoppingItems.cases.ArmsInspector.label",
+                    "icon": "resource/image/UI/Item/item_weapon_expcard_low.png",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2Item": {
+                            "attach": {
+                                "IconRecognition.item_ids.item_weapon_expcard_low": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "ArmsINSPKit",
+                    "label": "$option.CreditShoppingItems.cases.ArmsINSPKit.label",
+                    "icon": "resource/image/UI/Item/item_weapon_expcard_mid.png",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2Item": {
+                            "attach": {
+                                "IconRecognition.item_ids.item_weapon_expcard_mid": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "CastDie",
+                    "label": "$option.CreditShoppingItems.cases.CastDie.label",
+                    "icon": "resource/image/UI/Item/item_weapon_break_low.png",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2Item": {
+                            "attach": {
+                                "IconRecognition.item_ids.item_weapon_break_low": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "HeavyCastDie",
+                    "label": "$option.CreditShoppingItems.cases.HeavyCastDie.label",
+                    "icon": "resource/image/UI/Item/item_weapon_break_high.png",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2Item": {
+                            "attach": {
+                                "IconRecognition.item_ids.item_weapon_break_high": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Protodisk",
+                    "label": "$option.CreditShoppingItems.cases.Protodisk.label",
+                    "icon": "resource/image/UI/Item/item_char_break_stage_1_2.png",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2Item": {
+                            "attach": {
+                                "IconRecognition.item_ids.item_char_break_stage_1_2": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Protoset",
+                    "label": "$option.CreditShoppingItems.cases.Protoset.label",
+                    "icon": "resource/image/UI/Item/item_char_break_stage_3_4.png",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2Item": {
+                            "attach": {
+                                "IconRecognition.item_ids.item_char_break_stage_3_4": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Protoprism",
+                    "label": "$option.CreditShoppingItems.cases.Protoprism.label",
+                    "icon": "resource/image/UI/Item/item_char_skill_level_1_6.png",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2Item": {
+                            "attach": {
+                                "IconRecognition.item_ids.item_char_skill_level_1_6": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Protohedron",
+                    "label": "$option.CreditShoppingItems.cases.Protohedron.label",
+                    "icon": "resource/image/UI/Item/item_char_skill_level_7_12.png",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2Item": {
+                            "attach": {
+                                "IconRecognition.item_ids.item_char_skill_level_7_12": true
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": [
+                "TCreds",
+                "ElementaryCognitiveCarrier",
+                "ElementaryCombatRecord",
+                "IntermediateCombatRecord",
+                "ArmsInspector",
+                "ArmsINSPKit",
+                "CastDie",
+                "HeavyCastDie",
+                "Protodisk",
+                "Protoset",
+                "Protoprism",
+                "Protohedron"
+            ],
+            "min_count": 1
+        },
+        "WeeklyRoutineCreditPriority2DiscountValue": {
+            "type": "select",
+            "label": "$option.DiscountValue.label",
+            "cases": [
+                {
+                    "name": "Any",
+                    "label": "$option.DiscountValue.cases.Any.label",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2Discount": {
+                            "recognition": "ColorMatch",
+                            "roi": "CreditShoppingPriority2Item",
+                            "roi_offset": [
+                                78,
+                                -14,
+                                -66,
+                                -88
+                            ],
+                            "method": 4,
+                            "lower": [
+                                0,
+                                0,
+                                0
+                            ],
+                            "upper": [
+                                255,
+                                255,
+                                255
+                            ],
+                            "order_by": "Vertical"
+                        },
+                        "CreditShoppingPriority2DiscountCannotAfford": {
+                            "recognition": "ColorMatch",
+                            "roi": "CreditShoppingPriority2Item",
+                            "roi_offset": [
+                                78,
+                                -14,
+                                -66,
+                                -88
+                            ],
+                            "method": 4,
+                            "lower": [
+                                0,
+                                0,
+                                0
+                            ],
+                            "upper": [
+                                255,
+                                255,
+                                255
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "-25%",
+                    "label": "$option.DiscountValue.cases.-25%.label",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2Discount": {
+                            "expected": [
+                                "99",
+                                "95",
+                                "75",
+                                "50",
+                                "25"
+                            ]
+                        },
+                        "CreditShoppingPriority2DiscountCannotAfford": {
+                            "expected": [
+                                "99",
+                                "95",
+                                "75",
+                                "50",
+                                "25"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "-50%",
+                    "label": "$option.DiscountValue.cases.-50%.label",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2Discount": {
+                            "expected": [
+                                "99",
+                                "95",
+                                "75",
+                                "50"
+                            ]
+                        },
+                        "CreditShoppingPriority2DiscountCannotAfford": {
+                            "expected": [
+                                "99",
+                                "95",
+                                "75",
+                                "50"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "-75%",
+                    "label": "$option.DiscountValue.cases.-75%.label",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2Discount": {
+                            "expected": [
+                                "99",
+                                "95",
+                                "75"
+                            ]
+                        },
+                        "CreditShoppingPriority2DiscountCannotAfford": {
+                            "expected": [
+                                "99",
+                                "95",
+                                "75"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "-95%",
+                    "label": "$option.DiscountValue.cases.-95%.label",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2Discount": {
+                            "expected": [
+                                "99",
+                                "95"
+                            ]
+                        },
+                        "CreditShoppingPriority2DiscountCannotAfford": {
+                            "expected": [
+                                "99",
+                                "95"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "-99%",
+                    "label": "$option.DiscountValue.cases.-99%.label",
+                    "pipeline_override": {
+                        "CreditShoppingPriority2Discount": {
+                            "expected": [
+                                "99"
+                            ]
+                        },
+                        "CreditShoppingPriority2DiscountCannotAfford": {
+                            "expected": [
+                                "99"
+                            ]
+                        }
+                    }
+                }
+            ],
+            "default_case": "-50%"
         }
     }
 }

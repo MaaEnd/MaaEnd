@@ -21,7 +21,62 @@ const (
 
 	// DefaultMaxAnomalyAttempts caps fallback AutoEssence retries for the anomaly task.
 	DefaultMaxAnomalyAttempts = 10
+
+	// MaxEssenceStepAttempts allows an initial batch plus at most one top-up pass if enemy counts vary.
+	MaxEssenceStepAttempts = 2
+
+	StepKindGiftOperator     = "gift_operator"
+	StepKindBuyElasticGoods  = "buy_elastic_goods"
+	StepKindAutoEssence      = "auto_essence"
+	StepKindAnomalyFallback  = "anomaly_fallback"
+	StepKindCreditShop       = "credit_shop_fallback"
+	EssenceModeDiscard       = "discard"
+	EssenceModeClaimThenDisc = "claim_then_discard"
 )
+
+// allAutoEssenceLocations lists all 14 AutoEssence region suffixes matching GotoTriggerPointSetAnchor_<region>.
+var allAutoEssenceLocations = []string{
+	"VFTheHub",
+	"VFOriginiumSciencePark",
+	"VFOriginLodespring",
+	"VFPowerPlateau",
+	"WLWulingCity",
+	"WLQingboStockade",
+	"WLMarkerStone",
+	"WLTestArea",
+	"WLSwordVaultDale",
+	"WLYinglungPass",
+	"WLNorthWulingExclusionZone",
+	"WLSnowyForest",
+	"WLSisPainting",
+	"WLOldDam",
+}
+
+// RunConfig holds user switches and parameters read from WeeklyRoutineConfig.attach.
+type RunConfig struct {
+	EnableGiftOperator    bool   `json:"enable_gift_operator"`
+	EnableBuyElasticGoods bool   `json:"enable_buy_elastic_goods"`
+	EnableEnergySiltation bool   `json:"enable_energy_siltation"`
+	EssenceSanityMode     string `json:"essence_sanity_mode"`
+	EnableAnomalyFallback bool   `json:"enable_anomaly_fallback"`
+	AnomalyMaxTries       int    `json:"anomaly_max_tries"`
+	AnomalyLocation       string `json:"anomaly_location"`
+	EnableCreditShop      bool   `json:"enable_credit_shop"`
+}
+
+// defaultRunConfig returns sensible defaults matching the task UI defaults.
+func defaultRunConfig() RunConfig {
+	return RunConfig{
+		EnableGiftOperator:    true,
+		EnableBuyElasticGoods: true,
+		EnableEnergySiltation: true,
+		EssenceSanityMode:     EssenceModeDiscard,
+		EnableAnomalyFallback: true,
+		AnomalyMaxTries:       DefaultMaxAnomalyAttempts,
+		AnomalyLocation:       "WLSwordVaultDale",
+		EnableCreditShop:      true,
+	}
+}
 
 // TaskSpec describes static metadata for a fixed Weekly Routine task.
 type TaskSpec struct {
@@ -128,9 +183,10 @@ func (t ObservedTask) Remaining() int {
 // PlanStep describes one planned action in priority order to close the point gap.
 type PlanStep struct {
 	Priority         int           `json:"priority"`
-	Kind             string        `json:"kind"` // gift_operator | buy_elastic_goods | auto_essence | anomaly_fallback | credit_shop_fallback
+	Kind             string        `json:"kind"`
 	CoveredTasks     []FixedTaskID `json:"covered_tasks"`
 	ExpectedPoints   int           `json:"expected_points"`
+	RemainingCount   int           `json:"remaining_count,omitempty"`
 	AutoEssenceRuns  int           `json:"auto_essence_runs,omitempty"`
 	MaxFallbackTries int           `json:"max_fallback_tries,omitempty"`
 }

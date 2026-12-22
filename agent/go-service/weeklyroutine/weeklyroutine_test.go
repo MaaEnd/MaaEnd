@@ -195,7 +195,76 @@ func TestBuildGapPlanPrioritiesAndMergedEssenceRuns(t *testing.T) {
 		TaskClearEnergySiltation: makeObs(TaskClearEnergySiltation, 0, 15),
 	}
 	plan4 := BuildGapPlan(8, obs4)
-	if len(plan4.Steps) != 1 || plan4.Steps[0].Kind != "gift_operator" {
-		t.Errorf("expected only gift_operator for gap=2, got: %+v", plan4.Steps)
+	if len(plan4.Steps) != 1 || plan4.Steps[0].Kind != StepKindGiftOperator || plan4.Steps[0].RemainingCount != 10 {
+		t.Errorf("expected only gift_operator (rem=10) for gap=2, got: %+v", plan4.Steps)
+	}
+}
+
+func TestBuildGapPlanWithConfigSwitchesAndAttempts(t *testing.T) {
+	makeObs := func(id FixedTaskID, done, total int) ObservedTask {
+		spec, _ := specByID(id)
+		return ObservedTask{Spec: spec, Done: done, Total: total, ProgressValid: true}
+	}
+
+	obs := map[FixedTaskID]ObservedTask{
+		TaskGiftOperator:         makeObs(TaskGiftOperator, 4, 10),
+		TaskBuyElasticGoods:      makeObs(TaskBuyElasticGoods, 0, 1),
+		TaskDefeatEnemies:        makeObs(TaskDefeatEnemies, 130, 150),
+		TaskClearEnergySiltation: makeObs(TaskClearEnergySiltation, 14, 15),
+		TaskTriggerAnomaly:       makeObs(TaskTriggerAnomaly, 20, 100),
+		TaskCreditShop:           makeObs(TaskCreditShop, 5, 15),
+	}
+
+	// Disable P1 gift & P3 credit, customize anomaly max tries to 6.
+	cfg := defaultRunConfig()
+	cfg.EnableGiftOperator = false
+	cfg.EnableCreditShop = false
+	cfg.AnomalyMaxTries = 6
+
+	// After 1st essence pass (still allowed 1 top-up pass since MaxEssenceStepAttempts == 2).
+	attempts := map[string]int{
+		StepKindBuyElasticGoods: 1,
+		StepKindAutoEssence:     1,
+	}
+	plan := BuildGapPlanWithConfig(5, obs, cfg, attempts)
+	if len(plan.Steps) != 2 {
+		t.Fatalf("expected 2 steps (essence top-up + anomaly), got %d: %+v", len(plan.Steps), plan.Steps)
+	}
+	if plan.Steps[0].Kind != StepKindAutoEssence || plan.Steps[0].AutoEssenceRuns != 1 {
+		t.Errorf("expected essence top-up with 1 run, got: %+v", plan.Steps[0])
+	}
+	if plan.Steps[1].Kind != StepKindAnomalyFallback || plan.Steps[1].MaxFallbackTries != 6 {
+		t.Errorf("expected anomaly fallback with max_tries=6, got: %+v", plan.Steps[1])
+	}
+
+	// Once essence hits MaxEssenceStepAttempts (2) and anomaly hits 1, no steps remain.
+	attempts[StepKindAutoEssence] = MaxEssenceStepAttempts
+	attempts[StepKindAnomalyFallback] = 1
+	donePlan := BuildGapPlanWithConfig(5, obs, cfg, attempts)
+	if len(donePlan.Steps) != 0 {
+		t.Errorf("expected 0 remaining steps after attempt budgets exhausted, got: %+v", donePlan.Steps)
+	}
+}
+
+func TestCreditQuotaCounterAndRecognition(t *testing.T) {
+	dispatchState.reset(nil)
+	dispatchState.mu.Lock()
+	dispatchState.creditTarget = 2
+	dispatchState.mu.Unlock()
+
+	rec := &CreditQuotaReachedRecognition{}
+	counter := &CreditCountAction{}
+	arg := &maa.CustomRecognitionArg{Roi: maa.Rect{0, 0, 10, 10}}
+
+	if _, hit := rec.Run(nil, arg); hit {
+		t.Fatal("quota should not be reached before purchases")
+	}
+	counter.Run(nil, nil)
+	if _, hit := rec.Run(nil, arg); hit {
+		t.Fatal("quota should not be reached after 1/2 purchases")
+	}
+	counter.Run(nil, nil)
+	if _, hit := rec.Run(nil, arg); !hit {
+		t.Fatal("quota should be reached after 2/2 purchases")
 	}
 }
