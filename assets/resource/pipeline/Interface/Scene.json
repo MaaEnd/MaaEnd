@@ -295,6 +295,16 @@
             "__ScenePrivateNextTrue"
         ]
     },
+    "SceneMapZoomInWithoutReco": {
+        "desc": "在地图界面放大地图一次（供 MapFind 等子任务调用）,需确保在地图界面",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "next": [
+            "__ScenePrivateMapZoomIn",
+            "__ScenePrivateNextTrue"
+        ]
+    },
     "SceneMapZoomOut": {
         "desc": "在地图界面缩小地图",
         "recognition": "And",
