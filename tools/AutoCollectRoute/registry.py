@@ -42,6 +42,20 @@ STOCK_ICONS = {
     "RareMineralArea": ("int_doodad_core_spcstone", "AutoCollect/RareMineralListEntry.png"),
 }
 STOCK_ICON_NAMES = {"RareCollectArea": "稀有采集物区", "RareMineralArea": "稀有矿物区"}
+# 图标重叠时的选择列表固定在屏幕右侧，最多显示 4 行，行数越多第一行越靠上，条目顺序不保证。
+# 只框条目图标那一列、从 4 行时的第一行到第 4 行：PC 实测图标 x=906（23x22），
+# 第一行 y=443（2 行）/ 422（3 行）/ 408（4 行），行距约 42 px，第 4 行图标框到 y=558，但列表在 y≈554 处截断。
+STOCK_LIST_ROI = [900, 400, 38, 166]
+# 地图上的同类图标也可能落在这一列，而且模板得分能超过阈值；列表项右侧是一长条灰底，地图图标右侧是地形。
+# 统计图标右侧低饱和的灰底像素，取样框避开第 4 行被截掉的底边和底条右端的淡出。
+# 实测 PC 列表行不低于 1890，画面中部的地图图标不超过 1150；触屏端图标更大，像素数在 resource_adb 中单独设置。
+STOCK_LIST_BAR = {
+    "roi_offset": [30, -4, 110, -4],
+    "method": 40,
+    "lower": [0, 0, 40],
+    "upper": [180, 30, 115],
+    "count": 1400,
+}
 # 生成路线时，采集点这个距离以内的区域写入登记表
 STOCK_AREA_RADIUS = 15.0
 # 登记的区域坐标与 collect_points.json 中区域点位允许的偏差
@@ -591,13 +605,25 @@ def stock_kind_nodes(icon: str) -> dict[str, Any]:
     """同类区域共用列表点选和标题确认节点，存量不足时沿锚点继续。"""
     area = STOCK_ICON_NAMES[icon]
     template = STOCK_ICONS[icon][1]
+    entry = stock_panel_list_node(template)
     return {
-        stock_panel_list_node(template): {
-            "desc": f"图标重叠时在选择列表中点选{area}",
+        f"{entry}Icon": {
+            "desc": f"选择列表图标列中的{area}图标",
             "recognition": {
                 "type": "TemplateMatch",
-                "param": {"roi": [860, 300, 140, 360], "template": [template], "threshold": 0.8},
+                # 第 4 行底部会被截掉一点，合成画面里得分有时低于 0.75，所以阈值放宽，由灰底排除地图图标
+                "param": {"roi": STOCK_LIST_ROI, "template": [template], "threshold": 0.7, "order_by": "Score"},
             },
+        },
+        f"{entry}Bar": {
+            "desc": f"{area}图标右侧的列表灰底",
+            "recognition": {"type": "ColorMatch", "param": {"roi": f"{entry}Icon", **STOCK_LIST_BAR}},
+        },
+        entry: {
+            "desc": f"图标重叠时在选择列表中点选{area}：图标右侧要有列表底条，避免误点地图上的同类图标",
+            "recognition": "And",
+            "all_of": [f"{entry}Icon", f"{entry}Bar"],
+            "box_index": 0,
             "pre_delay": 0,
             "action": "Click",
             "post_delay": 0,

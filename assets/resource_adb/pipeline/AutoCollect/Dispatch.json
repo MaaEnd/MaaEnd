@@ -56,29 +56,43 @@
             "rate_limit": 0
         }
     },
-    "AutoCollectStockPanelRareCollectListEntry": {
+    // 触屏端选择列表图标 x=974（27x28），4 行时第一行 y=421、行距约 53 px
+    "AutoCollectStockPanelRareCollectListEntryIcon": {
         "recognition": {
-            "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    955,
-                    300,
-                    65,
-                    360
+                    966,
+                    412,
+                    44,
+                    204
                 ]
             }
         }
     },
-    "AutoCollectStockPanelRareMineralListEntry": {
+    // 触屏端取样框更大：实测列表行不低于 2230；地图图标在画面中部不超过 1600，靠近边缘被压暗时个别能到 2350
+    "AutoCollectStockPanelRareCollectListEntryBar": {
         "recognition": {
-            "type": "TemplateMatch",
+            "param": {
+                "count": 1800
+            }
+        }
+    },
+    "AutoCollectStockPanelRareMineralListEntryIcon": {
+        "recognition": {
             "param": {
                 "roi": [
-                    955,
-                    300,
-                    65,
-                    360
+                    966,
+                    412,
+                    44,
+                    204
                 ]
+            }
+        }
+    },
+    "AutoCollectStockPanelRareMineralListEntryBar": {
+        "recognition": {
+            "param": {
+                "count": 1800
             }
         }
     },
