@@ -102,17 +102,36 @@ Result arrive_dig(Navigator* nav, const Waypoint& waypoint, const std::optional<
     return Handled();
 }
 
-Result walk_on_after_prompt_miss(Navigator* nav, const std::optional<size_t>& node_idx, double actual_distance)
+Result walk_on_onto_point(Navigator* nav, const std::optional<size_t>& node_idx, double actual_distance)
 {
-    InteractApproachState& approach = nav->runtime_state.interact_approach;
+    PromptApproachState& approach = nav->runtime_state.prompt_approach;
     approach.prompt_missed_node = node_idx;
     approach.missed_at = std::chrono::steady_clock::now();
     // 起步按已确认算, 否则要先挪够起步距离才放行到点判定
     RestartRouteTracking(&nav->runtime_state.route);
     ConfirmStartupAt(&nav->runtime_state.route, *nav->position);
     ResetHardProgress(nav->session);
-    LogInfo << "Action: INTERACT prompt missed, walking on onto the point." << VAR(actual_distance) << VAR(*node_idx);
+    LogInfo << "Action: walking on onto the prompt point." << VAR(actual_distance) << VAR(*node_idx);
     return { .consumed = true };
+}
+
+Result arrive_collect(Navigator* nav, const Waypoint& waypoint, const std::optional<size_t>& node_idx, double actual_distance)
+{
+    const PromptApproachState& approach = nav->runtime_state.prompt_approach;
+    if (CollectedAt(approach, node_idx)) {
+        CompleteArrival(nav, waypoint, node_idx, "waypoint_action_completed");
+        return Handled();
+    }
+    if (node_idx && !PromptMissedAt(approach, node_idx) && actual_distance > kStrictSettleAcceptBandWu) {
+        return walk_on_onto_point(nav, node_idx, actual_distance);
+    }
+    HoldAndArmCameraAlign(nav);
+    SleepFor(kStopWaitMs);
+    LogInfo << "Action: COLLECT reached, running the recognition once." << VAR(actual_distance);
+    RunPromptSubtask(nav->maa_context, kCollectPromptSpec, nullptr, PromptRunMode::Act);
+    RestartRouteTracking(&nav->runtime_state.route);
+    CompleteArrival(nav, waypoint, node_idx, "collect_completed");
+    return Handled();
 }
 
 Result arrive_async_interact(Navigator* nav, const Waypoint& waypoint, const std::optional<size_t>& node_idx, double actual_distance)
@@ -121,9 +140,9 @@ Result arrive_async_interact(Navigator* nav, const Waypoint& waypoint, const std
     LogInfo << "Action: INTERACT reached, running the authoritative recognition." << VAR(actual_distance)
             << VAR(waypoint.interact_text.size()) << VAR(waypoint.interact_scan) << VAR(waypoint.interact_rec);
     const bool recognized = RunPromptSubtask(nav->maa_context, kInteractPromptSpec, &waypoint.interact_text, PromptRunModeOf(waypoint));
-    if (!recognized && waypoint.has_position && node_idx && !PromptMissedAt(nav->runtime_state.interact_approach, node_idx)
+    if (!recognized && waypoint.has_position && node_idx && !PromptMissedAt(nav->runtime_state.prompt_approach, node_idx)
         && actual_distance > kStrictSettleAcceptBandWu) {
-        return walk_on_after_prompt_miss(nav, node_idx, actual_distance);
+        return walk_on_onto_point(nav, node_idx, actual_distance);
     }
     RestartRouteTracking(&nav->runtime_state.route);
     if (waypoint.boat_ride) {
@@ -267,6 +286,8 @@ Result HandleArrival(Navigator* nav, const Waypoint& waypoint, double actual_dis
         return ArriveJumpPad(nav, waypoint, node_idx, actual_distance);
     case ActionType::PORTAL:
         return arrive_portal(nav, node_idx, actual_distance);
+    case ActionType::COLLECT:
+        return arrive_collect(nav, waypoint, node_idx, actual_distance);
     case ActionType::DIG:
         return arrive_dig(nav, waypoint, node_idx, actual_distance);
     case ActionType::FIND:
@@ -299,7 +320,6 @@ Result HandleArrival(Navigator* nav, const Waypoint& waypoint, double actual_dis
         break;
     // HEADING/ZONE 没坐标, NAVMESH 展开后换成规划点, 实际到不了这里
     case ActionType::RUN:
-    case ActionType::COLLECT:
     case ActionType::HEADING:
     case ActionType::NAVMESH:
     case ActionType::ZONE:

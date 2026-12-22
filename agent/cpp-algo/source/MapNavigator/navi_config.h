@@ -107,6 +107,7 @@ constexpr double kMicroThreshold = 3.0;
 constexpr int32_t kLocatorRetryIntervalMs = 20;
 constexpr int32_t kHighLatencyCaptureMs = 180;
 constexpr int32_t kStopWaitMs = 150;
+constexpr int32_t kTaskStopPollIntervalMs = 50;
 constexpr int32_t kTargetTickMs = 33;
 // 按住前进却没移动的拍数, 到数就重发按键
 constexpr int32_t kForwardHoldReassertTicks = 3;
@@ -252,6 +253,17 @@ constexpr int32_t kJumpPadMaxJumps = 3;
 constexpr int32_t kJumpPadMaxNudges = 8;         // 转镜头与前进脉冲合计
 constexpr int32_t kJumpPadBudgetMs = 20000;      // 从到板算到起飞
 
+constexpr int32_t kMoveJumpInputDelayMs = 60;    // 按跳到离地
+constexpr int32_t kMoveJumpCommitLeadMs = 400;   // 按跳前开始核对步态和朝向
+constexpr int32_t kMoveJumpDashReadyMs = 1700;   // 冲刺冷却
+constexpr int32_t kMoveJumpSprintQuietMs = 1500; // 到助跑起点前停自动冲刺
+constexpr double kMoveJumpMaxHeadingErrorDeg = 45.0;
+constexpr int32_t kMoveJumpPursuitMs = 600;      // 助跑瞄准点按跑速的前视时长
+constexpr int32_t kMoveJumpLandingCheckMs = 1000;
+constexpr int32_t kMoveJumpMaxFailures = 2;
+constexpr double kMoveJumpStepUpHeadingErrorDeg = 30.0;
+constexpr int32_t kMoveJumpStepUpLandingSlackMs = 150; // 上台跳按滞空时长核对落地的余量
+
 // 只认进入落点这一圈算滑完, 按位移判会在起滑瞬间成立
 constexpr double kZiplineLandingBandWu = 6.0;
 // 离开坐升降梯停下的位置这么远后, 规划起点不再钉在那一层
@@ -344,8 +356,8 @@ constexpr int32_t kSevereDivergenceStallMs = 800;
 constexpr int32_t kPostTurnForwardCommitMs = 500;
 constexpr double kPostTurnForwardCommitMinDegrees = 15.0;
 
-constexpr const char* kDefaultNavmeshRelativePath = "assets/resource/model/map/navmesh/base.nav";
-constexpr const char* kDefaultCompressedNavmeshRelativePath = "assets/resource/model/map/navmesh/base.nav.gz";
+constexpr const char* kNavmeshDirRelativePath = "resource/model/map/navmesh";
+constexpr const char* kDevNavmeshDirRelativePath = "assets/resource/model/map/navmesh";
 constexpr const char* kNoGoTableRelativePath = "data/MapNavigator/nogo_zones.json";
 
 // 识别节点同时是 ROI 来源和路线文字的注入点
@@ -357,6 +369,10 @@ constexpr const char* kInteractRecognitionNode = "MapNavigatorInteract";
 constexpr const char* kInteractExitNode = "MapNavigatorInteractEnd";
 // 绳底交互点的识别文字取自该 OCR 节点的 expected
 constexpr const char* kRopeInteractTextNode = "MapNavigatorRopeUseText";
+constexpr const char* kMoveForwardKeyNode = "MapNavigatorMoveForwardKey";
+constexpr const char* kMoveLeftKeyNode = "MapNavigatorMoveLeftKey";
+constexpr const char* kMoveBackwardKeyNode = "MapNavigatorMoveBackwardKey";
+constexpr const char* kMoveRightKeyNode = "MapNavigatorMoveRightKey";
 // 确认上索要的是认不出, 必须走 Start 节点, 直接派发识别节点会耗满超时
 constexpr const char* kZiplineMountEntryNode = "MapNavigatorZiplineMountStart";
 constexpr const char* kZiplineMountRecognitionNode = "MapNavigatorZiplineMount";

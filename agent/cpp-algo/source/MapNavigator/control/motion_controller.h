@@ -17,6 +17,7 @@ struct Motion
     bool enable_sprint = false;
     SteeringTransportProfile steering_profile {};
     std::chrono::steady_clock::time_point last_steering_sent_at {};
+    std::chrono::steady_clock::time_point last_sprint_sent_at {};
     std::chrono::steady_clock::time_point steering_quiet_until {};
     LocalDriverAction applied_action = LocalDriverAction::Forward;
     bool has_applied_action = false;

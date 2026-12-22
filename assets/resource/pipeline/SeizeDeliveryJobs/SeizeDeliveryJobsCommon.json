@@ -62,7 +62,16 @@
             "__SeizeDeliveryJobsRecoJobListActive",
             "__SeizeDeliveryJobsRecoJobListLoaded"
         ],
-        "pre_wait_freezes": 250,
+        // 默认只等识别框（页签图标）静止，底部今日接取计数可能仍在过渡；改为等整个列表静止
+        "pre_wait_freezes": {
+            "time": 250,
+            "target": [
+                0,
+                -595,
+                0,
+                0
+            ]
+        },
         "pre_delay": 0,
         "post_delay": 0,
         "next": [

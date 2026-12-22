@@ -53,7 +53,7 @@ constexpr double kPreviewPointMergeEpsilon = 1e-6;
 struct QueryParam
 {
     std::string op;
-    std::string navmesh_file;
+    std::string navmesh_dir;
     int zone_id = -1;
     std::vector<std::vector<double>> points;
     std::vector<double> point;
@@ -73,7 +73,7 @@ struct QueryParam
 
     MEO_JSONIZATION(
         op,
-        MEO_OPT navmesh_file,
+        MEO_OPT navmesh_dir,
         MEO_OPT zone_id,
         MEO_OPT points,
         MEO_OPT point,
@@ -106,13 +106,12 @@ json::object fail(const std::string& message)
 }
 
 // 建好就不再销毁, 返回的指针长期有效
-QueryContext* acquire_context(std::string* error, const std::string& configured_path)
+QueryContext* acquire_context(std::string* error, const std::filesystem::path& mesh_pack)
 {
     std::error_code ec;
-    const std::filesystem::path resolved = mapnavigator::ResolveNavmeshFilePath(configured_path);
-    std::filesystem::path absolute = std::filesystem::absolute(resolved, ec);
+    std::filesystem::path absolute = std::filesystem::absolute(mesh_pack, ec);
     if (ec) {
-        absolute = resolved;
+        absolute = mesh_pack;
     }
     const std::filesystem::path normalized = absolute.lexically_normal();
     const std::string key = MAA_NS::path_to_utf8_string(normalized);
@@ -140,32 +139,59 @@ QueryContext* acquire_context(std::string* error, const std::string& configured_
     return raw;
 }
 
+std::vector<QueryContext*> acquire_contexts(std::string* error, const std::string& configured_dir)
+{
+    std::vector<QueryContext*> contexts;
+    for (const std::filesystem::path& mesh_pack : mapnavigator::AllNavmeshPackPaths(configured_dir)) {
+        QueryContext* context = acquire_context(error, mesh_pack);
+        if (context == nullptr) {
+            return {};
+        }
+        contexts.push_back(context);
+    }
+    return contexts;
+}
+
+QueryContext* context_of_zone(const std::vector<QueryContext*>& contexts, int zone_id)
+{
+    for (QueryContext* context : contexts) {
+        if (navmesh::FindBaseNavZone(context->pack, static_cast<uint16_t>(zone_id)) != nullptr) {
+            return context;
+        }
+    }
+    return nullptr;
+}
+
 float floor_or_none(const std::vector<double>& slot)
 {
     return slot.empty() ? navmesh::kBaseNavFloorYNone : static_cast<float>(slot.front());
 }
 
-json::object build_zones(const navmesh::BaseNavPack& pack)
+json::object build_zones(const std::vector<QueryContext*>& contexts)
 {
     json::array zones;
-    for (const navmesh::BaseNavZone& zone : pack.zones) {
-        json::object item {
-            { "zone_id", zone.zone_id },
-            { "name", zone.name },
-            { "map_zone", mapnavigator::BaseZoneName(pack, zone.name) },
-            { "is_tier", navmesh::IsTierZone(zone) },
-            { "geometry_zone_id", navmesh::GeometryZoneId(pack, zone.zone_id) },
-            { "width", static_cast<double>(zone.width) },
-            { "height", static_cast<double>(zone.height) },
-            { "transform",
-              json::array { static_cast<double>(zone.transform[0]),
-                            static_cast<double>(zone.transform[1]),
-                            static_cast<double>(zone.transform[2]),
-                            static_cast<double>(zone.transform[3]) } },
-            { "floor_y", zone.floor_y > navmesh::kBaseNavFloorYValidMin ? json::value(static_cast<double>(zone.floor_y)) : json::value() },
-            { "triangle_count", zone.triangle_count },
-        };
-        zones.emplace_back(std::move(item));
+    for (const QueryContext* context : contexts) {
+        const navmesh::BaseNavPack& pack = context->pack;
+        for (const navmesh::BaseNavZone& zone : pack.zones) {
+            json::object item {
+                { "zone_id", zone.zone_id },
+                { "name", zone.name },
+                { "map_zone", mapnavigator::BaseZoneName(pack, zone.name) },
+                { "is_tier", navmesh::IsTierZone(zone) },
+                { "geometry_zone_id", navmesh::GeometryZoneId(pack, zone.zone_id) },
+                { "width", static_cast<double>(zone.width) },
+                { "height", static_cast<double>(zone.height) },
+                { "transform",
+                  json::array { static_cast<double>(zone.transform[0]),
+                                static_cast<double>(zone.transform[1]),
+                                static_cast<double>(zone.transform[2]),
+                                static_cast<double>(zone.transform[3]) } },
+                { "floor_y",
+                  zone.floor_y > navmesh::kBaseNavFloorYValidMin ? json::value(static_cast<double>(zone.floor_y)) : json::value() },
+                { "triangle_count", zone.triangle_count },
+            };
+            zones.emplace_back(std::move(item));
+        }
     }
     return json::object { { "ok", true }, { "zones", std::move(zones) } };
 }
@@ -382,7 +408,7 @@ json::object build_route(QueryContext* context, const QueryParam& param)
         context->pack,
         context->planner,
         request,
-        nullptr,
+        {},
         param.rope_interact_text.empty() ? nullptr : &no_rope_off,
         &no_boat_off,
         &no_lifter_off,
@@ -639,7 +665,7 @@ json::object diagnostic_to_json(const mapnavigator::NavmeshRouteDiagnostic& diag
 
 void fill_preview_param(mapnavigator::NaviParam* param, const QueryParam& query)
 {
-    param->navmesh_file = query.navmesh_file;
+    param->navmesh_dir = query.navmesh_dir;
     param->normalize_position_via_navmesh = true;
     param->rope_interact_text = query.rope_interact_text;
     if (param->zipline_enabled) {
@@ -715,7 +741,13 @@ struct PreviewSegments
     json::array boat_segments;
     json::array lifter_segments;
     json::array jump_pad_segments;
+    json::array move_jump_segments;
 };
+
+json::value optional_to_json(const std::optional<double>& value)
+{
+    return value ? json::value(*value) : json::value();
+}
 
 PreviewSegments collect_preview_segments(const std::vector<mapnavigator::Waypoint>& expanded, const navmesh::WorldPoint& start)
 {
@@ -727,6 +759,7 @@ PreviewSegments collect_preview_segments(const std::vector<mapnavigator::Waypoin
     json::array boat_segments;
     json::array lifter_segments;
     json::array jump_pad_segments;
+    json::array move_jump_segments;
     append_distinct(&all_points, start);
     append_distinct(&current_walk, start);
 
@@ -738,6 +771,19 @@ PreviewSegments collect_preview_segments(const std::vector<mapnavigator::Waypoin
         const navmesh::WorldPoint point { .x = waypoint.x, .y = waypoint.y };
         append_distinct(&all_points, point);
         append_distinct(&current_walk, point);
+        if (waypoint.move_jump && waypoint.drop_from) {
+            const mapnavigator::MoveJumpInfo& jump = *waypoint.move_jump;
+            move_jump_segments.emplace_back(
+                json::object {
+                    { "from", json::array { (*waypoint.drop_from)[0], (*waypoint.drop_from)[1] } },
+                    { "to", json::array { point.x, point.y } },
+                    { "take_rim", json::array { jump.take_rim[0], jump.take_rim[1] } },
+                    { "land_rim", json::array { jump.land_rim[0], jump.land_rim[1] } },
+                    { "to_height", optional_to_json(waypoint.target_deck_y) },
+                    { "run_lead", optional_to_json(jump.run_lead) },
+                    { "sprint_lead", optional_to_json(jump.sprint_lead) },
+                });
+        }
         if (waypoint.rope_ride && index + 1 < expanded.size()) {
             const mapnavigator::Waypoint& top = expanded[index + 1];
             rope_segments.emplace_back(
@@ -852,6 +898,7 @@ PreviewSegments collect_preview_segments(const std::vector<mapnavigator::Waypoin
         .boat_segments = std::move(boat_segments),
         .lifter_segments = std::move(lifter_segments),
         .jump_pad_segments = std::move(jump_pad_segments),
+        .move_jump_segments = std::move(move_jump_segments),
     };
 }
 
@@ -881,7 +928,7 @@ json::object build_route_preview(const QueryParam& query)
     std::vector<mapnavigator::Waypoint> expanded;
     std::vector<mapnavigator::NavmeshRouteDiagnostic> diagnostics;
     mapnavigator::NavmeshExpansionFailure failure;
-    if (!mapnavigator::ExpandNavmeshWaypoints(&expanded, &failure, zipline_outcome, param, position, nullptr, &diagnostics)) {
+    if (!mapnavigator::ExpandNavmeshWaypoints(&expanded, &failure, zipline_outcome, param, position, {}, &diagnostics)) {
         return expansion_failure_json(failure);
     }
 
@@ -903,6 +950,7 @@ json::object build_route_preview(const QueryParam& query)
         { "boat_segments", std::move(segments.boat_segments) },
         { "lifter_segments", std::move(segments.lifter_segments) },
         { "jump_pad_segments", std::move(segments.jump_pad_segments) },
+        { "move_jump_segments", std::move(segments.move_jump_segments) },
         { "diagnostics", std::move(diagnostic_items) },
         { "expanded_waypoints", expanded.size() },
         { "zipline",
@@ -937,13 +985,16 @@ json::object dispatch(const QueryParam& param)
         return build_route_preview(param);
     }
     std::string error;
-    QueryContext* context = acquire_context(&error, param.navmesh_file);
-    if (context == nullptr) {
+    const std::vector<QueryContext*> contexts = acquire_contexts(&error, param.navmesh_dir);
+    if (contexts.empty()) {
         return fail("navmesh 加载失败: " + error);
     }
-
     if (param.op == "zones") {
-        return build_zones(context->pack);
+        return build_zones(contexts);
+    }
+    QueryContext* context = context_of_zone(contexts, param.zone_id);
+    if (context == nullptr) {
+        return fail("未知 zone: " + std::to_string(param.zone_id));
     }
     if (param.op == "mesh") {
         return build_mesh(*context, static_cast<uint16_t>(param.zone_id), param.out_file);

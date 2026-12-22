@@ -63,6 +63,21 @@ struct RopeRideInfo
     double top_height = 0.0;
 };
 
+// 距离单位 px
+struct MoveJumpInfo
+{
+    std::array<double, 2> take_rim {};
+    std::array<double, 2> land_rim {};
+    std::optional<double> run_lead;
+    std::optional<double> sprint_lead;
+    double dash = 0.0;
+    double run_speed = 0.0;
+    double sprint_speed = 0.0;
+    double late_slack = 0.0;
+    bool step_up = false;
+    double air_s = 0.0;
+};
+
 // 在本岸码头叫船坐到对岸, ride_s 是预计航行秒数
 struct BoatRideInfo
 {
@@ -139,7 +154,7 @@ struct Waypoint
     std::optional<double> target_deck_y;
     // 仅 navmesh 规划点: 规划线在此点所在面的高度
     std::optional<double> route_floor_y;
-    // 台沿下落落点专用的起跳点, 沿起跳到落点方向越过本点才算到
+    // 台沿下落和跑跳落点专用的起跳点, 沿起跳到落点方向越过本点才算到
     std::optional<std::array<double, 2>> drop_from;
     // 仅作者路线: 滑索不许越过这个点
     bool route_required = false;
@@ -176,6 +191,8 @@ struct Waypoint
     uint32_t jump_pad_uid = 0;
     // 规划跳台的落脚点, 落地站稳即算完成
     bool jump_pad_landing = false;
+    // 跑跳落脚点, 前一个点是助跑起点
+    std::optional<MoveJumpInfo> move_jump;
     // 展开来源在作者 path 中的段首下标, 作者原点和运行时生成的点为 max
     size_t authored_group_begin = std::numeric_limits<size_t>::max();
 };

@@ -35,7 +35,7 @@
                         "route_preview"
                     ]
                 },
-                "navmesh_file": {"type": "string"},
+                "navmesh_dir": {"type": "string"},
                 "zone_id": {"type": "integer"},
                 "points": {
                     "type": "array",

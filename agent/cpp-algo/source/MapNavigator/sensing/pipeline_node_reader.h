@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -20,6 +21,8 @@ std::string ReadNodeRecognitionType(MaaContext* context, const std::string& node
 
 // 只读 OCR 节点的 expected, 不派发该节点
 bool TryReadNodeInteractTexts(MaaContext* context, const std::string& node_name, std::vector<std::string>* out);
+
+std::optional<int32_t> ReadNodeClickKey(MaaContext* context, const std::string& node_name);
 
 // purpose 为 nullptr 时不打日志
 std::optional<json::object> ReadNodeObject(MaaContext* context, const std::string& node_name, const char* purpose);

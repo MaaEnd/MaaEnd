@@ -1,11 +1,12 @@
-"""从 BaseNav 数据包读出投影用的 zone 表。
+"""从 BaseNav 地形文件读出投影用的 zone 表。
 
-BaseNav 包是二进制：头部是 ``BNAV``，版本 >= 5 时 zone 表的位置要去扫 ``BGEO`` 标记
+导航数据按区域各有一个地形文件（``map01.mesh.nav.gz`` 等，见 ``NAVMESH_FILES``），zone 表是几个文件合起来的。
+地形文件是二进制：头部是 ``BNAV``，版本 >= 5 时 zone 表的位置要去扫 ``BGEO`` 标记
 （``find_geo_zone_table``），再按版本取定长的 zone 结构加变长的 zone 名。文件可能是 gzip
 的一段前缀，所以按「多读一点、解出来够用就停」的方式反复尝试。
 
-nav 数据默认读 ``assets/resource/model`` 子模块里的 ``map/navmesh/base.nav.gz``；本地没有时按该子模块当前
-提交从远端取（Range 请求只拉前缀），``--nav`` 可以指定别的本地文件或 URL。远端那一趟走
+nav 数据默认读 ``assets/resource/model`` 子模块里的 ``map/navmesh/``；本地不全时按该子模块当前
+提交从远端取（Range 请求只拉前缀），``--nav`` 可以指定别的本地目录或远端目录 URL。远端那一趟走
 :mod:`tools.zmdmap.utils.http` —— 与数据下载同一套 UA / 超时 / 重试。
 """
 
@@ -31,7 +32,7 @@ NAV_PREFIX_BYTES = 64 * 1024
 NAV_PREFIX_LIMIT = 8 * 1024 * 1024
 NAV_COMPRESSED_START = 256 * 1024
 NAV_SUBMODULE_API = "https://api.github.com/repos/MaaEnd/MaaEnd/contents/assets/resource/model?ref=v2"
-NAV_REMOTE_TEMPLATE = "https://raw.githubusercontent.com/MaaEnd/MaaEnd-AI/{sha}/map/navmesh/base.nav.gz"
+NAV_REMOTE_TEMPLATE = "https://raw.githubusercontent.com/MaaEnd/MaaEnd-AI/{sha}/map/navmesh"
 
 #: 读到的前缀还不足以解析出 zone 表，换更大的范围再试。
 NavZone = dict[str, object]
@@ -165,33 +166,33 @@ def _resolve_nav_submodule_sha() -> str:
     return sha
 
 
-def resolve_nav_source(nav: str | None, repo_root: Path) -> tuple[str, Reader]:
-    """定下 nav 数据的来源，返回 ``(日志用的标签, 读前缀的函数)``。"""
-    if nav:
-        if re.match(r"^https?://", nav):
-            return nav, lambda count: _read_remote(nav, count)
-        path = Path(nav).expanduser().resolve()
+def _remote_sources(base_url: str) -> list[tuple[str, Reader]]:
+    urls = [f"{base_url.rstrip('/')}/{name}" for name in NAVMESH_FILES]
+    return [(url, lambda count, url=url: _read_remote(url, count)) for url in urls]
+
+
+def _local_sources(nav_dir: Path) -> list[tuple[str, Reader]]:
+    paths = [nav_dir / name for name in NAVMESH_FILES]
+    for path in paths:
         if not path.exists():
             raise ValueError(f"nav 数据不存在：{path}")
-        return str(path), lambda count: _read_file_prefix(path, count)
+    return [(str(path), lambda count, path=path: _read_file_prefix(path, count)) for path in paths]
+
+
+def resolve_nav_sources(nav: str | None, repo_root: Path) -> list[tuple[str, Reader]]:
+    """定下各区域地形文件的来源，每个返回 ``(日志用的标签, 读前缀的函数)``。"""
+    if nav:
+        if re.match(r"^https?://", nav):
+            return _remote_sources(nav)
+        return _local_sources(Path(nav).expanduser().resolve())
 
     nav_dir = repo_root.joinpath(*MODEL_SUBPATH, *NAVMESH_SUBPATH)
-    for name in NAVMESH_FILES:
-        candidate = nav_dir / name
-        if candidate.exists():
-            return str(candidate), lambda count, candidate=candidate: _read_file_prefix(candidate, count)
-
-    url = NAV_REMOTE_TEMPLATE.format(sha=_resolve_nav_submodule_sha())
-    return url, lambda count: _read_remote(url, count)
+    if all((nav_dir / name).exists() for name in NAVMESH_FILES):
+        return _local_sources(nav_dir)
+    return _remote_sources(NAV_REMOTE_TEMPLATE.format(sha=_resolve_nav_submodule_sha()))
 
 
-def load_nav_zones(nav: str | None, repo_root: Path) -> dict[str, NavZone]:
-    """读出 zone 表：``zone 名 -> {zone_id, size, sx, tx, sy, ty}``。
-
-    前缀不够就得加长重读（见 :data:`NAV_PREFIX_BYTES`），每次重读都是一次新的 Range 请求。
-    """
-    label, read = resolve_nav_source(nav, repo_root)
-    logger.info(f"nav 数据：{label}")
+def _load_file_zones(label: str, read: Reader) -> dict[str, NavZone]:
     size = NAV_PREFIX_BYTES
     while size <= NAV_PREFIX_LIMIT:
         try:
@@ -199,3 +200,18 @@ def load_nav_zones(nav: str | None, repo_root: Path) -> dict[str, NavZone]:
         except NavPrefixTooShort:
             size *= 2
     raise ValueError(f"没能读全 zone 表：{label}")
+
+
+def load_nav_zones(nav: str | None, repo_root: Path) -> dict[str, NavZone]:
+    """读出 zone 表：``zone 名 -> {zone_id, size, sx, tx, sy, ty}``。
+
+    前缀不够就得加长重读（见 :data:`NAV_PREFIX_BYTES`），每次重读都是一次新的 Range 请求。
+    """
+    zones: dict[str, NavZone] = {}
+    for label, read in resolve_nav_sources(nav, repo_root):
+        logger.info(f"nav 数据：{label}")
+        for name, zone in _load_file_zones(label, read).items():
+            if name in zones:
+                raise ValueError(f"zone 名 {name} 重复：{label}")
+            zones[name] = zone
+    return zones

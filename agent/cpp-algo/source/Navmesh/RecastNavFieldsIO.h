@@ -2,7 +2,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <filesystem>
 #include <memory>
 #include <span>
 #include <string>
@@ -14,12 +13,10 @@
 namespace navmesh::recast
 {
 
-// 旁包 BNVF, 主包每条 span 在此另有六列, 外加每类的分量图与每条边界边的留墙类表
+// 寻路文件 BNVF 带格图与每条 span 另外的六列, 机关文件 BNVM 带各类机关记录, 两者都与同区域的地形文件配对
 inline constexpr uint32_t kFieldsRulesVersion = 2;
-inline constexpr uint16_t kFieldsFormatVersion = 2;
-
-// base.nav.gz → base.fields.nav.gz, 同一目录
-std::filesystem::path FieldsSidecarPath(const std::filesystem::path& main_pack);
+inline constexpr uint16_t kFieldsFormatVersion = 3;
+inline constexpr uint16_t kMechFormatVersion = 1;
 
 struct FieldsTileRef
 {
@@ -174,6 +171,48 @@ struct FieldsJumpPadRec
     float cost_px = 0.0F;
 };
 
+struct FieldsJumpGait
+{
+    float start_speed = 0.0F;
+    float air_max_speed = 0.0F;
+    float air_deceleration = 0.0F;
+};
+
+// 米与秒
+struct FieldsJumpKinematics
+{
+    float gravity = 0.0F;
+    float apex_gravity = 0.0F;
+    float falling_gravity = 0.0F;
+    float max_jump_height = 0.0F;
+    float apex_time = 0.0F;
+    FieldsJumpGait run;
+    FieldsJumpGait sprint;
+};
+
+// take_x/y 与 land_x/y 是两侧台沿, take 与 land 是从台沿往里退过格的落脚格
+struct FieldsJumpLinkRec
+{
+    FieldsLinkSide take;
+    FieldsLinkSide land;
+    float take_x = 0.0F;
+    float take_y = 0.0F;
+    float land_x = 0.0F;
+    float land_y = 0.0F;
+    float rise_m = 0.0F;
+    float width_m = 0.0F;
+    float runway_m = 0.0F;
+    float runout_m = 0.0F;
+};
+
+struct FieldsJumpLinkZone
+{
+    uint16_t zone_id = 0;
+    uint32_t first = 0;
+    uint32_t len = 0;
+    float px_per_m = 0.0F;
+};
+
 struct FieldsLinkZone
 {
     uint16_t zone_id = 0;
@@ -200,6 +239,7 @@ struct FieldsPack
     std::vector<uint8_t> bytes;
     bool loaded = false;
     uint16_t flags = 0;
+    GridPack grid; // 指进 bytes
     std::vector<FieldsZoneDir> zones;
     std::vector<FieldsLinkRec> links;
     std::vector<FieldsLinkZone> link_zones;
@@ -213,9 +253,12 @@ struct FieldsPack
     std::vector<FieldsLinkZone> lifter_zones;
     std::vector<FieldsJumpPadRec> jump_pads;
     std::vector<FieldsLinkZone> jump_pad_zones;
+    FieldsJumpKinematics jump_kinematics;
+    std::vector<FieldsJumpLinkRec> jump_links;
+    std::vector<FieldsJumpLinkZone> jump_link_zones;
 };
 
-bool LoadFieldsPack(FieldsPack* pack, const std::filesystem::path& path, const BaseNavPack& main, const GridPack& grid);
+bool LoadFieldsPack(FieldsPack* pack, const BaseNavPack& main);
 
 const FieldsZoneDir* FindFieldsZone(const FieldsPack& pack, const std::string& name);
 
@@ -237,10 +280,9 @@ std::span<const FieldsLifterRec> FieldsLiftersOfZone(const FieldsPack& pack, uin
 
 std::span<const FieldsJumpPadRec> FieldsJumpPadsOfZone(const FieldsPack& pack, uint16_t zone_id);
 
-bool LoadSharedFieldsPack(
-    std::shared_ptr<const FieldsPack>* out,
-    const std::filesystem::path& path,
-    const BaseNavPack& main,
-    const GridPack& grid);
+std::span<const FieldsJumpLinkRec> FieldsJumpLinksOfZone(const FieldsPack& pack, uint16_t zone_id);
 
+float FieldsJumpLinkPxPerM(const FieldsPack& pack, uint16_t zone_id);
+
+bool LoadSharedFieldsPack(std::shared_ptr<const FieldsPack>* out, const BaseNavPack& main);
 }

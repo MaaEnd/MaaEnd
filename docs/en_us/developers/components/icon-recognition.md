@@ -1,6 +1,6 @@
 # IconRecognition
 
-`IconRecognition` is a C++ Custom Recognition for locating and classifying item icons inside a known game screen and ROI. It does not navigate screens, click items, or control task flow.
+`IconRecognition` is a C++ Custom Recognition for locating and classifying item icons inside a known game screen and ROI. It does not navigate screens, click items, or control task flow. For character portraits, see [CharacterRecognition](./character-recognition.md), which uses the same module.
 
 Provide a Maa ROI in 1280x720 coordinates as `[x,y,width,height]`. Before capturing or recognizing a frame, move the cursor somewhere that does not cover the item grid, such as the top-left corner, and wait for the target region to settle.
 
@@ -488,11 +488,17 @@ for _, match := range matches {
 
 ## C++ API
 
-C++ callers can construct `IconRecognizer` directly without going through the Maa Custom Recognition registration. Point `data_root` at `assets/data/IconRecognition` and place request fields in `RecognitionRequest`:
+C++ callers can construct `IconRecognizer` directly without going through the Maa Custom Recognition registration. Point `data_root` at `assets/data/IconRecognition` and place request fields in `RecognitionRequest`. `initialize()` reads and validates the catalog in the data directory. If the catalog is missing or invalid, it throws an exception. C++ callers should catch the exception or propagate it to a higher-level handler.
 
 ```cpp
 iconrecognition::IconRecognizer recognizer("assets/data/IconRecognition");
-if (!recognizer.initialize()) {
+try {
+    if (!recognizer.initialize()) {
+        return;
+    }
+}
+catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
     return;
 }
 

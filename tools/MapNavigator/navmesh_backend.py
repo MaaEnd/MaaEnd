@@ -18,17 +18,10 @@ from runtime import RESOURCE_DIR, load_maa_runtime
 _NODE = "MapNavmeshQuery"
 
 NAVMESH_DIR = RESOURCE_DIR / "model" / "map" / "navmesh"
-NAVMESH_GZ = NAVMESH_DIR / "base.nav.gz"
-NAVMESH_RAW = NAVMESH_DIR / "base.nav"
 # 虚拟禁区表是本仓库的配置, 与 zipline_frames.json 同规矩放 data/MapNavigator/, 与 planner 的解析一致。
 NOGO_JSON = RESOURCE_DIR.parent / "data" / "MapNavigator" / "nogo_zones.json"
 ROPE_TEXT_PIPELINE = RESOURCE_DIR / "pipeline" / "MapNavigator" / "Interact.json"
 ROPE_TEXT_NODE = "MapNavigatorRopeUseText"
-
-
-def default_pack_path() -> Path:
-    """navmesh 包: 优先 base.nav.gz, 缺失时用未压缩的 base.nav。"""
-    return NAVMESH_GZ if NAVMESH_GZ.exists() else NAVMESH_RAW
 
 
 def rope_interact_text() -> list[str]:
@@ -87,8 +80,8 @@ class _NullConnector:
 class NavmeshBackend:
     """惰性拉起 agent 并保持连接; 首次查询时它才把 pack 读进内存。"""
 
-    def __init__(self, navmesh_path: Path) -> None:
-        self._path = navmesh_path
+    def __init__(self, navmesh_dir: Path) -> None:
+        self._dir = navmesh_dir
         self._session: AgentSession | None = None
         self._error: str | None = None
         self._ready = threading.Event()
@@ -173,7 +166,7 @@ class NavmeshBackend:
         return True
 
     def restart(self) -> None:
-        """强制冷启一个新会话并等它起来。agent 只在起来时读一次旁包和禁区表, 改了就得让它重读。"""
+        """强制冷启一个新会话并等它起来。agent 只在起来时读一次导航数据和禁区表, 改了就得让它重读。"""
         # 重载整段串行: 在途的启动先落地, 再换会话, 再等这一代起来。等只能在 _query_lock 之外,
         # _boot 的探针查询自己要拿这把锁。
         with self._reload_lock:
@@ -227,7 +220,7 @@ class NavmeshBackend:
             "loading": self._started and not self._ready.is_set(),
             "progress": 1.0 if ready else 0.0,
             "error": self._error,
-            "path": str(self._path),
+            "path": str(self._dir),
         }
 
     # --- 查询 -------------------------------------------------------------------------
@@ -303,7 +296,7 @@ class NavmeshBackend:
 
     def _post_locked(self, op: str, **params: Any) -> dict[str, Any]:
         """调用方已经持有 _query_lock；保持所有 Agent 请求严格串行。"""
-        payload = {"op": op, "navmesh_file": str(self._path), **params}
+        payload = {"op": op, "navmesh_dir": str(self._dir), **params}
         session = self._session
         if session is None:
             raise RuntimeError("navmesh agent 未连接")

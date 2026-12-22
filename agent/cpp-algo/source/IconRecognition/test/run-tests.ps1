@@ -1,5 +1,7 @@
-﻿param(
-    [ValidateSet("configure", "build", "quick", "manual")]
+#Requires -Version 7.0
+
+param(
+    [ValidateSet("configure", "build", "quick", "regression", "manual", "character")]
     [string]$Task,
     [Alias("h", "?")]
     [switch]$Help,
@@ -9,7 +11,7 @@
     [switch]$UseLocalExpected,
     [ValidateSet("win32", "adb")]
     [string]$Dataset,
-    [ValidateSet("trade", "transfer", "port_storager", "valuables", "shipment", "credit_trade", "rewards", "single_roi")]
+    [ValidateSet("trade", "transfer", "port_storager", "valuables", "shipment", "credit_trade", "rewards", "single_roi", "character_sidebar", "character_switcher", "character_stationing", "dijiang_selection", "world")]
     [string]$GridType,
     [string]$Image,
     [ValidateSet("full", "left", "right", "split", "all")]
@@ -52,16 +54,21 @@ function Show-Usage {
   ./run-tests.ps1 -Task configure
   ./run-tests.ps1 -Task build
   ./run-tests.ps1 -Task quick
+  ./run-tests.ps1 -Task regression [-Jobs <1..128>]
+  ./run-tests.ps1 -Task character [-Dataset <win32|adb>] [-GridType <type>] [-Image <相对路径>]
   ./run-tests.ps1 -Task manual -All -Dataset <win32|adb> [-UseLocalExpected] [-Side full|left|right|split|all] [-Jobs <1..128>] [-Debug] [-RecognizeRegionUnavailable]
   ./run-tests.ps1 -Task manual -GridType <type> -Dataset <win32|adb> [-Image <basename>] [-UseLocalExpected] [-Side full|left|right|split|all] [-Jobs <1..128>] [-Debug] [-RecognizeRegionUnavailable]
   ./run-tests.ps1 -Task manual -Image <basename> -Dataset <win32|adb> [-UseLocalExpected] [-Jobs <1..128>] [-Debug] [-RecognizeRegionUnavailable]
   ./run-tests.ps1 -Help|-h
 
 网格类型:
-  trade, transfer, port_storager, valuables, shipment, credit_trade, rewards, single_roi
+  物品: trade, transfer, port_storager, valuables, shipment, credit_trade, rewards, single_roi
+  干员: character_sidebar, character_switcher, character_stationing, dijiang_selection, world
 
 Side 仅用于 transfer 和 port_storager；默认使用 full。
+regression 在修改识别算法后本地运行，先对比两个格子开关粗筛的效果，再校验 Win32 和 ADB 正式集全部识别结果。
 manual 只叠加 test/input/<Dataset>/ 中的本地图片；显式选择本地图片时必须同时指定 GridType。
+character 使用 Testset 的 CharacterRecognition 数据集，全屏 ROI 并校验 expected.csv。
 Jobs 的命令行参数优先于本机配置；未配置时使用 1。
 "@
 }
@@ -174,7 +181,7 @@ function Copy-InputTree {
                 continue
             }
         }
-        $relative = $file.FullName.Substring($SourceRoot.Length).TrimStart('\', '/')
+        $relative = [System.IO.Path]::GetRelativePath($SourceRoot, $file.FullName)
         # expected.csv 是独立校验基线，只能通过显式 --expected 参数选择，不能混入图片输入树。
         if ($relative -eq "expected.csv") {
             continue
@@ -353,7 +360,7 @@ function Resolve-ExpectedResultsPath {
     throw "缺少 IconRecognition expected 结果: $($DatasetPaths.ExpectedPath)"
 }
 
-function Invoke-QuickDataset {
+function Invoke-ItemDataset {
     param([Parameter(Mandatory)] [hashtable]$DatasetPaths)
     & (Find-TestExecutable -Name "icon-recognition-manual-runner") `
         --all `
@@ -364,7 +371,7 @@ function Invoke-QuickDataset {
         --rois $DatasetPaths.RoisPath
     $exitCode = $LASTEXITCODE
     if ($exitCode -ne 0) {
-        Exit-NativeCommandFailure -Message "quick 数据集回归失败: $($DatasetPaths.Name)" -ExitCode $exitCode
+        Exit-NativeCommandFailure -Message "$Task 物品数据集回归失败: $($DatasetPaths.Name)" -ExitCode $exitCode
     }
 }
 
@@ -386,6 +393,58 @@ function Set-TestRuntimePath {
         (Join-Path $repoRoot "agent/cpp-algo/build/bin/RelWithDebInfo")
     ) | Where-Object { Test-Path -LiteralPath $_ }
     $env:PATH = ($runtimeDirectories -join ";") + ";" + $env:PATH
+}
+
+function Invoke-CharacterDataset {
+    param([string]$Name, [switch]$Quick)
+    $config = $datasetManifest[$Name]
+    $inputPath = Join-Path $repoRoot $config.CharacterRoot
+    $expectedPath = Join-Path $inputPath 'expected.csv'
+    $expected = Import-Csv -LiteralPath $expectedPath -Encoding UTF8 | Group-Object image -AsHashTable -AsString
+    $images = @()
+    if ($Quick) {
+        $images = @($config.CharacterQuickFixtures.Values | ForEach-Object { $_ })
+    }
+    else {
+        $images = @(Get-ChildItem -LiteralPath $inputPath -Recurse -File -Filter '*.png' | ForEach-Object {
+            [IO.Path]::GetRelativePath($inputPath, $_.FullName).Replace('\', '/')
+        } | Where-Object {
+            (-not $GridType -or $_.StartsWith("$GridType/", [StringComparison]::Ordinal)) -and
+            (-not $Image -or $_ -eq $Image.Replace('\', '/') -or ($GridType -and (Split-Path $_ -Leaf) -eq $Image))
+        })
+        if (-not $GridType -and -not $Image) {
+            if (Compare-Object @($expected.Keys) $images -CaseSensitive) {
+                throw "干员数据集图片与 expected.csv 不一致: $Name"
+            }
+        }
+    }
+    if ($images.Count -eq 0) { throw "未选择任何干员测试图片: $Name" }
+    $outputPath = Join-Path $testRoot "output/$(Get-Date -Format 'yyyyMMdd-HHmmss-fff')-$Name-character"
+    $arguments = @((Join-Path $repoRoot 'assets/data/IconRecognition'), $inputPath, $outputPath, $Name) + $images
+    & (Find-TestExecutable -Name 'character-runner') @arguments
+    if ($LASTEXITCODE -ne 0) {
+        Exit-NativeCommandFailure -Message '干员识别运行失败' -ExitCode $LASTEXITCODE
+    }
+    $report = Get-Content -LiteralPath (Join-Path $outputPath 'report.json') -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
+    $cases = @($report.cases)
+    if ($cases.Count -ne $images.Count -or (Compare-Object $images @($cases.image) -CaseSensitive)) {
+        throw "干员测试报告缺少选定图片: $Name"
+    }
+    # 每张图按干员 ID 计数，严格校验多识别、漏识别及错误识别。
+    $failures = 0
+    foreach ($case in $cases) {
+        $detail = Get-Content -LiteralPath (Join-Path $outputPath $case.detail) -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
+        $expectedRows = @($expected[$case.image])
+        $expectedCounts = @($expectedRows | ForEach-Object { "$($_.char_id)|$($_.count)" } | Sort-Object)
+        $actualCounts = @($detail.matches | Group-Object char_id | ForEach-Object { "$($_.Name)|$($_.Count)" } | Sort-Object)
+        if ($actualCounts.Count -eq 0) { $actualCounts = @('|0') }
+        if (-not $expected.ContainsKey($case.image) -or ($expectedCounts -join "`n") -cne ($actualCounts -join "`n")) {
+            Write-Warning "$Name/$($case.image): 预期 [$($expectedCounts -join ', ')]，实际 [$($actualCounts -join ', ')]"
+            $failures++
+        }
+    }
+    Write-Host "干员识别 $Name`: $($cases.Count) 张，$failures 张不一致，报告 $outputPath"
+    if ($failures -gt 0) { throw "干员识别回归失败: $Name ($failures 张)" }
 }
 
 # 本地素材按控制器分目录，避免 Win32 截图被套用 ADB 的 ROI 与网格比例。
@@ -423,10 +482,43 @@ switch ($Task) {
         }
         foreach ($datasetName in @("win32", "adb")) {
             $datasetPaths = Prepare-QuickDatasetInput -Name $datasetName
-            Invoke-QuickDataset -DatasetPaths $datasetPaths
+            Invoke-ItemDataset -DatasetPaths $datasetPaths
+            Invoke-CharacterDataset -Name $datasetName -Quick
+        }
+    }
+    "regression" {
+        if ($UseLocalExpected -or $All -or $Dataset -or $GridType -or $Image -or $PSBoundParameters.ContainsKey('Side')) {
+            throw 'regression 固定校验 Win32 和 ADB 的完整正式集，不接受本地标注或选图参数。'
+        }
+        Build-Targets -Targets @('icon-recognition-small-tests', 'icon-recognition-manual-runner', 'character-runner')
+        Set-TestRuntimePath
+        & (Find-TestExecutable -Name 'icon-recognition-small-tests') --prefilter
+        if ($LASTEXITCODE -ne 0) {
+            Exit-NativeCommandFailure -Message '粗筛对照测试失败' -ExitCode $LASTEXITCODE
+        }
+        foreach ($datasetName in 'win32', 'adb') {
+            $paths = Prepare-DatasetInput -Name $datasetName
+            # 同一张图可标注多种物品，按图片统计缺失数。
+            $expectedImages = @(Import-Csv -LiteralPath $paths.ExpectedPath -Encoding UTF8 | Select-Object -ExpandProperty image -Unique)
+            $missing = @($expectedImages | Where-Object { -not (Test-Path -LiteralPath (Join-Path $mergedInputRoot $_) -PathType Leaf) })
+            if ($missing.Count) {
+                Write-Warning "${datasetName} 跳过缺失的物品截图：$($missing -join '、')"
+            }
+            Invoke-ItemDataset -DatasetPaths $paths
+            Write-Host "物品识别 ${datasetName}：$($expectedImages.Count - $missing.Count) 张通过，$($missing.Count) 张缺失"
+            Invoke-CharacterDataset -Name $datasetName
+        }
+    }
+    "character" {
+        Build-Targets -Targets @('character-runner')
+        Set-TestRuntimePath
+        $datasets = if ($Dataset) { @($Dataset) } else { @('win32', 'adb') }
+        foreach ($datasetName in $datasets) {
+            Invoke-CharacterDataset -Name $datasetName
         }
     }
     "manual" {
+        if ($GridType -and $GridType -notin $gridTypes) { throw "物品识别不支持网格类型: $GridType" }
         if (-not $Dataset) {
             throw "manual 任务必须显式指定 -Dataset win32 或 -Dataset adb。"
         }

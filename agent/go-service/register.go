@@ -34,6 +34,7 @@ import (
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/listcomplete"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/pipelineoverride"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/poststop"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/processrunning"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/repeataction"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/runonce"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/schedule"
@@ -106,6 +107,7 @@ func registerAll() {
 	windowocclusion.Register()
 	repeataction.Register()
 	poststop.Register()
+	processrunning.Register()
 	schedule.Register()
 
 	// Business Custom

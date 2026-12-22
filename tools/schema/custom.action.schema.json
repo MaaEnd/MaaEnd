@@ -118,6 +118,7 @@
                 "WeeklyRoutineResetScanAction",
                 "WorldToolSprayScanAction",
                 "ZiplineImport",
+                "ZiplineMobileGuide",
                 "autoEcoFarmInterruptibleSleep",
                 "autoEcoFarmOverrideTargetTemplate",
                 "autoEcoFarmResetSwipeState"
@@ -504,6 +505,10 @@
                                 "default": true
                             },
                             "jump_pad": {
+                                "type": "boolean",
+                                "default": true
+                            },
+                            "jump": {
                                 "type": "boolean",
                                 "default": true
                             }

@@ -43,7 +43,7 @@
         ],
         "green_mask": true,
         "threshold": 0.84,
-        "order_by": "Vertical"
+        "order_by": "Horizontal"
     },
     "__AutoUseSpMedicationColorRecognitionEmergencySanityBoosterDeadline": {
         "desc": "颜色识别,确认是时限应急理智加强剂(绿色或红色时限)",
@@ -89,7 +89,15 @@
         ],
         "expected": [
             // 剩余时间 OCR：行首锚定，避免匹配「剩余23小时」「剩余1天」等带前缀文本
-            "^(\\d+小时|([1-9]|1[0-3])天)"
+            "^\\d+小时",
+            "^\\d+小時",
+            "^\\d+h",
+            "^\\d+時間",
+            "^\\d+시간",
+            "^([1-9]|1[0-3])天",
+            "^([1-9]|1[0-3])d",
+            "^([1-9]|1[0-3])日",
+            "^([1-9]|1[0-3])일"
         ],
         "only_rec": true,
         "order_by": "Expected"
@@ -169,7 +177,27 @@
             130
         ],
         "expected": [
-            "恢复理智"
+            "恢复理智",
+            "恢復理智",
+            "(?i)Sanity\\s*Recovery",
+            "理性回復",
+            "이성 회복"
+        ]
+    },
+    "__AutoUseSpMedicationConfirmButtonText": {
+        "desc": "恢复理智界面右下角的确认按钮文本",
+        "recognition": "OCR",
+        "roi": [
+            860,
+            465,
+            390,
+            120
+        ],
+        "expected": [
+            "确认",
+            "確定",
+            "(?i)Confirm",
+            "확인"
         ]
     }
 }

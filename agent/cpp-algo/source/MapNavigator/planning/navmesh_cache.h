@@ -5,6 +5,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include "../../Navmesh/RecastNavRoute.h"
 
@@ -13,7 +14,8 @@ namespace mapnavigator
 
 struct NaviParam;
 
-std::filesystem::path ResolveNavmeshFilePath(const std::string& configured_path = {});
+std::filesystem::path NavmeshPackPath(const std::string& configured_dir, std::string_view navmesh_zone);
+std::vector<std::filesystem::path> AllNavmeshPackPaths(const std::string& configured_dir);
 // 相对安装根目录定位: <install root>/data/MapNavigator/nogo_zones.json
 std::filesystem::path NoGoTablePath();
 

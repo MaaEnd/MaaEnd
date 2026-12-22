@@ -18,6 +18,10 @@ Using AI to write code is fine, but if you can't explain what your changes do an
 
 - Search existing issues and PRs first to make sure nobody is already working on the same thing. For new features, open an issue or discuss in the community group first, and start only after the direction is confirmed.
 - Read the [Coding Standards](./docs/en_us/developers/coding-standards.md).
+- After opening a PR, in the right sidebar under Notifications, find **Allow edits and access to secrets by maintainers** (shown as **Allow edits by maintainers** when there are no GitHub Actions workflows) and make sure it is checked, so maintainers can fix small issues directly.
+
+    ![The Allow edits and access to secrets by maintainers checkbox in the PR sidebar](https://github.com/user-attachments/assets/6f6e6ce1-b0b4-4452-bcd8-66a1250409e9)
+
 - Keep it simple: a simple solution that does 90% of the job is often better than a complex one that does 100%.
 
 PRs we love:

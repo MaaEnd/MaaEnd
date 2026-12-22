@@ -26,6 +26,7 @@ bool IsZoneCompatible(const Waypoint& waypoint, const std::string& current_zone_
 bool IsRequiredSemanticAnchor(const Waypoint& waypoint);
 std::optional<DynamicAnchor> ResolveCurrentAnchorFrom(const Session& session, const NaviPosition& position, size_t start_index);
 std::optional<DynamicAnchor> ResolveCurrentAnchor(const Session& session, const NaviPosition& position);
+std::optional<DynamicAnchor> ResolveWalkableAnchor(const Session& session, const NaviPosition& position);
 std::optional<DynamicAnchor> ResolveReachableNavmeshAnchor(
     const NaviParam& param,
     const Session& session,

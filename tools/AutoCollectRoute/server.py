@@ -36,7 +36,7 @@ from fastapi.concurrency import run_in_threadpool  # noqa: E402
 from fastapi.responses import FileResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from local_server import NoStoreMiddleware, serve_local  # noqa: E402
-from navmesh_backend import NAVMESH_GZ, NAVMESH_RAW, NOGO_JSON, NavmeshBackend, default_pack_path  # noqa: E402
+from navmesh_backend import NAVMESH_DIR, NOGO_JSON, NavmeshBackend  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 from runtime import configure_runtime_env, map_image_file  # noqa: E402
 
@@ -51,7 +51,7 @@ def _log(message: str) -> None:
     print(f"{_LOG_PREFIX} {message}", file=sys.stderr, flush=True)
 
 
-navmesh_backend = NavmeshBackend(default_pack_path())
+navmesh_backend = NavmeshBackend(NAVMESH_DIR)
 
 
 @asynccontextmanager
@@ -94,7 +94,7 @@ def planner() -> tuple[route_builder.WalkFn, route_builder.DeckFn]:
         except OSError:
             return 0
 
-    version = (stamp(NAVMESH_GZ), stamp(NAVMESH_RAW), stamp(NOGO_JSON))
+    version = (*map(stamp, sorted(NAVMESH_DIR.glob("*.gz"))), stamp(NOGO_JSON))
     if _walks["version"] != version:
         _walks["version"] = version
         _walks["lengths"] = {}

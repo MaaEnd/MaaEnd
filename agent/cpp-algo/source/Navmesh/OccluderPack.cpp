@@ -1506,18 +1506,9 @@ std::shared_ptr<const OccluderScene> DecodeOccluderScene(const uint8_t* data, si
     return decode_scene_body(body, body_size);
 }
 
-std::filesystem::path OccluderSidecarPath(const std::filesystem::path& main_pack)
+std::filesystem::path OccluderSidecarPath(const std::filesystem::path& mesh_pack)
 {
-    std::string name = MAA_NS::path_to_utf8_string(main_pack.filename());
-    for (const char* suffix : { ".nav.gz", ".nav" }) {
-        const size_t width = std::strlen(suffix);
-        if (name.size() >= width && name.compare(name.size() - width, width, suffix) == 0) {
-            name.resize(name.size() - width);
-            break;
-        }
-    }
-    name += ".occluder.gz";
-    return main_pack.parent_path() / MAA_NS::path(name);
+    return RegionSiblingPath(mesh_pack, ".occluder.gz");
 }
 
 std::shared_ptr<const OccluderScene> LoadOccluderScene(const std::filesystem::path& path, const std::string& zone_name)

@@ -12,13 +12,15 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/windowocclusion"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/fsutil"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/gamesetting"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/openurl"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/processutil"
 	"github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/MaaXYZ/maa-framework-go/v4/controller/win32"
 	"github.com/bytedance/sonic"
 	"github.com/rs/zerolog/log"
-	"github.com/shirou/gopsutil/v4/process"
 )
 
 const (
@@ -116,6 +118,7 @@ type launchGamePCOptions struct {
 	GraphicsQuality string `json:"LaunchGamePCGraphicsQuality"`
 	FrameRate       string `json:"LaunchGamePCFrameRate"`
 	AutoHDR         string `json:"LaunchGamePCAutoHDR"`
+	MasterVolume    string `json:"LaunchGamePCMasterVolume"`
 }
 
 // Run 对应 assets/tasks/pretasks/LaunchGamePC.json 的 pretask 入口。
@@ -163,6 +166,12 @@ func Run(args []string) bool {
 				Str("component", component).
 				Msg("game settings applied")
 		}
+		if err := gamesetting.ApplyMasterVolume(info.settingRegion, opts.MasterVolume); err != nil {
+			log.Error().
+				Err(err).
+				Str("component", component).
+				Msg("总音量设置失败，将继续启动游戏 / Failed to apply game master volume, continue launching")
+		}
 	} else {
 		log.Info().
 			Str("component", component).
@@ -191,7 +200,7 @@ func Run(args []string) bool {
 	}
 
 	if info.launchURL != "" {
-		if err := openLaunchURL(info.launchURL); err != nil {
+		if err := openLaunchURLForRegion(opts.Region, info.launchURL); err != nil {
 			log.Error().
 				Err(err).
 				Str("component", component).
@@ -269,7 +278,7 @@ func runLauncher(windowRegex *regexp.Regexp) bool {
 			Msg("launcher window moved to primary monitor")
 	}
 
-	return runLauncherPipeline(hWnd)
+	return runLauncherPipeline(hWnd, windowRegex)
 }
 
 // startLauncherFromInstallDir 按任务设置或注册表找到安装目录并运行 Launcher.exe。
@@ -379,7 +388,7 @@ func parseOptions(args []string) launchGamePCOptions {
 
 // isProcessRunning 按进程名查找。
 func isProcessRunning(name string) bool {
-	procs, err := process.Processes()
+	running, err := processutil.IsRunning(name)
 	if err != nil {
 		log.Warn().
 			Err(err).
@@ -387,14 +396,7 @@ func isProcessRunning(name string) bool {
 			Msg("failed to enumerate processes")
 		return false
 	}
-
-	for _, p := range procs {
-		procName, err := p.Name()
-		if err == nil && strings.EqualFold(procName, name) {
-			return true
-		}
-	}
-	return false
+	return running
 }
 
 func startLauncher(installDir string) error {
@@ -415,17 +417,16 @@ func startLauncher(installDir string) error {
 	return cmd.Process.Release()
 }
 
-// openLaunchURL 交给系统的协议处理程序打开链接；不经过 cmd，避免 & 被解析。
+// openLaunchURL 交给系统的协议处理程序打开链接。
 func openLaunchURL(url string) error {
-	cmd := exec.Command("rundll32", "url.dll,FileProtocolHandler", url)
-	if err := cmd.Start(); err != nil {
+	if err := openurl.Open(url); err != nil {
 		return err
 	}
 	log.Info().
 		Str("component", component).
 		Str("url", url).
 		Msg("launch url opened")
-	return cmd.Process.Release()
+	return nil
 }
 
 func initMaa() error {
@@ -492,8 +493,8 @@ func waitGame(timeout time.Duration) bool {
 	return true
 }
 
-func runLauncherPipeline(hWnd unsafe.Pointer) bool {
-	if err := runPipeline(hWnd); err != nil {
+func runLauncherPipeline(hWnd unsafe.Pointer, windowRegex *regexp.Regexp) bool {
+	if err := runPipeline(hWnd, windowRegex); err != nil {
 		log.Error().
 			Err(err).
 			Str("component", component).
@@ -509,12 +510,18 @@ func runLauncherPipeline(hWnd unsafe.Pointer) bool {
 // runPipeline 分两个阶段执行启动器 pipeline：
 // 第一阶段与游戏的 Win32-Front 一致，用前台截图 + Seize（SendInput 真实输入），息屏时点击可唤醒显示器，直到识别到左侧终末地图标；
 // 第二阶段改用 PrintWindow + SendMessage，直接把点击发给启动器窗口，避免唤醒后真实输入被锁屏等前台界面拦截。
-func runPipeline(hWnd unsafe.Pointer) error {
+// 启动器自更新后会重开主窗口，pipeline 里重新绑定窗口的标题按区服覆盖。
+func runPipeline(hWnd unsafe.Pointer, windowRegex *regexp.Regexp) error {
 	res, err := maa.NewResource()
 	if err != nil {
 		return err
 	}
 	defer res.Destroy()
+	if err := res.RegisterCustomRecognition(
+		windowocclusion.WindowVisible, maa.CustomRecognitionFunc(windowocclusion.RecognizeWindowVisible),
+	); err != nil {
+		return fmt.Errorf("register launcher window recognition: %w", err)
+	}
 	resourceDir := fsutil.InstallPath("resource")
 	if job, err := res.PostBundle(resourceDir); err != nil || !job.Wait().Success() {
 		return fmt.Errorf("failed to load resource: %s", resourceDir)
@@ -523,10 +530,17 @@ func runPipeline(hWnd unsafe.Pointer) error {
 	if err := runPipelinePhase(hWnd, res, win32.ScreencapScreenDC, win32.InputSeize, wakeEntry); err != nil {
 		return err
 	}
-	return runPipelinePhase(hWnd, res, win32.ScreencapPrintWindow, win32.InputSendMessage, pipelineEntry)
+	override := map[string]any{
+		"GameLauncherSelfUpdateWaitLauncher": map[string]any{
+			"win32": map[string]any{
+				"window_regex": windowRegex.String(),
+			},
+		},
+	}
+	return runPipelinePhase(hWnd, res, win32.ScreencapPrintWindow, win32.InputSendMessage, pipelineEntry, override)
 }
 
-func runPipelinePhase(hWnd unsafe.Pointer, res *maa.Resource, screencap win32.ScreencapMethod, input win32.InputMethod, entry string) error {
+func runPipelinePhase(hWnd unsafe.Pointer, res *maa.Resource, screencap win32.ScreencapMethod, input win32.InputMethod, entry string, override ...any) error {
 	log.Info().
 		Str("component", component).
 		Str("entry", entry).
@@ -553,7 +567,7 @@ func runPipelinePhase(hWnd unsafe.Pointer, res *maa.Resource, screencap win32.Sc
 		return err
 	}
 
-	if job, err := tasker.PostTask(entry); err != nil || !job.Wait().Success() {
+	if job, err := tasker.PostTask(entry, override...); err != nil || !job.Wait().Success() {
 		return fmt.Errorf("pipeline %s failed", entry)
 	}
 	return nil

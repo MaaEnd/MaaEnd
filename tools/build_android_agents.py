@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MFW_REPO = "MaaXYZ/MaaFramework"
-DEFAULT_MAAFW_TAG = "v5.14.0"
+DEFAULT_MAAFW_TAG = "v6.1.0-rc.1"
 DEFAULT_ABI = "arm64-v8a"
 DEFAULT_API = 23
 GOARCH_BY_ABI = {"arm64-v8a": "arm64", "x86_64": "amd64"}

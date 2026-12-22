@@ -49,7 +49,7 @@ bool far_or_strict_target(double effective_progress, const Waypoint& waypoint)
 
 std::optional<DynamicAnchor> resolve_recovery_anchor(const Session& session, const NaviPosition& position)
 {
-    if (std::optional<DynamicAnchor> anchor = ResolveCurrentAnchor(session, position)) {
+    if (std::optional<DynamicAnchor> anchor = ResolveWalkableAnchor(session, position)) {
         return anchor;
     }
     if (!HasCurrentWaypoint(session)) {
@@ -103,7 +103,7 @@ double pulse_forward_until_moved(Navigator* nav, const NaviPosition& step_start,
 void replan_after_unstick(Navigator* nav, double stuck_heading, const NaviPosition& step_start)
 {
     // 禁区以位移前的位置为原点, 障碍在那里的前方
-    const std::optional<DynamicAnchor> anchor = ResolveCurrentAnchor(*nav->session, *nav->position);
+    const std::optional<DynamicAnchor> anchor = ResolveWalkableAnchor(*nav->session, *nav->position);
     bool replanned = false;
     if (anchor) {
         replanned = TryVirtualNoGoReplan(nav, "recovery_unstick_replan", anchor->first, anchor->second, step_start, stuck_heading);

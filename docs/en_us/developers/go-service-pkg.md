@@ -25,8 +25,11 @@ Roughly sorted by how often they are reused day to day:
 | [`levenshtein`](#levenshtein-edit-distance) | Rune-level edit distance | OCR / fuzzy name matching |
 | [`iconrecognition`](#iconrecognition--iconqty) | Shared structures for IconRecognition parameters and detail | IMS (via `iconqty`), Outpost Trading goods recognition |
 | [`iconqty`](#iconrecognition--iconqty) | Grid scanning + in-cell quantity OCR | IMS A2 / A3 |
+| [`characterrecognition`](#characterrecognition) | Shared structures for CharacterRecognition parameters and detail | Character portrait recognition |
 | [`gamesetting`](#gamesetting-game-settings-registry) | Read and write the game settings registry, detect the server region, and locate the launcher install directory (Windows only) | `LaunchGamePC`, `CloseGamePC`, resolution / HDR checks |
+| [`openurl`](#openurl-open-links-with-the-default-handler) | Open web or custom-protocol links with the system default handler, without relying on PATH | `IntelArchiveShowInventoryAction`, `LaunchGamePC` |
 | [`parentwatch`](#parentwatch-parent-process-monitoring) | Exit when the parent process exits, to avoid an orphaned Agent | Only at `main` startup |
+| [`processutil`](#processutil-process-lookup) | Check whether a process is running by name (case-insensitive) | `LaunchGamePC`, `ProcessRunningRecognition` |
 
 ---
 
@@ -299,11 +302,31 @@ Path: `pkg/levenshtein/`
 
 For the detailed protocol and Pipeline usage, see [IconRecognition](./components/icon-recognition.md) and [IMS](./components/ims.md).
 
+### `characterrecognition`
+
+Path: `pkg/characterrecognition/`
+
+Provides `Params`, `GridType`, `Match`, `Detail`, and result parsing for `CharacterRecognition`. Construct parameters with `NewParams` and wrap framework recognition results with `NewRecognitionDetail`. See [CharacterRecognition](./components/character-recognition.md#go-service) for the calling example.
+
+### `openurl`: Open links with the default handler
+
+Path: `pkg/openurl/`
+
+`Open(url)` hands the link to the system default protocol handler; it only starts the launch and does not wait for the target program to exit. On Windows it calls `ShellExecuteW` directly instead of going through `cmd` / `rundll32`, so links still open when the agent process has a broken `PATH`, and characters such as `&` in the link are not parsed by a command line. macOS uses `/usr/bin/open`; other platforms use `xdg-open`.
+
+Use this package whenever you need to open a link; do not call `exec.Command("cmd", "/c", "start", ...)` in business code.
+
 ### `parentwatch`: Parent process monitoring
 
 Path: `pkg/parentwatch/`
 
 Call `Start()` only once, at `main` startup: when the parent process exits, it calls `os.Exit(0)` so that MaaAgentServer does not become an orphan. Business packages must not depend on it.
+
+### `processutil`: Process lookup
+
+Path: `pkg/processutil/`
+
+`IsRunning(name) (bool, error)` looks up the current process list by name (case-insensitive, using `gopsutil`) and returns an error if enumeration fails. Use this package whenever you need to check whether a process is running; do not traverse `process.Processes()` again in business code.
 
 ---
 
@@ -321,6 +344,8 @@ Call `Start()` only once, at `main` startup: when the parent process exits, it c
 | Read the bundled `data/`, `locales/` | `resource.ReadResource` / `fsutil.InstallPath` |
 | Decide where logs / records / exported files are written | `fsutil.UserDataPath` |
 | Write files without leaving half-written content | `fsutil.WriteFileAtomic` |
+| Open a link with the default browser / protocol handler | `openurl.Open` |
+| Check whether a process is running | `processutil.IsRunning` |
 
 ## Related documentation
 
@@ -328,4 +353,5 @@ Call `Start()` only once, at `main` startup: when the parent process exits, it c
 - [Coding Standards · Go Service](./coding-standards.md#go-service-standards)
 - [Component Guide](./components-guide.md)
 - [IconRecognition](./components/icon-recognition.md)
+- [CharacterRecognition](./components/character-recognition.md)
 - [IMS](./components/ims.md)

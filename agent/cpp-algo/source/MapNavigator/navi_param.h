@@ -16,7 +16,7 @@ struct NaviParam
     // 本次导航全程固定, 滑索途中也不变
     HeadingSource heading_source = HeadingSource::Character;
     std::vector<Waypoint> path;
-    std::string navmesh_file;
+    std::string navmesh_dir;
     double navmesh_snap_radius = 5.0;
     int64_t arrival_timeout = 60000;
     double sprint_threshold = 16.0;
@@ -50,6 +50,7 @@ struct NaviParam
     bool jump_pad_enabled = true;
     // 本次导航中不可用的跳台实体 uid, 后续规划不再选
     std::vector<uint32_t> jump_pad_off;
+    bool move_jump_enabled = true;
 };
 
 } // namespace mapnavigator

@@ -11,12 +11,13 @@
 #include <queue>
 #include <system_error>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
-#include <MaaFramework/MaaAPI.h>
 #include <MaaUtils/Logger.h>
 
+#include "../../Navmesh/NavParallel.h"
 #include "../../Zipline/ZiplineStore.h"
 #include "../navi_log.h"
 #include "../navi_param.h"
@@ -235,6 +236,16 @@ constexpr double kRopeInterceptDropWu = 11.5;
 // 绳端在塔底上方的高度, 判索撞不撞地要按抬升后的两端连线量
 constexpr double kRopeEndHeightWu = 5.72;
 
+// 记录里两架高差与实际高差的最大误差
+constexpr double kRecordedRiseErrorWu = 1.0;
+
+bool within_span(const std::vector<zipline::ZiplineNode>& nodes, const std::vector<double>& span_limit, size_t a, size_t b)
+{
+    const double rise = std::max(0.0, std::abs(nodes[b].world_y - nodes[a].world_y) - kRecordedRiseErrorWu);
+    const double distance = std::hypot(nodes[b].world_x - nodes[a].world_x, rise, nodes[b].world_z - nodes[a].world_z);
+    return distance <= std::min(span_limit[a], span_limit[b]);
+}
+
 navmesh::OccluderPoint tower_base_point(const zipline::ZiplineNode& node)
 {
     return navmesh::OccluderPoint { .x = node.world_x, .y = node.world_y, .z = node.world_z };
@@ -334,7 +345,7 @@ std::optional<RopeInterceptors> rope_intercepted(
                 continue;
             }
         }
-        if (std::hypot(offset_x, offset_y, offset_z) > std::min(span_limit[from], span_limit[k])) {
+        if (!within_span(nodes, span_limit, from, k)) {
             continue;
         }
         if (along < near_from_along) {
@@ -372,9 +383,7 @@ ZipLinkGraph build_links(
             if (node_record[i] != node_record[j] || span_limit[j] <= 0.0) {
                 continue;
             }
-            const double span =
-                std::hypot(nodes[j].world_x - nodes[i].world_x, nodes[j].world_y - nodes[i].world_y, nodes[j].world_z - nodes[i].world_z);
-            if (span > std::min(span_limit[i], span_limit[j])) {
+            if (!within_span(nodes, span_limit, i, j)) {
                 continue;
             }
             graph.all[i].push_back(j);
@@ -456,6 +465,7 @@ enum class LegLookup
     Planned,
     Unplannable,
     OutOfBudget,
+    Missing,
 };
 
 // 接近段和离开段两个缓存共用
@@ -475,6 +485,13 @@ struct LegCache
 {
     LegSide side = LegSide::Approach;
     std::unordered_map<size_t, std::optional<PlannedLeg>> legs;
+    std::unordered_set<size_t> asked;
+};
+
+struct LegKey
+{
+    LegSide side = LegSide::Approach;
+    size_t spot = 0;
 };
 
 struct PlanInputs
@@ -892,41 +909,57 @@ std::optional<PlannedLeg> plan_leg(const PlanInputs& in, const TowerSites& sites
 }
 
 // 返回 Planned 时 *leg 指向缓存里的结果
-LegLookup
-    cached_leg(LegCache* cache, LegBudget* budget, const PlanInputs& in, const TowerSites& sites, size_t index, const PlannedLeg** leg)
+LegLookup cached_leg(LegCache* cache, LegBudget* budget, size_t index, const PlannedLeg** leg)
 {
-    auto it = cache->legs.find(index);
-    if (it == cache->legs.end()) {
+    if (!cache->asked.contains(index)) {
         if (budget->remaining == 0) {
             return LegLookup::OutOfBudget;
         }
+        if (!cache->legs.contains(index)) {
+            return LegLookup::Missing;
+        }
         --budget->remaining;
-        it = cache->legs.emplace(index, plan_leg(in, sites, cache->side, index)).first;
+        cache->asked.insert(index);
     }
-    if (!it->second) {
+    const std::optional<PlannedLeg>& planned = cache->legs.at(index);
+    if (!planned) {
         return LegLookup::Unplannable;
     }
-    *leg = &*it->second;
+    *leg = &*planned;
     return LegLookup::Planned;
 }
 
 // 规划通一个站点或预算用完就停
-LegLookup first_leg(
-    LegCache* cache,
-    LegBudget* budget,
-    const PlanInputs& in,
-    const TowerSites& sites,
-    const std::vector<size_t>& spots,
-    const PlannedLeg** leg)
+LegLookup first_leg(LegCache* cache, LegBudget* budget, const std::vector<size_t>& spots, const PlannedLeg** leg)
 {
     LegLookup lookup = LegLookup::OutOfBudget;
     for (const size_t spot : spots) {
-        lookup = cached_leg(cache, budget, in, sites, spot, leg);
+        lookup = cached_leg(cache, budget, spot, leg);
         if (lookup != LegLookup::Unplannable) {
             break;
         }
     }
     return lookup;
+}
+
+std::optional<size_t> next_uncached_spot(const LegCache& cache, const std::vector<size_t>& spots)
+{
+    for (const size_t spot : spots) {
+        if (!cache.legs.contains(spot)) {
+            return spot;
+        }
+        if (cache.legs.at(spot).has_value()) {
+            return std::nullopt;
+        }
+    }
+    return std::nullopt;
+}
+
+void queue_leg(std::vector<LegKey>* missing, const LegKey& key)
+{
+    if (std::ranges::none_of(*missing, [&key](const LegKey& queued) { return queued.side == key.side && queued.spot == key.spot; })) {
+        missing->push_back(key);
+    }
 }
 
 // 两段都指向 LegPicker 的缓存
@@ -948,12 +981,58 @@ struct LegPicker
     std::optional<PickedLegs> best;
     bool truncated = false;
     bool interrupted = false;
+    std::vector<LegKey> missing;
 };
+
+void start_pass(LegPicker* picker, double best_cost)
+{
+    picker->budget = LegBudget {};
+    picker->approach_cache.asked.clear();
+    picker->departure_cache.asked.clear();
+    picker->best_cost = best_cost;
+    picker->best.reset();
+    picker->truncated = false;
+    picker->interrupted = false;
+    picker->missing.clear();
+}
+
+void queue_missing_legs(LegPicker* picker, const TowerSites& sites, const std::vector<Candidate>& candidates, size_t from)
+{
+    const size_t limit = std::min(picker->budget.remaining, navmesh::NavThreadBudget());
+    for (size_t i = from; i < candidates.size() && picker->missing.size() < limit; ++i) {
+        const Candidate& candidate = candidates[i];
+        if (candidate.lower_bound >= picker->best_cost) {
+            break;
+        }
+        const std::optional<size_t> approach = next_uncached_spot(picker->approach_cache, sites.board_spots[candidate.mount]);
+        if (approach) {
+            queue_leg(&picker->missing, LegKey { .side = LegSide::Approach, .spot = *approach });
+        }
+        const std::optional<size_t> departure = next_uncached_spot(picker->departure_cache, sites.land_spots[candidate.dismount]);
+        if (departure && picker->missing.size() < limit) {
+            queue_leg(&picker->missing, LegKey { .side = LegSide::Departure, .spot = *departure });
+        }
+    }
+}
+
+void plan_missing_legs(LegPicker* picker, const PlanInputs& in, const TowerSites& sites)
+{
+    const std::vector<LegKey>& missing = picker->missing;
+    std::vector<std::optional<PlannedLeg>> planned(missing.size());
+    navmesh::ParallelTasks(missing.size(), [&planned, &missing, &in, &sites](size_t i) {
+        planned[i] = plan_leg(in, sites, missing[i].side, missing[i].spot);
+    });
+    for (size_t i = 0; i < missing.size(); ++i) {
+        LegCache* cache = missing[i].side == LegSide::Approach ? &picker->approach_cache : &picker->departure_cache;
+        cache->legs.emplace(missing[i].spot, std::move(planned[i]));
+    }
+}
 
 void evaluate_candidates(LegPicker* picker, const PlanInputs& in, const TowerSites& sites, const std::vector<Candidate>& candidates)
 {
-    for (const auto& candidate : candidates) {
-        if (in.request.maa_context != nullptr && MaaTaskerStopping(MaaContextGetTasker(in.request.maa_context))) {
+    for (size_t i = 0; i < candidates.size(); ++i) {
+        const Candidate& candidate = candidates[i];
+        if (in.request.stop.stop_requested()) {
             picker->interrupted = true;
             break;
         }
@@ -963,7 +1042,11 @@ void evaluate_candidates(LegPicker* picker, const PlanInputs& in, const TowerSit
 
         const PlannedLeg* approach = nullptr;
         const LegLookup approach_lookup =
-            first_leg(&picker->approach_cache, &picker->budget, in, sites, sites.board_spots[candidate.mount], &approach);
+            first_leg(&picker->approach_cache, &picker->budget, sites.board_spots[candidate.mount], &approach);
+        if (approach_lookup == LegLookup::Missing) {
+            queue_missing_legs(picker, sites, candidates, i);
+            break;
+        }
         if (approach_lookup == LegLookup::OutOfBudget) {
             picker->truncated = true;
             break;
@@ -978,7 +1061,11 @@ void evaluate_candidates(LegPicker* picker, const PlanInputs& in, const TowerSit
 
         const PlannedLeg* departure = nullptr;
         const LegLookup departure_lookup =
-            first_leg(&picker->departure_cache, &picker->budget, in, sites, sites.land_spots[candidate.dismount], &departure);
+            first_leg(&picker->departure_cache, &picker->budget, sites.land_spots[candidate.dismount], &departure);
+        if (departure_lookup == LegLookup::Missing) {
+            queue_missing_legs(picker, sites, candidates, i);
+            break;
+        }
         if (departure_lookup == LegLookup::OutOfBudget) {
             picker->truncated = true;
             break;
@@ -1010,10 +1097,14 @@ void pick_legs(LegPicker* picker, const PlanInputs& in, const TowerSites& sites,
             uncertain.push_back(candidate);
         }
     }
-    evaluate_candidates(picker, in, sites, certain);
-    if (!picker->best && !picker->interrupted) {
-        evaluate_candidates(picker, in, sites, uncertain);
-    }
+    do {
+        plan_missing_legs(picker, in, sites);
+        start_pass(picker, in.gain_threshold);
+        evaluate_candidates(picker, in, sites, certain);
+        if (!picker->best && !picker->interrupted && picker->missing.empty()) {
+            evaluate_candidates(picker, in, sites, uncertain);
+        }
+    } while (!picker->missing.empty());
 }
 
 ZiplineRoute assemble_route(const PlanInputs& in, const TowerSites& sites, const ZipLinkGraph& graph, const PickedLegs& picked)
@@ -1208,7 +1299,6 @@ std::optional<ZiplineRoute> PlanZiplineRoute(ZiplineOutcome* outcome, const Navi
     }
 
     LegPicker picker;
-    picker.best_cost = in.gain_threshold;
     pick_legs(&picker, in, sites, candidates);
     if (picker.truncated) {
         LogWarn << "ZiplineRoute: plan budget exhausted, decided on the candidates evaluated so far" << VAR(kMaxExtraPlans)

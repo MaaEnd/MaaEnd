@@ -149,7 +149,7 @@ class RecordingService:
             self._session.open(
                 build_recording_connector(self._runtime, self._session_config),
                 agent_name="MapLocatorAgent",
-                resource_dirs=[RESOURCE_DIR] if self._session_config.kind == "linux" else None,
+                resource_dirs=[RESOURCE_DIR] if self._session_config.kind != "win32" else None,
                 pipeline_override={
                     "MapLocateNode": {"recognition": "Custom", "custom_recognition": "MapLocateRecognition"}
                 },

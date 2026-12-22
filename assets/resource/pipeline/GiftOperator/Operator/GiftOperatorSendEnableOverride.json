@@ -15,12 +15,15 @@
     "GiftOperatorSendSearch_Perlica": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Perlica.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0004_pelica"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -53,12 +56,15 @@
     "GiftOperatorSendSearch_ChenQianyu": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/ChenQianyu.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0005_chen"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -91,12 +97,15 @@
     "GiftOperatorSendSearch_Wulfgard": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Wulfgard.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0006_wolfgd"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -129,12 +138,15 @@
     "GiftOperatorSendSearch_Arclight": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Arclight.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0007_ikut"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -167,12 +179,15 @@
     "GiftOperatorSendSearch_Ember": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Ember.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0009_azrila"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -205,12 +220,15 @@
     "GiftOperatorSendSearch_Xaihi": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Xaihi.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0011_seraph"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -243,12 +261,15 @@
     "GiftOperatorSendSearch_Avywenna": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Avywenna.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0012_avywen"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -281,12 +302,15 @@
     "GiftOperatorSendSearch_Gilberta": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Gilberta.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0013_aglina"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -319,12 +343,15 @@
     "GiftOperatorSendSearch_Snowshine": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Snowshine.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0014_aurora"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -357,12 +384,15 @@
     "GiftOperatorSendSearch_Lifeng": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Lifeng.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0015_lifeng"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -395,12 +425,15 @@
     "GiftOperatorSendSearch_Laevatain": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Laevatain.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0016_laevat"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -433,12 +466,15 @@
     "GiftOperatorSendSearch_Yvonne": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Yvonne.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0017_yvonne"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -471,12 +507,15 @@
     "GiftOperatorSendSearch_DaPan": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/DaPan.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0018_dapan"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -509,12 +548,15 @@
     "GiftOperatorSendSearch_Akekuri": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Akekuri.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0019_karin"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -547,12 +589,15 @@
     "GiftOperatorSendSearch_Catcher": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Catcher.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0020_meurs"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -585,12 +630,15 @@
     "GiftOperatorSendSearch_Estella": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Estella.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0021_whiten"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -623,12 +671,15 @@
     "GiftOperatorSendSearch_Fluorite": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Fluorite.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0022_bounda"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -661,12 +712,15 @@
     "GiftOperatorSendSearch_Antal": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Antal.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0023_antal"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -699,12 +753,15 @@
     "GiftOperatorSendSearch_Alesh": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Alesh.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0024_deepfin"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -737,12 +794,15 @@
     "GiftOperatorSendSearch_Ardelia": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Ardelia.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0025_ardelia"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -775,12 +835,15 @@
     "GiftOperatorSendSearch_LastRite": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/LastRite.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0026_lastrite"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -813,12 +876,15 @@
     "GiftOperatorSendSearch_Tangtang": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Tangtang.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0027_tangtang"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -851,12 +917,15 @@
     "GiftOperatorSendSearch_Rossi": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Rossi.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0028_wulfa"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -889,12 +958,15 @@
     "GiftOperatorSendSearch_Pogranichnik": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Pogranichnik.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0029_pograni"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -927,12 +999,15 @@
     "GiftOperatorSendSearch_ZhuangFangyi": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/ZhuangFangyi.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0030_zhuangfy"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -965,12 +1040,15 @@
     "GiftOperatorSendSearch_MiFu": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/MiFu.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0031_mifu"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -1003,12 +1081,15 @@
     "GiftOperatorSendSearch_Arcane": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Arcane.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0032_lizhiyan"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -1041,12 +1122,15 @@
     "GiftOperatorSendSearch_Camille": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Camille.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0033_camille"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -1079,12 +1163,15 @@
     "GiftOperatorSendSearch_Typhoeus": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Typhoeus.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0034_typhoea"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -1117,12 +1204,15 @@
     "GiftOperatorSendSearch_Liino": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Liino.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0035_liino"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -1155,12 +1245,15 @@
     "GiftOperatorSendSearch_Si": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Si.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0036_jsspsi"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -1193,12 +1286,15 @@
     "GiftOperatorSendSearch_ArgentFlow": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/ArgentFlow.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0037_minghe"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -1231,12 +1327,15 @@
     "GiftOperatorSendSearch_Purrchena": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Purrchena.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0038_purrche"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -1269,12 +1368,15 @@
     "GiftOperatorSendSearch_Kay": {
         "max_hit": 1,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Custom",
             "param": {
-                "template": [
-                    "GiftOperator/Operators/Kay.png"
-                ],
-                "green_mask": true
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0040_sweetpie"
+                    ]
+                }
             }
         },
         "pre_delay": 0,
@@ -1285,6 +1387,47 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSendSelect_Kay": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GiftOperatorSendEnable_Mimino": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendSearch_Mimino",
+            "GiftOperatorSendALLEnableOperatorFail"
+        ]
+    },
+    "GiftOperatorSendSearch_Mimino": {
+        "max_hit": 1,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "CharacterRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "dijiang_selection",
+                    "char_ids": [
+                        "chr_0039_mimino"
+                    ]
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSendSelect_Mimino": {
                             "enabled": true
                         }
                     }

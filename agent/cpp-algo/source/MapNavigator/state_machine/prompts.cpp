@@ -200,6 +200,9 @@ bool try_run_prompt_subtask_while_walking(Navigator* nav, const RouteMeasurement
             complete_waypoint_after_prompt_trigger(nav);
             return true;
         }
+        if (const std::optional<size_t> collected = NearestPromptNode(*prompts[index], nav->session, nav->position)) {
+            NoteCollectedAt(&nav->runtime_state.prompt_approach, *collected);
+        }
         count_prompt_repeat(&nav->runtime_state.prompt_repeat, node, index);
         if (prompt_repeats_exhausted(nav->runtime_state.prompt_repeat, node, index)) {
             LogWarn << "Prompt keeps being recognized without advancing; ignoring it at this waypoint." << VAR(prompts[index]->spec.tag)

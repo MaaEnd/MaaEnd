@@ -3,14 +3,19 @@
 package gamesetting
 
 import (
+	"encoding/binary"
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
+	"unsafe"
 
 	"github.com/rs/zerolog/log"
+	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 )
 
@@ -298,6 +303,27 @@ func getDWord(name string) (uint32, error) {
 		return 0, fmt.Errorf("gamesetting: read value %q failed: %w", name, err)
 	}
 	return uint32(val), nil
+}
+
+var regSetValueExW = windows.NewLazySystemDLL("advapi32.dll").NewProc("RegSetValueExW")
+
+func setMasterVolume(level int) error {
+	const name = "audio_global_h50590663"
+	key, err := registry.OpenKey(registry.CURRENT_USER, registryPathCN, registry.SET_VALUE)
+	if err != nil {
+		return fmt.Errorf("gamesetting: open %q failed: %w", registryPathCN, err)
+	}
+	defer key.Close()
+
+	// 总音量的类型为 REG_DWORD，但游戏存储的是单精度值扩展后的 8 字节浮点数。
+	var data [8]byte
+	binary.LittleEndian.PutUint64(data[:], math.Float64bits(float64(float32(level)/10)))
+	valueName := windows.StringToUTF16Ptr(name)
+	status, _, _ := regSetValueExW.Call(uintptr(key), uintptr(unsafe.Pointer(valueName)), 0, registry.DWORD, uintptr(unsafe.Pointer(&data[0])), uintptr(len(data)))
+	if status != 0 {
+		return fmt.Errorf("gamesetting: write value %q failed: %w", name, syscall.Errno(status))
+	}
+	return nil
 }
 
 func setDWord(name string, value uint32) error {

@@ -527,6 +527,9 @@ git push --set-upstream origin feat/add-sell-button
 3. 标题写清楚：`feat(任务名): 添加了某某按钮的识别模板`
 4. 没做完选 "Create draft pull request"
 5. 点 "Create pull request"
+6. 打开 PR 后，在页面右侧栏的 Notifications（通知）下方找到 **Allow edits and access to secrets by maintainers**（没有 GitHub Actions 工作流时显示为 **Allow edits by maintainers**；中文界面为「允许维护员编辑」），确认它已勾选：
+
+    ![PR 右侧栏中的 Allow edits and access to secrets by maintainers 复选框](https://github.com/user-attachments/assets/6f6e6ce1-b0b4-4452-bcd8-66a1250409e9)
 
 ### Commit 消息格式
 

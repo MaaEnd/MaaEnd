@@ -513,8 +513,7 @@ struct NaviParamInput
     bool enable_sprint_ = true;
     bool enable_local_driver_ = true;
     bool enable_bootstrap_navmesh_ = true;
-    std::string navmesh_file_;
-    std::string nav_file_;
+    std::string navmesh_dir_;
     double navmesh_snap_radius_ = 5.0;
     double snap_radius_ = 5.0;
     // 没写的路线也会在划算时坐滑索, 只有写 false 才关
@@ -538,8 +537,7 @@ struct NaviParamInput
         MEO_OPT MEO_KEY("enable_local_driver") enable_local_driver_,
         MEO_OPT MEO_KEY("zip") zip_,
         MEO_OPT MEO_KEY("enable_bootstrap_navmesh") enable_bootstrap_navmesh_,
-        MEO_OPT MEO_KEY("navmesh_file") navmesh_file_,
-        MEO_OPT MEO_KEY("nav_file") nav_file_,
+        MEO_OPT MEO_KEY("navmesh_dir") navmesh_dir_,
         MEO_OPT MEO_KEY("navmesh_snap_radius") navmesh_snap_radius_,
         MEO_OPT MEO_KEY("snap_radius") snap_radius_,
         MEO_OPT MEO_KEY("action") action_,
@@ -551,17 +549,6 @@ struct NaviParamInput
         MEO_OPT MEO_KEY("yaw") yaw_,
         MEO_OPT MEO_KEY("target") target_)
 };
-
-std::string authored_navmesh_file(const json::value& custom_action_param, const NaviParamInput& input, const std::string& fallback)
-{
-    if (has_key(custom_action_param, "nav_file")) {
-        return input.nav_file_;
-    }
-    if (has_key(custom_action_param, "navmesh_file")) {
-        return input.navmesh_file_;
-    }
-    return fallback;
-}
 
 double authored_snap_radius(const json::value& custom_action_param, const NaviParamInput& input, double fallback)
 {
@@ -579,8 +566,13 @@ struct NaviTransitInput
     bool boat_ = true;
     bool lifter_ = true;
     bool jump_pad_ = true;
+    bool jump_ = true;
 
-    MEO_FROMJSON(MEO_OPT MEO_KEY("boat") boat_, MEO_OPT MEO_KEY("lifter") lifter_, MEO_OPT MEO_KEY("jump_pad") jump_pad_)
+    MEO_FROMJSON(
+        MEO_OPT MEO_KEY("boat") boat_,
+        MEO_OPT MEO_KEY("lifter") lifter_,
+        MEO_OPT MEO_KEY("jump_pad") jump_pad_,
+        MEO_OPT MEO_KEY("jump") jump_)
 };
 
 NaviParam build_navi_param(const json::value& custom_action_param, const NaviParamInput& input, const NaviTransitInput& transit)
@@ -596,8 +588,9 @@ NaviParam build_navi_param(const json::value& custom_action_param, const NaviPar
     param.boat_enabled = transit.boat_;
     param.lifter_enabled = transit.lifter_;
     param.jump_pad_enabled = transit.jump_pad_;
+    param.move_jump_enabled = transit.jump_;
     param.enable_bootstrap_navmesh = input.enable_bootstrap_navmesh_;
-    param.navmesh_file = authored_navmesh_file(custom_action_param, input, param.navmesh_file);
+    param.navmesh_dir = input.navmesh_dir_;
     param.navmesh_snap_radius = authored_snap_radius(custom_action_param, input, param.navmesh_snap_radius);
     return param;
 }

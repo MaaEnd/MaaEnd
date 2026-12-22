@@ -459,13 +459,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -482,17 +475,18 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        296.845,
-                        939.628
+                        297.001,
+                        939.701
                     ],
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
-                        296.845,
-                        939.628
-                    ]
+                        297.001,
+                        939.701
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -500,7 +494,10 @@
             "AutoDailyMissionMissingRobotsRouteOriginiumByproductProcessingCenterBeacon2"
         ],
         "focus": {
-            "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
+            "Node.Action.Succeeded": {
+                "content": "$task.AutoDailyMission.focus.beacon_arrived",
+                "trace": true
+            }
         }
     },
     "AutoDailyMissionMissingRobotsRouteOriginiumByproductProcessingCenterBeacon2": {
@@ -517,8 +514,8 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        316.877,
-                        917.53
+                        316.997,
+                        917.276
                     ],
                     "required": true
                 }
@@ -537,24 +534,18 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
                     "zone_id": "ValleyIV_Base"
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
-                        316.877,
-                        917.53
-                    ]
+                        316.997,
+                        917.276
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -562,7 +553,10 @@
             "AutoDailyMissionMissingRobotsRouteOriginiumByproductProcessingCenterBeacon3"
         ],
         "focus": {
-            "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
+            "Node.Action.Succeeded": {
+                "content": "$task.AutoDailyMission.focus.beacon_arrived",
+                "trace": true
+            }
         }
     },
     "AutoDailyMissionMissingRobotsRouteOriginiumByproductProcessingCenterBeacon3": {
@@ -571,13 +565,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -586,17 +573,18 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        261.206,
-                        908.422
+                        260.985,
+                        908.655
                     ],
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
-                        261.206,
-                        908.422
-                    ]
+                        260.985,
+                        908.655
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -604,7 +592,10 @@
             "AutoDailyMissionWaitSnsPopup"
         ],
         "focus": {
-            "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
+            "Node.Action.Succeeded": {
+                "content": "$task.AutoDailyMission.focus.beacon_arrived",
+                "trace": true
+            }
         }
     },
     "AutoDailyMissionMissingRobotsRouteSouthernMeadowsBeacon1": {
@@ -613,13 +604,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -636,17 +620,18 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        668.275,
-                        1009.802
+                        668.557,
+                        1009.56
                     ],
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
-                        668.275,
-                        1009.802
-                    ]
+                        668.557,
+                        1009.56
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -654,7 +639,10 @@
             "AutoDailyMissionMissingRobotsRouteSouthernMeadowsBeacon2"
         ],
         "focus": {
-            "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
+            "Node.Action.Succeeded": {
+                "content": "$task.AutoDailyMission.focus.beacon_arrived",
+                "trace": true
+            }
         }
     },
     "AutoDailyMissionMissingRobotsRouteSouthernMeadowsBeacon2": {
@@ -663,13 +651,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -678,62 +659,30 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        628.704,
-                        972.609
+                        629.054,
+                        972.245
                     ],
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
-                        628.704,
-                        972.609
+                        629.054,
+                        972.245
                     ],
-                    // 信标旁有升降索，F 会落在「使用」上，只认提示不按键
-                    "interact_rec": true
+                    "strict": true
                 }
             ]
         },
         "next": [
-            "AutoDailyMissionMissingRobotsPlaceBeaconAltClick",
             "AutoDailyMissionMissingRobotsRouteSouthernMeadowsBeacon3"
         ],
         "focus": {
-            "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
+            "Node.Action.Succeeded": {
+                "content": "$task.AutoDailyMission.focus.beacon_arrived",
+                "trace": true
+            }
         }
-    },
-    "AutoDailyMissionMissingRobotsPlaceBeaconAltClick": {
-        "desc": "按住 Alt 点选放置定位信标，直到提示消失",
-        "recognition": "And",
-        "all_of": [
-            "AutoDailyMissionMissingRobotsPlaceBeaconText"
-        ],
-        "action": "Custom",
-        "custom_action": "RepeatUntilNotFoundAction",
-        "custom_action_param": {
-            "custom_action": "AutoAltClickAction",
-            "wait_node": "AutoDailyMissionMissingRobotsPlaceBeaconText"
-        },
-        "next": [
-            "AutoDailyMissionMissingRobotsRouteSouthernMeadowsBeacon3"
-        ]
-    },
-    "AutoDailyMissionMissingRobotsPlaceBeaconText": {
-        "desc": "交互提示里有放置定位信标",
-        "recognition": "OCR",
-        "roi": [
-            755,
-            330,
-            297,
-            312
-        ],
-        "expected": [
-            "^放置定位信标$",
-            "^放置定位信標$",
-            "(?i)^Place\\s*positioning\\s*beacon$",
-            "^ビーコンを設置$",
-            "^위치\\s*신호기\\s*배치$"
-        ]
     },
     "AutoDailyMissionMissingRobotsRouteSouthernMeadowsBeacon3": {
         "desc": "走到南部草甸附近的第三个定位信标，有敌人时先自动战斗",
@@ -767,24 +716,18 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
                     "zone_id": "ValleyIV_Base"
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
                         612.32,
                         1010.373
-                    ]
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -792,7 +735,10 @@
             "AutoDailyMissionWaitSnsPopup"
         ],
         "focus": {
-            "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
+            "Node.Action.Succeeded": {
+                "content": "$task.AutoDailyMission.focus.beacon_arrived",
+                "trace": true
+            }
         }
     },
     "AutoDailyMissionMissingRobotsRouteRoute5Beacon1": {
@@ -801,13 +747,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -830,11 +769,12 @@
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
                         1038.227,
                         869.536
-                    ]
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -842,11 +782,14 @@
             "AutoDailyMissionMissingRobotsRouteRoute5Beacon2"
         ],
         "focus": {
-            "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
+            "Node.Action.Succeeded": {
+                "content": "$task.AutoDailyMission.focus.beacon_arrived",
+                "trace": true
+            }
         }
     },
     "AutoDailyMissionMissingRobotsRouteRoute5Beacon2": {
-        "desc": "走到五号公路附近的第二个定位信标，有敌人时先自动战斗",
+        "desc": "走到五号公路第二个定位信标旁的敌人处，引出敌人后先自动战斗",
         "action": "Custom",
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
@@ -859,13 +802,15 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1036.952,
-                        901.79
+                        1035.302,
+                        898.495
                     ],
                     "required": true
                 }
             ]
         },
+        // 到达后敌人可能还没出现，固定等待 3 秒再判断是否需要自动战斗
+        "post_delay": 3000,
         "next": [
             "[JumpBack]AutoFight",
             "AutoDailyMissionMissingRobotsRouteRoute5Beacon2Interact"
@@ -877,47 +822,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
-            "path": [
-                {
-                    "action": "ZONE",
-                    "zone_id": "ValleyIV_Base"
-                },
-                {
-                    "action": "INTERACT",
-                    "target": [
-                        1036.952,
-                        901.79
-                    ]
-                }
-            ]
-        },
-        "next": [
-            "AutoDailyMissionMissingRobotsRouteRoute5Beacon3"
-        ],
-        "focus": {
-            "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
-        }
-    },
-    "AutoDailyMissionMissingRobotsRouteRoute5Beacon3": {
-        "desc": "放置五号公路附近的第三个定位信标",
-        "action": "Custom",
-        "custom_action": "MapNavigateAction",
-        "custom_action_param": {
-            "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -926,17 +830,57 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1006.291,
-                        860.171
+                        1036.941,
+                        901.403
                     ],
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
-                        1006.291,
-                        860.171
-                    ]
+                        1036.941,
+                        901.403
+                    ],
+                    "strict": true
+                }
+            ]
+        },
+        "next": [
+            "AutoDailyMissionMissingRobotsRouteRoute5Beacon3"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "content": "$task.AutoDailyMission.focus.beacon_arrived",
+                "trace": true
+            }
+        }
+    },
+    "AutoDailyMissionMissingRobotsRouteRoute5Beacon3": {
+        "desc": "放置五号公路附近的第三个定位信标",
+        "action": "Custom",
+        "custom_action": "MapNavigateAction",
+        "custom_action_param": {
+            "heading_source": "camera",
+            "path": [
+                {
+                    "action": "ZONE",
+                    "zone_id": "ValleyIV_Base"
+                },
+                {
+                    "action": "NAVMESH",
+                    "target": [
+                        1006.544,
+                        860.389
+                    ],
+                    "required": true
+                },
+                {
+                    "action": "COLLECT",
+                    "target": [
+                        1006.544,
+                        860.389
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -944,7 +888,10 @@
             "AutoDailyMissionWaitSnsPopup"
         ],
         "focus": {
-            "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
+            "Node.Action.Succeeded": {
+                "content": "$task.AutoDailyMission.focus.beacon_arrived",
+                "trace": true
+            }
         }
     },
     "AutoDailyMissionMissingRobotsRouteMiningAreaClinicBeacon1": {
@@ -953,13 +900,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -976,18 +916,19 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1061.708,
-                        508.802
+                        1061.339,
+                        509.008
                     ],
                     "target_deck_y": 27.904,
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
-                        1061.708,
-                        508.802
-                    ]
+                        1061.339,
+                        509.008
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -995,7 +936,10 @@
             "AutoDailyMissionMissingRobotsRouteMiningAreaClinicBeacon2"
         ],
         "focus": {
-            "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
+            "Node.Action.Succeeded": {
+                "content": "$task.AutoDailyMission.focus.beacon_arrived",
+                "trace": true
+            }
         }
     },
     "AutoDailyMissionMissingRobotsRouteMiningAreaClinicBeacon2": {
@@ -1012,8 +956,8 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1040.261,
-                        535.245
+                        1040.386,
+                        535.491
                     ],
                     "target_deck_y": 31.14,
                     "required": true
@@ -1031,24 +975,18 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
                     "zone_id": "ValleyIV_Base"
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
-                        1040.261,
-                        535.245
-                    ]
+                        1040.386,
+                        535.491
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -1056,7 +994,10 @@
             "AutoDailyMissionMissingRobotsRouteMiningAreaClinicBeacon3"
         ],
         "focus": {
-            "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
+            "Node.Action.Succeeded": {
+                "content": "$task.AutoDailyMission.focus.beacon_arrived",
+                "trace": true
+            }
         }
     },
     "AutoDailyMissionMissingRobotsRouteMiningAreaClinicBeacon3": {
@@ -1065,13 +1006,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -1080,18 +1014,19 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1042.038,
-                        476.283
+                        1042.249,
+                        476.22
                     ],
                     "target_deck_y": 36.315,
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
-                        1042.038,
-                        476.283
-                    ]
+                        1042.249,
+                        476.22
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -1099,7 +1034,10 @@
             "AutoDailyMissionWaitSnsPopup"
         ],
         "focus": {
-            "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
+            "Node.Action.Succeeded": {
+                "content": "$task.AutoDailyMission.focus.beacon_arrived",
+                "trace": true
+            }
         }
     },
     "AutoDailyMissionMissingRobotsRouteUnitedParkingLotBeacon1": {
@@ -1108,13 +1046,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -1137,11 +1068,12 @@
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
                         538.889,
                         198.281
-                    ]
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -1149,7 +1081,10 @@
             "AutoDailyMissionMissingRobotsRouteUnitedParkingLotBeacon2"
         ],
         "focus": {
-            "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
+            "Node.Action.Succeeded": {
+                "content": "$task.AutoDailyMission.focus.beacon_arrived",
+                "trace": true
+            }
         }
     },
     "AutoDailyMissionMissingRobotsRouteUnitedParkingLotBeacon2": {
@@ -1158,13 +1093,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -1180,11 +1108,12 @@
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
                         543.203,
                         183.052
-                    ]
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -1192,7 +1121,10 @@
             "AutoDailyMissionMissingRobotsRouteUnitedParkingLotBeacon3"
         ],
         "focus": {
-            "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
+            "Node.Action.Succeeded": {
+                "content": "$task.AutoDailyMission.focus.beacon_arrived",
+                "trace": true
+            }
         }
     },
     "AutoDailyMissionMissingRobotsRouteUnitedParkingLotBeacon3": {
@@ -1201,13 +1133,6 @@
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
             "heading_source": "camera",
-            "interact_text": [
-                "^放置定位信标$",
-                "^放置定位信標$",
-                "(?i)^Place\\s*positioning\\s*beacon$",
-                "^ビーコンを設置$",
-                "^위치\\s*신호기\\s*배치$"
-            ],
             "path": [
                 {
                     "action": "ZONE",
@@ -1222,11 +1147,12 @@
                     "required": true
                 },
                 {
-                    "action": "INTERACT",
+                    "action": "COLLECT",
                     "target": [
                         527.554,
                         219.057
-                    ]
+                    ],
+                    "strict": true
                 }
             ]
         },
@@ -1234,7 +1160,10 @@
             "AutoDailyMissionWaitSnsPopup"
         ],
         "focus": {
-            "Node.Action.Succeeded": "$task.AutoDailyMission.focus.beacon_arrived"
+            "Node.Action.Succeeded": {
+                "content": "$task.AutoDailyMission.focus.beacon_arrived",
+                "trace": true
+            }
         }
     }
 }

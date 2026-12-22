@@ -17,6 +17,7 @@
 #include "../sensing/latency_observer.h"
 #include "../sensing/sensitivity_observer.h"
 #include "internal.h"
+#include "move_jump.h"
 #include "prompts.h"
 #include "steering_loop.h"
 
@@ -33,7 +34,8 @@ bool move_or_hold_for_turn(Navigator* nav, const NavigateTick& tick, const Steer
     const bool pivot_in_place = tick.fix.drops_turn_sends && steering.issued
                                 && (reading.steer_period_ms.has_value() ? reading.slow_loop && turn_abs_deg >= kSlowLoopPivotTurnDeg
                                                                         : turn_abs_deg >= kStartupPivotTurnDeg);
-    const bool corner_brake = ShouldBrakeForSharpCorner(nav->runtime_state.flow, tick.nav_run_result, reading.slow_loop);
+    const bool corner_brake =
+        !MoveJumpHoldsCourse(*nav) && ShouldBrakeForSharpCorner(nav->runtime_state.flow, tick.nav_run_result, reading.slow_loop);
     if (corner_brake) {
         LatchBrakedCorner(&nav->runtime_state.flow, tick.nav_run_result);
     }
@@ -55,7 +57,7 @@ double SteerAlongCorridor(Navigator* nav, const NavigateTick& tick)
     const NavRunTickResult& nav_run_result = tick.nav_run_result;
     const Waypoint& waypoint = tick.waypoint;
     const TickFix& fix = tick.fix;
-    const double effective_route_heading = EffectiveRouteHeading(nav_run_result, route);
+    const double effective_route_heading = MoveJumpAimHeading(*nav).value_or(EffectiveRouteHeading(nav_run_result, route));
     const SteeringReading reading = ObserveSteering(
         &nav->runtime_state.steering_rate,
         &nav->runtime_state.flow,
@@ -81,8 +83,7 @@ double SteerAlongCorridor(Navigator* nav, const NavigateTick& tick)
         steering,
         tick.gap_ms,
         fix.steer_heading,
-        tick.now,
-        fix.drops_turn_sends);
+        tick.now);
     const TimePoint steer_issued_at = issued_delta_deg != 0.0 ? std::chrono::steady_clock::now() : TimePoint {};
     sensitivity::RecordTick(
         &nav->process->sensitivity,
@@ -174,6 +175,10 @@ void UpdateWalkMode(Navigator* nav, NaviPhase phase)
 {
     if (phase == NaviPhase::WaitFind || phase == NaviPhase::WaitJumpPad || phase == NaviPhase::WaitBoat || phase == NaviPhase::WaitLifter) {
         walkmode::RequestWalk(&nav->process->walk, nav->input_backend, true);
+        return;
+    }
+    if (MoveJumpHoldsCourse(*nav)) {
+        walkmode::RequestWalk(&nav->process->walk, nav->input_backend, false);
         return;
     }
 

@@ -2397,9 +2397,9 @@
                     "label": "$option.CraftingDeviceItem.cases.AeroSalvager3.label",
                     "pipeline_override": {
                         "CraftingTaskFindItem": {
+                            // 列表 OCR 可能把“浮空回收器Ⅲ”末尾的 Ⅲ 读成 IⅢ、ⅢI 或 ⅢⅢ
                             "expected": [
-                                // 罗马数字 Ⅲ 在各语言文本表中有 Ⅲ 与 III 两种写法
-                                "^浮空回收器(?:Ⅲ|III)$",
+                                "^浮空回收器(?:Ⅲ|III|IⅢ|ⅢI|ⅢⅢ)$",
                                 "(?i)^Aero-Salvager\\s*(?:Ⅲ|III)$",
                                 "^空中回収装置(?:Ⅲ|III)$",
                                 "^부유식\\s*회수기\\s*(?:Ⅲ|III)$"

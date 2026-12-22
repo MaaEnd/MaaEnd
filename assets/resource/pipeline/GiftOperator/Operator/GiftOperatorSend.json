@@ -10,9 +10,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Perlica.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0004_pelica"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -33,7 +40,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Perlica"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0004_pelica"
         }
     },
     "GiftOperatorSendSelect_Yvonne": {
@@ -47,9 +54,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Yvonne.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0017_yvonne"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -70,7 +84,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Yvonne"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0017_yvonne"
         }
     },
     "GiftOperatorSendSelect_Ardelia": {
@@ -84,9 +98,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Ardelia.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0025_ardelia"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -107,7 +128,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Ardelia"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0025_ardelia"
         }
     },
     "GiftOperatorSendSelect_Gilberta": {
@@ -121,9 +142,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Gilberta.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0013_aglina"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -144,7 +172,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Gilberta"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0013_aglina"
         }
     },
     "GiftOperatorSendSelect_ChenQianyu": {
@@ -158,9 +186,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/ChenQianyu.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0005_chen"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -181,7 +216,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.ChenQianyu"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0005_chen"
         }
     },
     "GiftOperatorSendSelect_Wulfgard": {
@@ -195,9 +230,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Wulfgard.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0006_wolfgd"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -218,7 +260,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Wulfgard"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0006_wolfgd"
         }
     },
     "GiftOperatorSendSelect_Antal": {
@@ -232,9 +274,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Antal.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0023_antal"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -255,7 +304,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Antal"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0023_antal"
         }
     },
     "GiftOperatorSendSelect_Xaihi": {
@@ -269,9 +318,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Xaihi.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0011_seraph"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -292,7 +348,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Xaihi"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0011_seraph"
         }
     },
     "GiftOperatorSendSelect_Lifeng": {
@@ -306,9 +362,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Lifeng.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0015_lifeng"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -329,7 +392,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Lifeng"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0015_lifeng"
         }
     },
     "GiftOperatorSendSelect_Catcher": {
@@ -343,9 +406,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Catcher.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0020_meurs"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -366,7 +436,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Catcher"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0020_meurs"
         }
     },
     "GiftOperatorSendSelect_Arclight": {
@@ -380,9 +450,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Arclight.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0007_ikut"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -403,7 +480,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Arclight"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0007_ikut"
         }
     },
     "GiftOperatorSendSelect_Avywenna": {
@@ -417,9 +494,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Avywenna.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0012_avywen"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -440,7 +524,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Avywenna"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0012_avywen"
         }
     },
     "GiftOperatorSendSelect_Laevatain": {
@@ -454,9 +538,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Laevatain.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0016_laevat"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -477,7 +568,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Laevatain"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0016_laevat"
         }
     },
     "GiftOperatorSendSelect_Alesh": {
@@ -491,9 +582,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Alesh.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0024_deepfin"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -514,7 +612,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Alesh"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0024_deepfin"
         }
     },
     "GiftOperatorSendSelect_Pogranichnik": {
@@ -528,9 +626,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Pogranichnik.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0029_pograni"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -551,7 +656,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Pogranichnik"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0029_pograni"
         }
     },
     "GiftOperatorSendSelect_LastRite": {
@@ -565,9 +670,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/LastRite.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0026_lastrite"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -588,7 +700,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.LastRite"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0026_lastrite"
         }
     },
     "GiftOperatorSendSelect_Ember": {
@@ -602,9 +714,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Ember.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0009_azrila"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -625,7 +744,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Ember"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0009_azrila"
         }
     },
     "GiftOperatorSendSelect_Snowshine": {
@@ -639,9 +758,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Snowshine.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0014_aurora"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -662,7 +788,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Snowshine"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0014_aurora"
         }
     },
     "GiftOperatorSendSelect_DaPan": {
@@ -676,9 +802,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/DaPan.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0018_dapan"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -699,7 +832,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.DaPan"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0018_dapan"
         }
     },
     "GiftOperatorSendSelect_Fluorite": {
@@ -713,9 +846,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Fluorite.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0022_bounda"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -736,7 +876,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Fluorite"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0022_bounda"
         }
     },
     "GiftOperatorSendSelect_Akekuri": {
@@ -750,9 +890,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Akekuri.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0019_karin"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -773,7 +920,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Akekuri"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0019_karin"
         }
     },
     "GiftOperatorSendSelect_Estella": {
@@ -787,9 +934,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Estella.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0021_whiten"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -810,7 +964,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Estella"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0021_whiten"
         }
     },
     "GiftOperatorSendSelect_Rossi": {
@@ -824,9 +978,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Rossi.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0028_wulfa"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -847,7 +1008,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Rossi"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0028_wulfa"
         }
     },
     "GiftOperatorSendSelect_Tangtang": {
@@ -861,9 +1022,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Tangtang.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0027_tangtang"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -884,7 +1052,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Tangtang"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0027_tangtang"
         }
     },
     "GiftOperatorSendSelect_ZhuangFangyi": {
@@ -898,9 +1066,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/ZhuangFangyi.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0030_zhuangfy"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -921,7 +1096,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.ZhuangFangyi"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0030_zhuangfy"
         }
     },
     "GiftOperatorSendSelect_MiFu": {
@@ -935,9 +1110,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/MiFu.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0031_mifu"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -945,7 +1127,7 @@
                                 "弭弗",
                                 "Mi Fu",
                                 "ミ・フ",
-                                "미푸"
+                                "미브"
                             ]
                         }
                     }
@@ -958,7 +1140,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.MiFu"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0031_mifu"
         }
     },
     "GiftOperatorSendSelect_Camille": {
@@ -972,9 +1154,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Camille.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0033_camille"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -995,7 +1184,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Camille"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0033_camille"
         }
     },
     "GiftOperatorSendSelect_Arcane": {
@@ -1009,9 +1198,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Arcane.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0032_lizhiyan"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -1032,7 +1228,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Arcane"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0032_lizhiyan"
         }
     },
     "GiftOperatorSendSelect_Liino": {
@@ -1046,9 +1242,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Liino.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0035_liino"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -1069,7 +1272,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Liino"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0035_liino"
         }
     },
     "GiftOperatorSendSelect_Typhoeus": {
@@ -1083,9 +1286,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Typhoeus.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0034_typhoea"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -1106,7 +1316,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Typhoeus"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0034_typhoea"
         }
     },
     "GiftOperatorSendSelect_Purrchena": {
@@ -1120,9 +1330,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Purrchena.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0038_purrche"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -1143,7 +1360,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Purrchena"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0038_purrche"
         }
     },
     "GiftOperatorSendSelect_Si": {
@@ -1157,9 +1374,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Si.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0036_jsspsi"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -1180,7 +1404,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Si"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0036_jsspsi"
         }
     },
     "GiftOperatorSendSelect_ArgentFlow": {
@@ -1194,9 +1418,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/ArgentFlow.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0037_minghe"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -1217,7 +1448,7 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.ArgentFlow"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0037_minghe"
         }
     },
     "GiftOperatorSendSelect_Kay": {
@@ -1231,9 +1462,16 @@
                 "custom_action_param": {
                     "patch": {
                         "GiftOperatorSelectSpecifiedOp": {
-                            "template": [
-                                "GiftOperator/Operators/Kay.png"
-                            ]
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0040_sweetpie"
+                                        ]
+                                    }
+                                }
+                            }
                         },
                         "GiftOperatorName": {
                             "expected": [
@@ -1254,7 +1492,51 @@
             "GiftOperatorSendALLSelectNext"
         ],
         "focus": {
-            "Node.Action.Starting": "$operator.Kay"
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0040_sweetpie"
+        }
+    },
+    "GiftOperatorSendSelect_Mimino": {
+        "enabled": false,
+        "max_hit": 1,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "GiftOperatorSelectSpecifiedOp": {
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "dijiang_selection",
+                                        "char_ids": [
+                                            "chr_0039_mimino"
+                                        ]
+                                    }
+                                }
+                            }
+                        },
+                        "GiftOperatorName": {
+                            "expected": [
+                                "米米诺",
+                                "米米諾",
+                                "Mimino",
+                                "ミミノ",
+                                "미미노"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GiftOperatorSendALLSelectNext"
+        ],
+        "focus": {
+            "Node.Action.Starting": "$iconRecognition.character.name.chr_0039_mimino"
         }
     }
 }
