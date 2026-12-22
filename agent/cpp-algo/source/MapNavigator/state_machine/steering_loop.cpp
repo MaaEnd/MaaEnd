@@ -265,6 +265,9 @@ void UpdateForwardHold(
     const bool moved = flow->has_last_steer_position
                        && std::hypot(position.x - flow->last_steer_position.x, position.y - flow->last_steer_position.y)
                               > kMeasurementDefaultPositionQuantum;
+    if (moved) {
+        flow->standing_after_dig = false;
+    }
     // 重发计数在恢复启动后也保留, 只有真的走动或转向才清零
     const bool hold_progressing = moved || issued_delta_deg != 0.0 || !motion->is_moving_forward;
     if (hold_progressing) {

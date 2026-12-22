@@ -99,6 +99,7 @@ Result arrive_dig(Navigator* nav, const Waypoint& waypoint, const std::optional<
     LogInfo << "Action: DIG subtask returned." << VAR(sub_id);
     SleepFor(kDigPostSleepMs);
     RestartRouteTracking(&nav->runtime_state.route);
+    BeginStandAfterDig(&nav->runtime_state.flow);
     CompleteArrival(nav, waypoint, node_idx, "dig_completed");
     return Handled();
 }

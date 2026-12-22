@@ -44,6 +44,12 @@ void ResetStallCounters(FlowState* flow)
     flow->futile_forward_reasserts = 0;
 }
 
+void BeginStandAfterDig(FlowState* flow)
+{
+    flow->standing_after_dig = true;
+    flow->has_last_steer_position = false;
+}
+
 void BeginTransferWait(TransferWaitState* transfer, const NaviPosition& anchor, TimePoint started)
 {
     *transfer = { .started = started, .anchor = anchor };
