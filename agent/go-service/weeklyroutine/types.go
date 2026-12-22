@@ -25,6 +25,9 @@ const (
 	// MaxEssenceStepAttempts allows an initial batch plus at most one top-up pass if enemy counts vary.
 	MaxEssenceStepAttempts = 2
 
+	// MaxGiftOperatorAttempts allows looping back to gift remaining items (e.g. when one operator caps at 9 gifts/day).
+	MaxGiftOperatorAttempts = 5
+
 	StepKindGiftOperator     = "gift_operator"
 	StepKindBuyElasticGoods  = "buy_elastic_goods"
 	StepKindAutoEssence      = "auto_essence"

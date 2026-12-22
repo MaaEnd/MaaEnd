@@ -140,7 +140,7 @@
                     "name": "Yes",
                     "option": [
                         "StashBackpackSubTask",
-                        "OnlyReceiveGift"
+                        "SelectOperator"
                     ],
                     "pipeline_override": {
                         "WeeklyRoutineConfig": {

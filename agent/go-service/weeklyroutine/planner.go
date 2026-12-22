@@ -48,8 +48,9 @@ func BuildGapPlanWithConfig(
 		return attempts[kind] < limit
 	}
 
-	// Priority 1: Fast, deterministic single-shot tasks (GiftOperator +2, AutoStockpile +1).
-	if cfg.EnableGiftOperator && canAttempt(StepKindGiftOperator, 1) {
+	// Priority 1: Fast, deterministic tasks (GiftOperator +2, AutoStockpile +1).
+	// GiftOperator allows multiple passes because a single operator may cap below 10 gifts/day (e.g. 9 + 1).
+	if cfg.EnableGiftOperator && canAttempt(StepKindGiftOperator, MaxGiftOperatorAttempts) {
 		if giftObs, needGift := uncompletedByID[TaskGiftOperator]; needGift && remainingGap > 0 {
 			plan.Steps = append(plan.Steps, PlanStep{
 				Priority:       1,

@@ -268,3 +268,34 @@ func TestCreditQuotaCounterAndRecognition(t *testing.T) {
 		t.Fatal("quota should be reached after 2/2 purchases")
 	}
 }
+
+func TestGiftOperatorLoopTopUpAndStallGuard(t *testing.T) {
+	spec, _ := specByID(TaskGiftOperator)
+	cfg := defaultRunConfig()
+
+	// Pass 1: 0/10 -> plan GiftOperator with RemainingCount=10
+	obs1 := map[FixedTaskID]ObservedTask{
+		TaskGiftOperator: {Spec: spec, Done: 0, Total: 10, ProgressValid: true},
+	}
+	plan1 := BuildGapPlanWithConfig(8, obs1, cfg, map[string]int{})
+	if len(plan1.Steps) != 1 || plan1.Steps[0].Kind != StepKindGiftOperator || plan1.Steps[0].RemainingCount != 10 {
+		t.Fatalf("pass 1 unexpected plan: %+v", plan1.Steps)
+	}
+
+	// Pass 2: after sending 9 high-trust gifts (single operator daily cap), rescan sees 9/10 -> not stalled, loop once more for remaining=1
+	obs2 := map[FixedTaskID]ObservedTask{
+		TaskGiftOperator: {Spec: spec, Done: 9, Total: 10, ProgressValid: true},
+	}
+	if giftProgressStalled(1, 10, obs2) {
+		t.Fatal("should not be stalled when remaining dropped from 10 to 1")
+	}
+	plan2 := BuildGapPlanWithConfig(8, obs2, cfg, map[string]int{StepKindGiftOperator: 1})
+	if len(plan2.Steps) != 1 || plan2.Steps[0].Kind != StepKindGiftOperator || plan2.Steps[0].RemainingCount != 1 {
+		t.Fatalf("pass 2 unexpected plan: %+v", plan2.Steps)
+	}
+
+	// Pass 3: if remaining did not decrease (still 1 after another pass), stall guard stops retrying
+	if !giftProgressStalled(2, 1, obs2) {
+		t.Fatal("expected stall guard to trigger when remaining stayed at 1")
+	}
+}

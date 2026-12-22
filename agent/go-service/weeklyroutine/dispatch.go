@@ -31,19 +31,22 @@ var (
 type runState struct {
 	mu                sync.Mutex
 	attempts          map[string]int
+	lastGiftRemaining int
 	p2LocationEnabled map[string]bool
 	creditTarget      int
 	creditPurchased   int
 }
 
 var dispatchState = &runState{
-	attempts: make(map[string]int),
+	attempts:          make(map[string]int),
+	lastGiftRemaining: -1,
 }
 
 func (s *runState) reset(p2Enabled map[string]bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.attempts = make(map[string]int)
+	s.lastGiftRemaining = -1
 	s.p2LocationEnabled = p2Enabled
 	s.creditTarget = 0
 	s.creditPurchased = 0
@@ -94,9 +97,25 @@ func (a *PlanGapAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	dispatchState.mu.Lock()
 	attemptsCopy := make(map[string]int, len(dispatchState.attempts))
 	maps.Copy(attemptsCopy, dispatchState.attempts)
+	lastGiftRem := dispatchState.lastGiftRemaining
 	p2Locations := make(map[string]bool, len(dispatchState.p2LocationEnabled))
 	maps.Copy(p2Locations, dispatchState.p2LocationEnabled)
 	dispatchState.mu.Unlock()
+
+	if giftProgressStalled(attemptsCopy[StepKindGiftOperator], lastGiftRem, observedCopy) {
+		if attemptsCopy[StepKindGiftOperator] < MaxGiftOperatorAttempts {
+			log.Warn().
+				Str("component", componentName).
+				Str("step", "plan_gap").
+				Int("last_remaining", lastGiftRem).
+				Int("attempts", attemptsCopy[StepKindGiftOperator]).
+				Msg("gift operator made no progress on previous pass, skipping further gift retries")
+			dispatchState.mu.Lock()
+			dispatchState.attempts[StepKindGiftOperator] = MaxGiftOperatorAttempts
+			dispatchState.mu.Unlock()
+		}
+		attemptsCopy[StepKindGiftOperator] = MaxGiftOperatorAttempts
+	}
 
 	plan := BuildGapPlanWithConfig(currentPoints, observedCopy, cfg, attemptsCopy)
 	log.Info().
@@ -147,6 +166,9 @@ func (a *PlanGapAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	dispatchState.mu.Lock()
 	dispatchState.attempts[step.Kind]++
 	attemptNum := dispatchState.attempts[step.Kind]
+	if step.Kind == StepKindGiftOperator {
+		dispatchState.lastGiftRemaining = step.RemainingCount
+	}
 	dispatchState.mu.Unlock()
 
 	log.Info().
@@ -267,7 +289,21 @@ func prepareStepDispatch(
 	}
 }
 
+func giftProgressStalled(attempts int, lastRemaining int, observed map[FixedTaskID]ObservedTask) bool {
+	if attempts <= 0 || lastRemaining <= 0 {
+		return false
+	}
+	obs, ok := observed[TaskGiftOperator]
+	if !ok {
+		return false
+	}
+	return obs.Remaining() >= lastRemaining
+}
+
 func prepareGiftOperatorOverrides(ctx *maa.Context, remaining int) error {
+	if err := ctx.ClearHitCount("GiftOperatorGiftFullRetry"); err != nil {
+		log.Warn().Err(err).Str("component", componentName).Msg("failed to clear GiftOperatorGiftFullRetry hit count")
+	}
 	overrides := map[string]any{
 		// Prevent inner StopTask nodes from terminating the outer WeeklyRoutine loop.
 		"GiftOperatorGiftFullFail": map[string]any{
