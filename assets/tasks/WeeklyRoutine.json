@@ -199,6 +199,7 @@
         "WeeklyRoutineEnableEnergySiltation": {
             "type": "switch",
             "label": "$option.WeeklyRoutineEnableEnergySiltation.label",
+            "description": "$option.WeeklyRoutineEnableEnergySiltation.description",
             "cases": [
                 {
                     "name": "Yes",
@@ -235,6 +236,7 @@
                 {
                     "name": "Discard",
                     "label": "$option.WeeklyRoutineEssenceSanityMode.cases.Discard.label",
+                    "description": "$option.WeeklyRoutineEssenceSanityMode.cases.Discard.description",
                     "pipeline_override": {
                         "WeeklyRoutineConfig": {
                             "attach": {
@@ -246,6 +248,7 @@
                 {
                     "name": "ClaimThenDiscard",
                     "label": "$option.WeeklyRoutineEssenceSanityMode.cases.ClaimThenDiscard.label",
+                    "description": "$option.WeeklyRoutineEssenceSanityMode.cases.ClaimThenDiscard.description",
                     "option": [
                         "AutoEssenceObtainModeClaimOnly"
                     ],
