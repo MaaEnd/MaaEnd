@@ -3100,6 +3100,8 @@
     "task.WeaponUpgrade.label": "🔫무기 업그레이드",
     "task.WebEvent202605.description": "2026년 5월 공동 축하 웹 이벤트를 자동으로 플레이하고, 선물 블록을 자동으로 쌓습니다.\n**주의: 이벤트 화면을 연 뒤 작업을 시작하세요!**",
     "task.WebEvent202605.label": "🎁공동 축하 웹 이벤트 자동화",
+    "task.WeeklyRoutine.description": "이벤트 센터의 주간 업무를 열어 부족한 포인트를 계산하고 우선순위 보완 계획을 수립합니다(스캔 및 계획 단계)",
+    "task.WeeklyRoutine.label": "📋주간 업무 보완",
     "task.WorldTool.focus.fill_water": "방흥거리 물가에서 맑은 물을 담습니다",
     "task.WorldTool.focus.no_iron_bottle": "제4 계곡 창고에서 빈 페리움 병을 찾을 수 없습니다",
     "task.WorldTool.focus.take_iron_bottle": "제4 계곡 창고에서 빈 페리움 병을 꺼냅니다",

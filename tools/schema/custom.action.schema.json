@@ -111,6 +111,8 @@
                 "VisitFriendsBtwSellSettleAction",
                 "VisitFriendsBtwSellSlidingAction",
                 "WebEvent202605Action",
+                "WeeklyRoutinePlanGapAction",
+                "WeeklyRoutineResetScanAction",
                 "WorldToolSprayScanAction",
                 "ZiplineImport",
                 "autoEcoFarmInterruptibleSleep",

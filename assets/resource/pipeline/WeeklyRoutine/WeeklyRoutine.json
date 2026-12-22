@@ -1,0 +1,538 @@
+{
+    "WeeklyRoutineSchedule": {
+        "desc": "每周事务补齐计划入口",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "WeeklyRoutineScheduleEnabled",
+            "WeeklyRoutineScheduleSkip"
+        ]
+    },
+    "WeeklyRoutineScheduleEnabled": {
+        "desc": "检查今日是否在每周事务执行周期内",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "ScheduleRecognition",
+                "custom_recognition_param": {}
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "WeeklyRoutineStart"
+        ],
+        "attach": {
+            "monday": false,
+            "tuesday": false,
+            "wednesday": false,
+            "thursday": false,
+            "friday": false,
+            "saturday": false,
+            "sunday": false
+        }
+    },
+    "WeeklyRoutineScheduleSkip": {
+        "desc": "今日不在执行周期内，跳过每周事务补齐",
+        "pre_delay": 0,
+        "action": {
+            "type": "DoNothing"
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "WeeklyRoutineStart": {
+        "desc": "重置每周事务扫描状态",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "WeeklyRoutineResetScanAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "WeeklyRoutineEnterEventCenter"
+        ]
+    },
+    "WeeklyRoutineEnterEventCenter": {
+        "desc": "强制从大世界重新进入活动中心，确保左右列表均位于顶部",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "SceneEnterMenuEvent"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "WeeklyRoutineInEventCenter"
+        ]
+    },
+    "WeeklyRoutineInEventCenter": {
+        "desc": "在活动中心左侧栏查找并进入每周事务（不依赖红点）",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InEventCenter"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "WeeklyRoutineClickSidebarEntry",
+            "[JumpBack]WeeklyRoutineSwipeSidebar"
+        ]
+    },
+    "WeeklyRoutineClickSidebarEntry": {
+        "desc": "在活动中心左侧列表 OCR 识别并点击每周事务",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    0,
+                    100,
+                    260,
+                    535
+                ],
+                "expected": [
+                    "每周事务",
+                    "每週事務",
+                    "(?i)Weekly\\s*Routine",
+                    "ウィークリークエスト",
+                    "주간\\s*업무"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "WeeklyRoutinePageReady"
+        ]
+    },
+    "WeeklyRoutineSwipeSidebar": {
+        "desc": "向下滑动活动中心左侧列表查找每周事务",
+        "max_hit": 3,
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InEventCenter"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [
+                    100,
+                    600
+                ],
+                "end": [
+                    [
+                        100,
+                        200
+                    ],
+                    [
+                        400,
+                        200
+                    ]
+                ],
+                "end_hold": 100
+            }
+        },
+        "post_wait_freezes": {
+            "time": 350,
+            "target": [
+                0,
+                100,
+                260,
+                535
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "WeeklyRoutinePageTitleColor": {
+        "desc": "每周事务详情页右上角黄色标签区域",
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [
+                    1080,
+                    140,
+                    200,
+                    60
+                ],
+                "method": 40,
+                "lower": [
+                    22,
+                    160,
+                    180
+                ],
+                "upper": [
+                    35,
+                    255,
+                    255
+                ],
+                "connected": true,
+                "count": 200
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "WeeklyRoutinePageTitle": {
+        "desc": "每周事务详情页黄色标签文字",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": "WeeklyRoutinePageTitleColor",
+                "expected": [
+                    // 完整原文：每周事务 / 每週事務 / Weekly Routine / ウィークリークエスト / 주간 업무
+                    // 黄底小标签边缘 OCR 偶发截断首字，沿用截断匹配
+                    "周事务",
+                    "週事務",
+                    "(?i)Routine",
+                    "リークエスト",
+                    "업무"
+                ],
+                "only_rec": true
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "WeeklyRoutinePageReady": {
+        "desc": "确认已进入每周事务页面，先领取已有积分并检查是否满 10 点",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "WeeklyRoutinePageTitleColor",
+                    "WeeklyRoutinePageTitle"
+                ]
+            }
+        },
+        "pre_wait_freezes": {
+            "time": 200,
+            "target": [
+                1080,
+                0,
+                200,
+                200
+            ]
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]WeeklyRoutineClaimItem",
+            "[JumpBack]WeeklyRoutineClaimAllRewards",
+            "WeeklyRoutineAlreadyMaxed",
+            "WeeklyRoutineScanAndCheck"
+        ]
+    },
+    "WeeklyRoutineClaimItem": {
+        "desc": "先领取右侧卡片中所有已可领取的积分",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    1120,
+                    200,
+                    130,
+                    405
+                ],
+                "expected": [
+                    "领取",
+                    "領取",
+                    "(?i)Claim",
+                    "受取",
+                    "획득"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": {
+            "time": 600,
+            "target": [
+                500,
+                600,
+                760,
+                100
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "WeeklyRoutineTotalPointsColor": {
+        "desc": "识别底部「已拥有」下方黄色总点数数字区域（避开左侧竖线与右侧奖励框）",
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [
+                    524,
+                    636,
+                    66,
+                    48
+                ],
+                "method": 40,
+                "lower": [
+                    22,
+                    140,
+                    160
+                ],
+                "upper": [
+                    35,
+                    255,
+                    255
+                ],
+                "count": 100
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "WeeklyRoutineTotalPointsOCR": {
+        "desc": "读取底部黄色总点数整数值",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "WeeklyRoutineTotalPointsColor",
+                    {
+                        "recognition": "OCR",
+                        "roi": [
+                            524,
+                            636,
+                            66,
+                            48
+                        ],
+                        "expected": [
+                            "\\d+"
+                        ]
+                    }
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "WeeklyRoutineAlreadyMaxed": {
+        "desc": "检查每周事务总点数是否已达 10 点",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "ExpressionRecognition",
+                "custom_recognition_param": {
+                    "expression": "{WeeklyRoutineTotalPointsOCR}>=10"
+                }
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "WeeklyRoutineFinish"
+        ]
+    },
+    "WeeklyRoutineClaimAllRewards": {
+        "desc": "有可领取的阶段奖励时点击右下角一键领取（不限是否满 10 点）",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    1150,
+                    610,
+                    105,
+                    80
+                ],
+                "expected": [
+                    // 完整原文：一键领取 / 快速領取 / Claim All / 一括受取 / 일괄 획득
+                    // 按钮左侧「一」偶发漏识，沿用「键领取」匹配
+                    "键领取",
+                    "快速領取",
+                    "(?i)Claim\\s*All",
+                    "一括受取",
+                    "일괄\\s*획득"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "SceneNoticeRewardsConfirm"
+        ]
+    },
+    "WeeklyRoutineCardTitleOCR": {
+        "desc": "供 Go 侧调用：OCR 扫描右侧任务卡片标题列",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    875,
+                    200,
+                    250,
+                    400
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "WeeklyRoutineCardProgressOCR": {
+        "desc": "供 Go 侧调用：OCR 扫描右侧任务卡片进度列（x/y）",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    995,
+                    200,
+                    130,
+                    400
+                ],
+                "expected": [
+                    "\\d+\\s*/\\s*\\d+"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "WeeklyRoutineScanAndCheck": {
+        "desc": "扫描当前屏亮白未完成卡片并并入会话状态",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "WeeklyRoutineScanScreenRecognition"
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "DoNothing"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "WeeklyRoutineScanListComplete",
+            "WeeklyRoutineSwipeCardList",
+            "WeeklyRoutinePlanGap"
+        ]
+    },
+    "WeeklyRoutineScanListComplete": {
+        "desc": "判断右侧任务卡片列表是否已滑到底",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "ListCompleteRecognition",
+                "custom_recognition_param": {
+                    "threshold": 0.98
+                },
+                "roi": [
+                    755,
+                    200,
+                    495,
+                    400
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "WeeklyRoutinePlanGap"
+        ],
+        "attach": {
+            "ready": false
+        }
+    },
+    "WeeklyRoutineSwipeCardList": {
+        "desc": "向下滑动右侧每周事务卡片列表",
+        "max_hit": 8,
+        "pre_delay": 0,
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [
+                    1000,
+                    500
+                ],
+                "end": [
+                    1000,
+                    300
+                ],
+                "end_hold": 300
+            }
+        },
+        "post_wait_freezes": {
+            "time": 300,
+            "target": [
+                755,
+                200,
+                495,
+                400
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "WeeklyRoutineScanAndCheck"
+        ]
+    },
+    "WeeklyRoutinePlanGap": {
+        "desc": "汇总每周事务缺口并生成优先级补齐方案",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "WeeklyRoutinePlanGapAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "WeeklyRoutineFinish"
+        ]
+    },
+    "WeeklyRoutineFinish": {
+        "desc": "每周事务扫描与缺口计算结束",
+        "pre_delay": 0,
+        "action": {
+            "type": "DoNothing"
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    }
+}

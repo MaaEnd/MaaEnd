@@ -3100,6 +3100,8 @@
     "task.WeaponUpgrade.label": "🔫升級武器",
     "task.WebEvent202605.description": "自動遊玩 2026 年 5 月共賀慶典網頁活動，自動堆疊禮物方塊。\n**注意，請打開網頁活動介面後再開始任務！**",
     "task.WebEvent202605.label": "🎁自動共賀慶典網頁活動",
+    "task.WeeklyRoutine.description": "進入活動中心「每週事務」，統計點數缺口並依優先順序補齊每週事務（目前階段僅掃描並輸出缺口方案）",
+    "task.WeeklyRoutine.label": "📋補齊每週事務",
     "task.WorldTool.focus.fill_water": "前往方興衢水池裝清水",
     "task.WorldTool.focus.no_iron_bottle": "四號谷地倉庫裡找不到空藍鐵瓶",
     "task.WorldTool.focus.take_iron_bottle": "從四號谷地倉庫取空藍鐵瓶",

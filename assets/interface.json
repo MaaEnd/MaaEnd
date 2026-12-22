@@ -304,6 +304,7 @@
         "tasks/ClaimSimulationRewards.json",
         "tasks/IntelArchive.json",
         "tasks/LevelUpOperator.json",
+        "tasks/WeeklyRoutine.json",
         // group: realtime
         "tasks/RealTimeTask.json",
         // group: game_launch

@@ -3100,6 +3100,8 @@
     "task.WeaponUpgrade.label": "🔫武器レベルアップ",
     "task.WebEvent202605.description": "2026年5月の共賀記念Webイベントを自動でプレイし、ギフトブロックを自動で積み上げます。\n**注意：イベント画面を開いてから開始してください！**",
     "task.WebEvent202605.label": "🎁共賀記念Webイベント自動化",
+    "task.WeeklyRoutine.description": "イベントセンターのウィークリークエストを開き、不足ポイントと優先計画を算出します（スキャン・計画段階）",
+    "task.WeeklyRoutine.label": "📋ウィークリークエスト補完",
     "task.WorldTool.focus.fill_water": "方興街の水場で清水を汲みます",
     "task.WorldTool.focus.no_iron_bottle": "第4谷地の倉庫に空の青鉄製ボトルが見つかりません",
     "task.WorldTool.focus.take_iron_bottle": "第4谷地の倉庫から空の青鉄製ボトルを取り出します",

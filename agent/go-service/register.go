@@ -63,6 +63,7 @@ import (
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/trialofswordmancy"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/visitfriends"
 	webevent202605 "github.com/MaaXYZ/MaaEnd/agent/go-service/webevent/202605"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/weeklyroutine"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/yuanyuanmanor"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/ziplineimport"
 	"github.com/rs/zerolog/log"
@@ -140,6 +141,7 @@ func registerAll() {
 	yuanyuanmanor.Register()
 	countdown.Register()
 	visitfriends.Register()
+	weeklyroutine.Register()
 	log.Info().
 		Msg("All custom components and sinks registered successfully")
 }
