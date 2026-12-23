@@ -754,7 +754,7 @@ uv run map-navigator --port 9000 --no-browser
 - **不需要**再补末尾的 `true`：`INTERACT` 本身即按严格到达语义处理。
 - `INTERACT` 是滑索不会跨过的边界，交互总会执行，`required: true` 写不写效果相同。详见[执行顺序与 `required`](#执行顺序与-required)。
 
-工具中的操作方式：录制时正常走到交互物旁，停止录制后将该点动作改为 `INTERACT`，导出 `path` 后手动为该点补写 `interact_text`（编辑器目前不产出这个字段）。
+工具中的操作方式：录制时正常走到交互物旁，停止录制后将该点动作改为 `INTERACT`，导出 `path` 后手动为该点补写 `interact_text`（编辑器没有填写入口，重新导入时原样保留）。
 
 ### 文本怎么填才抗得住 OCR
 

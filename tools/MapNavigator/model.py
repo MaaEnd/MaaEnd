@@ -42,6 +42,9 @@ class PathPoint(TypedDict):
     find_stop: NotRequired[str]
     find_arrive: NotRequired[list[float]]
     trigger_node: NotRequired[str]
+    interact_text: NotRequired[list[str] | dict[str, str]]
+    interact_scan: NotRequired[str]
+    interact_rec: NotRequired[bool]
     auto_portal: NotRequired[bool]
     suppress_auto_portal: NotRequired[bool]
 
@@ -324,6 +327,26 @@ def trigger_node_of(point: PathPoint) -> str:
     return value.strip() if isinstance(value, str) else ""
 
 
+def coerce_interact_text(value: object) -> list[str] | dict[str, str]:
+    if not isinstance(value, dict):
+        return coerce_find_text(value)
+    node = value.get("node")
+    return {"node": node.strip()} if isinstance(node, str) and node.strip() else {}
+
+
+def interact_fields_of(point: PathPoint) -> dict[str, object]:
+    fields: dict[str, object] = {}
+    text = coerce_interact_text(point.get("interact_text"))
+    if text:
+        fields["interact_text"] = text
+    scan = str(point.get("interact_scan", "") or "").strip()
+    if scan:
+        fields["interact_scan"] = scan
+    if point.get("interact_rec") is True:
+        fields["interact_rec"] = True
+    return fields
+
+
 def _sync_portal_flags(point: PathPoint) -> None:
     if bool(point.get("auto_portal")) and get_point_actions(point) == [int(ActionType.PORTAL)]:
         point["auto_portal"] = True
@@ -386,6 +409,7 @@ def normalize_path_points(points: list[PathPoint], map_zones: Mapping[str, str] 
         trigger_node = trigger_node_of(point)
         if trigger_node:
             normalized_point["trigger_node"] = trigger_node
+        normalized_point.update(interact_fields_of(point))  # type: ignore[typeddict-item]
         if bool(point.get("auto_portal")):
             normalized_point["auto_portal"] = True
         if bool(point.get("suppress_auto_portal")):
@@ -435,6 +459,7 @@ def normalize_path_points(points: list[PathPoint], map_zones: Mapping[str, str] 
             and merged[-1].get("target_deck_y") == point.get("target_deck_y")
             and find_fields_of(merged[-1]) == find_fields_of(point)
             and trigger_node_of(merged[-1]) == trigger_node_of(point)
+            and interact_fields_of(merged[-1]) == interact_fields_of(point)
         ):
             merged_auto_portal = bool(merged[-1].get("auto_portal")) or bool(point.get("auto_portal"))
             merged_suppressed = bool(merged[-1].get("suppress_auto_portal")) or bool(point.get("suppress_auto_portal"))
