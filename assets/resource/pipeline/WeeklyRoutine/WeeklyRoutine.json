@@ -320,15 +320,15 @@
         "rate_limit": 0
     },
     "WeeklyRoutineTotalPointsColor": {
-        "desc": "识别底部「已拥有」下方黄色总点数数字区域（避开左侧竖线与右侧奖励框）",
+        "desc": "识别底部「已拥有」下方黄色总点数数字或 MAX 区域（避开左侧竖线与右侧奖励框）",
         "recognition": {
             "type": "ColorMatch",
             "param": {
                 "roi": [
                     524,
                     636,
-                    66,
-                    48
+                    70,
+                    50
                 ],
                 "method": 40,
                 "lower": [
@@ -360,8 +360,8 @@
                         "roi": [
                             524,
                             636,
-                            66,
-                            48
+                            70,
+                            50
                         ],
                         "expected": [
                             "\\d+"
@@ -375,8 +375,61 @@
         "post_delay": 0,
         "rate_limit": 0
     },
-    "WeeklyRoutineAlreadyMaxed": {
-        "desc": "检查每周事务总点数是否已达 10 点",
+    "WeeklyRoutineTotalPointsMax": {
+        "desc": "识别底部黄色总点数区域已显示 MAX（本周积分已达 10 点上限）",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "WeeklyRoutineTotalPointsColor",
+                    {
+                        "recognition": "OCR",
+                        "roi": [
+                            524,
+                            636,
+                            70,
+                            50
+                        ],
+                        // 完整原文：MAX.
+                        // 大号 M 搭配右下角超小号下标 AX.，低清/云游戏下下标易模糊漏识，同区域未满时仅为数字 0-9，匹配 M 即可
+                        "expected": [
+                            "(?i)M"
+                        ]
+                    }
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "WeeklyRoutineAllRewardsClaimed": {
+        "desc": "识别右下角阶段奖励按钮已变为「已领取」（满 10 点且阶段奖励全部领完）",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    1150,
+                    610,
+                    105,
+                    80
+                ],
+                "expected": [
+                    "已领取",
+                    "已領取",
+                    "(?i)Claimed",
+                    "受取済",
+                    "수령\\s*완료"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "WeeklyRoutineTotalPointsAtLeast10": {
+        "desc": "兼容兜底：检查每周事务数值总点数是否已达 10 点",
         "recognition": {
             "type": "Custom",
             "param": {
@@ -384,6 +437,22 @@
                 "custom_recognition_param": {
                     "expression": "{WeeklyRoutineTotalPointsOCR}>=10"
                 }
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "WeeklyRoutineAlreadyMaxed": {
+        "desc": "检查每周事务总点数是否已满（MAX / 全部已领取 / 数值 >= 10）",
+        "recognition": {
+            "type": "Or",
+            "param": {
+                "any_of": [
+                    "WeeklyRoutineTotalPointsMax",
+                    "WeeklyRoutineAllRewardsClaimed",
+                    "WeeklyRoutineTotalPointsAtLeast10"
+                ]
             }
         },
         "pre_delay": 0,

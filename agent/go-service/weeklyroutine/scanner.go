@@ -17,10 +17,11 @@ import (
 const (
 	componentName = "WeeklyRoutine"
 
-	totalPointsNodeName  = "WeeklyRoutineTotalPointsOCR"
-	cardTitleNodeName    = "WeeklyRoutineCardTitleOCR"
-	cardProgressNodeName = "WeeklyRoutineCardProgressOCR"
-	listCompleteNodeName = "WeeklyRoutineScanListComplete"
+	totalPointsNodeName    = "WeeklyRoutineTotalPointsOCR"
+	totalPointsMaxNodeName = "WeeklyRoutineTotalPointsMax"
+	cardTitleNodeName      = "WeeklyRoutineCardTitleOCR"
+	cardProgressNodeName   = "WeeklyRoutineCardProgressOCR"
+	listCompleteNodeName   = "WeeklyRoutineScanListComplete"
 
 	// 720p card list geometry derived from Weekly Routine UI screenshots.
 	cardAreaYMin720 = 200
@@ -196,6 +197,9 @@ func readTotalPoints(ctx *maa.Context, img image.Image) (int, bool) {
 		return 0, false
 	}
 	if detail == nil || !detail.Hit {
+		if maxDetail, maxErr := ctx.RunRecognition(totalPointsMaxNodeName, img); maxErr == nil && maxDetail != nil && maxDetail.Hit {
+			return TargetWeeklyPoints, true
+		}
 		return 0, false
 	}
 	selected, err := recogtarget.SelectDetail(ctx, totalPointsNodeName, detail)
