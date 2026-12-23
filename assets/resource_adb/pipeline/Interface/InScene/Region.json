@@ -7,5 +7,60 @@
             200,
             70
         ]
+    },
+    // 列表行不透明，选中行灰度 56、未选中行灰度 90，行距约 53 px；弹出时选中第一行，2～4 行时 y=460/433/416。
+    // 相邻两行都要有成片的灰底才算，识别框是选中行
+    "InMapOverlapList": {
+        "desc": "触屏端：在地图界面，图标重叠时弹出的选择列表。列表打开期间右上角没有 X",
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "selected_row",
+                "recognition": "ColorMatch",
+                "roi": [
+                    966,
+                    412,
+                    176,
+                    90
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    0,
+                    48
+                ],
+                "upper": [
+                    180,
+                    30,
+                    64
+                ],
+                "connected": true,
+                "count": 3000
+            },
+            {
+                "recognition": "ColorMatch",
+                "roi": "selected_row",
+                "roi_offset": [
+                    0,
+                    53,
+                    0,
+                    0
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    0,
+                    82
+                ],
+                "upper": [
+                    180,
+                    30,
+                    98
+                ],
+                "connected": true,
+                "count": 3000
+            }
+        ],
+        "box_index": 0
     }
 }

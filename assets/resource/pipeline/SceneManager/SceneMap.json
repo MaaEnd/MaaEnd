@@ -69,8 +69,8 @@
             "__ScenePrivateMapTeleportConfirm"
         ]
     },
-    "__ScenePrivateMapTeleportChoose": {
-        "desc": "判断是否有多个图标重叠，导致出现候选条目",
+    "__ScenePrivateMapTeleportEntry": {
+        "desc": "候选条目中的传送点",
         "recognition": {
             "type": "OCR",
             "param": {
@@ -98,6 +98,17 @@
                     "サブ協約核心",
                     "서브 코어",
                     "(?i)Sub-?PAC"
+                ]
+            }
+        }
+    },
+    "__ScenePrivateMapTeleportChoose": {
+        "desc": "判断是否有多个图标重叠，导致出现候选条目",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__ScenePrivateMapTeleportEntry"
                 ]
             }
         },

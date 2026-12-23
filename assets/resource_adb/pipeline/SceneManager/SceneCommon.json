@@ -10,7 +10,6 @@
     //   - __ScenePrivateBackPill：售卖弹性物资的好友价格页右上角「← 返回」胶囊
     //   - __ScenePrivateClickToContinue：底部「点击屏幕继续」结算弹窗（既无 X 也无返回键）
     //   - WhiteCancelButton：理智不足的界面关闭按钮
-    //   - __ScenePrivateMapOverlapList：地图图标重叠时弹出的选择列表（弹出期间右上角 X 被隐藏）
     // 仅复用上述节点的识别框；它们各自的 action / next（含 Alt+点击链）不会被执行。
     // 认不到时不做固定坐标兜底，交给上层 next 自然恢复。
     "__ScenePrivateAnyExit": {
@@ -29,8 +28,7 @@
                     "GrayCancelButton",
                     // 虽然不知道哪里能用上，先超前部署了
                     "WhiteCancelButton",
-                    "__SceneLeaveZipline",
-                    "__ScenePrivateMapOverlapList"
+                    "__SceneLeaveZipline"
                 ]
             }
         },
@@ -126,40 +124,5 @@
             "SceneManager/LeaveZipline.png"
         ],
         "threshold": 0.85
-    },
-    "__ScenePrivateMapOverlapList": {
-        // 点选中行会打开该条目的详情面板，右上角 X 随之恢复，下一轮由 CloseButtonType1 关闭。
-        // 模板只保留选中行左端的白色描边与灰底，条目图标和地图部分已涂绿；
-        // 点击范围另取行的中段，避免点到圆角外的地图（已计入 AnyExit 的 target_offset）
-        "desc": "地图图标重叠时的选择列表：识别选中的那一行",
-        "recognition": "And",
-        "all_of": [
-            {
-                "sub_name": "overlap_list_row",
-                "recognition": "TemplateMatch",
-                "roi": [
-                    950,
-                    395,
-                    62,
-                    180
-                ],
-                "template": [
-                    "SceneManager/MapOverlapListRow.png"
-                ],
-                "green_mask": true,
-                "threshold": 0.8
-            },
-            {
-                "recognition": "DirectHit",
-                "roi": "overlap_list_row",
-                "roi_offset": [
-                    22,
-                    -4,
-                    64,
-                    -6
-                ]
-            }
-        ],
-        "box_index": 1
     }
 }
