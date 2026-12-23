@@ -134,6 +134,7 @@
         }
     },
     "DailyEmailNoEmailRewards": {
+        "desc": "完整原文为“暂无附件可收取”，移动端(ADB)下亮黄色发件人首字可能与提示条重叠导致OCR丢失首字“暂”",
         "recognition": {
             "type": "OCR",
             "param": {
@@ -145,6 +146,7 @@
                 ],
                 "expected": [
                     "暂无附件",
+                    "无附件可收取",
                     "尚無附件"
                 ]
             }
