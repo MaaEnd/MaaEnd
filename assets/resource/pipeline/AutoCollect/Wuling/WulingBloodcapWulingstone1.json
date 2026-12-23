@@ -62,7 +62,7 @@
             }
         },
         "next": [
-            "AutoCollectWulingBloodcapWulingstone1AssertLocation2"
+            "AutoCollectWulingBloodcapWulingstone1Goto2"
         ],
         "focus": {
             "Node.Action.Succeeded": {
@@ -72,24 +72,6 @@
                 "trace": true
             }
         }
-    },
-    "AutoCollectWulingBloodcapWulingstone1AssertLocation2": {
-        "desc": "传送到采集点",
-        "recognition": "Custom",
-        "custom_recognition": "MapLocateAssertLocation",
-        "custom_recognition_param": {
-            "zone_id": "Wuling_Base",
-            "target": [
-                641,
-                1396,
-                20,
-                20
-            ]
-        },
-        "action": "DoNothing",
-        "next": [
-            "AutoCollectWulingBloodcapWulingstone1Goto2"
-        ]
     },
     "AutoCollectWulingBloodcapWulingstone1Goto2": {
         "desc": "前往采集点",
@@ -153,7 +135,7 @@
             }
         },
         "next": [
-            "AutoCollectWulingBloodcapWulingstone1AssertLocation4"
+            "AutoCollectWulingBloodcapWulingstone1GotoFindLine4Sub"
         ],
         "focus": {
             "Node.Action.Succeeded": {
@@ -163,24 +145,6 @@
                 "trace": true
             }
         }
-    },
-    "AutoCollectWulingBloodcapWulingstone1AssertLocation4": {
-        "desc": "传送到采集点",
-        "recognition": "Custom",
-        "custom_recognition": "MapLocateAssertLocation",
-        "custom_recognition_param": {
-            "zone_id": "Wuling_Base",
-            "target": [
-                641,
-                1388,
-                20,
-                20
-            ]
-        },
-        "action": "DoNothing",
-        "next": [
-            "AutoCollectWulingBloodcapWulingstone1GotoFindLine4Sub"
-        ]
     },
     "AutoCollectWulingBloodcapWulingstone1GotoFindLine4Sub": {
         "action": "Custom",
@@ -285,7 +249,7 @@
             }
         },
         "next": [
-            "AutoCollectWulingBloodcapWulingstone1AssertLocation5"
+            "AutoCollectWulingBloodcapWulingstone1Goto4"
         ],
         "focus": {
             "Node.Action.Succeeded": {
@@ -295,24 +259,6 @@
                 "trace": true
             }
         }
-    },
-    "AutoCollectWulingBloodcapWulingstone1AssertLocation5": {
-        "desc": "传送到采集点",
-        "recognition": "Custom",
-        "custom_recognition": "MapLocateAssertLocation",
-        "custom_recognition_param": {
-            "zone_id": "Wuling_Base",
-            "target": [
-                664,
-                1348,
-                20,
-                20
-            ]
-        },
-        "action": "DoNothing",
-        "next": [
-            "AutoCollectWulingBloodcapWulingstone1Goto4"
-        ]
     },
     "AutoCollectWulingBloodcapWulingstone1Goto4": {
         "desc": "前往采集点",
@@ -338,7 +284,7 @@
             }
         },
         "next": [
-            "AutoCollectWulingBloodcapWulingstone1AssertLocation7"
+            "AutoCollectWulingBloodcapWulingstone1Goto5"
         ],
         "focus": {
             "Node.Action.Succeeded": {
@@ -348,24 +294,6 @@
                 "trace": true
             }
         }
-    },
-    "AutoCollectWulingBloodcapWulingstone1AssertLocation7": {
-        "desc": "传送到采集点",
-        "recognition": "Custom",
-        "custom_recognition": "MapLocateAssertLocation",
-        "custom_recognition_param": {
-            "zone_id": "Wuling_Base",
-            "target": [
-                648,
-                1324,
-                20,
-                20
-            ]
-        },
-        "action": "DoNothing",
-        "next": [
-            "AutoCollectWulingBloodcapWulingstone1Goto5"
-        ]
     },
     "AutoCollectWulingBloodcapWulingstone1Goto5": {
         "desc": "前往采集点",

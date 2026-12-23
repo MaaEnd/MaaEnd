@@ -62,7 +62,7 @@
             }
         },
         "next": [
-            "AutoCollectWulingRubyBolete1AssertLocation2"
+            "AutoCollectWulingRubyBolete1Goto2"
         ],
         "focus": {
             "Node.Action.Succeeded": {
@@ -72,24 +72,6 @@
                 "trace": true
             }
         }
-    },
-    "AutoCollectWulingRubyBolete1AssertLocation2": {
-        "desc": "传送到采集点",
-        "recognition": "Custom",
-        "custom_recognition": "MapLocateAssertLocation",
-        "custom_recognition_param": {
-            "zone_id": "Wuling_Base",
-            "target": [
-                1019,
-                2212,
-                20,
-                20
-            ]
-        },
-        "action": "DoNothing",
-        "next": [
-            "AutoCollectWulingRubyBolete1Goto2"
-        ]
     },
     "AutoCollectWulingRubyBolete1Goto2": {
         "desc": "前往采集点",
@@ -204,7 +186,7 @@
             }
         },
         "next": [
-            "AutoCollectWulingRubyBolete1AssertLocation3"
+            "AutoCollectWulingRubyBolete1Goto3"
         ],
         "focus": {
             "Node.Action.Succeeded": {
@@ -214,24 +196,6 @@
                 "trace": true
             }
         }
-    },
-    "AutoCollectWulingRubyBolete1AssertLocation3": {
-        "desc": "传送到采集点",
-        "recognition": "Custom",
-        "custom_recognition": "MapLocateAssertLocation",
-        "custom_recognition_param": {
-            "zone_id": "Wuling_Base",
-            "target": [
-                970,
-                2228,
-                20,
-                20
-            ]
-        },
-        "action": "DoNothing",
-        "next": [
-            "AutoCollectWulingRubyBolete1Goto3"
-        ]
     },
     "AutoCollectWulingRubyBolete1Goto3": {
         "desc": "前往采集点",
