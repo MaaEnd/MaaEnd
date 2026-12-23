@@ -76,11 +76,11 @@
             ]
         },
         {
-            "name": "AutoCollectWulingRedjadeGinseng1AssertLocation2",
+            "name": "AutoCollectWulingRedjadeGinseng1Goto2",
             "zone_id": "Wuling_Base",
             "start": [
-                551,
-                2389
+                551.19,
+                2388.06
             ],
             "goal": [
                 563.08,
@@ -136,11 +136,11 @@
             ]
         },
         {
-            "name": "AutoCollectWulingRubyBolete1AssertLocation2",
+            "name": "AutoCollectWulingRubyBolete1Goto2",
             "zone_id": "Wuling_Base",
             "start": [
-                1029,
-                2222
+                1029.27,
+                2222.41
             ],
             "goal": [
                 1027.64,
@@ -305,11 +305,11 @@
             ]
         },
         {
-            "name": "AutoCollectWulingBloodcapWulingstone1AssertLocation4",
+            "name": "AutoCollectWulingBloodcapWulingstone1GotoFindLine4",
             "zone_id": "Wuling_Base",
             "start": [
-                651,
-                1398
+                641.28,
+                1395.89
             ],
             "goal": [
                 660.83,
@@ -317,11 +317,11 @@
             ]
         },
         {
-            "name": "AutoCollectWulingBloodcapWulingstone1AssertLocation5",
+            "name": "AutoCollectWulingBloodcapWulingstone1Goto4",
             "zone_id": "Wuling_Base",
             "start": [
-                674,
-                1358
+                674.43,
+                1356.55
             ],
             "goal": [
                 658.27,
