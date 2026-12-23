@@ -53,7 +53,9 @@
             349,
             240,
             270
-        ]
+        ],
+        // PlayCover 截图中取货图标得分约 0.89，交货按钮仍沿用 0.9。
+        "threshold": 0.85
     },
     "AutoDeliveryCheckSubmitGoodsButton": {
         "roi": [
