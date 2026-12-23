@@ -227,6 +227,8 @@ class MapNavigatorApp {
      * @type {Array<Object>}
      */
     this.editOffMeshMarks = [];
+    /** @type {Object} imported `custom_action_param` fields besides `path` and `zip`. */
+    this.routeParams = {};
     /** Runtime-expanded preview and selected-leg diagnostics for the current EDIT segment, in base px. */
     this.editRoute = null;
     /** Runtime-reported failed leg for the current EDIT segment, in base px. */
@@ -4534,6 +4536,7 @@ class MapNavigatorApp {
         setStatus("请先选择路径底图与层级。", "#f59e0b");
         return;
       }
+      if (!this.state.points.length) this.routeParams = {};
       // The new point stays selected so C copies it and the panel shows it right away.
       this.state.select(this.state.editInsertManualNavmeshPoint(wx, wy, frame.zone, frame.targetTier));
       this._afterStructureChanged();
@@ -4664,6 +4667,7 @@ class MapNavigatorApp {
     ]);
     return JSON.stringify([
       this.els.chkEditZipline.checked,
+      this.routeParams,
       start ? [start.position, start.positionZone, start.targetTier] : null,
       points,
     ]);
@@ -4956,7 +4960,11 @@ class MapNavigatorApp {
     try {
       // 默认模式把第一个作者点视作已抵达的起点；手动起点则保留全部作者点为目标。
       const exported = await exportPath(plan.targets, this.state.mapZones);
-      const customActionParam = {path: exported.nodes || [], zip: this.els.chkEditZipline.checked};
+      const customActionParam = {
+        ...this.routeParams,
+        path: exported.nodes || [],
+        zip: this.els.chkEditZipline.checked,
+      };
       const result = await postRoutePreview({
         position: plan.position,
         position_zone: plan.positionZone,
@@ -5964,7 +5972,7 @@ class MapNavigatorApp {
     try {
       const result = await exportPath(this.state.points, this.state.mapZones);
       if (this.els.chkEditZipline.checked) {
-        const param = {path: result.nodes, zip: true};
+        const param = {...this.routeParams, path: result.nodes, zip: true};
         await this._copyText(JSON.stringify(param, null, 4));
         setStatus("MapNavigator 完整参数已复制到剪贴板", "#10b981");
       } else {
@@ -6007,7 +6015,7 @@ class MapNavigatorApp {
   /**
    * What F3 runs: the editor's raw waypoints in EDIT, the assert frame in ASSERT (the
    * backend exports it into a MapLocateAssertLocation node), nothing in LOG.
-   * @returns {{path: Array, exported: boolean, zip: boolean, zipline_account_id: string, heading_source?: string, assert_target?: ?Object}}
+   * @returns {{path: Array, exported: boolean, zip: boolean, zipline_account_id: string, heading_source?: string, route_params?: Object, assert_target?: ?Object}}
    */
   _navtestRoute() {
     if (this.state.mode === Mode.ASSERT) {
@@ -6031,6 +6039,7 @@ class MapNavigatorApp {
       zip: this.els.chkEditZipline.checked,
       zipline_account_id: this.els.chkEditZipline.checked ? this.ziplineAccountId : "",
       heading_source: this.els.navtestHeadingSource.value,
+      route_params: this.routeParams,
     };
   }
 
@@ -6780,6 +6789,7 @@ class MapNavigatorApp {
     this._clearQuickRouteTest();
     this._clearEditPreviewStart();
     this._resetEditViewZone();
+    this.routeParams = {};
     this.state.setPoints(rawPoints);
     this.state.clearSelection();
     this._syncActionControls();
@@ -6796,7 +6806,7 @@ class MapNavigatorApp {
    * {@link Importer} parsed a path import.
    * Edit uses the points as its route; Assert draws them read-only as a reference.
    * @param {object[]} points
-   * @param {{zipEnabled?:boolean}} [options]
+   * @param {{zipEnabled?:boolean, routeParams?:Object}} [options]
    * @returns {{text?:string, color?:string}|void} a status lead-in replacing the importer's default
    */
   _importLoadPoints(points, options = {}) {
@@ -6808,6 +6818,7 @@ class MapNavigatorApp {
       this._syncCopyButtonLabels();
     }
     this._resetEditViewZone();
+    this.routeParams = options.routeParams || {};
     this.state.setPoints(points);
     this.state.clearSelection();
     this._resetPropertyControls();

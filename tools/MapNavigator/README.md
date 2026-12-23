@@ -149,7 +149,7 @@ MapNavigator 是用于 C++ MapNavigator 模块使用的地图路径录制与编�
 ]
 ```
 
-启用滑索规划时，按钮改为 `复制完整参数`，复制结果为可直接放入 `MapNavigateAction.custom_action_param` 的 `{ "path": [...], "zip": true }`。
+启用滑索规划时，按钮改为 `复制完整参数`，复制结果为可直接放入 `MapNavigateAction.custom_action_param` 的 `{ "path": [...], "zip": true }`。导入的路线写有 `jump`、`heading_source` 等路线级参数时，预览、实机试跑与复制完整参数都会带上；实机试跑的朝向以 `试跑朝向` 为准。
 
 - `ZONE` 是可选的无坐标声明节点，用于给后续点提供区域校验信息。
 - 普通坐标点继续使用 `[x, y]` / `[x, y, "ACTION"]`。

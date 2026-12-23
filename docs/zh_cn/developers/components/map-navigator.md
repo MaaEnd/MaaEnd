@@ -257,7 +257,7 @@ uv run map-navigator --port 9000 --no-browser
 
 导出内容已是 MapNavigator 可直接使用的 canonical 格式，建议在页面中完成全部修改后再复制。
 
-启用滑索规划后，按钮改为 `复制完整参数`，复制结果为 `{ "path": [...], "zip": true }`，可直接作为 `MapNavigateAction.custom_action_param`。运行时生成的接近点、下索点、步行点和上索用的 `INTERACT` 点只用于预览，不会混入作者配置。
+启用滑索规划后，按钮改为 `复制完整参数`，复制结果为 `{ "path": [...], "zip": true }`，可直接作为 `MapNavigateAction.custom_action_param`。导入的路线写有 `jump`、`heading_source` 等路线级参数时，预览、实机试跑与复制完整参数都会带上；实机试跑的朝向以页面的 `试跑朝向` 为准。运行时生成的接近点、下索点、步行点和上索用的 `INTERACT` 点只用于预览，不会混入作者配置。
 
 ### 导入项目节点
 
