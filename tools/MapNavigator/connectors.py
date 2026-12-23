@@ -15,7 +15,6 @@ from connection_models import (
     Win32ConnectionConfig,
 )
 from runtime import (
-    AGENT_DIR,
     MAAFW_BIN_DIR,
     RESOURCE_ADB_DIR,
     RESOURCE_LINUX_DIR,
@@ -342,16 +341,7 @@ def instantiate_adb_controller(
             "screencap_methods": screencap_methods,
             "input_methods": input_methods,
             "config": extra_config,
-            "agent_path": str(AGENT_DIR),
             "callback": None,
-        },
-        {
-            "adb_path": adb_path,
-            "address": address,
-            "screencap_methods": screencap_methods,
-            "input_methods": input_methods,
-            "config": extra_config,
-            "agent_path": str(AGENT_DIR),
         },
         {
             "adb_path": adb_path,
@@ -367,18 +357,10 @@ def instantiate_adb_controller(
         except TypeError:
             continue
 
-    positional_attempts = [
-        (adb_path, address, screencap_methods, input_methods, extra_config, str(AGENT_DIR), None),
-        (adb_path, address, screencap_methods, input_methods, extra_config, str(AGENT_DIR)),
-        (adb_path, address, screencap_methods, input_methods, extra_config),
-    ]
-    for args in positional_attempts:
-        try:
-            return adb_controller_type(*args)
-        except TypeError:
-            continue
-
-    raise RuntimeError("无法根据当前 maafw Python API 签名构造 AdbController，请检查 maafw 版本。")
+    try:
+        return adb_controller_type(adb_path, address, screencap_methods, input_methods, extra_config)
+    except TypeError as exc:
+        raise RuntimeError("无法根据当前 maafw Python API 签名构造 AdbController，请检查 maafw 版本。") from exc
 
 
 def build_adb_kwargs_from_signature(
@@ -395,7 +377,6 @@ def build_adb_kwargs_from_signature(
         "screencap_methods": screencap_methods,
         "input_methods": input_methods,
         "config": extra_config,
-        "agent_path": str(AGENT_DIR),
         "callback": None,
     }
 
