@@ -1289,6 +1289,12 @@ bool append_navmesh_leg(
     return handle_unreachable_leg(ctx, state, out_path, leg, waypoint, authored_index);
 }
 
+void copy_declared_layer(Waypoint* generated_goal, const Waypoint& authored)
+{
+    generated_goal->declared_layer = authored.declared_layer;
+    generated_goal->declared_on_tier = authored.declared_on_tier;
+}
+
 bool append_authored_waypoint(
     ExpansionContext* ctx,
     LegState* state,
@@ -1297,7 +1303,14 @@ bool append_authored_waypoint(
     size_t authored_index)
 {
     if (is_navmesh_waypoint(waypoint)) {
-        return append_navmesh_leg(ctx, state, out_path, waypoint, authored_index);
+        const size_t output_begin = out_path->size();
+        if (!append_navmesh_leg(ctx, state, out_path, waypoint, authored_index)) {
+            return false;
+        }
+        if (out_path->size() > output_begin) {
+            copy_declared_layer(&out_path->back(), waypoint);
+        }
+        return true;
     }
     const auto projected_waypoint = project_authored_target(*ctx, waypoint);
     if (!projected_waypoint) {
@@ -1464,6 +1477,7 @@ std::optional<double>
 
     out_path->resize(output_begin);
     out_path->insert(out_path->end(), std::make_move_iterator(shortcut.begin()), std::make_move_iterator(shortcut.end()));
+    copy_declared_layer(&out_path->back(), path[*target_index]);
     // 滑索失败后要从段首重新展开整段
     stamp_authored_group(out_path, output_begin, begin);
     *state = shortcut_state;
@@ -1601,7 +1615,7 @@ void PreloadNavmeshWaypoints(const NaviParam& param)
     if (!navmesh_zone) {
         return;
     }
-    PreloadNavmesh(ResolveNavmeshFilePath(param.navmesh_file), *navmesh_zone);
+    PreloadNavmesh(NavmeshPackPath(param.navmesh_dir, *navmesh_zone), *navmesh_zone);
 }
 
 bool ExpandNavmeshWaypoints(
@@ -1654,7 +1668,7 @@ bool ExpandNavmeshWaypoints(
         return false;
     }
 
-    const std::filesystem::path navmesh_path = ResolveNavmeshFilePath(param.navmesh_file);
+    const std::filesystem::path navmesh_path = NavmeshPackPath(param.navmesh_dir, state.navmesh_zone);
     const auto expand_started_at = std::chrono::steady_clock::now();
     const auto mesh = LoadCachedNavmesh(navmesh_path, state.navmesh_zone);
     const int64_t navmesh_load_ms = ElapsedMs(expand_started_at);
@@ -1736,7 +1750,7 @@ std::optional<navmesh::BaseNavRouteResult> PlanNavmeshRoute(
         return std::nullopt;
     }
 
-    const std::filesystem::path navmesh_path = ResolveNavmeshFilePath(param.navmesh_file);
+    const std::filesystem::path navmesh_path = NavmeshPackPath(param.navmesh_dir, navmesh_zone);
     const auto load_started_at = std::chrono::steady_clock::now();
     const auto mesh = LoadCachedNavmesh(navmesh_path, navmesh_zone);
     const int64_t navmesh_load_ms = ElapsedMs(load_started_at);

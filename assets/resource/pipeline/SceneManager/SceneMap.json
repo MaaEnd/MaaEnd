@@ -389,6 +389,23 @@
         "connected": true,
         "count": 150
     },
+    "__ScenePrivateMapZoomIn": {
+        "desc": "在地图界面，放大地图",
+        "recognition": "And",
+        "all_of": [
+            "__ScenePrivateMapZoomInWhite"
+        ],
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 400,
+            "target": [
+                -100,
+                0,
+                100,
+                100
+            ]
+        }
+    },
     "__ScenePrivateMapZoomOut": {
         "desc": "在地图界面，缩小地图",
         "recognition": "And",

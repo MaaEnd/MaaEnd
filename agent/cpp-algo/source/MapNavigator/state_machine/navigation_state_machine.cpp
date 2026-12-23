@@ -20,6 +20,7 @@
 #include "../sensing/sensitivity_observer.h"
 #include "../sensing/task_stop.h"
 #include "bootstrap.h"
+#include "fall_rejoin_recovery.h"
 #include "internal.h"
 #include "localization.h"
 #include "move_jump.h"
@@ -145,6 +146,7 @@ TickStep run_navigate_steps(Navigator* nav, NavigateTick* tick)
     if (step != TickStep::Next) {
         return step;
     }
+    WatchRouteLayer(nav);
     step = RunDwellWatchdog(nav);
     if (step != TickStep::Next) {
         return step;

@@ -168,6 +168,7 @@ constexpr int32_t kNearTargetRecoveryBudgetMs = 12000;
 constexpr int32_t kRecoveryJumpAttemptsBeforeDetour = 2;
 constexpr double kDynamicRecoveryResetDistance = 2.0;
 constexpr int32_t kRecoveryDetourAttemptsBeforeUnstick = 3;
+constexpr int32_t kFallRejoinMaxAttempts = 2;
 // 卡住处前方放的禁行圆, 同处再卡半径加一档, 角色和目标锚点须在圆外留出间距
 constexpr double kVirtualNoGoRadius = 2.0;
 constexpr double kVirtualNoGoRadiusStep = 1.5;
@@ -356,8 +357,8 @@ constexpr int32_t kSevereDivergenceStallMs = 800;
 constexpr int32_t kPostTurnForwardCommitMs = 500;
 constexpr double kPostTurnForwardCommitMinDegrees = 15.0;
 
-constexpr const char* kDefaultNavmeshRelativePath = "assets/resource/model/map/navmesh/base.nav";
-constexpr const char* kDefaultCompressedNavmeshRelativePath = "assets/resource/model/map/navmesh/base.nav.gz";
+constexpr const char* kNavmeshDirRelativePath = "resource/model/map/navmesh";
+constexpr const char* kDevNavmeshDirRelativePath = "assets/resource/model/map/navmesh";
 constexpr const char* kNoGoTableRelativePath = "data/MapNavigator/nogo_zones.json";
 
 // 识别节点同时是 ROI 来源和路线文字的注入点

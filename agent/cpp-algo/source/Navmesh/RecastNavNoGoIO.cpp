@@ -84,6 +84,10 @@ bool LoadNoGoTable(NoGoTable* table, const std::filesystem::path& path, const Ba
         return false;
     }
     for (const auto& [name, list] : file.zones) {
+        // 禁区表各区域共用一份, 只收当前区域包里的区
+        if (FindBaseNavZoneByName(pack, name) == nullptr) {
+            continue;
+        }
         std::vector<NoGoPoly> out;
         for (const PolyJson& src : list) {
             NoGoPoly p;

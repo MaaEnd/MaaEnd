@@ -731,7 +731,7 @@ func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 		}
 
 		hasEnemyTarget := false
-		if params.EnableLockTarget && screenAnalyzer.GetEnemyLocked() {
+		if params.EnableLockTarget && screenAnalyzer.hasLabelInDuration(LabelEnemyLocked, 3*time.Second) {
 			hasEnemyTarget = true
 		} else if !params.EnableLockTarget {
 			hasEnemyTarget = true

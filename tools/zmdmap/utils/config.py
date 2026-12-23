@@ -62,7 +62,7 @@ MODEL_SUBPATH = ("assets", "resource", "model")
 NAVMESH_SUBPATH = ("map", "navmesh")
 MODEL_SUBMODULE_PATH = REPO_ROOT.joinpath(*MODEL_SUBPATH)
 NAVMESH_DIR = MODEL_SUBMODULE_PATH.joinpath(*NAVMESH_SUBPATH)
-NAVMESH_FILES = ("base.nav.gz", "base.nav")
+NAVMESH_FILES = ("map01.mesh.nav.gz", "map02.mesh.nav.gz", "dungeon.mesh.nav.gz")
 
 # ── 语言 key 映射 ──────────────────────────────────────────────────────────
 

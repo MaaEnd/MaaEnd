@@ -12,6 +12,7 @@
 #include "../../Navmesh/NavmeshTypes.h"
 #include "../navi_domain_types.h"
 #include "../navi_time.h"
+#include "../planning/fall_rejoin.h"
 #include "../sensing/prompt_scan_profile.h"
 #include "../zipline/zipline_ride_machine.h"
 
@@ -49,6 +50,7 @@ struct FlowState
     int32_t futile_forward_reasserts = 0;
     NaviPosition last_steer_position {};
     bool has_last_steer_position = false;
+    bool standing_after_dig = false;
     // 相邻两个转向拍之间的间隔
     std::vector<int64_t> steer_periods_ms;
     std::chrono::steady_clock::time_point last_steer_tick_at {};
@@ -59,6 +61,8 @@ struct FlowState
 };
 
 void ResetStallCounters(FlowState* flow);
+
+void BeginStandAfterDig(FlowState* flow);
 
 // pad 的 x/y 是板心, zone_id 是起跳所在区
 struct JumpPadState
@@ -124,9 +128,13 @@ struct RopeRideState
     std::chrono::steady_clock::time_point started {};
     int64_t ride_ms = 0;
     int stable_reads = 0;
+    // 换层交互的落脚区名, 坐规划出的升降索时为空
+    std::string landing_layer;
 };
 
 void BeginRopeRide(RopeRideState* rope, int64_t ride_ms, TimePoint started);
+
+void BeginCarrierRide(RopeRideState* rope, std::string landing_layer, TimePoint started);
 
 enum class BoatStage
 {
@@ -383,7 +391,7 @@ void FollowMountTower(ZiplineApproachState* approach, const ZiplineNodeRef& moun
 
 void CountZiplineApproachReplan(ZiplineApproachState* approach);
 
-// 提示点到点认空过一次、或路上已采到过东西, 身份都记 canonical 下标
+// 提示点到点认空过一次、或路上已采到过东西, 身份都取 CurrentPromptNode
 struct PromptApproachState
 {
     std::optional<size_t> prompt_missed_node;
@@ -395,6 +403,7 @@ struct PromptApproachState
 bool PromptMissedAt(const PromptApproachState& approach, const std::optional<size_t>& node);
 bool CollectedAt(const PromptApproachState& approach, const std::optional<size_t>& node);
 void NoteCollectedAt(PromptApproachState* approach, size_t node);
+void ForgetPromptMiss(PromptApproachState* approach);
 
 struct PromptRepeatState
 {
@@ -444,6 +453,9 @@ struct NavigationRuntimeState
     ZiplineRide zipline_ride;
     // 整趟导航有效, 只由 BeginNavigation 清
     std::vector<VirtualNoGoDisc> virtual_no_go;
+    LayerWatch layer_watch;
+    // 整趟导航有效, 只由 BeginNavigation 清
+    int fall_rejoins = 0;
     // 上次真正推进路点以来的全局重定位次数, 只由 ResetOnWaypointAdvance 和 BeginNavigation 清
     int global_reacquire_streak = 0;
     bool dynamic_replan_requested = false;

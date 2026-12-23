@@ -150,6 +150,12 @@ struct Waypoint
     std::optional<double> zone_floor_y;
     // x/y 所在的 tier 坐标系, 执行前投影到基础像素坐标, 空表示 x/y 已是基础坐标
     std::string target_tier;
+    // 作者写的区名, 未压成底图区名
+    std::string declared_layer;
+    // declared_layer 是高层, 只写底图区名时为 false
+    bool declared_on_tier = false;
+    // 仅掉层重走的换层交互点: 按下后小地图应认出的区名
+    std::string carrier_landing_layer;
     // 仅 NAVMESH: 本点所在重叠层的高度, 钉住进出两段的层, 未设则不限层
     std::optional<double> target_deck_y;
     // 仅 navmesh 规划点: 规划线在此点所在面的高度

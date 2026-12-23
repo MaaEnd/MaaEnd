@@ -454,7 +454,7 @@ def download(
 @click.option(
     "--nav",
     default=None,
-    help="投影用的 nav 数据（本地路径或 URL；缺省用子模块里的 map/navmesh/base.nav.gz）",
+    help="投影用的 nav 数据目录（本地目录或远端目录 URL；缺省用子模块里的 map/navmesh/）",
 )
 @click.option(
     "--force",

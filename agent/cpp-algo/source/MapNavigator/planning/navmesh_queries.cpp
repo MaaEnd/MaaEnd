@@ -70,6 +70,15 @@ std::optional<bool> point_on_mesh(const ZoneNavmesh& zone, const navmesh::WorldP
     return navmesh::PointOnMesh(zone.mesh->planner, zone.mesh->pack, proj->geometry_zone->zone_id, { .x = proj->x, .y = proj->y });
 }
 
+std::string base_zone_of(const NaviParam& param, const std::string& zone_id)
+{
+    if (zone_id.empty()) {
+        return zone_id;
+    }
+    const ZoneNavmesh zone = LoadZoneNavmesh(param, zone_id);
+    return zone.mesh ? BaseZoneName(zone.mesh->pack, zone_id) : zone_id;
+}
+
 } // namespace
 
 std::string BaseZoneName(const navmesh::BaseNavPack& pack, const std::string& zone_id)
@@ -91,6 +100,7 @@ std::string BaseZoneName(const navmesh::BaseNavPack& pack, const std::string& zo
 void NormalizeLivePositionToBase(NaviPosition* pos, const NaviParam& param)
 {
     pos->zone_floor_y.reset();
+    pos->layer = pos->zone_id;
     if (pos->zone_id.empty()) {
         return;
     }
@@ -136,6 +146,8 @@ std::vector<std::string> ZonesOnSameMap(const NaviParam& param, const std::strin
 void FlattenWaypointZones(std::vector<Waypoint>* path, const NaviParam& param)
 {
     for (Waypoint& waypoint : *path) {
+        waypoint.declared_layer = waypoint.target_tier.empty() ? waypoint.zone_id : waypoint.target_tier;
+        waypoint.declared_on_tier = waypoint.declared_layer != base_zone_of(param, waypoint.declared_layer);
         if (waypoint.zone_id.empty()) {
             continue;
         }
@@ -207,7 +219,7 @@ std::vector<std::optional<navmesh::OccluderHit>>
     if (navmesh_zone.empty()) {
         return blocks;
     }
-    const std::filesystem::path occluder_path = navmesh::OccluderSidecarPath(ResolveNavmeshFilePath(param.navmesh_file));
+    const std::filesystem::path occluder_path = navmesh::OccluderSidecarPath(NavmeshPackPath(param.navmesh_dir, navmesh_zone));
     const auto scene = navmesh::LoadOccluderScene(occluder_path, navmesh_zone);
     if (!scene) {
         LogWarn << "No occluder scene, every air line passes." << VAR(occluder_path) << VAR(navmesh_zone) << VAR(lines.size());
@@ -233,7 +245,8 @@ std::vector<double>
     if (navmesh_zone.empty()) {
         return heights;
     }
-    const auto scene = navmesh::LoadOccluderScene(navmesh::OccluderSidecarPath(ResolveNavmeshFilePath(param.navmesh_file)), navmesh_zone);
+    const auto scene =
+        navmesh::LoadOccluderScene(navmesh::OccluderSidecarPath(NavmeshPackPath(param.navmesh_dir, navmesh_zone)), navmesh_zone);
     if (!scene) {
         return heights;
     }

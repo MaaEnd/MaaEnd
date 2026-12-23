@@ -82,7 +82,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from local_server import NoStoreMiddleware, preferred_port, serve_local  # noqa: E402
 from model import normalize_zone_id, resolve_zone_image  # noqa: E402
-from navmesh_backend import NOGO_JSON, NavmeshBackend, default_pack_path  # noqa: E402
+from navmesh_backend import NAVMESH_DIR, NOGO_JSON, NavmeshBackend  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 from recording_service import parse_live_position  # noqa: E402
 from runtime import (  # noqa: E402
@@ -116,7 +116,7 @@ def _log(message: str) -> None:
     print(f"{_LOG_PREFIX} {message}", file=sys.stderr, flush=True)
 
 
-navmesh_backend = NavmeshBackend(default_pack_path())
+navmesh_backend = NavmeshBackend(NAVMESH_DIR)
 # 禁区表的写与删串行: 两次保存共用同一个临时文件名, 不串行会互相替换半成品。
 _nogo_write_lock = threading.Lock()
 
@@ -1336,7 +1336,7 @@ def do_locate_once(runtime: Any, session_config: Any) -> dict[str, Any]:
         session.open(
             build_recording_connector(runtime, session_config),
             agent_name="MapLocatorOnceAgent",
-            resource_dirs=[RESOURCE_DIR] if session_config.kind == "linux" else None,
+            resource_dirs=[RESOURCE_DIR] if session_config.kind != "win32" else None,
             pipeline_override={
                 "MapLocateNode": {"recognition": "Custom", "custom_recognition": "MapLocateRecognition"}
             },

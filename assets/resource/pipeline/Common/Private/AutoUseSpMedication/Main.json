@@ -70,20 +70,8 @@
             0,
             0
         ],
-        "post_delay": 0,
-        "next": [
-            "__AutoUseSpMedicationSelectEmergencySanityBoosterAgainSuccess"
-        ]
-    },
-    "__AutoUseSpMedicationSelectEmergencySanityBoosterAgainSuccess": {
-        "desc": "选择第二支应急理智加强剂成功",
-        "recognition": "And",
-        "all_of": [
-            "__AutoUseSpMedicationSanityNotEnough"
-        ],
-        "inverse": true,
-        "pre_delay": 200,
-        "post_delay": 0,
+        // 等待选药界面更新。只剩一支药时理智可能仍不足，直接确认已选药剂。
+        "post_delay": 200,
         "next": [
             "__AutoUseSpMedicationUseEmergencySpBooster"
         ]

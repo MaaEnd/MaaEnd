@@ -122,7 +122,6 @@ struct RecastNavEngine
     std::mutex mutex;
     std::unordered_map<std::string, std::shared_ptr<RecastZoneEntry>> zones;
     uint64_t zone_clock = 0;
-    GridPack grid;
     std::shared_ptr<const FieldsPack> fields = std::make_shared<const FieldsPack>();
     NoGoTable nogo;
     // 每根升降索从绳底走到绳顶的路程 px, 键是 区号 << 32 | 底端 uid, 走不到记无穷
@@ -134,7 +133,7 @@ struct RecastNavEngine
     WindowCellGate cells;
 };
 
-// 场数据包按名从主包同目录读取 (base.nav.gz → base.fields.nav.gz), 读不到就无法规划
+// 同目录读同区域的寻路与机关文件 (map01.mesh.nav.gz → map01.grid.nav.gz、map01.mech.nav.gz), 读不到就无法规划
 void LoadRecastNavEngine(RecastNavEngine* engine, const BaseNavPack& pack, const std::filesystem::path& nogo_table);
 
 struct RecastPlanRequest

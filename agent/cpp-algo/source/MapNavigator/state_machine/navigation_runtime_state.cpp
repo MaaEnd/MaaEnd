@@ -6,6 +6,8 @@
 #include <cstdint>
 #include <limits>
 #include <optional>
+#include <string>
+#include <utility>
 
 #include "../navi_config.h"
 #include "../navi_time.h"
@@ -40,6 +42,12 @@ void ResetStallCounters(FlowState* flow)
 {
     flow->motionless_hold_ticks = 0;
     flow->futile_forward_reasserts = 0;
+}
+
+void BeginStandAfterDig(FlowState* flow)
+{
+    flow->standing_after_dig = true;
+    flow->has_last_steer_position = false;
 }
 
 void BeginTransferWait(TransferWaitState* transfer, const NaviPosition& anchor, TimePoint started)
@@ -85,6 +93,11 @@ void EndPortalTransit(PortalTransitState* portal)
 void BeginRopeRide(RopeRideState* rope, int64_t ride_ms, TimePoint started)
 {
     *rope = { .started = started, .ride_ms = ride_ms };
+}
+
+void BeginCarrierRide(RopeRideState* rope, std::string landing_layer, TimePoint started)
+{
+    *rope = { .started = started, .landing_layer = std::move(landing_layer) };
 }
 
 void RestartDynamicRecovery(DynamicRecoveryState* recovery, const NaviPosition& position, size_t anchor, TimePoint now)
@@ -224,6 +237,11 @@ void NoteCollectedAt(PromptApproachState* approach, size_t node)
     approach->collected_nodes.push_back(node);
 }
 
+void ForgetPromptMiss(PromptApproachState* approach)
+{
+    approach->prompt_missed_node.reset();
+}
+
 void BeginZiplineRecovery(ZiplineRecoveryState* recovery, TimePoint now)
 {
     recovery->started_at = now;
@@ -306,6 +324,8 @@ void BeginNavigation(NavigationRuntimeState* runtime, TimePoint now)
     runtime->trigger = {};
     ResetZiplineNavigation(&runtime->zipline_ride);
     runtime->virtual_no_go.clear();
+    runtime->layer_watch = {};
+    runtime->fall_rejoins = 0;
     runtime->progress_identity = {};
     ResetGlobalReacquireStreak(runtime);
     ClearDynamicReplanRequest(runtime);

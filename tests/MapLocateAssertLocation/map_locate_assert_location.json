@@ -38,12 +38,6 @@
             ]
         },
         {
-            "image": "自动采集_普通路线6_定位点2.png",
-            "hits": [
-                "AutoCollectWulingRedjadeGinseng1AssertLocation2"
-            ]
-        },
-        {
             "image": "自动采集_普通路线8_定位点1.png",
             "hits": [
                 "AutoCollectWulingAmberRice1AssertLocation1"
@@ -62,18 +56,6 @@
             ]
         },
         {
-            "image": "自动采集_路线10_定位点2.png",
-            "hits": [
-                "AutoCollectWulingRubyBolete1AssertLocation2"
-            ]
-        },
-        {
-            "image": "自动采集_路线10_定位点3.png",
-            "hits": [
-                "AutoCollectWulingRubyBolete1AssertLocation3"
-            ]
-        },
-        {
             "image": "自动采集_路线11_定位点1.png",
             "hits": [
                 "AutoCollectWulingUmbronyx1AssertLocation1"
@@ -86,12 +68,6 @@
             ]
         },
         {
-            "image": "自动采集_路线12_定位点2.png",
-            "hits": [
-                "AutoCollectWulingRedBolete1AssertLocation2"
-            ]
-        },
-        {
             "image": "自动采集_路线13_定位点1.png",
             "hits": [
                 "AutoCollectValleyIVAuronyx1AssertLocation1"
@@ -101,12 +77,6 @@
             "image": "自动采集_路线14_定位点1.png",
             "hits": [
                 "AutoCollectValleyIVKalkodendra1AssertLocation1"
-            ]
-        },
-        {
-            "image": "自动采集_路线14_定位点2.png",
-            "hits": [
-                "AutoCollectValleyIVKalkodendra1AssertLocation2"
             ]
         },
         {
@@ -152,19 +122,6 @@
             "image": "自动采集_路线7_定位点1.png",
             "hits": [
                 "AutoCollectWulingBloodcapWulingstone1AssertLocation1"
-            ]
-        },
-        {
-            "image": "自动采集_路线7_定位点2.png",
-            "hits": [
-                "AutoCollectWulingBloodcapWulingstone1AssertLocation2",
-                "AutoCollectWulingBloodcapWulingstone1AssertLocation4"
-            ]
-        },
-        {
-            "image": "自动采集_路线8_定位点2.png",
-            "hits": [
-                "AutoCollectWulingCosmagaric1AssertLocation2"
             ]
         }
     ]

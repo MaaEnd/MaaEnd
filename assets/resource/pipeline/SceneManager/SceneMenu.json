@@ -2620,7 +2620,7 @@
                 "roi": [
                     0,
                     0,
-                    200,
+                    280,
                     60
                 ],
                 "expected": [
@@ -2674,7 +2674,7 @@
                 "roi": [
                     0,
                     0,
-                    200,
+                    280,
                     60
                 ],
                 "expected": [
@@ -3379,7 +3379,10 @@
         },
         "pre_delay": 200,
         "action": {
-            "type": "Click"
+            "type": "Custom",
+            "param": {
+                "custom_action": "SceneManagerMenuListClickItemAction"
+            }
         },
         "post_delay": 0,
         "rate_limit": 100,
@@ -3482,7 +3485,10 @@
         },
         "pre_delay": 200,
         "action": {
-            "type": "Click"
+            "type": "Custom",
+            "param": {
+                "custom_action": "SceneManagerMenuListClickItemAction"
+            }
         },
         "post_delay": 0,
         "rate_limit": 100,

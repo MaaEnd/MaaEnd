@@ -59,6 +59,8 @@ struct Navigator
     int32_t move_jump_failures = 0;
     // 走过换路、恢复、丢定位或落水的导航不记到达面
     bool recovered = false;
+    // 上一段导航收尾时按下的换层交互点
+    std::optional<Waypoint> previous_leg_carrier {};
 
     AsyncPromptAction collect_prompt {};
     AsyncPromptAction interact_prompt {};

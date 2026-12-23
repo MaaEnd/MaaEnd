@@ -16,7 +16,7 @@ struct NaviParam
     // 本次导航全程固定, 滑索途中也不变
     HeadingSource heading_source = HeadingSource::Character;
     std::vector<Waypoint> path;
-    std::string navmesh_file;
+    std::string navmesh_dir;
     double navmesh_snap_radius = 5.0;
     int64_t arrival_timeout = 60000;
     double sprint_threshold = 16.0;

@@ -2,7 +2,7 @@
 
 This document describes the file layout and execution flow of `CreditShopping`.  
 Purchase conditions are not a few independent switches but a whole filter chain running from `Item/` to `Flow/`; maintenance must be understood along that chain.  
-This document was updated on November 18, 2026.
+This document was updated on December 21, 2026.
 
 ## File Paths
 
@@ -78,7 +78,7 @@ Sold-out cards (dimmed card + "Sold Out") are not matched by IconRecognition, so
 
 `CreditShoppingBuyPriority{N}` is an And chain: item → affordable → discount → reserve gate. The click takes the discount node's box (`box_index: 2`) and offsets it with `target_offset: [-45, 58, 0, 0]` into the item icon area, so **the discount node's box must stay inside the item cell** — the "Any" case, which switches to an always-true color match, has to set `roi` in the same override (see [Discount Options](#discount-options)). **If a preceding layer misses, the whole chain fails**; troubleshoot in order item → affordable → discount.
 
-Controller differences are maintained separately: the ADB IconRecognition ROI lives in `assets/resource_adb/pipeline/CreditShopping/IconRecognitionRoi.json`, cloud color thresholds in `assets/resource_cloud/pipeline/CreditShopping/Item.json`. The Pipeline does not pin a ROI, so region changes belong in those resource overrides.
+ADB configures the item recognition ROI in `assets/resource_adb/pipeline/CreditShopping/IconRecognitionRoi.json`. CloudWeb and CloudADB override the color thresholds for the four `*CanAfford` nodes in `assets/resource_cloud_web/pipeline/CreditShopping/Item.json` and `assets/resource_cloud_adb/pipeline/CreditShopping/Item.json`, respectively. When adjusting thresholds, check screenshots from the affected controller for affordable, unaffordable, and sold-out items.
 
 ### Three-Tier Purchase Priority
 

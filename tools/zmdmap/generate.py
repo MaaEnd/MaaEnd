@@ -230,7 +230,7 @@ def generate_datasets(
 @click.option(
     "--nav",
     default=None,
-    help="投影用的 nav 数据（本地路径或 URL；缺省用子模块里的 map/navmesh/base.nav.gz）",
+    help="投影用的 nav 数据目录（本地目录或远端目录 URL；缺省用子模块里的 map/navmesh/）",
 )
 @click.option("--dry-run", is_flag=True, help="只报告会做什么，不合并、不生成、不入库")
 @click.option("--force", is_flag=True, help="结果未变化也重写输出文件")

@@ -29,17 +29,18 @@ namespace
 struct BaseNavZoneAlias
 {
     std::string_view zone_id;
+    std::string_view region;
     std::array<std::string_view, 2> prefixes;
 };
 
 constexpr std::array<BaseNavZoneAlias, 7> kBaseNavZoneAliases { {
-    { "map01base", { "map01", "ValleyIV" } },
-    { "map02base", { "map02", "Wuling" } },
-    { "base01", { "base01", "OMVBase" } },
-    { "dung01", { "dung01", "Dung" } },
-    { "indie_dg005", { "indie_dg005", "IndieDg005" } },
-    { "indie_dg007", { "indie_dg007", "IndieDg007" } },
-    { "indie_dg016", { "indie_dg016", "IndieDg016" } },
+    { "map01base", "map01", { "map01", "ValleyIV" } },
+    { "map02base", "map02", { "map02", "Wuling" } },
+    { "base01", "dungeon", { "base01", "OMVBase" } },
+    { "dung01", "dungeon", { "dung01", "Dung" } },
+    { "indie_dg005", "dungeon", { "indie_dg005", "IndieDg005" } },
+    { "indie_dg007", "dungeon", { "indie_dg007", "IndieDg007" } },
+    { "indie_dg016", "dungeon", { "indie_dg016", "IndieDg016" } },
 } };
 
 bool starts_with(std::string_view text, std::string_view prefix)
@@ -213,15 +214,11 @@ NavmeshFuture
     return future;
 }
 
-} // namespace
-
-std::filesystem::path ResolveNavmeshFilePath(const std::string& configured_path)
+std::filesystem::path resolve_navmesh_dir(const std::string& configured_dir)
 {
     std::error_code ec;
-    const std::filesystem::path navmesh_dir = common::InstallPath("resource/model/map/navmesh");
-
-    if (!configured_path.empty()) {
-        const std::filesystem::path configured = MAA_NS::path(configured_path);
+    if (!configured_dir.empty()) {
+        const std::filesystem::path configured = MAA_NS::path(configured_dir);
         if (configured.is_absolute()) {
             return configured;
         }
@@ -236,20 +233,43 @@ std::filesystem::path ResolveNavmeshFilePath(const std::string& configured_path)
         return anchored;
     }
 
-    for (const char* file_name : { "base.nav.gz", "base.nav" }) {
-        const std::filesystem::path candidate = navmesh_dir / file_name;
-        if (std::filesystem::exists(candidate, ec) && !ec) {
-            return candidate;
+    const std::filesystem::path installed = common::InstallPath(kNavmeshDirRelativePath);
+    if (std::filesystem::exists(installed, ec) && !ec) {
+        return installed;
+    }
+    if (auto found = find_existing_from_parents(kDevNavmeshDirRelativePath); found.has_value()) {
+        return *found;
+    }
+    return installed;
+}
+
+std::filesystem::path region_mesh_pack(const std::filesystem::path& dir, std::string_view region)
+{
+    return dir / MAA_NS::path(std::string(region) + std::string(navmesh::kMeshPackSuffix));
+}
+
+} // namespace
+
+std::filesystem::path NavmeshPackPath(const std::string& configured_dir, std::string_view navmesh_zone)
+{
+    const auto alias = std::find_if(kBaseNavZoneAliases.begin(), kBaseNavZoneAliases.end(), [navmesh_zone](const BaseNavZoneAlias& a) {
+        return a.zone_id == navmesh_zone;
+    });
+    const std::string_view region = alias == kBaseNavZoneAliases.end() ? std::string_view {} : alias->region;
+    return region_mesh_pack(resolve_navmesh_dir(configured_dir), region);
+}
+
+std::vector<std::filesystem::path> AllNavmeshPackPaths(const std::string& configured_dir)
+{
+    const std::filesystem::path dir = resolve_navmesh_dir(configured_dir);
+    std::vector<std::filesystem::path> paths;
+    for (const BaseNavZoneAlias& alias : kBaseNavZoneAliases) {
+        std::filesystem::path path = region_mesh_pack(dir, alias.region);
+        if (std::find(paths.begin(), paths.end(), path) == paths.end()) {
+            paths.push_back(std::move(path));
         }
     }
-
-    for (const char* relative_path : { kDefaultCompressedNavmeshRelativePath, kDefaultNavmeshRelativePath }) {
-        if (auto found = find_existing_from_parents(relative_path); found.has_value()) {
-            return *found;
-        }
-    }
-
-    return navmesh_dir / "base.nav.gz";
+    return paths;
 }
 
 std::filesystem::path NoGoTablePath()
@@ -303,7 +323,7 @@ ZoneNavmesh LoadZoneNavmesh(const NaviParam& param, const std::string& locator_z
 {
     ZoneNavmesh zone { .navmesh_zone = InferBaseNavZone(locator_zone, param.map_name) };
     if (!zone.navmesh_zone.empty()) {
-        zone.mesh = LoadCachedNavmesh(ResolveNavmeshFilePath(param.navmesh_file), zone.navmesh_zone);
+        zone.mesh = LoadCachedNavmesh(NavmeshPackPath(param.navmesh_dir, zone.navmesh_zone), zone.navmesh_zone);
     }
     return zone;
 }
