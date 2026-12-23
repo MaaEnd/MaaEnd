@@ -2,6 +2,7 @@
     // 指定装备（GearAssemblySpecifyGear 开关）用到的节点
     // 装备卡片上只有等级没有名字，名字只在中间详情里显示，所以逐个点开、用详情里的名字核对
     // 流程：类别页 → 核对当前选中的 → 逐行逐列点开核对 → 本页点完翻页 → 翻到底还没找到按失败结束
+    // 鼠标停着的卡片底色会变亮、还会弹出名字浮窗，按颜色认不出来，所以找行之前鼠标都要先离开列表
     "GearAssemblySpecifiedMatched": {
         "desc": "详情里的装备名就是指定装备",
         "recognition": "OCR",
@@ -71,9 +72,7 @@
         "next": [
             "GearAssemblySpecifiedMatched",
             "GearAssemblySpecifiedColumn2",
-            "[Anchor]GearAssemblySpecifiedNextRow",
-            "GearAssemblyGearListScrollEnd",
-            "GearAssemblySpecifiedSwipePage"
+            "GearAssemblySpecifiedRowDone"
         ]
     },
     "GearAssemblySpecifiedRow2": {
@@ -122,9 +121,7 @@
         "next": [
             "GearAssemblySpecifiedMatched",
             "GearAssemblySpecifiedColumn2",
-            "[Anchor]GearAssemblySpecifiedNextRow",
-            "GearAssemblyGearListScrollEnd",
-            "GearAssemblySpecifiedSwipePage"
+            "GearAssemblySpecifiedRowDone"
         ]
     },
     "GearAssemblySpecifiedRow3": {
@@ -173,9 +170,7 @@
         "next": [
             "GearAssemblySpecifiedMatched",
             "GearAssemblySpecifiedColumn2",
-            "[Anchor]GearAssemblySpecifiedNextRow",
-            "GearAssemblyGearListScrollEnd",
-            "GearAssemblySpecifiedSwipePage"
+            "GearAssemblySpecifiedRowDone"
         ]
     },
     "GearAssemblySpecifiedRow4": {
@@ -224,9 +219,7 @@
         "next": [
             "GearAssemblySpecifiedMatched",
             "GearAssemblySpecifiedColumn2",
-            "[Anchor]GearAssemblySpecifiedNextRow",
-            "GearAssemblyGearListScrollEnd",
-            "GearAssemblySpecifiedSwipePage"
+            "GearAssemblySpecifiedRowDone"
         ]
     },
     "GearAssemblySpecifiedRow5": {
@@ -275,9 +268,7 @@
         "next": [
             "GearAssemblySpecifiedMatched",
             "GearAssemblySpecifiedColumn2",
-            "[Anchor]GearAssemblySpecifiedNextRow",
-            "GearAssemblyGearListScrollEnd",
-            "GearAssemblySpecifiedSwipePage"
+            "GearAssemblySpecifiedRowDone"
         ]
     },
     "GearAssemblySpecifiedRow6": {
@@ -326,9 +317,7 @@
         "next": [
             "GearAssemblySpecifiedMatched",
             "GearAssemblySpecifiedColumn2",
-            "[Anchor]GearAssemblySpecifiedNextRow",
-            "GearAssemblyGearListScrollEnd",
-            "GearAssemblySpecifiedSwipePage"
+            "GearAssemblySpecifiedRowDone"
         ]
     },
     "GearAssemblySpecifiedColumn2": {
@@ -372,9 +361,7 @@
         "next": [
             "GearAssemblySpecifiedMatched",
             "GearAssemblySpecifiedColumn3",
-            "[Anchor]GearAssemblySpecifiedNextRow",
-            "GearAssemblyGearListScrollEnd",
-            "GearAssemblySpecifiedSwipePage"
+            "GearAssemblySpecifiedRowDone"
         ]
     },
     "GearAssemblySpecifiedColumn3": {
@@ -418,9 +405,7 @@
         "next": [
             "GearAssemblySpecifiedMatched",
             "GearAssemblySpecifiedColumn4",
-            "[Anchor]GearAssemblySpecifiedNextRow",
-            "GearAssemblyGearListScrollEnd",
-            "GearAssemblySpecifiedSwipePage"
+            "GearAssemblySpecifiedRowDone"
         ]
     },
     "GearAssemblySpecifiedColumn4": {
@@ -463,6 +448,32 @@
         "rate_limit": 0,
         "next": [
             "GearAssemblySpecifiedMatched",
+            "GearAssemblySpecifiedRowDone"
+        ]
+    },
+    "GearAssemblySpecifiedRowDone": {
+        "desc": "一行点完，鼠标移到列表左侧空白处，再找下一行",
+        "pre_delay": 0,
+        "action": "TouchMove",
+        "target": [
+            15,
+            330,
+            4,
+            4
+        ],
+        // 等卡片恢复原来的底色、名字浮窗消失
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                35,
+                100,
+                400,
+                520
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
             "[Anchor]GearAssemblySpecifiedNextRow",
             "GearAssemblyGearListScrollEnd",
             "GearAssemblySpecifiedSwipePage"
@@ -477,14 +488,14 @@
         "pre_delay": 0,
         "action": "Swipe",
         "begin": "[Anchor]GearAssemblySpecifiedRow",
-        // 停在列表顶部而不是拖出去，留一行重复，滑过头也不会漏；末段横移用来消除惯性
+        // 停在列表顶部而不是拖出去，滑过头也不会漏；末段横移到列表外，消除惯性，也让鼠标离开卡片
         "end": [
             [
                 70,
                 150
             ],
             [
-                80,
+                15,
                 150
             ]
         ],

@@ -9,7 +9,7 @@
 只切类别、点装备卡片、翻列表，不点「制作」，不消耗材料。
 """
 
-from tools.test_capture import Capture, Flow, FlowError, Nodes
+from tools.test_capture import Capture, Flow, FlowError, NodeName, Nodes
 
 flow = Flow("装备制造")
 
@@ -30,7 +30,7 @@ def 装备类别(c: Capture) -> None:
 @flow.step(enter=Nodes.GearAssemblyBasicGear, route=Nodes.SceneEnterMenuGearAssembly, stop=False)
 def 材料不足(c: Capture) -> None:
     """逐行点第一列，碰到材料不足的装备就截一张。"""
-    rows = [
+    rows: list[NodeName] = [
         Nodes.GearAssemblySpecifiedRow1,
         Nodes.GearAssemblySpecifiedRow2,
         Nodes.GearAssemblySpecifiedRow3,
@@ -47,6 +47,7 @@ def 材料不足(c: Capture) -> None:
             if c.hit(Nodes.GearAssemblyCheckNotEnough):
                 c.shot("材料不足")
                 return
+            c.run(Nodes.GearAssemblySpecifiedRowDone)
     # 材料都够时截不到这张，跳过，不影响其它界面
     print("  三个类别的第一页都没有材料不足的装备，跳过「材料不足」")
 
@@ -61,4 +62,5 @@ def 列表到底(c: Capture) -> None:
     for _ in range(15):
         c.swipe((80, 520), (80, 150))
         c.sleep(0.3)
+    c.run(Nodes.GearAssemblySpecifiedRowDone)
     c.shot("高阶套组装备_列表到底")
