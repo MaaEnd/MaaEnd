@@ -103,7 +103,8 @@ def scan_project_import_nodes(
             raw_desc = node.get("desc", "") if isinstance(node, dict) else ""
             desc = raw_desc.strip() if isinstance(raw_desc, str) else ""
             try:
-                route = _project_map_navigate_route(node)
+                param = _map_navigate_param(node)
+                route = _parse_route(param.get("path"), "")
                 assert_locations = discover_assert_locations(node)
             except (TypeError, ValueError):
                 route = None
@@ -129,7 +130,7 @@ def scan_project_import_nodes(
                             int(ActionType.NAVMESH) in get_point_actions(point) for point in route
                         ),
                         zone_ids=zone_ids,
-                        zip_enabled=node["custom_action_param"].get("zip") is not False,
+                        zip_enabled=param.get("zip") is not False,
                     )
                 )
 
@@ -173,10 +174,9 @@ def load_project_import_node(
     node = data.get(node_name)
 
     if kind == "path":
-        route = _project_map_navigate_route(node)
-        if route is None:
+        param = _map_navigate_param(node)
+        if _parse_route(param.get("path"), "") is None:
             raise ValueError("所选节点不是带有效 path 的 MapNavigateAction")
-        param = node["custom_action_param"]
         return {
             "kind": "path",
             "path": param["path"],
@@ -219,14 +219,13 @@ def _resolve_project_resource_file(
     return file_path
 
 
-def _project_map_navigate_route(node: Any) -> list[PathPoint] | None:
+def _map_navigate_param(node: Any) -> dict[str, Any]:
+    if isinstance(node, dict) and isinstance(node.get("action"), dict):
+        node = node["action"].get("param")
     if not isinstance(node, dict) or node.get("custom_action") != "MapNavigateAction":
-        return None
+        return {}
     param = node.get("custom_action_param")
-    if not isinstance(param, dict):
-        return None
-    path = param.get("path")
-    return _parse_route(path, "")
+    return param if isinstance(param, dict) else {}
 
 
 def load_points_from_json_file(file_path: str | Path, map_zones: Mapping[str, str] | None = None) -> ImportedRoute:
