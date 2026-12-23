@@ -1,4 +1,29 @@
 {
+    "__ScenePrivateAnyEnterWorld": {
+        "desc": "从任意界面回到大世界，不检查分辨率",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateCloseADBExit",
+            "__ScenePrivateMenuListLoadingEnterWorld",
+            "__ScenePrivateMenuListEnterWorld",
+            "__ScenePrivateTrialOfSwordmancyEnterWorld",
+            "__ScenePrivateAnyEnterWorldSuccess",
+            "[JumpBack]__ScenePrivateCloudWebLogin",
+            "[JumpBack]__ScenePrivateLogin",
+            "[JumpBack]SceneNoticeRewardsUpgrade",
+            "[JumpBack]SceneNoticeRewardsConfirm",
+            "[JumpBack]__ScenePrivateLoginMonthlyPassConfirm",
+            "[JumpBack]__ScenePrivateWorldSpaceExit",
+            "[JumpBack]__ScenePrivateWorldDialogLeave",
+            "[JumpBack]__ScenePrivateWorldStorySkip",
+            "[JumpBack]__ScenePrivateLoggedOutConfirm",
+            "[JumpBack]SceneWaitLoadingExit",
+            "[JumpBack]__ScenePrivateWhiteScreen1",
+            "[JumpBack]__ScenePrivateAnyExit"
+        ]
+    },
     "__ScenePrivateWorldSpaceExit": {
         "desc": "从大世界协议空间、好友飞船退出",
         "recognition": "TemplateMatch",
@@ -41,8 +66,8 @@
                 "roi": [
                     900,
                     334,
-                    350,
-                    318
+                    580,
+                    528
                 ],
                 "expected": [
                     "暂时离开",

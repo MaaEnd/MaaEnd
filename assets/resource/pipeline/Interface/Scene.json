@@ -1,28 +1,13 @@
 {
     // 只能使用本文件中定义的接口，禁止引用 SceneManager 文件夹内的 __ScenePrivate 节点
     "SceneAnyEnterWorld": {
-        "desc": "从任意界面进入谷地/武陵/帝江任意一个大世界",
+        "desc": "从任意界面进入谷地/武陵/帝江任意一个大世界；画面不是 16:9 时先改分辨率",
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "__ScenePrivateCloseADBExit",
-            "__ScenePrivateMenuListLoadingEnterWorld",
-            "__ScenePrivateMenuListEnterWorld",
-            "__ScenePrivateTrialOfSwordmancyEnterWorld",
-            "__ScenePrivateAnyEnterWorldSuccess",
-            "[JumpBack]__ScenePrivateCloudWebLogin",
-            "[JumpBack]__ScenePrivateLogin",
-            "[JumpBack]SceneNoticeRewardsUpgrade",
-            "[JumpBack]SceneNoticeRewardsConfirm",
-            "[JumpBack]__ScenePrivateLoginMonthlyPassConfirm",
-            "[JumpBack]__ScenePrivateWorldSpaceExit",
-            "[JumpBack]__ScenePrivateWorldDialogLeave",
-            "[JumpBack]__ScenePrivateWorldStorySkip",
-            "[JumpBack]__ScenePrivateLoggedOutConfirm",
-            "[JumpBack]SceneWaitLoadingExit",
-            "[JumpBack]__ScenePrivateWhiteScreen1",
-            "[JumpBack]__ScenePrivateAnyExit"
+            "__ScenePrivateResolutionMismatch",
+            "__ScenePrivateAnyEnterWorld"
         ]
     },
     "SceneEnterMapAny": {

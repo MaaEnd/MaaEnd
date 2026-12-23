@@ -22,12 +22,12 @@ const (
 	tolerance    = 0.02
 	targetWidth  = 1280
 	targetHeight = 720
+	// 该控制器分辨率不合格时不停止任务：SceneAnyEnterWorld 会进入设置改为 1280×720 窗口
+	autoSwitchControllerName = "Win32-Front"
 )
 
 // AspectRatioChecker checks if the device resolution is 16:9 before task execution
 type AspectRatioChecker struct{}
-
-type resolutionReader func() (int32, int32, error)
 
 // OnTaskerTask handles tasker task events
 func (c *AspectRatioChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventStatus, detail maa.TaskerTaskDetail) {
@@ -168,13 +168,18 @@ func (c *AspectRatioChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventSta
 		Msg("Using aspect ratio and minimum resolution check for non-ADB controller")
 
 	if !resolutionOK {
-		recheckedWidth, recheckedHeight, recheckedOK := trySwitchFullscreenToWindowedAndRecheck(controller, detail, width, height)
-		if recheckedOK {
+		if pienv.ControllerName() == autoSwitchControllerName {
+			log.Warn().
+				Int64("task_id", detail.TaskID).
+				Str("entry", detail.Entry).
+				Str("controller_name", pienv.ControllerName()).
+				Int32("width", width).
+				Int32("height", height).
+				Msg("resolution check failed, pipeline will switch it when entering world")
+			maafocus.PrintLargeContent(i18n.T("tasker.resolution_auto_switch", width, height, targetWidth, targetHeight))
 			return
 		}
-		width = recheckedWidth
-		height = recheckedHeight
-		aspectRatioOK, minResolutionOK, _, scaledW, scaledH = isNonADBResolutionOK(width, height)
+
 		actualRatio := calculateAspectRatio(int(width), int(height))
 		log.Error().
 			Int64("task_id", detail.TaskID).
@@ -195,20 +200,7 @@ func (c *AspectRatioChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventSta
 			Float64("target_ratio", targetRatio).
 			Str("mode", "aspect_ratio_min_resolution").
 			Msg("resolution check failed")
-		if !hasLocalGameSetting() {
-			c.stopWithWarning(tasker, controllerDisplay, int(width), int(height), i18n.T("tasker.aspect_ratio_warning.requirement_ratio"))
-		} else if fullScreen, _ := gamesetting.GetVideoFullScreen(); fullScreen == 1 {
-			c.stopWithWarning(tasker, controllerDisplay, int(width), int(height), i18n.T("tasker.aspect_ratio_warning.full_screen_illegal"))
-		} else {
-			registryWidth, wErr := gamesetting.GetVideoResolutionWidth()
-			registryHeight, hErr := gamesetting.GetVideoResolutionHeight()
-			if wErr == nil && hErr == nil && registryWidth > 0 && registryHeight > 0 &&
-				(int(width) != int(registryWidth) || int(height) != int(registryHeight)) {
-				c.stopWithWarning(tasker, controllerDisplay, int(width), int(height), i18n.T("tasker.aspect_ratio_warning.requirement_ratio_window_mismatch"))
-			} else {
-				c.stopWithWarning(tasker, controllerDisplay, int(width), int(height), i18n.T("tasker.aspect_ratio_warning.requirement_ratio"))
-			}
-		}
+		c.stopWithWarning(tasker, controllerDisplay, int(width), int(height), i18n.T("tasker.aspect_ratio_warning.requirement_ratio"))
 		return
 	}
 
@@ -299,117 +291,6 @@ func isNonADBResolutionOK(width, height int32) (bool, bool, bool, int, int) {
 // hasLocalGameSetting 本机是否有游戏客户端的设置可读：仅 Windows，且 CloudWeb 的游戏跑在云端。
 func hasLocalGameSetting() bool {
 	return runtime.GOOS == "windows" && !pienv.IsCloudWebController()
-}
-
-func trySwitchFullscreenToWindowedAndRecheck(controller *maa.Controller, detail maa.TaskerTaskDetail, width, height int32) (int32, int32, bool) {
-	if !hasLocalGameSetting() {
-		log.Debug().
-			Int64("task_id", detail.TaskID).
-			Str("entry", detail.Entry).
-			Str("goos", runtime.GOOS).
-			Str("controller_name", pienv.ControllerName()).
-			Msg("Skip Alt+Enter without local game setting")
-		return width, height, false
-	}
-
-	fullScreen, err := gamesetting.GetVideoFullScreen()
-	if err != nil {
-		log.Warn().
-			Err(err).
-			Int64("task_id", detail.TaskID).
-			Str("entry", detail.Entry).
-			Msg("Failed to read fullscreen setting, skip Alt+Enter")
-		return width, height, false
-	}
-	if fullScreen != 1 {
-		log.Debug().
-			Int64("task_id", detail.TaskID).
-			Str("entry", detail.Entry).
-			Uint32("video_full_screen", fullScreen).
-			Msg("Game is not fullscreen, skip Alt+Enter")
-		return width, height, false
-	}
-
-	log.Info().
-		Int64("task_id", detail.TaskID).
-		Str("entry", detail.Entry).
-		Int32("width", width).
-		Int32("height", height).
-		Msg("Game is fullscreen with invalid resolution, sending Alt+Enter to switch to windowed mode")
-
-	readResolution, err := sendAltEnterWindows(controller)
-	if err != nil {
-		log.Warn().
-			Err(err).
-			Int64("task_id", detail.TaskID).
-			Str("entry", detail.Entry).
-			Msg("Failed to send Alt+Enter, skip resolution recheck")
-		return width, height, false
-	}
-	log.Debug().
-		Int64("task_id", detail.TaskID).
-		Str("entry", detail.Entry).
-		Msg("Alt+Enter completed, waiting for fullscreen toggle to settle")
-	time.Sleep(500 * time.Millisecond)
-
-	return recheckResolutionAfterFullscreenToggle(readResolution, detail, width, height)
-}
-
-func recheckResolutionAfterFullscreenToggle(readResolution resolutionReader, detail maa.TaskerTaskDetail, oldWidth, oldHeight int32) (int32, int32, bool) {
-	width := oldWidth
-	height := oldHeight
-
-	if readResolution == nil {
-		log.Warn().
-			Int64("task_id", detail.TaskID).
-			Str("entry", detail.Entry).
-			Msg("Resolution reader is unavailable during Alt+Enter recheck")
-		return width, height, false
-	}
-
-	recheckedWidth, recheckedHeight, err := readResolution()
-	if err != nil {
-		log.Warn().
-			Err(err).
-			Int64("task_id", detail.TaskID).
-			Str("entry", detail.Entry).
-			Msg("Failed to get resolution during Alt+Enter recheck")
-		return width, height, false
-	}
-
-	width = recheckedWidth
-	height = recheckedHeight
-	aspectRatioOK, minResolutionOK, resolutionOK, scaledW, scaledH := isNonADBResolutionOK(width, height)
-	log.Debug().
-		Int64("task_id", detail.TaskID).
-		Str("entry", detail.Entry).
-		Int32("width", width).
-		Int32("height", height).
-		Int("scaled_width", scaledW).
-		Int("scaled_height", scaledH).
-		Bool("aspect_ratio_ok", aspectRatioOK).
-		Bool("min_resolution_ok", minResolutionOK).
-		Msg("Rechecked resolution after Alt+Enter")
-
-	if resolutionOK {
-		log.Info().
-			Int64("task_id", detail.TaskID).
-			Str("entry", detail.Entry).
-			Int32("width", width).
-			Int32("height", height).
-			Msg("Resolution check passed after Alt+Enter, continuing task")
-		return width, height, true
-	}
-
-	return width, height, false
-}
-
-func sendAltEnterWindows(controller *maa.Controller) (resolutionReader, error) {
-	return sendAltEnterWindowsImpl(controller)
-}
-
-var sendAltEnterWindowsImpl = func(*maa.Controller) (resolutionReader, error) {
-	return nil, fmt.Errorf("Alt+Enter is only supported on Windows")
 }
 
 // stopIfFullscreenIllegal 在 PC 全屏时校验游戏设置里的分辨率。

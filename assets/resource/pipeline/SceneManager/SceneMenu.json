@@ -1,16 +1,22 @@
 {
     "__ScenePrivateMenuListLoadingEnterWorld": {
         "desc": "从菜单总列表退出到大世界，部分电脑从菜单列表回到大世界会卡很久，菜单列表是从上往下渐显加载，因此抓一下右上方先出现的特征",
-        "recognition": "OCR",
-        "roi": [
-            830,
-            0,
-            180,
-            50
-        ],
-        "expected": [
-            "BREAKING",
-            "NEWS"
+        "recognition": "And",
+        "all_of": [
+            "Is16x9",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    830,
+                    0,
+                    180,
+                    50
+                ],
+                "expected": [
+                    "BREAKING",
+                    "NEWS"
+                ]
+            }
         ],
         "pre_delay": 0,
         "post_delay": 0,
@@ -23,6 +29,7 @@
         "desc": "从菜单总列表退出到大世界，避免电脑比较卡反复在菜单总列表和大世界之间切换",
         "recognition": "And",
         "all_of": [
+            "Is16x9", // 关闭按钮用固定坐标点击，其他比例交给 __ScenePrivateAnyExit 按 ESC 退出
             "InMenuList"
         ],
         "pre_delay": 200,

@@ -20,6 +20,7 @@ SceneManager uses MaaFramework's `[JumpBack]` mechanism to organize scene interf
 - In the `next` list of each scene interface, there are both "direct success" recognition nodes and several "fallback" nodes.
 - When the current path cannot recognize a matching node, it will `[JumpBack]` to a more basic scene interface; that interface is then responsible for entering the prerequisite scene, after which the attempt is retried.
 - The bottom level is `SceneAnyEnterWorld` (enter any overworld). It is the starting point for most scene jumps.
+- `SceneAnyEnterWorld` checks the screen ratio first: on Win32-Front, if it is not 16:9, it opens the settings, switches to a 1280×720 window, and then returns to the overworld. See `SceneManager/SceneResolution.json` for the implementation
 
 For example, the `next` of `SceneEnterMenuProtocolPass` (enter the Protocol Pass menu) is:
 

@@ -6,5 +6,21 @@
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0
+    },
+    "Is16x9": {
+        "desc": "画面是 16:9（缩放后正好 1280×720）时命中",
+        "recognition": "Custom",
+        "custom_recognition": "Is16x9",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "IsNot16x9": {
+        "desc": "画面不是 16:9（缩放后不是 1280×720）时命中",
+        "recognition": "Custom",
+        "custom_recognition": "IsNot16x9",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
     }
 }

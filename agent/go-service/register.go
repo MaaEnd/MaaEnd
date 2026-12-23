@@ -38,6 +38,7 @@ import (
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/repeataction"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/runonce"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/schedule"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/screenratio"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/sprayscan"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/subtask"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/textinput"
@@ -103,6 +104,7 @@ func registerAll() {
 	charactercontroller.Register()
 	falseaction.Register()
 	controllername.Register()
+	screenratio.Register()
 	windowocclusion.Register()
 	repeataction.Register()
 	poststop.Register()

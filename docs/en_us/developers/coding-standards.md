@@ -283,6 +283,33 @@ uv run build-and-install --cpp-algo
 
 All images and coordinates (`roi`, `target`, `box`) are based on **1280x720**. MaaFramework automatically converts based on the user's device at runtime. It is recommended to use the [development tools](./tools-and-debug.md#development-tools) for screenshots and coordinate conversion.
 
+#### Adapting to Non-16:9 Screens
+
+Win32-Front sets `display_expand: [1280, 720]`: screenshots are scaled uniformly until both sides are at least 1280×720, without cropping. When `SceneAnyEnterWorld` finds that the screen is not 16:9, it opens the settings and switches to a 1280×720 window, so **only nodes that run before the resolution is changed need adapting**: returning to the overworld, login, the menu list, and settings. All other nodes are still written for 1280×720.
+
+After scaling, UI elements keep their size and only shift. Decide which edge an element is attached to, horizontally and vertically separately:
+
+| Element position | ROI | Example |
+| --- | --- | --- |
+| Attached to left / top | No change | Trial of Swordmancy title in the top-left corner |
+| Attached to right / bottom | Negative `x` / `y` | Close button in the top-right corner `[-94, 1, 94, 78]` |
+| Centered | `[x, y, w, h]` → `[x, y, w + 230, h + 210]` | Menu gear `[140, 28, 110, 90]` → `[140, 28, 340, 300]` |
+
+The two directions can differ. "Click to continue" on the login screen is attached to the right horizontally and centered vertically, so `x` is negative and only the height is increased.
+
+A centered element shifts by half of the extra size. 230 and 210 come from the widest and tallest supported screens; recalculate them as follows if the supported range changes:
+
+- Horizontal: `(scaled width - 1280) / 2`. The widest, 3840×1600, scales to a width of 1728, a shift of 224, rounded up to 230.
+- Vertical: `(scaled height - 720) / 2`. The tallest, 1440×1280, scales to a height of 1138, a shift of 209, rounded up to 210.
+
+Points to note when making changes:
+
+- If a centered element was written with negative coordinates, convert them to positive before adding. For example, convert `[420, -100, 450, 100]` to `[420, 620, 450, 100]` first. The framework clips anything outside the screen; if the ROI extends to the bottom, the height can be `0`.
+- If the enlarged ROI would include similar-looking targets, do not simply enlarge it; add other recognition conditions or write a separate node.
+- Enlarging the ROI only fixes recognition. A hard-coded `target` will still miss; click the recognition result instead, or use `Is16x9` so that the node only hits on 16:9.
+- If you are not sure which edge an element is attached to, compare `y` between a 1440×1280 screenshot and a 720p one: unchanged means top, about 418 more means bottom, about 209 more means centered.
+- Use the `Is16x9` / `IsNot16x9` nodes to check the ratio. `And` / `Or` ignore `inverse` on child nodes, so do not combine a node inverted with `inverse`.
+
 ### HDR / Color Management
 
 **When prompted that features like "HDR" or "Automatically manage application colors" are enabled, do not perform screenshots, color picking, or other operations**, as this may cause the template effect to differ from the user's actual display.

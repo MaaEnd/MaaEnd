@@ -30,6 +30,8 @@
                 "InnkeepingOrderRecognition",
                 "IntelArchiveScanDetailRecognition",
                 "IntelArchiveScanItemsRecognition",
+                "Is16x9",
+                "IsNot16x9",
                 "IsWin32FrontController",
                 "ItemDataReady",
                 "ItemQuantitySatisfied",

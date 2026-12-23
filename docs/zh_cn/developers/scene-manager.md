@@ -20,6 +20,7 @@ SceneManager 使用 MaaFramework 的 `[JumpBack]` 机制，将场景接口组织
 - 每个场景接口的 `next` 列表中，包含「直接成功」的识别节点，以及若干「回退」节点
 - 在当前路径无法识别时，会 `[JumpBack]` 到更基础的场景接口，由该接口负责先进入前置场景，再重新尝试
 - 最底层是 `SceneAnyEnterWorld`（进入任意大世界），它是多数场景跳转的起点
+- `SceneAnyEnterWorld` 会先检查画面比例：Win32-Front 下不是 16:9 时，进入设置改为 1280×720 窗口，再回到大世界。实现见 `SceneManager/SceneResolution.json`
 
 例如，`SceneEnterMenuProtocolPass`（进入通行证菜单）的 `next` 为：
 

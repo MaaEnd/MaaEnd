@@ -3,6 +3,7 @@
         "desc": "场景图像检查，检查完毕后回到菜单列表",
         "recognition": "And",
         "all_of": [
+            "Is16x9", // 必须排在 RunOnce 前面，否则改完分辨率后不会再检查
             "InMenuList",
             "__SceneImageCheckRunOnce"
         ],

@@ -78,8 +78,8 @@
                 "roi": [
                     540,
                     538,
-                    209,
-                    182
+                    439,
+                    392
                 ],
                 "template": [
                     "Common/Button/CloseRewardButton.png"
@@ -100,8 +100,8 @@
                 "roi": [
                     540,
                     538,
-                    209,
-                    182
+                    439,
+                    392
                 ],
                 "template": [
                     "Common/Button/CloseRewardButtonHover.png"

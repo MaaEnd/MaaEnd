@@ -13,8 +13,8 @@
                                 "roi": [
                                     140,
                                     28,
-                                    110,
-                                    90
+                                    340,
+                                    300
                                 ],
                                 "template": [
                                     "SceneManager/Setting/MenuGear.png"
@@ -115,7 +115,7 @@
                                 "roi": [
                                     420,
                                     0,
-                                    440,
+                                    670,
                                     60
                                 ],
                                 "template": [

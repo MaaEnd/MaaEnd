@@ -1,0 +1,335 @@
+{
+    // 画面不是 16:9 时，进入设置改为 1280×720 窗口，再回到大世界。由 SceneAnyEnterWorld 进入。
+    // 回大世界只能用 __ScenePrivateAnyEnterWorld：引用 SceneAnyEnterWorld 会再次判断分辨率，无限嵌套。
+    "__ScenePrivateResolutionMismatch": {
+        "desc": "画面不是 16:9，进入设置修改分辨率（仅 Win32-Front）",
+        "recognition": "And",
+        "all_of": [
+            "IsWin32FrontController",
+            "IsNot16x9"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMenuListFixResolution",
+            "__ScenePrivateWorldFixResolution",
+            "[JumpBack]__ScenePrivateAnyEnterWorld"
+        ]
+    },
+    "__ScenePrivateWorldFixResolution": {
+        "desc": "从大世界进入设置修改分辨率",
+        "recognition": "And",
+        "all_of": [
+            "InWorld"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateMenuListFixResolution",
+            "[JumpBack]__ScenePrivateWorldEnterMenuList"
+        ]
+    },
+    "__ScenePrivateMenuListFixResolution": {
+        "desc": "从菜单总列表点击左上角齿轮进入设置修改分辨率",
+        "recognition": "And",
+        "all_of": [
+            "__ScenePrivateMenuListEnterMenuSetting"
+        ],
+        "pre_delay": 0,
+        "action": "Click",
+        "target_offset": [
+            12,
+            10,
+            0,
+            0
+        ],
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateSettingFixResolutionWindowed",
+            "__ScenePrivateSettingFixResolutionOpenList",
+            "__ScenePrivateSettingFixResolutionClickTab"
+        ]
+    },
+    "__ScenePrivateSettingFixResolutionClickTab": {
+        "desc": "设置停在其他页签，点击性能与画面图标",
+        "recognition": "And",
+        "all_of": [
+            "__ScenePrivateMenuSettingClickPerformanceGraphicIcon"
+        ],
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateSettingFixResolutionWindowed",
+            "__ScenePrivateSettingFixResolutionOpenList"
+        ]
+    },
+    "__ScenePrivateSettingFixResolutionWindowed": {
+        "desc": "显示模式选中了全屏，点击窗口",
+        "recognition": "And",
+        "all_of": [
+            "InSettingPerformanceGraphic",
+            {
+                "sub_name": "FixResolutionFullscreenText",
+                "recognition": "OCR",
+                "roi": [
+                    -364,
+                    255,
+                    140,
+                    40
+                ],
+                "expected": [
+                    "全屏"
+                ]
+            },
+            {
+                // 选中的一侧是白底，未选中是灰底
+                "recognition": "ColorMatch",
+                "roi": "FixResolutionFullscreenText",
+                "roi_offset": [
+                    -20,
+                    0,
+                    40,
+                    0
+                ],
+                "method": 6,
+                "lower": [
+                    200
+                ],
+                "upper": [
+                    255
+                ],
+                "count": 800
+            },
+            {
+                "recognition": "OCR",
+                "roi": [
+                    -244,
+                    255,
+                    150,
+                    40
+                ],
+                "expected": [
+                    "窗口"
+                ]
+            }
+        ],
+        "box_index": 3,
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateSettingFixResolutionOpenList"
+        ]
+    },
+    "__ScenePrivateSettingFixResolutionOpenList": {
+        "desc": "显示模式为窗口，展开分辨率下拉列表",
+        "recognition": "And",
+        "all_of": [
+            "InSettingPerformanceGraphic",
+            {
+                "sub_name": "FixResolutionWindowText",
+                "recognition": "OCR",
+                "roi": [
+                    -244,
+                    255,
+                    150,
+                    40
+                ],
+                "expected": [
+                    "窗口"
+                ]
+            },
+            {
+                "recognition": "ColorMatch",
+                "roi": "FixResolutionWindowText",
+                "roi_offset": [
+                    -20,
+                    0,
+                    40,
+                    0
+                ],
+                "method": 6,
+                "lower": [
+                    200
+                ],
+                "upper": [
+                    255
+                ],
+                "count": 800
+            },
+            {
+                "recognition": "OCR",
+                "roi": [
+                    -364,
+                    310,
+                    200,
+                    40
+                ],
+                "expected": [
+                    "^\\d{3,4}.\\d{3,4}$"
+                ]
+            }
+        ],
+        "box_index": 3,
+        "pre_wait_freezes": {
+            "time": 200,
+            "target": [
+                -364,
+                200,
+                270,
+                200
+            ],
+            "timeout": 3000
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                -364,
+                350,
+                268,
+                230
+            ],
+            "timeout": 2000
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateSettingFixResolutionSelect",
+            "__ScenePrivateSettingFixResolutionListTop"
+        ]
+    },
+    "__ScenePrivateSettingFixResolutionListTop": {
+        "desc": "当前位置没有 1280×720，先把分辨率列表拖到顶部",
+        "recognition": "OCR",
+        "roi": [
+            -364,
+            350,
+            268,
+            230
+        ],
+        "expected": [
+            "^\\d{3,4}.\\d{3,4}$"
+        ],
+        "pre_delay": 0,
+        "action": "Swipe",
+        "begin": [
+            -240,
+            390,
+            10,
+            10
+        ],
+        "end": [
+            -240,
+            560,
+            10,
+            10
+        ],
+        "end_hold": 200,
+        "duration": 300,
+        "repeat": 6,
+        "repeat_delay": 200,
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                -364,
+                350,
+                268,
+                230
+            ],
+            "timeout": 2000
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateSettingFixResolutionSelect",
+            "__ScenePrivateSettingFixResolutionListDown"
+        ]
+    },
+    "__ScenePrivateSettingFixResolutionListDown": {
+        "desc": "把分辨率列表往下拖，查找 1280×720",
+        "max_hit": 15, // 列表约 20 项，每次约 3 项；拖到底仍没有时超时失败
+        "recognition": "OCR",
+        "roi": [
+            -364,
+            350,
+            268,
+            230
+        ],
+        "expected": [
+            "^\\d{3,4}.\\d{3,4}$"
+        ],
+        "pre_delay": 0,
+        "action": "Swipe",
+        "begin": [
+            -240,
+            540,
+            10,
+            10
+        ],
+        "end": [
+            -240,
+            420,
+            10,
+            10
+        ],
+        "end_hold": 200,
+        "duration": 400,
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                -364,
+                350,
+                268,
+                230
+            ],
+            "timeout": 2000
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateSettingFixResolutionSelect",
+            "__ScenePrivateSettingFixResolutionListDown"
+        ]
+    },
+    "__ScenePrivateSettingFixResolutionSelect": {
+        "desc": "在分辨率列表中选择 1280×720",
+        "recognition": "OCR",
+        "roi": [
+            -364,
+            350,
+            268,
+            230
+        ],
+        "expected": [
+            "^1280.720$"
+        ],
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateFixResolutionSuccess"
+        ]
+    },
+    "__ScenePrivateFixResolutionSuccess": {
+        "desc": "画面已变为 16:9，继续回到大世界",
+        "recognition": "And",
+        "all_of": [
+            "Is16x9"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__ScenePrivateAnyEnterWorld"
+        ]
+    }
+}

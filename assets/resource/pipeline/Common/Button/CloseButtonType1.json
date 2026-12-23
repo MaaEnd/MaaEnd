@@ -37,7 +37,7 @@
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    1186,
+                    -94,
                     1,
                     94,
                     78
@@ -80,7 +80,7 @@
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    1186,
+                    -94,
                     1,
                     94,
                     78
@@ -122,7 +122,7 @@
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    1186,
+                    -94,
                     1,
                     94,
                     78
