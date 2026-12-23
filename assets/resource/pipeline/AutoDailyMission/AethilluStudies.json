@@ -118,7 +118,7 @@
         ]
     },
     "AutoDailyMissionAethilluStudiesStartTracking": {
-        "desc": "表象研究还没追踪时点击开始追踪，打开任务地图",
+        "desc": "开始追踪表象研究，进入任务地图或会话",
         "recognition": "And",
         "all_of": [
             "AutoDailyMissionAethilluStudiesDetail",
@@ -136,7 +136,8 @@
         },
         "action": "Click",
         "next": [
-            "AutoDailyMissionAethilluStudiesClosePanel"
+            "AutoDailyMissionAethilluStudiesClosePanel",
+            "AutoDailyMissionSnsInBaker"
         ]
     },
     "AutoDailyMissionAethilluStudiesClosePanel": {
