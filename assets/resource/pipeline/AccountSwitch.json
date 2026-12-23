@@ -446,6 +446,18 @@
             "clear_cache": true
         },
         "next": [
+            "__AccountSwitchClearItemData"
+        ]
+    },
+    "__AccountSwitchClearItemData": {
+        "desc": "切换账号后清空旧账号的 IMS 库存，重新扫描前不累加奖励",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "ClearItemData",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
             "__AccountSwitchResetSceneImageCheck"
         ]
     },
