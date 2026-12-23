@@ -38,16 +38,16 @@
                     "label": "$task.GearAssembly.option.GearAssemblyGearName.inputs.GearName.label",
                     "default": "",
                     "pipeline_type": "string",
-                    // 名称会拼进下面的正则，不接受正则符号，避免匹配到别的装备；「M.I.警用」这类名字里有点号，所以点号放行
+                    // 名称会拼进下面的正则：放在 \Q…\E 里按字面匹配，点号也只匹配点号；输入里的反斜杠会提前结束字面区，所以必须拒绝
                     "verify": "^[^\\\\^$*+?()\\[\\]{}|]*[^\\s.\\\\^$*+?()\\[\\]{}|][^\\\\^$*+?()\\[\\]{}|]*$",
                     "pattern_msg": "$task.GearAssembly.option.GearAssemblyGearName.inputs.GearName.pattern_msg"
                 }
             ],
             "pipeline_override": {
-                // 完整匹配：只填「长息护手」时不要命中「长息护手·壹型」
+                // 完整且按字面匹配：只填「长息护手」时不要命中「长息护手·壹型」，填「纾难印.」时不要命中「纾难印章」
                 "GearAssemblySpecifiedMatched": {
                     "expected": [
-                        "^{GearName}$"
+                        "^\\Q{GearName}\\E$"
                     ]
                 }
             }
