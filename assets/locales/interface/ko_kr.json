@@ -2811,7 +2811,7 @@
     "task.GearAssembly.description": "지정된 등급의 장비를 자동으로 제조합니다",
     "task.GearAssembly.label": "🔧장비 제조",
     "task.GearAssembly.option.GearAssemblyGearName.inputs.GearName.label": "장비 이름",
-    "task.GearAssembly.option.GearAssemblyGearName.inputs.GearName.pattern_msg": "장비 이름을 입력하세요",
+    "task.GearAssembly.option.GearAssemblyGearName.inputs.GearName.pattern_msg": "게임에 표시된 전체 장비 이름을 입력하세요. * ? ( ) [ ] 등의 기호는 사용할 수 없습니다",
     "task.GearAssembly.option.GearAssemblyGearName.label": "장비 이름",
     "task.GearAssembly.option.GearAssemblySortOrder.cases.Higher.label": "기본 내림차순",
     "task.GearAssembly.option.GearAssemblySortOrder.cases.Lower.label": "기본 오름차순",

@@ -2811,7 +2811,7 @@
     "task.GearAssembly.description": "自動製造指定等級的裝備",
     "task.GearAssembly.label": "🔧裝備製造",
     "task.GearAssembly.option.GearAssemblyGearName.inputs.GearName.label": "裝備名稱",
-    "task.GearAssembly.option.GearAssemblyGearName.inputs.GearName.pattern_msg": "請輸入裝備名稱",
+    "task.GearAssembly.option.GearAssemblyGearName.inputs.GearName.pattern_msg": "請輸入遊戲內顯示的完整裝備名稱，不能包含 * ? ( ) [ ] 等符號",
     "task.GearAssembly.option.GearAssemblyGearName.label": "裝備名稱",
     "task.GearAssembly.option.GearAssemblySortOrder.cases.Higher.label": "預設降序",
     "task.GearAssembly.option.GearAssemblySortOrder.cases.Lower.label": "預設升序",

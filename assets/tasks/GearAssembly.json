@@ -38,7 +38,8 @@
                     "label": "$task.GearAssembly.option.GearAssemblyGearName.inputs.GearName.label",
                     "default": "",
                     "pipeline_type": "string",
-                    "verify": "\\S",
+                    // 名称会拼进下面的正则，不接受正则符号，避免匹配到别的装备；「M.I.警用」这类名字里有点号，所以点号放行
+                    "verify": "^[^\\\\^$*+?()\\[\\]{}|]*[^\\s.\\\\^$*+?()\\[\\]{}|][^\\\\^$*+?()\\[\\]{}|]*$",
                     "pattern_msg": "$task.GearAssembly.option.GearAssemblyGearName.inputs.GearName.pattern_msg"
                 }
             ],
@@ -89,27 +90,60 @@
                     "option": [
                         "GearAssemblyGearName"
                     ],
-                    // 进入类别后改走按名称查找：逐个点开核对名字，对上就制作一次，翻到底还没找到按失败结束
+                    // 进入类别后改走按名称查找：逐个点开核对名字，对上就制作一次；翻到底还没找到，或者材料不足、未解锁，都按失败结束
                     "pipeline_override": {
+                        // 切换类别后列表会淡入，淡入时按颜色认不出第一行，等列表静止再找
                         "GearAssemblyBasicGear": {
+                            "post_wait_freezes": {
+                                "time": 300,
+                                "target": [
+                                    35,
+                                    100,
+                                    400,
+                                    520
+                                ]
+                            },
                             "next": [
                                 "GearAssemblySpecifiedMatched",
                                 "GearAssemblySpecifiedRow1"
                             ]
                         },
                         "GearAssemblySetGear": {
+                            "post_wait_freezes": {
+                                "time": 300,
+                                "target": [
+                                    35,
+                                    100,
+                                    400,
+                                    520
+                                ]
+                            },
                             "next": [
                                 "GearAssemblySpecifiedMatched",
                                 "GearAssemblySpecifiedRow1"
                             ]
                         },
                         "GearAssemblyNonsetGear": {
+                            "post_wait_freezes": {
+                                "time": 300,
+                                "target": [
+                                    35,
+                                    100,
+                                    400,
+                                    520
+                                ]
+                            },
                             "next": [
                                 "GearAssemblySpecifiedMatched",
                                 "GearAssemblySpecifiedRow1"
                             ]
                         },
                         "GearAssemblyGearListScrollEnd": {
+                            "next": [
+                                "FailedNode"
+                            ]
+                        },
+                        "GearAssemblyCheckFailedAndFinish": {
                             "next": [
                                 "FailedNode"
                             ]

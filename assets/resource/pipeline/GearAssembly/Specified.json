@@ -58,6 +58,7 @@
             "GearAssemblySpecifiedNextRow": "GearAssemblySpecifiedRow2"
         },
         // 切换装备没有可识别的完成标志，等详情里的名字和等级静止再核对
+        // 两个名字只差一个字时，切换途中的相似度也有 0.985，默认的 0.95 会提前放行，所以调高
         "post_wait_freezes": {
             "time": 200,
             "target": [
@@ -65,7 +66,8 @@
                 118,
                 200,
                 60
-            ]
+            ],
+            "threshold": 0.99
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -114,7 +116,8 @@
                 118,
                 200,
                 60
-            ]
+            ],
+            "threshold": 0.99
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -163,7 +166,8 @@
                 118,
                 200,
                 60
-            ]
+            ],
+            "threshold": 0.99
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -212,7 +216,8 @@
                 118,
                 200,
                 60
-            ]
+            ],
+            "threshold": 0.99
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -261,7 +266,8 @@
                 118,
                 200,
                 60
-            ]
+            ],
+            "threshold": 0.99
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -310,7 +316,8 @@
                 118,
                 200,
                 60
-            ]
+            ],
+            "threshold": 0.99
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -354,7 +361,8 @@
                 118,
                 200,
                 60
-            ]
+            ],
+            "threshold": 0.99
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -398,7 +406,8 @@
                 118,
                 200,
                 60
-            ]
+            ],
+            "threshold": 0.99
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -442,7 +451,8 @@
                 118,
                 200,
                 60
-            ]
+            ],
+            "threshold": 0.99
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -452,7 +462,17 @@
         ]
     },
     "GearAssemblySpecifiedRowDone": {
-        "desc": "一行点完，鼠标移到列表左侧空白处，再找下一行",
+        "desc": "详情里已显示装备名但不是指定装备，这一行也点完了，鼠标移到列表左侧空白处，再找下一行",
+        "recognition": "OCR",
+        "roi": [
+            470,
+            118,
+            400,
+            36
+        ],
+        "expected": [
+            ".+"
+        ],
         "pre_delay": 0,
         "action": "TouchMove",
         "target": [

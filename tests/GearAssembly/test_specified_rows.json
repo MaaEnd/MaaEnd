@@ -55,6 +55,15 @@
                         110,
                         45
                     ]
+                },
+                {
+                    "node": "GearAssemblySpecifiedRowDone",
+                    "box": [
+                        470,
+                        118,
+                        400,
+                        36
+                    ]
                 }
             ]
         },
@@ -105,6 +114,15 @@
                         110,
                         45
                     ]
+                },
+                {
+                    "node": "GearAssemblySpecifiedRowDone",
+                    "box": [
+                        470,
+                        118,
+                        400,
+                        36
+                    ]
                 }
             ]
         },
@@ -154,6 +172,15 @@
                         558,
                         110,
                         45
+                    ]
+                },
+                {
+                    "node": "GearAssemblySpecifiedRowDone",
+                    "box": [
+                        470,
+                        118,
+                        400,
+                        36
                     ]
                 }
             ]

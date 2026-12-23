@@ -2811,7 +2811,7 @@
     "task.GearAssembly.description": "Automatically craft a gear of the specified level",
     "task.GearAssembly.label": "🔧Gear Assembly",
     "task.GearAssembly.option.GearAssemblyGearName.inputs.GearName.label": "Gear Name",
-    "task.GearAssembly.option.GearAssemblyGearName.inputs.GearName.pattern_msg": "Please enter a gear name",
+    "task.GearAssembly.option.GearAssemblyGearName.inputs.GearName.pattern_msg": "Please enter the full gear name shown in game, without symbols such as * ? ( ) [ ]",
     "task.GearAssembly.option.GearAssemblyGearName.label": "Gear Name",
     "task.GearAssembly.option.GearAssemblySortOrder.cases.Higher.label": "Default Descending",
     "task.GearAssembly.option.GearAssemblySortOrder.cases.Lower.label": "Default Ascending",
