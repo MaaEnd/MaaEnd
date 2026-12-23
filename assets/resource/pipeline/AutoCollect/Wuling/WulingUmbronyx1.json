@@ -62,7 +62,7 @@
             }
         },
         "next": [
-            "AutoCollectWulingUmbronyx1AssertLocation2"
+            "AutoCollectWulingUmbronyx1Goto2"
         ],
         "focus": {
             "Node.Action.Succeeded": {
@@ -72,24 +72,6 @@
                 "trace": true
             }
         }
-    },
-    "AutoCollectWulingUmbronyx1AssertLocation2": {
-        "desc": "传送到采集点",
-        "recognition": "Custom",
-        "custom_recognition": "MapLocateAssertLocation",
-        "custom_recognition_param": {
-            "zone_id": "Wuling_Base",
-            "target": [
-                788,
-                2310,
-                20,
-                20
-            ]
-        },
-        "action": "DoNothing",
-        "next": [
-            "AutoCollectWulingUmbronyx1Goto2"
-        ]
     },
     "AutoCollectWulingUmbronyx1Goto2": {
         "desc": "前往采集点",

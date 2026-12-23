@@ -131,7 +131,6 @@ Result arrive_collect(Navigator* nav, const Waypoint& waypoint, const std::optio
     SleepFor(kStopWaitMs);
     LogInfo << "Action: COLLECT reached, running the recognition once." << VAR(actual_distance);
     RunPromptSubtask(nav->maa_context, kCollectPromptSpec, nullptr, PromptRunMode::Act);
-    RestartRouteTracking(&nav->runtime_state.route);
     CompleteArrival(nav, waypoint, node_idx, "collect_completed");
     return Handled();
 }
