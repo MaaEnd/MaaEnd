@@ -170,7 +170,28 @@
                                     "滑索",
                                     "索架",
                                     "滑架",
-                                    "开滑"
+                                    "开滑",
+                                    // "向目標移動" "指定連續移動連接點" "離開滑索架"
+                                    "移動",
+                                    "連接點",
+                                    "離開",
+                                    "開滑",
+                                    // "Move towards the target" "Add node to zipline route" "Unlatch" "Leave the Zipline Pylon"
+                                    "(?i)Move\\s*towards",
+                                    "(?i)the\\s*target",
+                                    "(?i)Add\\s*node",
+                                    "(?i)zipline\\s*route",
+                                    "(?i)Unlatch",
+                                    "(?i)Leave\\s*the\\s*Zipline",
+                                    // "目的地へ移動" "中継ポイントを指定する" "ジップラインから降りる"
+                                    "目的地へ",
+                                    "中継ポイント",
+                                    "ジップライン",
+                                    "降りる",
+                                    // "목표 지점으로 이동" "연속 이동 연결 지점 지정하기" "집라인 후크 내리기"
+                                    "지점으로 이동",
+                                    "연결 지점",
+                                    "후크 내리기"
                                 ]
                             }
                         }
@@ -193,7 +214,28 @@
                                     "滑索",
                                     "索架",
                                     "滑架",
-                                    "开滑"
+                                    "开滑",
+                                    // "向目標移動" "指定連續移動連接點" "離開滑索架"
+                                    "移動",
+                                    "連接點",
+                                    "離開",
+                                    "開滑",
+                                    // "Move towards the target" "Add node to zipline route" "Unlatch" "Leave the Zipline Pylon"
+                                    "(?i)Move\\s*towards",
+                                    "(?i)the\\s*target",
+                                    "(?i)Add\\s*node",
+                                    "(?i)zipline\\s*route",
+                                    "(?i)Unlatch",
+                                    "(?i)Leave\\s*the\\s*Zipline",
+                                    // "目的地へ移動" "中継ポイントを指定する" "ジップラインから降りる"
+                                    "目的地へ",
+                                    "中継ポイント",
+                                    "ジップライン",
+                                    "降りる",
+                                    // "목표 지점으로 이동" "연속 이동 연결 지점 지정하기" "집라인 후크 내리기"
+                                    "지점으로 이동",
+                                    "연결 지점",
+                                    "후크 내리기"
                                 ],
                                 "only_rec": true
                             }
