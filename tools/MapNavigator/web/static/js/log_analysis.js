@@ -747,6 +747,17 @@ export function parseMapNavigatorLog(text, sourceName = "maafw.log") {
       addLanding(current, line);
     } else if (line.includes("Action: ZIPLINE given up, recovering from a fresh position.")) {
       addZiplineIncident(current, line);
+    } else if (line.includes("Rope unavailable at the bottom; re-expanding the remaining route without it.")) {
+      const uid = valueOf(line, "uid");
+      appendLogItem(current, "incidents", {
+        kind: "rope-abandoned",
+        timestamp: timestampOf(line),
+        reason: "rope_unavailable",
+        text: "放弃升降索（绳底没认出交互提示）",
+        detail: uid ? `uid=${uid}` : "",
+        dropped: null,
+        position: null,
+      });
     } else if (line.includes("Boat ride abandoned; handing off to replan without this raft.")) {
       const reason = valueOf(line, "reason") || "";
       appendLogItem(current, "incidents", {
