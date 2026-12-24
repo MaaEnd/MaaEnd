@@ -3,7 +3,6 @@
     // 任务开始时登记本轮的启用据点，再按缓存状态决定直接复用快照还是完整扫描一遍列表。
     "OutpostTradingInitializeOperatorSession": {
         "desc": "初始化自动选择干员会话",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingOperatorSession",
@@ -19,14 +18,12 @@
     },
     "OutpostTradingOperatorSessionReady": {
         "desc": "自动选择干员会话已就绪",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0
     },
     "OutpostTradingScanOperatorList": {
         "desc": "扫描联络干员列表",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0,
