@@ -3097,7 +3097,7 @@ class MapNavigatorApp {
       }
       text = JSON.stringify(payload, null, 4);
     }
-    const ok = await this._copyText(text);
+    const ok = await copyText(text);
     setStatus(
       ok ? `已复制预览点${format === "navmesh" ? " NAVMESH 目标" : "坐标"}。` : "复制失败，请重试。",
       ok ? "#10b981" : "#ef4444",
@@ -4664,6 +4664,7 @@ class MapNavigatorApp {
     ]);
     return JSON.stringify([
       this.els.chkEditZipline.checked,
+      this.state.routeParams,
       start ? [start.position, start.positionZone, start.targetTier] : null,
       points,
     ]);
@@ -4956,7 +4957,11 @@ class MapNavigatorApp {
     try {
       // 默认模式把第一个作者点视作已抵达的起点；手动起点则保留全部作者点为目标。
       const exported = await exportPath(plan.targets, this.state.mapZones);
-      const customActionParam = {path: exported.nodes || [], zip: this.els.chkEditZipline.checked};
+      const customActionParam = {
+        ...this.state.routeParams,
+        path: exported.nodes || [],
+        zip: this.els.chkEditZipline.checked,
+      };
       const result = await postRoutePreview({
         position: plan.position,
         position_zone: plan.positionZone,
@@ -5475,8 +5480,6 @@ class MapNavigatorApp {
 
   /** Render the terminal navigation reason and the nearest preceding recovery event. */
   _renderLogFailure(host, run) {
-    if (run.completed !== false) return;
-
     const failure = run.failure;
     const card = document.createElement("div");
     card.className = "log-decision-card failure";
@@ -5512,38 +5515,41 @@ class MapNavigatorApp {
       card.appendChild(raw);
     }
 
+    this._renderLogIncident(card, run, "log-failure-incident");
+    host.appendChild(card);
+  }
+
+  _renderLogIncident(host, run, className) {
     const incidents = run.incidents || [];
     const incident = incidents.length ? incidents[incidents.length - 1] : null;
-    if (incident) {
-      const incidentBox = document.createElement("div");
-      incidentBox.className = "log-failure-incident";
+    if (!incident) return;
 
-      const incidentTitle = document.createElement("div");
-      incidentTitle.className = "log-failure-incident-title";
-      incidentTitle.textContent = `最近一次恢复事件${incident.timestamp ? ` · ${incident.timestamp}` : ""}`;
-      incidentBox.appendChild(incidentTitle);
+    const incidentBox = document.createElement("div");
+    incidentBox.className = className;
 
-      const incidentSummary = document.createElement("div");
-      incidentSummary.textContent = incident.text;
-      incidentBox.appendChild(incidentSummary);
+    const incidentTitle = document.createElement("div");
+    incidentTitle.className = "log-failure-incident-title";
+    incidentTitle.textContent = `最近一次恢复事件${incident.timestamp ? ` · ${incident.timestamp}` : ""}`;
+    incidentBox.appendChild(incidentTitle);
 
-      const rawParts = [];
-      if (incident.reason) rawParts.push(`reason=${incident.reason}`);
-      if (incident.detail) rawParts.push(`detail=${incident.detail}`);
-      if (Number.isFinite(incident.dropped)) rawParts.push(`dropped=${incident.dropped}`);
-      if (Array.isArray(incident.position)) {
-        rawParts.push(`position=[${incident.position.map((value) => value.toFixed(2)).join(", ")}]`);
-      }
-      if (rawParts.length) {
-        const incidentRaw = document.createElement("div");
-        incidentRaw.className = "log-decision-raw";
-        incidentRaw.textContent = rawParts.join(" · ");
-        incidentBox.appendChild(incidentRaw);
-      }
-      card.appendChild(incidentBox);
+    const incidentSummary = document.createElement("div");
+    incidentSummary.textContent = incident.text;
+    incidentBox.appendChild(incidentSummary);
+
+    const rawParts = [];
+    if (incident.reason) rawParts.push(`reason=${incident.reason}`);
+    if (incident.detail) rawParts.push(`detail=${incident.detail}`);
+    if (Number.isFinite(incident.dropped)) rawParts.push(`dropped=${incident.dropped}`);
+    if (Array.isArray(incident.position)) {
+      rawParts.push(`position=[${incident.position.map((value) => value.toFixed(2)).join(", ")}]`);
     }
-
-    host.appendChild(card);
+    if (rawParts.length) {
+      const incidentRaw = document.createElement("div");
+      incidentRaw.className = "log-decision-raw";
+      incidentRaw.textContent = rawParts.join(" · ");
+      incidentBox.appendChild(incidentRaw);
+    }
+    host.appendChild(incidentBox);
   }
 
   /** Render costs, savings, raw reason identifiers, and execution confirmation. */
@@ -5589,7 +5595,8 @@ class MapNavigatorApp {
     facts.textContent = `${run.timestamp || "时间未知"} · ${run.zone || "区域未知"} · ${result} · ${ziplineFact} · ${observedFact} · ${recordedFact} · ${run.sourceName}`;
     host.appendChild(facts);
 
-    this._renderLogFailure(host, run);
+    if (run.completed === false) this._renderLogFailure(host, run);
+    else this._renderLogIncident(host, run, "log-decision-card warning");
 
     if (towerData.selected.length) {
       const towerList = document.createElement("div");
@@ -5964,7 +5971,7 @@ class MapNavigatorApp {
     try {
       const result = await exportPath(this.state.points, this.state.mapZones);
       if (this.els.chkEditZipline.checked) {
-        const param = {path: result.nodes, zip: true};
+        const param = {...this.state.routeParams, path: result.nodes, zip: true};
         await this._copyText(JSON.stringify(param, null, 4));
         setStatus("MapNavigator 完整参数已复制到剪贴板", "#10b981");
       } else {
@@ -6007,7 +6014,7 @@ class MapNavigatorApp {
   /**
    * What F3 runs: the editor's raw waypoints in EDIT, the assert frame in ASSERT (the
    * backend exports it into a MapLocateAssertLocation node), nothing in LOG.
-   * @returns {{path: Array, exported: boolean, zip: boolean, zipline_account_id: string, heading_source?: string, assert_target?: ?Object}}
+   * @returns {{path: Array, exported: boolean, zip: boolean, zipline_account_id: string, heading_source?: string, route_params?: Object, assert_target?: ?Object}}
    */
   _navtestRoute() {
     if (this.state.mode === Mode.ASSERT) {
@@ -6031,12 +6038,13 @@ class MapNavigatorApp {
       zip: this.els.chkEditZipline.checked,
       zipline_account_id: this.els.chkEditZipline.checked ? this.ziplineAccountId : "",
       heading_source: this.els.navtestHeadingSource.value,
+      route_params: this.state.routeParams,
     };
   }
 
-  /** Copy `text` to the OS clipboard (async clipboard API + hidden-textarea fallback). */
+  /** Copy `text` to the OS clipboard, throwing when neither path works. */
   async _copyText(text) {
-    return copyText(text);
+    if (!(await copyText(text))) throw new Error("无法写入剪贴板");
   }
 
   // ==================================================================================
@@ -6262,7 +6270,7 @@ class MapNavigatorApp {
         .join(",\n");
       status = `📋 已复制 ${selected.length} 个点的坐标`;
     }
-    this._copyText(text).then((ok) => {
+    copyText(text).then((ok) => {
       if (ok) setStatus(status, "#10b981");
     });
   }
@@ -6290,7 +6298,7 @@ class MapNavigatorApp {
       setStatus("请先选中一个点再按 C 复制坐标。", "#f59e0b");
       return;
     }
-    this._copyText(text).then((ok) => {
+    copyText(text).then((ok) => {
       if (ok) setStatus(status, "#10b981");
     });
   }
@@ -6780,6 +6788,7 @@ class MapNavigatorApp {
     this._clearQuickRouteTest();
     this._clearEditPreviewStart();
     this._resetEditViewZone();
+    this.state.routeParams = {};
     this.state.setPoints(rawPoints);
     this.state.clearSelection();
     this._syncActionControls();
@@ -6796,7 +6805,7 @@ class MapNavigatorApp {
    * {@link Importer} parsed a path import.
    * Edit uses the points as its route; Assert draws them read-only as a reference.
    * @param {object[]} points
-   * @param {{zipEnabled?:boolean}} [options]
+   * @param {{zipEnabled?:boolean, routeParams?:Object}} [options]
    * @returns {{text?:string, color?:string}|void} a status lead-in replacing the importer's default
    */
   _importLoadPoints(points, options = {}) {
@@ -6808,6 +6817,7 @@ class MapNavigatorApp {
       this._syncCopyButtonLabels();
     }
     this._resetEditViewZone();
+    this.state.routeParams = options.routeParams || {};
     this.state.setPoints(points);
     this.state.clearSelection();
     this._resetPropertyControls();

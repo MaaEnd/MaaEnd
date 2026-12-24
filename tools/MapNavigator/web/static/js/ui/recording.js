@@ -66,6 +66,9 @@ export class RecordingController {
     if (session.kind === "playcover") {
       return `PlayCover / ${session.playcover.uuid}`;
     }
+    if (session.kind === "linux") {
+      return `Linux-Gamescope / 节点 ${session.linux.pw_node_id || "未选择"}`;
+    }
     return `Win32 / ${session.win32.window_title}`;
   }
 

@@ -20,6 +20,7 @@
 #include "../Common/paths.h"
 #include "../MapNavigator/navi_param.h"
 #include "../MapNavigator/planning/navmesh_queries.h"
+#include "../MapNavigator/sensing/task_stop.h"
 #include "../utils.h"
 
 #include "MapLocateAction.h"
@@ -472,6 +473,9 @@ MaaBool MAA_CALL MapLocateAssertLocationRun(
         LogInfo << "MapLocateAssertLocation waiting" << VAR(frame) << VAR(param.zone_id) << VAR(located) << VAR(result.debug_message);
         if (frame + 1 < kAssertLocateMaxFrames) {
             std::this_thread::sleep_for(kAssertLocatePollDelay);
+        }
+        if (mapnavigator::TaskStopping(context)) {
+            break;
         }
     }
 

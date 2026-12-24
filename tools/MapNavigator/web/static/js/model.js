@@ -6,7 +6,8 @@
  *   { x:number, y:number, action:number, actions:number[], zone:string, strict:boolean,
  *     required?:true, target_tier?:string, target_deck_y?:number,
  *     find_target?:string, find_text?:string[], find_stop?:string, find_arrive?:number[],
- *     trigger_node?:string, auto_portal?:true, suppress_auto_portal?:true }
+ *     trigger_node?:string, interact_text?:string[]|{node:string}, interact_scan?:string,
+ *     interact_rec?:true, auto_portal?:true, suppress_auto_portal?:true }
  * Invariant on `actions`: either `[RUN]` or a list of non-RUN/NONE actions; `action`
  * always mirrors the last element of the normalised chain.
  * @module model
@@ -413,6 +414,22 @@ export function triggerNodeOf(point) {
 }
 
 /**
+ * @param {PathPoint} point
+ * @returns {Object<string, string|string[]|boolean|{node:string}>}
+ */
+function interactFieldsOf(point) {
+  const fields = {};
+  const textNode = point.interact_text?.node;
+  const texts = coerceFindText(point.interact_text);
+  if (typeof textNode === "string" && textNode.trim()) fields.interact_text = {node: textNode.trim()};
+  else if (texts.length) fields.interact_text = texts;
+  const scan = String(point.interact_scan || "").trim();
+  if (scan) fields.interact_scan = scan;
+  if (point.interact_rec === true) fields.interact_rec = true;
+  return fields;
+}
+
+/**
  * Keep `auto_portal`/`suppress_auto_portal` only while they still describe the
  * point's chain; drop otherwise. Mirrors `model._sync_portal_flags`.
  * @param {PathPoint} point
@@ -480,6 +497,7 @@ export function normalizePathPoints(points, mapZones = {}) {
     Object.assign(np, findFieldsOf(point));
     const triggerNode = triggerNodeOf(point);
     if (triggerNode) np.trigger_node = triggerNode;
+    Object.assign(np, interactFieldsOf(point));
     if (Boolean(point.auto_portal)) np.auto_portal = true;
     if (Boolean(point.suppress_auto_portal)) np.suppress_auto_portal = true;
     syncPortalFlags(np);
@@ -537,7 +555,8 @@ export function normalizePathPoints(points, mapZones = {}) {
       (last.target_tier || "") === (point.target_tier || "") &&
       last.target_deck_y === point.target_deck_y &&
       findFieldsEqual(last, point) &&
-      triggerNodeOf(last) === triggerNodeOf(point)
+      triggerNodeOf(last) === triggerNodeOf(point) &&
+      JSON.stringify(interactFieldsOf(last)) === JSON.stringify(interactFieldsOf(point))
     ) {
       const mergedAutoPortal = Boolean(last.auto_portal) || Boolean(point.auto_portal);
       const mergedSuppressed = Boolean(last.suppress_auto_portal) || Boolean(point.suppress_auto_portal);

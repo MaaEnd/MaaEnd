@@ -2,9 +2,9 @@
     "DailyEventGoToFinishByRedDot": {
         "recognition": {
             "param": {
-                // 只框本格左侧：文字框左移 40 覆盖箭头，宽度收到 60，高度收到 20
+                // 只框本格左侧：左移 10 避免选中态标题 box.x < 40 时 roi.x 减成负数触发右边界回绕越界
                 "roi_offset": [
-                    -40,
+                    -10,
                     7,
                     -25,
                     -5
@@ -17,7 +17,7 @@
             "param": {
                 // 同红点支路
                 "roi_offset": [
-                    -40,
+                    -10,
                     7,
                     -25,
                     -5

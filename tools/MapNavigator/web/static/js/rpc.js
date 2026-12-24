@@ -537,7 +537,7 @@ export class NavTestSocket extends SessionSocket {
    * `{zone_id, target:[x,y,w,h]}` runs the assert rect instead and wins over `path`.
    * `zipline_account_id` travels with `zip` so the runtime can match account-scoped
    * zipline records; without it the whole route degrades to walking.
-   * @param {{path: Array, exported: boolean, zip?: boolean, zipline_account_id?: string, heading_source?: string, map_zones?: Object<string, string>, assert_target: ?Object}} route
+   * @param {{path: Array, exported: boolean, zip?: boolean, zipline_account_id?: string, heading_source?: string, map_zones?: Object<string, string>, route_params?: Object, assert_target: ?Object}} route
    * @returns {void}
    */
   arm(route) {
@@ -549,7 +549,7 @@ export class NavTestSocket extends SessionSocket {
     this._send({type: "run", ...this._route(route)});
   }
 
-  /** @returns {{path: Array, exported: boolean, zip: boolean, zipline_account_id: string, heading_source: string, map_zones: Object<string, string>, assert_target: ?Object}} */
+  /** @returns {{path: Array, exported: boolean, zip: boolean, zipline_account_id: string, heading_source: string, map_zones: Object<string, string>, route_params: Object, assert_target: ?Object}} */
   _route(route) {
     return {
       path: (route && route.path) || [],
@@ -558,6 +558,7 @@ export class NavTestSocket extends SessionSocket {
       zipline_account_id: (route && route.zipline_account_id) || "",
       heading_source: (route && route.heading_source) || "character",
       map_zones: (route && route.map_zones) || {},
+      route_params: (route && route.route_params) || {},
       assert_target: (route && route.assert_target) || null,
     };
   }

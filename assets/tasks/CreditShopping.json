@@ -248,7 +248,6 @@
         "CreditShoppingPriority1AutoGetCredits": {
             "type": "switch",
             "label": "$option.AutoGetCredits.label",
-            "description": "$option.AutoGetCredits.description",
             "cases": [
                 {
                     "name": "Yes",
@@ -711,7 +710,6 @@
         "CreditShoppingPriority2AutoGetCredits": {
             "type": "switch",
             "label": "$option.AutoGetCredits.label",
-            "description": "$option.AutoGetCredits.description",
             "cases": [
                 {
                     "name": "Yes",
@@ -1186,7 +1184,6 @@
         "CreditShoppingPriority3AutoGetCredits": {
             "type": "switch",
             "label": "$option.AutoGetCredits.label",
-            "description": "$option.AutoGetCredits.description",
             "cases": [
                 {
                     "name": "Yes",
@@ -1748,6 +1745,7 @@
         "CreditShoppingRefreshBalanceThreshold": {
             "type": "input",
             "label": "$option.CreditShoppingRefreshBalanceThreshold.label",
+            "description": "$option.CreditShoppingRefreshBalanceThreshold.description",
             "inputs": [
                 {
                     "name": "RefreshBalanceThreshold",
@@ -1818,7 +1816,6 @@
         "CreditShoppingReserve": {
             "type": "input",
             "label": "$option.CreditShoppingReserve.label",
-            "description": "$option.CreditShoppingReserve.description",
             "inputs": [
                 {
                     "name": "ReserveCreditThreshold",
