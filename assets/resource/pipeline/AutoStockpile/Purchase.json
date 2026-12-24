@@ -111,7 +111,8 @@
                 }
             }
         },
-        "post_delay": 0,
+        // 滑条松手后等待画面收尾，30 帧下立刻点购买会被吞
+        "post_delay": 200,
         "rate_limit": 0,
         "next": [
             "AutoStockpileRelayNodeSwipe"
@@ -133,7 +134,8 @@
                 }
             }
         },
-        "post_delay": 0,
+        // 滑条松手后等待画面收尾，30 帧下立刻点购买会被吞
+        "post_delay": 200,
         "rate_limit": 0,
         "next": [
             "AutoStockpileRelayNodeSwipe"
@@ -184,7 +186,8 @@
                 ]
             }
         },
-        "pre_delay": 0,
+        // 与滑动节点的 post_delay 一起给低帧率下的确认按钮留出生效时间
+        "pre_delay": 200,
         "action": {
             "type": "Click"
         },
