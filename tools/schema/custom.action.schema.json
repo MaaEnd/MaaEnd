@@ -45,7 +45,6 @@
                 "CharacterMoveToTargetNotFoundAction",
                 "CharacterSearchAction",
                 "ClearHitCount",
-                "ClearItemData",
                 "CloseCloudShellAction",
                 "CloseGameAction",
                 "CountDownAction",

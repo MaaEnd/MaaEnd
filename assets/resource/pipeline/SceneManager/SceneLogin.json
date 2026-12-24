@@ -210,7 +210,7 @@
         },
         "post_delay": 0,
         "next": [
-            "SceneNoticeRewardsConfirm"
+            "SceneNoticeRewardsConfirmClick"
         ]
     },
     "__ScenePrivateLoginMaintenance": {

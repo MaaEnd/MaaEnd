@@ -175,15 +175,11 @@ func ItemsSnapshot() map[string]int {
 	return globalCache.itemsCopy()
 }
 
-// ClearCache clears the in-memory IMS cache without changing the saved record.
+// ClearCache clears IMS cache state (tests / account switch).
 // Marks hydrate complete so the empty state is intentional and disk is not reloaded.
 func ClearCache() {
 	recordMu.Lock()
 	defer recordMu.Unlock()
-	clearCacheLocked()
-}
-
-func clearCacheLocked() {
 	globalCache.clear()
 	hydrated = true
 }

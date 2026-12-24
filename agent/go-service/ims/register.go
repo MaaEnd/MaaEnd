@@ -7,7 +7,6 @@ func Register() {
 	maa.AgentServerRegisterCustomRecognition("ItemDataReady", &ItemDataReady{})
 	maa.AgentServerRegisterCustomRecognition("ItemQuantitySatisfied", &ItemQuantitySatisfied{})
 	maa.AgentServerRegisterCustomAction("AddItemData", &AddItemData{})
-	maa.AgentServerRegisterCustomAction("ClearItemData", &ClearItemData{})
 	maa.AgentServerRegisterCustomAction("SetItemQuantity", &SetItemQuantity{})
 	maa.AgentServerRegisterCustomAction("SyncItemData", &SyncItemData{})
 	maa.AgentServerRegisterCustomAction("UpdateItemQuantity", &UpdateItemQuantity{})
