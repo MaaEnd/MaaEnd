@@ -1,20 +1,14 @@
 {
     "AutoStockpileGetGoods": {
-        "desc": "[Go覆盖] 对购买区域进行OCR",
+        "desc": "按价格 icon 锚点读取所有可见价格（And：定位 icon + OCR）",
         "recognition": {
-            "type": "OCR",
+            "type": "And",
             "param": {
-                "roi": [
-                    60,
-                    175,
-                    1170,
-                    500
+                "all_of": [
+                    "AutoStockpileLocatePriceIcon",
+                    "AutoStockpileGetPrice"
                 ],
-                "expected": [
-                    ".*"
-                ],
-                "color_filter": "AutoStockpileGoodsFilter",
-                "threshold": 0.75
+                "box_index": 1
             }
         },
         "pre_delay": 0,
@@ -44,25 +38,48 @@
         "post_delay": 0,
         "rate_limit": 0
     },
-    "AutoStockpileGoodsFilter": {
-        "desc": "过滤噪声，只保留价格和商品名",
+    "AutoStockpileLocatePriceIcon": {
+        "desc": "[Go覆盖] 定位价格前的货币图标，具体模板会在运行时被go按地区覆写",
         "recognition": {
-            "type": "ColorMatch",
+            "type": "TemplateMatch",
             "param": {
-                "lower": [
-                    [
-                        60,
-                        60,
-                        60
-                    ]
+                "roi": [
+                    63,
+                    162,
+                    1177,
+                    553
                 ],
-                "upper": [
-                    [
-                        150,
-                        150,
-                        150
-                    ]
+                "template": [
+                    "AutoStockpile/PriceIcon/ValleyIV.png",
+                    "AutoStockpile/PriceIcon/Wuling.png"
+                ],
+                "threshold": [
+                    0.75,
+                    0.75
                 ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "AutoStockpileGetPrice": {
+        "desc": "对价格 icon 命中的每个 box 偏移出价格区域并逐个 only_rec OCR",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": "AutoStockpileLocatePriceIcon",
+                "roi_offset": [
+                    20,
+                    0,
+                    52,
+                    7
+                ],
+                "expected": [
+                    "\\d{3,4}"
+                ],
+                "threshold": 0.75,
+                "only_rec": true
             }
         },
         "pre_delay": 0,

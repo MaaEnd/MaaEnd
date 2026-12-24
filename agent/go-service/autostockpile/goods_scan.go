@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/recogtarget"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/rs/zerolog/log"
 )
@@ -50,7 +51,7 @@ func scanGoodsOnImage(ctx *maa.Context, img image.Image, region string, itemMap 
 	}
 
 	goodsROI := resolveGoodsRecognitionROI(ctx, img)
-	prices, ocrNames, goodsOCRAbortReason, goodsOCRErr := runGoodsOCR(ctx, img, goodsROI, itemMap)
+	prices, ocrNames, goodsOCRAbortReason, goodsOCRErr := runGoodsOCR(ctx, img, region, goodsROI, itemMap)
 	if goodsOCRAbortReason != AbortReasonNone {
 		return nil, goodsOCRAbortReason, goodsOCRErr
 	}
@@ -257,8 +258,17 @@ func runFindMarketMark(ctx *maa.Context, img image.Image) (maa.Rect, bool, error
 	return box, hit, nil
 }
 
-func runGoodsOCR(ctx *maa.Context, img image.Image, goodsROI []int, itemMap *ItemMap) ([]priceCandidate, []ocrNameCandidate, AbortReason, error) {
-	if err := overrideGoodsPriceROI(ctx, goodsROI); err != nil {
+// runGoodsOCR 调用 AutoStockpileGetGoods 的 And 识别读取价格：
+// 价格 icon 的 TemplateMatch 提供 filtered boxes，OCR 以这些 boxes 为多个 ROI 逐个 only_rec。
+// And 返回的 CombinedResult 含全部子识别结果，Go 侧按 box_index 取出 OCR 子结果再解析。
+func runGoodsOCR(
+	ctx *maa.Context,
+	img image.Image,
+	region string,
+	goodsROI []int,
+	itemMap *ItemMap,
+) ([]priceCandidate, []ocrNameCandidate, AbortReason, error) {
+	if err := overridePriceIconRecognition(ctx, buildPriceIconTemplatePath(region), goodsROI); err != nil {
 		return nil, nil, AbortReasonGoodsOCRUnavailableWarn, err
 	}
 
@@ -267,7 +277,17 @@ func runGoodsOCR(ctx *maa.Context, img image.Image, goodsROI []int, itemMap *Ite
 		return nil, nil, AbortReasonGoodsOCRUnavailableWarn, err
 	}
 
-	results := filteredOCRCandidates(detail)
+	selectedDetail, err := recogtarget.SelectDetail(ctx, goodsPriceNodeName, detail)
+	if err != nil {
+		log.Error().
+			Err(err).
+			Str("component", autoStockpileComponent).
+			Str("node", goodsPriceNodeName).
+			Msg("failed to select OCR child result from And recognition")
+		return nil, nil, AbortReasonGoodsOCRUnavailableWarn, err
+	}
+
+	results := filteredOCRCandidates(selectedDetail)
 	if len(results) == 0 {
 		return nil, nil, AbortReasonGoodsOCRUnavailableWarn, nil
 	}
