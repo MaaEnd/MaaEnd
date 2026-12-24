@@ -1,0 +1,18 @@
+{
+    "configs": {
+        "name": "(Win32-官服)购买稳定物资-武陵偏亮画面购买识别",
+        "resource": "官服",
+        "controller": "Win32",
+        "imageRoot": "AutoStockStaple"
+    },
+    "cases": [
+        {
+            "name": "偏亮画面（#8080）应命中稳定需求物资基准点及人文物产购买节点",
+            "image": "武陵_稳定需求物资_4天偏亮.png",
+            "hits": [
+                "AutoStockInStapleItem",
+                "AutoStockBuyItemWulingTaskCultural"
+            ]
+        }
+    ]
+}
