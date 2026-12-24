@@ -19,6 +19,7 @@
 #include "Common/SystemMonitor.h"
 #include "Common/paths.h"
 #include "EssenceGridScan/EssenceGridScan.h"
+#include "EssenceReserve/Recognition.h"
 #include "EssenceReward/EssenceReward.h"
 #include "IconRecognition/IconRecognitionRecognition.h"
 #include "IconRecognition/character/CharacterRecognition.h"
@@ -154,6 +155,10 @@ int main(int argc, char** argv)
         essencegridscan::EssenceGrid::detailRecognitionRun,
         &essence_grid);
     MaaAgentServerRegisterCustomAction("EssenceGridResetAction", essencegridscan::EssenceGrid::resetActionRun, &essence_grid);
+    if (!essencereserve::RegisterRecognitions()) {
+        std::cerr << "Failed to register EssenceReserve recognitions\n";
+        return -1;
+    }
     MaaAgentServerRegisterCustomRecognition("IconRecognition", iconrecognition::IconRecognitionRun, nullptr);
     MaaAgentServerRegisterCustomRecognition("CharacterRecognition", characterrecognition::CharacterRecognitionRun, nullptr);
     MaaAgentServerRegisterCustomRecognition("MapFind", worldmap::MapFindRun, nullptr);
