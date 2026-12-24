@@ -186,8 +186,7 @@
                 ]
             }
         },
-        // 与滑动节点的 post_delay 一起给低帧率下的确认按钮留出生效时间
-        "pre_delay": 200,
+        "pre_delay": 0,
         "action": {
             "type": "Click"
         },
