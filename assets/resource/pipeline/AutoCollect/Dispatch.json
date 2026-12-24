@@ -4906,6 +4906,29 @@
         "pre_delay": 0,
         "action": "Click",
         "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoCollectStockPanelListReplaced"
+        ]
+    },
+    "AutoCollectStockPanelListReplaced": {
+        "desc": "选择列表已换成详情面板：出现 X 且面板区域静止后结束，避免随后的传送流程把过渡画面当成地图",
+        "recognition": "And",
+        "all_of": [
+            "CloseButtonType1"
+        ],
+        "pre_wait_freezes": {
+            "time": 300,
+            "target": [
+                940,
+                45,
+                320,
+                555
+            ]
+        },
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
         "rate_limit": 0
     }
 }
