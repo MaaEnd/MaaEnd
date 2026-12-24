@@ -5480,8 +5480,6 @@ class MapNavigatorApp {
 
   /** Render the terminal navigation reason and the nearest preceding recovery event. */
   _renderLogFailure(host, run) {
-    if (run.completed !== false) return;
-
     const failure = run.failure;
     const card = document.createElement("div");
     card.className = "log-decision-card failure";
@@ -5517,38 +5515,41 @@ class MapNavigatorApp {
       card.appendChild(raw);
     }
 
+    this._renderLogIncident(card, run, "log-failure-incident");
+    host.appendChild(card);
+  }
+
+  _renderLogIncident(host, run, className) {
     const incidents = run.incidents || [];
     const incident = incidents.length ? incidents[incidents.length - 1] : null;
-    if (incident) {
-      const incidentBox = document.createElement("div");
-      incidentBox.className = "log-failure-incident";
+    if (!incident) return;
 
-      const incidentTitle = document.createElement("div");
-      incidentTitle.className = "log-failure-incident-title";
-      incidentTitle.textContent = `最近一次恢复事件${incident.timestamp ? ` · ${incident.timestamp}` : ""}`;
-      incidentBox.appendChild(incidentTitle);
+    const incidentBox = document.createElement("div");
+    incidentBox.className = className;
 
-      const incidentSummary = document.createElement("div");
-      incidentSummary.textContent = incident.text;
-      incidentBox.appendChild(incidentSummary);
+    const incidentTitle = document.createElement("div");
+    incidentTitle.className = "log-failure-incident-title";
+    incidentTitle.textContent = `最近一次恢复事件${incident.timestamp ? ` · ${incident.timestamp}` : ""}`;
+    incidentBox.appendChild(incidentTitle);
 
-      const rawParts = [];
-      if (incident.reason) rawParts.push(`reason=${incident.reason}`);
-      if (incident.detail) rawParts.push(`detail=${incident.detail}`);
-      if (Number.isFinite(incident.dropped)) rawParts.push(`dropped=${incident.dropped}`);
-      if (Array.isArray(incident.position)) {
-        rawParts.push(`position=[${incident.position.map((value) => value.toFixed(2)).join(", ")}]`);
-      }
-      if (rawParts.length) {
-        const incidentRaw = document.createElement("div");
-        incidentRaw.className = "log-decision-raw";
-        incidentRaw.textContent = rawParts.join(" · ");
-        incidentBox.appendChild(incidentRaw);
-      }
-      card.appendChild(incidentBox);
+    const incidentSummary = document.createElement("div");
+    incidentSummary.textContent = incident.text;
+    incidentBox.appendChild(incidentSummary);
+
+    const rawParts = [];
+    if (incident.reason) rawParts.push(`reason=${incident.reason}`);
+    if (incident.detail) rawParts.push(`detail=${incident.detail}`);
+    if (Number.isFinite(incident.dropped)) rawParts.push(`dropped=${incident.dropped}`);
+    if (Array.isArray(incident.position)) {
+      rawParts.push(`position=[${incident.position.map((value) => value.toFixed(2)).join(", ")}]`);
     }
-
-    host.appendChild(card);
+    if (rawParts.length) {
+      const incidentRaw = document.createElement("div");
+      incidentRaw.className = "log-decision-raw";
+      incidentRaw.textContent = rawParts.join(" · ");
+      incidentBox.appendChild(incidentRaw);
+    }
+    host.appendChild(incidentBox);
   }
 
   /** Render costs, savings, raw reason identifiers, and execution confirmation. */
@@ -5594,7 +5595,8 @@ class MapNavigatorApp {
     facts.textContent = `${run.timestamp || "时间未知"} · ${run.zone || "区域未知"} · ${result} · ${ziplineFact} · ${observedFact} · ${recordedFact} · ${run.sourceName}`;
     host.appendChild(facts);
 
-    this._renderLogFailure(host, run);
+    if (run.completed === false) this._renderLogFailure(host, run);
+    else this._renderLogIncident(host, run, "log-decision-card warning");
 
     if (towerData.selected.length) {
       const towerList = document.createElement("div");
