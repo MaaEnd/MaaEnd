@@ -55,7 +55,7 @@ STOCK_PANEL_EXIT = ["AutoCollectStockPanelClose", "AutoCollectStockPanelLeave"]
 STOCK_PANEL_FREEZE = {"time": 300, "target": [940, 45, 320, 555]}
 # 当前区域存量不足时，继续检查下一片区域或停用路线。
 STOCK_ANCHOR_AFTER = "AutoCollectStockAfter"
-# 打开地图或停用路线失败时，照常执行路线并返回调度。
+# 无法确认面板关闭、打开地图或停用路线失败时，照常执行路线并返回调度。
 STOCK_ABORTED = "AutoCollectStockCheckAborted"
 # 找不到区域图标时，照常执行路线并返回调度。
 STOCK_KEPT = "AutoCollectStockKept"
@@ -702,10 +702,20 @@ def stock_panel_shared_nodes() -> dict[str, Any]:
             "rate_limit": 0,
         },
         "AutoCollectStockPanelLeave": {
-            "desc": "详情面板未能确认关闭，交给随后的传送流程处理",
+            "desc": "详情面板未能确认关闭，交给随后的传送流程处理；选择列表还开着时先换成详情面板",
             "recognition": "DirectHit",
             "pre_delay": 0,
             "action": "DoNothing",
+            "post_delay": 0,
+            "rate_limit": 0,
+            "next": ["AutoCollectStockPanelListLeft", STOCK_ABORTED],
+        },
+        "AutoCollectStockPanelListLeft": {
+            "desc": "选择列表留在屏幕上：点选中行换成详情面板，面板有 X，由随后的传送流程关闭",
+            "recognition": "And",
+            "all_of": ["InMapOverlapList"],
+            "pre_delay": 0,
+            "action": "Click",
             "post_delay": 0,
             "rate_limit": 0,
         },

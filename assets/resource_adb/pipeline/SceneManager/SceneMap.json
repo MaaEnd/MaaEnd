@@ -1,17 +1,4 @@
 {
-    // 列表里没有传送点时，触屏端不能按 ESC，列表又没有 X，会一直留在屏幕上。
-    // 改点选中行，换成有 X 的详情面板。这里不点 X：地图上同一位置也有 X，点错会退回大世界，被当成传送成功
-    "__ScenePrivateMapTeleportChoose": {
-        "recognition": {
-            "type": "Or",
-            "param": {
-                "any_of": [
-                    "__ScenePrivateMapTeleportEntry",
-                    "InMapOverlapList"
-                ]
-            }
-        }
-    },
     // ADB 实测：减号 [1213, 440, 27, 27]，加号 [1213, 213, 27, 27]
     "__ScenePrivateMapZoomInWhite": {
         "roi": [

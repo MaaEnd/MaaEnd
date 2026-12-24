@@ -104,23 +104,5 @@
                 553
             ]
         }
-    },
-    // 触屏端不能按 ESC，选择列表留在屏幕上时右上角又没有 X，随后的传送流程关不掉，要先在这里收掉
-    "AutoCollectStockPanelLeave": {
-        "next": [
-            "AutoCollectStockPanelListLeft",
-            "AutoCollectStockCheckAborted"
-        ]
-    },
-    "AutoCollectStockPanelListLeft": {
-        "desc": "选择列表留在屏幕上：点选中行换成详情面板，面板有 X，由随后的传送流程关闭",
-        "recognition": "And",
-        "all_of": [
-            "InMapOverlapList"
-        ],
-        "pre_delay": 0,
-        "action": "Click",
-        "post_delay": 0,
-        "rate_limit": 0
     }
 }

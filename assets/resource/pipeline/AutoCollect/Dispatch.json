@@ -4886,10 +4886,25 @@
         "rate_limit": 0
     },
     "AutoCollectStockPanelLeave": {
-        "desc": "详情面板未能确认关闭，交给随后的传送流程处理",
+        "desc": "详情面板未能确认关闭，交给随后的传送流程处理；选择列表还开着时先换成详情面板",
         "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoCollectStockPanelListLeft",
+            "AutoCollectStockCheckAborted"
+        ]
+    },
+    "AutoCollectStockPanelListLeft": {
+        "desc": "选择列表留在屏幕上：点选中行换成详情面板，面板有 X，由随后的传送流程关闭",
+        "recognition": "And",
+        "all_of": [
+            "InMapOverlapList"
+        ],
+        "pre_delay": 0,
+        "action": "Click",
         "post_delay": 0,
         "rate_limit": 0
     }
