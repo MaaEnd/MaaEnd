@@ -3097,7 +3097,7 @@ class MapNavigatorApp {
       }
       text = JSON.stringify(payload, null, 4);
     }
-    const ok = await this._copyText(text);
+    const ok = await copyText(text);
     setStatus(
       ok ? `已复制预览点${format === "navmesh" ? " NAVMESH 目标" : "坐标"}。` : "复制失败，请重试。",
       ok ? "#10b981" : "#ef4444",
@@ -6040,9 +6040,9 @@ class MapNavigatorApp {
     };
   }
 
-  /** Copy `text` to the OS clipboard (async clipboard API + hidden-textarea fallback). */
+  /** Copy `text` to the OS clipboard, throwing when neither path works. */
   async _copyText(text) {
-    return copyText(text);
+    if (!(await copyText(text))) throw new Error("无法写入剪贴板");
   }
 
   // ==================================================================================
@@ -6268,7 +6268,7 @@ class MapNavigatorApp {
         .join(",\n");
       status = `📋 已复制 ${selected.length} 个点的坐标`;
     }
-    this._copyText(text).then((ok) => {
+    copyText(text).then((ok) => {
       if (ok) setStatus(status, "#10b981");
     });
   }
@@ -6296,7 +6296,7 @@ class MapNavigatorApp {
       setStatus("请先选中一个点再按 C 复制坐标。", "#f59e0b");
       return;
     }
-    this._copyText(text).then((ok) => {
+    copyText(text).then((ok) => {
       if (ok) setStatus(status, "#10b981");
     });
   }
