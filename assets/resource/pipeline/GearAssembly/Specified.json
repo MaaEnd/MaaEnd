@@ -1,10 +1,67 @@
 {
     // 指定装备（GearAssemblySpecifyGear 开关）用到的节点
-    // 装备卡片上只有等级没有名字，名字只在中间详情里显示，所以逐个点开、用详情里的名字核对
-    // 流程：类别页 → 核对当前选中的 → 逐行逐列点开核对 → 本页点完翻页 → 翻到底还没找到按失败结束
-    // 鼠标停着的卡片底色会变亮、还会弹出名字浮窗，按颜色认不出来，所以找行之前鼠标都要先离开列表
+    // 流程：高阶独立装备 → 按图标点开指定装备 → 用详情里的名字核对 → 制作
+    "GearAssemblySpecifiedSwitchAscending": {
+        "desc": "指定装备固定按升序找，纾难系列都在第一屏",
+        "recognition": "And",
+        "all_of": [
+            "GearAssemblySwitchAscending"
+        ],
+        "pre_delay": 0,
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                -300,
+                -150,
+                300,
+                150
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GearAssemblySpecifiedNonsetGear": {
+        "desc": "切到高阶独立装备，再按图标找指定装备",
+        "recognition": "And",
+        "all_of": [
+            "GearAssemblyNonsetGear"
+        ],
+        "pre_delay": 0,
+        "action": "Click",
+        // 切换类别后列表会淡入，同图标的两件不一定同时认得出，等列表静止再找
+        "post_wait_freezes": {
+            "time": 300,
+            "target": [
+                35,
+                100,
+                400,
+                520
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GearAssemblySpecifiedGear"
+        ]
+    },
+    "GearAssemblySpecifiedGear": {
+        "desc": "按图标点开指定装备",
+        "recognition": "And",
+        // 由 GearAssemblyGearName 选项覆写
+        "all_of": [
+            "GearAssemblyRedeemerSeal"
+        ],
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GearAssemblySpecifiedMatched"
+        ]
+    },
     "GearAssemblySpecifiedMatched": {
-        "desc": "详情里的装备名就是指定装备",
+        "desc": "详情里的装备名就是指定装备，对不上就不制作",
         "recognition": "OCR",
         "roi": [
             470,
@@ -12,9 +69,13 @@
             400,
             36
         ],
-        // 由 GearAssemblyGearName 选项覆写为用户输入，默认值不会命中任何文字
+        // 由 GearAssemblyGearName 选项覆写
         "expected": [
-            "a^"
+            "^纾难印章$",
+            "^紓難印章$",
+            "(?i)^Redeemer\\s*Seal$",
+            "^救国印章$",
+            "^위기 탈출 도장$"
         ],
         "pre_delay": 0,
         "post_delay": 0,
@@ -24,514 +85,101 @@
             "GearAssemblyCheckFailedAndFinish"
         ]
     },
-    "GearAssemblySpecifiedRow1": {
-        "desc": "点开本页第一行第一列的装备",
-        "recognition": "ColorMatch",
+    "GearAssemblyRedeemerHands": {
+        "desc": "纾难手套",
+        "recognition": "TemplateMatch",
         "roi": [
             35,
             100,
-            100,
-            500
+            410,
+            520
         ],
-        "method": 6,
-        "lower": [
-            20
-        ],
-        "upper": [
-            55
-        ],
-        "connected": true,
-        "count": 2000,
-        "order_by": "Vertical",
-        "index": 0,
-        "pre_delay": 0,
-        "action": "Click",
-        "target_offset": [
-            5,
-            5,
-            -10,
-            -10
-        ],
-        // 锚点记住当前行和下一行：同一行的其他列按当前行定位，点完一行再去下一行
-        "anchor": {
-            "GearAssemblySpecifiedRow": "GearAssemblySpecifiedRow1",
-            "GearAssemblySpecifiedNextRow": "GearAssemblySpecifiedRow2"
-        },
-        // 切换装备没有可识别的完成标志，等详情里的名字和等级静止再核对
-        // 两个名字只差一个字时，切换途中的相似度也有 0.985，默认的 0.95 会提前放行，所以调高
-        "post_wait_freezes": {
-            "time": 200,
-            "target": [
-                470,
-                118,
-                200,
-                60
-            ],
-            "threshold": 0.99
-        },
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "GearAssemblySpecifiedMatched",
-            "GearAssemblySpecifiedColumn2",
-            "GearAssemblySpecifiedRowDone"
-        ]
+        "template": "GearAssembly/RedeemerHands.png"
     },
-    "GearAssemblySpecifiedRow2": {
-        "desc": "点开本页第二行第一列的装备",
-        "recognition": "ColorMatch",
+    "GearAssemblyRedeemerGloves": {
+        "desc": "纾难护手",
+        "recognition": "TemplateMatch",
         "roi": [
             35,
             100,
-            100,
-            500
+            410,
+            520
         ],
-        "method": 6,
-        "lower": [
-            20
-        ],
-        "upper": [
-            55
-        ],
-        "connected": true,
-        "count": 2000,
-        "order_by": "Vertical",
-        "index": 1,
-        "pre_delay": 0,
-        "action": "Click",
-        "target_offset": [
-            5,
-            5,
-            -10,
-            -10
-        ],
-        "anchor": {
-            "GearAssemblySpecifiedRow": "GearAssemblySpecifiedRow2",
-            "GearAssemblySpecifiedNextRow": "GearAssemblySpecifiedRow3"
-        },
-        "post_wait_freezes": {
-            "time": 200,
-            "target": [
-                470,
-                118,
-                200,
-                60
-            ],
-            "threshold": 0.99
-        },
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "GearAssemblySpecifiedMatched",
-            "GearAssemblySpecifiedColumn2",
-            "GearAssemblySpecifiedRowDone"
-        ]
+        "template": "GearAssembly/RedeemerGloves.png"
     },
-    "GearAssemblySpecifiedRow3": {
-        "desc": "点开本页第三行第一列的装备",
-        "recognition": "ColorMatch",
+    "GearAssemblyRedeemerArmor": {
+        "desc": "纾难护甲",
+        "recognition": "TemplateMatch",
         "roi": [
             35,
             100,
-            100,
-            500
+            410,
+            520
         ],
-        "method": 6,
-        "lower": [
-            20
-        ],
-        "upper": [
-            55
-        ],
-        "connected": true,
-        "count": 2000,
-        "order_by": "Vertical",
-        "index": 2,
-        "pre_delay": 0,
-        "action": "Click",
-        "target_offset": [
-            5,
-            5,
-            -10,
-            -10
-        ],
-        "anchor": {
-            "GearAssemblySpecifiedRow": "GearAssemblySpecifiedRow3",
-            "GearAssemblySpecifiedNextRow": "GearAssemblySpecifiedRow4"
-        },
-        "post_wait_freezes": {
-            "time": 200,
-            "target": [
-                470,
-                118,
-                200,
-                60
-            ],
-            "threshold": 0.99
-        },
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "GearAssemblySpecifiedMatched",
-            "GearAssemblySpecifiedColumn2",
-            "GearAssemblySpecifiedRowDone"
-        ]
+        "template": "GearAssembly/RedeemerArmor.png"
     },
-    "GearAssemblySpecifiedRow4": {
-        "desc": "点开本页第四行第一列的装备",
-        "recognition": "ColorMatch",
+    "GearAssemblyRedeemerPlates": {
+        "desc": "纾难重甲",
+        "recognition": "TemplateMatch",
         "roi": [
             35,
             100,
-            100,
-            500
+            410,
+            520
         ],
-        "method": 6,
-        "lower": [
-            20
-        ],
-        "upper": [
-            55
-        ],
-        "connected": true,
-        "count": 2000,
-        "order_by": "Vertical",
-        "index": 3,
-        "pre_delay": 0,
-        "action": "Click",
-        "target_offset": [
-            5,
-            5,
-            -10,
-            -10
-        ],
-        "anchor": {
-            "GearAssemblySpecifiedRow": "GearAssemblySpecifiedRow4",
-            "GearAssemblySpecifiedNextRow": "GearAssemblySpecifiedRow5"
-        },
-        "post_wait_freezes": {
-            "time": 200,
-            "target": [
-                470,
-                118,
-                200,
-                60
-            ],
-            "threshold": 0.99
-        },
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "GearAssemblySpecifiedMatched",
-            "GearAssemblySpecifiedColumn2",
-            "GearAssemblySpecifiedRowDone"
-        ]
+        "template": "GearAssembly/RedeemerPlates.png"
     },
-    "GearAssemblySpecifiedRow5": {
-        "desc": "点开本页第五行第一列的装备",
-        "recognition": "ColorMatch",
+    "GearAssemblyRedeemerSealT1": {
+        "desc": "纾难印章·壹型",
+        "recognition": "TemplateMatch",
         "roi": [
             35,
             100,
-            100,
-            500
+            410,
+            520
         ],
-        "method": 6,
-        "lower": [
-            20
-        ],
-        "upper": [
-            55
-        ],
-        "connected": true,
-        "count": 2000,
-        "order_by": "Vertical",
-        "index": 4,
-        "pre_delay": 0,
-        "action": "Click",
-        "target_offset": [
-            5,
-            5,
-            -10,
-            -10
-        ],
-        "anchor": {
-            "GearAssemblySpecifiedRow": "GearAssemblySpecifiedRow5",
-            "GearAssemblySpecifiedNextRow": "GearAssemblySpecifiedRow6"
-        },
-        "post_wait_freezes": {
-            "time": 200,
-            "target": [
-                470,
-                118,
-                200,
-                60
-            ],
-            "threshold": 0.99
-        },
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "GearAssemblySpecifiedMatched",
-            "GearAssemblySpecifiedColumn2",
-            "GearAssemblySpecifiedRowDone"
-        ]
+        "template": "GearAssembly/RedeemerSeal.png",
+        // 印章、识别牌各有两件图标相同，壹型固定在左边；点开后还会核对名字
+        "order_by": "Horizontal",
+        "index": 0
     },
-    "GearAssemblySpecifiedRow6": {
-        "desc": "点开本页第六行第一列的装备",
-        "recognition": "ColorMatch",
+    "GearAssemblyRedeemerSeal": {
+        "desc": "纾难印章",
+        "recognition": "TemplateMatch",
         "roi": [
             35,
             100,
-            100,
-            500
+            410,
+            520
         ],
-        "method": 6,
-        "lower": [
-            20
-        ],
-        "upper": [
-            55
-        ],
-        "connected": true,
-        "count": 2000,
-        "order_by": "Vertical",
-        "index": 5,
-        "pre_delay": 0,
-        "action": "Click",
-        "target_offset": [
-            5,
-            5,
-            -10,
-            -10
-        ],
-        "anchor": {
-            "GearAssemblySpecifiedRow": "GearAssemblySpecifiedRow6",
-            "GearAssemblySpecifiedNextRow": ""
-        },
-        "post_wait_freezes": {
-            "time": 200,
-            "target": [
-                470,
-                118,
-                200,
-                60
-            ],
-            "threshold": 0.99
-        },
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "GearAssemblySpecifiedMatched",
-            "GearAssemblySpecifiedColumn2",
-            "GearAssemblySpecifiedRowDone"
-        ]
+        "template": "GearAssembly/RedeemerSeal.png",
+        "order_by": "Horizontal",
+        "index": -1
     },
-    "GearAssemblySpecifiedColumn2": {
-        "desc": "点开当前行第二列的装备",
-        "recognition": "ColorMatch",
-        "roi": "[Anchor]GearAssemblySpecifiedRow",
-        "roi_offset": [
-            103,
-            0,
-            0,
-            0
-        ],
-        "method": 6,
-        "lower": [
-            20
-        ],
-        "upper": [
-            55
-        ],
-        "connected": true,
-        "count": 1500,
-        "pre_delay": 0,
-        "action": "Click",
-        "target_offset": [
-            5,
-            5,
-            -10,
-            -10
-        ],
-        "post_wait_freezes": {
-            "time": 200,
-            "target": [
-                470,
-                118,
-                200,
-                60
-            ],
-            "threshold": 0.99
-        },
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "GearAssemblySpecifiedMatched",
-            "GearAssemblySpecifiedColumn3",
-            "GearAssemblySpecifiedRowDone"
-        ]
-    },
-    "GearAssemblySpecifiedColumn3": {
-        "desc": "点开当前行第三列的装备",
-        "recognition": "ColorMatch",
-        "roi": "[Anchor]GearAssemblySpecifiedRow",
-        "roi_offset": [
-            207,
-            0,
-            0,
-            0
-        ],
-        "method": 6,
-        "lower": [
-            20
-        ],
-        "upper": [
-            55
-        ],
-        "connected": true,
-        "count": 1500,
-        "pre_delay": 0,
-        "action": "Click",
-        "target_offset": [
-            5,
-            5,
-            -10,
-            -10
-        ],
-        "post_wait_freezes": {
-            "time": 200,
-            "target": [
-                470,
-                118,
-                200,
-                60
-            ],
-            "threshold": 0.99
-        },
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "GearAssemblySpecifiedMatched",
-            "GearAssemblySpecifiedColumn4",
-            "GearAssemblySpecifiedRowDone"
-        ]
-    },
-    "GearAssemblySpecifiedColumn4": {
-        "desc": "点开当前行第四列的装备",
-        "recognition": "ColorMatch",
-        "roi": "[Anchor]GearAssemblySpecifiedRow",
-        "roi_offset": [
-            310,
-            0,
-            0,
-            0
-        ],
-        "method": 6,
-        "lower": [
-            20
-        ],
-        "upper": [
-            55
-        ],
-        "connected": true,
-        "count": 1500,
-        "pre_delay": 0,
-        "action": "Click",
-        "target_offset": [
-            5,
-            5,
-            -10,
-            -10
-        ],
-        "post_wait_freezes": {
-            "time": 200,
-            "target": [
-                470,
-                118,
-                200,
-                60
-            ],
-            "threshold": 0.99
-        },
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "GearAssemblySpecifiedMatched",
-            "GearAssemblySpecifiedRowDone"
-        ]
-    },
-    "GearAssemblySpecifiedRowDone": {
-        "desc": "详情里已显示装备名但不是指定装备，这一行也点完了，鼠标移到列表左侧空白处，再找下一行",
-        "recognition": "OCR",
+    "GearAssemblyRedeemerTagT1": {
+        "desc": "纾难识别牌·壹型",
+        "recognition": "TemplateMatch",
         "roi": [
-            470,
-            118,
-            400,
-            36
+            35,
+            100,
+            410,
+            520
         ],
-        "expected": [
-            ".+"
-        ],
-        "pre_delay": 0,
-        "action": "TouchMove",
-        "target": [
-            15,
-            330,
-            4,
-            4
-        ],
-        // 等卡片恢复原来的底色、名字浮窗消失
-        "post_wait_freezes": {
-            "time": 100,
-            "target": [
-                35,
-                100,
-                400,
-                520
-            ]
-        },
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "[Anchor]GearAssemblySpecifiedNextRow",
-            "GearAssemblyGearListScrollEnd",
-            "GearAssemblySpecifiedSwipePage"
-        ]
+        "template": "GearAssembly/RedeemerTag.png",
+        "order_by": "Horizontal",
+        "index": 0
     },
-    "GearAssemblySpecifiedSwipePage": {
-        "desc": "本页点完，把最后一行拖到列表顶部，露出后面的装备",
-        "recognition": "And",
-        "all_of": [
-            "GearAssemblyGetFirstGearPosition"
+    "GearAssemblyRedeemerTag": {
+        "desc": "纾难识别牌",
+        "recognition": "TemplateMatch",
+        "roi": [
+            35,
+            100,
+            410,
+            520
         ],
-        "pre_delay": 0,
-        "action": "Swipe",
-        "begin": "[Anchor]GearAssemblySpecifiedRow",
-        // 停在列表顶部而不是拖出去，滑过头也不会漏；末段横移到列表外，消除惯性，也让鼠标离开卡片
-        "end": [
-            [
-                70,
-                150
-            ],
-            [
-                15,
-                150
-            ]
-        ],
-        "post_wait_freezes": {
-            "time": 200,
-            "target": [
-                35,
-                100,
-                400,
-                520
-            ]
-        },
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "GearAssemblySpecifiedRow1"
-        ]
+        "template": "GearAssembly/RedeemerTag.png",
+        "order_by": "Horizontal",
+        "index": -1
     }
 }

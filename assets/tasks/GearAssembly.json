@@ -30,27 +30,173 @@
     ],
     "option": {
         "GearAssemblyGearName": {
-            "type": "input",
+            "type": "select",
             "label": "$task.GearAssembly.option.GearAssemblyGearName.label",
-            "inputs": [
+            "cases": [
                 {
-                    "name": "GearName",
-                    "label": "$task.GearAssembly.option.GearAssemblyGearName.inputs.GearName.label",
-                    "default": "",
-                    "pipeline_type": "string",
-                    // 名称会拼进下面的正则：放在 \Q…\E 里按字面匹配，点号也只匹配点号；输入里的反斜杠会提前结束字面区，所以必须拒绝
-                    "verify": "^[^\\\\^$*+?()\\[\\]{}|]*[^\\s.\\\\^$*+?()\\[\\]{}|][^\\\\^$*+?()\\[\\]{}|]*$",
-                    "pattern_msg": "$task.GearAssembly.option.GearAssemblyGearName.inputs.GearName.pattern_msg"
+                    "name": "RedeemerHands",
+                    "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerHands.label",
+                    "pipeline_override": {
+                        "GearAssemblySpecifiedGear": {
+                            "all_of": [
+                                "GearAssemblyRedeemerHands"
+                            ]
+                        },
+                        "GearAssemblySpecifiedMatched": {
+                            "expected": [
+                                "纾难手套",
+                                "紓難手套",
+                                "(?i)Redeemer\\s*Hands",
+                                "救国グローブ",
+                                "위기 탈출 장갑"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "RedeemerGloves",
+                    "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerGloves.label",
+                    "pipeline_override": {
+                        "GearAssemblySpecifiedGear": {
+                            "all_of": [
+                                "GearAssemblyRedeemerGloves"
+                            ]
+                        },
+                        "GearAssemblySpecifiedMatched": {
+                            "expected": [
+                                "纾难护手",
+                                "紓難護手",
+                                "(?i)Redeemer\\s*Gloves",
+                                "救国プロテクター",
+                                "위기 탈출 보호 장갑"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "RedeemerArmor",
+                    "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerArmor.label",
+                    "pipeline_override": {
+                        "GearAssemblySpecifiedGear": {
+                            "all_of": [
+                                "GearAssemblyRedeemerArmor"
+                            ]
+                        },
+                        "GearAssemblySpecifiedMatched": {
+                            "expected": [
+                                "纾难护甲",
+                                "紓難護甲",
+                                "(?i)Redeemer\\s*Armor",
+                                "救国防具",
+                                "위기 탈출 방어구"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "RedeemerPlates",
+                    "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerPlates.label",
+                    "pipeline_override": {
+                        "GearAssemblySpecifiedGear": {
+                            "all_of": [
+                                "GearAssemblyRedeemerPlates"
+                            ]
+                        },
+                        "GearAssemblySpecifiedMatched": {
+                            "expected": [
+                                "纾难重甲",
+                                "紓難重甲",
+                                "(?i)Redeemer\\s*Plates",
+                                "救国重防具",
+                                "위기 탈출 중장갑"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "RedeemerSealT1",
+                    "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerSealT1.label",
+                    "pipeline_override": {
+                        "GearAssemblySpecifiedGear": {
+                            "all_of": [
+                                "GearAssemblyRedeemerSealT1"
+                            ]
+                        },
+                        "GearAssemblySpecifiedMatched": {
+                            "expected": [
+                                "纾难印章·壹型",
+                                "紓難印章·I",
+                                "(?i)Redeemer\\s*Seal\\s*T1",
+                                "救国印章Ⅰ",
+                                "위기 탈출 도장 · I"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "RedeemerSeal",
+                    "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerSeal.label",
+                    "pipeline_override": {
+                        "GearAssemblySpecifiedGear": {
+                            "all_of": [
+                                "GearAssemblyRedeemerSeal"
+                            ]
+                        },
+                        "GearAssemblySpecifiedMatched": {
+                            "expected": [
+                                // 完整匹配，不要命中同图标的壹型
+                                "^纾难印章$",
+                                "^紓難印章$",
+                                "(?i)^Redeemer\\s*Seal$",
+                                "^救国印章$",
+                                "^위기 탈출 도장$"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "RedeemerTagT1",
+                    "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerTagT1.label",
+                    "pipeline_override": {
+                        "GearAssemblySpecifiedGear": {
+                            "all_of": [
+                                "GearAssemblyRedeemerTagT1"
+                            ]
+                        },
+                        "GearAssemblySpecifiedMatched": {
+                            "expected": [
+                                "纾难识别牌·壹型",
+                                "紓難識別證·I",
+                                "(?i)Redeemer\\s*Tag\\s*T1",
+                                "救国識別札Ⅰ",
+                                "위기 탈출 식별 패널 · I"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "RedeemerTag",
+                    "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerTag.label",
+                    "pipeline_override": {
+                        "GearAssemblySpecifiedGear": {
+                            "all_of": [
+                                "GearAssemblyRedeemerTag"
+                            ]
+                        },
+                        "GearAssemblySpecifiedMatched": {
+                            "expected": [
+                                // 完整匹配，不要命中同图标的壹型
+                                "^纾难识别牌$",
+                                "^紓難識別證$",
+                                "(?i)^Redeemer\\s*Tag$",
+                                "^救国識別札$",
+                                "^위기 탈출 식별 패널$"
+                            ]
+                        }
+                    }
                 }
             ],
-            "pipeline_override": {
-                // 完整且按字面匹配：只填「长息护手」时不要命中「长息护手·壹型」，填「纾难印.」时不要命中「纾难印章」
-                "GearAssemblySpecifiedMatched": {
-                    "expected": [
-                        "^\\Q{GearName}\\E$"
-                    ]
-                }
-            }
+            "default_case": "RedeemerSeal"
         },
         "GearAssemblySortOrder": {
             "type": "select",
@@ -90,57 +236,12 @@
                     "option": [
                         "GearAssemblyGearName"
                     ],
-                    // 进入类别后改走按名称查找：逐个点开核对名字，对上就制作一次；翻到底还没找到，或者材料不足、未解锁，都按失败结束
+                    // 固定到高阶独立装备里按升序找，不受装备类别和排序选项影响；材料不足或未解锁按失败结束
                     "pipeline_override": {
-                        // 切换类别后列表会淡入，淡入时按颜色认不出第一行，等列表静止再找
-                        "GearAssemblyBasicGear": {
-                            "post_wait_freezes": {
-                                "time": 300,
-                                "target": [
-                                    35,
-                                    100,
-                                    400,
-                                    520
-                                ]
-                            },
+                        "GearAssemblyStart": {
                             "next": [
-                                "GearAssemblySpecifiedMatched",
-                                "GearAssemblySpecifiedRow1"
-                            ]
-                        },
-                        "GearAssemblySetGear": {
-                            "post_wait_freezes": {
-                                "time": 300,
-                                "target": [
-                                    35,
-                                    100,
-                                    400,
-                                    520
-                                ]
-                            },
-                            "next": [
-                                "GearAssemblySpecifiedMatched",
-                                "GearAssemblySpecifiedRow1"
-                            ]
-                        },
-                        "GearAssemblyNonsetGear": {
-                            "post_wait_freezes": {
-                                "time": 300,
-                                "target": [
-                                    35,
-                                    100,
-                                    400,
-                                    520
-                                ]
-                            },
-                            "next": [
-                                "GearAssemblySpecifiedMatched",
-                                "GearAssemblySpecifiedRow1"
-                            ]
-                        },
-                        "GearAssemblyGearListScrollEnd": {
-                            "next": [
-                                "FailedNode"
+                                "[JumpBack]GearAssemblySpecifiedSwitchAscending",
+                                "GearAssemblySpecifiedNonsetGear"
                             ]
                         },
                         "GearAssemblyCheckFailedAndFinish": {
