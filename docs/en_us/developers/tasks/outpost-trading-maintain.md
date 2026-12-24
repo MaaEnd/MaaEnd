@@ -1,7 +1,7 @@
 # Developer Manual - OutpostTrading
 
 `OutpostTrading` automatically sells products at the regions/outposts selected by the user. The task follows "Pipeline owns flow, Go owns algorithms": Pipeline (`assets/resource/pipeline/OutpostTrading*.json`) handles screen recognition and clicking; the Go service (`agent/go-service/outposttrading/`) owns selection strategy, reserve rules, operator planning, and caching.  
-This document was updated on December 19, 2026.
+This document was updated on December 24, 2026.
 
 ## At a Glance
 
@@ -34,7 +34,7 @@ Per outpost (OutpostTrading{LocationId}Sell)
   ├─ bind CurrentLocation (points to the entry node with attach.location)
   ├─ detect whether outpost prosperity is maxed → ReportLocationPlan (print the outpost plan)
   ├─ OutpostTradingSellStart
-  │    ├─ SubTask: PrepareSellingOperatorLiaison   pre-sell: switch or keep the operator
+  │    ├─ SubTask: PrepareSellingOperatorLiaison   pre-sell: switch or keep the operator; no candidate means no switch
   │    ├─ OutpostTradingSellLoop                 shared selling loop (below)
   │    └─ OutpostTradingSellEnd
   │         └─ SubTask: RestoreProductionOperatorLiaison   post-sell: assign production operators per global plan
@@ -109,7 +109,7 @@ If the current item has been traded at the outpost and another sale is needed, `
 
 ## Operator Rules (Go `operator/`)
 
-Pre-sell (switch to the selling operator) and post-sell (restore production assignments) share one loop: **check current operator → open the list → scan page by page → re-plan from the full snapshot**.
+Pre-sell (switch to the selling operator) and post-sell (restore production assignments) share one loop: **check current operator → confirm a candidate exists in the cached snapshot → open the list → scan page by page → re-plan from the full snapshot**.
 
 The pre-sell entry `OutpostTradingPrepareSellingOperatorLiaison` and the post-sell entry `OutpostTradingRestoreProductionOperatorLiaison` share the assignment nodes in `Operator.json`. Each entry calls `begin` on `OutpostTradingOperatorSession` to store the current stage (`target` / `restore`). Assignment recognizers and subsequent actions read the stage from the session instead of passing `usage`. After canceling a takeover, the `OutpostTradingOperatorLiaisonEntry` anchor leads back to the current entry. Both `complete` and `skip` clear the stage.
 
@@ -132,7 +132,7 @@ If the candidate is assigned elsewhere, a confirmation dialog appears: source ou
 
 ### Failure Policy
 
-A list scan failure, or a planned candidate that is still unselectable after one refreshed retry → stop the task (never trade with the wrong operator). No candidate at planning time (pre-sell or post-sell alike) → close the list, record a skip, finish the outpost, and continue with the next one. Failure handling depends on the cause, not on the stage.
+A list scan failure, or a planned candidate that is still unselectable after one refreshed retry → stop the task (never trade with the wrong operator). No candidate at planning time → `OutpostTradingOperatorNoCandidate` records a skip without opening the list or switching operators (scrolling the list inside an outpost does not update the cached snapshot, so reaching the bottom would not change the result). After a pre-sell skip the outpost still sells, just without the bonus, and restores its assignment as usual; after a post-sell skip the task continues with the next outpost.
 
 ### Operator Cache (`debug/record/OutpostTradingCache.json`)
 

@@ -216,6 +216,7 @@
         "next": [
             "OutpostTradingCurrentOperatorUncached",
             "OutpostTradingOperatorCurrent",
+            "OutpostTradingOperatorNoCandidate",
             "OutpostTradingOperatorListOpen"
         ]
     },
@@ -235,6 +236,7 @@
         "rate_limit": 0,
         "next": [
             "OutpostTradingOperatorCurrent",
+            "OutpostTradingOperatorNoCandidate",
             "OutpostTradingOperatorListOpen"
         ]
     },
@@ -628,7 +630,9 @@
 
     // #region 辅助分支：缓存失效重扫与找不到干员
     // 售前发现当前干员不在缓存快照里，说明快照过期：重扫一次后回入口。
-    // 列表到底且规划不到候选时售前售后走同一条路：关闭列表、记录跳过，本据点结束，继续下一个据点；
+    // 缓存快照里没有候选时售前售后走同一条路：不打开列表也不换人，记录跳过后结束子任务，
+    // 售前接着售卖（只是没有加成），售后结束本据点；
+    // 快照缺失时才会翻列表，到底仍没有候选由 OperatorNotFound 关闭列表后同样跳过；
     // 扫描失败或规划到人却选不到，则由 OperatorScanFailed 停止任务。
     "OutpostTradingCurrentOperatorUncached": {
         "desc": "当前联络干员未缓存，重新扫描干员列表",
@@ -656,6 +660,25 @@
         "rate_limit": 0,
         "next": [
             "OutpostTradingPrepareSellingOperatorLiaison"
+        ]
+    },
+    "OutpostTradingOperatorNoCandidate": {
+        "desc": "缓存中没有本阶段可用候选，不打开列表直接跳过",
+        "recognition": "And",
+        // 与 OperatorListOpen 一样要求已在据点，确保同一画面先判断过当前干员是否需要重扫缓存。
+        "all_of": [
+            {
+                "recognition": "Custom",
+                "custom_recognition": "OutpostTradingOperatorNoCandidate"
+            },
+            "OutpostTradingOpenOperatorLiaisonButton",
+            "OutpostTradingInOutpost"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingOperatorSkipDone"
         ]
     },
     "OutpostTradingOperatorNotFound": {
@@ -696,7 +719,7 @@
         ]
     },
     "OutpostTradingOperatorSkipDone": {
-        "desc": "确认返回据点，记录跳过干员派驻",
+        "desc": "确认在据点，记录本阶段跳过派驻",
         "recognition": "And",
         "all_of": [
             "OutpostTradingInOutpost"

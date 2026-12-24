@@ -161,11 +161,16 @@ func runtimeOperatorScanFailedMessage(location string, usage string) string {
 }
 
 func printRuntimeOperatorSkipped(ctx *maa.Context, location string, usage string) {
-	maafocus.Print(ctx, i18n.T(
-		"outposttrading.runtime.operator_skipped",
-		selectiondata.LocationName(location),
-		runtimeUsageName(usage),
-	))
+	maafocus.Print(ctx, runtimeOperatorSkippedMessage(location, usage))
+}
+
+// runtimeOperatorSkippedMessage 说明跳过派驻后的去向：售前不换人继续售卖，售后只跳过派驻。
+func runtimeOperatorSkippedMessage(location string, usage string) string {
+	key := "outposttrading.runtime.restore_skipped"
+	if usage == operatorUsageTarget {
+		key = "outposttrading.runtime.target_skipped"
+	}
+	return i18n.T(key, selectiondata.LocationName(location))
 }
 
 func runtimeUsageName(usage string) string {

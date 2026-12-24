@@ -45,6 +45,7 @@
                 "OutpostTradingOperatorCacheReady",
                 "OutpostTradingOperatorConflict",
                 "OutpostTradingOperatorListBottom",
+                "OutpostTradingOperatorNoCandidate",
                 "OutpostTradingOperatorScanOutcome",
                 "OutpostTradingPriorityItem",
                 "OutpostTradingSelectBestOperator",

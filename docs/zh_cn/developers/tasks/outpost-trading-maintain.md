@@ -1,7 +1,7 @@
 # 开发手册 - OutpostTrading 据点交易
 
 `OutpostTrading` 按用户配置的地区/据点自动完成据点交易。任务遵循「Pipeline 管流程，Go 管算法」：Pipeline（`assets/resource/pipeline/OutpostTrading*.json`）负责界面识别与点击；Go Service（`agent/go-service/outposttrading/`）负责选品策略、保留规则、干员规划与缓存。  
-该文档更新于 2026 年 12 月 19 日。
+该文档更新于 2026 年 12 月 24 日。
 
 ## 要点速览
 
@@ -34,7 +34,7 @@ OutpostTradingSchedule ──命中星期──> OutpostTradingMain
   ├─ 绑定 CurrentLocation（指向入口节点的 attach.location）
   ├─ 识别据点发展值是否已满 → ReportLocationPlan（输出本据点售卖计划）
   ├─ OutpostTradingSellStart
-  │    ├─ SubTask：PrepareSellingOperatorLiaison   售前：切换或沿用售卖干员
+  │    ├─ SubTask：PrepareSellingOperatorLiaison   售前：切换或沿用售卖干员，无候选则不换人
   │    ├─ OutpostTradingSellLoop                 通用售卖循环（见下）
   │    └─ OutpostTradingSellEnd
   │         └─ SubTask：RestoreProductionOperatorLiaison   售后：按全局方案派驻生产干员
@@ -110,7 +110,7 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 
 ## 自动选择干员规则（Go `operator/`）
 
-售前（切售卖干员）与售后（恢复生产派驻）共用同一闭环：**检查当前干员 → 打开列表 → 逐页扫描 → 按完整快照重规划**。
+售前（切售卖干员）与售后（恢复生产派驻）共用同一闭环：**检查当前干员 → 按缓存快照确认有候选 → 打开列表 → 逐页扫描 → 按完整快照重规划**。
 
 售前入口 `OutpostTradingPrepareSellingOperatorLiaison` 和售后入口 `OutpostTradingRestoreProductionOperatorLiaison` 共用 `Operator.json` 中的派驻节点。入口调用 `OutpostTradingOperatorSession` 的 `begin`，把当前阶段（`target` / `restore`）写入会话。派驻识别和后续动作从会话读取阶段，不再传入 `usage`。取消抢占后通过锚点 `OutpostTradingOperatorLiaisonEntry` 回到当前阶段的入口；`complete` 或 `skip` 会清除阶段。
 
@@ -133,7 +133,7 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 
 ### 失败策略
 
-列表扫描失败、或规划出候选但刷新重试一次后仍选不到 → 停止任务（避免带错干员交易）；规划阶段就没有可用候选（售前或售后都一样）→ 关闭列表、记录跳过，完成当前据点后继续下一个据点。失败处理只看原因，不看阶段。
+列表扫描失败、或规划出候选但刷新重试一次后仍选不到 → 停止任务（避免带错干员交易）；规划阶段就没有可用候选 → 由 `OutpostTradingOperatorNoCandidate` 记录跳过，不打开列表也不换人（据点内翻列表不更新缓存快照，翻到底结果也一样）。售前跳过后继续售卖，只是没有加成，售后照常恢复派驻；售后跳过后继续下一个据点。
 
 ### 干员缓存（`debug/record/OutpostTradingCache.json`）
 

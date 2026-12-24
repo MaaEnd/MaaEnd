@@ -341,17 +341,19 @@ func operatorSessionComplete(location string) (operatorCandidate, bool) {
 	return candidate, ok
 }
 
-// operatorSessionSkipOperator 记录当前据点本轮不再处理干员派驻：
-// 售前跳过表示该据点这轮不售卖，售后跳过表示没有可用的恢复干员。
-// 两种情况都清掉本轮分配并标记为已完成，后续恢复规划才不会继续为它预留干员。
+// operatorSessionSkipOperator 结束没有可用候选的派驻阶段。
+// 售前跳过只是不换人，据点仍会售卖，售后照常参与恢复规划；
+// 售后跳过表示没有可用的恢复干员，标记为已完成后，后续恢复规划不会继续为它预留干员。
 func operatorSessionSkipOperator(location string) {
 	operatorStateMu.Lock()
 	defer operatorStateMu.Unlock()
 	ensureOperatorSessionLocked()
+	if operatorSession.Usage == operatorUsageRestore {
+		operatorSession.CompletedRestoreLocations[location] = struct{}{}
+		delete(operatorSession.PlannedRestoreAssignments, location)
+	}
 	operatorSession.Usage = ""
-	operatorSession.CompletedRestoreLocations[location] = struct{}{}
 	delete(operatorSession.TargetAssignments, location)
-	delete(operatorSession.PlannedRestoreAssignments, location)
 }
 
 func operatorSessionMarkRefreshed() {
