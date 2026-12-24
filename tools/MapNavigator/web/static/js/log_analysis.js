@@ -424,7 +424,7 @@ function addStartFloorHint(run, line) {
 
 function addZiplineIncident(run, line) {
   const reason = valueOf(line, "reason") || "";
-  const position = [numberValue(line, "ctx.position->x"), numberValue(line, "ctx.position->y")];
+  const position = [numberValue(line, "nav->position->x"), numberValue(line, "nav->position->y")];
   appendLogItem(run, "incidents", {
     kind: "zipline-abandoned",
     timestamp: timestampOf(line),
