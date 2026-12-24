@@ -2961,5 +2961,7 @@
     "resource/image/UI/Character/chr_0018_dapan": "1266ae9e2dd78b6aef1822ff1a51aeecc1372b1c7c08f943574f8664f3e289a4",
     "resource/image/GiftOperator/Operators/Mimino": "978e16c6f8c11730b359f1f5dd18accf3e35ad9fdb5a219932c3e246c7ba7c82",
     "resource/image/SceneManager/LoadingIconEnglish": "51fefc05633e6d723ef41688e6a25d01517811bd4f63d6e7898097b30c37cd4e",
-    "resource/image/Crafting/UnselectedItem": "0bf61e759b89e3f074b6948ebc2b65288eb29a6b8d9b3c9c27b2486581241542"
+    "resource/image/Crafting/UnselectedItem": "0bf61e759b89e3f074b6948ebc2b65288eb29a6b8d9b3c9c27b2486581241542",
+    "resource/image/AutoStockpile/PriceIcon/ValleyIV": "6c6c6be3d83af93950fb0babf38955ee8dfd85e34afc86717d35702f4005842b",
+    "resource/image/AutoStockpile/PriceIcon/Wuling": "766efecbde6802d3f6a5d51fdbc849f9302c2031a761e89cdc167d123ac1d4ad"
 }
