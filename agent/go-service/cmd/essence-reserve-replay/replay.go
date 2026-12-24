@@ -221,15 +221,18 @@ func describeDecision(d *reserve.Decision) string {
 }
 
 func (p *replay) checkWinners(r reservelog.Record) error {
+	inventoryEnd := r.Observation.Kind == reserve.ScanEnd && r.Phase == reserve.Inventory
 	if p.singleWinnerLog {
 		if len(r.Winners) > 0 {
 			return fmt.Errorf("%s unexpected winners in single-item log", location(r))
 		}
-		if r.Winner == nil {
-			return nil
+		var winner *reservelog.Winner
+		// Version 1 defers selection until the filter count is confirmed.
+		if inventoryEnd || r.Observation.Kind == "end_count" && r.Phase == reserve.Inventory && r.Winner != nil {
+			winner = reservelog.Selected(p.state.Winner)
 		}
-		if winner := reservelog.Selected(p.state.Winner); winner == nil || *winner != *r.Winner {
-			return fmt.Errorf("%s winner divergence: original=%+v replay=%+v", location(r), *r.Winner, winner)
+		if (winner == nil) != (r.Winner == nil) || winner != nil && *winner != *r.Winner {
+			return fmt.Errorf("%s winner divergence: original=%+v replay=%+v", location(r), r.Winner, winner)
 		}
 		return nil
 	}
@@ -239,7 +242,7 @@ func (p *replay) checkWinners(r reservelog.Record) error {
 	// Only inventory completion records the selected copies. Compare even
 	// when the list is missing, so a truncated selection cannot pass replay.
 	var winners []reservelog.Winner
-	if r.Observation.Kind == reserve.ScanEnd && r.Phase == reserve.Inventory {
+	if inventoryEnd {
 		winners = reservelog.SelectedAll(p.state.Winners)
 	}
 	if !slices.Equal(r.Winners, winners) {

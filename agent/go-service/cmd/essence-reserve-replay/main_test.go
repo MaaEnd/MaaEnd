@@ -314,6 +314,40 @@ func TestWinnerDivergence(t *testing.T) {
 	}
 }
 
+func TestMissingLegacyWinner(t *testing.T) {
+	// Version 1 has no winner at ScanEnd, as covered by TestReplayOlderRules.
+	for _, version := range []string{"2", "3", "4", "5"} {
+		t.Run(version, func(t *testing.T) {
+			records := recordingFor(t, "winner", version, []int{3}, 1)
+			for i := range records {
+				if records[i].Winner == nil {
+					continue
+				}
+				records[i].Winner = nil
+				var out bytes.Buffer
+				err := run([]string{writeInput(t, "go-service.log", lines(t, records))}, &out, &out)
+				if err == nil || !strings.Contains(err.Error(), "winner divergence") {
+					t.Fatalf("missing winner was not detected: %v", err)
+				}
+				return
+			}
+			t.Fatal("missing winner in test fixture")
+		})
+	}
+}
+
+func TestLegacyInventoryWithoutWinner(t *testing.T) {
+	p := replay{singleWinnerLog: true, state: &reserve.State{}}
+	r := reservelog.Record{Phase: reserve.Inventory, Observation: &reserve.Event{Kind: reserve.ScanEnd}}
+	if err := p.checkWinners(r); err != nil {
+		t.Fatal(err)
+	}
+	r.Winner = &reservelog.Winner{}
+	if err := p.checkWinners(r); err == nil {
+		t.Fatal("unexpected winner was accepted")
+	}
+}
+
 func TestReplayMultipleWinners(t *testing.T) {
 	records := recordingFor(t, "multi", reserve.RuleVersion, []int{2, 3}, 2)
 	play := func() (string, error) {
