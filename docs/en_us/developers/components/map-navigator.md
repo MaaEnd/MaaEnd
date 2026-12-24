@@ -754,7 +754,7 @@ In `path`, write the interaction point in the object form and add `interact_text
 - **No trailing `true` is needed**: `INTERACT` is already handled with strict arrival semantics.
 - `INTERACT` is a boundary that ziplines never cross, so the interaction always happens and `required: true` makes no difference. See [Execution Order and `required`](#execution-order-and-required).
 
-In the GUI: walk up to the interactable normally while recording, change that point's action to `INTERACT` after stopping, then add `interact_text` to it by hand after exporting the `path` (the editor does not emit this field yet).
+In the GUI: walk up to the interactable normally while recording, change that point's action to `INTERACT` after stopping, then add `interact_text` to it by hand after exporting the `path` (the editor has no input for it, but keeps it when the path is imported again).
 
 ### Writing Text That Survives OCR
 

@@ -18,6 +18,7 @@ from model import (
     find_fields_of,
     get_display_action,
     get_point_actions,
+    interact_fields_of,
     map_zone_of,
     normalize_path_points,
     normalize_zone_id,
@@ -310,10 +311,12 @@ def export_path_nodes(
                 exported_nodes.append(trigger_export)
                 continue
 
-            if target_tier or required:
+            interact_fields = interact_fields_of(point) if action == int(ActionType.INTERACT) else {}
+            if target_tier or required or interact_fields:
                 positioned_node: dict[str, Any] = {
                     "action": export_action_token(action),
                     "target": target,
+                    **interact_fields,
                 }
                 if target_tier:
                     positioned_node["target_tier"] = target_tier
@@ -682,6 +685,8 @@ def _parse_point_dict(node: dict[str, Any], zone_hint: str) -> PathPoint | None:
             if trigger_node:
                 point["trigger_node"] = trigger_node
             break
+    for key, value in _resolve_interact_fields(node).items():
+        point[key] = value  # type: ignore[literal-required]
     return point
 
 
@@ -798,6 +803,15 @@ def _resolve_find_fields(node: dict[str, Any]) -> dict[str, object]:
             raw["find_arrive"] = node.get(arrive_key)
             break
     return find_fields_of(raw)  # type: ignore[arg-type]
+
+
+def _resolve_interact_fields(node: dict[str, Any]) -> dict[str, object]:
+    raw = {
+        "interact_text": node.get("interact_text", node.get("interactText")),
+        "interact_scan": node.get("interact_scan", node.get("interactScan")),
+        "interact_rec": node.get("interact_rec", node.get("interactRec")),
+    }
+    return interact_fields_of(raw)  # type: ignore[arg-type]
 
 
 def _as_float(value: Any) -> float | None:
