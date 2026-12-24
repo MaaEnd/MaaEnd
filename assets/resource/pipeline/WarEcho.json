@@ -23,7 +23,7 @@
                     0,
                     490,
                     1280,
-                    60
+                    100
                 ],
                 "order_by": "Horizontal"
             }
@@ -41,7 +41,7 @@
             0,
             90,
             320,
-            55
+            100
         ],
         "expected": [
             "当前星数",
@@ -53,19 +53,7 @@
         "recognition": "And",
         "all_of": [
             "WarEchoDetailIn",
-            {
-                "recognition": "OCR",
-                "roi": [
-                    40,
-                    272,
-                    270,
-                    60
-                ],
-                "expected": [
-                    "残酷",
-                    "殘酷"
-                ]
-            }
+            "WarEchoLevelBrutal"
         ],
         "box_index": 1,
         // 等残酷行文字停止滑入；不等整个难度列表，已通关且选中的行对勾有动画
@@ -83,18 +71,71 @@
             "WarEchoCruelSelected"
         ]
     },
+    "WarEchoLevelNormal": {
+        "desc": "普通关卡",
+        "recognition": "OCR",
+        "roi": [
+            0,
+            118,
+            362,
+            330
+        ],
+        "expected": [
+            "普通",
+            "普通",
+            "Normal",
+            "通常",
+            "일반"
+        ]
+    },
+    "WarEchoLevelHard": {
+        "desc": "困难关卡",
+        "recognition": "OCR",
+        "roi": [
+            0,
+            118,
+            362,
+            330
+        ],
+        "expected": [
+            "困难",
+            "困難",
+            "Hard",
+            "苦難",
+            "고난"
+        ]
+    },
+    "WarEchoLevelBrutal": {
+        "desc": "残酷关卡",
+        "recognition": "OCR",
+        "roi": [
+            0,
+            118,
+            362,
+            330
+        ],
+        "expected": [
+            "残酷",
+            "殘酷",
+            "Brutal",
+            "苛烈",
+            "잔혹"
+        ]
+    },
     "WarEchoCruelSelected": {
         "desc": "残酷行已选中：行左侧出现青色竖条",
         "recognition": "And",
         "all_of": [
             "WarEchoDetailIn",
+            "WarEchoLevelBrutal",
             {
                 "recognition": "ColorMatch",
-                "roi": [
-                    18,
-                    278,
-                    16,
-                    52
+                "roi": "WarEchoLevelBrutal",
+                "roi_offset": [
+                    -118,
+                    -14,
+                    -21,
+                    40
                 ],
                 "lower": [
                     0,
@@ -106,6 +147,7 @@
                     255,
                     255
                 ],
+                "connected": true,
                 "count": 400
             }
         ],
@@ -114,9 +156,9 @@
             "time": 200,
             "target": [
                 0,
-                145,
-                320,
-                125
+                144,
+                319,
+                186
             ]
         },
         "next": [
@@ -128,61 +170,89 @@
         ]
     },
     "WarEchoNormalCleared": {
-        "desc": "普通行右侧有已通关对勾（仅在该行未选中时可靠）",
-        "recognition": "TemplateMatch",
-        "roi": [
-            200,
-            150,
-            100,
-            55
-        ],
-        "template": "WarEcho/StageCleared.png",
-        "threshold": 0.8
+        "desc": "普通行已识别，且相对普通文字偏移处有已通关对勾（仅在该行未选中时可靠）",
+        "recognition": "And",
+        "all_of": [
+            "WarEchoLevelNormal",
+            {
+                "recognition": "TemplateMatch",
+                "roi": "WarEchoLevelNormal",
+                "roi_offset": [
+                    44,
+                    -12,
+                    137,
+                    35
+                ],
+                "template": "WarEcho/StageCleared.png",
+                "threshold": 0.8
+            }
+        ]
     },
     "WarEchoHardCleared": {
-        "desc": "困难行右侧有已通关对勾（仅在该行未选中时可靠）",
-        "recognition": "TemplateMatch",
-        "roi": [
-            200,
-            215,
-            100,
-            55
-        ],
-        "template": "WarEcho/StageCleared.png",
-        "threshold": 0.8
+        "desc": "困难行已识别，且相对困难文字偏移处有已通关对勾（仅在该行未选中时可靠）",
+        "recognition": "And",
+        "all_of": [
+            "WarEchoLevelHard",
+            {
+                "recognition": "TemplateMatch",
+                "roi": "WarEchoLevelHard",
+                "roi_offset": [
+                    44,
+                    -12,
+                    137,
+                    35
+                ],
+                "template": "WarEcho/StageCleared.png",
+                "threshold": 0.8
+            }
+        ]
     },
     "WarEchoNormalUncleared": {
-        "desc": "普通行没有对勾（未通关），点击选中普通",
+        "desc": "普通行没有对勾（未通关）",
         "recognition": "And",
         "all_of": [
             "WarEchoNormalCleared"
         ],
         "inverse": true,
-        "action": "Click",
-        "target": [
-            40,
-            155,
-            250,
-            45
+        "post_delay": 0,
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "WarEchoNormalUnclearedClick"
+        ]
+    },
+    "WarEchoNormalUnclearedClick": {
+        "desc": "点击识别到的普通行文字选中普通",
+        "recognition": "And",
+        "all_of": [
+            "WarEchoLevelNormal"
         ],
+        "action": "Click",
         "next": [
             "WarEchoChallenge"
         ]
     },
     "WarEchoHardUncleared": {
-        "desc": "普通已通关、困难行没有对勾（未通关），点击选中困难",
+        "desc": "普通已通关、困难行没有对勾（未通关）",
         "recognition": "And",
         "all_of": [
             "WarEchoHardCleared"
         ],
         "inverse": true,
-        "action": "Click",
-        "target": [
-            40,
-            218,
-            250,
-            45
+        "post_delay": 0,
+        "pre_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "WarEchoHardUnclearedClick"
+        ]
+    },
+    "WarEchoHardUnclearedClick": {
+        "desc": "点击识别到的困难行文字选中困难",
+        "recognition": "And",
+        "all_of": [
+            "WarEchoLevelHard"
         ],
+        "action": "Click",
         "next": [
             "WarEchoChallenge"
         ]
@@ -298,26 +368,7 @@
         "recognition": "And",
         "all_of": [
             "WarEchoDetailIn",
-            {
-                "recognition": "ColorMatch",
-                "roi": [
-                    18,
-                    150,
-                    16,
-                    116
-                ],
-                "lower": [
-                    0,
-                    200,
-                    200
-                ],
-                "upper": [
-                    80,
-                    255,
-                    255
-                ],
-                "count": 400
-            },
+            "WarEchoLevelSelected",
             {
                 "recognition": "OCR",
                 "roi": [
@@ -337,6 +388,27 @@
         "next": [
             "WarEchoPrepareIn"
         ]
+    },
+    "WarEchoLevelSelected": {
+        "desc": "普通或困难难度已选中（青色竖条在这两行）",
+        "recognition": "ColorMatch",
+        "roi": [
+            18,
+            150,
+            16,
+            116
+        ],
+        "lower": [
+            0,
+            200,
+            200
+        ],
+        "upper": [
+            80,
+            255,
+            255
+        ],
+        "count": 400
     },
     "WarEchoPrepareIn": {
         "desc": "在编队准备界面：左上角队伍图标；每次进入编队（即开始新的难度）清零失败重试计数",

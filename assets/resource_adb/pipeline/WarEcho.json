@@ -1,0 +1,34 @@
+{
+    "WarEchoLevelSelected": {
+        "roi": [
+            28,
+            191,
+            14,
+            153
+        ]
+    },
+    "WarEchoTab1Selected": {
+        "roi": [
+            43,
+            10,
+            204,
+            40
+        ]
+    },
+    "WarEchoTab2Selected": {
+        "roi": [
+            250,
+            10,
+            174,
+            38
+        ]
+    },
+    "WarEchoTab3Selected": {
+        "roi": [
+            426,
+            10,
+            172,
+            37
+        ]
+    }
+}
