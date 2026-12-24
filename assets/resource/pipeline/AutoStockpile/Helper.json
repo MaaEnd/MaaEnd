@@ -78,8 +78,8 @@
                 "expected": [
                     "\\d{3,4}"
                 ],
-                "threshold": 0.75,
-                "only_rec": true
+                "only_rec": true,
+                "threshold": 0.75
             }
         },
         "pre_delay": 0,
