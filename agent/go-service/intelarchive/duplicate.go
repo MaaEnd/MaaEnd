@@ -1,5 +1,7 @@
 package intelarchive
 
+import "slices"
+
 // listRowTolerance is the max vertical offset (720p) between titles of the same list row;
 // rows are about 155px apart.
 const listRowTolerance = 40
@@ -74,9 +76,13 @@ func (idx *catalogIndex) resolveByPosition(ids []string, titles []truncatedItem,
 
 	// 相邻锚点之间同名卡片数与候选数相等时，候选全部在场
 	sameTitle := 0
-	key := normalizeTitle(self.Text)
 	for _, item := range titles {
-		if len(item.Box) != 4 || normalizeTitle(item.Text) != key {
+		if len(item.Box) != 4 {
+			continue
+		}
+		// 按匹配结果而非原文比较，同名卡片可能只有一张被截断
+		title, _ := stripTrailingEllipsis(item.Text)
+		if matched, _ := idx.matchOCR(title, fileCategory); !slices.Equal(matched, ids) {
 			continue
 		}
 		if (prev == nil || readsBefore(prev, item.Box)) && (next == nil || readsBefore(item.Box, next)) {
@@ -89,19 +95,34 @@ func (idx *catalogIndex) resolveByPosition(ids []string, titles []truncatedItem,
 	return candidates
 }
 
-// resolveByPage maps the hit-th (0-based) sighting of a title inside one opened item to its page.
-// Returns nil when the candidates belong to different items.
-func (idx *catalogIndex) resolveByPage(ids []string, hit int) []string {
-	if idx == nil || len(ids) == 0 {
+// detailVisit tracks the item currently opened on the detail page.
+type detailVisit struct {
+	pages   int                 // 已显示的页数，含标题识别失败的页
+	pending map[string][]string // 对应多个 ID 的标题 -> 候选 ID，关闭详情后再判定
+}
+
+func (v *detailVisit) hold(title string, ids []string) {
+	if v.pending == nil {
+		v.pending = make(map[string][]string)
+	}
+	v.pending[title] = ids
+}
+
+// resolveByPageCount settles same-titled pages of one item after pages pages were shown.
+// The game skips uncollected pages without telling which, so the pages are only known
+// when the whole item was shown. Returns nil otherwise, or when ids span several items.
+func (idx *catalogIndex) resolveByPageCount(ids []string, pages int) []string {
+	if len(ids) == 0 {
 		return nil
 	}
+	itemID := idx.itemOf(ids[0])
 	for _, id := range ids[1:] {
-		if idx.itemOf(id) != idx.itemOf(ids[0]) {
+		if idx.itemOf(id) != itemID {
 			return nil
 		}
 	}
-	if hit >= len(ids) {
-		hit = len(ids) - 1
+	if count := idx.ItemPageCount[itemID]; count == 0 || pages < count {
+		return nil
 	}
-	return ids[hit : hit+1]
+	return ids
 }

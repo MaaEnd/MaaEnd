@@ -27,9 +27,8 @@ type scanItemsParam struct {
 
 var listFileCategory string
 
-// detailTitleHits counts how often each title was seen in the currently opened item,
-// so pages sharing one title are matched by page order.
-var detailTitleHits map[string]int
+// currentDetail is reset for every opened item and settled once it is closed.
+var currentDetail detailVisit
 
 func parseScanFileCategory(raw string) string {
 	raw = strings.TrimSpace(raw)
@@ -80,14 +79,48 @@ func (a *ResolveTruncAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) boo
 			log.Error().Err(err).Str("component", component).Str("ocr", item.Text).Ints("box", item.Box).Msg("failed to override truncated item click target")
 			continue
 		}
-		detailTitleHits = make(map[string]int)
+		currentDetail = detailVisit{}
 		detail, err := ctx.RunTask(truncatedItemNode)
+		if err := settleDetail(ctx); err != nil {
+			log.Error().Err(err).Str("component", component).Str("ocr", item.Text).Msg("failed to settle same-titled pages")
+		}
 		if err != nil || detail == nil || !detail.Status.Success() {
 			log.Error().Err(err).Str("component", component).Str("ocr", item.Text).Ints("box", item.Box).Msg("truncated item pipeline failed")
 			return false
 		}
 	}
 	return true
+}
+
+// settleDetail records the same-titled pages held while the item was open.
+func settleDetail(ctx *maa.Context) error {
+	if len(currentDetail.pending) == 0 {
+		return nil
+	}
+	idx, err := loadCatalogIndex()
+	if err != nil {
+		return err
+	}
+	for title, candidates := range currentDetail.pending {
+		ids := idx.resolveByPageCount(candidates, currentDetail.pages)
+		if len(ids) == 0 {
+			logAmbiguous(title, listFileCategory, candidates)
+			continue
+		}
+		idToName := make(map[string]string, len(ids))
+		for _, id := range ids {
+			idToName[id] = title
+		}
+		log.Info().Str("component", component).Str("full_name", title).Int("pages", currentDetail.pages).Strs("item_id", ids).Msg("same-titled pages settled")
+		if err := unlockKnown(ctx, ids, idToName); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func logAmbiguous(title, fileCategory string, candidates []string) {
+	log.Warn().Str("component", component).Str("ocr", title).Str("file_category", fileCategory).Strs("candidates", candidates).Msg("duplicate title is ambiguous, skipped")
 }
 
 func (r *ScanItemsRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitionArg) (*maa.CustomRecognitionResult, bool) {
@@ -145,8 +178,12 @@ func (r *ScanItemsRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitionA
 		names = append(names, item.Text)
 		namePos = append(namePos, i)
 	}
-	resolve := func(i int, ids []string) []string {
-		return idx.resolveByPosition(ids, titles, namePos[i], fileCategory)
+	resolve := func(i int, _ string, ids []string) []string {
+		matched := idx.resolveByPosition(ids, titles, namePos[i], fileCategory)
+		if len(matched) == 0 {
+			logAmbiguous(names[i], fileCategory, ids)
+		}
+		return matched
 	}
 	if err := unlockByNames(ctx, names, fileCategory, resolve); err != nil {
 		log.Error().Err(err).Str("component", component).Msg("catalog match or persist failed")
@@ -171,6 +208,9 @@ func (r *ScanDetailRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognition
 		return nil, false
 	}
 
+	// Pipeline 每显示一页只调用一次；先计数，标题识别失败的页也算在内
+	currentDetail.pages++
+
 	rec, err := ctx.RunRecognition(detailRecognitionNode, arg.Img)
 	if err != nil {
 		log.Error().Err(err).Str("component", component).Msg("detail recognition failed")
@@ -182,14 +222,9 @@ func (r *ScanDetailRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognition
 	for _, item := range items {
 		names = append(names, item.Text)
 	}
-	resolve := func(i int, ids []string) []string {
-		key := normalizeTitle(names[i])
-		if detailTitleHits == nil {
-			detailTitleHits = make(map[string]int)
-		}
-		hit := detailTitleHits[key]
-		detailTitleHits[key]++
-		return catalogCache.resolveByPage(ids, hit)
+	resolve := func(_ int, full string, ids []string) []string {
+		currentDetail.hold(full, ids)
+		return nil
 	}
 	if err := unlockByNames(ctx, names, listFileCategory, resolve); err != nil {
 		log.Error().Err(err).Str("component", component).Msg("catalog match or persist failed")
@@ -279,8 +314,8 @@ func filteredItems(detail *maa.RecognitionDetail, index int) []truncatedItem {
 
 // unlockByNames matches OCR titles against the catalog and unlocks the hits.
 // When a title maps to several unlock IDs, resolve picks the ones actually shown for names[i];
-// an empty result leaves the title unrecorded instead of unlocking every candidate.
-func unlockByNames(ctx *maa.Context, names []string, fileCategory string, resolve func(i int, ids []string) []string) error {
+// on an empty result nothing is unlocked here, resolve has logged the title or held it for later.
+func unlockByNames(ctx *maa.Context, names []string, fileCategory string, resolve func(i int, full string, ids []string) []string) error {
 	idx, err := loadCatalogIndex()
 	if err != nil {
 		return err
@@ -298,10 +333,7 @@ func unlockByNames(ctx *maa.Context, names []string, fileCategory string, resolv
 			continue
 		}
 		if len(matched) > 1 {
-			candidates := matched
-			matched = resolve(i, candidates)
-			if len(matched) == 0 {
-				log.Warn().Str("component", component).Str("ocr", name).Str("file_category", fileCategory).Strs("candidates", candidates).Msg("duplicate title is ambiguous, skipped")
+			if matched = resolve(i, full, matched); len(matched) == 0 {
 				continue
 			}
 		}

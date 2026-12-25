@@ -72,6 +72,7 @@ func TestResolveByPosition(t *testing.T) {
 		{"second between its neighbors", grid("有关甚大裂隙的...", dup, "行程记录(三)"), "paper", [][]string{{strayMessage2}}},
 		{"both on one screen", grid("有关烟火钱的留言", dup, "食客的留言", "有关甚大裂隙的...", dup, "行程记录(三)"), "paper", [][]string{{strayMessage1}, {strayMessage2}}},
 		{"both adjacent", grid("有关烟火钱的留言", dup, dup, "行程记录(三)"), "paper", [][]string{{strayMessage1, strayMessage2}, {strayMessage1, strayMessage2}}},
+		{"both adjacent, one truncated", grid("有关烟火钱的留言", "误入者的留...", dup, "行程记录(三)"), "paper", [][]string{{strayMessage1, strayMessage2}, {strayMessage1, strayMessage2}}},
 		{"neighbor in previous row", grid("", "", "", "", "", "有关甚大裂隙的...", dup), "paper", [][]string{{strayMessage2}}},
 		{"unknown neighbor is skipped", grid("有关甚大裂隙的...", "完全识别错误", dup), "paper", [][]string{{strayMessage2}}},
 		{"too far apart to tell", grid("有关烟火钱的留言", dup, "行程记录(三)"), "paper", [][]string{nil}},
@@ -85,7 +86,8 @@ func TestResolveByPosition(t *testing.T) {
 			}
 			var got [][]string
 			for pos, item := range tc.titles {
-				if item.Text == dup {
+				title, _ := stripTrailingEllipsis(item.Text)
+				if matched, _ := idx.matchOCR(title, tc.category); slices.Equal(matched, ids) {
 					got = append(got, idx.resolveByPosition(ids, tc.titles, pos, tc.category))
 				}
 			}
@@ -96,18 +98,40 @@ func TestResolveByPosition(t *testing.T) {
 	}
 }
 
-func TestResolveByPage(t *testing.T) {
+func TestResolveByPageCount(t *testing.T) {
 	idx := loadTestIndex(t)
-	ids, _ := idx.matchOCR("挂在竹子上的字条", "paper")
-	if len(ids) != 2 {
-		t.Fatalf("matchOCR = %v, want 2 pages", ids)
+	pages := []string{"nar_paper_map02_93_1", "nar_paper_map02_93_2"}
+	for _, tc := range []struct {
+		name string
+		seen []string // 每页的标题 OCR，空串为识别失败
+		want []string
+	}{
+		{name: "both pages", seen: []string{"挂在竹子上的字条", "挂在竹子上的字条"}, want: pages},
+		{name: "second title cut short", seen: []string{"挂在竹子上的字条", "挂在竹子上"}, want: pages},
+		{name: "first title unreadable", seen: []string{"", "挂在竹子上的字条"}, want: pages},
+		{name: "second title unreadable", seen: []string{"挂在竹子上的字条", ""}, want: pages},
+		// 只拥有其中一页时游戏只显示这一页，无法得知是第几页
+		{name: "only one page owned", seen: []string{"挂在竹子上的字条"}, want: nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var visit detailVisit
+			for _, title := range tc.seen {
+				visit.pages++
+				if ids, full := idx.matchOCR(title, "paper"); len(ids) > 1 {
+					visit.hold(full, ids)
+				}
+			}
+			if len(visit.pending) != 1 {
+				t.Fatalf("pending = %v, want one title", visit.pending)
+			}
+			for _, ids := range visit.pending {
+				if got := idx.resolveByPageCount(ids, visit.pages); !slices.Equal(got, tc.want) {
+					t.Fatalf("got %v, want %v", got, tc.want)
+				}
+			}
+		})
 	}
-	for hit, want := range []string{"nar_paper_map02_93_1", "nar_paper_map02_93_2", "nar_paper_map02_93_2"} {
-		if got := idx.resolveByPage(ids, hit); !slices.Equal(got, []string{want}) {
-			t.Fatalf("hit %d = %v, want %s", hit, got, want)
-		}
-	}
-	if got := idx.resolveByPage([]string{strayMessage1, strayMessage2}, 0); got != nil {
+	if got := idx.resolveByPageCount([]string{strayMessage1, strayMessage2}, 2); got != nil {
 		t.Fatalf("different items = %v, want nil", got)
 	}
 }
