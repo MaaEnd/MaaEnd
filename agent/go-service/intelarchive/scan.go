@@ -27,6 +27,10 @@ type scanItemsParam struct {
 
 var listFileCategory string
 
+// detailTitleHits counts how often each title was seen in the currently opened item,
+// so pages sharing one title are matched by page order.
+var detailTitleHits map[string]int
+
 func parseScanFileCategory(raw string) string {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {
@@ -76,6 +80,7 @@ func (a *ResolveTruncAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) boo
 			log.Error().Err(err).Str("component", component).Str("ocr", item.Text).Ints("box", item.Box).Msg("failed to override truncated item click target")
 			continue
 		}
+		detailTitleHits = make(map[string]int)
 		detail, err := ctx.RunTask(truncatedItemNode)
 		if err != nil || detail == nil || !detail.Status.Success() {
 			log.Error().Err(err).Str("component", component).Str("ocr", item.Text).Ints("box", item.Box).Msg("truncated item pipeline failed")
@@ -113,7 +118,8 @@ func (r *ScanItemsRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitionA
 		}
 	}
 	names := make([]string, 0, len(titles))
-	for _, item := range titles {
+	namePos := make([]int, 0, len(titles))
+	for i, item := range titles {
 		query, trunc := stripTrailingEllipsis(item.Text)
 		lookup := query
 		if lookup == "" {
@@ -126,6 +132,7 @@ func (r *ScanItemsRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitionA
 		if trunc && query != "" {
 			if matched, _ := idx.matchOCR(query, fileCategory); len(matched) > 0 {
 				names = append(names, query)
+				namePos = append(namePos, i)
 				continue
 			}
 			truncated = append(truncated, item)
@@ -136,8 +143,12 @@ func (r *ScanItemsRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognitionA
 			continue
 		}
 		names = append(names, item.Text)
+		namePos = append(namePos, i)
 	}
-	if err := unlockByNames(ctx, names, fileCategory); err != nil {
+	resolve := func(i int, ids []string) []string {
+		return idx.resolveByPosition(ids, titles, namePos[i], fileCategory)
+	}
+	if err := unlockByNames(ctx, names, fileCategory, resolve); err != nil {
 		log.Error().Err(err).Str("component", component).Msg("catalog match or persist failed")
 		return nil, false
 	}
@@ -171,7 +182,16 @@ func (r *ScanDetailRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognition
 	for _, item := range items {
 		names = append(names, item.Text)
 	}
-	if err := unlockByNames(ctx, names, listFileCategory); err != nil {
+	resolve := func(i int, ids []string) []string {
+		key := normalizeTitle(names[i])
+		if detailTitleHits == nil {
+			detailTitleHits = make(map[string]int)
+		}
+		hit := detailTitleHits[key]
+		detailTitleHits[key]++
+		return catalogCache.resolveByPage(ids, hit)
+	}
+	if err := unlockByNames(ctx, names, listFileCategory, resolve); err != nil {
 		log.Error().Err(err).Str("component", component).Msg("catalog match or persist failed")
 	}
 	return &maa.CustomRecognitionResult{Box: arg.Roi}, true
@@ -257,14 +277,17 @@ func filteredItems(detail *maa.RecognitionDetail, index int) []truncatedItem {
 	return items
 }
 
-func unlockByNames(ctx *maa.Context, names []string, fileCategory string) error {
+// unlockByNames matches OCR titles against the catalog and unlocks the hits.
+// When a title maps to several unlock IDs, resolve picks the ones actually shown for names[i];
+// an empty result leaves the title unrecorded instead of unlocking every candidate.
+func unlockByNames(ctx *maa.Context, names []string, fileCategory string, resolve func(i int, ids []string) []string) error {
 	idx, err := loadCatalogIndex()
 	if err != nil {
 		return err
 	}
 	ids := make([]string, 0, len(names))
 	idToName := make(map[string]string)
-	for _, name := range names {
+	for i, name := range names {
 		if name == "" {
 			continue
 		}
@@ -273,6 +296,14 @@ func unlockByNames(ctx *maa.Context, names []string, fileCategory string) error 
 			log.Info().Str("component", component).Str("ocr", name).Str("file_category", fileCategory).Msg("catalog lookup miss")
 			maafocus.Print(ctx, i18n.T("intelarchive.item_not_found", name))
 			continue
+		}
+		if len(matched) > 1 {
+			candidates := matched
+			matched = resolve(i, candidates)
+			if len(matched) == 0 {
+				log.Warn().Str("component", component).Str("ocr", name).Str("file_category", fileCategory).Strs("candidates", candidates).Msg("duplicate title is ambiguous, skipped")
+				continue
+			}
 		}
 		log.Info().Str("component", component).Str("ocr", name).Str("full_name", full).Str("file_category", fileCategory).Strs("item_id", matched).Msg("catalog lookup hit")
 		for _, id := range matched {
