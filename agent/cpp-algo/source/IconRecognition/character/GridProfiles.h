@@ -2,7 +2,7 @@
 
 #include <vector>
 
-#include "../detail/CandidatePrefilter.h"
+#include "../detail/MatchPolicy.h"
 #include "CharacterRecognizer.h"
 
 namespace characterrecognition::detail
@@ -42,7 +42,7 @@ struct Layout
     int portrait_inset = 0;
     cv::Rect battle_area {};
     cv::Rect hotkey {};
-    iconrecognition::detail::PrefilterLimits prefilter = kCharacterPrefilter;
+    iconrecognition::detail::MatchPolicy match_policy { .prefilter = kCharacterPrefilter };
 
     bool scrollsHorizontally() const { return kind == PortraitKind::Round && column_pitch > 0.; }
 };

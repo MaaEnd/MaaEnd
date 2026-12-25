@@ -3,7 +3,6 @@
 #include <optional>
 #include <string_view>
 
-#include "CandidatePrefilter.h"
 #include "GridTypes.h"
 
 namespace iconrecognition::detail
@@ -31,8 +30,8 @@ std::array<TransferPanelRegion, 2> TransferPanelRegionsFor(double grid_scale, co
 
 // 物品回放中有模板仅靠颜色第 5 或图案第 3 入选，两路各保留 5 个；个别网格可在其配置中覆盖。
 inline constexpr PrefilterLimits kItemPrefilter { .color_count = 5, .pattern_count = 5 };
-// 单格识别没有几何网格配置，独立指定候选数。
-inline constexpr PrefilterLimits kSingleRoiPrefilter = kItemPrefilter;
+// 单格识别没有几何网格配置，单独保留其匹配策略。
+inline constexpr MatchPolicy kSingleRoiPolicy { .prefilter = kItemPrefilter };
 
 struct GridProfile
 {
@@ -46,7 +45,7 @@ struct GridProfile
     int min_columns = 1;
     // 接受网格所需的最少行数，防止单个结构峰误建网格。
     int min_rows = 1;
-    PrefilterLimits prefilter = kItemPrefilter;
+    MatchPolicy match_policy { .prefilter = kItemPrefilter };
 };
 
 enum class TransferGridVariant
@@ -83,6 +82,7 @@ struct TransferGridProfile
     double minimum_top_visibility = 0.85;
     // 底部被 ROI 裁切时保留 cell 所需的最小可见比例。
     double minimum_bottom_visibility = 0.70;
+    MatchPolicy match_policy { .prefilter = kItemPrefilter };
 };
 
 struct TransferGridHint

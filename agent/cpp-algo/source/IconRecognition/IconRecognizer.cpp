@@ -389,20 +389,28 @@ struct CellEvaluation
     const detail::PreparedTemplate& bestTemplate() const { return effectiveTemplates().at(ranking.best.template_index); }
 };
 
+struct ItemCellContext
+{
+    const cv::Mat& image;
+    const RecognitionRequest& request;
+    const detail::MatchPolicy& policy;
+    const cv::Rect& cell_box;
+    double grid_scale;
+    detail::RecognitionPerformanceDiagnostics* performance;
+    std::optional<double> transfer_foreground_texture;
+};
+
 CellEvaluation EvaluateCellTemplates(
-    const cv::Mat& image,
-    GridType grid_type,
-    const cv::Rect& cell_box,
+    const ItemCellContext& input,
     const cv::Rect& slot,
     const std::vector<detail::PreparedTemplate>& selected,
-    std::optional<int> rarity,
-    bool single_roi,
-    double grid_scale,
-    double threshold,
-    double subpixel_threshold,
-    detail::RecognitionPerformanceDiagnostics* performance,
-    const std::optional<double>& transfer_foreground_texture)
+    std::optional<int> rarity)
 {
+    const auto& [image, request, policy, cell_box, grid_scale, performance, transfer_foreground_texture] = input;
+    const auto grid_type = request.grid_type;
+    const bool single_roi = grid_type == GridType::SingleRoi;
+    const double threshold = request.threshold;
+    const double subpixel_threshold = request.subpixel_threshold;
     CellEvaluation result;
     const auto active_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
     detail::MaskKind active_mask_kind = detail::MaskKind::LowerExtended;
@@ -425,7 +433,7 @@ CellEvaluation EvaluateCellTemplates(
         threshold,
         subpixel_threshold,
         detail::GridSearchRadius(grid_scale),
-        single_roi ? detail::kSingleRoiPrefilter : detail::ProfileFor(grid_type).prefilter,
+        policy.prefilter,
         performance);
 
     // Transfer 已在逐格入口测量；未知值也直接复用，不能把区域不足重新解释为空格。
@@ -726,7 +734,6 @@ public:
                 detail::ValidateCandidateFilterList(request.candidates.item_recheck_filters, "item_recheck_filters");
             }
             const bool single_roi = request.grid_type == GridType::SingleRoi;
-            std::vector<detail::GridCell> cells;
             std::vector<detail::GridLayout> detected_grids;
             std::vector<detail::PreparedTemplate> selected;
             std::vector<detail::PreparedTemplate> alternate_selected;
@@ -742,7 +749,9 @@ public:
                 if ((request.roi & bounds) != request.roi) {
                     throw std::invalid_argument("single_roi must be fully inside the image");
                 }
-                cells.push_back(detail::GridCell { .cell_box = request.roi });
+                auto& grid = detected_grids.emplace_back();
+                grid.match_policy = detail::kSingleRoiPolicy;
+                grid.cells.push_back(detail::GridCell { .cell_box = request.roi });
                 template_size = request.roi.width;
                 const auto selection_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
                 selected = detail::SelectCandidateTemplates(
@@ -756,7 +765,7 @@ public:
             }
             else {
                 const auto detection_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
-                const detail::GridDetection detection = detail::DetectGrid(image, request.grid_type, request.roi, request.grid_scale_hint);
+                auto detection = detail::DetectGrid(image, request.grid_type, request.roi, request.grid_scale_hint);
                 if (performance) {
                     performance->grid_detection_ms += ElapsedMilliseconds(detection_started);
                 }
@@ -765,8 +774,7 @@ public:
                         detection.failure_message.empty() ? "Grid detection found no formal cells" : detection.failure_message;
                     return Error(request.roi, request.grid_type, "grid_detection_failed", message);
                 }
-                cells = detection.cells;
-                detected_grids = detection.grids;
+                detected_grids = std::move(detection.grids);
                 grid_scale = detection.grid_scale;
                 template_size = TemplateSizeFor(request.grid_type, grid_scale);
                 const auto selection_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
@@ -806,194 +814,154 @@ public:
             const bool region_unavailable_enabled =
                 request.recognize_region_unavailable && SupportsRegionUnavailableRecognition(request.grid_type);
             std::optional<std::vector<detail::PreparedTemplate>> region_unavailable_selected;
-            for (const auto& cell : cells) {
-                std::optional<double> transfer_foreground_texture;
-                if (request.grid_type == GridType::Transfer) {
-                    const auto texture_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
-                    transfer_foreground_texture = detail::ForegroundTextureScore(
-                        image,
-                        cell.cell_box,
-                        request.grid_type,
-                        cell.texture_roi,
-                        detail::TextureBoundaryMode::SourceContext);
-                    if (performance) {
-                        performance->foreground_texture_ms += ElapsedMilliseconds(texture_started);
+            detail::MatchContext context(image);
+            // 反查在排序之后进行，只有平滑救回的格子需要记住对应图像。
+            std::vector<std::pair<cv::Rect, const cv::Mat*>> blurred_rechecks;
+            for (const auto& grid : detected_grids) {
+                for (const auto& cell : grid.cells) {
+                    std::optional<double> transfer_foreground_texture;
+                    if (request.grid_type == GridType::Transfer) {
+                        const auto texture_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
+                        transfer_foreground_texture = detail::ForegroundTextureScore(
+                            image,
+                            cell.cell_box,
+                            request.grid_type,
+                            cell.texture_roi,
+                            detail::TextureBoundaryMode::SourceContext);
+                        if (performance) {
+                            performance->foreground_texture_ms += ElapsedMilliseconds(texture_started);
+                        }
+                        // 判空不依赖候选模板；混合背包中的空格也跳过稀有度分类、匹配和地区禁用后备。
+                        if (transfer_foreground_texture && *transfer_foreground_texture < detail::kDefaultLowTextureThreshold) {
+                            result.diagnostics->cells.push_back(
+                                detail::CellRecognitionDiagnostics {
+                                    .cell_box = cell.cell_box,
+                                    .rejected_reason = "low-foreground-texture",
+                                    .foreground_texture = transfer_foreground_texture,
+                                    .row = cell.row,
+                                    .column = cell.column,
+                                    .template_matching_skipped = true,
+                                });
+                            continue;
+                        }
                     }
-                    // 判空不依赖候选模板；混合背包中的空格也跳过稀有度分类、匹配和地区禁用后备。
-                    if (transfer_foreground_texture && *transfer_foreground_texture < detail::kDefaultLowTextureThreshold) {
-                        result.diagnostics->cells.push_back(
-                            detail::CellRecognitionDiagnostics {
-                                .cell_box = cell.cell_box,
-                                .rejected_reason = "low-foreground-texture",
-                                .foreground_texture = transfer_foreground_texture,
-                                .row = cell.row,
-                                .column = cell.column,
-                                .template_matching_skipped = true,
-                            });
+                    const cv::Rect slot = single_roi ? cell.cell_box : SlotFor(request.grid_type, cell, grid_scale);
+                    const auto evaluate = [&](const cv::Mat& source) {
+                        const auto rarity_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
+                        const auto detected = single_roi ? detail::RarityResult {} : detail::ClassifyRarity(source, slot, grid_scale);
+                        if (performance) {
+                            performance->rarity_classification_ms += ElapsedMilliseconds(rarity_started);
+                        }
+                        const ItemCellContext input {
+                            source, request, grid.match_policy, cell.cell_box, grid_scale, performance_ptr, transfer_foreground_texture
+                        };
+                        auto current = EvaluateCellTemplates(input, slot, selected, detected.rarity);
+                        if (!alternate_selected.empty() && current.ranking.fallback_used && !current.accepted) {
+                            const auto alternate_slot = SlotFor(request.grid_type, cell, grid_scale, AlternateTemplateSizeFor(grid_scale));
+                            auto alternate = EvaluateCellTemplates(input, alternate_slot, alternate_selected, detected.rarity);
+                            if (PreferAlternateEvaluation(alternate, current)) {
+                                current = std::move(alternate);
+                            }
+                        }
+                        if (!current.accepted && region_unavailable_enabled && has_region_restricted_candidates) {
+                            if (!region_unavailable_selected) {
+                                const auto selection_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
+                                region_unavailable_selected =
+                                    SelectRegionUnavailableVariants(catalog_.loadRegionUnavailable(template_size), selected);
+                                if (performance) {
+                                    performance->template_selection_ms += ElapsedMilliseconds(selection_started);
+                                }
+                            }
+                            if (!region_unavailable_selected->empty()) {
+                                auto unavailable = EvaluateCellTemplates(input, slot, *region_unavailable_selected, detected.rarity);
+                                if (unavailable.accepted) {
+                                    current = std::move(unavailable);
+                                }
+                            }
+                        }
+                        if (!current.accepted && !big_selected.empty()) {
+                            auto big = EvaluateCellTemplates(input, slot, big_selected, std::nullopt);
+                            if (!big.accepted && !big_alternate_selected.empty()) {
+                                const auto big_slot = SlotFor(request.grid_type, cell, grid_scale, AlternateTemplateSizeFor(grid_scale));
+                                auto alternate = EvaluateCellTemplates(input, big_slot, big_alternate_selected, std::nullopt);
+                                if (PreferAlternateEvaluation(alternate, big)) {
+                                    big = std::move(alternate);
+                                }
+                            }
+                            if (big.accepted) {
+                                current = std::move(big);
+                            }
+                        }
+                        return std::pair { std::move(current), detected };
+                    };
+
+                    // 原图的所有模板变体均失败后才平滑。重试未通过时保留原图诊断。
+                    auto [evaluation, rarity] = evaluate(image);
+                    bool blur_used = false;
+                    if (!evaluation.accepted) {
+                        if (const auto* blurred = context.fallbackImage(grid.match_policy)) {
+                            auto retry = evaluate(*blurred);
+                            if (retry.first.accepted) {
+                                std::tie(evaluation, rarity) = std::move(retry);
+                                blur_used = true;
+                                if (recheck_enabled) {
+                                    blurred_rechecks.emplace_back(cell.cell_box, blurred);
+                                }
+                            }
+                        }
+                    }
+                    const auto assembly_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
+                    const auto& best = evaluation.ranking.best;
+                    const auto& templ = evaluation.bestTemplate();
+                    result.diagnostics->cells.push_back(
+                        detail::CellRecognitionDiagnostics {
+                            .cell_box = cell.cell_box,
+                            .candidate_box = cv::Rect(best.diagnostics.position, templ.image.size()),
+                            .best_candidate_id = templ.record.item_id,
+                            .baseline_score = evaluation.ranking.baseline_score,
+                            .score = best.diagnostics.score,
+                            .top2_margin = evaluation.top2_margin,
+                            .candidate_count = evaluation.ranking.ranked.size(),
+                            .fallback_used = evaluation.ranking.fallback_used || evaluation.edge_recovery_used || blur_used,
+                            .region_unavailable_fallback_used = templ.region_unavailable,
+                            .best_phase = cv::Point2d(best.phase.x, best.phase.y),
+                            .rejected_reason = evaluation.rejected_reason,
+                            .foreground_texture = evaluation.foreground_texture,
+                            .rarity = single_roi && evaluation.accepted ? std::optional<int>(templ.record.rarity) : rarity.rarity,
+                            .rarity_coverage = single_roi ? 0.0 : rarity.coverage,
+                            .rarity_row_offset = single_roi ? std::optional<int> {} : rarity.row_offset,
+                            .mask_kind = evaluation.mask_kind,
+                            .edge_occlusion_side =
+                                evaluation.edge_recovery_used
+                                    ? std::optional<std::string>(
+                                          evaluation.edge_occlusion->side == detail::EdgeOcclusionSide::Top ? "top" : "bottom")
+                                    : std::nullopt,
+                            .edge_occlusion_cutoff =
+                                evaluation.edge_recovery_used ? std::optional<int>(evaluation.edge_occlusion->cutoff) : std::nullopt,
+                            .edge_occlusion_residual_ratio =
+                                evaluation.edge_recovery_used ? std::optional<double>(evaluation.edge_occlusion->residual_ratio) : std::nullopt,
+                            .row = single_roi ? std::optional<int> {} : std::optional<int>(cell.row),
+                            .column = single_roi ? std::optional<int> {} : std::optional<int>(cell.column),
+                        });
+                    if (!evaluation.accepted) {
+                        if (performance) {
+                            performance->result_assembly_ms += ElapsedMilliseconds(assembly_started);
+                        }
                         continue;
                     }
-                }
-                const cv::Rect slot = single_roi ? cell.cell_box : SlotFor(request.grid_type, cell, grid_scale);
-                const auto rarity_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
-                auto rarity = single_roi ? detail::RarityResult {} : detail::ClassifyRarity(image, slot, grid_scale);
-                if (performance) {
-                    performance->rarity_classification_ms += ElapsedMilliseconds(rarity_started);
-                }
-                CellEvaluation evaluation = EvaluateCellTemplates(
-                    image,
-                    request.grid_type,
-                    cell.cell_box,
-                    slot,
-                    selected,
-                    rarity.rarity,
-                    single_roi,
-                    grid_scale,
-                    request.threshold,
-                    request.subpixel_threshold,
-                    performance_ptr,
-                    transfer_foreground_texture);
-                if ((request.grid_type == GridType::Valuables || request.grid_type == GridType::Rewards) && evaluation.ranking.fallback_used
-                    && !evaluation.accepted) {
-                    const int fallback_template_size = AlternateTemplateSizeFor(grid_scale);
-                    const cv::Rect fallback_slot = SlotFor(request.grid_type, cell, grid_scale, fallback_template_size);
-                    const auto fallback_rarity = rarity;
-                    CellEvaluation fallback = EvaluateCellTemplates(
-                        image,
-                        request.grid_type,
-                        cell.cell_box,
-                        fallback_slot,
-                        alternate_selected,
-                        fallback_rarity.rarity,
-                        false,
-                        grid_scale,
-                        request.threshold,
-                        request.subpixel_threshold,
-                        performance_ptr,
-                        transfer_foreground_texture);
-                    if (PreferAlternateEvaluation(fallback, evaluation)) {
-                        evaluation = std::move(fallback);
-                        rarity = fallback_rarity;
-                    }
-                }
-                bool region_unavailable_fallback_used = false;
-                if (!evaluation.accepted && region_unavailable_enabled && has_region_restricted_candidates) {
-                    if (!region_unavailable_selected) {
-                        const auto selection_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
-                        region_unavailable_selected =
-                            SelectRegionUnavailableVariants(catalog_.loadRegionUnavailable(template_size), selected);
-                        if (performance) {
-                            performance->template_selection_ms += ElapsedMilliseconds(selection_started);
-                        }
-                    }
-                    if (!region_unavailable_selected->empty()) {
-                        CellEvaluation fallback = EvaluateCellTemplates(
-                            image,
-                            request.grid_type,
-                            cell.cell_box,
-                            slot,
-                            *region_unavailable_selected,
-                            rarity.rarity,
-                            single_roi,
-                            grid_scale,
-                            request.threshold,
-                            request.subpixel_threshold,
-                            performance_ptr,
-                            transfer_foreground_texture);
-                        if (fallback.accepted) {
-                            evaluation = std::move(fallback);
-                            region_unavailable_fallback_used = true;
-                        }
-                    }
-                }
-                if (!evaluation.accepted && !big_selected.empty()) {
-                    CellEvaluation big = EvaluateCellTemplates(
-                        image,
-                        request.grid_type,
-                        cell.cell_box,
-                        slot,
-                        big_selected,
-                        std::nullopt,
-                        single_roi,
-                        grid_scale,
-                        request.threshold,
-                        request.subpixel_threshold,
-                        performance_ptr,
-                        transfer_foreground_texture);
-                    if (!big.accepted && !big_alternate_selected.empty()) {
-                        const cv::Rect big_slot = SlotFor(request.grid_type, cell, grid_scale, AlternateTemplateSizeFor(grid_scale));
-                        CellEvaluation alternate_big = EvaluateCellTemplates(
-                            image,
-                            request.grid_type,
-                            cell.cell_box,
-                            big_slot,
-                            big_alternate_selected,
-                            std::nullopt,
-                            false,
-                            grid_scale,
-                            request.threshold,
-                            request.subpixel_threshold,
-                            performance_ptr,
-                            transfer_foreground_texture);
-                        if (PreferAlternateEvaluation(alternate_big, big)) {
-                            big = std::move(alternate_big);
-                        }
-                    }
-                    if (big.accepted) {
-                        evaluation = std::move(big);
-                    }
-                }
-
-                const auto assembly_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
-                const auto& best = evaluation.ranking.best;
-                const auto& templ = evaluation.bestTemplate();
-                result.diagnostics->cells.push_back(
-                    detail::CellRecognitionDiagnostics {
-                        .cell_box = cell.cell_box,
-                        .candidate_box = cv::Rect(best.diagnostics.position, templ.image.size()),
-                        .best_candidate_id = templ.record.item_id,
-                        .baseline_score = evaluation.ranking.baseline_score,
-                        .score = best.diagnostics.score,
-                        .top2_margin = evaluation.top2_margin,
-                        .candidate_count = evaluation.ranking.ranked.size(),
-                        .fallback_used = evaluation.ranking.fallback_used || evaluation.edge_recovery_used,
-                        .region_unavailable_fallback_used = region_unavailable_fallback_used,
-                        .best_phase = cv::Point2d(best.phase.x, best.phase.y),
-                        .rejected_reason = evaluation.rejected_reason,
-                        .foreground_texture = evaluation.foreground_texture,
-                        .rarity = single_roi && evaluation.accepted ? std::optional<int>(templ.record.rarity) : rarity.rarity,
-                        .rarity_coverage = single_roi ? 0.0 : rarity.coverage,
-                        .rarity_row_offset = single_roi ? std::optional<int> {} : rarity.row_offset,
-                        .mask_kind = evaluation.mask_kind,
-                        .edge_occlusion_side =
-                            evaluation.edge_recovery_used
-                                ? std::optional<std::string>(
-                                      evaluation.edge_occlusion->side == detail::EdgeOcclusionSide::Top ? "top" : "bottom")
-                                : std::nullopt,
-                        .edge_occlusion_cutoff =
-                            evaluation.edge_recovery_used ? std::optional<int>(evaluation.edge_occlusion->cutoff) : std::nullopt,
-                        .edge_occlusion_residual_ratio =
-                            evaluation.edge_recovery_used ? std::optional<double>(evaluation.edge_occlusion->residual_ratio) : std::nullopt,
-                        .row = single_roi ? std::optional<int> {} : std::optional<int>(cell.row),
-                        .column = single_roi ? std::optional<int> {} : std::optional<int>(cell.column),
-                    });
-                if (!evaluation.accepted) {
+                    result.matches.push_back(
+                        ItemMatch {
+                            .item = ItemFromTemplate(templ),
+                            .cell_box = cell.cell_box,
+                            .item_box = cv::Rect(best.diagnostics.position, templ.image.size()),
+                            .score = best.diagnostics.score,
+                            .region_unavailable = templ.region_unavailable,
+                            .row = single_roi ? std::optional<int> {} : std::optional<int>(cell.row),
+                            .column = single_roi ? std::optional<int> {} : std::optional<int>(cell.column),
+                        });
                     if (performance) {
                         performance->result_assembly_ms += ElapsedMilliseconds(assembly_started);
                     }
-                    continue;
-                }
-                result.matches.push_back(
-                    ItemMatch {
-                        .item = ItemFromTemplate(templ),
-                        .cell_box = cell.cell_box,
-                        .item_box = cv::Rect(best.diagnostics.position, templ.image.size()),
-                        .score = best.diagnostics.score,
-                        .region_unavailable = templ.region_unavailable,
-                        .row = single_roi ? std::optional<int> {} : std::optional<int>(cell.row),
-                        .column = single_roi ? std::optional<int> {} : std::optional<int>(cell.column),
-                    });
-                if (performance) {
-                    performance->result_assembly_ms += ElapsedMilliseconds(assembly_started);
                 }
             }
             const auto sort_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
@@ -1038,8 +1006,11 @@ public:
                         if (expected == selected.end()) {
                             throw std::runtime_error("selected template missing for recheck item: " + candidate.item.item_id);
                         }
+                        const auto blurred = std::ranges::find_if(blurred_rechecks, [&](const auto& entry) {
+                            return entry.first == candidate.cell_box;
+                        });
                         valid = ValidateCandidateCell(
-                            image,
+                            blurred == blurred_rechecks.end() ? image : *blurred->second,
                             candidate.cell_box,
                             expected->record,
                             templates->second,
@@ -1066,7 +1037,7 @@ public:
                 result.error_code = "no_match", result.message = "No item reached the configured threshold";
             }
             if (performance) {
-                performance->cell_count = cells.size();
+                performance->cell_count = result.diagnostics->cells.size();
                 performance->total_ms = ElapsedMilliseconds(recognition_started);
                 result.diagnostics->performance = std::move(performance);
                 LogInfo << "IconRecognition debug performance" << VAR(*result.diagnostics->performance);
