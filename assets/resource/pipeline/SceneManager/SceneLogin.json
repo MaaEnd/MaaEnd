@@ -154,10 +154,10 @@
         "inverse": true,
         "next": [
             "[JumpBack]SceneWaitLoadingExit",
+            "[JumpBack]__ScenePrivateConfirmCrossPlatformOrder",
             "[JumpBack]__ScenePrivateLoginMonthlyPassConfirm",
             "[JumpBack]__ScenePrivateLoginPristineMonthlyPassConfirm",
             "[JumpBack]__ScenePrivateLoginCompanionGiftConfirm",
-            "[JumpBack]__ScenePrivateConfirmCrossPlatformOrder",
             "__ScenePrivateLoginSuccess",
             "[JumpBack]__ScenePrivateLoginCloseDialog"
         ]

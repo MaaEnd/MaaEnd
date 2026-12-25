@@ -18,6 +18,7 @@ from model import (
     find_fields_of,
     get_display_action,
     get_point_actions,
+    interact_fields_of,
     map_zone_of,
     normalize_path_points,
     normalize_zone_id,
@@ -35,6 +36,30 @@ FIND_TEXT_KEYS = ("find_text", "findText")
 FIND_STOP_KEYS = ("find_stop", "findStop")
 FIND_ARRIVE_KEYS = ("find_arrive", "findArrive")
 TRIGGER_NODE_KEYS = ("trigger_node", "triggerNode")
+ROUTE_PARAM_KEYS = (
+    "heading_source",
+    "arrival_timeout",
+    "sprint_threshold",
+    "enable_sprint",
+    "enable_local_driver",
+    "enable_bootstrap_navmesh",
+    "navmesh_snap_radius",
+    "snap_radius",
+    "boat",
+    "lifter",
+    "jump_pad",
+    "jump",
+    "interact_text",
+    "interactText",
+    "interact_scan",
+    "interactScan",
+    "interact_rec",
+    "interactRec",
+    *FIND_TARGET_KEYS,
+    *FIND_TEXT_KEYS,
+    *FIND_STOP_KEYS,
+    *FIND_ARRIVE_KEYS,
+)
 CONTROL_ACTION_NAMES = {"HEADING", "ZONE"}
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ASSETS_DIR = PROJECT_ROOT / "assets"
@@ -46,7 +71,8 @@ class ImportedRoute:
     points: list[PathPoint]
     route_count: int
     source_has_zone_info: bool
-    zip_enabled: bool = False
+    zip_enabled: bool
+    route_params: dict[str, Any]
 
 
 @dataclass(frozen=True)
@@ -181,6 +207,7 @@ def load_project_import_node(
             "kind": "path",
             "path": param["path"],
             "zip_enabled": param.get("zip") is not False,
+            "route_params": _route_params_of(param),
         }
 
     if kind == "assert":
@@ -228,19 +255,24 @@ def _map_navigate_param(node: Any) -> dict[str, Any]:
     return param if isinstance(param, dict) else {}
 
 
+def _route_params_of(param: dict[str, Any]) -> dict[str, Any]:
+    return {key: param[key] for key in ROUTE_PARAM_KEYS if key in param}
+
+
 def load_points_from_json_file(file_path: str | Path, map_zones: Mapping[str, str] | None = None) -> ImportedRoute:
     data = load_jsonc(file_path)
     route_requests = _discover_route_requests(data)
     if not route_requests:
         raise ValueError("未找到可识别的 path 数据")
 
-    selected_route, zip_enabled = max(route_requests, key=lambda item: len(item[0]))
+    selected_route, zip_enabled, route_params = max(route_requests, key=lambda item: len(item[0]))
     source_has_zone_info = any(normalize_zone_id(point.get("zone", "")) for point in selected_route)
     return ImportedRoute(
         points=normalize_path_points(selected_route, map_zones),
         route_count=len(route_requests),
         source_has_zone_info=source_has_zone_info,
         zip_enabled=zip_enabled,
+        route_params=route_params,
     )
 
 
@@ -310,10 +342,12 @@ def export_path_nodes(
                 exported_nodes.append(trigger_export)
                 continue
 
-            if target_tier or required:
+            interact_fields = interact_fields_of(point) if action == int(ActionType.INTERACT) else {}
+            if target_tier or required or interact_fields:
                 positioned_node: dict[str, Any] = {
                     "action": export_action_token(action),
                     "target": target,
+                    **interact_fields,
                 }
                 if target_tier:
                     positioned_node["target_tier"] = target_tier
@@ -377,11 +411,11 @@ def _load_jsonc_text(text: str) -> Any:
 
 
 def discover_path_routes(data: Any) -> list[list[PathPoint]]:
-    return [route for route, _zip_enabled in _discover_route_requests(data)]
+    return [route for route, _zip_enabled, _route_params in _discover_route_requests(data)]
 
 
-def _discover_route_requests(data: Any) -> list[tuple[list[PathPoint], bool]]:
-    routes: list[tuple[list[PathPoint], bool]] = []
+def _discover_route_requests(data: Any) -> list[tuple[list[PathPoint], bool, dict[str, Any]]]:
+    routes: list[tuple[list[PathPoint], bool, dict[str, Any]]] = []
     _walk_json_node(data, routes, zone_hint="")
     return routes
 
@@ -441,7 +475,7 @@ def list_available_zone_ids() -> list[str]:
 
 def _walk_json_node(
     node: Any,
-    routes: list[tuple[list[PathPoint], bool]],
+    routes: list[tuple[list[PathPoint], bool, dict[str, Any]]],
     zone_hint: str,
 ) -> None:
     if isinstance(node, dict):
@@ -451,7 +485,7 @@ def _walk_json_node(
         if path_value is not None:
             route = _parse_route(path_value, local_zone)
             if route:
-                routes.append((route, node.get("zip") is not False))
+                routes.append((route, node.get("zip") is not False, _route_params_of(node)))
 
         for key, value in node.items():
             if key == "path" and path_value is not None:
@@ -462,7 +496,7 @@ def _walk_json_node(
     if isinstance(node, list):
         route = _parse_route(node, zone_hint)
         if route:
-            routes.append((route, True))
+            routes.append((route, True, {}))
             return
 
         for item in node:
@@ -682,6 +716,8 @@ def _parse_point_dict(node: dict[str, Any], zone_hint: str) -> PathPoint | None:
             if trigger_node:
                 point["trigger_node"] = trigger_node
             break
+    for key, value in _resolve_interact_fields(node).items():
+        point[key] = value  # type: ignore[literal-required]
     return point
 
 
@@ -798,6 +834,15 @@ def _resolve_find_fields(node: dict[str, Any]) -> dict[str, object]:
             raw["find_arrive"] = node.get(arrive_key)
             break
     return find_fields_of(raw)  # type: ignore[arg-type]
+
+
+def _resolve_interact_fields(node: dict[str, Any]) -> dict[str, object]:
+    raw = {
+        "interact_text": node.get("interact_text", node.get("interactText")),
+        "interact_scan": node.get("interact_scan", node.get("interactScan")),
+        "interact_rec": node.get("interact_rec", node.get("interactRec")),
+    }
+    return interact_fields_of(raw)  # type: ignore[arg-type]
 
 
 def _as_float(value: Any) -> float | None:

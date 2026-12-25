@@ -305,7 +305,7 @@ export class Importer {
       } else {
         if (!Array.isArray(result.path)) throw new Error("所选导航节点缺少有效 path");
         await this.analyzeText(
-          JSON.stringify({path: result.path, zip: !!result.zip_enabled}),
+          JSON.stringify({...result.route_params, path: result.path, zip: !!result.zip_enabled}),
           sourceLabel,
         );
       }
@@ -379,32 +379,27 @@ export class Importer {
     }
 
     // kind === 'path'
+    const options = {zipEnabled: !!result.zip_enabled, routeParams: result.route_params};
     if (result.needs_assignment) {
       const assignments = await this._promptZoneAssignment(result.segments || [], result.zone_options || []);
       if (!assignments) return; // cancelled
-      await this._finalize(
-        result.raw_points || [],
-        assignments,
-        result.route_count || 0,
-        sourceLabel,
-        !!result.zip_enabled,
-      );
+      await this._finalize(result.raw_points || [], assignments, result.route_count || 0, sourceLabel, options);
       return;
     }
 
-    this._loadPath(result.points || [], result.route_count || 0, sourceLabel, !!result.zip_enabled);
+    this._loadPath(result.points || [], result.route_count || 0, sourceLabel, options);
   }
 
   /**
    * Load a finished path + emit the tk import status line.
    * @param {Array<Object>} points @param {number} routeCount @param {string} [sourceLabel]
-   * @param {boolean} [zipEnabled]
+   * @param {{zipEnabled?:boolean, routeParams?:Object}} [options]
    * @returns {void}
    */
-  _loadPath(points, routeCount, sourceLabel = "", zipEnabled = false) {
+  _loadPath(points, routeCount, sourceLabel = "", options = {}) {
     // The hook may replace the lead-in and its color when the active map cannot draw
     // imported route points.
-    const note = this.hooks.loadPoints(points, {zipEnabled}) || {};
+    const note = this.hooks.loadPoints(points, options) || {};
     let status;
     if (note.text) {
       status = sourceLabel ? `${note.text}（来源：${sourceLabel}）` : note.text;
@@ -432,10 +427,10 @@ export class Importer {
   /**
    * Phase-2 finalize (server assigns zones) then load.
    * @param {Array<Object>} rawPoints @param {Array<Object>} assignments @param {number} routeCount
-   * @param {string} [sourceLabel] @param {boolean} [zipEnabled]
+   * @param {string} [sourceLabel] @param {{zipEnabled?:boolean, routeParams?:Object}} [options]
    * @returns {Promise<void>}
    */
-  async _finalize(rawPoints, assignments, routeCount, sourceLabel = "", zipEnabled = false) {
+  async _finalize(rawPoints, assignments, routeCount, sourceLabel = "", options = {}) {
     let result;
     try {
       result = await importFinalize(rawPoints, assignments, this.hooks.mapZones());
@@ -447,7 +442,7 @@ export class Importer {
       setStatus((result && result.error) || "导入失败", "#ef4444");
       return;
     }
-    this._loadPath(result.points || [], routeCount, sourceLabel, zipEnabled);
+    this._loadPath(result.points || [], routeCount, sourceLabel, options);
   }
 
   /**

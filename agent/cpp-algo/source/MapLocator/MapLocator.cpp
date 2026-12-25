@@ -176,7 +176,7 @@ struct GlobalSearchBatch
     GlobalSearchBatchInput input;
     std::shared_ptr<ScaleTaskControl> control = std::make_shared<ScaleTaskControl>();
     FineMatchResult result;
-    std::atomic<size_t> remaining = 0;
+    bool completed = false;
     std::mutex completion_mutex;
     std::condition_variable completion_condition;
     std::exception_ptr exception;
@@ -243,9 +243,11 @@ void run_global_search_batch(GlobalSearchBatch* batch)
         }
     }
 
-    if (batch->remaining.fetch_sub(1, std::memory_order_acq_rel) == 1) {
-        batch->completion_condition.notify_all();
+    {
+        std::lock_guard<std::mutex> lock(batch->completion_mutex);
+        batch->completed = true;
     }
+    batch->completion_condition.notify_all();
 }
 
 std::shared_ptr<GlobalSearchBatch>
@@ -255,7 +257,6 @@ std::shared_ptr<GlobalSearchBatch>
     batch->input = std::move(input);
     batch->control->priority.store(ScaleTaskPriority::GlobalPrimary, std::memory_order_relaxed);
     batch->control->reserve_tracking_capacity.store(threads == SearchThreads::YieldToTracking, std::memory_order_relaxed);
-    batch->remaining.store(1, std::memory_order_relaxed);
     executor->submit(batch->control, ScaleTaskClass::Global, [batch]() { run_global_search_batch(batch.get()); });
     return batch;
 }
@@ -263,7 +264,7 @@ std::shared_ptr<GlobalSearchBatch>
 void wait_global_search_batch(GlobalSearchBatch* batch)
 {
     std::unique_lock<std::mutex> lock(batch->completion_mutex);
-    batch->completion_condition.wait(lock, [batch]() { return batch->remaining.load(std::memory_order_acquire) == 0; });
+    batch->completion_condition.wait(lock, [batch]() { return batch->completed; });
     if (batch->exception) {
         std::rethrow_exception(batch->exception);
     }

@@ -113,7 +113,10 @@ RoiTemplateScanner::RoiTemplateScanner(std::string tag, const cv::Rect& base_roi
 
 RoiTemplateScanner::~RoiTemplateScanner()
 {
-    stop_.store(true);
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        stop_.store(true);
+    }
     cv_.notify_all();
     if (worker_.joinable()) {
         worker_.join();

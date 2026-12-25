@@ -1,7 +1,7 @@
 # Development Manual - AutoStockpile Maintenance Documentation
 
 This document explains how to maintain `AutoStockpile` during version updates.  
-This document was updated on November 14, 2026.
+This document was updated on December 22, 2026.
 
 ## Concept Explanation
 
@@ -39,6 +39,16 @@ The actual file location in the repository is:
 ```text
 assets/resource/image/AutoStockpile/Goods/{Region}/{BaseName}.Tier{N}.png
 ```
+
+### Price Icon Template Path
+
+Price reading uses the currency icon before the price as an anchor: `AutoStockpileLocatePriceIcon` finds every icon box with TemplateMatch; `AutoStockpileGetPrice` references that node with `roi` and uses `roi_offset: [20, 0, 52, 7]` to turn each icon box into a price ROI, then reads each one with `only_rec: true`. `AutoStockpileGetGoods` is an `And` whose `all_of` is these two nodes in order with `box_index: 1`; Go uses `recogtarget.SelectDetail` to take the OCR child result and reads all of its filtered results. The template path for a region is:
+
+```text
+AutoStockpile/PriceIcon/{Region}.png
+```
+
+The base-resource template `assets/resource/image/AutoStockpile/PriceIcon/{Region}.png` is used by controllers such as Win32-Front; the ADB / PlayCover template lives at `assets/resource_adb/image/AutoStockpile/PriceIcon/{Region}.png`.
 
 ### Region and Price Options
 
@@ -93,6 +103,7 @@ Adding a new region requires synchronously modifying the following files:
 ### 1. Prepare Resources
 
 - Create the `assets/resource/image/AutoStockpile/Goods/{NewRegion}/` directory and place the template images inside.
+- Put the currency-icon template `{NewRegion}.png` that precedes prices in the region into `assets/resource/image/AutoStockpile/PriceIcon/` and the corresponding controller overlay directory (e.g. `assets/resource_adb/image/AutoStockpile/PriceIcon/`).
 - Add the new region's item name to item ID mapping in `agent/go-service/autostockpile/item_map.json`.
 
 ### 2. Configure Task Options
@@ -185,7 +196,7 @@ Add the new region identifier (e.g., `"NewRegion"`) to the `enum` list of the `r
 
 Recognition scans the elastic goods shelf **page by page**: at most 3 frames (the entry frame plus one frame after each of two swipes down), independent of how many goods were recognized.
 
-1. OCR + template match on the first-screen screenshot.
+1. On the first-screen screenshot, prices are read through the `And` recognition of `AutoStockpileGetGoods`: `AutoStockpileLocatePriceIcon` matches the currency icons before the prices, then `AutoStockpileGetPrice` offsets the ROI of each filtered icon box and runs `only_rec` OCR on each one; item names and positions use template matching.
 2. Run `AutoStockpileSwipeShelfDown` to scroll one step, then screencap and compare with the previous screen; if the pixels are identical, the shelf is already at the bottom (or the current controller does not scroll at all, e.g. Win32) and scanning stops.
 3. If the pixels differ, scan that screen and then compare its goods ID set with the previous screen: an identical set means the swipe did not advance the shelf (the ValleyIV view has micro-animations, so the pixel comparison alone keeps reporting "changed"), and scanning also stops.
 4. If the shelf really advanced, keep that screen and repeat step 2. One scroll step is far smaller than the recognition ROI, so every row appears fully in at least one screen and no row is skipped.

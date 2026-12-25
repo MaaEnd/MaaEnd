@@ -18,6 +18,7 @@
 #include <meojson/json.hpp>
 
 #include "MapNavigator/control/controller_type_utils.h"
+#include "MapNavigator/sensing/task_stop.h"
 #include "WorldMapAssets.h"
 #include "WorldMapIcon.h"
 #include "WorldMapViewport.h"
@@ -910,7 +911,7 @@ Probe probe_target(FindSession* session, TargetProbe* probe)
     if (session->view.zoomed_in) {
         zoom_map(session, false);
     }
-    while (probe->attempt < session->param->max_attempts) {
+    while (probe->attempt < session->param->max_attempts && !mapnavigator::TaskStopping(session->context)) {
         switch (probe_once(session, probe)) {
         case ProbeStep::Next:
         case ProbeStep::Again:
