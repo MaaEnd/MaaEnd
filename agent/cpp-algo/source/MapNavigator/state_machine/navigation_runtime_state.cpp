@@ -326,6 +326,7 @@ void BeginNavigation(NavigationRuntimeState* runtime, TimePoint now)
     runtime->virtual_no_go.clear();
     runtime->layer_watch = {};
     runtime->fall_rejoins = 0;
+    runtime->zipline_abandon_count = 0;
     runtime->progress_identity = {};
     ResetGlobalReacquireStreak(runtime);
     ClearDynamicReplanRequest(runtime);

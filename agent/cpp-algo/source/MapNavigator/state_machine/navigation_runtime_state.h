@@ -456,6 +456,7 @@ struct NavigationRuntimeState
     LayerWatch layer_watch;
     // 整趟导航有效, 只由 BeginNavigation 清
     int fall_rejoins = 0;
+    int zipline_abandon_count = 0;
     // 上次真正推进路点以来的全局重定位次数, 只由 ResetOnWaypointAdvance 和 BeginNavigation 清
     int global_reacquire_streak = 0;
     bool dynamic_replan_requested = false;

@@ -245,6 +245,7 @@ Result restart_after_dropped_chain(Navigator* nav, const char* reason)
 
 Result abandon_chain_from_ground(Navigator* nav, const char* reason, const char* detail)
 {
+    ++nav->runtime_state.zipline_abandon_count;
     HoldAndArmCameraAlign(nav);
     LeaveZiplineTower(nav);
     const size_t dropped = drop_zipline_chain(nav, reason);
@@ -255,6 +256,10 @@ Result abandon_chain_from_ground(Navigator* nav, const char* reason, const char*
 
 Result abandon_chain_on_tower(Navigator* nav, const char* reason, const char* detail)
 {
+    // 就地改道另有重试上限, 不计入弃索次数
+    if (nav->runtime_state.zipline_ride.ledger.back().outcome != HopOutcome::Rerouted) {
+        ++nav->runtime_state.zipline_abandon_count;
+    }
     HoldAndArmCameraAlign(nav);
     const size_t dropped = drop_zipline_chain(nav, reason);
     NoteStandingTower(nav->session, ZiplineTowerUnderfoot(nav->runtime_state.zipline_ride));

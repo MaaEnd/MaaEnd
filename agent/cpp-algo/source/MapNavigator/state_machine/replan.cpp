@@ -225,14 +225,12 @@ size_t skip_crossed_jump_pads(const Navigator* nav, const std::vector<Waypoint>&
 NaviParam make_replan_param(const Navigator* nav, const std::vector<Waypoint>& authored, size_t slice_begin)
 {
     NaviParam replan_param = *nav->param;
-    const HopLedger& ledger = nav->runtime_state.zipline_ride.ledger;
-    const int32_t rope_failures = CountZiplineRopeFailures(ledger);
-    if (rope_failures >= kZiplineAbandonWalkFallbackCount) {
+    if (nav->runtime_state.zipline_abandon_count >= kZiplineAbandonWalkFallbackCount) {
         replan_param.zipline_enabled = false;
-        LogWarn << "Authored route replan disables ziplines: too many rope failures this run." << VAR(rope_failures);
+        LogWarn << "Authored route replan disables ziplines: too many abandons this run." << VAR(nav->runtime_state.zipline_abandon_count);
     }
     else {
-        replan_param.zipline_ledger = ledger;
+        replan_param.zipline_ledger = nav->runtime_state.zipline_ride.ledger;
     }
     replan_param.zipline_standing_tower = ZiplineTowerUnderfoot(nav->runtime_state.zipline_ride);
     replan_param.rope_off.insert(replan_param.rope_off.end(), nav->rope_off.begin(), nav->rope_off.end());
