@@ -275,8 +275,17 @@
     "AutoEssenceReadyToStart": {
         "desc": "点击了激发的大世界按钮之后的守卫节点",
         "pre_delay": 0,
-        "post_wait_freezes": 500,
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                1100,
+                620,
+                130,
+                75
+            ]
+        },
         "post_delay": 0,
+        "rate_limit": 200,
         "next": [
             "AutoEssenceMistakeFactoryDevice",
             "AutoEssenceClickEssenceStartPrepare"
@@ -890,11 +899,12 @@
                 "box_index": 1
             }
         },
-        "pre_wait_freezes": 1000,
+        "pre_delay": 0,
         "action": {
             "type": "Click"
         },
-        "post_delay": 1000,
+        "post_delay": 0,
+        "rate_limit": 200,
         "next": [
             "[JumpBack]AutoEssenceDismissWarningEngravePermitInsufficientContinue",
             "AutoEssenceDismissWarningEngravePermitInsufficientCancel",
@@ -972,10 +982,10 @@
             {
                 "recognition": "OCR",
                 "roi": [
-                    0,
-                    250,
-                    1280,
-                    200
+                    80,
+                    300,
+                    1120,
+                    90
                 ],
                 "expected": [
                     "当前未进行基质预刻写",
@@ -987,10 +997,12 @@
             }
         ],
         "box_index": 0,
+        "pre_delay": 0,
         "action": {
             "type": "Click"
         },
-        "post_delay": 1000,
+        "post_delay": 0,
+        "rate_limit": 0,
         "focus": {
             "Node.Action.Starting": "👷无视预刻写警告，继续刷取"
         }
@@ -1004,10 +1016,10 @@
             {
                 "recognition": "OCR",
                 "roi": [
-                    0,
-                    250,
-                    1280,
-                    200
+                    80,
+                    300,
+                    1120,
+                    90
                 ],
                 "expected": [
                     "当前理智不足",
@@ -1018,6 +1030,9 @@
                 ]
             }
         ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "AutoEssenceLowSpStop"
         ]
@@ -1031,10 +1046,10 @@
             {
                 "recognition": "OCR",
                 "roi": [
-                    0,
-                    250,
-                    1280,
-                    200
+                    80,
+                    300,
+                    1120,
+                    90
                 ],
                 "expected": [
                     "当前理智不足",
@@ -1046,7 +1061,10 @@
             }
         ],
         "box_index": 0,
+        "pre_delay": 0,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "AutoEssenceDismissWarningSanityLowUseSpMedication"
         ]
@@ -1063,11 +1081,22 @@
                 "box_index": 1
             }
         },
-        "pre_wait_freezes": 100,
+        "pre_wait_freezes": {
+            "time": 100,
+            "target": [
+                1100,
+                620,
+                130,
+                75
+            ]
+        },
+        "pre_delay": 0,
         "anchor": {
             "AutoUseSpMedicationInPrepareFinishNoUseAnchor": "AutoEssenceLowSpStop",
             "AutoUseSpMedicationInPrepareFinishUseAnchor": "AutoEssenceClickEssenceStartButton"
         },
+        "post_delay": 0,
+        "rate_limit": 200,
         "next": [
             "AutoUseSpMedicationInPrepareWithAnchor"
         ]
@@ -1081,10 +1110,10 @@
             {
                 "recognition": "OCR",
                 "roi": [
-                    0,
-                    250,
-                    1280,
-                    200
+                    80,
+                    300,
+                    1120,
+                    90
                 ],
                 "expected": [
                     "当前理智不足",
@@ -1096,10 +1125,12 @@
             }
         ],
         "box_index": 0,
+        "pre_delay": 0,
         "action": {
             "type": "Click"
         },
-        "post_delay": 1000,
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "AutoEssenceChallengeEnter"
         ],
@@ -1119,6 +1150,7 @@
         },
         "pre_delay": 0,
         "post_delay": 0,
+        "rate_limit": 200,
         "next": [
             "[JumpBack]AutoFight",
             "AutoEssenceChallengeFinished"
@@ -1140,6 +1172,7 @@
         "inverse": true,
         "pre_delay": 0,
         "post_delay": 0,
+        "rate_limit": 200,
         "next": [
             // 挑战结束后走一次寻路再交互，避免战斗完毕刚好落在交互极限范围上出问题
             "[Anchor]AutoEssenceMoveToTriggerPoint"
@@ -1278,7 +1311,15 @@
     },
     "AutoEssenceChooseScalingPre": {
         "desc": "准备选择领取倍数的守卫节点",
-        "pre_wait_freezes": 1000,
+        "pre_wait_freezes": {
+            "time": 300,
+            "target": [
+                260,
+                190,
+                490,
+                360
+            ]
+        },
         "pre_delay": 0,
         "post_delay": 0,
         "next": [
@@ -1346,6 +1387,7 @@
         "desc": "选择了领取倍数之后的守卫节点",
         "pre_delay": 0,
         "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "[JumpBack]AutoEssenceChooseOverrideOff",
             "[JumpBack]AutoEssenceChooseOverrideOn",
@@ -1406,6 +1448,7 @@
                 "template": "Common/Button/YellowConfirmButtonType1.png"
             }
         },
+        "pre_delay": 0,
         "action": {
             "type": "Click"
         },
@@ -1418,7 +1461,8 @@
                 422
             ]
         },
-        "post_delay": 1000,
+        "post_delay": 0,
+        "rate_limit": 200,
         "next": [
             "AutoEssenceLowSp",
             "EssenceFilterAfterBattleStart",
@@ -1469,9 +1513,12 @@
                 "box_index": 1
             }
         },
+        "pre_delay": 0,
         "action": {
             "type": "Click"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "AutoEssenceLowDisappear"
         ],
@@ -1486,6 +1533,9 @@
             "__AutoEssenceLowSpDialog"
         ],
         "inverse": true,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
         "next": [
             "AutoEssenceLowSpUseMedication",
             "AutoEssenceLowSpNoMedication"
@@ -1499,6 +1549,7 @@
             "AutoUseSpMedicationInPrepareFinishUseAnchor": "AutoEssenceConfirmObtain"
         },
         "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "AutoUseSpMedicationInPrepareWithAnchor"
         ]
@@ -1507,6 +1558,7 @@
         "desc": "体力不足且未补充体力：双倍模式回退单倍领取，否则取消领取",
         "pre_delay": 0,
         "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "AutoEssenceLowSpFallbackScaling1",
             "AutoEssenceLowSpCancelObtain"
@@ -1519,8 +1571,10 @@
         "all_of": [
             "AutoEssenceChooseScaling1"
         ],
-        "pre_wait_freezes": 200,
+        "pre_delay": 0,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "AutoEssenceLowSpFallbackConfirmObtain"
         ]
@@ -1531,6 +1585,7 @@
         "all_of": [
             "AutoEssenceConfirmObtain"
         ],
+        "pre_delay": 0,
         "action": "Click",
         "post_wait_freezes": {
             "time": 1000,
@@ -1541,7 +1596,8 @@
                 422
             ]
         },
-        "post_delay": 1000,
+        "post_delay": 0,
+        "rate_limit": 200,
         "next": [
             "AutoEssenceLowSpFallbackLowSp",
             "EssenceFilterAfterBattleStart",
@@ -1559,7 +1615,10 @@
             "__AutoEssenceLowSpDialogCloseButton"
         ],
         "box_index": 1,
+        "pre_delay": 0,
         "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "AutoEssenceLowSpFallbackLowDisappear"
         ]
@@ -1571,6 +1630,9 @@
             "__AutoEssenceLowSpDialog"
         ],
         "inverse": true,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
         "next": [
             "AutoEssenceLowSpCancelObtain"
         ]
@@ -1589,9 +1651,12 @@
                 "template": "Common/Button/CancelButtonType2.png"
             }
         },
+        "pre_delay": 0,
         "action": {
             "type": "Click"
         },
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             "[JumpBack]AutoEssenceAfterBattleRunEndLootReport",
             "AutoEssenceLowSpStop"
@@ -1602,7 +1667,10 @@
     },
     "AutoEssenceLowSpStop": {
         "desc": "体力不足分支最终停止任务并展示提示",
+        "pre_delay": 0,
         "action": "StopTask",
+        "post_delay": 0,
+        "rate_limit": 0,
         "focus": {
             "Node.Action.Starting": "😴**体力不足，任务结束**\n如需继续刷取，请补充足够的体力值~"
         }
@@ -1610,6 +1678,8 @@
     "AutoEssenceOnSuccess": {
         "desc": "成功完成一次基质刷取后的守卫节点",
         "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 100,
         "next": [
             // 循环与整次结束由任务选项覆写 next；典型为 Main -> [JumpBack]汇总 -> AfterStashBackpack（汇总无自有 next，JumpBack 后继续 AfterStashBackpack）
             "[JumpBack]AutoEssenceAfterBattleRunEndLootReport",

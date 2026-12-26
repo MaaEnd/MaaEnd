@@ -156,6 +156,16 @@
                             "next": [
                                 "AutoEssenceClickEssenceStartButton"
                             ]
+                        },
+                        "AutoEssenceConfirmObtain": {
+                            "post_wait_freezes": 0,
+                            "post_delay": 0,
+                            "rate_limit": 200
+                        },
+                        "AutoEssenceLowSpFallbackConfirmObtain": {
+                            "post_wait_freezes": 0,
+                            "post_delay": 0,
+                            "rate_limit": 200
                         }
                     }
                 },
@@ -167,7 +177,19 @@
                         "AutoEssenceSelectLocation",
                         "AutoEssenceObtainModeClaimOnly",
                         "AutoEssenceRepeatCount"
-                    ]
+                    ],
+                    "pipeline_override": {
+                        "AutoEssenceConfirmObtain": {
+                            "post_wait_freezes": 0,
+                            "post_delay": 0,
+                            "rate_limit": 200
+                        },
+                        "AutoEssenceLowSpFallbackConfirmObtain": {
+                            "post_wait_freezes": 0,
+                            "post_delay": 0,
+                            "rate_limit": 200
+                        }
+                    }
                 },
                 {
                     "name": "Target",
