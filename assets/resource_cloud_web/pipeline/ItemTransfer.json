@@ -24,5 +24,40 @@
             "time": 1000,
             "rate_limit": 100
         }
+    },
+    // 云终末地串流画质随网络波动，物品图标识别（IconRecognition）的得分会整体走低，概率性找不到去程/返程物品直接结束任务（#8079）。
+    // 参照 #8040 CreditShopping 的 CloudWeb 覆写先例，把接受阈值从 0.85 放低到 0.75，为低画质帧留出识别余量（余量加固，非已证根因修复）。
+    // 取值依据（#8079 失败帧离线复算，两种口径）：忠实移植运行时评分器（0.85*模板匹配 + 0.15*Lab 颜色项、house 掩码）测得
+    // 最强干扰物蓝铁矿 0.55（源矿 0.47、紫晶矿 0.34），0.75 对其留约 0.2 余量且高于亚像素阈值下限 0.60；
+    // 同帧赤铜矿移植实测约 0.95、粗代理口径（全轮廓掩码、无颜色项）约 0.75，两口径均未跑官方 C++ 工具复核
+    "ItemTransferFindForwardItemInRepo": {
+        "custom_recognition_param": {
+            "grid_type": "transfer",
+            "threshold": 0.75
+        }
+    },
+    "ItemTransferFindReturnItemInRepo": {
+        "custom_recognition_param": {
+            "grid_type": "transfer",
+            "threshold": 0.75
+        }
+    },
+    "ItemTransferFindForwardItemInBag": {
+        "custom_recognition_param": {
+            "grid_type": "transfer",
+            "threshold": 0.75
+        }
+    },
+    "ItemTransferFindReturnItemInBag": {
+        "custom_recognition_param": {
+            "grid_type": "transfer",
+            "threshold": 0.75
+        }
+    },
+    "ItemTransferFindItemInBagReturn": {
+        "custom_recognition_param": {
+            "grid_type": "transfer",
+            "threshold": 0.75
+        }
     }
 }
