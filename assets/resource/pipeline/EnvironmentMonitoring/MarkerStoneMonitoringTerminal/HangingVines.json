@@ -227,7 +227,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GoToHangingVines"
+            "HangingVinesInMissionMap"
         ]
     },
     "AlreadyTrackedHangingVines": {
@@ -235,6 +235,20 @@
         "recognition": "And",
         "all_of": [
             "CheckAlreadyTrackingText",
+            "InHangingVinesMission"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GoToHangingVines"
+        ]
+    },
+    "HangingVinesInMissionMap": {
+        "desc": "已进入垂藤任务地图，准备返回大世界",
+        "recognition": "And",
+        "all_of": [
+            "QuickTeleportButton",
             "InHangingVinesMission"
         ],
         "pre_delay": 0,

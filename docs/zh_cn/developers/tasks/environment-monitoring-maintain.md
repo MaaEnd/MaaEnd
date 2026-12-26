@@ -62,7 +62,9 @@ EnvironmentMonitoringMain
        └─ {Id}TrackOrGoTo
             ├─ Track{Id}             （存在「开始追踪」按钮则点击）
             │    ├─ {Id}NotAdapted   （路线未适配 → 仅提示并结束该观察点）
-            │    └─ GoTo{Id}         （路线已适配 → 继续前往）
+            │    ├─ {Id}InMissionMap （默认传送路线已适配 → 等待任务地图出现「前往传送」按钮）
+            │    │    └─ GoTo{Id}     （继续前往）
+            │    └─ {Id}InQuickTeleportMap（快捷传送路线已适配）
             └─ AlreadyTracked{Id}    （已经在追踪中）
                  ├─ {Id}NotAdapted   （路线未适配 → 仅提示并结束该观察点）
                  └─ GoTo{Id}         （路线已适配 → 继续前往）
@@ -180,7 +182,7 @@ MysteriousCryptidGraffiti         → 谜之生物的涂鸦
 | `OcrReplace` | 由 `routes.json[*].Replace` 透传到 `Check${Id}Text.replace` 与 `In${Id}Mission.replace`；用于按任务配置任务列表和任务详情页 OCR 的易混字符替换，不影响路线是否已适配的判断 |
 | `ExpectedText` | 由 `environment_monitoring.json` 的 `mission.names` 自动展开（5 语言，英文转忽略大小写的宽松正则） |
 | `InExpectedText` | 由 `environment_monitoring.json` 的 `mission.shot_target_names` 自动展开；其中的引号与撇号统一放宽为可缺省的任意单字符 `.?`（位于末尾的直接去掉），避免移动端 OCR 认不出引号导致拍照标题匹配失败 |
-| `TrackOrGoToNext` / `AfterTrackNext` / `AfterAlreadyTrackedNext` | 由 `data.mjs` 根据路线是否完整及 `QuickTeleport` 自动决定：默认进入 `GoTo${Id}`；快捷传送时，开始追踪后等待任务地图，已追踪则先点击定位图标打开任务地图；未适配时进入 `${Id}NotAdapted` |
+| `TrackOrGoToNext` / `AfterTrackNext` / `AfterAlreadyTrackedNext` | 由 `data.mjs` 根据路线是否完整及 `QuickTeleport` 自动决定：默认传送路线点击开始追踪后先进入 `${Id}InMissionMap`，等待任务地图出现「前往传送」按钮（`QuickTeleportButton`）后再进入 `GoTo${Id}`；已在追踪中则直接进入 `GoTo${Id}`；快捷传送时，开始追踪后等待任务地图，已追踪则先点击定位图标打开任务地图；未适配时进入 `${Id}NotAdapted` |
 | `GoToNext` / `AfterTeleportDescription` / `AfterTeleportNext` | 由 `data.mjs` 根据传送入口和路线类型自动决定：传送后直拍始终执行真实传送，配置 `Heading` 时先进入 `GoTo${Id}Move` 调整朝向，否则直接进入 `${Id}TakePhoto`；寻路路线传送后直接进入 `GoTo${Id}Move` |
 
 ### 终端分组：`terminals-config.json`

@@ -225,6 +225,20 @@
         ],
         "next": "${AfterAlreadyTrackedNext}"
     },
+    "${Id}InMissionMap": {
+        "desc": "已进入${Name}任务地图，准备返回大世界",
+        "recognition": "And",
+        "all_of": [
+            "QuickTeleportButton",
+            "In${Id}Mission"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GoTo${Id}"
+        ]
+    },
     "${Id}OpenTrackedMissionMap": {
         "desc": "${Name}任务已在追踪中，点击定位按钮进入任务地图",
         "recognition": "And",

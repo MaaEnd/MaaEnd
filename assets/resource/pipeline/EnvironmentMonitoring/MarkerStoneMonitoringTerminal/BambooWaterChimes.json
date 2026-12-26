@@ -244,6 +244,20 @@
             "BambooWaterChimesOpenTrackedMissionMap"
         ]
     },
+    "BambooWaterChimesInMissionMap": {
+        "desc": "已进入水竹铃任务地图，准备返回大世界",
+        "recognition": "And",
+        "all_of": [
+            "QuickTeleportButton",
+            "InBambooWaterChimesMission"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GoToBambooWaterChimes"
+        ]
+    },
     "BambooWaterChimesOpenTrackedMissionMap": {
         "desc": "水竹铃任务已在追踪中，点击定位按钮进入任务地图",
         "recognition": "And",

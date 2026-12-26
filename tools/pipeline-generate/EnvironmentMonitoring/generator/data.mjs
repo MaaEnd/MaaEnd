@@ -55,8 +55,9 @@ export function buildRow(mission) {
         `AlreadyTracked${Id}`,
     ];
     const defaultAfterTrackedNext = route.isAdapted ? [`GoTo${Id}`] : [`${Id}NotAdapted`];
-    const afterTrackNext =
-        route.isAdapted && route.QuickTeleport ? [`${Id}InQuickTeleportMap`] : defaultAfterTrackedNext;
+    // 点击开始追踪后游戏会切到任务地图，先等地图界面出现再跳转，避免过渡期间立刻调用 SceneAnyEnterWorld。
+    const adaptedAfterTrackNext = route.QuickTeleport ? [`${Id}InQuickTeleportMap`] : [`${Id}InMissionMap`];
+    const afterTrackNext = route.isAdapted ? adaptedAfterTrackNext : defaultAfterTrackedNext;
     const afterAlreadyTrackedNext =
         route.isAdapted && route.QuickTeleport ? [`${Id}OpenTrackedMissionMap`] : defaultAfterTrackedNext;
     // 传送点可直接拍照时不需要位置断言：统一先进入大世界，再无条件执行真实传送。

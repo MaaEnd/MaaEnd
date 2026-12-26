@@ -62,7 +62,9 @@ The internal chain for each observation point `{Id}Job` (rendered by `template.j
        └─ {Id}TrackOrGoTo
             ├─ Track{Id}             (If "Start Tracking" button exists, click it)
             │    ├─ {Id}NotAdapted   (Route not adapted -> Only prompt and end this observation point)
-            │    └─ GoTo{Id}         (Route adapted -> Continue to go)
+            │    ├─ {Id}InMissionMap (Default teleport route adapted -> Wait for the "Go to Teleport" button on the mission map)
+            │    │    └─ GoTo{Id}     (Continue to go)
+            │    └─ {Id}InQuickTeleportMap (Quick teleport route adapted)
             └─ AlreadyTracked{Id}    (Already tracking)
                  ├─ {Id}NotAdapted   (Route not adapted -> Only prompt and end this observation point)
                  └─ GoTo{Id}         (Route adapted -> Continue to go)
@@ -180,7 +182,7 @@ The default export of `data.mjs` is an array, where each element = the rendering
 | `OcrReplace` | Passed through from `routes.json[*].Replace` to `Check${Id}Text.replace` and `In${Id}Mission.replace`; used to configure task-specific OCR replacement pairs for the task list and mission detail page, without affecting route adaptation checks |
 | `ExpectedText` | Automatically expanded from `mission.names` in `environment_monitoring.json` (5 languages, English converted to a loose case-insensitive regex) |
 | `InExpectedText` | Automatically expanded from `mission.shot_target_names` in `environment_monitoring.json`; quotes and apostrophes are relaxed to an optional single-character wildcard `.?` (a trailing one is dropped), so a mobile OCR that cannot read the quotes still matches the photo title |
-| `TrackOrGoToNext` / `AfterTrackNext` / `AfterAlreadyTrackedNext` | Automatically determined by `data.mjs` based on whether the route is complete and on `QuickTeleport`: by default the flow enters `GoTo${Id}`; with quick teleport, it waits for the mission map after tracking starts, or, if the mission is already tracked, first clicks the locate icon to open the mission map; when not adapted, it enters `${Id}NotAdapted` |
+| `TrackOrGoToNext` / `AfterTrackNext` / `AfterAlreadyTrackedNext` | Automatically determined by `data.mjs` based on whether the route is complete and on `QuickTeleport`: default teleport routes enter `${Id}InMissionMap` after clicking Start Tracking and wait for the mission map to show the "Go to Teleport" button (`QuickTeleportButton`) before entering `GoTo${Id}`; already-tracked missions enter `GoTo${Id}` directly; with quick teleport, it waits for the mission map after tracking starts, or, if the mission is already tracked, first clicks the locate icon to open the mission map; when not adapted, it enters `${Id}NotAdapted` |
 | `GoToNext` / `AfterTeleportDescription` / `AfterTeleportNext` | Automatically determined by `data.mjs` based on the teleport entry and route type: direct-photo routes always perform a real teleport, then enter `GoTo${Id}Move` to turn in place when `Heading` is set, or `${Id}TakePhoto` otherwise; navigation routes proceed directly to `GoTo${Id}Move` after teleporting |
 
 ### Terminal Grouping: `terminals-config.json`

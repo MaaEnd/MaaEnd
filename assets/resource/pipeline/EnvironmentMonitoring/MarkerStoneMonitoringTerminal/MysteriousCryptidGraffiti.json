@@ -244,6 +244,20 @@
             "MysteriousCryptidGraffitiOpenTrackedMissionMap"
         ]
     },
+    "MysteriousCryptidGraffitiInMissionMap": {
+        "desc": "已进入谜之生物的涂鸦任务地图，准备返回大世界",
+        "recognition": "And",
+        "all_of": [
+            "QuickTeleportButton",
+            "InMysteriousCryptidGraffitiMission"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GoToMysteriousCryptidGraffiti"
+        ]
+    },
     "MysteriousCryptidGraffitiOpenTrackedMissionMap": {
         "desc": "谜之生物的涂鸦任务已在追踪中，点击定位按钮进入任务地图",
         "recognition": "And",
