@@ -22,9 +22,7 @@
                 "Win32-Front"
             ],
             "option": [
-                "GearAssemblyType",
-                "GearAssemblySpecifyGear",
-                "GearAssemblySortOrder"
+                "GearAssemblyType"
             ]
         }
     ],
@@ -37,7 +35,7 @@
                     "name": "RedeemerHands",
                     "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerHands.label",
                     "pipeline_override": {
-                        "GearAssemblySpecifiedGear": {
+                        "GearAssemblySelectFirstGear": {
                             "all_of": [
                                 "GearAssemblyRedeemerHands"
                             ]
@@ -57,7 +55,7 @@
                     "name": "RedeemerGloves",
                     "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerGloves.label",
                     "pipeline_override": {
-                        "GearAssemblySpecifiedGear": {
+                        "GearAssemblySelectFirstGear": {
                             "all_of": [
                                 "GearAssemblyRedeemerGloves"
                             ]
@@ -77,7 +75,7 @@
                     "name": "RedeemerArmor",
                     "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerArmor.label",
                     "pipeline_override": {
-                        "GearAssemblySpecifiedGear": {
+                        "GearAssemblySelectFirstGear": {
                             "all_of": [
                                 "GearAssemblyRedeemerArmor"
                             ]
@@ -97,7 +95,7 @@
                     "name": "RedeemerPlates",
                     "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerPlates.label",
                     "pipeline_override": {
-                        "GearAssemblySpecifiedGear": {
+                        "GearAssemblySelectFirstGear": {
                             "all_of": [
                                 "GearAssemblyRedeemerPlates"
                             ]
@@ -117,7 +115,7 @@
                     "name": "RedeemerSealT1",
                     "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerSealT1.label",
                     "pipeline_override": {
-                        "GearAssemblySpecifiedGear": {
+                        "GearAssemblySelectFirstGear": {
                             "all_of": [
                                 "GearAssemblyRedeemerSealT1"
                             ]
@@ -137,7 +135,7 @@
                     "name": "RedeemerSeal",
                     "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerSeal.label",
                     "pipeline_override": {
-                        "GearAssemblySpecifiedGear": {
+                        "GearAssemblySelectFirstGear": {
                             "all_of": [
                                 "GearAssemblyRedeemerSeal"
                             ]
@@ -158,7 +156,7 @@
                     "name": "RedeemerTagT1",
                     "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerTagT1.label",
                     "pipeline_override": {
-                        "GearAssemblySpecifiedGear": {
+                        "GearAssemblySelectFirstGear": {
                             "all_of": [
                                 "GearAssemblyRedeemerTagT1"
                             ]
@@ -178,7 +176,7 @@
                     "name": "RedeemerTag",
                     "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerTag.label",
                     "pipeline_override": {
-                        "GearAssemblySpecifiedGear": {
+                        "GearAssemblySelectFirstGear": {
                             "all_of": [
                                 "GearAssemblyRedeemerTag"
                             ]
@@ -223,40 +221,6 @@
             ],
             "default_case": "Lower"
         },
-        "GearAssemblySpecifyGear": {
-            "type": "switch",
-            // 先只开 Win32-Front，其他控制器实机验证后再加
-            "controller": [
-                "Win32-Front"
-            ],
-            "label": "$task.GearAssembly.option.GearAssemblySpecifyGear.label",
-            "cases": [
-                {
-                    "name": "Yes",
-                    "option": [
-                        "GearAssemblyGearName"
-                    ],
-                    // 固定到高阶独立装备里按升序找，不受装备类别和排序选项影响；材料不足或未解锁按失败结束
-                    "pipeline_override": {
-                        "GearAssemblyStart": {
-                            "next": [
-                                "[JumpBack]GearAssemblySpecifiedSwitchAscending",
-                                "GearAssemblySpecifiedNonsetGear"
-                            ]
-                        },
-                        "GearAssemblyCheckFailedAndFinish": {
-                            "next": [
-                                "FailedNode"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "No"
-                }
-            ],
-            "default_case": "No"
-        },
         "GearAssemblyType": {
             "type": "select",
             "label": "$task.GearAssembly.option.GearAssemblyType.label",
@@ -264,6 +228,9 @@
                 {
                     "name": "BasicGear",
                     "label": "$task.GearAssembly.option.GearAssemblyType.cases.BasicGear.label",
+                    "option": [
+                        "GearAssemblySortOrder"
+                    ],
                     "pipeline_override": {
                         "GearAssemblyBasicGear": {
                             "enabled": true
@@ -279,6 +246,9 @@
                 {
                     "name": "SetGear",
                     "label": "$task.GearAssembly.option.GearAssemblyType.cases.SetGear.label",
+                    "option": [
+                        "GearAssemblySortOrder"
+                    ],
                     "pipeline_override": {
                         "GearAssemblyBasicGear": {
                             "enabled": false
@@ -294,6 +264,9 @@
                 {
                     "name": "NonsetGear",
                     "label": "$task.GearAssembly.option.GearAssemblyType.cases.NonsetGear.label",
+                    "option": [
+                        "GearAssemblySortOrder"
+                    ],
                     "pipeline_override": {
                         "GearAssemblyBasicGear": {
                             "enabled": false
@@ -303,6 +276,46 @@
                         },
                         "GearAssemblyNonsetGear": {
                             "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "SpecifiedGear",
+                    "label": "$task.GearAssembly.option.GearAssemblyType.cases.SpecifiedGear.label",
+                    "option": [
+                        "GearAssemblyGearName"
+                    ],
+                    // 走高阶独立装备的流程，只把选第一件换成选指定装备；固定按升序找，纾难系列都在第一屏
+                    "pipeline_override": {
+                        "GearAssemblyBasicGear": {
+                            "enabled": false
+                        },
+                        "GearAssemblySetGear": {
+                            "enabled": false
+                        },
+                        "GearAssemblyNonsetGear": {
+                            "enabled": true,
+                            // 切换类别后列表会淡入，同图标的两件不一定同时认得出，等列表静止再找
+                            "post_wait_freezes": {
+                                "time": 300,
+                                "target": [
+                                    35,
+                                    100,
+                                    400,
+                                    520
+                                ]
+                            }
+                        },
+                        "GearAssemblySelectFirstGear": {
+                            "next": [
+                                "GearAssemblySpecifiedMatched"
+                            ]
+                        },
+                        // 材料不足或未解锁按失败结束
+                        "GearAssemblyCheckFailedAndFinish": {
+                            "next": [
+                                "FailedNode"
+                            ]
                         }
                     }
                 }
