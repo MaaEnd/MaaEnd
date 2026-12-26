@@ -14,6 +14,7 @@
 
 import argparse
 import calendar
+import http.client
 import json
 import os
 import sys
@@ -79,7 +80,14 @@ def request_json(url: str) -> dict | list:
                 _time.sleep(min(2 ** attempt, 15) + random.uniform(0, 1))
                 continue
             raise CleanupError(f"HTTP {e.code}: {url}") from None
-        except (urllib.error.URLError, TimeoutError, ConnectionError, json.JSONDecodeError, OSError) as e:
+        except (
+            urllib.error.URLError,
+            TimeoutError,
+            ConnectionError,
+            http.client.HTTPException,
+            json.JSONDecodeError,
+            OSError,
+        ) as e:
             last = e
             _time.sleep(min(2 ** attempt, 15) + random.uniform(0, 1))
     raise CleanupError(f"GitHub API unreachable: {url} ({last})") from None
@@ -97,6 +105,9 @@ def delete_cache(cache_id: int) -> bool:
         if e.code == 404:
             return True
         log(f"  [warn] delete cache #{cache_id} failed HTTP {e.code}")
+        return False
+    except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException, OSError) as e:
+        log(f"  [warn] delete cache #{cache_id} network error: {e}")
         return False
 
 
@@ -148,7 +159,12 @@ def plan(caches: list[dict], keep: int, access_window_s: int,
     now = time.time()
     to_delete: list[dict] = []
     protected: list[dict] = []
-    remaining = list(caches)
+    scoped = (
+        [c for c in caches if (c.get("ref") or "") == ref_filter]
+        if ref_filter
+        else list(caches)
+    )
+    remaining = list(scoped)
 
     def age_last_access(cache: dict) -> float:
         la = cache.get("last_accessed_at") or cache.get("created_at") or ""
@@ -161,12 +177,13 @@ def plan(caches: list[dict], keep: int, access_window_s: int,
             return 0.0
 
     # ---- 规则 0: merge ref 中与 v2 同 key 的 maadeps 冗余副本全删 (PR 走 v2 恢复) ----
+    # 从全量 caches 收集 v2 的 maadeps key，避免 --ref 过滤后把 v2 裁掉导致规则 0 失效。
     v2_maadeps_keys = {
         c.get("key")
         for c in caches
         if (c.get("ref") == "refs/heads/v2") and (c.get("key") or "").startswith("maadeps-")
     }
-    for c in list(caches):
+    for c in list(scoped):
         ref = c.get("ref") or ""
         key = c.get("key") or ""
         if ref.startswith("refs/pull/") and key in v2_maadeps_keys:
@@ -263,13 +280,23 @@ def main() -> int:
         return 2
 
     log(f"repo: {REPO}")
-    caches = list_all_caches()
+    all_caches = list_all_caches()
+    scoped_caches = (
+        [c for c in all_caches if (c.get("ref") or "") == args.ref]
+        if args.ref
+        else all_caches
+    )
+    scoped_total = sum(c.get("size_in_bytes", 0) for c in scoped_caches)
+    repo_total = sum(c.get("size_in_bytes", 0) for c in all_caches)
     if args.ref:
-        caches = [c for c in caches if (c.get("ref") or "") == args.ref]
-    total = sum(c.get("size_in_bytes", 0) for c in caches)
-    log(f"caches: {len(caches)} entries, {total / 1024**3:.2f} GB (filter ref={args.ref or 'all'})")
+        log(
+            f"caches: {len(scoped_caches)} entries, {scoped_total / 1024**3:.2f} GB "
+            f"(filter ref={args.ref}, repo total {len(all_caches)} entries / {repo_total / 1024**3:.2f} GB)"
+        )
+    else:
+        log(f"caches: {len(all_caches)} entries, {repo_total / 1024**3:.2f} GB (filter ref=all)")
 
-    to_delete, protected = plan(caches, args.keep, args.access_window,
+    to_delete, protected = plan(all_caches, args.keep, args.access_window,
                                 args.watermark_gb, args.target_gb, args.ref)
 
     del_size = sum(c.get("size_in_bytes", 0) for c in to_delete)
