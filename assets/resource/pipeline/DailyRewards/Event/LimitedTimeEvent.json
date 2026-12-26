@@ -18,8 +18,11 @@
         "pre_delay": 0,
         "post_delay": 0,
         "next": [
-            "DailyEventUnreadLimitedTimeEventClaim",
-            "DailyEventUnreadLimitedTimeEventFinish"
+            "DailyEventUnreadLimitedTimeEventClaim"
+        ],
+        // 入口由红点/NEW 进入，说明该活动应有可领内容；识别不到领取入口时不能当作「领取完了」静默收尾
+        "on_error": [
+            "DailyEventClaimEntryNotFound"
         ],
         "focus": {
             "Node.Recognition.Succeeded": "进入限时活动"
@@ -38,12 +41,11 @@
         "action": "Click",
         "next": [
             "SceneNoticeRewardsConfirm"
+        ],
+        // 点击后必须出现奖励界面才算领取成功
+        "on_error": [
+            "DailyEventClaimUnconfirmed"
         ]
-    },
-    "DailyEventUnreadLimitedTimeEventFinish": {
-        "desc": "领取完了",
-        "pre_delay": 0,
-        "post_delay": 0
     },
     "DailyEventUnreadLimitedTimeEventColor": {
         "desc": "限时活动详情标题黄字区域",

@@ -19,8 +19,11 @@
         "post_delay": 0,
         "next": [
             "DailyEventUnreadWeeklyRoutinePickOne",
-            "DailyEventUnreadWeeklyRoutinePickAll",
-            "DailyEventUnreadWeeklyRoutineFinish"
+            "DailyEventUnreadWeeklyRoutinePickAll"
+        ],
+        // 入口由红点/NEW 进入，说明该活动应有可领内容；识别不到领取入口时不能当作「领取完了」静默收尾
+        "on_error": [
+            "DailyEventClaimEntryNotFound"
         ]
     },
     "DailyEventUnreadWeeklyRoutinePickOne": {
@@ -77,6 +80,10 @@
         "post_delay": 0,
         "next": [
             "SceneNoticeRewardsConfirm"
+        ],
+        // 点击后必须出现奖励界面才算领取成功
+        "on_error": [
+            "DailyEventClaimUnconfirmed"
         ]
     },
     "DailyEventUnreadWeeklyRoutineFinish": {
