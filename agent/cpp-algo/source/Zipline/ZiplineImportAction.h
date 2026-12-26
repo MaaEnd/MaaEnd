@@ -5,7 +5,7 @@
 namespace zipline
 {
 
-// 被动复制官方地图页取回的滑索标记, 不读也不存任何凭据, attach.clear_login 为真时清空浏览器登录态
+// 被动读取官方地图页的标记，不读也不存登录凭据。仅桌面内嵌浏览器支持 attach.clear_login。
 MaaBool MAA_CALL ZiplineImportActionRun(
     MaaContext* context,
     MaaTaskId task_id,
