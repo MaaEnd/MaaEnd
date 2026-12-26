@@ -95,8 +95,7 @@
         "post_delay": 0,
         "next": [
             "__ScenePrivateMapTeleportChooseEntry",
-            "__ScenePrivateMapTeleportChooseSelectedRow",
-            "__ScenePrivateNextTrue"
+            "__ScenePrivateMapTeleportChooseSelectedRow"
         ]
     },
     "__ScenePrivateMapTeleportChooseEntry": {
