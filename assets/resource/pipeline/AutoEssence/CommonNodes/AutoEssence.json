@@ -1502,7 +1502,7 @@
         }
     },
     "AutoEssenceLowSp": {
-        "desc": "识别体力不足的弹窗，如有则关闭，随后进入体力不足的分支",
+        "desc": "识别已打开的恢复理智弹窗，启用自动用药时直接进入用药流程，否则关闭后回退或取消",
         "recognition": {
             "type": "And",
             "param": {
@@ -1514,9 +1514,26 @@
             }
         },
         "pre_delay": 0,
-        "action": {
-            "type": "Click"
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "AutoEssenceLowSpUseMedication",
+            "__AutoEssenceCloseLowSpDialog"
+        ]
+    },
+    "__AutoEssenceCloseLowSpDialog": {
+        "desc": "关闭已打开的恢复理智弹窗",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__AutoEssenceLowSpDialogCloseButton"
+                ]
+            }
         },
+        "pre_delay": 0,
+        "action": "Click",
         "post_delay": 0,
         "rate_limit": 100,
         "next": [
@@ -1542,7 +1559,7 @@
         ]
     },
     "AutoEssenceLowSpUseMedication": {
-        "desc": "尝试使用理智消耗许可",
+        "desc": "在已打开的恢复理智弹窗中尝试使用理智药剂",
         "pre_delay": 0,
         "anchor": {
             "AutoUseSpMedicationInPrepareFinishNoUseAnchor": "AutoEssenceLowSpNoMedication",
@@ -1551,7 +1568,7 @@
         "post_delay": 0,
         "rate_limit": 100,
         "next": [
-            "AutoUseSpMedicationInPrepareWithAnchor"
+            "__AutoUseSpMedicationInQuickUse"
         ]
     },
     "AutoEssenceLowSpNoMedication": {
