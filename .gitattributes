@@ -8,10 +8,4 @@
 *.gz binary
 
 # Treat all json as jsonc
-*.json linguist-language=jsonc
-
-# Include MaaFramework low-code JSON (pipelines, interface) in GitHub language stats
-# (JSON with Comments belongs to `group: JSON` in Linguist, so stats roll up under JSON).
-assets/interface.json linguist-detectable=true
-assets/resource/default_pipeline.json linguist-detectable=true
-assets/resource*/pipeline/**/*.json linguist-detectable=true
+**/*.json linguist-language=jsonc
