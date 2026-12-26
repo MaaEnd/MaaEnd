@@ -16,6 +16,7 @@
                 "Linux-ScreenCast",
                 "Linux-Wlroots",
                 "CloudWeb",
+                "CloudWeb-Linux",
                 "Win32-Front"
             ],
             "option": [
