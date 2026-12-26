@@ -24,5 +24,38 @@
             "time": 1000,
             "rate_limit": 100
         }
+    },
+    // 云终末地串流画质随网络波动，物品图标识别（IconRecognition）的得分可低至 0.75 左右，低于默认接受阈值 0.85，
+    // 会概率性找不到去程/返程物品直接结束任务（#8079）。放低物品识别的接受阈值，参照 #8040 CreditShopping 的 CloudWeb 覆写先例；
+    // 失败帧中干扰物最高得分约 0.4（蓝铁矿 0.25 / 源矿 0.26 / 紫晶矿 0.08），0.75 仍有充足安全余量
+    "ItemTransferFindForwardItemInRepo": {
+        "custom_recognition_param": {
+            "grid_type": "transfer",
+            "threshold": 0.75
+        }
+    },
+    "ItemTransferFindReturnItemInRepo": {
+        "custom_recognition_param": {
+            "grid_type": "transfer",
+            "threshold": 0.75
+        }
+    },
+    "ItemTransferFindForwardItemInBag": {
+        "custom_recognition_param": {
+            "grid_type": "transfer",
+            "threshold": 0.75
+        }
+    },
+    "ItemTransferFindReturnItemInBag": {
+        "custom_recognition_param": {
+            "grid_type": "transfer",
+            "threshold": 0.75
+        }
+    },
+    "ItemTransferFindItemInBagReturn": {
+        "custom_recognition_param": {
+            "grid_type": "transfer",
+            "threshold": 0.75
+        }
     }
 }
