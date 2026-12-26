@@ -1,9 +1,11 @@
 {
+    // 价格数字右对齐，末位数字固定在物品框 x+146 起的 25px 内；左侧是信用点币图标（1 位数时右缘约 +144）。
+    // CanAfford / CanNotAfford 只检查末位数字，避免把币图标算进颜色命中；1~3 位数价格均适用。
     "CreditShoppingPriority1CanAfford": {
         "roi_offset": [
-            95,
+            146,
             150,
-            -60,
+            -135,
             -120
         ],
         "lower": [
@@ -15,13 +17,14 @@
             0,
             3,
             139
-        ]
+        ],
+        "count": 20
     },
     "CreditShoppingPriority2CanAfford": {
         "roi_offset": [
-            95,
+            146,
             150,
-            -60,
+            -135,
             -120
         ],
         "lower": [
@@ -33,13 +36,14 @@
             0,
             3,
             139
-        ]
+        ],
+        "count": 20
     },
     "CreditShoppingPriority3CanAfford": {
         "roi_offset": [
-            95,
+            146,
             150,
-            -60,
+            -135,
             -120
         ],
         "lower": [
@@ -51,13 +55,14 @@
             0,
             3,
             139
-        ]
+        ],
+        "count": 20
     },
     "CreditShoppingShelfAnyCanAfford": {
         "roi_offset": [
-            95,
+            146,
             150,
-            -60,
+            -135,
             -120
         ],
         "lower": [
@@ -69,13 +74,14 @@
             0,
             3,
             139
-        ]
+        ],
+        "count": 20
     },
     "CreditShoppingPriority1CanNotAfford": {
         "roi_offset": [
-            95,
+            146,
             150,
-            -60,
+            -135,
             -120
         ],
         "method": 40,
@@ -88,13 +94,14 @@
             0,
             124,
             255
-        ]
+        ],
+        "count": 10
     },
     "CreditShoppingPriority2CanNotAfford": {
         "roi_offset": [
-            95,
+            146,
             150,
-            -60,
+            -135,
             -120
         ],
         "method": 40,
@@ -107,13 +114,14 @@
             0,
             124,
             255
-        ]
+        ],
+        "count": 10
     },
     "CreditShoppingPriority3CanNotAfford": {
         "roi_offset": [
-            95,
+            146,
             150,
-            -60,
+            -135,
             -120
         ],
         "method": 40,
@@ -126,7 +134,8 @@
             0,
             124,
             255
-        ]
+        ],
+        "count": 10
     },
     "CreditShoppingPriority1Discount": {
         "roi": "CreditShoppingPriority1Item",
