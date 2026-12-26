@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "../IconRecognitionTypes.h"
+#include "MatchPolicy.h"
 
 namespace iconrecognition::detail
 {
@@ -42,6 +43,7 @@ struct GridSelectionDiagnostics
 
 struct GridLayout
 {
+    MatchPolicy match_policy {};
     int grid_index = 0;
     cv::Rect bounds;
     int cell_size = 64;
