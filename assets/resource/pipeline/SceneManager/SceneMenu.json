@@ -76,6 +76,88 @@
             "__ScenePrivateAnyEnterWorldSuccess"
         ]
     },
+    "__ScenePrivateMenuMissionExit": {
+        "desc": "从任务界面返回上级界面",
+        "recognition": "And",
+        "all_of": [
+            "InMenuMission",
+            "CloseButtonType1"
+        ],
+        "box_index": 1,
+        "pre_delay": 200,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "__ScenePrivateAnyEnterWorldSuccess",
+            "__ScenePrivateAnyEnterMenuListSuccess",
+            "__ScenePrivateMenuRegionalDevelopmentView2EnterMenuRegionalDevelopment"
+        ]
+    },
+    "__ScenePrivateMenuFriendsExit": {
+        "desc": "从好友界面返回上级界面",
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    230,
+                    60
+                ],
+                "expected": [
+                    "好友",
+                    "(?i)Friends",
+                    "フレンド",
+                    "친구"
+                ]
+            },
+            "CloseButtonType1"
+        ],
+        "box_index": 1,
+        "pre_delay": 200,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "__ScenePrivateAnyEnterWorldSuccess",
+            "__ScenePrivateAnyEnterMenuListSuccess",
+            "__ScenePrivateWorldSpaceExit"
+        ]
+    },
+    "__ScenePrivateMenuCommonExit": {
+        "desc": "从已知菜单子页面返回上级界面",
+        "recognition": "And",
+        "all_of": [
+            {
+                // OCR 识别已知界面快速返回，复用各界面已有的完整识别
+                // 1. 通用返回的延迟较长，反复使用通用返回的用时过长
+                // 2. maafw 有 batch OCR 优化，多个 OCR 识别并列不会增加 OCR 推理次数
+                // 3. 若任意 OCR 命中，则可跳过通用返回前的其他模板匹配，节约性能
+                // 要求并列的识别节点最先进行的是 OCR 识别
+                "recognition": "Or",
+                "any_of": [
+                    "InEventCenter",
+                    "CheckValuablesText",
+                    "InOperationalManual",
+                    "CheckEmailText",
+                    "InShop",
+                    "InRegionalDevelopment"
+                ]
+            },
+            "CloseButtonType1"
+        ],
+        "box_index": 1,
+        "pre_delay": 200,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
+            "__ScenePrivateAnyEnterWorldSuccess",
+            "__ScenePrivateAnyEnterMenuListSuccess"
+        ]
+    },
     "__ScenePrivateWorldEnterMenuList": {
         "desc": "从大世界进入菜单总列表",
         "recognition": {
@@ -1506,26 +1588,10 @@
     },
     "__ScenePrivateAnyEnterMenuValuablesWaitExpired": {
         "desc": "进入贵重品库菜单，等一会看看有没有过期弹窗",
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    0,
-                    0,
-                    200,
-                    60
-                ],
-                "expected": [
-                    "贵重品库",
-                    "Valuables",
-                    "VALUABLES",
-                    "STASH",
-                    "貴重品倉庫",
-                    "귀중품 창고",
-                    "貴重品庫"
-                ]
-            }
-        },
+        "recognition": "And",
+        "all_of": [
+            "CheckValuablesText"
+        ],
         "pre_wait_freezes": {
             "time": 100,
             "target": [
@@ -1544,26 +1610,10 @@
     },
     "__ScenePrivateAnyEnterMenuValuablesSuccess": {
         "desc": "成功进入贵重品库菜单",
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    0,
-                    0,
-                    200,
-                    60
-                ],
-                "expected": [
-                    "贵重品库",
-                    "Valuables",
-                    "VALUABLES",
-                    "STASH",
-                    "貴重品倉庫",
-                    "귀중품 창고",
-                    "貴重品庫"
-                ]
-            }
-        },
+        "recognition": "And",
+        "all_of": [
+            "CheckValuablesText"
+        ],
         "pre_wait_freezes": {
             "time": 100,
             "target": [
@@ -2946,24 +2996,10 @@
     },
     "__ScenePrivateAnyEnterMenuEmailSuccess": {
         "desc": "成功进入邮箱菜单",
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    0,
-                    0,
-                    240,
-                    100
-                ],
-                "expected": [
-                    "邮箱",
-                    "信箱",
-                    "(?i)Mail",
-                    "メールボックス",
-                    "메일함"
-                ]
-            }
-        },
+        "recognition": "And",
+        "all_of": [
+            "CheckEmailText"
+        ],
         "pre_wait_freezes": {
             "time": 100,
             "target": [
