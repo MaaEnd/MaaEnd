@@ -14,6 +14,19 @@
         return type === "webgl2" ? null : getContext.call(this, type, ...args);
     };
 
+    // 官网在 pointerdown 记录设备类型，点击「开始游戏」时据此选择串流模式。
+    // 只把该按钮上的笔和触屏按下视为鼠标，让云端启动键鼠模式。
+    window.addEventListener(
+        "pointerdown",
+        (event) => {
+            if (event.pointerType !== "pen" && event.pointerType !== "touch") return;
+            const button = event.target.closest?.("button");
+            if (button?.textContent.trim() !== "开始游戏") return;
+            Object.defineProperty(event, "pointerType", {value: "mouse"});
+        },
+        true,
+    );
+
     const kExpectTtlMs = 1000;
     const expected = [];
     let foreground = true;
