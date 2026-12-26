@@ -237,6 +237,20 @@
                     "name": "Discard",
                     "label": "$option.AutoEssenceObtainMode.cases.Discard.label",
                     "pipeline_override": {
+                        "AutoEssenceClickEssenceStartButton": {
+                            "pre_wait_freezes": 1000,
+                            "action": {
+                                "type": "Click"
+                            },
+                            "post_delay": 1000,
+                            "next": [
+                                "[JumpBack]AutoEssenceDismissWarningEngravePermitInsufficientContinue",
+                                "AutoEssenceDismissWarningEngravePermitInsufficientCancel",
+                                "[JumpBack]AutoEssenceDismissWarningPreEngrave",
+                                "AutoEssenceDismissWarningSanityLowContinue",
+                                "AutoEssenceChallengeEnter"
+                            ]
+                        },
                         "AutoEssenceClickObtainButton": {
                             "enabled": false
                         },
@@ -256,7 +270,33 @@
                             "enabled": true
                         },
                         "AutoEssenceDismissWarningSanityLowContinue": {
-                            "enabled": true
+                            "enabled": true,
+                            "all_of": [
+                                "YellowConfirmButtonType1",
+                                {
+                                    "recognition": "OCR",
+                                    "roi": [
+                                        80,
+                                        300,
+                                        1120,
+                                        90
+                                    ],
+                                    "expected": [
+                                        "当前理智不足",
+                                        "目前理智不足",
+                                        "(?i)Insufficient\\s*Sanity",
+                                        "理性が不足",
+                                        "이성이\\s*부족"
+                                    ]
+                                }
+                            ],
+                            "action": {
+                                "type": "Click"
+                            },
+                            "post_delay": 1000,
+                            "next": [
+                                "AutoEssenceChallengeEnter"
+                            ]
                         },
                         "AutoEssenceDismissWarningEngravePermitInsufficientContinue": {
                             "enabled": true
