@@ -927,9 +927,28 @@
         },
         "post_delay": 0,
         "rate_limit": 0,
+        "next": [
+            "AutoEssenceEngravePermitInsufficientDismissed"
+        ],
         "focus": {
             "Node.Action.Starting": "$task.AutoEssence.focus.engrave_permit_insufficient"
         }
+    },
+    "AutoEssenceEngravePermitInsufficientDismissed": {
+        "desc": "确认刻写券不足弹窗已消失",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__AutoEssenceRecoEngravePermitInsufficient"
+                ]
+            }
+        },
+        "inverse": true,
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0
     },
     "AutoEssenceDismissWarningEngravePermitInsufficientCancel": {
         "desc": "刻写开启时：识别刻写券不足弹窗，点击取消后停止任务",
@@ -969,31 +988,36 @@
         "recognition": "And",
         "all_of": [
             "YellowConfirmButtonType1",
-            {
-                "recognition": "OCR",
-                "roi": [
-                    0,
-                    250,
-                    1280,
-                    200
-                ],
-                "expected": [
-                    "当前未进行基质预刻写",
-                    "目前未預刻寫基質",
-                    "(?i)No\\s*essence\\s*pre\\s*-?\\s*engraving",
-                    "刻印指定を行っていません",
-                    "사전\\s*각인을\\s*진행하지\\s*않았습니다"
-                ]
-            }
+            "__AutoEssenceRecoPreEngraveWarning"
         ],
         "box_index": 0,
         "action": {
             "type": "Click"
         },
-        "post_delay": 1000,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoEssencePreEngraveWarningDismissed"
+        ],
         "focus": {
             "Node.Action.Starting": "👷无视预刻写警告，继续刷取"
         }
+    },
+    "AutoEssencePreEngraveWarningDismissed": {
+        "desc": "确认预刻写警告弹窗已消失",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__AutoEssenceRecoPreEngraveWarning"
+                ]
+            }
+        },
+        "inverse": true,
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0
     },
     "AutoEssenceDismissWarningSanityLowStop": {
         "desc": "识别开始挑战时无体力结束任务",
