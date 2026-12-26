@@ -2,7 +2,6 @@
     // #region 售卖主循环：入口、选品、交易与成交后复查
     "OutpostTradingReportLocationPlan": {
         "desc": "输出完整售卖计划",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingLocationPlan",
@@ -85,20 +84,18 @@
     },
     "OutpostTradingApplyReserve": {
         "desc": "[运行时覆盖] 应用当前货品的独立保留规则",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingReserveSession",
+        // 覆写目标固定为 OutpostTradingBetterSliding（Go 侧同名常量），会话改它的 next 与 attach
+        // （保留数量 / 反向计数）。
         "custom_action_param": {
-            "operation": "apply",
-            // sliding_node 就是本次覆写的目标：会话改它的 next 与 attach（保留数量 / 反向计数）。
-            // 该节点为 OutpostTradingBetterSliding。
-            "sliding_node": "OutpostTradingBetterSliding"
+            "operation": "apply"
         },
         "post_delay": 0,
         "rate_limit": 0,
         // next 运行时由本节点自己的 OutpostTradingReserveSession（operation=apply）覆写，每次执行都会重写：
-        // 一般情况仍指回 sliding_node 指定的 OutpostTradingBetterSliding；活动货品额度不足一件时换成
+        // 一般情况仍指回 OutpostTradingBetterSliding；活动货品额度不足一件时换成
         // OutpostTradingSellEnd（该物品无处可卖，直接收尾）。静态值只表示默认走向。
         "next": [
             "OutpostTradingBetterSliding"
@@ -152,7 +149,6 @@
             "OutOfRangeOverrideEnable": "OutpostTradingReserveAlreadySatisfied",
             "TargetReachableOverrideEnable": "OutpostTradingReserveQuantityReached"
         },
-        "post_wait_freezes": 80,
         "post_delay": 0,
         "rate_limit": 0,
         // next 运行时由 OutpostTradingReserveSession 覆写（与上面注入 attach 的是同一次调用）：
@@ -308,7 +304,6 @@
         // 参数里，每次滑动结束都由它统一写回「解析后的目标可达」这一判定。
         // 静态 false 只是默认值（判定发生前不启用），不要当成固定值。
         "enabled": false,
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingReserveSession",
@@ -327,7 +322,6 @@
         // 参数里，每次滑动结束都由它统一写回「目标超出可滑动范围」这一判定。
         // 静态 false 只是默认值（判定发生前不启用）。
         "enabled": false,
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingReserveSession",
@@ -402,7 +396,6 @@
     },
     "OutpostTradingResetGoodsSelection": {
         "desc": "打开选货列表后重置本轮选品状态",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingPrioritySession",
@@ -774,7 +767,6 @@
             "OutpostTrading/ResultHeader.png"
         ],
         "pre_delay": 0,
-        "action": "DoNothing",
         "post_delay": 0,
         "rate_limit": 0
     },

@@ -1,7 +1,6 @@
 {
     "OutpostTradingRegisterLocationRefugeeCamp": {
         "desc": "注册难民暂居处本次售卖与干员规划范围",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingOperatorSession",
@@ -18,7 +17,6 @@
     },
     "OutpostTradingRegisterLocationInfraStation": {
         "desc": "注册基建前站本次售卖与干员规划范围",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingOperatorSession",
@@ -35,7 +33,6 @@
     },
     "OutpostTradingRegisterLocationReconstructionHQ": {
         "desc": "注册重建指挥部本次售卖与干员规划范围",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingOperatorSession",
@@ -52,7 +49,6 @@
     },
     "OutpostTradingRegisterLocationSkyKingFlatsConstructionSite": {
         "desc": "注册天王坪援建点本次售卖与干员规划范围",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingOperatorSession",
@@ -69,7 +65,6 @@
     },
     "OutpostTradingRegisterLocationCardiacRemediationStation": {
         "desc": "注册心脏修缮站本次售卖与干员规划范围",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingOperatorSession",
@@ -86,7 +81,6 @@
     },
     "OutpostTradingRegisterLocationXiranflowCloudseederStation": {
         "desc": "注册盈天台建设站本次售卖与干员规划范围",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingOperatorSession",

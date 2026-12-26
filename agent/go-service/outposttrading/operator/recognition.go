@@ -16,6 +16,7 @@ const (
 	currentOperatorUncachedRecognitionName = "OutpostTradingCurrentOperatorUncached"
 	operatorCacheReadyRecognitionName      = "OutpostTradingOperatorCacheReady"
 	operatorListBottomRecognitionName      = "OutpostTradingOperatorListBottom"
+	operatorNoCandidateRecognitionName     = "OutpostTradingOperatorNoCandidate"
 	operatorScanOutcomeRecognitionName     = "OutpostTradingOperatorScanOutcome"
 )
 
@@ -44,6 +45,10 @@ type CurrentOperatorUncachedRecognition struct{}
 // OperatorCacheReadyRecognition 判断当前账号是否已有可用于选择的拥有干员快照。
 type OperatorCacheReadyRecognition struct{}
 
+// OperatorNoCandidateRecognition 在打开干员列表前判断当前阶段是否没有可用候选。
+// 据点内翻列表不更新拥有干员快照，快照中没有候选时翻到底结果也一样，可以直接跳过。
+type OperatorNoCandidateRecognition struct{}
+
 // OperatorListBottomRecognition 累积列表扫描结果，并检测滚动是否已经到达底部。
 type OperatorListBottomRecognition struct{}
 
@@ -55,6 +60,7 @@ var _ maa.CustomRecognitionRunner = (*SelectBestOperatorRecognition)(nil)
 var _ maa.CustomRecognitionRunner = (*CurrentBestOperatorRecognition)(nil)
 var _ maa.CustomRecognitionRunner = (*CurrentOperatorUncachedRecognition)(nil)
 var _ maa.CustomRecognitionRunner = (*OperatorCacheReadyRecognition)(nil)
+var _ maa.CustomRecognitionRunner = (*OperatorNoCandidateRecognition)(nil)
 var _ maa.CustomRecognitionRunner = (*OperatorListBottomRecognition)(nil)
 var _ maa.CustomRecognitionRunner = (*OperatorScanOutcomeRecognition)(nil)
 
@@ -262,6 +268,62 @@ func (r *OperatorCacheReadyRecognition) Run(
 	return nil, false
 }
 
+// Run 在当前阶段没有可用候选时命中，跳过后的流程由 Pipeline 决定。
+func (r *OperatorNoCandidateRecognition) Run(
+	ctx *maa.Context,
+	arg *maa.CustomRecognitionArg,
+) (*maa.CustomRecognitionResult, bool) {
+	if arg == nil {
+		log.Error().Str("component", operatorNoCandidateRecognitionName).Msg("got nil custom recognition arg")
+		return nil, false
+	}
+	usage, err := resolveOperatorStage("")
+	if err != nil {
+		log.Error().Err(err).Str("component", operatorNoCandidateRecognitionName).Msg("resolve operator stage failed")
+		return nil, false
+	}
+	currentLocation, err := location.Resolve(ctx)
+	if err != nil {
+		log.Error().Err(err).Str("component", operatorNoCandidateRecognitionName).Msg("resolve current location failed")
+		return nil, false
+	}
+	noCandidate, err := operatorStageHasNoCandidate(usage, currentLocation)
+	if err != nil {
+		log.Error().Err(err).Str("component", operatorNoCandidateRecognitionName).Msg("plan operator candidates failed")
+		return nil, false
+	}
+	if !noCandidate {
+		return nil, false
+	}
+	log.Debug().Str("component", operatorNoCandidateRecognitionName).
+		Str("usage", usage).
+		Str("location", currentLocation).
+		Msg("no operator candidate in cached snapshot")
+	return &maa.CustomRecognitionResult{Box: arg.Roi, Detail: "no_candidate"}, true
+}
+
+// operatorStageHasNoCandidate 按缓存快照规划当前阶段，返回是否没有可用候选。
+// 快照缺失时不下结论，交给列表扫描流程处理。
+func operatorStageHasNoCandidate(usage string, locationName string) (bool, error) {
+	cache, err := readOutpostTradingCache(resolveOutpostTradingCachePathFunc())
+	if err != nil {
+		return false, err
+	}
+	uid := currentOutpostTradingCacheUID()
+	if !outpostTradingCacheHasOperatorSnapshot(cache, uid) {
+		return false, nil
+	}
+	selectionParam, err := resolveOperatorSelectionParam(&operatorRecognitionParam{
+		Usage:    usage,
+		Location: locationName,
+	})
+	if err != nil {
+		return false, err
+	}
+	ownership := operatorOwnership{Operators: operatorIDSet(cachedOperatorIDsForUID(cache, uid))}
+	return len(candidatesForOwnership(selectionParam, ownership)) == 0, nil
+}
+
 // Run 维护一次跨多帧、跨多次滚动的列表扫描状态。
 // 每帧都会累积识别到的相关干员；当连续两帧 OCR 签名相同，视为滚动已无法推进。
 // 只有全局首次扫描或用户主动刷新时才写入完整快照；据点内找人只复用既有缓存重新规划。
@@ -370,9 +432,6 @@ func (r *OperatorScanOutcomeRecognition) Run(
 		if state.Error != "" || state.HasCandidate {
 			return nil, false
 		}
-		if p.Usage == operatorUsageTarget {
-			printRuntimeOperatorUnavailable(ctx, p.Location, p.Usage)
-		}
 	default:
 		return nil, false
 	}
@@ -396,11 +455,13 @@ func parseOperatorRecognitionParam(raw string, ctx *maa.Context) (*operatorRecog
 		return nil, fmt.Errorf("invalid mode %q", p.Mode)
 	}
 	p.Usage = strings.TrimSpace(p.Usage)
-	if p.Usage != operatorUsageTarget && p.Usage != operatorUsageRestore && p.Usage != operatorUsageAll {
-		return nil, fmt.Errorf("invalid usage %q", p.Usage)
-	}
-	// 全量扫描面向账号，不依赖当前据点。
+	// 账号级扫描显式指定 all，不依赖当前据点；其他识别跟随当前派驻阶段。
 	if p.Usage != operatorUsageAll {
+		usage, err := resolveOperatorStage(p.Usage)
+		if err != nil {
+			return nil, err
+		}
+		p.Usage = usage
 		resolved, err := location.Resolve(ctx)
 		if err != nil {
 			return nil, err

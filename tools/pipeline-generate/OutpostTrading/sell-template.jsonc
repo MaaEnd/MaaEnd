@@ -46,7 +46,6 @@
     },
     "OutpostTrading${RegionPrefix}InitializePrioritySession": {
         "desc": "切换${RegionDesc}优先售卖配置",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingPrioritySession",
@@ -62,7 +61,6 @@
     },
     "OutpostTrading${RegionPrefix}RegisterPriorityItem1": {
         "desc": "注册${RegionDesc}第1个优先售卖物品",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingPrioritySession",
@@ -78,7 +76,6 @@
     },
     "OutpostTrading${RegionPrefix}RegisterPriorityItem2": {
         "desc": "注册${RegionDesc}第2个优先售卖物品",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingPrioritySession",
@@ -94,7 +91,6 @@
     },
     "OutpostTrading${RegionPrefix}RegisterPriorityItem3": {
         "desc": "注册${RegionDesc}第3个优先售卖物品",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingPrioritySession",
@@ -110,7 +106,6 @@
     },
     "OutpostTrading${RegionPrefix}RegisterPriorityItem4": {
         "desc": "注册${RegionDesc}第4个优先售卖物品",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingPrioritySession",
@@ -126,7 +121,6 @@
     },
     "OutpostTrading${RegionPrefix}RegisterPriorityItem5": {
         "desc": "注册${RegionDesc}第5个优先售卖物品",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingPrioritySession",
@@ -142,7 +136,6 @@
     },
     "OutpostTrading${RegionPrefix}RegisterPriorityItem6": {
         "desc": "注册${RegionDesc}第6个优先售卖物品",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingPrioritySession",
@@ -158,7 +151,6 @@
     },
     "OutpostTrading${RegionPrefix}PrepareOperatorCache": {
         "desc": "${RegionDesc}售卖前准备联络干员缓存",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "SubTask",

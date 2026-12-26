@@ -8,6 +8,7 @@ func Register() {
 	maa.AgentServerRegisterCustomRecognition(currentBestOperatorRecognitionName, &CurrentBestOperatorRecognition{})
 	maa.AgentServerRegisterCustomRecognition(currentOperatorUncachedRecognitionName, &CurrentOperatorUncachedRecognition{})
 	maa.AgentServerRegisterCustomRecognition(operatorCacheReadyRecognitionName, &OperatorCacheReadyRecognition{})
+	maa.AgentServerRegisterCustomRecognition(operatorNoCandidateRecognitionName, &OperatorNoCandidateRecognition{})
 	maa.AgentServerRegisterCustomRecognition(operatorListBottomRecognitionName, &OperatorListBottomRecognition{})
 	maa.AgentServerRegisterCustomRecognition(operatorScanOutcomeRecognitionName, &OperatorScanOutcomeRecognition{})
 	maa.AgentServerRegisterCustomRecognition(operatorConflictRecognitionName, &OperatorConflictRecognition{})
