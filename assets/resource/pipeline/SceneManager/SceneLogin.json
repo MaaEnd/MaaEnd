@@ -159,6 +159,7 @@
             "[JumpBack]__ScenePrivateLoginPristineMonthlyPassConfirm",
             "[JumpBack]__ScenePrivateLoginCompanionGiftConfirm",
             "__ScenePrivateLoginSuccess",
+            "[JumpBack]__ScenePrivateLoginClosePopup",
             "[JumpBack]__ScenePrivateLoginCloseDialog"
         ]
     },
@@ -483,6 +484,27 @@
         "next": [
             "SceneNoticeRewardsConfirm"
         ]
+    },
+    "__ScenePrivateLoginClosePopup": {
+        "desc": "关闭登录后带右上角关闭按钮的弹窗",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "CloseButtonType1"
+                ]
+            }
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "RepeatUntilNotFoundAction",
+                "custom_action_param": {
+                    "action": "Click",
+                    "wait_node": "__ScenePrivateLoginClosePopup"
+                }
+            }
+        }
     },
     "__ScenePrivateLoginCloseDialog": {
         "desc": "关闭所有待领取的弹窗，此功能目的是进入游戏，奖励领取统一在单独任务中处理",

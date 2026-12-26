@@ -67,6 +67,7 @@
                 "template": [
                     "Common/Button/CloseButtonType2.png"
                 ],
+                "green_mask": true,
                 "threshold": 0.8
             }
         },
