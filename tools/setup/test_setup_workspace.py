@@ -1,3 +1,4 @@
+import gzip
 import http.server
 import json
 import os
@@ -295,7 +296,7 @@ class SetupWorkspaceHttpTest(unittest.TestCase):
             b"HTTP/1.1 200 OK\r\nContent-Length: 500\r\nConnection: close\r\n\r\n"
             + b"Z" * 100
         )
-        orig_session_cls = dep_3rdparty.requests.Session
+        orig_session_cls = dep_3rdparty._AnonymousSession
 
         def _no_env_session() -> requests.Session:
             s = orig_session_cls()
@@ -303,7 +304,7 @@ class SetupWorkspaceHttpTest(unittest.TestCase):
             return s
 
         with (
-            mock.patch.object(dep_3rdparty.requests, "Session", side_effect=_no_env_session),
+            mock.patch.object(dep_3rdparty, "_AnonymousSession", side_effect=_no_env_session),
             _RawTCPStubServer([truncated] * dep_3rdparty.HTTP_RETRY_ATTEMPTS) as srv,
             tempfile.TemporaryDirectory() as tmp,
         ):
@@ -318,7 +319,7 @@ class SetupWorkspaceHttpTest(unittest.TestCase):
             b"HTTP/1.1 200 OK\r\nContent-Length: not-a-number\r\nConnection: close\r\n\r\n"
             + payload
         )
-        orig_session_cls = dep_3rdparty.requests.Session
+        orig_session_cls = dep_3rdparty._AnonymousSession
 
         def _no_env_session() -> requests.Session:
             s = orig_session_cls()
@@ -326,7 +327,7 @@ class SetupWorkspaceHttpTest(unittest.TestCase):
             return s
 
         with (
-            mock.patch.object(dep_3rdparty.requests, "Session", side_effect=_no_env_session),
+            mock.patch.object(dep_3rdparty, "_AnonymousSession", side_effect=_no_env_session),
             _RawTCPStubServer([resp]) as srv,
             tempfile.TemporaryDirectory() as tmp,
         ):
@@ -434,7 +435,7 @@ class SetupWorkspaceHttpTest(unittest.TestCase):
             self.assertFalse(ok)
             self.assertEqual(dest.read_bytes(), b"keep-existing")
 
-        orig_session_cls = dep_3rdparty.requests.Session
+        orig_session_cls = dep_3rdparty._AnonymousSession
 
         def _no_env_session() -> requests.Session:
             s = orig_session_cls()
@@ -442,7 +443,7 @@ class SetupWorkspaceHttpTest(unittest.TestCase):
             return s
 
         with (
-            mock.patch.object(dep_3rdparty.requests, "Session", side_effect=_no_env_session),
+            mock.patch.object(dep_3rdparty, "_AnonymousSession", side_effect=_no_env_session),
             _RawTCPStubServer([bad_302]) as srv,
             tempfile.TemporaryDirectory() as tmp,
         ):
@@ -499,6 +500,121 @@ class SetupWorkspaceHttpTest(unittest.TestCase):
             self.assertFalse(ok)
             self.assertEqual(dest.read_bytes(), b"locked-old-bytes")
             self.assertEqual(url_meta.read_text(encoding="utf-8"), "https://example.invalid/old.zip")
+
+    def test_ci_artifact_storage_download_never_sends_netrc_credentials(self) -> None:
+        artifact_bytes = b"PK\x03\x04anonymous-blob"
+        seen_auth: dict[str, str | None] = {}
+
+        class _Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                seen_auth[self.path] = self.headers.get("Authorization")
+                if self.path == "/api/artifact":
+                    self.send_response(302)
+                    self.send_header("Location", "/blob/signed")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                elif self.path == "/blob/signed":
+                    self.send_response(302)
+                    self.send_header("Location", "/blob/final")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                else:
+                    self.send_response(200)
+                    self.send_header("Content-Length", str(len(artifact_bytes)))
+                    self.end_headers()
+                    self.wfile.write(artifact_bytes)
+
+            def log_message(self, format: str, *args: object) -> None:
+                return
+
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            port = server.server_address[1]
+            with tempfile.TemporaryDirectory() as tmp:
+                netrc_file = Path(tmp) / "netrc"
+                netrc_file.write_text(
+                    "default login leaked password secret\n",
+                    encoding="utf-8",
+                )
+                env_session = setup_workspace._SetupHttpSession()
+                env_session.trust_env = True
+                old_session = setup_workspace._HTTP_SESSION
+                setup_workspace._HTTP_SESSION = env_session
+                try:
+                    with mock.patch.dict(
+                        os.environ,
+                        {
+                            "NETRC": str(netrc_file),
+                            "NO_PROXY": "127.0.0.1,localhost",
+                            "no_proxy": "127.0.0.1,localhost",
+                        },
+                    ):
+                        dest = Path(tmp) / "artifact.zip"
+                        ok = setup_workspace._download_ci_artifact(
+                            f"http://127.0.0.1:{port}/api/artifact",
+                            {"Authorization": "Bearer gh-token"},
+                            dest,
+                        )
+                        self.assertTrue(ok)
+                        self.assertEqual(dest.read_bytes(), artifact_bytes)
+                finally:
+                    env_session.close()
+                    setup_workspace._HTTP_SESSION = old_session
+        finally:
+            server.shutdown()
+            server.server_close()
+
+        self.assertEqual(seen_auth["/api/artifact"], "Bearer gh-token")
+        self.assertIsNone(seen_auth["/blob/signed"])
+        self.assertIsNone(seen_auth["/blob/final"])
+
+    def test_download_file_drops_partial_and_restarts_when_content_encoded_stream_breaks(self) -> None:
+        raw_payload = b"hello-compressed-world!" * 1200
+        gz_payload = gzip.compress(raw_payload)
+        # 第一次响应返回 gzip 编码且中途截断（触发 ChunkedEncodingError/ConnectionError）；
+        # 第二次响应返回完整未压缩内容，且第二次请求不得携带 Range 头。
+        resp1 = (
+            f"HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\n"
+            f"Content-Length: {len(gz_payload) + 500}\r\nConnection: close\r\n\r\n".encode()
+            + gz_payload[: max(32, len(gz_payload) // 2)]
+        )
+        resp2 = (
+            f"HTTP/1.1 200 OK\r\nContent-Length: {len(raw_payload)}\r\nConnection: close\r\n\r\n".encode()
+            + raw_payload
+        )
+        with _RawTCPStubServer([resp1, resp2]) as srv, tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "pkg.zip"
+            ok = setup_workspace.download_file(f"{srv.base_url}/pkg.zip", dest, resume=True)
+            self.assertTrue(ok)
+            self.assertEqual(dest.read_bytes(), raw_payload)
+            self.assertEqual(len(srv.received_requests), 2)
+            self.assertNotIn("range:", srv.received_requests[1].decode("latin-1").lower())
+
+    def test_download_file_rejects_content_encoded_206_and_restarts_cleanly(self) -> None:
+        raw_payload = b"0123456789"
+        gz_chunk = gzip.compress(b"56789")
+        bad_206 = (
+            f"HTTP/1.1 206 Partial Content\r\nContent-Encoding: gzip\r\n"
+            f"Content-Range: bytes 5-9/{len(raw_payload)}\r\n"
+            f"Content-Length: {len(gz_chunk)}\r\nConnection: close\r\n\r\n".encode()
+            + gz_chunk
+        )
+        good_200 = (
+            f"HTTP/1.1 200 OK\r\nContent-Length: {len(raw_payload)}\r\nConnection: close\r\n\r\n".encode()
+            + raw_payload
+        )
+        with _RawTCPStubServer([bad_206, good_200]) as srv, tempfile.TemporaryDirectory() as tmp:
+            url = f"{srv.base_url}/pkg.zip"
+            dest = Path(tmp) / "pkg.zip"
+            dest.write_bytes(b"01234")
+            Path(f"{dest}.url").write_text(url, encoding="utf-8")
+            ok = setup_workspace.download_file(url, dest, resume=True)
+            self.assertTrue(ok)
+            self.assertEqual(dest.read_bytes(), raw_payload)
+            self.assertEqual(len(srv.received_requests), 2)
+            self.assertNotIn("range:", srv.received_requests[1].decode("latin-1").lower())
 
 
 if __name__ == "__main__":

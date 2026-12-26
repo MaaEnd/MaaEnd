@@ -28,6 +28,7 @@ import zipfile
 from pathlib import Path
 
 import requests
+from requests.auth import AuthBase
 
 from .cli_support import Console, init_localization
 
@@ -115,6 +116,32 @@ def _parse_content_length(value: str | None) -> int:
     return parsed if parsed > 0 else 0
 
 
+class _NoAuth(AuthBase):
+    """No-op AuthBase preventing requests from injecting .netrc credentials into anonymous downloads."""
+
+    def __call__(self, r: requests.PreparedRequest) -> requests.PreparedRequest:
+        return r
+
+
+_NO_AUTH = _NoAuth()
+
+
+class _AnonymousSession(requests.Session):
+    """Session keeping env/system proxies without reading .netrc credentials on requests or redirects."""
+
+    def prepare_request(self, request: requests.Request) -> requests.PreparedRequest:
+        if request.auth is None:
+            request.auth = _NO_AUTH
+        return super().prepare_request(request)
+
+    def rebuild_auth(
+        self,
+        prepared_request: requests.PreparedRequest,
+        response: requests.Response,
+    ) -> None:
+        return
+
+
 def _download_to_file(url: str, dest_path: Path) -> bool:
     """流式下载到目标文件，带就地刷新的进度条。
 
@@ -127,12 +154,13 @@ def _download_to_file(url: str, dest_path: Path) -> bool:
         "Accept-Encoding": "identity",
     }
     attempts = max(1, HTTP_RETRY_ATTEMPTS)
-    with requests.Session() as session:
+    with _AnonymousSession() as session:
         for attempt in range(1, attempts + 1):
             try:
                 with session.get(
                     url,
                     headers=headers,
+                    auth=_NO_AUTH,
                     timeout=TIMEOUT,
                     stream=True,
                 ) as response:
@@ -143,7 +171,8 @@ def _download_to_file(url: str, dest_path: Path) -> bool:
                             response=response,
                         )
                     size_total = _parse_content_length(response.headers.get("Content-Length"))
-                    has_content_encoding = bool(response.headers.get("Content-Encoding"))
+                    content_encoding = (response.headers.get("Content-Encoding") or "").strip().lower()
+                    has_content_encoding = bool(content_encoding and content_encoding != "identity")
                     size_received = 0
                     start_ts = time.time()
                     cached_progress = ""

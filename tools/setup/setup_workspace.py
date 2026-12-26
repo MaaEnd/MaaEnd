@@ -177,19 +177,23 @@ _RETRYABLE_REQUEST_ERRORS = (
 )
 
 
-class _HeaderTokenAuth(AuthBase):
-    """Attach an explicit Authorization header via auth so .netrc cannot override it."""
-
-    def __init__(self, header_value: str) -> None:
-        self._header_value = header_value
+class _NoAuth(AuthBase):
+    """No-op AuthBase that prevents requests from implicitly loading .netrc credentials."""
 
     def __call__(self, r: requests.PreparedRequest) -> requests.PreparedRequest:
-        r.headers["Authorization"] = self._header_value
         return r
 
 
+_NO_AUTH = _NoAuth()
+
+
 class _SetupHttpSession(requests.Session):
-    """Keep-alive Session preserving env proxies while avoiding .netrc auth overrides."""
+    """Keep-alive Session preserving env proxies while never injecting .netrc credentials."""
+
+    def prepare_request(self, request: requests.Request) -> requests.PreparedRequest:
+        if request.auth is None:
+            request.auth = _NO_AUTH
+        return super().prepare_request(request)
 
     def rebuild_auth(
         self,
@@ -205,24 +209,6 @@ class _SetupHttpSession(requests.Session):
             and self.should_strip_auth(response.request.url, url)
         ):
             del headers["Authorization"]
-
-
-def _split_explicit_auth(
-    headers: dict[str, str] | None,
-) -> tuple[dict[str, str] | None, AuthBase | None]:
-    """Move an explicit Authorization header into AuthBase so requests skips .netrc."""
-    if not headers:
-        return headers, None
-    auth_value: str | None = None
-    cleaned: dict[str, str] = {}
-    for key, value in headers.items():
-        if key.lower() == "authorization":
-            auth_value = value
-        else:
-            cleaned[key] = value
-    if auth_value is None:
-        return headers, None
-    return cleaned, _HeaderTokenAuth(auth_value)
 
 
 def _get_http_session() -> requests.Session:
@@ -308,15 +294,14 @@ def _request_with_retry(
 ) -> requests.Response:
     """Send an HTTP request via the shared keep-alive session with bounded retry on transient errors."""
     session = _get_http_session()
-    req_headers, req_auth = _split_explicit_auth(headers)
     attempts = max(1, max_attempts)
     for attempt in range(1, attempts + 1):
         try:
             return session.request(
                 method,
                 url,
-                headers=req_headers,
-                auth=req_auth,
+                headers=headers,
+                auth=_NO_AUTH,
                 timeout=timeout,
                 stream=stream,
                 allow_redirects=allow_redirects,
@@ -780,6 +765,7 @@ def download_file(
         session = _get_http_session()
         attempts = max(1, HTTP_RETRY_ATTEMPTS)
         restarted_after_416 = False
+        has_content_encoding = False
         attempt = 1
 
         while attempt <= attempts:
@@ -803,13 +789,13 @@ def download_file(
                 initial_headers.update(extra_headers)
 
             print(Console.info(t("inf_connecting")), end="", flush=True)
+            has_content_encoding = False
             try:
                 if extra_headers:
-                    init_req_headers, init_req_auth = _split_explicit_auth(initial_headers)
                     res = session.get(
                         request_url,
-                        headers=init_req_headers,
-                        auth=init_req_auth,
+                        headers=initial_headers,
+                        auth=_NO_AUTH,
                         timeout=TIMEOUT,
                         stream=True,
                         allow_redirects=False,
@@ -820,6 +806,7 @@ def download_file(
                         res = session.get(
                             redirect_url,
                             headers=base_headers,
+                            auth=_NO_AUTH,
                             timeout=TIMEOUT,
                             stream=True,
                             allow_redirects=True,
@@ -828,6 +815,7 @@ def download_file(
                     res = session.get(
                         request_url,
                         headers=initial_headers,
+                        auth=_NO_AUTH,
                         timeout=TIMEOUT,
                         stream=True,
                         allow_redirects=True,
@@ -835,6 +823,8 @@ def download_file(
 
                 with res:
                     status_code = res.status_code
+                    content_encoding = (res.headers.get("Content-Encoding") or "").strip().lower()
+                    has_content_encoding = bool(content_encoding and content_encoding != "identity")
                     if status_code == 416 and existing_size > 0:
                         total = _parse_content_range_total(res.headers.get("Content-Range", ""))
                         if total is not None and existing_size == total:
@@ -862,8 +852,14 @@ def download_file(
                     if status_code == 206:
                         content_range = res.headers.get("Content-Range", "")
                         bounds = _parse_content_range_bounds(content_range)
-                        if existing_size == 0 or bounds is None or bounds[0] != existing_size:
-                            # 206 响应缺少合法 Content-Range 或起点与本地已有字节不一致，清理缓存并从头重下
+                        if (
+                            existing_size == 0
+                            or has_content_encoding
+                            or bounds is None
+                            or bounds[0] != existing_size
+                        ):
+                            # 206 响应带内容编码、缺少合法 Content-Range 或起点与本地已有字节不一致时，
+                            # 无法保证续传两端使用同一种字节表示，清理缓存并从头重下
                             print()
                             cleanup_cache_file(dest_path)
                             if attempt < attempts:
@@ -903,16 +899,16 @@ def download_file(
                         if existing_size > 0:
                             print(Console.warn(t("wrn_resume_not_supported")))
 
-                    has_content_encoding = bool(res.headers.get("Content-Encoding"))
                     session_received = 0
                     cached_progress_str = ""
                     start_ts = time.time()
 
                     with open(dest_path, file_mode) as out_file:
-                        # 成功打开目标文件后再记录来源 URL，避免打开失败时把旧缓存误标为新 URL，
-                        # 同时保留中途断流时的来源元数据以防止不同 URL 误续传。
-                        with contextlib.suppress(OSError):
-                            url_meta.write_text(url, encoding="utf-8")
+                        # 仅当无内容编码（落盘字节与远端 Range 字节表示一致）且成功打开目标文件后才提前记录来源 URL；
+                        # 若服务端强制返回内容编码，落盘的是解码后字节，不可作为 Range 续传基线，待完整落盘后再写元数据。
+                        if not has_content_encoding:
+                            with contextlib.suppress(OSError):
+                                url_meta.write_text(url, encoding="utf-8")
                         for chunk in res.iter_content(chunk_size=8192):
                             if not chunk:
                                 continue
@@ -966,7 +962,7 @@ def download_file(
                 return True
             except _RETRYABLE_REQUEST_ERRORS as e:
                 print()
-                if not resume:
+                if not resume or has_content_encoding:
                     cleanup_cache_file(dest_path)
                 if attempt < attempts:
                     time.sleep(HTTP_RETRY_BACKOFF * attempt)
@@ -981,9 +977,13 @@ def download_file(
         print(Console.err(t("err_network_error_with_code", reason=reason, code=code)))
     except requests.RequestException as e:
         print()
+        if has_content_encoding:
+            cleanup_cache_file(dest_path)
         print(Console.err(t("err_network_error", reason=e)))
     except Exception as e:
         print()
+        if has_content_encoding:
+            cleanup_cache_file(dest_path)
         print(Console.err(t("err_download_failed", error_type=type(e).__name__, error=e)))
     return False
 
