@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/i18n"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/maafocus"
@@ -12,8 +13,17 @@ import (
 )
 
 var (
+	regionItemMu  sync.Mutex
 	regionItemMap = make(map[string][]string)
 )
+
+// clearRegionItems 丢弃该 region 的扫描结果。本次扫描 miss 时若不清，
+// 上一轮残留的清单会被 Execute 拿去按过期价格卖出。
+func clearRegionItems(region string) {
+	regionItemMu.Lock()
+	delete(regionItemMap, region)
+	regionItemMu.Unlock()
+}
 
 // autoSellNoRoomNode 是 AutoSell 分档链的「余量不足一件」出口节点。
 // 它一旦出现在子任务的执行链里，就说明本地区调度券已经贴上限或超过上限，
@@ -59,14 +69,17 @@ func (r *AutoSellScanItemRecognition) Run(ctx *maa.Context, arg *maa.CustomRecog
 
 	detail, recoErr := ctx.RunRecognition("AutoSellStockRedistributionItemText", arg.Img)
 	if recoErr != nil || detail == nil {
+		clearRegionItems(params.Region)
 		log.Error().Err(recoErr).Str("component", "autosell").Str("step", "scan_item").Msg("run recognition")
 		return nil, false
 	}
 	if !detail.Hit {
+		clearRegionItems(params.Region)
 		log.Warn().Str("component", "autosell").Str("step", "scan_item").Msg("recognition not hit")
 		return nil, false
 	}
 	if len(detail.CombinedResult) < 6 {
+		clearRegionItems(params.Region)
 		log.Warn().Str("component", "autosell").Str("step", "scan_item").Msg("recognition miss")
 		return nil, false
 	}
@@ -79,6 +92,7 @@ func (r *AutoSellScanItemRecognition) Run(ctx *maa.Context, arg *maa.CustomRecog
 	}
 	// Results.Best是空，暂时只能这样获取
 	if err := json.Unmarshal([]byte(detail.CombinedResult[5].DetailJson), &detailJson); err != nil {
+		clearRegionItems(params.Region)
 		log.Error().Err(err).Str("component", "autosell").Str("step", "scan_item").Msg("parse detail json")
 		return nil, false
 	}
@@ -87,7 +101,9 @@ func (r *AutoSellScanItemRecognition) Run(ctx *maa.Context, arg *maa.CustomRecog
 	for _, item := range detailJson.Filtered {
 		names = append(names, item.Text)
 	}
+	regionItemMu.Lock()
 	regionItemMap[params.Region] = names
+	regionItemMu.Unlock()
 
 	log.Info().
 		Str("component", "autosell").
@@ -123,7 +139,9 @@ func (a *AutoSellItemExecuteItemTaskAction) Run(ctx *maa.Context, arg *maa.Custo
 		return false
 	}
 
+	regionItemMu.Lock()
 	names, ok := regionItemMap[param.Region]
+	regionItemMu.Unlock()
 	if !ok {
 		log.Warn().Str("component", "autosell").Str("step", "execute_sell").Str("region", param.Region).Msg("no scanned items for region")
 		return true
