@@ -260,7 +260,8 @@ Result CharacterRecognizer::recognizeOriginal(const cv::Mat& source, const Reque
                 perf);
         };
         auto ranking = rank(image);
-        if (ranking.best.diagnostics.score < request.threshold) {
+        const double original_score = ranking.best.diagnostics.score;
+        if (original_score >= request.subpixel_threshold && original_score < request.threshold) {
             if (const auto* blurred = context.fallbackImage(layout.match_policy)) {
                 ranking = rank(*blurred);
             }

@@ -389,15 +389,21 @@ struct CellEvaluation
     const detail::PreparedTemplate& bestTemplate() const { return effectiveTemplates().at(ranking.best.template_index); }
 };
 
+struct ItemCellAttempt
+{
+    CellEvaluation evaluation;
+    detail::RarityResult rarity;
+    double best_variant_score;
+};
+
 struct ItemCellContext
 {
     const cv::Mat& image;
     const RecognitionRequest& request;
     const detail::MatchPolicy& policy;
-    const cv::Rect& cell_box;
     double grid_scale;
     detail::RecognitionPerformanceDiagnostics* performance;
-    std::optional<double> transfer_foreground_texture;
+    std::optional<double> foreground_texture;
 };
 
 CellEvaluation EvaluateCellTemplates(
@@ -406,7 +412,7 @@ CellEvaluation EvaluateCellTemplates(
     const std::vector<detail::PreparedTemplate>& selected,
     std::optional<int> rarity)
 {
-    const auto& [image, request, policy, cell_box, grid_scale, performance, transfer_foreground_texture] = input;
+    const auto& [image, request, policy, grid_scale, performance, foreground_texture] = input;
     const auto grid_type = request.grid_type;
     const bool single_roi = grid_type == GridType::SingleRoi;
     const double threshold = request.threshold;
@@ -436,15 +442,7 @@ CellEvaluation EvaluateCellTemplates(
         policy.prefilter,
         performance);
 
-    // Transfer 已在逐格入口测量；未知值也直接复用，不能把区域不足重新解释为空格。
-    result.foreground_texture = transfer_foreground_texture;
-    if (grid_type != GridType::Transfer) {
-        const auto texture_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
-        result.foreground_texture = single_roi ? std::optional<double> {} : detail::ForegroundTextureScore(image, cell_box, grid_type);
-        if (performance) {
-            performance->foreground_texture_ms += ElapsedMilliseconds(texture_started);
-        }
-    }
+    result.foreground_texture = foreground_texture;
     const bool low_texture = result.foreground_texture && *result.foreground_texture < detail::kDefaultLowTextureThreshold;
 
     if (detail::ShouldAttemptEdgeOcclusionRecovery(
@@ -817,48 +815,59 @@ public:
             detail::MatchContext context(image);
             // 反查在排序之后进行，只有平滑救回的格子需要记住对应图像。
             std::vector<std::pair<cv::Rect, const cv::Mat*>> blurred_rechecks;
+            const bool transfer = request.grid_type == GridType::Transfer;
+            const bool measure_texture = transfer || request.grid_type == GridType::PortStorager;
             for (const auto& grid : detected_grids) {
                 for (const auto& cell : grid.cells) {
-                    std::optional<double> transfer_foreground_texture;
-                    if (request.grid_type == GridType::Transfer) {
+                    // 纹理阈值按原图标定。同一格的所有模板变体和模糊重试共用这个测量值。
+                    std::optional<double> foreground_texture;
+                    if (measure_texture) {
                         const auto texture_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
-                        transfer_foreground_texture = detail::ForegroundTextureScore(
+                        foreground_texture = detail::ForegroundTextureScore(
                             image,
                             cell.cell_box,
                             request.grid_type,
                             cell.texture_roi,
-                            detail::TextureBoundaryMode::SourceContext);
+                            transfer ? detail::TextureBoundaryMode::SourceContext : detail::TextureBoundaryMode::IsolatedRegion);
                         if (performance) {
                             performance->foreground_texture_ms += ElapsedMilliseconds(texture_started);
                         }
-                        // 判空不依赖候选模板；混合背包中的空格也跳过稀有度分类、匹配和地区禁用后备。
-                        if (transfer_foreground_texture && *transfer_foreground_texture < detail::kDefaultLowTextureThreshold) {
-                            result.diagnostics->cells.push_back(
-                                detail::CellRecognitionDiagnostics {
-                                    .cell_box = cell.cell_box,
-                                    .rejected_reason = "low-foreground-texture",
-                                    .foreground_texture = transfer_foreground_texture,
-                                    .row = cell.row,
-                                    .column = cell.column,
-                                    .template_matching_skipped = true,
-                                });
-                            continue;
-                        }
+                    }
+                    const bool low_texture = foreground_texture && *foreground_texture < detail::kDefaultLowTextureThreshold;
+                    // 搬运界面的空格跳过稀有度分类、匹配和地区禁用后备。
+                    if (transfer && low_texture) {
+                        result.diagnostics->cells.push_back(
+                            detail::CellRecognitionDiagnostics {
+                                .cell_box = cell.cell_box,
+                                .rejected_reason = "low-foreground-texture",
+                                .foreground_texture = foreground_texture,
+                                .row = cell.row,
+                                .column = cell.column,
+                                .template_matching_skipped = true,
+                            });
+                        continue;
                     }
                     const cv::Rect slot = single_roi ? cell.cell_box : SlotFor(request.grid_type, cell, grid_scale);
-                    const auto evaluate = [&](const cv::Mat& source) {
+                    const auto evaluate = [&](const cv::Mat& source) -> ItemCellAttempt {
                         const auto rarity_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
                         const auto detected = single_roi ? detail::RarityResult {} : detail::ClassifyRarity(source, slot, grid_scale);
                         if (performance) {
                             performance->rarity_classification_ms += ElapsedMilliseconds(rarity_started);
                         }
                         const ItemCellContext input {
-                            source, request, grid.match_policy, cell.cell_box, grid_scale, performance_ptr, transfer_foreground_texture
+                            source, request, grid.match_policy, grid_scale, performance_ptr, foreground_texture
                         };
                         auto current = EvaluateCellTemplates(input, slot, selected, detected.rarity);
+                        double best_variant_score = current.ranking.best.diagnostics.score;
+                        // 未获选的变体也可能够资格重试，主候选仍按既有规则选取。
+                        const auto evaluate_variant = [&](const cv::Rect& variant_slot, const auto& variant_templates, std::optional<int> rarity) {
+                            auto variant = EvaluateCellTemplates(input, variant_slot, variant_templates, rarity);
+                            best_variant_score = std::max(best_variant_score, variant.ranking.best.diagnostics.score);
+                            return variant;
+                        };
                         if (!alternate_selected.empty() && current.ranking.fallback_used && !current.accepted) {
                             const auto alternate_slot = SlotFor(request.grid_type, cell, grid_scale, AlternateTemplateSizeFor(grid_scale));
-                            auto alternate = EvaluateCellTemplates(input, alternate_slot, alternate_selected, detected.rarity);
+                            auto alternate = evaluate_variant(alternate_slot, alternate_selected, detected.rarity);
                             if (PreferAlternateEvaluation(alternate, current)) {
                                 current = std::move(alternate);
                             }
@@ -873,17 +882,17 @@ public:
                                 }
                             }
                             if (!region_unavailable_selected->empty()) {
-                                auto unavailable = EvaluateCellTemplates(input, slot, *region_unavailable_selected, detected.rarity);
+                                auto unavailable = evaluate_variant(slot, *region_unavailable_selected, detected.rarity);
                                 if (unavailable.accepted) {
                                     current = std::move(unavailable);
                                 }
                             }
                         }
                         if (!current.accepted && !big_selected.empty()) {
-                            auto big = EvaluateCellTemplates(input, slot, big_selected, std::nullopt);
+                            auto big = evaluate_variant(slot, big_selected, std::nullopt);
                             if (!big.accepted && !big_alternate_selected.empty()) {
                                 const auto big_slot = SlotFor(request.grid_type, cell, grid_scale, AlternateTemplateSizeFor(grid_scale));
-                                auto alternate = EvaluateCellTemplates(input, big_slot, big_alternate_selected, std::nullopt);
+                                auto alternate = evaluate_variant(big_slot, big_alternate_selected, std::nullopt);
                                 if (PreferAlternateEvaluation(alternate, big)) {
                                     big = std::move(alternate);
                                 }
@@ -892,17 +901,18 @@ public:
                                 current = std::move(big);
                             }
                         }
-                        return std::pair { std::move(current), detected };
+                        return { std::move(current), detected, best_variant_score };
                     };
 
-                    // 原图的所有模板变体均失败后才平滑。重试未通过时保留原图诊断。
-                    auto [evaluation, rarity] = evaluate(image);
+                    // 只为原图分数达到精查下限且未判空的格子重试。重试未通过时保留原图诊断。
+                    auto [evaluation, rarity, best_variant_score] = evaluate(image);
                     bool blur_used = false;
-                    if (!evaluation.accepted) {
+                    if (!evaluation.accepted && !low_texture && best_variant_score >= request.subpixel_threshold) {
                         if (const auto* blurred = context.fallbackImage(grid.match_policy)) {
                             auto retry = evaluate(*blurred);
-                            if (retry.first.accepted) {
-                                std::tie(evaluation, rarity) = std::move(retry);
+                            if (retry.evaluation.accepted) {
+                                evaluation = std::move(retry.evaluation);
+                                rarity = retry.rarity;
                                 blur_used = true;
                                 if (recheck_enabled) {
                                     blurred_rechecks.emplace_back(cell.cell_box, blurred);
