@@ -1,0 +1,104 @@
+{
+    "configs": {
+        "name": "装备制造，测试按图标找指定装备",
+        "resource": "官服",
+        "controller": [
+            "Win32"
+        ],
+        "imageRoot": "GearAssembly"
+    },
+    "cases": [
+        {
+            "name": "升序，纾难印章已点开",
+            "image": "高阶独立装备_升序_纾难印章.png",
+            "hits": [
+                {
+                    "node": "GearAssemblyRedeemerHands",
+                    "box": [
+                        36,
+                        107,
+                        96,
+                        96
+                    ]
+                },
+                {
+                    "node": "GearAssemblyRedeemerGloves",
+                    "box": [
+                        140,
+                        107,
+                        96,
+                        96
+                    ]
+                },
+                {
+                    "node": "GearAssemblyRedeemerArmor",
+                    "box": [
+                        243,
+                        107,
+                        96,
+                        96
+                    ]
+                },
+                {
+                    "node": "GearAssemblyRedeemerPlates",
+                    "box": [
+                        346,
+                        107,
+                        96,
+                        96
+                    ]
+                },
+                {
+                    "node": "GearAssemblyRedeemerSealT1",
+                    "box": [
+                        36,
+                        210,
+                        96,
+                        96
+                    ]
+                },
+                {
+                    "node": "GearAssemblyRedeemerSeal",
+                    "box": [
+                        140,
+                        210,
+                        96,
+                        96
+                    ]
+                },
+                {
+                    "node": "GearAssemblyRedeemerTagT1",
+                    "box": [
+                        243,
+                        210,
+                        96,
+                        96
+                    ]
+                },
+                {
+                    "node": "GearAssemblyRedeemerTag",
+                    "box": [
+                        346,
+                        210,
+                        96,
+                        96
+                    ]
+                },
+                "GearAssemblySpecifiedMatched"
+            ]
+        },
+        {
+            "name": "降序，纾难被底栏挡住",
+            "image": "高阶独立装备_默认选中.png",
+            "hits": []
+        },
+        {
+            "image": "高阶套组装备_默认选中.png",
+            "hits": []
+        },
+        {
+            "image": "基础装备_默认选中.png",
+            "hits": []
+        }
+    ]
+}
