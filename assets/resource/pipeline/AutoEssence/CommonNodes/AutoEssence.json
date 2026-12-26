@@ -888,7 +888,7 @@
         ]
     },
     "AutoEssenceClickEssenceStartButton": {
-        "desc": "识别并点击开始界面中的开始挑战按钮",
+        "desc": "检查理智足以支付挑战消耗后点击开始挑战按钮",
         "recognition": {
             "type": "And",
             "param": {
@@ -900,11 +900,37 @@
             }
         },
         "pre_delay": 0,
+        "post_delay": 0,
+        "timeout": 3000,
+        "rate_limit": 1000,
+        "next": [
+            "AutoEssenceStartSanityEnough",
+            "AutoEssenceStartSanityInsufficient"
+        ],
+        "on_error": [
+            "AutoEssenceStartSanityRecognitionFailed"
+        ],
+        "focus": {
+            "Node.Recognition.Starting": "检查理智是否足够开启挑战"
+        }
+    },
+    "AutoEssenceStartSanityEnough": {
+        "desc": "当前理智足以支付挑战消耗",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "ExpressionRecognition",
+                "custom_recognition_param": {
+                    "expression": "{CommonSanityText} >= {AutoEssenceStartSanityCostOCR}"
+                }
+            }
+        },
+        "pre_delay": 0,
         "action": {
             "type": "Click"
         },
         "post_delay": 0,
-        "rate_limit": 200,
+        "rate_limit": 0,
         "next": [
             "[JumpBack]AutoEssenceDismissWarningEngravePermitInsufficientContinue",
             "AutoEssenceDismissWarningEngravePermitInsufficientCancel",
@@ -915,7 +941,69 @@
             "AutoEssenceChallengeEnter"
         ],
         "focus": {
-            "Node.Action.Starting": "👆点击开启挑战按钮"
+            "Node.Action.Starting": "理智足够，点击开启挑战按钮"
+        }
+    },
+    "AutoEssenceStartSanityInsufficient": {
+        "desc": "当前理智不足以支付挑战消耗",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "ExpressionRecognition",
+                "custom_recognition_param": {
+                    "expression": "{CommonSanityText} < {AutoEssenceStartSanityCostOCR}"
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoEssenceStartSanityInsufficientUseMedication",
+            "AutoEssenceStartSanityInsufficientStop"
+        ],
+        "focus": {
+            "Node.Action.Starting": "理智不足，停止开启挑战"
+        }
+    },
+    "AutoEssenceStartSanityInsufficientUseMedication": {
+        "desc": "理智不足时尝试使用理智药剂",
+        "enabled": false,
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "anchor": {
+            "AutoUseSpMedicationInPrepareFinishNoUseAnchor": "AutoEssenceLowSpStop",
+            "AutoUseSpMedicationInPrepareFinishUseAnchor": "AutoEssenceClickEssenceStartButton"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoUseSpMedicationInPrepareWithAnchor"
+        ]
+    },
+    "AutoEssenceStartSanityInsufficientStop": {
+        "desc": "理智不足且不使用药剂时结束任务",
+        "enabled": true,
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "StopTask",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "focus": {
+            "Node.Action.Starting": "😴理智不足，任务结束"
+        }
+    },
+    "AutoEssenceStartSanityRecognitionFailed": {
+        "desc": "无法识别理智或挑战消耗时结束任务",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "StopTask",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "focus": {
+            "Node.Action.Starting": "无法确认理智消耗，任务结束"
         }
     },
     "AutoEssenceDismissWarningEngravePermitInsufficientContinue": {
@@ -1001,7 +1089,7 @@
         "action": {
             "type": "Click"
         },
-        "post_delay": 0,
+        "post_delay": 1000,
         "rate_limit": 0,
         "focus": {
             "Node.Action.Starting": "👷无视预刻写警告，继续刷取"
@@ -1032,7 +1120,6 @@
         ],
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 100,
         "next": [
             "AutoEssenceLowSpStop"
         ]
@@ -1064,7 +1151,6 @@
         "pre_delay": 0,
         "action": "Click",
         "post_delay": 0,
-        "rate_limit": 100,
         "next": [
             "AutoEssenceDismissWarningSanityLowUseSpMedication"
         ]
@@ -1102,11 +1188,11 @@
         ]
     },
     "AutoEssenceDismissWarningSanityLowContinue": {
-        "desc": "识别并关闭开始挑战时无体力警告弹窗，继续刷取",
+        "desc": "理智不足警告出现时结束任务",
         "enabled": false,
         "recognition": "And",
         "all_of": [
-            "YellowConfirmButtonType1",
+            "GrayCancelButton",
             {
                 "recognition": "OCR",
                 "roi": [
@@ -1126,16 +1212,10 @@
         ],
         "box_index": 0,
         "pre_delay": 0,
-        "action": {
-            "type": "Click"
-        },
+        "action": "StopTask",
         "post_delay": 0,
-        "rate_limit": 100,
-        "next": [
-            "AutoEssenceChallengeEnter"
-        ],
         "focus": {
-            "Node.Action.Starting": "👷理智不足，继续刷取"
+            "Node.Action.Starting": "😴理智不足，任务结束"
         }
     },
     "AutoEssenceChallengeEnter": {
@@ -1150,7 +1230,7 @@
         },
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 200,
+        "rate_limit": 0,
         "next": [
             "[JumpBack]AutoFight",
             "AutoEssenceChallengeFinished"
@@ -1387,7 +1467,6 @@
         "desc": "选择了领取倍数之后的守卫节点",
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 100,
         "next": [
             "[JumpBack]AutoEssenceChooseOverrideOff",
             "[JumpBack]AutoEssenceChooseOverrideOn",
@@ -1462,7 +1541,6 @@
             ]
         },
         "post_delay": 0,
-        "rate_limit": 200,
         "next": [
             "AutoEssenceLowSp",
             "EssenceFilterAfterBattleStart",
@@ -1616,7 +1694,6 @@
             ]
         },
         "post_delay": 0,
-        "rate_limit": 200,
         "next": [
             "AutoEssenceLowSpFallbackLowSp",
             "EssenceFilterAfterBattleStart",

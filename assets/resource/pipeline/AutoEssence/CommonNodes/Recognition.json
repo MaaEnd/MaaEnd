@@ -59,6 +59,20 @@
             }
         }
     },
+    "AutoEssenceStartSanityCostOCR": {
+        "desc": "识别开始挑战界面显示的理智消耗",
+        "recognition": "OCR",
+        "roi": [
+            1000,
+            635,
+            62,
+            48
+        ],
+        "expected": [
+            "^\\d+"
+        ],
+        "only_rec": true
+    },
     "__AutoEssenceRecoEssenceOngoing": {
         "desc": "寻找挑战进行中的状态（仅识别）",
         "recognition": {
