@@ -274,8 +274,7 @@
     },
     "AutoEssenceReadyToStart": {
         "desc": "点击了激发的大世界按钮之后的守卫节点",
-        "pre_delay": 0,
-        "post_wait_freezes": {
+        "pre_wait_freezes": {
             "time": 200,
             "target": [
                 1100,
@@ -284,6 +283,7 @@
                 75
             ]
         },
+        "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 200,
         "next": [
