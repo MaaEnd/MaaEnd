@@ -244,6 +244,20 @@
             "FloraObservationPointOpenTrackedMissionMap"
         ]
     },
+    "FloraObservationPointInMissionMap": {
+        "desc": "已进入植物观察点任务地图，准备返回大世界",
+        "recognition": "And",
+        "all_of": [
+            "QuickTeleportButton",
+            "InFloraObservationPointMission"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GoToFloraObservationPoint"
+        ]
+    },
     "FloraObservationPointOpenTrackedMissionMap": {
         "desc": "植物观察点任务已在追踪中，点击定位按钮进入任务地图",
         "recognition": "And",
