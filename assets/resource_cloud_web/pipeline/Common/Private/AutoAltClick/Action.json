@@ -1,0 +1,10 @@
+{
+    "__AutoSwipeClickHoverAction": {
+        "desc": "云端无按键悬停移动会被丢弃，改为先点击目标落点以将云端光标带到目标位置",
+        "pre_delay": 0,
+        "action": "Click",
+        "target": true,
+        "post_delay": 200,
+        "rate_limit": 0
+    }
+}
