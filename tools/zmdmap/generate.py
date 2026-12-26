@@ -293,9 +293,17 @@ def generate_command(
         logger.info(f"解包资源：{assets_dir}（{parameter_source(ctx, 'assets_dir')}）")
     logger.info(f"数据集：{len(datasets)} 个（{'、'.join(d.name for d in datasets)}）")
 
+    sync_failed = False
+    if sync:
+        logger.section("同步")
+        outcomes, sync_failed = sync_workspace(workspace, dry_run=dry_run)
+        for outcome in outcomes:
+            mark = SYNC_MARKS.get(outcome.state, SYNC_MARK_UNKNOWN)
+            logger.info(f"[{mark}] {outcome.name:<20} {outcome.detail}")
+
     # 版本优先命令行；否则从兄弟仓库读（数据里的构建号 > 提交标题），工作区里没有兄弟仓库时退回
     # TableCfg 所在的那个仓库，它通常就是 BeyondTableCfg；两处都没有（发布端直接把解包目录递进来）
-    # 就从数据目录路径里认构建号。
+    # 就从数据目录路径里认构建号。须放在同步之后，才能拿到刚拉下来的新版本。
     detected, origin = data_version(workspace), "兄弟仓库"
     if not detected:
         detected, origin = repo_data_version(table_cfg_dir.parent), "数据仓库"
@@ -314,14 +322,6 @@ def generate_command(
             "数据目录路径里只有构建号、提交标题里的 Client: 才有客户端版本；凑不齐就用 --version 指定"
         )
     logger.info(f"数据版本：{version}（{'命令行' if data_version_option else origin}）")
-
-    sync_failed = False
-    if sync:
-        logger.section("同步")
-        outcomes, sync_failed = sync_workspace(workspace, dry_run=dry_run)
-        for outcome in outcomes:
-            mark = SYNC_MARKS.get(outcome.state, SYNC_MARK_UNKNOWN)
-            logger.info(f"[{mark}] {outcome.name:<20} {outcome.detail}")
 
     problems = preflight(
         table_cfg_dir,
