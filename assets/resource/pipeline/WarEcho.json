@@ -23,7 +23,7 @@
                     0,
                     490,
                     1280,
-                    60
+                    100
                 ],
                 "order_by": "Horizontal"
             }
@@ -41,7 +41,7 @@
             0,
             90,
             320,
-            55
+            100
         ],
         "expected": [
             "当前星数",
@@ -53,19 +53,7 @@
         "recognition": "And",
         "all_of": [
             "WarEchoDetailIn",
-            {
-                "recognition": "OCR",
-                "roi": [
-                    40,
-                    272,
-                    270,
-                    60
-                ],
-                "expected": [
-                    "残酷",
-                    "殘酷"
-                ]
-            }
+            "WarEchoLevelBrutal"
         ],
         "box_index": 1,
         // 等残酷行文字停止滑入；不等整个难度列表，已通关且选中的行对勾有动画
@@ -83,18 +71,37 @@
             "WarEchoCruelSelected"
         ]
     },
+    "WarEchoLevelBrutal": {
+        "desc": "残酷关卡",
+        "recognition": "OCR",
+        "roi": [
+            0,
+            118,
+            362,
+            330
+        ],
+        "expected": [
+            "残酷",
+            "殘酷",
+            "Brutal",
+            "苛烈",
+            "잔혹"
+        ]
+    },
     "WarEchoCruelSelected": {
         "desc": "残酷行已选中：行左侧出现青色竖条",
         "recognition": "And",
         "all_of": [
             "WarEchoDetailIn",
+            "WarEchoLevelBrutal",
             {
                 "recognition": "ColorMatch",
-                "roi": [
-                    18,
-                    278,
-                    16,
-                    52
+                "roi": "WarEchoLevelBrutal",
+                "roi_offset": [
+                    -118,
+                    -14,
+                    -21,
+                    40
                 ],
                 "lower": [
                     0,
@@ -106,6 +113,7 @@
                     255,
                     255
                 ],
+                "connected": true,
                 "count": 400
             }
         ],
@@ -298,26 +306,7 @@
         "recognition": "And",
         "all_of": [
             "WarEchoDetailIn",
-            {
-                "recognition": "ColorMatch",
-                "roi": [
-                    18,
-                    150,
-                    16,
-                    116
-                ],
-                "lower": [
-                    0,
-                    200,
-                    200
-                ],
-                "upper": [
-                    80,
-                    255,
-                    255
-                ],
-                "count": 400
-            },
+            "WarEchoLevelSelected",
             {
                 "recognition": "OCR",
                 "roi": [
@@ -337,6 +326,27 @@
         "next": [
             "WarEchoPrepareIn"
         ]
+    },
+    "WarEchoLevelSelected": {
+        "desc": "普通或困难难度已选中（青色竖条在这两行）",
+        "recognition": "ColorMatch",
+        "roi": [
+            18,
+            150,
+            16,
+            116
+        ],
+        "lower": [
+            0,
+            200,
+            200
+        ],
+        "upper": [
+            80,
+            255,
+            255
+        ],
+        "count": 400
     },
     "WarEchoPrepareIn": {
         "desc": "在编队准备界面：左上角队伍图标；每次进入编队（即开始新的难度）清零失败重试计数",
