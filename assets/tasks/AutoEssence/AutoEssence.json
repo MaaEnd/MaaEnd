@@ -249,6 +249,12 @@
                         "AutoEssenceDismissWarningSanityLowUseSpMedicationPrepare": {
                             "enabled": false
                         },
+                        "AutoEssenceStartSanityInsufficientUseMedication": {
+                            "enabled": false
+                        },
+                        "AutoEssenceStartSanityInsufficientStop": {
+                            "enabled": true
+                        },
                         "AutoEssenceDismissWarningSanityLowContinue": {
                             "enabled": true
                         },
@@ -514,6 +520,12 @@
                         },
                         "AutoEssenceLowSpUseMedication": {
                             "enabled": false
+                        },
+                        "AutoEssenceStartSanityInsufficientUseMedication": {
+                            "enabled": false
+                        },
+                        "AutoEssenceStartSanityInsufficientStop": {
+                            "enabled": true
                         }
                     }
                 },
@@ -529,6 +541,12 @@
                         },
                         "AutoEssenceDismissWarningSanityLowUseSpMedicationPrepare": {
                             "enabled": true
+                        },
+                        "AutoEssenceStartSanityInsufficientUseMedication": {
+                            "enabled": true
+                        },
+                        "AutoEssenceStartSanityInsufficientStop": {
+                            "enabled": false
                         },
                         "AutoEssenceLowSpUseMedication": {
                             "enabled": true
