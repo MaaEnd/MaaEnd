@@ -125,11 +125,12 @@ void ZiplineIoResetTracking(ZiplineIo* io)
 }
 
 // 俯仰无读数, 只能拉到天空方向的硬限位当已知位置; 走 pipeline 节点是因为 Swipe 会带一次左键
+// CloudWeb 的 PostMessage 控制器不走 PostRelativeMove, 复用 SendViewDeltaSync 经侧键 2 相对移动通道重置
 bool ZiplineIoResetPitchToMaximum(ZiplineIo* io)
 {
     const int units = static_cast<int>(
         std::lround(-kZiplinePitchResetRangeScale * PitchRangeUnits(*io->nav->input_backend, io->nav->process->sensitivity)));
-    if (UsesTouchBackend(*io->nav->input_backend)) {
+    if (UsesTouchBackend(*io->nav->input_backend) || io->nav->input_backend->kind == BackendKind::CloudWeb) {
         if (units == 0) {
             return false;
         }
