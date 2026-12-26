@@ -264,6 +264,33 @@
             }
         }
     },
+    "__AutoEssenceRecoScaling1Selected": {
+        "desc": "识别单倍领取选项右侧的黄色勾选标记",
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [
+                    835,
+                    270,
+                    155,
+                    90
+                ],
+                "method": 40,
+                "lower": [
+                    20,
+                    155,
+                    175
+                ],
+                "upper": [
+                    38,
+                    255,
+                    255
+                ],
+                "connected": true,
+                "count": 90
+            }
+        }
+    },
     "__AutoEssenceLowSpDialog": {
         "desc": "识别体力不足弹窗的图标（仅识别）",
         "recognition": {

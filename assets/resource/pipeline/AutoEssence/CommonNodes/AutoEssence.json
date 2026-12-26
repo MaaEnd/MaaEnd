@@ -1597,11 +1597,13 @@
         ]
     },
     "AutoEssenceLowSpFallbackConfirmObtain": {
-        "desc": "回退单倍后点击确认领取",
+        "desc": "确认已选中单倍后点击领取",
         "recognition": "And",
         "all_of": [
+            "__AutoEssenceRecoScaling1Selected",
             "AutoEssenceConfirmObtain"
         ],
+        "box_index": 1,
         "pre_delay": 0,
         "action": "Click",
         "post_wait_freezes": {
