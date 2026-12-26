@@ -32,10 +32,10 @@
         "desc": "识别应急理智加强剂",
         "recognition": "TemplateMatch",
         "roi": [
-            30,
-            80,
-            940,
-            560
+            330,
+            310,
+            640,
+            170
         ],
         "template": [
             "Valuables/EmergencySpBooster.png",
