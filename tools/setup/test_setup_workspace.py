@@ -657,6 +657,106 @@ class SetupWorkspaceHttpTest(unittest.TestCase):
             self.assertFalse(ok)
             self.assertEqual(dest.read_bytes(), b"already-downloaded")
 
+    def test_download_file_forces_full_download_when_cleanup_fails_after_416_206_or_encoded_break(
+        self,
+    ) -> None:
+        raw_payload = b"hello-compressed-world!" * 1200
+        gz_payload = gzip.compress(raw_payload)
+        resp_encoded_broken = (
+            f"HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\n"
+            f"Content-Length: {len(gz_payload) + 500}\r\nConnection: close\r\n\r\n".encode()
+            + gz_payload[:80]
+        )
+        resp_full = (
+            f"HTTP/1.1 200 OK\r\nContent-Length: {len(raw_payload)}\r\nConnection: close\r\n\r\n".encode()
+            + raw_payload
+        )
+        with (
+            mock.patch.object(setup_workspace, "cleanup_cache_file", return_value=None),
+            _RawTCPStubServer([resp_encoded_broken, resp_full]) as srv,
+            tempfile.TemporaryDirectory() as tmp,
+        ):
+            dest = Path(tmp) / "pkg.zip"
+            ok = setup_workspace.download_file(f"{srv.base_url}/pkg.zip", dest, resume=True)
+            self.assertTrue(ok)
+            self.assertEqual(dest.read_bytes(), raw_payload)
+            self.assertEqual(len(srv.received_requests), 2)
+            # 即使 cleanup_cache_file 无法删除残留文件，重试也必须发不带 Range 的完整请求
+            self.assertNotIn("range:", srv.received_requests[1].decode("latin-1").lower())
+
+        # 同理，416 长度不符且删除失败时也必须发不带 Range 的完整请求
+        fresh = b"0123456789"
+        resp_416 = (
+            f"HTTP/1.1 416 Range Not Satisfiable\r\n"
+            f"Content-Range: bytes */{len(fresh)}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+        ).encode()
+        resp_200 = (
+            f"HTTP/1.1 200 OK\r\nContent-Length: {len(fresh)}\r\nConnection: close\r\n\r\n".encode()
+            + fresh
+        )
+        with (
+            mock.patch.object(setup_workspace, "cleanup_cache_file", return_value=None),
+            _RawTCPStubServer([resp_416, resp_200]) as srv,
+            tempfile.TemporaryDirectory() as tmp,
+        ):
+            url = f"{srv.base_url}/pkg.zip"
+            dest = Path(tmp) / "pkg.zip"
+            dest.write_bytes(b"X" * 20)
+            Path(f"{dest}.url").write_text(url, encoding="utf-8")
+            ok = setup_workspace.download_file(url, dest, resume=True)
+            self.assertTrue(ok)
+            self.assertEqual(dest.read_bytes(), fresh)
+            self.assertNotIn("range:", srv.received_requests[1].decode("latin-1").lower())
+
+    def test_dep_3rdparty_returns_false_even_if_cleanup_unlink_raises_oserror(self) -> None:
+        truncated = (
+            b"HTTP/1.1 200 OK\r\nContent-Length: 500\r\nConnection: close\r\n\r\n"
+            + b"Z" * 100
+        )
+        orig_session_cls = dep_3rdparty._AnonymousSession
+
+        def _no_env_session() -> requests.Session:
+            s = orig_session_cls()
+            s.trust_env = False
+            return s
+
+        with (
+            mock.patch.object(dep_3rdparty, "_AnonymousSession", side_effect=_no_env_session),
+            mock.patch.object(Path, "unlink", side_effect=PermissionError("locked")),
+            _RawTCPStubServer([truncated] * dep_3rdparty.HTTP_RETRY_ATTEMPTS) as srv,
+            tempfile.TemporaryDirectory() as tmp,
+        ):
+            dest = Path(tmp) / "webview2.nupkg"
+            ok = dep_3rdparty._download_to_file(f"{srv.base_url}/webview2.nupkg", dest)
+            self.assertFalse(ok)
+
+    def test_install_cpp_algo_downloads_ci_artifact_to_exclusive_temp_path(self) -> None:
+        download_paths: list[Path] = []
+
+        def _fake_download(_url: str, _headers: dict[str, str], dest: Path) -> bool:
+            download_paths.append(dest)
+            return False
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            mock.patch.object(setup_workspace, "_github_auth_headers", return_value={"Authorization": "Bearer t"}),
+            mock.patch.object(
+                setup_workspace,
+                "_find_ci_artifact",
+                return_value=("https://api.github.com/artifact/1", "abc1234", "sha256:deadbeef"),
+            ),
+            mock.patch.object(setup_workspace, "_download_ci_artifact", side_effect=_fake_download),
+            mock.patch.object(setup_workspace, "get_latest_release_url", return_value=(None, None, None)),
+        ):
+            install_root = Path(tmp) / "install"
+            setup_workspace.install_cpp_algo(install_root, skip_if_exist=False)
+            setup_workspace.install_cpp_algo(install_root, skip_if_exist=False)
+
+        self.assertEqual(len(download_paths), 2)
+        self.assertNotEqual(download_paths[0], download_paths[1])
+        self.assertNotEqual(download_paths[0].parent, setup_workspace.CACHE_DIR)
+        self.assertNotEqual(download_paths[1].parent, setup_workspace.CACHE_DIR)
+
     def test_download_file_rejects_content_encoded_206_and_restarts_cleanly(self) -> None:
         raw_payload = b"0123456789"
         gz_chunk = gzip.compress(b"56789")

@@ -767,16 +767,18 @@ def download_file(
         session = _get_http_session()
         attempts = max(1, HTTP_RETRY_ATTEMPTS)
         restarted_after_416 = False
+        force_full_download = False
         attempt = 1
 
         while attempt <= attempts:
             has_content_encoding = False
             dest_opened = False
             existing_size = 0
-            if resume and dest_path.exists():
+            if resume and not force_full_download and dest_path.exists():
                 existing_size = dest_path.stat().st_size
                 if existing_size > 0:
                     print(Console.info(t("inf_resume_detected", size=to_file_size(existing_size))))
+            force_full_download = False
 
             # 禁用透明压缩，保证 Content-Length / Range 与落盘字节数严格一致
             base_headers: dict[str, str] = {
@@ -838,6 +840,7 @@ def download_file(
                         # 缓存长度与远端总大小不符（或无 Content-Range），清理后从头重下
                         print()
                         cleanup_cache_file(dest_path)
+                        force_full_download = True
                         if not restarted_after_416:
                             restarted_after_416 = True
                             continue
@@ -864,6 +867,7 @@ def download_file(
                             # 无法保证续传两端使用同一种字节表示，清理缓存并从头重下
                             print()
                             cleanup_cache_file(dest_path)
+                            force_full_download = True
                             if attempt < attempts:
                                 attempt += 1
                                 continue
@@ -948,6 +952,7 @@ def download_file(
                         print()
                         if size_received > size_total or not resume:
                             cleanup_cache_file(dest_path)
+                            force_full_download = True
                         if attempt < attempts:
                             time.sleep(HTTP_RETRY_BACKOFF * attempt)
                             attempt += 1
@@ -972,6 +977,7 @@ def download_file(
                 print()
                 if dest_opened and (not resume or has_content_encoding):
                     cleanup_cache_file(dest_path)
+                    force_full_download = True
                 if attempt < attempts:
                     time.sleep(HTTP_RETRY_BACKOFF * attempt)
                     attempt += 1
@@ -1993,17 +1999,18 @@ def install_cpp_algo(
             print(Console.ok(t("inf_cpp_algo_latest_version", version=local_version)))
             return True, local_version, False
 
-        cache_dir = ensure_cache_dir()
-        ci_download_path = cache_dir / f"{cpp_algo_artifact_name()}.zip"
-        ci_downloaded = (
-            _download_ci_artifact(ci_url, auth_headers, ci_download_path)
-            if auth_headers is not None
-            else False
-        )
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp_path = Path(tmp_dir)
+            # 每轮安装独占独立临时 ZIP，避免同一工作区并行安装互相覆盖或删除尚未解包的 CI 制品
+            ci_download_path = tmp_path / f"{cpp_algo_artifact_name()}.zip"
+            ci_downloaded = (
+                _download_ci_artifact(ci_url, auth_headers, ci_download_path)
+                if auth_headers is not None
+                else False
+            )
 
-        if ci_downloaded:
-            with tempfile.TemporaryDirectory() as tmp_dir:
-                extract_root = Path(tmp_dir) / "extracted"
+            if ci_downloaded:
+                extract_root = tmp_path / "extracted"
                 extract_root.mkdir(parents=True, exist_ok=True)
                 try:
                     shutil.unpack_archive(str(ci_download_path), extract_root)
@@ -2013,7 +2020,6 @@ def install_cpp_algo(
                     else:
                         copy_cpp_algo_binary(cpp_algo_src, real_install_root)
                         print(Console.ok(t("inf_cpp_algo_install_complete")))
-                        cleanup_cache_file(ci_download_path)
                         version_to_write = ci_version or local_version
                         _update_versions(install_root, {
                             "cpp_algo": version_to_write,
@@ -2023,13 +2029,11 @@ def install_cpp_algo(
                 except PermissionError:
                     # User declined the retry prompt — release fallback would
                     # hit the same file-in-use problem, so bail out directly.
-                    cleanup_cache_file(ci_download_path)
                     return False, local_version, False
                 except Exception as e:
                     print(Console.warn(t("wrn_ci_artifact_extract_failed", error=e)))
-            cleanup_cache_file(ci_download_path)
-        elif auth_headers is not None:
-            print(Console.warn(t("wrn_ci_artifact_download_failed")))
+            elif auth_headers is not None:
+                print(Console.warn(t("wrn_ci_artifact_download_failed")))
 
         # Fall through to release download on any failure
         if auth_headers is not None:
@@ -2226,35 +2230,32 @@ def install_cloud_shell(
         print(Console.ok(t("inf_cloud_shell_digest_match", sha=ci_digest[:16])))
         return True, local_version, False
 
-    ci_download_path = ensure_cache_dir() / f"{cloud_shell_artifact_name()}.zip"
-    if auth_headers is None or not _download_ci_artifact(
-        ci_url, auth_headers, ci_download_path,
-    ):
-        print(Console.warn(t("wrn_cloud_shell_download_failed")))
-        cleanup_cache_file(ci_download_path)
-        return True, local_version, False
-
     with tempfile.TemporaryDirectory() as tmp_dir:
-        extract_root = Path(tmp_dir) / "extracted"
+        tmp_path = Path(tmp_dir)
+        # 每轮安装独占独立临时 ZIP，避免同一工作区并行安装互相覆盖尚未解包的 CI 制品
+        ci_download_path = tmp_path / f"{cloud_shell_artifact_name()}.zip"
+        if auth_headers is None or not _download_ci_artifact(
+            ci_url, auth_headers, ci_download_path,
+        ):
+            print(Console.warn(t("wrn_cloud_shell_download_failed")))
+            return True, local_version, False
+
+        extract_root = tmp_path / "extracted"
         extract_root.mkdir(parents=True, exist_ok=True)
         try:
             shutil.unpack_archive(str(ci_download_path), extract_root)
             shell_src = find_cloud_shell_binary(extract_root)
             if not shell_src:
                 print(Console.warn(t("wrn_cloud_shell_no_binary")))
-                cleanup_cache_file(ci_download_path)
                 return True, local_version, False
             copy_cloud_shell(shell_src, real_install_root)
         except PermissionError:
             # 用户选择不重试，本轮就当没装；外壳是可选项，不中断 setup。
-            cleanup_cache_file(ci_download_path)
             return True, local_version, False
         except Exception as e:
             print(Console.warn(t("wrn_ci_artifact_extract_failed", error=e)))
-            cleanup_cache_file(ci_download_path)
             return True, local_version, False
 
-    cleanup_cache_file(ci_download_path)
     version_to_write = ci_version or local_version
     print(Console.ok(t("inf_cloud_shell_install_complete")))
     _update_versions(install_root, {

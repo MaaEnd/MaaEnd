@@ -20,6 +20,7 @@
 """
 
 import argparse
+import contextlib
 import platform
 import shutil
 import sys
@@ -213,7 +214,8 @@ def _download_to_file(url: str, dest_path: Path) -> bool:
                     # 把进度行收尾到下一行，避免与后续日志同行混排。
                     print()
                     if size_total > 0 and not has_content_encoding and size_received != size_total:
-                        dest_path.unlink(missing_ok=True)
+                        with contextlib.suppress(OSError):
+                            dest_path.unlink(missing_ok=True)
                         if attempt < attempts:
                             time.sleep(HTTP_RETRY_BACKOFF * attempt)
                             continue
@@ -232,7 +234,8 @@ def _download_to_file(url: str, dest_path: Path) -> bool:
                 # 异常情况下进度行可能未换行，先补一个换行再打错误，避免错误信息黏在尾部。
                 print()
                 if dest_opened:
-                    dest_path.unlink(missing_ok=True)
+                    with contextlib.suppress(OSError):
+                        dest_path.unlink(missing_ok=True)
                 if attempt < attempts:
                     time.sleep(HTTP_RETRY_BACKOFF * attempt)
                     continue
@@ -246,7 +249,8 @@ def _download_to_file(url: str, dest_path: Path) -> bool:
             except (requests.exceptions.RequestException, OSError) as exc:
                 print()
                 if dest_opened:
-                    dest_path.unlink(missing_ok=True)
+                    with contextlib.suppress(OSError):
+                        dest_path.unlink(missing_ok=True)
                 print(Console.err(t("err_download_failed", url=url, error=str(exc))))
                 return False
     return False
