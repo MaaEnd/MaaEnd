@@ -208,7 +208,7 @@ def _weapon_entry(
             skills[suffix].append(names.get(suffix) or skill_id)
     return {
         "internal_id": weapon_id,
-        "icon_id": icon_id or None,
+        "icon_id": icon_id or weapon_id,
         "rarity": rarity,
         "weapon_type": weapon_type,
         "names": table_cfg.ref_texts(name_ref),

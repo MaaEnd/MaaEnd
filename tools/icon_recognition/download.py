@@ -441,7 +441,8 @@ def _normalized_weapon(
         "storageKind": "ValuableDepot",
         "categoryType": "Weapon",
         "iconId": validate_identifier(
-            raw_source.get("icon_id", item_id), field=f"{item_id}.icon_id"
+            item_id if raw_source.get("icon_id") is None else raw_source.get("icon_id"),
+            field=f"{item_id}.icon_id",
         ),
         "rarity": _require_rarity(raw_source, item_id),
         "fluidType": None,

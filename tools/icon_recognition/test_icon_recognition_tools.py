@@ -1242,6 +1242,19 @@ class IconRecognitionToolsTest(unittest.TestCase):
             ["Item B", "Item A", "Item C"],
         )
 
+    def test_prepare_weapon_map_falls_back_to_item_id_when_icon_id_is_null(self) -> None:
+        weapons = prepare_weapon_map(
+            {
+                "wpn_test_null_icon": {
+                    "internal_id": "wpn_test_null_icon",
+                    "icon_id": None,
+                    "rarity": 6,
+                    "names": {"CN": "测试武器"},
+                }
+            }
+        )
+        self.assertEqual(weapons["wpn_test_null_icon"]["iconId"], "wpn_test_null_icon")
+
 
 if __name__ == "__main__":
     unittest.main()
