@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/i18n"
 )
@@ -16,6 +17,7 @@ const planRecommendHTMLPath = "EssencePlan.html"
 func wrapPlanRecommendHTML(fragment string) string {
 	title := html.EscapeString(i18n.T("essencefilter.focus.plan.html_title"))
 	notice := html.EscapeString(i18n.T("essencefilter.focus.plan.html_notice"))
+	generatedAtLabel := html.EscapeString(i18n.T("essencefilter.focus.plan.html_generated_at"))
 	var b strings.Builder
 	b.Grow(len(fragment) + 256)
 	b.WriteString("<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"><title>")
@@ -23,6 +25,10 @@ func wrapPlanRecommendHTML(fragment string) string {
 	b.WriteString(`</title><style>body{font-family:system-ui,sans-serif}</style></head><body>
 <p style="color:#666;font-size:12px;margin:0 0 8px 0;">`)
 	b.WriteString(notice)
+	b.WriteString("<br/>\n")
+	b.WriteString(generatedAtLabel)
+	b.WriteByte(' ')
+	b.WriteString(time.Now().Format(time.DateTime))
 	b.WriteString(`</p><hr style="border:none;border-top:1px solid #333;margin:8px 0"/>`)
 	b.WriteString(fragment)
 	b.WriteString("\n</body></html>\n")
