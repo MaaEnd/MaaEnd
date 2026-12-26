@@ -24,6 +24,7 @@ import contextlib
 import platform
 import shutil
 import sys
+import tempfile
 import time
 import zipfile
 from pathlib import Path
@@ -325,23 +326,21 @@ def download_webview2(skip_if_exist: bool = True) -> bool:
             return False
     WEBVIEW2_INSTALL_DIR.mkdir(parents=True, exist_ok=True)
 
-    nupkg_path = THIRDPARTY_DIR / f"webview2-{WEBVIEW2_SDK_VERSION}.nupkg"
     url = WEBVIEW2_NUGET_URL_TEMPLATE.format(version=WEBVIEW2_SDK_VERSION)
 
     print(Console.info(t("inf_webview2_downloading", version=WEBVIEW2_SDK_VERSION)))
-    if not _download_to_file(url, nupkg_path):
-        return False
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp_dir:
+        nupkg_path = Path(tmp_dir) / f"webview2-{WEBVIEW2_SDK_VERSION}.nupkg"
+        if not _download_to_file(url, nupkg_path):
+            return False
 
-    print(Console.info(t("inf_webview2_extracting", dest=WEBVIEW2_INSTALL_DIR)))
-    try:
-        with zipfile.ZipFile(nupkg_path) as archive:
-            archive.extractall(WEBVIEW2_INSTALL_DIR)
-    except (zipfile.BadZipFile, OSError) as exc:
-        print(Console.err(t("err_webview2_extract_failed", error=exc)))
-        nupkg_path.unlink(missing_ok=True)
-        return False
-
-    nupkg_path.unlink(missing_ok=True)
+        print(Console.info(t("inf_webview2_extracting", dest=WEBVIEW2_INSTALL_DIR)))
+        try:
+            with zipfile.ZipFile(nupkg_path) as archive:
+                archive.extractall(WEBVIEW2_INSTALL_DIR)
+        except (zipfile.BadZipFile, OSError) as exc:
+            print(Console.err(t("err_webview2_extract_failed", error=exc)))
+            return False
 
     if not WEBVIEW2_HEADER_SENTINEL.exists():
         print(Console.err(t("err_webview2_invalid", path=WEBVIEW2_HEADER_SENTINEL)))

@@ -781,6 +781,153 @@ class SetupWorkspaceHttpTest(unittest.TestCase):
             self.assertEqual(len(srv.received_requests), 2)
             self.assertNotIn("range:", srv.received_requests[1].decode("latin-1").lower())
 
+    def test_download_file_aborts_before_writing_body_when_url_meta_write_fails(self) -> None:
+        payload = b"resource-B-bytes"
+        resp = (
+            f"HTTP/1.1 200 OK\r\nContent-Length: {len(payload)}\r\nConnection: close\r\n\r\n".encode()
+            + payload
+        )
+        orig_write_text = Path.write_text
+
+        def _fail_url_meta_write(self_path: Path, data: str, *args: object, **kwargs: object) -> int:
+            if self_path.name.endswith(".url"):
+                raise PermissionError("url meta is read-only")
+            return orig_write_text(self_path, data, *args, **kwargs)  # type: ignore[arg-type]
+
+        with _RawTCPStubServer([resp]) as srv, tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "pkg.zip"
+            dest.write_bytes(b"resource-A-bytes")
+            url_meta = Path(f"{dest}.url")
+            url_meta.write_text("https://example.invalid/resource-A.zip", encoding="utf-8")
+
+            with (
+                mock.patch.object(setup_workspace, "cleanup_cache_file", return_value=None),
+                mock.patch.object(Path, "write_text", _fail_url_meta_write),
+            ):
+                ok = setup_workspace.download_file(f"{srv.base_url}/resource-B.zip", dest, resume=True)
+
+            self.assertFalse(ok)
+            self.assertEqual(dest.read_bytes(), b"")
+            self.assertEqual(url_meta.read_text(encoding="utf-8"), "https://example.invalid/resource-A.zip")
+
+    def test_install_cpp_algo_and_cloud_shell_ignore_temp_cleanup_errors(self) -> None:
+        real_tmpdir = tempfile.TemporaryDirectory
+        seen_ignore_flags: list[bool] = []
+
+        def _spy_tmpdir(*args: object, **kwargs: object) -> tempfile.TemporaryDirectory[str]:
+            seen_ignore_flags.append(bool(kwargs.get("ignore_cleanup_errors", False)))
+            return real_tmpdir(*args, **kwargs)  # type: ignore[arg-type]
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            mock.patch.object(setup_workspace.tempfile, "TemporaryDirectory", side_effect=_spy_tmpdir),
+            mock.patch.object(setup_workspace, "_github_auth_headers", return_value={"Authorization": "Bearer t"}),
+            mock.patch.object(
+                setup_workspace,
+                "_find_ci_artifact",
+                return_value=("https://api.github.com/artifact/1", "abc1234", "sha256:deadbeef"),
+            ),
+            mock.patch.object(setup_workspace, "_download_ci_artifact", return_value=False),
+            mock.patch.object(setup_workspace, "get_latest_release_url", return_value=(None, None, None)) as mock_release,
+            mock.patch.object(setup_workspace, "OS_KEYWORD", "win"),
+        ):
+            install_root = Path(tmp) / "install"
+            ok_cpp, _, _ = setup_workspace.install_cpp_algo(install_root, skip_if_exist=False)
+            ok_shell, _, _ = setup_workspace.install_cloud_shell(install_root, skip_if_exist=False)
+
+        self.assertFalse(ok_cpp)
+        self.assertTrue(ok_shell)
+        mock_release.assert_called_once()
+        self.assertEqual(seen_ignore_flags, [True, True])
+
+    def test_download_release_archive_claims_exclusive_copy_and_serializes_calls(self) -> None:
+        payload = b"release-archive-bytes"
+        active = 0
+        max_active = 0
+        state_lock = threading.Lock()
+        first_entered = threading.Event()
+        errors: list[Exception] = []
+        claimed_paths: list[Path] = []
+
+        def _fake_download(_url: str, dest: Path, resume: bool = False) -> bool:
+            nonlocal active, max_active
+            with state_lock:
+                active += 1
+                max_active = max(max_active, active)
+            first_entered.set()
+            try:
+                threading.Event().wait(0.08)
+                dest.write_bytes(payload)
+                Path(str(dest) + ".url").write_text("https://example.invalid/rel.zip", encoding="utf-8")
+                return True
+            finally:
+                with state_lock:
+                    active -= 1
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            mock.patch.object(setup_workspace, "CACHE_DIR", Path(tmp) / "cache"),
+            mock.patch.object(setup_workspace, "download_file", side_effect=_fake_download),
+        ):
+            dest1 = Path(tmp) / "run1"
+            dest2 = Path(tmp) / "run2"
+            dest1.mkdir()
+            dest2.mkdir()
+
+            def _worker(dest_dir: Path) -> None:
+                try:
+                    path = setup_workspace._download_release_archive(
+                        "https://example.invalid/rel.zip", "pkg.zip", dest_dir
+                    )
+                    if path is None:
+                        errors.append(RuntimeError("expected claimed path"))
+                        return
+                    with state_lock:
+                        claimed_paths.append(path)
+                except Exception as exc:
+                    errors.append(exc)
+
+            t1 = threading.Thread(target=_worker, args=(dest1,))
+            t2 = threading.Thread(target=_worker, args=(dest2,))
+            t1.start()
+            first_entered.wait(timeout=2)
+            t2.start()
+            t1.join(timeout=5)
+            t2.join(timeout=5)
+
+            self.assertEqual(errors, [])
+            self.assertEqual(max_active, 1)
+            self.assertEqual(len(claimed_paths), 2)
+            self.assertNotEqual(claimed_paths[0], claimed_paths[1])
+            for p in claimed_paths:
+                self.assertEqual(p.read_bytes(), payload)
+            self.assertFalse((Path(tmp) / "cache" / "pkg.zip").exists())
+            self.assertFalse((Path(tmp) / "cache" / "pkg.zip.url").exists())
+
+    def test_dep_3rdparty_download_webview2_uses_exclusive_temp_dir(self) -> None:
+        seen_paths: list[Path] = []
+
+        def _fake_download(_url: str, dest: Path) -> bool:
+            seen_paths.append(dest)
+            return False
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            mock.patch.object(dep_3rdparty.platform, "system", return_value="Windows"),
+            mock.patch.object(dep_3rdparty, "THIRDPARTY_DIR", Path(tmp) / "3rdparty"),
+            mock.patch.object(dep_3rdparty, "WEBVIEW2_INSTALL_DIR", Path(tmp) / "3rdparty" / "webview2"),
+            mock.patch.object(dep_3rdparty, "WEBVIEW2_HEADER_SENTINEL", Path(tmp) / "3rdparty" / "webview2" / "WebView2.h"),
+            mock.patch.object(dep_3rdparty, "WEBVIEW2_VERSION_SENTINEL", Path(tmp) / "3rdparty" / "webview2" / ".ver"),
+            mock.patch.object(dep_3rdparty, "_download_to_file", side_effect=_fake_download),
+        ):
+            self.assertFalse(dep_3rdparty.download_webview2(skip_if_exist=False))
+            self.assertFalse(dep_3rdparty.download_webview2(skip_if_exist=False))
+
+        self.assertEqual(len(seen_paths), 2)
+        self.assertNotEqual(seen_paths[0], seen_paths[1])
+        self.assertNotEqual(seen_paths[0].parent, Path(tmp) / "3rdparty")
+        self.assertNotEqual(seen_paths[1].parent, Path(tmp) / "3rdparty")
+
 
 if __name__ == "__main__":
     unittest.main()

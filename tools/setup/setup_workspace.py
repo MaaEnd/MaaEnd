@@ -671,6 +671,62 @@ def ensure_cache_dir() -> Path:
     return CACHE_DIR
 
 
+@contextlib.contextmanager
+def _cache_file_lock(lock_path: Path):
+    """Acquire an inter-process exclusive lock for a shared cache archive."""
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(lock_path, "a+b") as lock_file:
+        if os.name == "nt":
+            import msvcrt
+
+            lock_file.seek(0, os.SEEK_END)
+            if lock_file.tell() == 0:
+                lock_file.write(b"\x00")
+                lock_file.flush()
+            while True:
+                lock_file.seek(0)
+                try:
+                    msvcrt.locking(lock_file.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError:
+                    time.sleep(0.1)
+            try:
+                yield
+            finally:
+                with contextlib.suppress(OSError):
+                    lock_file.seek(0)
+                    msvcrt.locking(lock_file.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                with contextlib.suppress(OSError):
+                    fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+
+
+def _download_release_archive(url: str, filename: str, dest_dir: Path) -> Path | None:
+    """Download a release archive via the shared resumable cache, then claim it exclusively."""
+    cache_dir = ensure_cache_dir()
+    download_path = cache_dir / filename
+    lock_path = Path(str(download_path) + ".lock")
+    claimed_path = dest_dir / filename
+    with _cache_file_lock(lock_path):
+        if not download_file(url, download_path, resume=True):
+            return None
+        try:
+            shutil.move(str(download_path), str(claimed_path))
+        except OSError as exc:
+            print(Console.err(t("err_download_failed", error_type=type(exc).__name__, error=exc)))
+            return None
+        url_meta = Path(str(download_path) + ".url")
+        with contextlib.suppress(OSError):
+            url_meta.unlink(missing_ok=True)
+    return claimed_path
+
+
 def cleanup_cache_file(path: Path) -> None:
     try:
         if path.exists():
@@ -918,9 +974,9 @@ def download_file(
                                 url_meta.write_text("", encoding="utf-8")
                         else:
                             # 成功打开目标文件后再记录来源 URL，避免打开失败时把旧缓存误标为新 URL，
-                            # 同时保留中途断流时的来源元数据以防止不同 URL 误续传。
-                            with contextlib.suppress(OSError):
-                                url_meta.write_text(url, encoding="utf-8")
+                            # 同时保留中途断流时的来源元数据以防止不同 URL 误续传；
+                            # 若元数据写入失败则中止写入，避免新内容保留旧来源记录而在后续续传时拼接不同资源。
+                            url_meta.write_text(url, encoding="utf-8")
                         for chunk in res.iter_content(chunk_size=8192):
                             if not chunk:
                                 continue
@@ -1040,13 +1096,11 @@ def install_maafw(
         print(Console.ok(t("inf_maafw_latest_version", version=local_version)))
         return True, local_version, False
 
-    cache_dir = ensure_cache_dir()
-    download_path = cache_dir / filename
-    if not download_file(url, download_path, resume=True):
-        return False, local_version, False
-
-    with tempfile.TemporaryDirectory() as tmp_dir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp_dir:
         tmp_path = Path(tmp_dir)
+        download_path = _download_release_archive(url, filename, tmp_path)
+        if not download_path:
+            return False, local_version, False
 
         maafw_dest_is_link = is_directory_link(maafw_dest)
 
@@ -1108,7 +1162,6 @@ def install_maafw(
                     return False, local_version, False
 
             print(Console.ok(t("inf_maafw_install_complete")))
-            cleanup_cache_file(download_path)
             version_to_write = remote_version or local_version
             if version_to_write:
                 _update_component_version(install_root, "maafw", version_to_write)
@@ -1150,13 +1203,11 @@ def install_mxu(
         print(Console.ok(t("inf_mxu_latest_version", version=local_version)))
         return True, local_version, False
 
-    cache_dir = ensure_cache_dir()
-    download_path = cache_dir / filename
-    if not download_file(url, download_path, resume=True):
-        return False, local_version, False
-
-    with tempfile.TemporaryDirectory() as tmp_dir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp_dir:
         tmp_path = Path(tmp_dir)
+        download_path = _download_release_archive(url, filename, tmp_path)
+        if not download_path:
+            return False, local_version, False
 
         if mxu_path.exists() or mxu_path.is_symlink():
             def _delete_mxu():
@@ -1202,7 +1253,6 @@ def install_mxu(
                 print(Console.err(t("err_mxu_not_found", name=MXU_DIST_NAME)))
                 return False, local_version, False
             print(Console.ok(t("inf_mxu_install_complete")))
-            cleanup_cache_file(download_path)
             version_to_write = remote_version or local_version
             if version_to_write:
                 _update_component_version(install_root, "mxu", version_to_write)
@@ -1999,7 +2049,7 @@ def install_cpp_algo(
             print(Console.ok(t("inf_cpp_algo_latest_version", version=local_version)))
             return True, local_version, False
 
-        with tempfile.TemporaryDirectory() as tmp_dir:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp_dir:
             tmp_path = Path(tmp_dir)
             # 每轮安装独占独立临时 ZIP，避免同一工作区并行安装互相覆盖或删除尚未解包的 CI 制品
             ci_download_path = tmp_path / f"{cpp_algo_artifact_name()}.zip"
@@ -2059,13 +2109,11 @@ def install_cpp_algo(
         print(Console.ok(t("inf_cpp_algo_latest_version", version=local_version)))
         return True, local_version, False
 
-    cache_dir = ensure_cache_dir()
-    download_path = cache_dir / filename
-    if not download_file(url, download_path, resume=True):
-        return False, local_version, False
-
-    with tempfile.TemporaryDirectory() as tmp_dir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp_dir:
         tmp_path = Path(tmp_dir)
+        download_path = _download_release_archive(url, filename, tmp_path)
+        if not download_path:
+            return False, local_version, False
 
         print(Console.info(t("inf_extract_install_cpp_algo")))
         try:
@@ -2134,7 +2182,6 @@ def install_cpp_algo(
                 copy_cpp_algo_binary(cpp_algo_src, real_install_root)
 
             print(Console.ok(t("inf_cpp_algo_install_complete")))
-            cleanup_cache_file(download_path)
             version_to_write = remote_version or local_version
             # 走 Release 回退安装成功：清除 CI artifact digest 记录，避免旧 digest
             # 在新一轮 CI 恢复后误判"一致"而跳过下载。
@@ -2230,7 +2277,7 @@ def install_cloud_shell(
         print(Console.ok(t("inf_cloud_shell_digest_match", sha=ci_digest[:16])))
         return True, local_version, False
 
-    with tempfile.TemporaryDirectory() as tmp_dir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp_dir:
         tmp_path = Path(tmp_dir)
         # 每轮安装独占独立临时 ZIP，避免同一工作区并行安装互相覆盖尚未解包的 CI 制品
         ci_download_path = tmp_path / f"{cloud_shell_artifact_name()}.zip"
