@@ -1,6 +1,5 @@
 import argparse
 import contextlib
-import http.client
 import json
 import os
 import platform
@@ -10,11 +9,13 @@ import sys
 import tempfile
 import time
 import traceback
-import urllib.error
-import urllib.request
 from functools import cache
 from pathlib import Path
-from urllib.parse import quote, urlencode, urlparse
+from typing import Any
+from urllib.parse import quote, urlencode, urljoin
+
+import requests
+from requests.auth import AuthBase
 
 from . import dep_3rdparty
 from .cli_support import Console, init_localization
@@ -163,8 +164,168 @@ ARCH_VARIANT_HINTS: dict[str, tuple[str, ...]] = {
     "aarch64": ("aarch64", "arm64"),
 }
 TIMEOUT: int = 30
+HTTP_RETRY_ATTEMPTS: int = 3
+HTTP_RETRY_BACKOFF: float = 0.5
 CACHE_DIR: Path = PROJECT_BASE / ".cache"
 VERSION_FILE_NAME: str = "version.json"
+
+_HTTP_SESSION: requests.Session | None = None
+_RETRYABLE_REQUEST_ERRORS = (
+    requests.exceptions.ConnectionError,
+    requests.exceptions.Timeout,
+    requests.exceptions.ChunkedEncodingError,
+)
+
+
+class _HeaderTokenAuth(AuthBase):
+    """Attach an explicit Authorization header via auth so .netrc cannot override it."""
+
+    def __init__(self, header_value: str) -> None:
+        self._header_value = header_value
+
+    def __call__(self, r: requests.PreparedRequest) -> requests.PreparedRequest:
+        r.headers["Authorization"] = self._header_value
+        return r
+
+
+class _SetupHttpSession(requests.Session):
+    """Keep-alive Session preserving env proxies while avoiding .netrc auth overrides."""
+
+    def rebuild_auth(
+        self,
+        prepared_request: requests.PreparedRequest,
+        response: requests.Response,
+    ) -> None:
+        headers = prepared_request.headers
+        url = prepared_request.url
+        if (
+            "Authorization" in headers
+            and response.request.url
+            and url
+            and self.should_strip_auth(response.request.url, url)
+        ):
+            del headers["Authorization"]
+
+
+def _split_explicit_auth(
+    headers: dict[str, str] | None,
+) -> tuple[dict[str, str] | None, AuthBase | None]:
+    """Move an explicit Authorization header into AuthBase so requests skips .netrc."""
+    if not headers:
+        return headers, None
+    auth_value: str | None = None
+    cleaned: dict[str, str] = {}
+    for key, value in headers.items():
+        if key.lower() == "authorization":
+            auth_value = value
+        else:
+            cleaned[key] = value
+    if auth_value is None:
+        return headers, None
+    return cleaned, _HeaderTokenAuth(auth_value)
+
+
+def _get_http_session() -> requests.Session:
+    """Return a shared keep-alive requests.Session (respects env/system proxy)."""
+    global _HTTP_SESSION
+    if _HTTP_SESSION is None:
+        _HTTP_SESSION = _SetupHttpSession()
+    return _HTTP_SESSION
+
+
+def _parse_content_length(value: str | None) -> int:
+    """Safely parse a Content-Length header into a non-negative int."""
+    if not value:
+        return 0
+    try:
+        parsed = int(value.strip())
+    except (ValueError, TypeError):
+        return 0
+    return parsed if parsed > 0 else 0
+
+
+def _parse_content_range_total(content_range: str) -> int | None:
+    """Parse total size from a Content-Range header (e.g. 'bytes 0-9/10' or 'bytes */10')."""
+    if "/" not in content_range:
+        return None
+    total_str = content_range.rsplit("/", 1)[-1].strip()
+    if not total_str or total_str == "*":
+        return None
+    try:
+        total = int(total_str)
+    except (ValueError, TypeError):
+        return None
+    return total if total >= 0 else None
+
+
+def _parse_content_range_bounds(content_range: str) -> tuple[int, int, int | None] | None:
+    """Parse 'bytes <start>-<end>/<total|*>' into (start, end, total), or None if invalid."""
+    text = content_range.strip()
+    if not text.lower().startswith("bytes "):
+        return None
+    spec = text[6:].strip()
+    if "/" not in spec:
+        return None
+    range_part, total_part = spec.split("/", 1)
+    range_part = range_part.strip()
+    total_part = total_part.strip()
+    if "-" not in range_part:
+        return None
+    start_str, end_str = range_part.split("-", 1)
+    try:
+        start = int(start_str.strip())
+        end = int(end_str.strip())
+    except ValueError:
+        return None
+    if start < 0 or end < start:
+        return None
+    total: int | None
+    if total_part == "*":
+        total = None
+    else:
+        try:
+            total = int(total_part)
+        except ValueError:
+            return None
+        if total <= end:
+            return None
+    return start, end, total
+
+
+def _http_status_code(exc: requests.HTTPError) -> int:
+    return exc.response.status_code if exc.response is not None else 0
+
+
+def _request_with_retry(
+    method: str,
+    url: str,
+    *,
+    headers: dict[str, str] | None = None,
+    timeout: int = TIMEOUT,
+    stream: bool = False,
+    allow_redirects: bool = True,
+    max_attempts: int = HTTP_RETRY_ATTEMPTS,
+) -> requests.Response:
+    """Send an HTTP request via the shared keep-alive session with bounded retry on transient errors."""
+    session = _get_http_session()
+    req_headers, req_auth = _split_explicit_auth(headers)
+    attempts = max(1, max_attempts)
+    for attempt in range(1, attempts + 1):
+        try:
+            return session.request(
+                method,
+                url,
+                headers=req_headers,
+                auth=req_auth,
+                timeout=timeout,
+                stream=stream,
+                allow_redirects=allow_redirects,
+            )
+        except _RETRYABLE_REQUEST_ERRORS:
+            if attempt >= attempts:
+                raise
+            time.sleep(HTTP_RETRY_BACKOFF * attempt)
+    raise AssertionError("unreachable")
 
 
 @cache
@@ -308,18 +469,17 @@ def get_latest_release_url(
     try:
         print(Console.info(t("inf_get_latest_release", repo=repo)))
 
-        req = urllib.request.Request(api_url)
+        headers = {
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+        }
         if token:
-            req.add_header("Authorization", f"Bearer {token}")
-        req.add_header("Accept", "application/vnd.github+json")
-        req.add_header("User-Agent", "MaaEnd-setup")
-        req.add_header("X-GitHub-Api-Version", "2022-11-28")
+            headers["Authorization"] = f"Bearer {token}"
 
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as res:
-            tags = json.loads(res.read().decode())
-            assert isinstance(tags, list)
-            if not tags:
-                raise ValueError("No releases found (GitHub API)")
+        tags = _github_api_get(api_url, headers)
+        assert isinstance(tags, list)
+        if not tags:
+            raise ValueError("No releases found (GitHub API)")
 
         for tag in tags:
             assert isinstance(tag, dict)
@@ -605,115 +765,225 @@ def download_file(
 
         url_meta = Path(str(dest_path) + ".url")
 
-        if (
-            resume
-            and dest_path.exists()
-            and dest_path.stat().st_size > 0
-            and url_meta.exists()
-        ):
-            try:
-                cached_url = url_meta.read_text(encoding="utf-8").strip()
-            except OSError:
-                cached_url = ""
-            if cached_url and cached_url != url:
-                print(Console.warn(t("wrn_cache_url_mismatch")))
+        if resume and dest_path.exists() and dest_path.stat().st_size > 0:
+            cached_url = ""
+            if url_meta.exists():
+                with contextlib.suppress(OSError):
+                    cached_url = url_meta.read_text(encoding="utf-8").strip()
+            if cached_url != url:
+                if cached_url:
+                    print(Console.warn(t("wrn_cache_url_mismatch")))
                 cleanup_cache_file(dest_path)
                 if dest_path.exists():
                     resume = False
 
-        existing_size = 0
-        if resume and dest_path.exists():
-            existing_size = dest_path.stat().st_size
-            if existing_size > 0:
-                print(Console.info(t("inf_resume_detected", size=to_file_size(existing_size))))
+        session = _get_http_session()
+        attempts = max(1, HTTP_RETRY_ATTEMPTS)
+        restarted_after_416 = False
+        attempt = 1
 
-        req = urllib.request.Request(url)
-        req.add_header("User-Agent", "MaaEnd-setup")
-        if extra_headers:
-            for k, v in extra_headers.items():
-                req.add_header(k, v)
-        if existing_size > 0:
-            req.add_header("Range", f"bytes={existing_size}-")
-
-        print(Console.info(t("inf_connecting")), end="", flush=True)
-        try:
-            res = urllib.request.urlopen(req, timeout=TIMEOUT)
-        except urllib.error.HTTPError as he:
-            if he.code == 416 and existing_size > 0:
-                # 416 means cached file is already complete — no need to re-download
-                print()
-                print(Console.ok(t("inf_cache_file_complete", path=dest_path)))
-                return True
-            raise
-
-        with res:
-            status_code = res.getcode()
-            if status_code == 206:
-                content_range = res.headers.get("Content-Range", "")
-                size_total = 0
-                if "/" in content_range:
-                    total_str = content_range.rsplit("/", 1)[-1].strip()
-                    if total_str != "*":
-                        try:
-                            size_total = int(total_str)
-                        except (ValueError, TypeError):
-                            size_total = 0
-                file_mode = "ab"
-                size_received = existing_size
-                print(Console.info(
-                    t("inf_resuming_download",
-                      downloaded=to_file_size(existing_size),
-                      total=to_file_size(size_total))
-                ))
-            else:
-                size_total = int(res.headers.get("Content-Length", 0) or 0)
-                file_mode = "wb"
-                size_received = 0
+        while attempt <= attempts:
+            existing_size = 0
+            if resume and dest_path.exists():
+                existing_size = dest_path.stat().st_size
                 if existing_size > 0:
-                    print(Console.warn(t("wrn_resume_not_supported")))
+                    print(Console.info(t("inf_resume_detected", size=to_file_size(existing_size))))
 
-            session_received = 0
-            cached_progress_str = ""
-            start_ts = time.time()
+            # 禁用透明压缩，保证 Content-Length / Range 与落盘字节数严格一致
+            base_headers: dict[str, str] = {
+                "User-Agent": "MaaEnd-setup",
+                "Accept-Encoding": "identity",
+            }
+            if existing_size > 0:
+                base_headers["Range"] = f"bytes={existing_size}-"
 
-            with open(dest_path, file_mode) as out_file:
-                while True:
-                    chunk = res.read(8192)
-                    if not chunk:
-                        break
-                    out_file.write(chunk)
-                    size_received += len(chunk)
-                    session_received += len(chunk)
+            request_url = url
+            initial_headers = dict(base_headers)
+            if extra_headers:
+                initial_headers.update(extra_headers)
 
-                    elapsed = max(1e-6, time.time() - start_ts)
-                    speed = session_received / elapsed
-                    eta = None
-                    if size_total > 0 and speed > 0:
-                        eta = (size_total - size_received) / speed
-
-                    progress_str = (
-                        f"{to_file_size(size_received)}/{to_file_size(size_total)} "
-                        f"({to_percentage(size_received, size_total)}) | "
-                        f"{to_speed(speed)} | ETA {seconds_to_hms(eta)}"
+            print(Console.info(t("inf_connecting")), end="", flush=True)
+            try:
+                if extra_headers:
+                    init_req_headers, init_req_auth = _split_explicit_auth(initial_headers)
+                    res = session.get(
+                        request_url,
+                        headers=init_req_headers,
+                        auth=init_req_auth,
+                        timeout=TIMEOUT,
+                        stream=True,
+                        allow_redirects=False,
+                    )
+                    if 300 <= res.status_code < 400 and res.headers.get("Location"):
+                        redirect_url = urljoin(request_url, res.headers["Location"])
+                        res.close()
+                        res = session.get(
+                            redirect_url,
+                            headers=base_headers,
+                            timeout=TIMEOUT,
+                            stream=True,
+                            allow_redirects=True,
+                        )
+                else:
+                    res = session.get(
+                        request_url,
+                        headers=initial_headers,
+                        timeout=TIMEOUT,
+                        stream=True,
+                        allow_redirects=True,
                     )
 
-                    if progress_str != cached_progress_str:
-                        print(
-                            f"\r{Console.info(t('inf_downloading', progress=progress_str))}",
-                            end="",
-                            flush=True,
+                with res:
+                    status_code = res.status_code
+                    if status_code == 416 and existing_size > 0:
+                        total = _parse_content_range_total(res.headers.get("Content-Range", ""))
+                        if total is not None and existing_size == total:
+                            print()
+                            print(Console.ok(t("inf_cache_file_complete", path=dest_path)))
+                            with contextlib.suppress(OSError):
+                                url_meta.write_text(url, encoding="utf-8")
+                            return True
+                        # 缓存长度与远端总大小不符（或无 Content-Range），清理后从头重下
+                        print()
+                        cleanup_cache_file(dest_path)
+                        if not restarted_after_416:
+                            restarted_after_416 = True
+                            continue
+                        attempt += 1
+                        continue
+
+                    res.raise_for_status()
+                    if status_code not in (200, 206):
+                        raise requests.HTTPError(
+                            f"Unexpected HTTP status {status_code} {res.reason}",
+                            response=res,
                         )
-                        cached_progress_str = progress_str
+
+                    if status_code == 206:
+                        content_range = res.headers.get("Content-Range", "")
+                        bounds = _parse_content_range_bounds(content_range)
+                        if existing_size == 0 or bounds is None or bounds[0] != existing_size:
+                            # 206 响应缺少合法 Content-Range 或起点与本地已有字节不一致，清理缓存并从头重下
+                            print()
+                            cleanup_cache_file(dest_path)
+                            if attempt < attempts:
+                                attempt += 1
+                                continue
+                            print(
+                                Console.err(
+                                    t(
+                                        "err_download_failed",
+                                        error_type="InvalidContentRange",
+                                        error=f"expected range start {existing_size}, got {content_range!r}",
+                                    )
+                                )
+                            )
+                            return False
+                        range_start, range_end, range_total = bounds
+                        size_total = (
+                            range_total
+                            if range_total is not None
+                            else existing_size + (range_end - range_start + 1)
+                        )
+                        file_mode = "ab"
+                        size_received = existing_size
+                        print(
+                            Console.info(
+                                t(
+                                    "inf_resuming_download",
+                                    downloaded=to_file_size(existing_size),
+                                    total=to_file_size(size_total),
+                                )
+                            )
+                        )
+                    else:
+                        size_total = _parse_content_length(res.headers.get("Content-Length"))
+                        file_mode = "wb"
+                        size_received = 0
+                        if existing_size > 0:
+                            print(Console.warn(t("wrn_resume_not_supported")))
+
+                    has_content_encoding = bool(res.headers.get("Content-Encoding"))
+                    session_received = 0
+                    cached_progress_str = ""
+                    start_ts = time.time()
+
+                    with open(dest_path, file_mode) as out_file:
+                        # 成功打开目标文件后再记录来源 URL，避免打开失败时把旧缓存误标为新 URL，
+                        # 同时保留中途断流时的来源元数据以防止不同 URL 误续传。
+                        with contextlib.suppress(OSError):
+                            url_meta.write_text(url, encoding="utf-8")
+                        for chunk in res.iter_content(chunk_size=8192):
+                            if not chunk:
+                                continue
+                            out_file.write(chunk)
+                            size_received += len(chunk)
+                            session_received += len(chunk)
+
+                            elapsed = max(1e-6, time.time() - start_ts)
+                            speed = session_received / elapsed
+                            eta = None
+                            if size_total > 0 and speed > 0:
+                                eta = (size_total - size_received) / speed
+
+                            progress_str = (
+                                f"{to_file_size(size_received)}/{to_file_size(size_total)} "
+                                f"({to_percentage(size_received, size_total)}) | "
+                                f"{to_speed(speed)} | ETA {seconds_to_hms(eta)}"
+                            )
+
+                            if progress_str != cached_progress_str:
+                                print(
+                                    f"\r{Console.info(t('inf_downloading', progress=progress_str))}",
+                                    end="",
+                                    flush=True,
+                                )
+                                cached_progress_str = progress_str
+
+                    if size_total > 0 and not has_content_encoding and size_received != size_total:
+                        print()
+                        if size_received > size_total or not resume:
+                            cleanup_cache_file(dest_path)
+                        if attempt < attempts:
+                            time.sleep(HTTP_RETRY_BACKOFF * attempt)
+                            attempt += 1
+                            continue
+                        print(
+                            Console.err(
+                                t(
+                                    "err_download_failed",
+                                    error_type="IncompleteDownload",
+                                    error=f"received {size_received} of {size_total} bytes",
+                                )
+                            )
+                        )
+                        return False
+
+                print()
+                print(Console.ok(t("inf_download_complete", path=dest_path)))
+                with contextlib.suppress(OSError):
+                    url_meta.write_text(url, encoding="utf-8")
+                return True
+            except _RETRYABLE_REQUEST_ERRORS as e:
+                print()
+                if not resume:
+                    cleanup_cache_file(dest_path)
+                if attempt < attempts:
+                    time.sleep(HTTP_RETRY_BACKOFF * attempt)
+                    attempt += 1
+                    continue
+                print(Console.err(t("err_network_error", reason=e)))
+                return False
+    except requests.HTTPError as e:
         print()
-        print(Console.ok(t("inf_download_complete", path=dest_path)))
-        with contextlib.suppress(OSError):
-            url_meta.write_text(url, encoding="utf-8")
-        return True
-    except urllib.error.HTTPError as e:
-        print(Console.err(t("err_network_error_with_code", reason=e.reason, code=e.code)))
-    except urllib.error.URLError as e:
-        print(Console.err(t("err_network_error", reason=e.reason)))
+        code = _http_status_code(e)
+        reason = e.response.reason if e.response is not None else str(e)
+        print(Console.err(t("err_network_error_with_code", reason=reason, code=code)))
+    except requests.RequestException as e:
+        print()
+        print(Console.err(t("err_network_error", reason=e)))
     except Exception as e:
+        print()
         print(Console.err(t("err_download_failed", error_type=type(e).__name__, error=e)))
     return False
 
@@ -1056,14 +1326,20 @@ def _is_git_sha(version: str | None) -> bool:
     return 7 <= len(v) <= 40 and all(c in "0123456789abcdef" for c in v)
 
 
-def _github_api_get(url: str, auth_headers: dict[str, str]) -> dict:
+def _github_api_get(url: str, auth_headers: dict[str, str]) -> Any:
     """Make an authenticated GET request to the GitHub API and return parsed JSON."""
-    req = urllib.request.Request(url)
-    req.add_header("User-Agent", "MaaEnd-setup")
-    for k, v in auth_headers.items():
-        req.add_header(k, v)
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as res:
-        return json.loads(res.read())
+    headers = {"User-Agent": "MaaEnd-setup", **auth_headers}
+    attempts = max(1, HTTP_RETRY_ATTEMPTS)
+    for attempt in range(1, attempts + 1):
+        try:
+            with _request_with_retry("GET", url, headers=headers, max_attempts=1) as res:
+                res.raise_for_status()
+                return res.json()
+        except (*_RETRYABLE_REQUEST_ERRORS, json.JSONDecodeError):
+            if attempt >= attempts:
+                raise
+            time.sleep(HTTP_RETRY_BACKOFF * attempt)
+    raise AssertionError("unreachable")
 
 
 def parse_artifact_digest(value: object) -> str | None:
@@ -1152,14 +1428,15 @@ def _find_ci_artifact_in_runs(
         )
         try:
             artifacts_data = _github_api_get(artifacts_url, auth_headers)
-        except urllib.error.HTTPError as e:
-            if e.code in (403, 429):
-                print(Console.warn(t("wrn_ci_artifact_rate_limited", code=e.code)))
+        except requests.HTTPError as e:
+            code = _http_status_code(e)
+            if code in (403, 429):
+                print(Console.warn(t("wrn_ci_artifact_rate_limited", code=code)))
                 break
             print(Console.warn(t("wrn_ci_artifact_list_artifacts_failed", error=e)))
             continue
-        except urllib.error.URLError as e:
-            print(Console.warn(t("wrn_ci_artifact_network_error", error=e.reason)))
+        except requests.RequestException as e:
+            print(Console.warn(t("wrn_ci_artifact_network_error", error=e)))
             continue
         except Exception as e:
             print(Console.warn(t("wrn_ci_artifact_list_artifacts_failed", error=e)))
@@ -1187,14 +1464,15 @@ def _fetch_workflow_runs(
     """Fetch ``workflow_runs`` from *runs_url*, or None if the request failed."""
     try:
         data = _github_api_get(runs_url, auth_headers)
-    except urllib.error.HTTPError as e:
-        if e.code in (403, 429):
-            print(Console.warn(t("wrn_ci_artifact_rate_limited", code=e.code)))
+    except requests.HTTPError as e:
+        code = _http_status_code(e)
+        if code in (403, 429):
+            print(Console.warn(t("wrn_ci_artifact_rate_limited", code=code)))
         else:
             print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
         return None
-    except urllib.error.URLError as e:
-        print(Console.warn(t("wrn_ci_artifact_network_error", error=e.reason)))
+    except requests.RequestException as e:
+        print(Console.warn(t("wrn_ci_artifact_network_error", error=e)))
         return None
     except Exception as e:
         print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
@@ -1210,7 +1488,10 @@ def _install_yml_runs_url(**query: str) -> str:
     )
 
 
-def _remote_branch_tip(branch: str) -> str | None:
+def _remote_branch_tip(
+    branch: str,
+    auth_headers: dict[str, str] | None = None,
+) -> str | None:
     """Return the commit a remote currently points *branch* at, or None.
 
     Listing runs by branch can return a stale page (observed alternating
@@ -1231,7 +1512,7 @@ def _remote_branch_tip(branch: str) -> str | None:
     try:
         data = _github_api_get(
             f"https://api.github.com/repos/{MAAEND_REPO}/git/ref/heads/{branch}",
-            {},
+            auth_headers or {},
         )
     except Exception:
         data = None
@@ -1365,17 +1646,18 @@ def _find_ci_artifact(
         )
         try:
             run_data = _github_api_get(run_url, auth_headers)
-        except urllib.error.HTTPError as e:
-            if e.code in (403, 429):
-                print(Console.warn(t("wrn_ci_artifact_rate_limited", code=e.code)))
-            elif e.code == 404:
+        except requests.HTTPError as e:
+            code = _http_status_code(e)
+            if code in (403, 429):
+                print(Console.warn(t("wrn_ci_artifact_rate_limited", code=code)))
+            elif code == 404:
                 print(Console.warn(t("wrn_ci_artifact_run_not_successful",
                                      run_id=run_id, status="404", conclusion="not found")))
             else:
                 print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
             return None, None, None
-        except urllib.error.URLError as e:
-            print(Console.warn(t("wrn_ci_artifact_network_error", error=e.reason)))
+        except requests.RequestException as e:
+            print(Console.warn(t("wrn_ci_artifact_network_error", error=e)))
             return None, None, None
         except Exception as e:
             print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
@@ -1395,14 +1677,15 @@ def _find_ci_artifact(
         )
         try:
             artifacts_data = _github_api_get(artifacts_url, auth_headers)
-        except urllib.error.HTTPError as e:
-            if e.code in (403, 429):
-                print(Console.warn(t("wrn_ci_artifact_rate_limited", code=e.code)))
+        except requests.HTTPError as e:
+            code = _http_status_code(e)
+            if code in (403, 429):
+                print(Console.warn(t("wrn_ci_artifact_rate_limited", code=code)))
             else:
                 print(Console.warn(t("wrn_ci_artifact_list_artifacts_failed", error=e)))
             return None, None, None
-        except urllib.error.URLError as e:
-            print(Console.warn(t("wrn_ci_artifact_network_error", error=e.reason)))
+        except requests.RequestException as e:
+            print(Console.warn(t("wrn_ci_artifact_network_error", error=e)))
             return None, None, None
         except Exception as e:
             print(Console.warn(t("wrn_ci_artifact_list_artifacts_failed", error=e)))
@@ -1428,24 +1711,25 @@ def _find_ci_artifact(
         pr_url = f"https://api.github.com/repos/{MAAEND_REPO}/pulls/{pr_number}"
         try:
             pr_data = _github_api_get(pr_url, auth_headers)
-        except urllib.error.HTTPError as e:
-            if e.code == 404:
+        except requests.HTTPError as e:
+            code = _http_status_code(e)
+            if code == 404:
                 print(Console.warn(t("inf_ci_artifact_pr_not_found", pr=pr_number)))
-            elif e.code in (403, 429):
-                print(Console.warn(t("wrn_ci_artifact_rate_limited", code=e.code)))
+            elif code in (403, 429):
+                print(Console.warn(t("wrn_ci_artifact_rate_limited", code=code)))
             else:
                 print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
             return None, None, None
-        except urllib.error.URLError as e:
-            print(Console.warn(t("wrn_ci_artifact_network_error", error=e.reason)))
+        except requests.RequestException as e:
+            print(Console.warn(t("wrn_ci_artifact_network_error", error=e)))
             return None, None, None
         except Exception as e:
             print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
             return None, None, None
 
         pr_title = pr_data.get("title", "?")
-        pr_author = pr_data.get("user", {}).get("login", "?")
-        head_sha = pr_data.get("head", {}).get("sha", "")
+        pr_author = (pr_data.get("user") or {}).get("login", "?")
+        head_sha = (pr_data.get("head") or {}).get("sha", "")
         print(Console.info(t("inf_ci_artifact_pr_info",
                              pr=pr_number, title=pr_title, author=pr_author)))
 
@@ -1458,15 +1742,16 @@ def _find_ci_artifact(
             )
             try:
                 data = _github_api_get(runs_url, auth_headers)
-            except urllib.error.HTTPError as e:
-                if e.code in (403, 429):
-                    print(Console.warn(t("wrn_ci_artifact_rate_limited", code=e.code)))
+            except requests.HTTPError as e:
+                code = _http_status_code(e)
+                if code in (403, 429):
+                    print(Console.warn(t("wrn_ci_artifact_rate_limited", code=code)))
                     return None, None, None
                 else:
                     print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
                     return None, None, None
-            except urllib.error.URLError as e:
-                print(Console.warn(t("wrn_ci_artifact_network_error", error=e.reason)))
+            except requests.RequestException as e:
+                print(Console.warn(t("wrn_ci_artifact_network_error", error=e)))
                 return None, None, None
             except Exception as e:
                 print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
@@ -1483,7 +1768,7 @@ def _find_ci_artifact(
         # Covers force-pushed PRs, where CI ran against an older head SHA.
         # Not filtering on ``run["pull_requests"]``: it stays empty when the PR
         # head lives in a fork, and a push run may list an unrelated fork PR.
-        head_ref = pr_data.get("head", {}).get("ref", "")
+        head_ref = (pr_data.get("head") or {}).get("ref", "")
         if head_ref:
             ref_query = urlencode({
                 "branch": head_ref,
@@ -1513,7 +1798,7 @@ def _find_ci_artifact(
     # v2 is only push-triggered, and without the event filter forks that also
     # happen to have a branch named ``v2`` would leak their PR runs in here.
     if branch == MAIN_BRANCH:
-        tip = _remote_branch_tip(branch)
+        tip = _remote_branch_tip(branch, auth_headers)
         if tip:
             walked = _search_ci_artifact_by_commit(
                 auth_headers, branch, tip, artifact_name,
@@ -1572,7 +1857,7 @@ def _find_ci_artifact(
     print(Console.warn(t("wrn_ci_artifact_branch_fallback", branch=branch, name=artifact_name)))
     if artifact_name == cpp_algo_artifact_name():
         print(Console.info(t("inf_ci_artifact_branch_fallback_hint")))
-    main_tip = _remote_branch_tip(MAIN_BRANCH)
+    main_tip = _remote_branch_tip(MAIN_BRANCH, auth_headers)
     if main_tip:
         walked = _search_ci_artifact_by_commit(
             auth_headers, MAIN_BRANCH, main_tip, artifact_name,
@@ -1603,34 +1888,31 @@ def _download_ci_artifact(
 ) -> bool:
     """把 GitHub artifact 下载到 *dest_path*，返回是否下载成功。
 
-    GitHub 的 artifact 接口会 302 跳到 Azure Blob 存储，而 urllib 的默认处理器
-    在跨域重定向时会丢掉 Authorization 头（导致 401）。这里先用 http.client
-    （不自动跟随重定向）取到跳转地址，再从自带 SAS 签名、无需鉴权的存储地址下载。
+    GitHub 的 artifact 接口会 302 跳到 Azure Blob 存储。这里先关闭自动重定向、
+    经由共享 requests.Session（遵循系统/环境变量代理）取到带 SAS 签名的跳转地址，
+    再向存储地址无鉴权下载，避免把 Authorization 头带给第三方存储。
     """
     storage_url: str | None = None
     try:
-        parsed = urlparse(download_url)
-        conn = http.client.HTTPSConnection(parsed.hostname, timeout=TIMEOUT)
-        try:
-            path = parsed.path
-            if parsed.query:
-                path += "?" + parsed.query
-            request_headers = {"User-Agent": "MaaEnd-setup"}
-            request_headers.update(auth_headers)
-            conn.request("GET", path, headers=request_headers)
-            with conn.getresponse() as api_resp:
-                if 300 <= api_resp.status < 400:
-                    storage_url = api_resp.getheader("Location")
-                else:
-                    body = api_resp.read(512).decode("utf-8", errors="replace")
-                    print(Console.warn(
-                        t("wrn_ci_artifact_unexpected_status",
-                          status=api_resp.status,
-                          reason=api_resp.reason,
-                          body=body)
-                    ))
-        finally:
-            conn.close()
+        request_headers = {"User-Agent": "MaaEnd-setup", **auth_headers}
+        with _request_with_retry(
+            "GET",
+            download_url,
+            headers=request_headers,
+            allow_redirects=False,
+        ) as api_resp:
+            if 300 <= api_resp.status_code < 400:
+                location = api_resp.headers.get("Location")
+                if location:
+                    storage_url = urljoin(download_url, location)
+            else:
+                body = api_resp.text[:512]
+                print(Console.warn(
+                    t("wrn_ci_artifact_unexpected_status",
+                      status=api_resp.status_code,
+                      reason=api_resp.reason,
+                      body=body)
+                ))
     except Exception:
         # 具体原因由调用方按“下载失败”统一提示，这里不重复打印。
         return False
