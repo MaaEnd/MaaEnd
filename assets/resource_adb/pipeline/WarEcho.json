@@ -1,4 +1,31 @@
 {
+    "WarEchoCruelSelected": {
+        "pre_wait_freezes": {
+            "time": 200,
+            "target": [
+                44,
+                191,
+                322,
+                140
+            ]
+        }
+    },
+    "WarEchoHardCleared": {
+        "roi": [
+            240,
+            280,
+            150,
+            60
+        ]
+    },
+    "WarEchoHardUncleared": {
+        "target": [
+            44,
+            270,
+            322,
+            60
+        ]
+    },
     "WarEchoLevelSelected": {
         "roi": [
             28,
@@ -22,6 +49,33 @@
             172,
             37
         ]
+    },
+    "WarEchoNormalCleared": {
+        "roi": [
+            240,
+            200,
+            150,
+            60
+        ]
+    },
+    "WarEchoNormalUncleared": {
+        "target": [
+            44,
+            191,
+            322,
+            60
+        ]
+    },
+    "WarEchoSelectCruel": {
+        "pre_wait_freezes": {
+            "time": 300,
+            "target": [
+                120,
+                350,
+                130,
+                55
+            ]
+        }
     },
     "WarEchoTab1Selected": {
         "roi": [
