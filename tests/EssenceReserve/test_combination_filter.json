@@ -1,0 +1,103 @@
+{
+    "configs": {
+        "name": "(Win32-官服)基质去重整理：三词条组合筛选",
+        "resource": "官服",
+        "controller": "Win32",
+        "imageRoot": "EssenceReserve"
+    },
+    "cases": [
+        {
+            "name": "敏捷提升与攻击提升已选，筛选结果4",
+            "image": "基质备用整理_组合筛选_敏捷攻击强攻_能力值.png",
+            "hits": [
+                "__EssenceReserveFilterVisible",
+                "__EssenceReserveFilterSelectedTemplate",
+                "__EssenceReserveCheckFilterCountOCR",
+                "__EssenceReserveFilterSlot1HeadingOCR",
+                "__EssenceReserveFilterSlot2HeadingOCR",
+                "__EssenceReserveFilterSlot1Option4OCR",
+                "__EssenceReserveFilterSlot2Option2OCR",
+                "__EssenceReserveFilterScrollbar"
+            ]
+        },
+        {
+            "name": "攻击提升已选，滚动到属性与系列技能标题，筛选结果4",
+            "image": "基质备用整理_组合筛选_敏捷攻击强攻_属性.png",
+            "hits": [
+                "__EssenceReserveFilterVisible",
+                "__EssenceReserveFilterSelectedTemplate",
+                "__EssenceReserveCheckFilterCountOCR",
+                "__EssenceReserveFilterSlot2HeadingOCR",
+                "__EssenceReserveFilterSlot3HeadingOCR",
+                "__EssenceReserveFilterSlot2Option2OCR",
+                "__EssenceReserveFilterScrollbar"
+            ]
+        },
+        {
+            "name": "强攻已选，压制未选，筛选结果4",
+            "image": "基质备用整理_组合筛选_敏捷攻击强攻_系列技能.png",
+            "hits": [
+                "__EssenceReserveFilterVisible",
+                "__EssenceReserveFilterSelectedTemplate",
+                "__EssenceReserveCheckFilterCountOCR",
+                "__EssenceReserveFilterSlot3HeadingOCR",
+                "__EssenceReserveFilterSlot3Option6OCR",
+                "__EssenceReserveFilterSlot3Option7OCR",
+                "__EssenceReserveFilterSlot3Option3OCR",
+                "__EssenceReserveFilterScrollbar"
+            ]
+        },
+        {
+            "name": "压制已选，强攻未选，空组筛选结果0",
+            "image": "基质备用整理_组合筛选_敏捷攻击压制_空组.png",
+            "hits": [
+                "__EssenceReserveFilterVisible",
+                "__EssenceReserveFilterSelectedTemplate",
+                "__EssenceReserveCheckFilterCountOCR",
+                "__EssenceReserveFilterSlot3HeadingOCR",
+                "__EssenceReserveFilterSlot3Option6OCR",
+                "__EssenceReserveFilterSlot3Option7OCR",
+                "__EssenceReserveFilterSlot3Option3OCR",
+                "__EssenceReserveFilterScrollbar"
+            ]
+        },
+        {
+            "name": "中间列第五行的效益已选，筛选结果1",
+            "image": "基质备用整理_组合筛选_效益已选_系列技能.png",
+            "hits": [
+                "__EssenceReserveFilterVisible",
+                {
+                    "node": "__EssenceReserveFilterSelectedTemplate",
+                    "box": [
+                        741,
+                        452,
+                        14,
+                        14
+                    ]
+                },
+                "__EssenceReserveCheckFilterCountOCR",
+                "__EssenceReserveFilterSlot3HeadingOCR",
+                "__EssenceReserveFilterSlot3Option6OCR",
+                "__EssenceReserveFilterSlot3Option7OCR",
+                "__EssenceReserveFilterSlot3Option3OCR",
+                "__EssenceReserveFilterScrollbar"
+            ]
+        },
+        {
+            "image": "基质备用整理_列表_111锁定.png",
+            "hits": [
+                "__EssenceReserveFilterSlot3Option6OCR"
+            ]
+        },
+        {
+            "image": "基质备用整理_列表_123锁定装备.png",
+            "hits": []
+        },
+        {
+            "image": "基质备用整理_列表_武器页误判.png",
+            "hits": [
+                "__EssenceReserveFilterScrollbar"
+            ]
+        }
+    ]
+}

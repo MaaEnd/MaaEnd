@@ -1,0 +1,64 @@
+{
+    "task": [
+        {
+            "name": "EssenceReserve",
+            "label": "$task.EssenceReserve.label",
+            "entry": "EssenceReserveMain",
+            "description": "$task.EssenceReserve.description",
+            "group": [
+                "valuables_vault"
+            ],
+            "controller": [
+                "Win32-Front"
+            ],
+            "option": [
+                "EssenceReserveKeepCount",
+                "EssenceReserveStartGroup"
+            ]
+        }
+    ],
+    "option": {
+        "EssenceReserveKeepCount": {
+            "type": "input",
+            "label": "$option.EssenceReserveKeepCount.label",
+            "inputs": [
+                {
+                    "name": "KeepCount",
+                    "label": "$option.EssenceReserveKeepCount.input.label",
+                    "default": "1",
+                    "pipeline_type": "string",
+                    "verify": "^\\s*(0*[1-9][0-9]{0,8})?\\s*$",
+                    "pattern_msg": "$option.EssenceReserveKeepCount.input.error"
+                }
+            ],
+            "pipeline_override": {
+                "EssenceReserveInit": {
+                    "attach": {
+                        "keep_count": "{KeepCount}"
+                    }
+                }
+            }
+        },
+        "EssenceReserveStartGroup": {
+            "type": "input",
+            "label": "$option.EssenceReserveStartGroup.label",
+            "inputs": [
+                {
+                    "name": "StartGroup",
+                    "label": "$option.EssenceReserveStartGroup.input.label",
+                    "default": "",
+                    "pipeline_type": "string",
+                    "verify": "^\\s*(0*([1-9][0-9]?|[1-7][0-9]{2}|8[0-3][0-9]|840))?\\s*$",
+                    "pattern_msg": "$option.EssenceReserveStartGroup.input.error"
+                }
+            ],
+            "pipeline_override": {
+                "EssenceReserveInit": {
+                    "attach": {
+                        "start_group": "{StartGroup}"
+                    }
+                }
+            }
+        }
+    }
+}

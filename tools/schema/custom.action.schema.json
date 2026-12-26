@@ -64,6 +64,16 @@
                 "EssenceFilterSkillDecisionAction",
                 "EssenceFilterUnreadPurpleAction",
                 "EssenceGridResetAction",
+                "EssenceReserveInitAction",
+                "EssenceReserveNextCombinationAction",
+                "EssenceReserveFilterConfirmAction",
+                "EssenceReserveCountAction",
+                "EssenceReserveAdvanceAction",
+                "EssenceReserveDecisionAction",
+                "EssenceReserveConfirmAction",
+                "EssenceReserveThumbResultAction",
+                "EssenceReserveStageEndAction",
+                "EssenceReserveFailAction",
                 "EveryNthHitReset",
                 "ExitGameLauncherAction",
                 "FailureCollectorFinish",
@@ -121,6 +131,73 @@
         }
     },
     "allOf": [
+        {
+            "if": {
+                "required": [
+                    "custom_action"
+                ],
+                "properties": {
+                    "custom_action": {
+                        "const": "EssenceReserveFilterConfirmAction"
+                    }
+                }
+            },
+            "then": {
+                "required": [
+                    "custom_action_param"
+                ],
+                "properties": {
+                    "custom_action_param": {
+                        "type": "object",
+                        "required": [
+                            "slot"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "slot": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 3
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "required": [
+                    "custom_action"
+                ],
+                "properties": {
+                    "custom_action": {
+                        "const": "EssenceReserveConfirmAction"
+                    }
+                }
+            },
+            "then": {
+                "required": [
+                    "custom_action_param"
+                ],
+                "properties": {
+                    "custom_action_param": {
+                        "type": "object",
+                        "required": [
+                            "kind"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "kind": {
+                                "enum": [
+                                    "lock",
+                                    "discard"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
         {
             "if": {
                 "properties": {

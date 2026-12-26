@@ -1,0 +1,41 @@
+{
+    "configs": {
+        "name": "(Win32-官服)基质去重整理：空组切换与末组关闭筛选",
+        "resource": "官服",
+        "controller": "Win32",
+        "imageRoot": "EssenceReserve"
+    },
+    "cases": [
+        {
+            "image": "基质备用整理_完整组合空组_保存禁用.png",
+            "hits": [
+                "__EssenceReserveFilterVisible",
+                "__EssenceReserveCheckFilterCountOCR",
+                "__EssenceReserveEmptyFilterCountOCR",
+                "EssenceReserveNextEmptyCombination",
+                "EssenceReserveCloseEmptyFilter"
+            ]
+        },
+        {
+            "image": "基质备用整理_组合筛选_敏捷攻击压制_空组.png",
+            "hits": [
+                "__EssenceReserveFilterVisible",
+                "__EssenceReserveCheckFilterCountOCR",
+                "__EssenceReserveEmptyFilterCountOCR",
+                "EssenceReserveNextEmptyCombination",
+                "EssenceReserveCloseEmptyFilter"
+            ]
+        },
+        {
+            "image": "基质备用整理_组合筛选_敏捷攻击强攻_系列技能.png",
+            "hits": [
+                "__EssenceReserveFilterVisible",
+                "__EssenceReserveCheckFilterCountOCR"
+            ]
+        },
+        {
+            "image": "基质备用整理_单格库存_列检测回归.png",
+            "hits": []
+        }
+    ]
+}
