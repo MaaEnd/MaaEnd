@@ -44,7 +44,7 @@
             "UseConsumablePrecheckStartSlot2",
             "UseConsumablePrecheckStartSlot3",
             "UseConsumablePrecheckStartSlot4",
-            "ItemTransferBagBottomReached",
+            "UseConsumableBagBottomReached",
             "[JumpBack]ItemTransferScrollDownwardBag",
             "ItemTransferStop"
         ]
@@ -81,7 +81,7 @@
             }
         },
         "next": [
-            "[Anchor]ItemTransferCurrentBagTransfer"
+            "[Anchor]UseConsumableCurrentBagTransfer"
         ]
     },
     "UseConsumablePrecheckFoundSlot1": {
@@ -138,7 +138,7 @@
             }
         },
         "next": [
-            "[Anchor]ItemTransferCurrentBagTransfer"
+            "[Anchor]UseConsumableCurrentBagTransfer"
         ]
     },
     "UseConsumablePrecheckFoundSlot2": {
@@ -195,7 +195,7 @@
             }
         },
         "next": [
-            "[Anchor]ItemTransferCurrentBagTransfer"
+            "[Anchor]UseConsumableCurrentBagTransfer"
         ]
     },
     "UseConsumablePrecheckFoundSlot3": {
@@ -252,7 +252,7 @@
             }
         },
         "next": [
-            "[Anchor]ItemTransferCurrentBagTransfer"
+            "[Anchor]UseConsumableCurrentBagTransfer"
         ]
     },
     "UseConsumablePrecheckFoundSlot4": {
@@ -287,14 +287,14 @@
                 "UseConsumablePrecheckBagReady": {
                     "enabled": false
                 },
-                "ItemTransferBagTopReached": {
+                "UseConsumableBagTopReached": {
                     "next": [
-                        "ItemTransferBagScanFromTop"
+                        "UseConsumableBagScanFromTop"
                     ]
                 },
-                "ItemTransferBagBottomReached": {
+                "UseConsumableBagBottomReached": {
                     "next": [
-                        "[Anchor]ItemTransferCurrentBagNotFound"
+                        "[Anchor]UseConsumableCurrentBagNotFound"
                     ]
                 }
             }
@@ -342,12 +342,12 @@
                 "UseConsumablePrecheckBagReady": {
                     "enabled": true
                 },
-                "ItemTransferBagTopReached": {
+                "UseConsumableBagTopReached": {
                     "next": [
                         "UseConsumablePrecheckBagReady"
                     ]
                 },
-                "ItemTransferBagBottomReached": {
+                "UseConsumableBagBottomReached": {
                     "next": [
                         "UseConsumablePrecheckFinish"
                     ]
@@ -355,7 +355,7 @@
             }
         },
         "next": [
-            "ItemTransferResetBagScanBoundaries"
+            "UseConsumableResetBagScanBoundaries"
         ]
     }
 }

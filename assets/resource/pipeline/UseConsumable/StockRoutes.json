@@ -107,12 +107,12 @@
         "custom_action_param": {
             "allow_next": true,
             "patch": {
-                "ItemTransferRepoTopReached": {
+                "UseConsumableRepoTopReached": {
                     "next": [
                         "UseConsumableStockFindItemsPage"
                     ]
                 },
-                "ItemTransferRepoBottomReached": {
+                "UseConsumableRepoBottomReached": {
                     "next": [
                         "UseConsumableStockWulingVerifyBagStart"
                     ]
@@ -120,7 +120,7 @@
             }
         },
         "next": [
-            "ItemTransferResetRepoScanBoundaries"
+            "UseConsumableResetRepoScanBoundaries"
         ]
     },
     "UseConsumableStockFindItemsPage": {
@@ -131,7 +131,7 @@
             "UseConsumableStockFindItemSlot2",
             "UseConsumableStockFindItemSlot3",
             "UseConsumableStockFindItemSlot4",
-            "ItemTransferRepoBottomReached",
+            "UseConsumableRepoBottomReached",
             "[JumpBack]ItemTransferScrollDownwardRepo",
             "ItemTransferStop"
         ]
@@ -244,12 +244,12 @@
         "custom_action_param": {
             "allow_next": true,
             "patch": {
-                "ItemTransferRepoTopReached": {
+                "UseConsumableRepoTopReached": {
                     "next": [
                         "UseConsumableStockFindItemsPage"
                     ]
                 },
-                "ItemTransferRepoBottomReached": {
+                "UseConsumableRepoBottomReached": {
                     "next": [
                         "UseConsumableStockValleyIVVerifyBagStart"
                     ]
@@ -257,7 +257,7 @@
             }
         },
         "next": [
-            "ItemTransferResetRepoScanBoundaries"
+            "UseConsumableResetRepoScanBoundaries"
         ]
     },
     "UseConsumableStockValleyIVMarkMissingSlot1": {

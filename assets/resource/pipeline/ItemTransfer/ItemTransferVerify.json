@@ -1,0 +1,320 @@
+{
+    "ItemTransferVerifyForwardStored": {
+        "desc": "去程入库校验：确认背包中的去程物品是否已存入终点仓库",
+        "enabled": true,
+        "next": [
+            "ItemTransferForwardItemStillInBag",
+            "ItemTransferDestinationDispatch"
+        ]
+    },
+    "ItemTransferForwardItemStillInBag": {
+        "desc": "去程物品仍在背包：检查终点仓库是否已满",
+        "recognition": "And",
+        "all_of": [
+            "ItemTransferFindForwardItemInBag"
+        ],
+        "next": [
+            "ItemTransferCheckIfFull",
+            "ItemTransferForwardStoreUnverified"
+        ]
+    },
+    "ItemTransferCheckIfFull": {
+        "desc": "判断终点仓库是否已满（已充满/Full）",
+        "recognition": "OCR",
+        "roi": [
+            493,
+            112,
+            291,
+            20
+        ],
+        "expected": [
+            "已充满",
+            "已充滿",
+            "(?i)Full",
+            "FULL",
+            "已满",
+            "已滿"
+        ],
+        "next": [
+            "ItemTransferForwardTargetFull"
+        ]
+    },
+    "ItemTransferForwardTargetFull": {
+        "desc": "终点仓库已满：禁用去程闸门，把背包中的去程物品带回起点仓库",
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "PipelineOverride",
+        "custom_action_param": {
+            "patch": {
+                "ItemTransferForwardGate": {
+                    "enabled": false
+                }
+            }
+        },
+        "next": [
+            "ItemTransferTravelToOriginForForwardReturn"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "$task.ItemTransfer.forward_target_full"
+        }
+    },
+    "ItemTransferForwardStoreUnverified": {
+        "desc": "无法确认去程物品是否存入终点仓库：禁用去程闸门，把物品带回起点仓库",
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "PipelineOverride",
+        "custom_action_param": {
+            "patch": {
+                "ItemTransferForwardGate": {
+                    "enabled": false
+                }
+            }
+        },
+        "next": [
+            "ItemTransferTravelToOriginForForwardReturn"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "$task.ItemTransfer.forward_store_unverified"
+        }
+    },
+    "ItemTransferVerifyForwardReturned": {
+        "desc": "去程退回校验：确认去程物品是否已退回起点仓库",
+        "enabled": false,
+        "next": [
+            "ItemTransferForwardReturnedItemStillInBag",
+            "ItemTransferOriginDispatch"
+        ]
+    },
+    "ItemTransferForwardReturnedItemStillInBag": {
+        "desc": "去程退回后物品仍在背包：检查起点仓库是否已满",
+        "recognition": "And",
+        "all_of": [
+            "ItemTransferFindForwardItemInBag"
+        ],
+        "next": [
+            "ItemTransferCheckIfFullReturn",
+            "ItemTransferStoreUnverified"
+        ]
+    },
+    "ItemTransferCheckIfFullReturn": {
+        "desc": "去程退回时起点仓库已满：尝试一键存放背包物品，否则提示手动清理",
+        "recognition": "OCR",
+        "roi": [
+            493,
+            112,
+            291,
+            20
+        ],
+        "expected": [
+            "已充满",
+            "已充滿",
+            "(?i)Full",
+            "FULL",
+            "已满",
+            "已満"
+        ],
+        "next": [
+            "ItemTransferClickQuickStashReturnForward",
+            "ItemTransferBagReturnManualCleanup"
+        ]
+    },
+    "ItemTransferClickQuickStashReturnForward": {
+        "desc": "去程退回场景：点击一键存放按钮（可被任务选项禁用）",
+        "recognition": "TemplateMatch",
+        "roi": [
+            871,
+            472,
+            162,
+            125
+        ],
+        "template": [
+            "StashBackpack/QuickStash.png"
+        ],
+        "order_by": "Score",
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 400,
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferForwardQuickStashItemStillInBag",
+            "ItemTransferOriginDispatch"
+        ]
+    },
+    "ItemTransferForwardQuickStashItemStillInBag": {
+        "desc": "一键存放后去程物品仍在背包：停止并提示手动清理",
+        "recognition": "And",
+        "all_of": [
+            "ItemTransferFindForwardItemInBag"
+        ],
+        "next": [
+            "ItemTransferBagReturnManualCleanup"
+        ]
+    },
+    "ItemTransferReturnQuickStashItemStillInBag": {
+        "desc": "一键存放后返程物品仍在背包：停止并提示手动清理",
+        "recognition": "And",
+        "all_of": [
+            "ItemTransferFindReturnItemInBag"
+        ],
+        "next": [
+            "ItemTransferBagReturnManualCleanup"
+        ]
+    },
+    "ItemTransferClickQuickStashReturnReturn": {
+        "desc": "返程退回场景：点击一键存放按钮（可被任务选项禁用）",
+        "recognition": "TemplateMatch",
+        "roi": [
+            871,
+            472,
+            162,
+            125
+        ],
+        "template": [
+            "StashBackpack/QuickStash.png"
+        ],
+        "order_by": "Score",
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 400,
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferReturnQuickStashItemStillInBag",
+            "ItemTransferDestinationDispatch"
+        ]
+    },
+    "ItemTransferVerifyReturnStored": {
+        "desc": "返程入库校验：确认背包中的返程物品是否已存入起点仓库",
+        "enabled": false,
+        "next": [
+            "ItemTransferReturnItemStillInBag",
+            "ItemTransferOriginDispatch"
+        ]
+    },
+    "ItemTransferReturnItemStillInBag": {
+        "desc": "返程物品仍在背包：检查起点仓库是否已满",
+        "recognition": "And",
+        "all_of": [
+            "ItemTransferFindReturnItemInBag"
+        ],
+        "next": [
+            "ItemTransferCheckIfFullReturnTarget",
+            "ItemTransferReturnStoreUnverified"
+        ]
+    },
+    "ItemTransferCheckIfFullReturnTarget": {
+        "desc": "判断起点仓库是否已满（已充满/Full）",
+        "recognition": "OCR",
+        "roi": [
+            493,
+            112,
+            291,
+            20
+        ],
+        "expected": [
+            "已充满",
+            "已充滿",
+            "(?i)Full",
+            "FULL",
+            "已满",
+            "已滿"
+        ],
+        "next": [
+            "ItemTransferReturnTargetFull"
+        ]
+    },
+    "ItemTransferReturnTargetFull": {
+        "desc": "起点仓库已满：禁用返程闸门，把背包中的返程物品带回终点仓库",
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "PipelineOverride",
+        "custom_action_param": {
+            "patch": {
+                "ItemTransferReturnGate": {
+                    "enabled": false
+                }
+            }
+        },
+        "next": [
+            "ItemTransferTravelToDestinationForReturnReturn"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "$task.ItemTransfer.return_target_full"
+        }
+    },
+    "ItemTransferReturnStoreUnverified": {
+        "desc": "无法确认返程物品是否存入起点仓库：禁用返程闸门，把物品带回终点仓库",
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "PipelineOverride",
+        "custom_action_param": {
+            "patch": {
+                "ItemTransferReturnGate": {
+                    "enabled": false
+                }
+            }
+        },
+        "next": [
+            "ItemTransferTravelToDestinationForReturnReturn"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "$task.ItemTransfer.return_store_unverified"
+        }
+    },
+    "ItemTransferVerifyReturnReturned": {
+        "desc": "返程退回校验：确认返程物品是否已退回终点仓库",
+        "enabled": false,
+        "next": [
+            "ItemTransferReturnReturnedItemStillInBag",
+            "ItemTransferDestinationDispatch"
+        ]
+    },
+    "ItemTransferReturnReturnedItemStillInBag": {
+        "desc": "返程退回后物品仍在背包：检查终点仓库是否已满",
+        "recognition": "And",
+        "all_of": [
+            "ItemTransferFindReturnItemInBag"
+        ],
+        "next": [
+            "ItemTransferCheckIfFullReturnSource",
+            "ItemTransferStoreUnverified"
+        ]
+    },
+    "ItemTransferCheckIfFullReturnSource": {
+        "desc": "返程退回时终点仓库已满：尝试一键存放背包物品，否则提示手动清理",
+        "recognition": "OCR",
+        "roi": [
+            493,
+            112,
+            291,
+            20
+        ],
+        "expected": [
+            "已充满",
+            "已充滿",
+            "(?i)Full",
+            "FULL",
+            "已满",
+            "已満"
+        ],
+        "next": [
+            "ItemTransferClickQuickStashReturnReturn",
+            "ItemTransferBagReturnManualCleanup"
+        ]
+    },
+    "ItemTransferBagReturnManualCleanup": {
+        "desc": "两侧仓库均满且无法存放：停止任务并提示手动清理背包",
+        "action": "StopTask",
+        "focus": {
+            "Node.Action.Succeeded": "$task.ItemTransfer.bag_return_manual_cleanup"
+        }
+    },
+    "ItemTransferStoreUnverified": {
+        "desc": "背包扫描未找到目标或无法确认已存入：停止任务并提示",
+        "action": "StopTask",
+        "focus": {
+            "Node.Action.Succeeded": "$task.ItemTransfer.store_unverified"
+        }
+    }
+}

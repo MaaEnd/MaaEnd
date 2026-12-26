@@ -4,12 +4,12 @@
         "recognition": "DirectHit",
         "anchor": {
             "MouseMoveResetAnchor": "MouseMoveReset",
-            "ItemTransferCurrentBagFind": "UseConsumableFindItemSlot1",
-            "ItemTransferCurrentBagNotFound": "UseConsumableUseNotFoundSlot1",
-            "ItemTransferCurrentBagTransfer": "UseConsumableUseSelectItemSlot1"
+            "UseConsumableCurrentBagFind": "UseConsumableFindItemSlot1",
+            "UseConsumableCurrentBagNotFound": "UseConsumableUseNotFoundSlot1",
+            "UseConsumableCurrentBagTransfer": "UseConsumableUseSelectItemSlot1"
         },
         "next": [
-            "ItemTransferBagSearchCurrentPage"
+            "UseConsumableBagSearchCurrentPage"
         ]
     },
     "UseConsumableUseSkipSlot1": {
@@ -115,12 +115,12 @@
         "recognition": "DirectHit",
         "anchor": {
             "MouseMoveResetAnchor": "MouseMoveReset",
-            "ItemTransferCurrentBagFind": "UseConsumableFindItemSlot2",
-            "ItemTransferCurrentBagNotFound": "UseConsumableUseNotFoundSlot2",
-            "ItemTransferCurrentBagTransfer": "UseConsumableUseSelectItemSlot2"
+            "UseConsumableCurrentBagFind": "UseConsumableFindItemSlot2",
+            "UseConsumableCurrentBagNotFound": "UseConsumableUseNotFoundSlot2",
+            "UseConsumableCurrentBagTransfer": "UseConsumableUseSelectItemSlot2"
         },
         "next": [
-            "ItemTransferBagSearchCurrentPage"
+            "UseConsumableBagSearchCurrentPage"
         ]
     },
     "UseConsumableUseSkipSlot2": {
@@ -226,12 +226,12 @@
         "recognition": "DirectHit",
         "anchor": {
             "MouseMoveResetAnchor": "MouseMoveReset",
-            "ItemTransferCurrentBagFind": "UseConsumableFindItemSlot3",
-            "ItemTransferCurrentBagNotFound": "UseConsumableUseNotFoundSlot3",
-            "ItemTransferCurrentBagTransfer": "UseConsumableUseSelectItemSlot3"
+            "UseConsumableCurrentBagFind": "UseConsumableFindItemSlot3",
+            "UseConsumableCurrentBagNotFound": "UseConsumableUseNotFoundSlot3",
+            "UseConsumableCurrentBagTransfer": "UseConsumableUseSelectItemSlot3"
         },
         "next": [
-            "ItemTransferBagSearchCurrentPage"
+            "UseConsumableBagSearchCurrentPage"
         ]
     },
     "UseConsumableUseSkipSlot3": {
@@ -337,12 +337,12 @@
         "recognition": "DirectHit",
         "anchor": {
             "MouseMoveResetAnchor": "MouseMoveReset",
-            "ItemTransferCurrentBagFind": "UseConsumableFindItemSlot4",
-            "ItemTransferCurrentBagNotFound": "UseConsumableUseNotFoundSlot4",
-            "ItemTransferCurrentBagTransfer": "UseConsumableUseSelectItemSlot4"
+            "UseConsumableCurrentBagFind": "UseConsumableFindItemSlot4",
+            "UseConsumableCurrentBagNotFound": "UseConsumableUseNotFoundSlot4",
+            "UseConsumableCurrentBagTransfer": "UseConsumableUseSelectItemSlot4"
         },
         "next": [
-            "ItemTransferBagSearchCurrentPage"
+            "UseConsumableBagSearchCurrentPage"
         ]
     },
     "UseConsumableUseSkipSlot4": {

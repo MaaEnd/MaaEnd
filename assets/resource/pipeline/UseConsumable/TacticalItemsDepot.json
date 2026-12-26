@@ -28,12 +28,12 @@
                 "UseConsumableTacticalStockSearchPage": {
                     "enabled": true
                 },
-                "ItemTransferRepoTopReached": {
+                "UseConsumableRepoTopReached": {
                     "next": [
                         "UseConsumableTacticalStockSearchPage"
                     ]
                 },
-                "ItemTransferRepoBottomReached": {
+                "UseConsumableRepoBottomReached": {
                     "next": [
                         "UseConsumableTacticalEnsureValleyIVDepot"
                     ]
@@ -41,7 +41,7 @@
             }
         },
         "next": [
-            "ItemTransferResetRepoScanBoundaries"
+            "UseConsumableResetRepoScanBoundaries"
         ]
     },
     "UseConsumableTacticalStockSearchPage": {
@@ -54,7 +54,7 @@
         "next": [
             "[JumpBack][Anchor]MouseMoveResetAnchor",
             "UseConsumableTacticalFindDepotItem",
-            "ItemTransferRepoBottomReached",
+            "UseConsumableRepoBottomReached",
             "[JumpBack]ItemTransferScrollDownwardRepo",
             "ItemTransferStop"
         ]
@@ -87,12 +87,12 @@
     "UseConsumableTacticalDepotTransferBegin": {
         "desc": "按住仓库中的目标物品准备转入背包",
         "action": "KeyDown",
-        "auto_up": true,
         "key": 16,
         "post_delay": 50,
         "next": [
             "UseConsumableTacticalDepotTransferClick"
-        ]
+        ],
+        "auto_up": true
     },
     "UseConsumableTacticalDepotTransferClick": {
         "desc": "Shift 单击仓库中的目标物品",
@@ -143,12 +143,12 @@
         "custom_action_param": {
             "allow_next": true,
             "patch": {
-                "ItemTransferRepoTopReached": {
+                "UseConsumableRepoTopReached": {
                     "next": [
                         "UseConsumableTacticalStockSearchPage"
                     ]
                 },
-                "ItemTransferRepoBottomReached": {
+                "UseConsumableRepoBottomReached": {
                     "next": [
                         "UseConsumableTacticalStockNotFound"
                     ]
@@ -156,7 +156,7 @@
             }
         },
         "next": [
-            "ItemTransferResetRepoScanBoundaries"
+            "UseConsumableResetRepoScanBoundaries"
         ]
     },
     "UseConsumableTacticalStockNotFound": {
@@ -189,24 +189,24 @@
                 "UseConsumableTacticalStockSearchPage": {
                     "enabled": false
                 },
-                "ItemTransferBagTopReached": {
+                "UseConsumableBagTopReached": {
                     "next": [
-                        "ItemTransferBagScanFromTop"
+                        "UseConsumableBagScanFromTop"
                     ]
                 },
-                "ItemTransferBagBottomReached": {
+                "UseConsumableBagBottomReached": {
                     "next": [
-                        "[Anchor]ItemTransferCurrentBagNotFound"
+                        "[Anchor]UseConsumableCurrentBagNotFound"
                     ]
                 },
-                "ItemTransferRepoTopReached": {
+                "UseConsumableRepoTopReached": {
                     "next": [
-                        "ItemTransferRepoScanFromTop"
+                        "UseConsumableRepoScanFromTop"
                     ]
                 },
-                "ItemTransferRepoBottomReached": {
+                "UseConsumableRepoBottomReached": {
                     "next": [
-                        "[Anchor]ItemTransferCurrentRepoNotFound"
+                        "ItemTransferStop"
                     ]
                 },
                 "UseConsumableTacticalItemsEnabled": {

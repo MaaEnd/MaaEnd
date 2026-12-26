@@ -1,0 +1,155 @@
+{
+    "ItemTransferOriginDispatch": {
+        "desc": "位于起点仓库的轮次调度：清空仓库切换计数，按闸门依次尝试去程、返程",
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "ItemTransferSwitchRepoToOrigin",
+                        "ItemTransferSwitchRepoToDestination"
+                    ]
+                }
+            }
+        },
+        "next": [
+            "ItemTransferOriginDispatchSelect"
+        ]
+    },
+    "ItemTransferOriginDispatchSelect": {
+        "desc": "当前在起点仓库：选择起点侧的闸门去向（去程直接扫起点仓库，返程先去终点仓库）",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "ItemTransferForwardGateAtOrigin": {
+                            "enabled": true
+                        },
+                        "ItemTransferForwardGateAtDestination": {
+                            "enabled": false
+                        },
+                        "ItemTransferReturnGateAtOrigin": {
+                            "enabled": true
+                        },
+                        "ItemTransferReturnGateAtDestination": {
+                            "enabled": false
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferForwardGate",
+            "ItemTransferReturnGate",
+            "ItemTransferStop"
+        ]
+    },
+    "ItemTransferDestinationDispatch": {
+        "desc": "位于终点仓库的轮次调度：清空仓库切换计数，按闸门依次尝试返程、去程",
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "ItemTransferSwitchRepoToOrigin",
+                        "ItemTransferSwitchRepoToDestination"
+                    ]
+                }
+            }
+        },
+        "next": [
+            "ItemTransferDestinationDispatchSelect"
+        ]
+    },
+    "ItemTransferDestinationDispatchSelect": {
+        "desc": "当前在终点仓库：选择终点侧的闸门去向（返程直接扫终点仓库，去程先回起点仓库）",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "ItemTransferForwardGateAtOrigin": {
+                            "enabled": false
+                        },
+                        "ItemTransferForwardGateAtDestination": {
+                            "enabled": true
+                        },
+                        "ItemTransferReturnGateAtOrigin": {
+                            "enabled": false
+                        },
+                        "ItemTransferReturnGateAtDestination": {
+                            "enabled": true
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferReturnGate",
+            "ItemTransferForwardGate",
+            "ItemTransferStop"
+        ]
+    },
+    "ItemTransferForwardGate": {
+        "desc": "去程搬运闸门：限制去程次数，未找到/满仓/无法确认时会被禁用；命中后按当前位置进入对应去向",
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferForwardGateAtOrigin",
+            "ItemTransferForwardGateAtDestination"
+        ]
+    },
+    "ItemTransferReturnGate": {
+        "desc": "返程搬运闸门：受启用选项和返程次数限制，满仓/无法确认时会被禁用；命中后按当前位置进入对应去向",
+        "enabled": false,
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferReturnGateAtOrigin",
+            "ItemTransferReturnGateAtDestination"
+        ]
+    },
+    "ItemTransferForwardGateAtOrigin": {
+        "desc": "去程闸门命中（位于起点仓库）：直接扫描起点仓库把物品搬入背包",
+        "enabled": true,
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferRepoToBag"
+        ]
+    },
+    "ItemTransferForwardGateAtDestination": {
+        "desc": "去程闸门命中（位于终点仓库）：切回起点仓库继续下一次去程",
+        "enabled": false,
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferTravelToOriginForForward"
+        ]
+    },
+    "ItemTransferReturnGateAtOrigin": {
+        "desc": "返程闸门命中（位于起点仓库）：先去终点仓库取返程物品",
+        "enabled": true,
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferTravelToDestinationForReturn"
+        ]
+    },
+    "ItemTransferReturnGateAtDestination": {
+        "desc": "返程闸门命中（位于终点仓库）：直接扫描终点仓库把返程物品搬入背包",
+        "enabled": false,
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferReturnRepoToBag"
+        ]
+    }
+}

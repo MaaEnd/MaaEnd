@@ -1,0 +1,570 @@
+{
+    "ItemTransferRepoToBag": {
+        "desc": "去程：在起点仓库尝试升序排序与目标分类，然后开始扫描仓库",
+        "next": [
+            "ItemTransferClickSortAscendingForward",
+            "ItemTransferClickForwardItemCategory",
+            "ItemTransferResetMouseBeforeForwardRepoSearch"
+        ]
+    },
+    "ItemTransferClickSortAscendingForward": {
+        "desc": "去程：点击升序排序按钮（若界面显示）",
+        "recognition": "OCR",
+        "roi": [
+            281,
+            478,
+            186,
+            130
+        ],
+        "expected": [
+            "升序",
+            "(?i)ASC",
+            "昇順"
+        ],
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 400,
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferClickForwardItemCategory",
+            "ItemTransferResetMouseBeforeForwardRepoSearch"
+        ]
+    },
+    "ItemTransferClickForwardItemCategory": {
+        "desc": "去程：点击目标物品分类页签（模板由任务选项覆盖）",
+        "recognition": "TemplateMatch",
+        "roi": [
+            150,
+            132,
+            549,
+            74
+        ],
+        "template": "ItemTransfer/All.png",
+        "threshold": 0.8,
+        "order_by": "Score",
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 400,
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferResetMouseBeforeForwardRepoSearch"
+        ]
+    },
+    "ItemTransferResetMouseBeforeForwardRepoSearch": {
+        "desc": "去程：点击排序/分类后移开鼠标，避免悬停提示遮挡列表",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "MouseMoveReset"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferForwardRepoSearchCurrentPage"
+        ]
+    },
+    "ItemTransferForwardRepoSearchCurrentPage": {
+        "desc": "去程：识别当前仓库页的目标物品；未命中则重置边界并从顶部逐页扫描",
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferFindForwardItemInRepo",
+            "ItemTransferForwardResetRepoScanBoundaries"
+        ]
+    },
+    "ItemTransferFindForwardItemInRepo": {
+        "desc": "去程：在起点仓库网格中识别目标物品（参数由任务选项覆盖）",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "IconRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "transfer"
+                },
+                "roi": [
+                    30,
+                    160,
+                    710,
+                    370
+                ]
+            }
+        },
+        "pre_wait_freezes": {
+            "time": 400,
+            "target": [
+                30,
+                160,
+                710,
+                370
+            ],
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferTransferForwardToBag"
+        ]
+    },
+    "ItemTransferTransferForwardToBag": {
+        "desc": "去程：将起点仓库中的目标物品移入背包（平台手势见 __ 子节点及资源覆写）",
+        "action": "Custom",
+        "custom_action": "AutoCtrlClickAction",
+        "target": "ItemTransferFindForwardItemInRepo",
+        "target_offset": [
+            26,
+            25,
+            -52,
+            -50
+        ],
+        "post_wait_freezes": {
+            "time": 400,
+            "target": [
+                30,
+                160,
+                710,
+                370
+            ],
+            "timeout": 3000
+        },
+        "next": [
+            "__ItemTransferTransferForwardToBagTouchDown"
+        ]
+    },
+    "ItemTransferForwardResetRepoScanBoundaries": {
+        "desc": "去程：重置仓库滚动条就绪状态并清空滚动命中计数，准备从顶部扫描",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "ItemTransferForwardRepoTopReached": {
+                            "attach": {
+                                "ready": false
+                            }
+                        },
+                        "ItemTransferForwardRepoBottomReached": {
+                            "attach": {
+                                "ready": false
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "next": [
+            "ItemTransferForwardResetRepoScrollHitCount"
+        ]
+    },
+    "ItemTransferForwardResetRepoScrollHitCount": {
+        "desc": "去程：清空仓库上下滚动节点的命中计数",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "ItemTransferScrollUpwardRepo",
+                        "ItemTransferScrollDownwardRepo"
+                    ],
+                    "strict": true
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferForwardRepoScrollToTop"
+        ]
+    },
+    "ItemTransferForwardRepoScrollToTop": {
+        "desc": "去程：把起点仓库列表滚回顶部",
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferForwardRepoTopReached",
+            "[JumpBack]ItemTransferScrollUpwardRepo",
+            "ItemTransferStop"
+        ]
+    },
+    "ItemTransferForwardRepoTopReached": {
+        "desc": "去程：识别起点仓库滚动条已到顶部",
+        "recognition": "Custom",
+        "custom_recognition": "ScrollbarCompleteRecognition",
+        "custom_recognition_param": {
+            "position_tolerance": 2
+        },
+        "roi": [
+            713,
+            182,
+            24,
+            325
+        ],
+        "next": [
+            "ItemTransferResetMouseBeforeForwardRepoScanFromTop"
+        ],
+        "attach": {
+            "ready": false
+        }
+    },
+    "ItemTransferResetMouseBeforeForwardRepoScanFromTop": {
+        "desc": "去程：从顶部开始扫描前移开鼠标",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "MouseMoveReset"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferForwardRepoScanFromTop"
+        ]
+    },
+    "ItemTransferForwardRepoScanFromTop": {
+        "desc": "去程：从当前页向下查找起点仓库目标物品，未命中则继续下滑",
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferFindForwardItemInRepo",
+            "ItemTransferForwardRepoBottomReached",
+            "[JumpBack]ItemTransferScrollDownwardRepo",
+            "ItemTransferStop"
+        ]
+    },
+    "ItemTransferForwardRepoBottomReached": {
+        "desc": "去程：起点仓库滚动条到底仍未找到目标物品",
+        "recognition": "Custom",
+        "custom_recognition": "ScrollbarCompleteRecognition",
+        "custom_recognition_param": {
+            "position_tolerance": 2
+        },
+        "roi": [
+            713,
+            216,
+            24,
+            262
+        ],
+        "next": [
+            "ItemTransferForwardItemNotFound"
+        ],
+        "attach": {
+            "ready": false
+        }
+    },
+    "ItemTransferForwardItemNotFound": {
+        "desc": "去程：起点仓库找不到目标物品，禁用去程闸门并回到起点调度",
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "PipelineOverride",
+        "custom_action_param": {
+            "patch": {
+                "ItemTransferForwardGate": {
+                    "enabled": false
+                }
+            }
+        },
+        "next": [
+            "ItemTransferOriginDispatch"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "$task.ItemTransfer.forward_item_not_found"
+        }
+    },
+    "ItemTransferReturnRepoToBag": {
+        "desc": "返程：在终点仓库尝试升序排序与目标分类，然后开始扫描仓库",
+        "next": [
+            "ItemTransferClickSortAscendingReturn",
+            "ItemTransferClickReturnItemCategory",
+            "ItemTransferResetMouseBeforeReturnRepoSearch"
+        ]
+    },
+    "ItemTransferClickSortAscendingReturn": {
+        "desc": "返程：点击升序排序按钮（若界面显示）",
+        "recognition": "OCR",
+        "roi": [
+            281,
+            478,
+            186,
+            130
+        ],
+        "expected": [
+            "升序",
+            "(?i)ASC",
+            "昇順"
+        ],
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 400,
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferClickReturnItemCategory",
+            "ItemTransferResetMouseBeforeReturnRepoSearch"
+        ]
+    },
+    "ItemTransferClickReturnItemCategory": {
+        "desc": "返程：点击目标物品分类页签（模板由任务选项覆盖）",
+        "recognition": "TemplateMatch",
+        "roi": [
+            150,
+            132,
+            549,
+            74
+        ],
+        "template": "ItemTransfer/All.png",
+        "threshold": 0.8,
+        "order_by": "Score",
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 400,
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferResetMouseBeforeReturnRepoSearch"
+        ]
+    },
+    "ItemTransferResetMouseBeforeReturnRepoSearch": {
+        "desc": "返程：点击排序/分类后移开鼠标，避免悬停提示遮挡列表",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "MouseMoveReset"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferReturnRepoSearchCurrentPage"
+        ]
+    },
+    "ItemTransferReturnRepoSearchCurrentPage": {
+        "desc": "返程：识别当前仓库页的返程物品；未命中则重置边界并从顶部逐页扫描",
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferFindReturnItemInRepo",
+            "ItemTransferReturnResetRepoScanBoundaries"
+        ]
+    },
+    "ItemTransferFindReturnItemInRepo": {
+        "desc": "返程：在终点仓库网格中识别返程物品（参数由任务选项覆盖）",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "IconRecognition",
+                "custom_recognition_param": {
+                    "grid_type": "transfer"
+                },
+                "roi": [
+                    30,
+                    160,
+                    710,
+                    370
+                ]
+            }
+        },
+        "pre_wait_freezes": {
+            "time": 400,
+            "target": [
+                30,
+                160,
+                710,
+                370
+            ],
+            "timeout": 3000
+        },
+        "next": [
+            "ItemTransferTransferReturnToBag"
+        ]
+    },
+    "ItemTransferTransferReturnToBag": {
+        "desc": "返程：将终点仓库中的返程物品移入背包（平台手势见 __ 子节点及资源覆写）",
+        "action": "Custom",
+        "custom_action": "AutoCtrlClickAction",
+        "target": "ItemTransferFindReturnItemInRepo",
+        "target_offset": [
+            26,
+            25,
+            -52,
+            -50
+        ],
+        "post_wait_freezes": {
+            "time": 400,
+            "target": [
+                30,
+                160,
+                710,
+                370
+            ],
+            "timeout": 3000
+        },
+        "next": [
+            "__ItemTransferTransferReturnToBagTouchDown"
+        ]
+    },
+    "ItemTransferReturnResetRepoScanBoundaries": {
+        "desc": "返程：重置仓库滚动条就绪状态并清空滚动命中计数，准备从顶部扫描",
+        "recognition": "DirectHit",
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "ItemTransferReturnRepoTopReached": {
+                            "attach": {
+                                "ready": false
+                            }
+                        },
+                        "ItemTransferReturnRepoBottomReached": {
+                            "attach": {
+                                "ready": false
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "next": [
+            "ItemTransferReturnResetRepoScrollHitCount"
+        ]
+    },
+    "ItemTransferReturnResetRepoScrollHitCount": {
+        "desc": "返程：清空仓库上下滚动节点的命中计数",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "ItemTransferScrollUpwardRepo",
+                        "ItemTransferScrollDownwardRepo"
+                    ],
+                    "strict": true
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferReturnRepoScrollToTop"
+        ]
+    },
+    "ItemTransferReturnRepoScrollToTop": {
+        "desc": "返程：把终点仓库列表滚回顶部",
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferReturnRepoTopReached",
+            "[JumpBack]ItemTransferScrollUpwardRepo",
+            "ItemTransferStop"
+        ]
+    },
+    "ItemTransferReturnRepoTopReached": {
+        "desc": "返程：识别终点仓库滚动条已到顶部",
+        "recognition": "Custom",
+        "custom_recognition": "ScrollbarCompleteRecognition",
+        "custom_recognition_param": {
+            "position_tolerance": 2
+        },
+        "roi": [
+            713,
+            182,
+            24,
+            325
+        ],
+        "next": [
+            "ItemTransferResetMouseBeforeReturnRepoScanFromTop"
+        ],
+        "attach": {
+            "ready": false
+        }
+    },
+    "ItemTransferResetMouseBeforeReturnRepoScanFromTop": {
+        "desc": "返程：从顶部开始扫描前移开鼠标",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "MouseMoveReset"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ItemTransferReturnRepoScanFromTop"
+        ]
+    },
+    "ItemTransferReturnRepoScanFromTop": {
+        "desc": "返程：从当前页向下查找终点仓库返程物品，未命中则继续下滑",
+        "recognition": "DirectHit",
+        "next": [
+            "ItemTransferFindReturnItemInRepo",
+            "ItemTransferReturnRepoBottomReached",
+            "[JumpBack]ItemTransferScrollDownwardRepo",
+            "ItemTransferStop"
+        ]
+    },
+    "ItemTransferReturnRepoBottomReached": {
+        "desc": "返程：终点仓库滚动条到底仍未找到返程物品",
+        "recognition": "Custom",
+        "custom_recognition": "ScrollbarCompleteRecognition",
+        "custom_recognition_param": {
+            "position_tolerance": 2
+        },
+        "roi": [
+            713,
+            216,
+            24,
+            262
+        ],
+        "next": [
+            "ItemTransferReturnItemNotFound"
+        ],
+        "attach": {
+            "ready": false
+        }
+    },
+    "ItemTransferReturnItemNotFound": {
+        "desc": "返程：终点仓库找不到返程物品，禁用返程闸门并回到终点调度",
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "PipelineOverride",
+        "custom_action_param": {
+            "patch": {
+                "ItemTransferReturnGate": {
+                    "enabled": false
+                }
+            }
+        },
+        "next": [
+            "ItemTransferDestinationDispatch"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "$task.ItemTransfer.return_item_not_found"
+        }
+    }
+}

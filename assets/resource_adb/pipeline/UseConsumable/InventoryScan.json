@@ -1,0 +1,18 @@
+{
+    "UseConsumableBagTopReached": {
+        "roi": [
+            1240,
+            220,
+            5,
+            255
+        ]
+    },
+    "UseConsumableBagBottomReached": {
+        "roi": [
+            1240,
+            220,
+            5,
+            255
+        ]
+    }
+}
