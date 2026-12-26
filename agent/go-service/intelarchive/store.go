@@ -76,6 +76,7 @@ type catalogIndex struct {
 	NameToItems    map[string][]string
 	PageToItem     map[string]string
 	ItemPageCount  map[string]int
+	ItemOrder      map[string]int
 	NormToOrig     map[string]string
 	UnlockCategory map[string]string
 	AllUnlockIDs   []string
@@ -163,6 +164,7 @@ func buildCatalogIndex(cat *catalogFile, items *itemsFile) (*catalogIndex, error
 		NameToItems:    make(map[string][]string, len(items.Items)*2),
 		PageToItem:     make(map[string]string, len(items.Items)*2),
 		ItemPageCount:  make(map[string]int, len(items.Items)),
+		ItemOrder:      make(map[string]int, len(items.Items)),
 		NormToOrig:     make(map[string]string, len(items.Items)*2),
 		UnlockCategory: make(map[string]string, len(items.Items)*2),
 		AllUnlockIDs:   make([]string, 0, len(items.Items)*2),
@@ -208,6 +210,7 @@ func buildCatalogIndex(cat *catalogFile, items *itemsFile) (*catalogIndex, error
 			return nil, fmt.Errorf("item %q tagIds does not include page %q", id, it.Page)
 		}
 		idx.ItemPageCount[id] = len(it.Pages)
+		idx.ItemOrder[id] = it.Order
 		idx.UnlockCategory[id] = it.FileCategory
 		indexNamed(idx, idx.NameToItems, zhCN, id)
 		if zhTW := strings.TrimSpace(it.Names[i18n.LangZhTW]); zhTW != "" {
@@ -303,6 +306,8 @@ func normalizeTitle(s string) string {
 		"―", "-",
 		"－", "-",
 		"梦魔", "梦魇",
+		"阴狼", "阴狠",
+		"大噪门", "大嗓门",
 	).Replace(s)
 	for strings.Contains(s, "--") {
 		s = strings.ReplaceAll(s, "--", "-")
