@@ -1,17 +1,13 @@
 {
     // ADB：避开相邻设施的重叠触发区，将点击落点移至武陵城农植机图标左下角。
     "__AutoEcoFarmFindWulingCityFarm": {
-        "action": {
-            "type": "Click",
-            "param": {
-                "target_offset": [
-                    -8,
-                    8,
-                    0,
-                    0
-                ]
-            }
-        },
+        "action": "Click",
+        "target_offset": [
+            -8,
+            8,
+            0,
+            0
+        ],
         "post_wait_freezes": {
             "time": 200,
             "target": [
@@ -35,17 +31,13 @@
     },
     // ADB：避开相邻设施的重叠触发区，将点击落点移至牧场图标底部黄条右侧。
     "__AutoEcoFarmFindRanch": {
-        "action": {
-            "type": "Click",
-            "param": {
-                "target_offset": [
-                    14,
-                    11,
-                    0,
-                    0
-                ]
-            }
-        },
+        "action": "Click",
+        "target_offset": [
+            14,
+            11,
+            0,
+            0
+        ],
         "post_wait_freezes": {
             "time": 200,
             "target": [
@@ -73,37 +65,29 @@
         ]
     },
     "__AutoEcoFarmChooseFarmTerminal": {
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "roi": [
-                    -320,
-                    400,
-                    300,
-                    250
-                ],
-                "template": [
-                    "AutoEcoFarm/FarmTerminalPanel.png"
-                ],
-                "threshold": 0.85
-            }
-        }
+        "recognition": "TemplateMatch",
+        "roi": [
+            -320,
+            400,
+            300,
+            250
+        ],
+        "template": [
+            "AutoEcoFarm/FarmTerminalPanel.png"
+        ],
+        "threshold": 0.85
     },
     "__AutoEcoFarmChooseRanch": {
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "roi": [
-                    -320,
-                    400,
-                    300,
-                    250
-                ],
-                "template": [
-                    "AutoEcoFarm/RanchPanel.png"
-                ],
-                "threshold": 0.85
-            }
-        }
+        "recognition": "TemplateMatch",
+        "roi": [
+            -320,
+            400,
+            300,
+            250
+        ],
+        "template": [
+            "AutoEcoFarm/RanchPanel.png"
+        ],
+        "threshold": 0.85
     }
 }

@@ -26,9 +26,7 @@
         ]
     },
     "__AutoEcoFarmValleyFarmWork": {
-        "action": {
-            "type": "Click"
-        },
+        "action": "Click",
         "post_wait_freezes": {
             "target": [
                 710,

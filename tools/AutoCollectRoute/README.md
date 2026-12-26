@@ -135,6 +135,6 @@ uv run autocollect-route generate
 4. 确认标题图标后，用 `pre_wait_freezes` 等待从标题图标 ROI 左上角到存量 OCR 区域右下角的画面稳定 300 毫秒，再做一次存量 OCR。存量低于 7、置信度不低于 0.9 且标题图标与关闭按钮均匹配时，`AutoCollectStock<图标名>Low` 点击 X。`AutoCollectStockPanelGone` 用 `InMapAny` 确认回到地图并等面板区域静止后，沿锚点继续。全部区域都不足时才停用本轮路线，停用成功后提示跳过。
 5. 存量充足、读数不完整或置信度不足时不再检查后续区域，照常执行路线。`AutoCollectStockPanelClose` 同时识别到区域标题图标和右上角的 X 时，点击 X 关闭面板，地图保持打开供传送使用。
 
-打开区域或选择列表项的点击失败、轮询超时时，先尝试用 `AutoCollectStockPanelClose` 关闭仍能确认的详情面板。无法确认面板或关闭失败时，`AutoCollectStockPanelLeave` 交给后续传送流程处理。打不开地图或停用路线失败时，`AutoCollectStockCheckAborted` 返回调度并照常执行路线。找不到某片区域的图标（包括被角色标记盖住）时，`AutoCollectStockKept` 同样返回调度并照常执行路线。
+打开区域或选择列表项的点击失败、轮询超时时，先尝试用 `AutoCollectStockPanelClose` 关闭仍能确认的详情面板。无法确认面板或关闭失败时，`AutoCollectStockPanelLeave` 交给后续传送流程处理。选择列表打开时右上角没有 X，触屏端又不能按 ESC，后续流程关不掉，所以列表还开着时由 `AutoCollectStockPanelListLeft` 点选中行，换成有 X 的详情面板；`AutoCollectStockPanelListReplaced` 识别到 X 并等面板静止后才结束，避免后续流程把过渡画面当成地图。没有列表、打不开地图或停用路线失败时，`AutoCollectStockCheckAborted` 返回调度并照常执行路线。找不到某片区域的图标（包括被角色标记盖住）时，`AutoCollectStockKept` 同样返回调度并照常执行路线。
 
 区域图标在本子区域地图上也拖不进 `MapFind` 的可点击范围时，路线照常执行，这是 `MapFind` 的限制，例如 `WulingRedBolete1`：图标在首墩地图东边界旁，比可点击范围右侧多出约 13 px。
