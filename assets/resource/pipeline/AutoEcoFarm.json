@@ -11,14 +11,10 @@
     "AutoEcoFarmMain": {
         "desc": "生态农场主流程，重置失败收集后进入设施子任务循环",
         "pre_delay": 0,
-        "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "FailureCollectorReset",
-                "custom_action_param": {
-                    "key": "AutoEcoFarm"
-                }
-            }
+        "action": "Custom",
+        "custom_action": "FailureCollectorReset",
+        "custom_action_param": {
+            "key": "AutoEcoFarm"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -28,7 +24,6 @@
     },
     "AutoEcoFarmLoop": {
         "desc": "生态农场设施子任务循环",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0,
@@ -44,19 +39,14 @@
         "desc": "四号谷地 - 生态种植区子任务",
         "enabled": false,
         "max_hit": 1,
-        "recognition": "DirectHit",
         "pre_delay": 0,
-        "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "FailureCollectorRunTask",
-                "custom_action_param": {
-                    "key": "AutoEcoFarm",
-                    "task": "__AutoEcoFarmValleyFarmExecute",
-                    "failure_task": "AutoEcoFarmValleyFarmFailed",
-                    "recovery_task": "SceneAnyEnterWorld"
-                }
-            }
+        "action": "Custom",
+        "custom_action": "FailureCollectorRunTask",
+        "custom_action_param": {
+            "key": "AutoEcoFarm",
+            "task": "__AutoEcoFarmValleyFarmExecute",
+            "failure_task": "AutoEcoFarmValleyFarmFailed",
+            "recovery_task": "SceneAnyEnterWorld"
         },
         "post_delay": 0,
         "rate_limit": 0
@@ -74,19 +64,14 @@
         "desc": "武陵城 - 自动农植机子任务",
         "enabled": false,
         "max_hit": 1,
-        "recognition": "DirectHit",
         "pre_delay": 0,
-        "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "FailureCollectorRunTask",
-                "custom_action_param": {
-                    "key": "AutoEcoFarm",
-                    "task": "__AutoEcoFarmWulingCityFarmExecute",
-                    "failure_task": "AutoEcoFarmWulingCityFarmFailed",
-                    "recovery_task": "AutoEcoFarmRecoverToMap"
-                }
-            }
+        "action": "Custom",
+        "custom_action": "FailureCollectorRunTask",
+        "custom_action_param": {
+            "key": "AutoEcoFarm",
+            "task": "__AutoEcoFarmWulingCityFarmExecute",
+            "failure_task": "AutoEcoFarmWulingCityFarmFailed",
+            "recovery_task": "AutoEcoFarmRecoverToMap"
         },
         "post_delay": 0,
         "rate_limit": 0
@@ -95,19 +80,14 @@
         "desc": "祀的画 - 自动农植机子任务",
         "enabled": false,
         "max_hit": 1,
-        "recognition": "DirectHit",
         "pre_delay": 0,
-        "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "FailureCollectorRunTask",
-                "custom_action_param": {
-                    "key": "AutoEcoFarm",
-                    "task": "__AutoEcoFarmSisPaintingFarmExecute",
-                    "failure_task": "AutoEcoFarmSisPaintingFarmFailed",
-                    "recovery_task": "AutoEcoFarmRecoverToMap"
-                }
-            }
+        "action": "Custom",
+        "custom_action": "FailureCollectorRunTask",
+        "custom_action_param": {
+            "key": "AutoEcoFarm",
+            "task": "__AutoEcoFarmSisPaintingFarmExecute",
+            "failure_task": "AutoEcoFarmSisPaintingFarmFailed",
+            "recovery_task": "AutoEcoFarmRecoverToMap"
         },
         "post_delay": 0,
         "rate_limit": 0
@@ -116,19 +96,14 @@
         "desc": "祀的画 - 牧场子任务",
         "enabled": false,
         "max_hit": 1,
-        "recognition": "DirectHit",
         "pre_delay": 0,
-        "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "FailureCollectorRunTask",
-                "custom_action_param": {
-                    "key": "AutoEcoFarm",
-                    "task": "__AutoEcoFarmRanchExecute",
-                    "failure_task": "AutoEcoFarmRanchFailed",
-                    "recovery_task": "AutoEcoFarmRecoverToMap"
-                }
-            }
+        "action": "Custom",
+        "custom_action": "FailureCollectorRunTask",
+        "custom_action_param": {
+            "key": "AutoEcoFarm",
+            "task": "__AutoEcoFarmRanchExecute",
+            "failure_task": "AutoEcoFarmRanchFailed",
+            "recovery_task": "AutoEcoFarmRecoverToMap"
         },
         "post_delay": 0,
         "rate_limit": 0
@@ -163,14 +138,10 @@
     "AutoEcoFarmFinish": {
         "desc": "汇总生态农场子任务执行结果",
         "pre_delay": 0,
-        "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "FailureCollectorFinish",
-                "custom_action_param": {
-                    "key": "AutoEcoFarm"
-                }
-            }
+        "action": "Custom",
+        "custom_action": "FailureCollectorFinish",
+        "custom_action_param": {
+            "key": "AutoEcoFarm"
         },
         "post_delay": 0,
         "rate_limit": 0,
