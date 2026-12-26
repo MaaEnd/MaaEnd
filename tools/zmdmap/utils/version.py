@@ -116,11 +116,13 @@ def version_order(version: str) -> tuple[tuple[int, ...], int, tuple[int, ...]]:
     """比较版本标签谁更新用的 key：先比客户端版本，再比有没有构建号，最后比构建号本身。
 
     客户端版本更新的一律算更新（``1.7.0`` 比 ``1.6.3+11095949-5`` 新）；客户端版本相同时比数据构建号，
-    有构建号的比没有的具体。所以两个兄弟仓库落后/超前时，取的是数据最新的那一份，而不是列表里排前面的那个。
+    有构建号的比没有的具体。缺少客户端版本的纯构建号（如 ``11010254-4``）不把构建号误当成客户端主版本，
+    排在带客户端版本的标签之前，纯构建号之间仍按构建号大小比较。
     """
-    client = version.partition("+")[0]
+    head, sep, _ = version.partition("+")
     key = build_key(version)
-    return (_client_key(client), 1 if key is not None else 0, key or ())
+    client_key = _client_key(head) if (head and (sep or key is None)) else ()
+    return (client_key, 1 if key is not None else 0, key or ())
 
 
 class LedgerState(msgspec.Struct, frozen=True):
