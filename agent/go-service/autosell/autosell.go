@@ -57,6 +57,9 @@ func (r *AutoSellScanItemRecognition) Run(ctx *maa.Context, arg *maa.CustomRecog
 		return nil, false
 	}
 
+	// 清掉上次运行的清单，避免本次没扫到物资时沿用
+	delete(regionItemMap, params.Region)
+
 	detail, recoErr := ctx.RunRecognition("AutoSellStockRedistributionItemText", arg.Img)
 	if recoErr != nil || detail == nil {
 		log.Error().Err(recoErr).Str("component", "autosell").Str("step", "scan_item").Msg("run recognition")
