@@ -59,10 +59,15 @@ def compute_resource_hashes(
             if not full_path.exists():
                 log(f"  ERROR: resource path does not exist: {full_path}")
                 sys.exit(1)
-            job = resource.post_bundle(str(full_path))
-            job.wait()
+            status = resource.post_bundle(str(full_path)).wait().status
+            if not status.succeeded:
+                log(f"  ERROR: failed to load resource bundle: {full_path}")
+                sys.exit(1)
 
         h = resource.hash
+        if not h:
+            log(f"  ERROR: empty resource hash for {res_item.get('name', '<unknown>')}")
+            sys.exit(1)
         res_item["hash"] = h
         log(f"  {res_item['name']}: hash = {h}")
 
