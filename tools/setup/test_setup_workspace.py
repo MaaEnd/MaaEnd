@@ -573,24 +573,89 @@ class SetupWorkspaceHttpTest(unittest.TestCase):
     def test_download_file_drops_partial_and_restarts_when_content_encoded_stream_breaks(self) -> None:
         raw_payload = b"hello-compressed-world!" * 1200
         gz_payload = gzip.compress(raw_payload)
-        # 第一次响应返回 gzip 编码且中途截断（触发 ChunkedEncodingError/ConnectionError）；
-        # 第二次响应返回完整未压缩内容，且第二次请求不得携带 Range 头。
+        # 截取 80 字节前缀使其解压输出超过 8192 字节，确保断流前目标文件已实际写入非空解码数据；
+        # 随后中断触发清理，第二次请求不得携带 Range 头。
         resp1 = (
             f"HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\n"
             f"Content-Length: {len(gz_payload) + 500}\r\nConnection: close\r\n\r\n".encode()
-            + gz_payload[: max(32, len(gz_payload) // 2)]
+            + gz_payload[:80]
         )
         resp2 = (
             f"HTTP/1.1 200 OK\r\nContent-Length: {len(raw_payload)}\r\nConnection: close\r\n\r\n".encode()
             + raw_payload
         )
-        with _RawTCPStubServer([resp1, resp2]) as srv, tempfile.TemporaryDirectory() as tmp:
+        observed_sizes_before_cleanup: list[int] = []
+        orig_cleanup = setup_workspace.cleanup_cache_file
+
+        def _spy_cleanup(path: Path) -> None:
+            if path.exists():
+                observed_sizes_before_cleanup.append(path.stat().st_size)
+            orig_cleanup(path)
+
+        with (
+            mock.patch.object(setup_workspace, "cleanup_cache_file", side_effect=_spy_cleanup),
+            _RawTCPStubServer([resp1, resp2]) as srv,
+            tempfile.TemporaryDirectory() as tmp,
+        ):
             dest = Path(tmp) / "pkg.zip"
             ok = setup_workspace.download_file(f"{srv.base_url}/pkg.zip", dest, resume=True)
             self.assertTrue(ok)
             self.assertEqual(dest.read_bytes(), raw_payload)
             self.assertEqual(len(srv.received_requests), 2)
             self.assertNotIn("range:", srv.received_requests[1].decode("latin-1").lower())
+            self.assertTrue(any(size > 0 for size in observed_sizes_before_cleanup))
+
+    def test_download_file_invalidates_old_url_meta_before_writing_content_encoded_stream(self) -> None:
+        raw_payload = b"encoded-resource-B!" * 1200
+        gz_payload = gzip.compress(raw_payload)
+        resp_broken = (
+            f"HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\n"
+            f"Content-Length: {len(gz_payload) + 500}\r\nConnection: close\r\n\r\n".encode()
+            + gz_payload[:80]
+        )
+        with _RawTCPStubServer([resp_broken] * setup_workspace.HTTP_RETRY_ATTEMPTS) as srv, tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "pkg.zip"
+            dest.write_bytes(b"old-resource-A")
+            url_meta = Path(f"{dest}.url")
+            url_meta.write_text("https://example.invalid/resource-A.zip", encoding="utf-8")
+
+            # 模拟目录只读（无法 unlink，但可覆盖写文件与 .url）
+            with mock.patch.object(setup_workspace, "cleanup_cache_file", return_value=None):
+                ok = setup_workspace.download_file(f"{srv.base_url}/resource-B.zip", dest, resume=True)
+
+            self.assertFalse(ok)
+            self.assertEqual(url_meta.read_text(encoding="utf-8"), "")
+
+    def test_download_file_handles_corrupt_non_utf8_url_meta_without_crashing(self) -> None:
+        payload = b"clean-payload"
+        resp = (
+            f"HTTP/1.1 200 OK\r\nContent-Length: {len(payload)}\r\nConnection: close\r\n\r\n".encode()
+            + payload
+        )
+        with _RawTCPStubServer([resp]) as srv, tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "pkg.zip"
+            dest.write_bytes(b"stale")
+            url_meta = Path(f"{dest}.url")
+            url_meta.write_bytes(b"\xff\xfe\x00invalid-utf8")
+            ok = setup_workspace.download_file(f"{srv.base_url}/pkg.zip", dest, resume=True)
+            self.assertTrue(ok)
+            self.assertEqual(dest.read_bytes(), payload)
+            self.assertEqual(url_meta.read_text(encoding="utf-8"), f"{srv.base_url}/pkg.zip")
+
+    def test_download_file_preserves_existing_file_on_pre_open_retryable_error(self) -> None:
+        with (
+            mock.patch.object(
+                setup_workspace._HTTP_SESSION,
+                "get",
+                side_effect=requests.exceptions.ConnectionError("connect refused"),
+            ),
+            tempfile.TemporaryDirectory() as tmp,
+        ):
+            dest = Path(tmp) / "artifact.zip"
+            dest.write_bytes(b"already-downloaded")
+            ok = setup_workspace.download_file("https://example.invalid/artifact.zip", dest, resume=False)
+            self.assertFalse(ok)
+            self.assertEqual(dest.read_bytes(), b"already-downloaded")
 
     def test_download_file_rejects_content_encoded_206_and_restarts_cleanly(self) -> None:
         raw_payload = b"0123456789"

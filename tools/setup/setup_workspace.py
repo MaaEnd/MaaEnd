@@ -745,6 +745,8 @@ def download_file(
         s = sec % 60
         return f"{h:02d}:{m:02d}:{s:02d}"
 
+    has_content_encoding = False
+    dest_opened = False
     try:
         print(Console.info(t("inf_start_download", url=url)))
 
@@ -753,7 +755,7 @@ def download_file(
         if resume and dest_path.exists() and dest_path.stat().st_size > 0:
             cached_url = ""
             if url_meta.exists():
-                with contextlib.suppress(OSError):
+                with contextlib.suppress(OSError, UnicodeDecodeError):
                     cached_url = url_meta.read_text(encoding="utf-8").strip()
             if cached_url != url:
                 if cached_url:
@@ -765,10 +767,11 @@ def download_file(
         session = _get_http_session()
         attempts = max(1, HTTP_RETRY_ATTEMPTS)
         restarted_after_416 = False
-        has_content_encoding = False
         attempt = 1
 
         while attempt <= attempts:
+            has_content_encoding = False
+            dest_opened = False
             existing_size = 0
             if resume and dest_path.exists():
                 existing_size = dest_path.stat().st_size
@@ -789,7 +792,6 @@ def download_file(
                 initial_headers.update(extra_headers)
 
             print(Console.info(t("inf_connecting")), end="", flush=True)
-            has_content_encoding = False
             try:
                 if extra_headers:
                     res = session.get(
@@ -904,9 +906,15 @@ def download_file(
                     start_ts = time.time()
 
                     with open(dest_path, file_mode) as out_file:
-                        # 仅当无内容编码（落盘字节与远端 Range 字节表示一致）且成功打开目标文件后才提前记录来源 URL；
-                        # 若服务端强制返回内容编码，落盘的是解码后字节，不可作为 Range 续传基线，待完整落盘后再写元数据。
-                        if not has_content_encoding:
+                        dest_opened = True
+                        if has_content_encoding:
+                            # 服务端返回内容编码时落盘的是解码后字节，不可作为 Range 续传基线；
+                            # 写入前先让可能残留的旧 .url 失效，失效失败则中止写入，待完整下载后再写新 URL。
+                            if url_meta.exists():
+                                url_meta.write_text("", encoding="utf-8")
+                        else:
+                            # 成功打开目标文件后再记录来源 URL，避免打开失败时把旧缓存误标为新 URL，
+                            # 同时保留中途断流时的来源元数据以防止不同 URL 误续传。
                             with contextlib.suppress(OSError):
                                 url_meta.write_text(url, encoding="utf-8")
                         for chunk in res.iter_content(chunk_size=8192):
@@ -962,7 +970,7 @@ def download_file(
                 return True
             except _RETRYABLE_REQUEST_ERRORS as e:
                 print()
-                if not resume or has_content_encoding:
+                if dest_opened and (not resume or has_content_encoding):
                     cleanup_cache_file(dest_path)
                 if attempt < attempts:
                     time.sleep(HTTP_RETRY_BACKOFF * attempt)
@@ -977,12 +985,12 @@ def download_file(
         print(Console.err(t("err_network_error_with_code", reason=reason, code=code)))
     except requests.RequestException as e:
         print()
-        if has_content_encoding:
+        if dest_opened and has_content_encoding:
             cleanup_cache_file(dest_path)
         print(Console.err(t("err_network_error", reason=e)))
     except Exception as e:
         print()
-        if has_content_encoding:
+        if dest_opened and has_content_encoding:
             cleanup_cache_file(dest_path)
         print(Console.err(t("err_download_failed", error_type=type(e).__name__, error=e)))
     return False

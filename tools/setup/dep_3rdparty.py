@@ -156,6 +156,7 @@ def _download_to_file(url: str, dest_path: Path) -> bool:
     attempts = max(1, HTTP_RETRY_ATTEMPTS)
     with _AnonymousSession() as session:
         for attempt in range(1, attempts + 1):
+            dest_opened = False
             try:
                 with session.get(
                     url,
@@ -178,6 +179,7 @@ def _download_to_file(url: str, dest_path: Path) -> bool:
                     cached_progress = ""
 
                     with open(dest_path, "wb") as out_file:
+                        dest_opened = True
                         for chunk in response.iter_content(chunk_size=8192):
                             if not chunk:
                                 continue
@@ -229,7 +231,8 @@ def _download_to_file(url: str, dest_path: Path) -> bool:
             except _RETRYABLE_REQUEST_ERRORS as exc:
                 # 异常情况下进度行可能未换行，先补一个换行再打错误，避免错误信息黏在尾部。
                 print()
-                dest_path.unlink(missing_ok=True)
+                if dest_opened:
+                    dest_path.unlink(missing_ok=True)
                 if attempt < attempts:
                     time.sleep(HTTP_RETRY_BACKOFF * attempt)
                     continue
@@ -242,7 +245,8 @@ def _download_to_file(url: str, dest_path: Path) -> bool:
                 return False
             except (requests.exceptions.RequestException, OSError) as exc:
                 print()
-                dest_path.unlink(missing_ok=True)
+                if dest_opened:
+                    dest_path.unlink(missing_ok=True)
                 print(Console.err(t("err_download_failed", url=url, error=str(exc))))
                 return False
     return False
