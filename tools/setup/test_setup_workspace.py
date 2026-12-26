@@ -1,0 +1,342 @@
+import http.server
+import json
+import socket
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from typing import Self
+from unittest import mock
+
+import requests
+
+from tools.setup import dep_3rdparty, setup_workspace
+
+
+class _RawTCPStubServer:
+    """Minimal TCP server that returns scripted raw HTTP responses per request."""
+
+    def __init__(self, responders: list[bytes]) -> None:
+        self._responders = list(responders)
+        self.received_requests: list[bytes] = []
+        self._sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self._sock.bind(("127.0.0.1", 0))
+        self.port = self._sock.getsockname()[1]
+        self._sock.listen(8)
+        self._sock.settimeout(0.2)
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._serve, daemon=True)
+
+    @property
+    def base_url(self) -> str:
+        return f"http://127.0.0.1:{self.port}"
+
+    def __enter__(self) -> Self:
+        self._thread.start()
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self._stop.set()
+        self._thread.join(timeout=2)
+        self._sock.close()
+
+    def _serve(self) -> None:
+        idx = 0
+        while not self._stop.is_set():
+            try:
+                conn, _ = self._sock.accept()
+            except TimeoutError:
+                continue
+            except OSError:
+                break
+            with conn:
+                conn.settimeout(1.0)
+                data = b""
+                while b"\r\n\r\n" not in data:
+                    chunk = conn.recv(4096)
+                    if not chunk:
+                        break
+                    data += chunk
+                self.received_requests.append(data)
+                if idx < len(self._responders):
+                    payload = self._responders[idx]
+                    idx += 1
+                    conn.sendall(payload)
+
+
+class SetupWorkspaceHttpTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self._orig_session = setup_workspace._HTTP_SESSION
+        session = requests.Session()
+        session.trust_env = False
+        setup_workspace._HTTP_SESSION = session
+        self._sleep_patch = mock.patch.object(setup_workspace.time, "sleep", return_value=None)
+        self._sleep_patch.start()
+        self._dep_sleep_patch = mock.patch.object(dep_3rdparty.time, "sleep", return_value=None)
+        self._dep_sleep_patch.start()
+
+    def tearDown(self) -> None:
+        self._sleep_patch.stop()
+        self._dep_sleep_patch.stop()
+        if setup_workspace._HTTP_SESSION is not None:
+            setup_workspace._HTTP_SESSION.close()
+        setup_workspace._HTTP_SESSION = self._orig_session
+
+    def test_github_api_get_retries_truncated_response_and_uses_keep_alive(self) -> None:
+        body = json.dumps({"ok": True}).encode("utf-8")
+        truncated = (
+            f"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
+            f"Content-Length: {len(body) + 50}\r\nConnection: close\r\n\r\n"
+        ).encode() + body[:5]
+        complete = (
+            f"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
+            f"Content-Length: {len(body)}\r\nConnection: close\r\n\r\n"
+        ).encode() + body
+
+        with _RawTCPStubServer([truncated, complete]) as srv:
+            data = setup_workspace._github_api_get(f"{srv.base_url}/releases", {})
+
+        self.assertEqual(data, {"ok": True})
+        self.assertEqual(len(srv.received_requests), 2)
+        first_headers = srv.received_requests[0].decode("latin-1").lower()
+        self.assertIn("connection: keep-alive", first_headers)
+        self.assertIn("accept-encoding:", first_headers)
+
+    def test_download_file_detects_truncation_and_fails_when_retries_exhausted(self) -> None:
+        truncated = (
+            b"HTTP/1.1 200 OK\r\nContent-Length: 1000\r\nConnection: close\r\n\r\n"
+            + b"A" * 200
+        )
+        with (
+            _RawTCPStubServer([truncated] * setup_workspace.HTTP_RETRY_ATTEMPTS) as srv,
+            tempfile.TemporaryDirectory() as tmp,
+        ):
+            dest = Path(tmp) / "pkg.zip"
+            ok = setup_workspace.download_file(f"{srv.base_url}/pkg.zip", dest, resume=False)
+            self.assertFalse(ok)
+            self.assertFalse(dest.exists())
+            self.assertFalse(Path(f"{dest}.url").exists())
+
+    def test_download_file_recovers_truncated_download_via_resume(self) -> None:
+        part1 = b"A" * 16384
+        part2 = b"B" * 4096
+        total = len(part1) + len(part2)
+        resp1 = (
+            f"HTTP/1.1 200 OK\r\nContent-Length: {total}\r\nConnection: close\r\n\r\n".encode()
+            + part1
+        )
+        resp2 = (
+            f"HTTP/1.1 206 Partial Content\r\n"
+            f"Content-Range: bytes {len(part1)}-{total - 1}/{total}\r\n"
+            f"Content-Length: {len(part2)}\r\nConnection: close\r\n\r\n".encode()
+            + part2
+        )
+        with _RawTCPStubServer([resp1, resp2]) as srv, tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "pkg.zip"
+            ok = setup_workspace.download_file(f"{srv.base_url}/pkg.zip", dest, resume=True)
+            self.assertTrue(ok)
+            self.assertEqual(dest.read_bytes(), part1 + part2)
+            self.assertEqual(Path(f"{dest}.url").read_text(encoding="utf-8"), f"{srv.base_url}/pkg.zip")
+            second_headers = srv.received_requests[1].decode("latin-1").lower()
+            self.assertIn(f"range: bytes={len(part1)}-", second_headers)
+
+    def test_download_file_rejects_silent_eof_shorter_than_content_length(self) -> None:
+        class _SilentTruncatedResponse:
+            status_code = 200
+            reason = "OK"
+
+            def __init__(self) -> None:
+                self.headers = {"Content-Length": "500"}
+
+            def raise_for_status(self) -> None:
+                return
+
+            def iter_content(self, chunk_size: int = 8192):
+                yield b"X" * 100
+
+            def __enter__(self) -> Self:
+                return self
+
+            def __exit__(self, *_: object) -> None:
+                return
+
+        with (
+            mock.patch.object(
+                setup_workspace._HTTP_SESSION,
+                "get",
+                side_effect=lambda *a, **kw: _SilentTruncatedResponse(),
+            ),
+            tempfile.TemporaryDirectory() as tmp,
+        ):
+            dest = Path(tmp) / "pkg.zip"
+            ok = setup_workspace.download_file("https://example.invalid/pkg.zip", dest, resume=False)
+            self.assertFalse(ok)
+            self.assertFalse(dest.exists())
+            self.assertFalse(Path(f"{dest}.url").exists())
+
+    def test_download_file_rejects_unverified_partial_without_url_meta(self) -> None:
+        payload = b"fresh-content"
+        resp = (
+            f"HTTP/1.1 200 OK\r\nContent-Length: {len(payload)}\r\nConnection: close\r\n\r\n".encode()
+            + payload
+        )
+        with _RawTCPStubServer([resp]) as srv, tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "pkg.zip"
+            dest.write_bytes(b"stale-orphan-bytes")
+            ok = setup_workspace.download_file(f"{srv.base_url}/new.zip", dest, resume=True)
+            self.assertTrue(ok)
+            self.assertEqual(dest.read_bytes(), payload)
+            req_text = srv.received_requests[0].decode("latin-1").lower()
+            self.assertNotIn("range:", req_text)
+
+    def test_download_file_416_checks_content_range_before_accepting_cache(self) -> None:
+        fresh = b"0123456789"
+        # Mismatched 416 (local has 20 bytes, remote total is 10) must wipe cache and re-download
+        resp_416_mismatch = (
+            f"HTTP/1.1 416 Range Not Satisfiable\r\n"
+            f"Content-Range: bytes */{len(fresh)}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+        ).encode()
+        resp_200 = (
+            f"HTTP/1.1 200 OK\r\nContent-Length: {len(fresh)}\r\nConnection: close\r\n\r\n".encode()
+            + fresh
+        )
+        with _RawTCPStubServer([resp_416_mismatch, resp_200]) as srv, tempfile.TemporaryDirectory() as tmp:
+            url = f"{srv.base_url}/pkg.zip"
+            dest = Path(tmp) / "pkg.zip"
+            dest.write_bytes(b"X" * 20)
+            Path(f"{dest}.url").write_text(url, encoding="utf-8")
+            ok = setup_workspace.download_file(url, dest, resume=True)
+            self.assertTrue(ok)
+            self.assertEqual(dest.read_bytes(), fresh)
+
+        # Exact-match 416 (local 10 bytes == remote */10) accepts cached file
+        resp_416_exact = (
+            f"HTTP/1.1 416 Range Not Satisfiable\r\n"
+            f"Content-Range: bytes */{len(fresh)}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+        ).encode()
+        with _RawTCPStubServer([resp_416_exact]) as srv, tempfile.TemporaryDirectory() as tmp:
+            url = f"{srv.base_url}/pkg.zip"
+            dest = Path(tmp) / "pkg.zip"
+            dest.write_bytes(fresh)
+            Path(f"{dest}.url").write_text(url, encoding="utf-8")
+            ok = setup_workspace.download_file(url, dest, resume=True)
+            self.assertTrue(ok)
+            self.assertEqual(len(srv.received_requests), 1)
+
+    def test_download_ci_artifact_uses_session_and_strips_auth_on_redirect(self) -> None:
+        artifact_bytes = b"PK\x03\x04artifact"
+        seen_headers: dict[str, dict[str, str]] = {}
+
+        class _Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                seen_headers[self.path] = {k.lower(): v for k, v in self.headers.items()}
+                if self.path == "/api/artifact":
+                    self.send_response(302)
+                    self.send_header("Location", "/blob/signed")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                elif self.path == "/blob/signed":
+                    self.send_response(200)
+                    self.send_header("Content-Length", str(len(artifact_bytes)))
+                    self.end_headers()
+                    self.wfile.write(artifact_bytes)
+                else:
+                    self.send_response(404)
+                    self.end_headers()
+
+            def log_message(self, format: str, *args: object) -> None:
+                return
+
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            base = f"http://127.0.0.1:{server.server_address[1]}"
+            with tempfile.TemporaryDirectory() as tmp:
+                dest = Path(tmp) / "artifact.zip"
+                ok = setup_workspace._download_ci_artifact(
+                    f"{base}/api/artifact",
+                    {"Authorization": "Bearer secret-token"},
+                    dest,
+                )
+                self.assertTrue(ok)
+                self.assertEqual(dest.read_bytes(), artifact_bytes)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+        self.assertEqual(seen_headers["/api/artifact"].get("authorization"), "Bearer secret-token")
+        self.assertNotIn("authorization", seen_headers["/blob/signed"])
+
+    def test_remote_branch_tip_forwards_auth_headers(self) -> None:
+        captured: dict[str, object] = {}
+
+        def _fake_api_get(url: str, headers: dict[str, str]) -> dict[str, object]:
+            captured["url"] = url
+            captured["headers"] = headers
+            return {"object": {"sha": "abc1234567890"}}
+
+        with mock.patch.object(setup_workspace, "_github_api_get", side_effect=_fake_api_get):
+            sha = setup_workspace._remote_branch_tip("v2", {"Authorization": "Bearer tok"})
+
+        self.assertEqual(sha, "abc1234567890")
+        self.assertEqual(captured["headers"], {"Authorization": "Bearer tok"})
+
+    def test_find_ci_artifact_pr_handles_null_user_and_head(self) -> None:
+        with mock.patch.object(
+            setup_workspace,
+            "_github_api_get",
+            return_value={"title": "ghost PR", "user": None, "head": None},
+        ):
+            result = setup_workspace._find_ci_artifact({"Authorization": "Bearer tok"}, pr_number=9999)
+        self.assertEqual(result, (None, None, None))
+
+    def test_dep_3rdparty_rejects_truncated_download_and_cleans_file(self) -> None:
+        truncated = (
+            b"HTTP/1.1 200 OK\r\nContent-Length: 500\r\nConnection: close\r\n\r\n"
+            + b"Z" * 100
+        )
+        orig_session_cls = dep_3rdparty.requests.Session
+
+        def _no_env_session() -> requests.Session:
+            s = orig_session_cls()
+            s.trust_env = False
+            return s
+
+        with (
+            mock.patch.object(dep_3rdparty.requests, "Session", side_effect=_no_env_session),
+            _RawTCPStubServer([truncated] * dep_3rdparty.HTTP_RETRY_ATTEMPTS) as srv,
+            tempfile.TemporaryDirectory() as tmp,
+        ):
+            dest = Path(tmp) / "webview2.nupkg"
+            ok = dep_3rdparty._download_to_file(f"{srv.base_url}/webview2.nupkg", dest)
+            self.assertFalse(ok)
+            self.assertFalse(dest.exists())
+
+    def test_dep_3rdparty_handles_invalid_content_length_header(self) -> None:
+        payload = b"valid-bytes"
+        resp = (
+            b"HTTP/1.1 200 OK\r\nContent-Length: not-a-number\r\nConnection: close\r\n\r\n"
+            + payload
+        )
+        orig_session_cls = dep_3rdparty.requests.Session
+
+        def _no_env_session() -> requests.Session:
+            s = orig_session_cls()
+            s.trust_env = False
+            return s
+
+        with (
+            mock.patch.object(dep_3rdparty.requests, "Session", side_effect=_no_env_session),
+            _RawTCPStubServer([resp]) as srv,
+            tempfile.TemporaryDirectory() as tmp,
+        ):
+            dest = Path(tmp) / "webview2.nupkg"
+            ok = dep_3rdparty._download_to_file(f"{srv.base_url}/webview2.nupkg", dest)
+            self.assertTrue(ok)
+            self.assertEqual(dest.read_bytes(), payload)
+
+
+if __name__ == "__main__":
+    unittest.main()

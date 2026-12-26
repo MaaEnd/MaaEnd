@@ -22,13 +22,12 @@
 import argparse
 import platform
 import shutil
-import socket
 import sys
 import time
-import urllib.error
-import urllib.request
 import zipfile
 from pathlib import Path
+
+import requests
 
 from .cli_support import Console, init_localization
 
@@ -36,6 +35,13 @@ PROJECT_BASE: Path = Path(__file__).resolve().parents[2]
 LOCALS_DIR: Path = Path(__file__).parent / "locals" / "3rdparty_download"
 THIRDPARTY_DIR: Path = PROJECT_BASE / "agent" / "cpp-algo" / "3rdparty"
 TIMEOUT: int = 30
+HTTP_RETRY_ATTEMPTS: int = 3
+HTTP_RETRY_BACKOFF: float = 0.5
+_RETRYABLE_REQUEST_ERRORS = (
+    requests.exceptions.ConnectionError,
+    requests.exceptions.Timeout,
+    requests.exceptions.ChunkedEncodingError,
+)
 
 # -------------------- WebView2 --------------------
 
@@ -99,73 +105,113 @@ def _format_eta(sec: float | None) -> str:
     return f"{h:02d}:{m:02d}:{s:02d}"
 
 
+def _parse_content_length(value: str | None) -> int:
+    if not value:
+        return 0
+    try:
+        parsed = int(value.strip())
+    except (ValueError, TypeError):
+        return 0
+    return parsed if parsed > 0 else 0
+
+
 def _download_to_file(url: str, dest_path: Path) -> bool:
     """流式下载到目标文件，带就地刷新的进度条。
 
     附 User-Agent 避免被 CDN 拒绝；目标体量很小（WebView2 NuGet 约 5MB），
-    所以不做断点续传 / 缓存。如有需要请参考 setup_workspace.download_file()。
+    所以不做断点续传 / 缓存，但会校验 Content-Length 并在瞬态断流时有限重试。
+    如有断点续传需要请参考 setup_workspace.download_file()。
     """
-    request = urllib.request.Request(
-        url, headers={"User-Agent": "MaaEnd-3rdparty-download/1.0"}
-    )
-    try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT) as response, open(
-            dest_path, "wb"
-        ) as out_file:
-            size_total = int(response.headers.get("Content-Length", 0) or 0)
-            size_received = 0
-            start_ts = time.time()
-            cached_progress = ""
+    headers = {
+        "User-Agent": "MaaEnd-3rdparty-download/1.0",
+        "Accept-Encoding": "identity",
+    }
+    attempts = max(1, HTTP_RETRY_ATTEMPTS)
+    with requests.Session() as session:
+        for attempt in range(1, attempts + 1):
+            try:
+                with session.get(
+                    url,
+                    headers=headers,
+                    timeout=TIMEOUT,
+                    stream=True,
+                ) as response:
+                    response.raise_for_status()
+                    size_total = _parse_content_length(response.headers.get("Content-Length"))
+                    has_content_encoding = bool(response.headers.get("Content-Encoding"))
+                    size_received = 0
+                    start_ts = time.time()
+                    cached_progress = ""
 
-            while True:
-                chunk = response.read(8192)
-                if not chunk:
-                    break
-                out_file.write(chunk)
-                size_received += len(chunk)
+                    with open(dest_path, "wb") as out_file:
+                        for chunk in response.iter_content(chunk_size=8192):
+                            if not chunk:
+                                continue
+                            out_file.write(chunk)
+                            size_received += len(chunk)
 
-                elapsed = max(1e-6, time.time() - start_ts)
-                speed = size_received / elapsed
-                eta = None
-                if size_total > 0 and speed > 0:
-                    eta = (size_total - size_received) / speed
+                            elapsed = max(1e-6, time.time() - start_ts)
+                            speed = size_received / elapsed
+                            eta = None
+                            if size_total > 0 and speed > 0:
+                                eta = (size_total - size_received) / speed
 
-                percent = (
-                    f"{size_received / size_total * 100:.1f}%"
-                    if size_total > 0
-                    else "--"
+                            percent = (
+                                f"{size_received / size_total * 100:.1f}%"
+                                if size_total > 0
+                                else "--"
+                            )
+                            progress = (
+                                f"{_format_size(size_received)}/{_format_size(size_total)} "
+                                f"({percent}) | {_format_speed(speed)} | ETA {_format_eta(eta)}"
+                            )
+
+                            # 仅在文案变化时刷新，避免高频 chunk 把终端打爆。
+                            if progress != cached_progress:
+                                print(
+                                    f"\r{Console.info(t('inf_webview2_downloading_progress', progress=progress))}",
+                                    end="",
+                                    flush=True,
+                                )
+                                cached_progress = progress
+                    # 把进度行收尾到下一行，避免与后续日志同行混排。
+                    print()
+                    if size_total > 0 and not has_content_encoding and size_received != size_total:
+                        dest_path.unlink(missing_ok=True)
+                        if attempt < attempts:
+                            time.sleep(HTTP_RETRY_BACKOFF * attempt)
+                            continue
+                        print(
+                            Console.err(
+                                t(
+                                    "err_download_failed",
+                                    url=url,
+                                    error=f"incomplete download: received {size_received} of {size_total} bytes",
+                                )
+                            )
+                        )
+                        return False
+                    return True
+            except _RETRYABLE_REQUEST_ERRORS as exc:
+                # 异常情况下进度行可能未换行，先补一个换行再打错误，避免错误信息黏在尾部。
+                print()
+                dest_path.unlink(missing_ok=True)
+                if attempt < attempts:
+                    time.sleep(HTTP_RETRY_BACKOFF * attempt)
+                    continue
+                error_message = (
+                    f"request timed out after {TIMEOUT}s"
+                    if isinstance(exc, requests.exceptions.Timeout)
+                    else str(exc)
                 )
-                progress = (
-                    f"{_format_size(size_received)}/{_format_size(size_total)} "
-                    f"({percent}) | {_format_speed(speed)} | ETA {_format_eta(eta)}"
-                )
-
-                # 仅在文案变化时刷新，避免高频 chunk 把终端打爆。
-                if progress != cached_progress:
-                    print(
-                        f"\r{Console.info(t('inf_webview2_downloading_progress', progress=progress))}",
-                        end="",
-                        flush=True,
-                    )
-                    cached_progress = progress
-            # 把进度行收尾到下一行，避免与后续日志同行混排。
-            print()
-    except (urllib.error.URLError, OSError, TimeoutError) as exc:
-        # 异常情况下进度行可能未换行，先补一个换行再打错误，避免错误信息黏在尾部。
-        print()
-        is_timeout = isinstance(exc, (TimeoutError, socket.timeout)) or (
-            isinstance(exc, urllib.error.URLError)
-            and isinstance(exc.reason, (TimeoutError, socket.timeout))
-        )
-        error_message = (
-            f"request timed out after {TIMEOUT}s"
-            if is_timeout
-            else str(exc)
-        )
-        print(Console.err(t("err_download_failed", url=url, error=error_message)))
-        dest_path.unlink(missing_ok=True)
-        return False
-    return True
+                print(Console.err(t("err_download_failed", url=url, error=error_message)))
+                return False
+            except (requests.exceptions.RequestException, OSError) as exc:
+                print()
+                dest_path.unlink(missing_ok=True)
+                print(Console.err(t("err_download_failed", url=url, error=str(exc))))
+                return False
+    return False
 
 
 def _read_installed_webview2_version() -> str:
