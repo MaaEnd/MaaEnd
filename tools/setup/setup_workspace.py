@@ -193,6 +193,16 @@ class _ExplicitAuthOnly:
         return request
 
 
+class _Session(requests.Session):
+    """重定向时只按需剥离 Authorization，不再从 .netrc 补认证。"""
+
+    def rebuild_auth(self, prepared_request, response) -> None:
+        if "Authorization" in prepared_request.headers and self.should_strip_auth(
+            response.request.url, prepared_request.url
+        ):
+            del prepared_request.headers["Authorization"]
+
+
 def get_http_session() -> requests.Session:
     """返回共享的 HTTP 会话（keep-alive）。
 
@@ -202,7 +212,7 @@ def get_http_session() -> requests.Session:
     """
     global _http_session
     if _http_session is None:
-        _http_session = requests.Session()
+        _http_session = _Session()
         _http_session.headers["User-Agent"] = "MaaEnd-setup"
         _http_session.auth = _ExplicitAuthOnly()  # 防止 .netrc 覆盖 Bearer token
     return _http_session
@@ -735,6 +745,9 @@ def download_file(
             start_ts = time.time()
 
             with open(dest_path, file_mode) as out_file:
+                # 先记录来源：下载中断时，残留的部分文件也能被识别来源
+                with contextlib.suppress(OSError):
+                    url_meta.write_text(url, encoding="utf-8")
                 for chunk in res.iter_content(chunk_size=8192):
                     if not chunk:
                         continue
@@ -774,8 +787,6 @@ def download_file(
             )))
             return False
         print(Console.ok(t("inf_download_complete", path=dest_path)))
-        with contextlib.suppress(OSError):
-            url_meta.write_text(url, encoding="utf-8")
         return True
     except requests.exceptions.HTTPError as e:
         code = e.response.status_code if e.response is not None else 0
