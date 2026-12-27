@@ -16,7 +16,7 @@
     "controller.MacOS-Background.label": "macOS バックグラウンドウィンドウ（ベータ版）",
     "controller.MacOS-Front.description": "ScreenCaptureKit によるキャプチャと GlobalEvent による入力を使用します。画面収録とアクセシビリティの権限が必要です。自動経路探索または相対視点移動に依存するタスクは現在サポートされていません。",
     "controller.MacOS-Front.label": "macOS 前面ウィンドウ（ベータ版）",
-    "controller.Win32-Front.description": "最も安定しています。タスク実行中はマウスを占有するため、ゲーム画面全体が見えるように最前面に表示してください。タスクを実行していないのにゲームにマウスを奪われる場合は、Esc キーでゲームメニューを開き、「リアルタイムスクリーンショット」パネルを折りたたんでください。",
+    "controller.Win32-Front.description": "最も安定。ゲーム画面全体を最前面に表示する必要があり、マウスを占有します。待機中も占有される場合は Esc を押し、「リアルタイムスクリーンショット」を折りたたんでください。",
     "controller.Win32-Front.label": "PC-前面",
     "controller.Win32-Window-Background.description": "ゲームの更新により適応を継続できなくなりました。バックグラウンドコントローラーは非推奨となり、今後のバージョンで削除される予定です。",
     "controller.Win32-Window-Background.label": "PC-バックグラウンド（非推奨 - 新バージョンに対応不可）",
