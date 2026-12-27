@@ -854,17 +854,16 @@ public:
                         if (performance) {
                             performance->rarity_classification_ms += ElapsedMilliseconds(rarity_started);
                         }
-                        const ItemCellContext input {
-                            source, request, grid.match_policy, grid_scale, performance_ptr, foreground_texture
-                        };
+                        const ItemCellContext input { source, request, grid.match_policy, grid_scale, performance_ptr, foreground_texture };
                         auto current = EvaluateCellTemplates(input, slot, selected, detected.rarity);
                         double best_variant_score = current.ranking.best.diagnostics.score;
                         // 未获选的变体也可能够资格重试，主候选仍按既有规则选取。
-                        const auto evaluate_variant = [&](const cv::Rect& variant_slot, const auto& variant_templates, std::optional<int> rarity) {
-                            auto variant = EvaluateCellTemplates(input, variant_slot, variant_templates, rarity);
-                            best_variant_score = std::max(best_variant_score, variant.ranking.best.diagnostics.score);
-                            return variant;
-                        };
+                        const auto evaluate_variant =
+                            [&](const cv::Rect& variant_slot, const auto& variant_templates, std::optional<int> rarity) {
+                                auto variant = EvaluateCellTemplates(input, variant_slot, variant_templates, rarity);
+                                best_variant_score = std::max(best_variant_score, variant.ranking.best.diagnostics.score);
+                                return variant;
+                            };
                         if (!alternate_selected.empty() && current.ranking.fallback_used && !current.accepted) {
                             const auto alternate_slot = SlotFor(request.grid_type, cell, grid_scale, AlternateTemplateSizeFor(grid_scale));
                             auto alternate = evaluate_variant(alternate_slot, alternate_selected, detected.rarity);
@@ -948,8 +947,9 @@ public:
                                     : std::nullopt,
                             .edge_occlusion_cutoff =
                                 evaluation.edge_recovery_used ? std::optional<int>(evaluation.edge_occlusion->cutoff) : std::nullopt,
-                            .edge_occlusion_residual_ratio =
-                                evaluation.edge_recovery_used ? std::optional<double>(evaluation.edge_occlusion->residual_ratio) : std::nullopt,
+                            .edge_occlusion_residual_ratio = evaluation.edge_recovery_used
+                                                                 ? std::optional<double>(evaluation.edge_occlusion->residual_ratio)
+                                                                 : std::nullopt,
                             .row = single_roi ? std::optional<int> {} : std::optional<int>(cell.row),
                             .column = single_roi ? std::optional<int> {} : std::optional<int>(cell.column),
                         });
@@ -1016,9 +1016,8 @@ public:
                         if (expected == selected.end()) {
                             throw std::runtime_error("selected template missing for recheck item: " + candidate.item.item_id);
                         }
-                        const auto blurred = std::ranges::find_if(blurred_rechecks, [&](const auto& entry) {
-                            return entry.first == candidate.cell_box;
-                        });
+                        const auto blurred =
+                            std::ranges::find_if(blurred_rechecks, [&](const auto& entry) { return entry.first == candidate.cell_box; });
                         valid = ValidateCandidateCell(
                             blurred == blurred_rechecks.end() ? image : *blurred->second,
                             candidate.cell_box,

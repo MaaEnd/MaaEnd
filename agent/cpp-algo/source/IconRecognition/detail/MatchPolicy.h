@@ -13,6 +13,7 @@ inline constexpr double kDefaultBlurSigma = 0.5;
 struct MatchPolicy
 {
     PrefilterLimits prefilter;
+
     struct Fallback
     {
         double blur_sigma = kDefaultBlurSigma;
@@ -23,7 +24,10 @@ struct MatchPolicy
 class MatchContext
 {
 public:
-    explicit MatchContext(const cv::Mat& image) : image_(image) {}
+    explicit MatchContext(const cv::Mat& image)
+        : image_(image)
+    {
+    }
 
     const cv::Mat* fallbackImage(const MatchPolicy& policy)
     {
