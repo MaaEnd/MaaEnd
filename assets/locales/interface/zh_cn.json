@@ -16,7 +16,7 @@
     "controller.MacOS-Background.label": "macOS 后台窗口（测试版）",
     "controller.MacOS-Front.description": "使用 ScreenCaptureKit 截图和 GlobalEvent 输入。需要授予屏幕录制与辅助功能权限。暂不支持依赖自动寻路或相对视角移动的任务。",
     "controller.MacOS-Front.label": "macOS 前台窗口（测试版）",
-    "controller.Win32-Front.description": "稳定性最好，需要游戏窗口保持在最前且不被遮挡，会完全抢占鼠标",
+    "controller.Win32-Front.description": "稳定性最好。运行任务时会占用鼠标，请保持游戏窗口在最前且无遮挡。若未运行任务时游戏仍抢占鼠标，请按 Esc 打开游戏菜单，再收起「实时截图」面板。",
     "controller.Win32-Front.label": "电脑端-前台",
     "controller.Win32-Window-Background.description": "因游戏更新导致无法继续适配，后台控制器已弃用，并将在后续版本中移除。",
     "controller.Win32-Window-Background.label": "电脑端-后台弃用(无法适配新版本)",

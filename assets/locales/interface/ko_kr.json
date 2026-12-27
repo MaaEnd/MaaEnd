@@ -16,7 +16,7 @@
     "controller.MacOS-Background.label": "macOS 백그라운드 창(베타)",
     "controller.MacOS-Front.description": "ScreenCaptureKit 캡처와 GlobalEvent 입력을 사용합니다. 화면 기록 및 손쉬운 사용 권한이 필요합니다. 자동 길찾기 또는 상대 시점 이동에 의존하는 작업은 현재 지원되지 않습니다.",
     "controller.MacOS-Front.label": "macOS 전면 창(베타)",
-    "controller.Win32-Front.description": "안정성이 가장 뛰어납니다. 게임 창이 항상 최앞단에 있고 가려지지 않아야 하며, 마우스를 완전히 점유합니다.",
+    "controller.Win32-Front.description": "가장 안정적입니다. 작업 실행 중에는 마우스를 독점합니다. 게임 창이 가려지지 않도록 맨 앞에 두세요. 실행 중인 작업이 없는데도 마우스가 게임 창에 갇히면 Esc 키로 게임 메뉴를 연 다음 ‘실시간 스크린샷’ 패널을 접으세요.",
     "controller.Win32-Front.label": "PC-포그라운드",
     "controller.Win32-Window-Background.description": "게임 업데이트로 인해 더 이상 호환할 수 없습니다. 백그라운드 컨트롤러는 사용 중단되었으며 향후 버전에서 제거될 예정입니다.",
     "controller.Win32-Window-Background.label": "PC-백그라운드 (사용 중단 - 새 버전 호환 불가)",
