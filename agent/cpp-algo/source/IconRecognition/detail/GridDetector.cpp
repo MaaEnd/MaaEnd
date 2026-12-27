@@ -258,6 +258,7 @@ GridLayout DetectSingleLattice(const cv::Mat& image, GridType type, const cv::Re
         FitSubpixelAxis(y_signal, signed_y, support_y, diagonal_y, profile.cell_size, pitch_y, pitch_range_y, expected_rows);
 
     GridLayout layout;
+    layout.match_policy = profile.match_policy;
     layout.grid_index = 0;
     layout.cell_size = profile.cell_size;
     layout.pitch_x = x_axis.spacings.empty() ? pitch_x : Median(x_axis.spacings);
@@ -536,6 +537,7 @@ GridDetection DetectRewardsGrid(const cv::Mat& image, const cv::Rect& roi)
     }
 
     GridLayout layout;
+    layout.match_policy = profile.match_policy;
     layout.grid_index = 0;
     layout.cell_size = profile.cell_size;
     layout.rows = static_cast<int>(selected_layout->row_count);
@@ -1055,6 +1057,7 @@ GridLayout DetectShipmentGrid(const cv::Mat& image, const cv::Rect& roi)
         return {};
     }
     GridLayout layout;
+    layout.match_policy = profile.match_policy;
     layout.cell_size = profile.cell_size;
     layout.pitch_x = x_axis->pitch;
     layout.pitch_y = y_axis->pitch;
@@ -1086,6 +1089,7 @@ GridLayout BuildCreditTradeLattice(const cv::Rect& roi, int x_phase, int y_phase
     const int pitch_y = cvRound(profile.pitch_y);
 
     GridLayout layout;
+    layout.match_policy = profile.match_policy;
     layout.grid_index = 0;
     layout.cell_size = profile.cell_size;
     layout.pitch_x = profile.pitch_x;
@@ -1222,6 +1226,7 @@ GridLayout DetectCreditTrade(const cv::Mat& image, const cv::Rect& roi)
     rows.erase(std::unique(rows.begin(), rows.end()), rows.end());
 
     GridLayout layout;
+    layout.match_policy = profile.match_policy;
     layout.grid_index = 0;
     layout.cell_size = profile.cell_size;
     layout.pitch_x = profile.pitch_x;
@@ -2531,6 +2536,7 @@ GridLayout BuildTransferLayout(
     }
 
     GridLayout layout;
+    layout.match_policy = profile.match_policy;
     layout.grid_index = grid_index;
     layout.cell_size = profile.cell_size;
     for (int row = 0; row < static_cast<int>(local_y.size()); ++row) {

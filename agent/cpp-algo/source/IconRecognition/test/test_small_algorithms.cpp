@@ -758,6 +758,25 @@ void CheckPrefilter(
     Check(filtered > 0 && filtered < full, fixture + ": prefilter must reduce score calls");
 }
 
+void TestGridMatchPolicy()
+{
+    namespace matcher = iconrecognition::detail;
+    auto left = matcher::TransferProfileFor(matcher::TransferGridVariant::TransferLeft);
+    auto right = matcher::TransferProfileFor(matcher::TransferGridVariant::TransferRight);
+    cv::Mat image = cv::Mat::zeros(9, 9, CV_8UC1);
+    image.at<unsigned char>(4, 4) = 255;
+    matcher::MatchContext context(image);
+    const auto* first = context.fallbackImage(left.match_policy);
+    Check(first && left.match_policy.fallback.blur_sigma == 0.5, "default blur must use sigma 0.5");
+    Check(first == context.fallbackImage(right.match_policy), "same sigma must reuse the frame");
+    right.match_policy.fallback.blur_sigma = 0;
+    Check(!context.fallbackImage(right.match_policy), "disabled grid must not reuse another grid's blur");
+    right.match_policy.fallback.blur_sigma = 0.8;
+    const auto* second = context.fallbackImage(right.match_policy);
+    Check(second && cv::norm(*first, *second, cv::NORM_INF) > 0, "different grid policies must not share blur");
+    Check(image.at<unsigned char>(4, 4) == 255, "fallback must preserve the original frame");
+}
+
 void TestItemPrefilter()
 {
     iconrecognition::detail::TemplateCatalog catalog("assets/data/IconRecognition", "assets/resource/image/IconRecognition");
@@ -766,7 +785,7 @@ void TestItemPrefilter()
         "IconRecognition/single_roi/1177-450-54/1.png",
         slot,
         catalog.load(slot.width),
-        iconrecognition::detail::kSingleRoiPrefilter,
+        iconrecognition::detail::kSingleRoiPolicy.prefilter,
         "item_proc_battery_3");
 }
 
@@ -779,7 +798,7 @@ void TestCharacterPrefilter()
         "CharacterRecognition/world/1.png",
         { layout.origin, layout.size },
         catalog.select(layout, {}),
-        layout.prefilter,
+        layout.match_policy.prefilter,
         "chr_0036_jsspsi");
 }
 
@@ -805,6 +824,7 @@ int main(int argc, char** argv)
         TestValuablesPortraitMaskScalesWithCellSize();
         TestMaskDiagnosticsDescribeComposedPolicies();
         TestTransferPanelIntersections();
+        TestGridMatchPolicy();
         TestGridGeometryModuleContract();
         TestTransferBottomVisibilityIsGridSpecific();
         TestControllerTypeSelectsKnownGridScale();
