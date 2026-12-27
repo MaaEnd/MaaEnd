@@ -115,8 +115,8 @@
             "name": "AutoCollectWulingBlightedJadeleaf1AssertLocation",
             "zone_id": "Wuling_Base",
             "start": [
-                1047,
-                1788
+                1037,
+                1779
             ],
             "goal": [
                 1029,
@@ -248,8 +248,8 @@
             "name": "AutoCollectWulingVitrodendra1AssertLocation",
             "zone_id": "Wuling_Base",
             "start": [
-                812,
-                1903
+                803,
+                1894
             ],
             "goal": [
                 829,
