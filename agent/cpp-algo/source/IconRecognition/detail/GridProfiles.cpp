@@ -58,10 +58,16 @@ constexpr int kTransferStructuredMinimumRows = 2;
 constexpr int kTransferMaximumColumns = 8;
 // 右侧面板分区的 720p 参考宽度，用于缺少双候选时构造保守区域。
 constexpr int kTransferRightPanelWidth = 398;
-// 便捷存取站左面板在归一化 720p full ROI 中的搜索宽度；覆盖 Win32/ADB 左侧四列，并避开中间传送按钮。
-constexpr int kPortStoragerLeftPanelWidth = 330;
-// 便捷存取站右面板约从归一化 full ROI 的 42% 处开始；调低会混入中间 UI，调高会裁掉首列结构。
-constexpr double kPortStoragerRightPanelStartRatio = 0.42;
+// 存取站 1280×720 原图的两个滚动窗口。左右侧标题、分类栏、运行栏各自裁剪，不能由搜索 ROI 推断。
+// 外边界包含渐隐的格框，可信内容区排除渐隐像素；右端、下端均不包含在内。
+constexpr std::array<TransferPanelBounds, 2> kWin32PortPanelBounds {
+    TransferPanelBounds { .left = 190, .top = 253, .right = 480, .bottom = 576, .trusted_top = 255, .trusted_bottom = 573 },
+    TransferPanelBounds { .left = 570, .top = 332, .right = 1070, .bottom = 557, .trusted_top = 334, .trusted_bottom = 555 },
+};
+constexpr std::array<TransferPanelBounds, 2> kAdbPortPanelBounds {
+    TransferPanelBounds { .left = 78, .top = 226, .right = 442, .bottom = 629, .trusted_top = 229, .trusted_bottom = 626 },
+    TransferPanelBounds { .left = 562, .top = 326, .right = 1176, .bottom = 606, .trusted_top = 327, .trusted_bottom = 603 },
+};
 // 局部峰相对全图最大响应的最低比例；调高抑制弱噪声，调低提高弱格框召回。
 constexpr double kLocalPeakMaximumRatio = 0.22;
 // 局部峰需达到的正响应百分位；调高只保留尖峰，调低会保留更多纹理峰。
@@ -484,7 +490,7 @@ std::vector<cv::Rect> discover_transfer_regions(const cv::Mat& crop)
     return { cv::Rect(0, 0, left_x2, crop.rows), cv::Rect(right_x1, 0, crop.cols - right_x1, crop.rows) };
 }
 
-std::optional<TransferHypothesis> select_grid_hypothesis(const cv::Mat& crop, bool require_texture)
+std::optional<TransferHypothesis> select_grid_hypothesis(const cv::Mat& crop)
 {
     const int maximum_columns = formal_axis_capacity(crop.cols);
     const int maximum_rows = formal_axis_capacity(crop.rows);
@@ -534,37 +540,23 @@ std::optional<TransferHypothesis> select_grid_hypothesis(const cv::Mat& crop, bo
     const bool has_reliable_texture_evidence = std::ranges::any_of(hypotheses, [](const TransferHypothesis& hypothesis) {
         return hypothesis.foreground_texture_coverage >= kMinimumSparseTransferTextureCoverage;
     });
-    if (require_texture) {
-        std::erase_if(hypotheses, [has_reliable_texture_evidence](const TransferHypothesis& hypothesis) {
-            return has_reliable_texture_evidence ? hypothesis.foreground_texture_coverage < kMinimumSparseTransferTextureCoverage
-                                                 : hypothesis.foreground_texture_coverage <= 0.0;
-        });
-    }
+    std::erase_if(hypotheses, [has_reliable_texture_evidence](const TransferHypothesis& hypothesis) {
+        return has_reliable_texture_evidence ? hypothesis.foreground_texture_coverage < kMinimumSparseTransferTextureCoverage
+                                             : hypothesis.foreground_texture_coverage <= 0.0;
+    });
     if (hypotheses.empty()) {
         return std::nullopt;
     }
-    const auto rank = [require_texture](const TransferHypothesis& item) {
-        if (require_texture) {
-            return std::tuple<double, double, double, double, double, double, double, double> {
-                static_cast<double>(item.columns),
-                item.foreground_texture_coverage,
-                static_cast<double>(item.columns == 7 ? 0 : item.rows),
-                static_cast<double>(-item.rect.x),
-                item.occupancy,
-                item.score,
-                static_cast<double>(item.rows),
-                static_cast<double>(-item.rect.y),
-            };
-        }
+    const auto rank = [](const TransferHypothesis& item) {
         return std::tuple<double, double, double, double, double, double, double, double> {
             static_cast<double>(item.columns),
-            static_cast<double>(-item.rect.x),
+            item.foreground_texture_coverage,
             static_cast<double>(item.columns == 7 ? 0 : item.rows),
+            static_cast<double>(-item.rect.x),
             item.occupancy,
             item.score,
             static_cast<double>(item.rows),
             static_cast<double>(-item.rect.y),
-            0.0,
         };
     };
     return *std::ranges::max_element(hypotheses, {}, rank);
@@ -606,19 +598,6 @@ std::vector<cv::Rect> PartitionTransferRegions(cv::Size crop_size, const cv::Rec
     constexpr int kStructureContext = 12;
     const int right_start = std::clamp(right_begin - kStructureContext, split + 1, crop_size.width - 1);
     return { cv::Rect(0, 0, split, crop_size.height), cv::Rect(right_start, 0, crop_size.width - right_start, crop_size.height) };
-}
-
-std::vector<cv::Rect> PartitionPortStoragerRegions(cv::Size crop_size)
-{
-    const int right_start = cvRound(crop_size.width * kPortStoragerRightPanelStartRatio);
-    if (right_start <= 0 || right_start >= crop_size.width || crop_size.height <= 0) {
-        throw std::invalid_argument("port_storager full crop is too small for two panels");
-    }
-    const int left_width = std::min(kPortStoragerLeftPanelWidth, crop_size.width - 1);
-    return {
-        cv::Rect(0, 0, left_width, crop_size.height),
-        cv::Rect(right_start, 0, crop_size.width - right_start, crop_size.height),
-    };
 }
 
 std::optional<double> GridScaleForControllerType(std::string_view controller_type)
@@ -668,12 +647,14 @@ GridProfile ProfileFor(GridType type)
     throw std::invalid_argument("unknown grid type");
 }
 
-std::array<TransferPanelRegion, 2> TransferPanelRegionsFor(double grid_scale, const cv::Rect& roi)
+std::array<TransferPanelRegion, 2> TransferPanelRegionsFor(double grid_scale, const cv::Rect& roi, GridType type)
 {
     if (grid_scale != kWin32ControllerGridScale && grid_scale != kAdbControllerGridScale) {
         throw std::invalid_argument("unsupported Transfer panel profile");
     }
-    const auto& bounds = grid_scale == kAdbControllerGridScale ? kAdbTransferPanelBounds : kWin32TransferPanelBounds;
+    const bool adb = grid_scale == kAdbControllerGridScale;
+    const auto& bounds = type == GridType::PortStorager ? (adb ? kAdbPortPanelBounds : kWin32PortPanelBounds)
+                                                        : (adb ? kAdbTransferPanelBounds : kWin32TransferPanelBounds);
     std::array<TransferPanelRegion, 2> regions;
     for (std::size_t index = 0; index < bounds.size(); ++index) {
         const auto& panel = bounds[index];
@@ -704,16 +685,16 @@ TransferGridProfile TransferProfileFor(TransferGridVariant variant)
         // 与左侧使用相同的底部残行可见率；不改变 Port 和其他网格的默认值。
         .minimum_bottom_visibility = 0.65,
     };
-    // 便捷存取站左侧要求 90% 顶部可见率，减少标题区或遮挡造成的伪首行。
+    // 720p 存取站首行被标题或分类栏遮住约两成时，图标主体仍可见；继续放宽会让遮挡深入匹配区。
     constexpr TransferGridProfile kPortLeft {
         .rarity_anchor_offset = 64,
-        .minimum_top_visibility = 0.90,
+        .minimum_top_visibility = 0.80,
     };
-    // 便捷存取站右侧要求 80% 底部可见率，拒绝 full ROI 中只露出约 75% 的滚动残行。
+    // 便捷存取站右侧底部保留七成格高时主体仍可见；继续调低会让遮挡进入图标匹配区。
     constexpr TransferGridProfile kPortRight {
         .rarity_anchor_offset = 64,
-        .minimum_top_visibility = 0.90,
-        .minimum_bottom_visibility = 0.80,
+        .minimum_top_visibility = 0.80,
+        .minimum_bottom_visibility = 0.70,
     };
     switch (variant) {
     case TransferGridVariant::TransferLeft:
@@ -755,9 +736,9 @@ cv::Mat BuildTransferCellScore(const cv::Mat& image, int cell_size)
     return result;
 }
 
-std::vector<TransferGridHint> DiscoverTransferGridHints(const cv::Mat& crop, bool structural_rank)
+std::vector<TransferGridHint> DiscoverTransferGridHints(const cv::Mat& crop)
 {
-    if (structural_rank && crop.cols > kWideTransferRoiMinimumWidth) {
+    if (crop.cols > kWideTransferRoiMinimumWidth) {
         // transfer 左右面板之间存在稳定空隙；宽 ROI 先拆成单侧，保证 full 与独立 side 使用同一套候选逻辑。
         const int split = crop.cols - kTransferRightPanelWidth;
         const std::array<cv::Rect, 2> partitions {
@@ -766,30 +747,7 @@ std::vector<TransferGridHint> DiscoverTransferGridHints(const cv::Mat& crop, boo
         };
         std::vector<TransferGridHint> combined;
         for (const cv::Rect& partition : partitions) {
-            auto local = DiscoverTransferGridHints(crop(partition), structural_rank);
-            if (local.size() != 1) {
-                return {};
-            }
-            TransferGridHint hint = std::move(local.front());
-            hint.region.x += partition.x;
-            hint.region.y += partition.y;
-            hint.rect.x += partition.x;
-            hint.rect.y += partition.y;
-            for (int& x : hint.x_starts) {
-                x += partition.x;
-            }
-            for (int& y : hint.y_starts) {
-                y += partition.y;
-            }
-            combined.push_back(std::move(hint));
-        }
-        return combined;
-    }
-    if (!structural_rank && crop.cols > kWideTransferRoiMinimumWidth) {
-        // port_storager 的中间传送 UI 会形成强边缘；宽 full ROI 先按共同 720p 面板范围隔离，再复用单侧候选逻辑。
-        std::vector<TransferGridHint> combined;
-        for (const cv::Rect& partition : PartitionPortStoragerRegions(crop.size())) {
-            auto local = DiscoverTransferGridHints(crop(partition), structural_rank);
+            auto local = DiscoverTransferGridHints(crop(partition));
             if (local.size() != 1) {
                 return {};
             }
@@ -821,13 +779,12 @@ std::vector<TransferGridHint> DiscoverTransferGridHints(const cv::Mat& crop, boo
         const int maximum_columns = formal_axis_capacity(region.width);
         const int maximum_rows = formal_axis_capacity(region.height);
         std::vector<TransferGridHint> candidates;
-        if (const auto local = select_grid_hypothesis(crop(region), structural_rank)) {
+        if (const auto local = select_grid_hypothesis(crop(region))) {
             candidates.push_back(to_hint(*local, region, region.x));
         }
         for (const auto& hypothesis : broad) {
             // broad 的宽 pitch 范围只负责召回；候选数量仍须能按正式 pitch 落入当前单侧区域。
-            if ((!structural_rank || !broad_has_texture_evidence
-                 || hypothesis.foreground_texture_coverage >= kMinimumSparseTransferTextureCoverage)
+            if ((!broad_has_texture_evidence || hypothesis.foreground_texture_coverage >= kMinimumSparseTransferTextureCoverage)
                 && hypothesis.columns <= std::min(kTransferMaximumColumns, maximum_columns)
                 && hypothesis.rows <= std::min(kBaseTransferProfile.maximum_rows, maximum_rows) && hypothesis.rect.x >= region.x
                 && hypothesis.rect.x + hypothesis.rect.width <= region.x + region.width) {
@@ -844,27 +801,15 @@ std::vector<TransferGridHint> DiscoverTransferGridHints(const cv::Mat& crop, boo
                 spacings.push_back(hint.x_starts[index] - hint.x_starts[index - 1]);
             }
             const double pitch = spacings.empty() ? kBaseTransferProfile.preferred_pitch : Median(spacings);
-            if (structural_rank) {
-                return std::tuple<double, double, double, double, double, double, double, double> {
-                    static_cast<double>(columns),
-                    hint.foreground_texture_coverage,
-                    static_cast<double>(columns == 7 ? 0 : hint.y_starts.size()),
-                    hint.occupancy,
-                    hint.score,
-                    -std::abs(pitch - kBaseTransferProfile.preferred_pitch),
-                    static_cast<double>(-(hint.rect.x - hint.region.x)),
-                    static_cast<double>(hint.y_starts.size()),
-                };
-            }
             return std::tuple<double, double, double, double, double, double, double, double> {
                 static_cast<double>(columns),
-                static_cast<double>(-(hint.rect.x - hint.region.x)),
+                hint.foreground_texture_coverage,
                 static_cast<double>(columns == 7 ? 0 : hint.y_starts.size()),
                 hint.occupancy,
                 hint.score,
                 -std::abs(pitch - kBaseTransferProfile.preferred_pitch),
+                static_cast<double>(-(hint.rect.x - hint.region.x)),
                 static_cast<double>(hint.y_starts.size()),
-                static_cast<double>(-hint.rect.y),
             };
         };
         hints.push_back(*std::ranges::max_element(candidates, {}, rank));

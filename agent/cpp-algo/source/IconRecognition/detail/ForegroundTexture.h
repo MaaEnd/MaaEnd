@@ -20,7 +20,7 @@ double LaplacianVariance(
     const cv::Mat& image,
     const cv::Rect& region,
     TextureBoundaryMode boundary_mode = TextureBoundaryMode::IsolatedRegion);
-// texture_roi 仅约束 Transfer；先内缩完整格框再求交，证据不足时不提供判空分数。
+// 双侧网格先内缩完整格框再与可信内容区求交，证据不足时不提供判空分数。
 std::optional<double> ForegroundTextureScore(
     const cv::Mat& image,
     const cv::Rect& region,

@@ -117,23 +117,15 @@ constexpr double kTrustedStructureWeight = 0.40;
 constexpr double kTrustedConfidenceWeight = 0.35;
 // 可信色带横纵轴一致性的权重；调高更偏好两轴都稳定的晶格。
 constexpr double kTrustedConsistencyWeight = 0.25;
-// 缺少 legacy 对齐时允许可信色带接管晶格所需的最少 cell 数；调高更保守。
-constexpr int kMinimumTrustedCellsWithoutLegacySupport = 2;
-// 缺少 legacy 对齐时允许可信色带接管晶格的最低结构支持；调高更依赖格框。
-constexpr double kMinimumTrustedStructureWithoutLegacySupport = 0.10;
-// legacy 候选中格框结构分数的权重；调高更看重结构拟合。
-constexpr double kLegacyStructureWeight = 0.65;
-// legacy 候选中已对齐 rarity 色带比例的权重；调高更看重颜色锚点。
-constexpr double kLegacyRarityWeight = 0.35;
-// transfer 的弱 rarity 拟合必须包含彩色证据才可接管结构相位；灰色背景不能单独改写网格。
-constexpr int kMinimumReliableRarityCells = 1;
-// 灰色 rarity 条只有与物品前景纹理同时出现才可决定相位；至少需要两个物品避免单条背景线误触发。
-constexpr int kMinimumGrayRarityTextureCells = 2;
+// 单条证据不足以确定间距，需要格框共同确认；调高可减少孤立横线误触发。
+constexpr double kMinimumSingleStripStructure = 0.10;
+// 格框候选的诊断分数中结构响应所占的权重，其余部分反映对色带的解释程度。
+constexpr double kStructureWeight = 0.65;
+// 多条时需至少两个对应格有物品前景，避免单个图标为一组背景横线作证。
+constexpr int kMinimumRarityTextureCells = 2;
 // 补行所需的最低结构支持相对已有行均值比例；调高减少补行，调低可能扩展到空白行。
 constexpr double kRowCompletionSupportRatio = 0.04;
-// 只有一个直接观测时最多允许补出的行数；调大可覆盖更多行，也会放大单点误差。
-constexpr std::size_t kSingleObservationCompletionLimit = 2;
-// 允许结构证据补足末行所需的最少直接 rarity 行数；调高更保守，调低更易补行。
+// 背包允许向上下两端扩展所需的最少实测行数；调高更保守，调低更易补行。
 constexpr std::size_t kStableRarityMinimumRows = 3;
 // 最终二维相位使用逐格结构支持的下四分位数；它要求大部分格子都有完整四边，避免少数强纹理主导结果。
 constexpr double kTransferPhaseLowerQuantile = 0.25;
@@ -141,12 +133,6 @@ constexpr double kTransferPhaseLowerQuantile = 0.25;
 constexpr double kCreditTradeMaximumPhaseResidualRatio = 0.04;
 // 边界中心只采纳接近峰顶的平台样本；调高更抗旁瓣，调低可追踪较宽但较弱的边界。
 constexpr float kBoundaryCenterPlateauRatio = 0.90F;
-// 端口边界校正的最低相对响应；调高会过滤弱证据，调低会增加误校正风险。
-constexpr float kPortBoundaryMinimumRelativeScore = 0.15F;
-// 多个端口边界校正量允许的最大极差（像素）；调大容忍不一致证据，也增加误校正风险。
-constexpr double kPortBoundaryMaximumDelta = 1.0;
-// 端口边界最终允许的最大整体平移（像素）；调大可修复更大偏差，也可能移动到邻近边缘。
-constexpr int kPortBoundaryMaximumShift = 4;
 // 首边界细化允许的整体平移范围（像素）；调大提高修正能力，也可能跨到相邻边界。
 constexpr int kFirstBoundaryMaximumShift = 4;
 // 双侧轴相位细化的搜索半宽（像素）；调大提高相位召回但增加评分次数。
@@ -1018,12 +1004,20 @@ GridLayout DetectShipmentGrid(const cv::Mat& image, const cv::Rect& roi)
     std::vector<cv::Rect> cards;
     const auto add_card = [&](const cv::Rect& local_cell) {
         const cv::Rect cell(local_cell.tl() + search_roi.tl(), local_cell.size());
-        if (IsFormal(cell, roi) && HasShipmentCardBackground(bright, local_cell)) {
+        // 同一张卡片的纯色核心、混色边缘和白底轮廓可能分别命中，只让最可信的有效观测参与轴拟合。
+        const cv::Point center = cell.tl() + cv::Point(profile.cell_size / 2, profile.cell_size / 2);
+        const bool located = std::ranges::any_of(cards, [&](const cv::Rect& card) { return card.contains(center); });
+        if (!located && IsFormal(cell, roi) && HasShipmentCardBackground(bright, local_cell)) {
             cards.push_back(cell);
         }
     };
     // 色带下边界反推真实顶部；保留 ROI 外的局部上下文，不能把被裁切的顶部挪到 ROI 内。
-    for (const auto& strip : DetectTrustedRarityStrips(crop, profile.cell_size)) {
+    auto strips = DetectTrustedRarityStrips(crop, profile.cell_size);
+    // 完整底条优先，选中框只留一行纯色时才用单行观测，避免混色边缘抢占卡片位置。
+    std::ranges::stable_sort(strips, [](const auto& a, const auto& b) {
+        return std::tuple { a.thickness > 1, a.confidence } > std::tuple { b.thickness > 1, b.confidence };
+    });
+    for (const auto& strip : strips) {
         if (std::abs(strip.box.width - profile.cell_size) <= kShipmentCardWidthTolerance) {
             add_card(cv::Rect(strip.box.x, strip.box.y + strip.box.height - profile.cell_size, profile.cell_size, profile.cell_size));
         }
@@ -1041,13 +1035,9 @@ GridLayout DetectShipmentGrid(const cv::Mat& image, const cv::Rect& roi)
         const cv::Rect box = cv::boundingRect(contour);
         const int visible_height = std::min(profile.cell_size, roi.y + roi.height - search_roi.y - box.y);
         const cv::Rect cell(box.tl(), cv::Size(profile.cell_size, profile.cell_size));
-        // 选中框或光标可改变白底外轮廓；同一张卡片已有色带定位时，不让较弱轮廓反过来干扰轴拟合。
-        const bool already_located = std::ranges::any_of(cards, [&](const cv::Rect& card) {
-            return cell.contains(card.tl() - search_roi.tl() + cv::Point(profile.cell_size / 2, profile.cell_size / 2));
-        });
         if (std::abs(box.width - profile.cell_size) <= kShipmentCardWidthTolerance
             && box.height >= visible_height * kShipmentMinimumWhiteCardHeightRatio
-            && box.height <= profile.cell_size + kShipmentCardWidthTolerance && !already_located) {
+            && box.height <= profile.cell_size + kShipmentCardWidthTolerance) {
             add_card(cell);
         }
     }
@@ -1521,50 +1511,6 @@ std::vector<int> CompleteAxis(
     return completed;
 }
 
-std::vector<int>
-    RefinePortY(const std::vector<int>& starts, const std::vector<float>& boundary, int offset, int column_count, int cell_size)
-{
-    if (column_count != 4) {
-        return RefineFirstBoundary(starts, boundary, offset, cell_size);
-    }
-    std::vector<std::pair<int, float>> evidence;
-    for (int value : starts) {
-        const int position = value - offset + cell_size;
-        const int center = BoundaryCenter(boundary, position);
-        const int left = std::max(0, position - 4);
-        const int right = std::min(static_cast<int>(boundary.size()), position + 5);
-        float score = 0.0F;
-        for (int index = left; index < right; ++index) {
-            score = std::max(score, boundary[index]);
-        }
-        if (score > 0.0F) {
-            evidence.emplace_back(center - position, score);
-        }
-    }
-    if (!evidence.empty()) {
-        const float maximum = std::ranges::max_element(evidence, {}, &std::pair<int, float>::second)->second;
-        std::vector<double> reliable;
-        for (const auto& [delta, score] : evidence) {
-            if (score >= maximum * kPortBoundaryMinimumRelativeScore) {
-                reliable.push_back(delta);
-            }
-        }
-        if (reliable.size() >= 2
-            && *std::ranges::max_element(reliable) - *std::ranges::min_element(reliable) <= kPortBoundaryMaximumDelta) {
-            const int shift = std::clamp(
-                static_cast<int>(std::floor(Median(std::move(reliable)) + 0.5)),
-                -kPortBoundaryMaximumShift,
-                kPortBoundaryMaximumShift);
-            std::vector<int> result = starts;
-            for (int& value : result) {
-                value += shift;
-            }
-            return result;
-        }
-    }
-    return RefineFirstBoundary(starts, boundary, offset, cell_size);
-}
-
 double CellSupport(const cv::Mat& score, int x, int y)
 {
     // cell 起点附近取最大结构响应的搜索半径；调大提高错位容忍度，也更易采到相邻纹理。
@@ -1874,28 +1820,51 @@ double NormalizedStructureSupport(const cv::Mat& score, const std::vector<int>& 
     return total / static_cast<double>(x_starts.size() * y_starts.size());
 }
 
-bool HasGrayRarityTextureSupport(
+bool HasRarityTextureSupport(
     const cv::Mat& image,
     const cv::Rect& analysis_roi,
-    const RarityGridFit& fit,
+    const TrustedRarityGridFit& fit,
     const TransferGridProfile& profile,
-    const std::vector<int>& observed_y_starts,
+    GridType type,
     const TransferTextureContext* texture_context)
 {
-    if (fit.x_starts.empty() || observed_y_starts.empty()) {
-        return false;
-    }
+    const cv::Mat& source = texture_context ? texture_context->source_image : image;
     int textured_cells = 0;
-    for (int y : observed_y_starts) {
-        for (int x : fit.x_starts) {
-            const cv::Rect cell(analysis_roi.x + x, analysis_roi.y + y, profile.cell_size, profile.cell_size);
-            const auto score = ScoreTransferForeground(image, cell, texture_context);
-            if (score && *score >= kDefaultLowTextureThreshold) {
-                ++textured_cells;
-            }
+    const int required = std::min(fit.supporting_cells, kMinimumRarityTextureCells);
+    for (const auto& strip : fit.strips) {
+        // 必须验证这条色带上方的物品，不能用粗网格上其他格子的纹理替背景横线作证。
+        const int top = strip.box.y + strip.box.height - profile.rarity_anchor_offset;
+        const cv::Rect cell(analysis_roi.x + strip.box.x, analysis_roi.y + top, profile.cell_size, profile.cell_size);
+        const auto score = texture_context ? ForegroundTextureScore(
+                               source,
+                               ScaleRectToSource(cell, texture_context->source_grid_scale, source.size()),
+                               type,
+                               texture_context->texture_roi)
+                                           : ForegroundTextureScore(source, cell, type);
+        if (score && *score >= kDefaultLowTextureThreshold && ++textured_cells >= required) {
+            return true;
         }
     }
-    return textured_cells >= kMinimumGrayRarityTextureCells;
+    return false;
+}
+
+// 色带只覆盖有物品且底边可见的格子。用格框确定跨度，始终从同一浮点原点投影，避免累加取整误差。
+std::vector<int> ExtendRarityAxis(RegularAxisFit axis, const std::vector<int>& observed, int maximum_count, int tolerance)
+{
+    for (int start : observed) {
+        const int index = cvRound((start - axis.origin) / axis.pitch);
+        const int projected = static_cast<int>(std::floor(axis.origin + index * axis.pitch + 0.5));
+        if (std::abs(projected - start) > tolerance) {
+            continue;
+        }
+        const int first = std::min(axis.minimum_index, index);
+        const int last = std::max(axis.maximum_index, index);
+        if (last - first < maximum_count) {
+            axis.minimum_index = first;
+            axis.maximum_index = last;
+        }
+    }
+    return ProjectRegularAxis(axis);
 }
 
 struct TransferPanelPhaseFit
@@ -2068,87 +2037,19 @@ std::optional<TransferPanelPhaseFit> FitTransferPanelPhase(
     return best;
 }
 
-std::vector<int> DropPortRows(
-    const cv::Mat& image,
-    const cv::Rect& roi,
-    const std::vector<int>& x_starts,
-    std::vector<int> y_starts,
-    int column_count,
-    int cell_size)
-{
-    // 四列端口面板末行被视为空行的最大结构支持；调高更容易删除末行。
-    constexpr double kLastRowMaximumSupport = 0.08;
-    // cell 内用于比较上下纹理的分割高度比例，45/64 对应 64px cell 的 45px 分界。
-    constexpr double kTextureSplitRatio = 45.0 / 64.0;
-    // 删除末行所需的上下区域最小灰度落差；调高更保守，调低可能删除暗物品行。
-    constexpr double kMinimumTextureDrop = 5.0;
-    if (y_starts.size() < 2 || x_starts.empty()) {
-        return y_starts;
-    }
-    const cv::Mat crop = image(roi);
-    const cv::Mat score = BuildTransferCellScore(crop, cell_size);
-    const auto row_support = [&](int y) {
-        double total = 0.0;
-        for (int x : x_starts) {
-            total += CellSupport(score, x, y);
-        }
-        return total / x_starts.size();
-    };
-    if (ShouldDropPortFirstRow(column_count, row_support(y_starts[0]), row_support(y_starts[1]), y_starts[0], cell_size)) {
-        y_starts.erase(y_starts.begin());
-    }
-    if (column_count != 4 || y_starts.size() < 2) {
-        return y_starts;
-    }
-    const int y = y_starts.back();
-    const double support = row_support(y);
-    const int x1 = *std::ranges::min_element(x_starts);
-    const int x2 = std::min(crop.cols, *std::ranges::max_element(x_starts) + cell_size);
-    cv::Mat bgr;
-    if (crop.channels() == 4) {
-        cv::cvtColor(crop, bgr, cv::COLOR_BGRA2BGR);
-    }
-    else {
-        bgr = crop;
-    }
-    cv::Mat gray;
-    cv::cvtColor(bgr, gray, cv::COLOR_BGR2GRAY);
-    const auto standard_deviation = [&](int top, int bottom) {
-        const int clipped_top = std::clamp(top, 0, gray.rows);
-        const int clipped_bottom = std::clamp(bottom, 0, gray.rows);
-        if (clipped_bottom <= clipped_top || x2 <= x1) {
-            return 0.0;
-        }
-        cv::Scalar mean;
-        cv::Scalar deviation;
-        cv::meanStdDev(gray(cv::Rect(x1, clipped_top, x2 - x1, clipped_bottom - clipped_top)), mean, deviation);
-        return deviation[0];
-    };
-    const int texture_split = cvRound(cell_size * kTextureSplitRatio);
-    const double texture_drop = standard_deviation(y, y + texture_split) - standard_deviation(y + texture_split, y + cell_size);
-    if (support < kLastRowMaximumSupport && texture_drop > kMinimumTextureDrop) {
-        y_starts.pop_back();
-    }
-    return y_starts;
-}
-
 GridLayout BuildTransferLayout(
     const cv::Mat& image,
     const cv::Rect& roi,
     const TransferGridHint& hint,
     int grid_index,
-    GridType type,
     const TransferTextureContext* texture_context)
 {
-    const bool transfer = type == GridType::Transfer;
     const int absolute_center = roi.x + hint.rect.x + hint.rect.width / 2;
     const bool left_side = absolute_center < image.cols / 2;
     // Transfer 左侧是仓库已有物品列表，缺少物品的位置不代表可补出的空格；只有右侧背包需要完整容量网格。
-    const bool complete_transfer_panel = transfer && !left_side;
-    const TransferGridVariant variant = transfer
-                                            ? (left_side ? TransferGridVariant::TransferLeft : TransferGridVariant::TransferRight)
-                                            : (left_side ? TransferGridVariant::PortStoragerLeft : TransferGridVariant::PortStoragerRight);
-    const TransferGridProfile profile = TransferProfileFor(variant);
+    const bool complete_transfer_panel = !left_side;
+    const TransferGridProfile profile =
+        TransferProfileFor(left_side ? TransferGridVariant::TransferLeft : TransferGridVariant::TransferRight);
     const cv::Rect absolute_region(roi.x + hint.region.x, roi.y + hint.region.y, hint.region.width, hint.region.height);
     const StructureMaps maps = BuildStructureMaps(image(absolute_region), profile.cell_size);
     const auto boundary_x = RobustProjection(maps.vertical, true);
@@ -2157,7 +2058,7 @@ GridLayout BuildTransferLayout(
     const auto signed_y = AggregateSigned(maps.signed_y, false);
     const int column_count = static_cast<int>(hint.x_starts.size());
     const auto refined_x = RefineFirstBoundary(hint.x_starts, boundary_x, hint.region.x, profile.cell_size);
-    // 背包和便捷存取站的观测都可能缺少中间格框：观测点数不等于列跨度，补洞时不能截掉已观测的末列。
+    // 背包的观测可能缺少中间格框：观测点数不等于列跨度，补洞时不能截掉已观测的末列。
     // 共用面板容量约束；各侧面板宽度决定上限，不向观测跨度之外盲目补列。
     const int maximum_columns = std::max(1, (hint.region.width - profile.cell_size) / profile.pitch_min + 1);
     const auto x_fit = FitTransferAxis(
@@ -2168,133 +2069,79 @@ GridLayout BuildTransferLayout(
         { static_cast<double>(profile.pitch_min), static_cast<double>(profile.pitch_max) },
         profile.observed_pitch_tolerance,
         maximum_columns,
-        !transfer,
+        false,
         false);
     if (!x_fit) {
         return {};
     }
-    const std::vector<int> observed_x_phase = x_fit->starts;
     const cv::Mat cell_score = BuildTransferCellScore(image(roi), profile.cell_size);
     std::vector<int> local_x = x_fit->starts;
-    std::vector<int> local_y;
-    const auto build_structural_y = [&]() {
-        if (transfer) {
-            const auto structural_y = RefineStructuralPhase(hint.y_starts, boundary_y, hint.region.y, profile.cell_size);
-            auto result = CompleteAxis(
-                structural_y,
-                profile.maximum_rows,
-                static_cast<int>(std::floor(x_fit->pitch + 0.5)),
-                profile.preferred_pitch,
-                profile.pitch_min,
-                profile.pitch_max,
-                profile.observed_pitch_tolerance,
-                column_count == 4 || column_count == 7);
-            if (column_count >= 7) {
-                result = RefineStructuralPhase(
-                    result,
-                    boundary_y,
-                    hint.region.y,
-                    profile.cell_size,
-                    kWideTransferPhaseMaximumShift,
-                    kWideTransferPhaseMinimumGain,
-                    true);
-            }
-            return result;
-        }
-        // 存取站沿用父分支的端口 y 轴规则化；直接使用局部边界峰会把缩放后的间距误差带入最终轴拟合。
-        const auto refined_y = RefinePortY(hint.y_starts, boundary_y, hint.region.y, column_count, profile.cell_size);
-        return CompleteAxis(
-            refined_y,
-            profile.maximum_rows,
-            std::nullopt,
-            profile.preferred_pitch,
-            profile.pitch_min,
-            profile.pitch_max,
-            profile.observed_pitch_tolerance,
-            column_count == 4 || column_count == 7);
-    };
-    std::optional<std::vector<int>> structural_y;
-    bool empty_grid_selected = false;
-    if (transfer) {
-        // 全空面板先用规则边框和低纹理门控确认；命中后跳过两套稀有度扫描，非空面板仍走原路径。
-        structural_y = build_structural_y();
-        // 空网格用连续边框重新拟合起点和间距，不能把粗轴的最小二乘误差当成固定 pitch。
-        const auto empty_x_fit = FitTransferAxis(
-            local_x,
-            boundary_x,
-            hint.region.x,
+    const auto structural_y = RefineStructuralPhase(hint.y_starts, boundary_y, hint.region.y, profile.cell_size);
+    auto local_y = CompleteAxis(
+        structural_y,
+        profile.maximum_rows,
+        static_cast<int>(std::floor(x_fit->pitch + 0.5)),
+        profile.preferred_pitch,
+        profile.pitch_min,
+        profile.pitch_max,
+        profile.observed_pitch_tolerance,
+        column_count == 4 || column_count == 7);
+    if (column_count >= 7) {
+        local_y = RefineStructuralPhase(
+            local_y,
+            boundary_y,
+            hint.region.y,
             profile.cell_size,
-            { static_cast<double>(profile.pitch_min), static_cast<double>(profile.pitch_max) },
-            profile.observed_pitch_tolerance,
-            maximum_columns,
-            true,
+            kWideTransferPhaseMaximumShift,
+            kWideTransferPhaseMinimumGain,
             true);
-        const auto empty_grid =
-            empty_x_fit ? FitTransferEmptyGrid(hint, empty_x_fit->starts, empty_x_fit->pitch, profile, cell_score, signed_x, signed_y)
-                        : std::nullopt;
-        empty_grid_selected =
-            empty_grid
-            && IsTransferEmptyGridCandidate(image, roi, empty_grid->x_starts, empty_grid->y_starts, profile.cell_size, texture_context);
-        if (empty_grid_selected) {
-            local_x = empty_grid->x_starts;
-            local_y = empty_grid->y_starts;
-        }
     }
-    std::optional<TrustedRarityGridFit> trusted_fit;
-    std::optional<RarityGridFit> rarity_fit;
-    bool reliable_rarity_fit = false;
-    if (!empty_grid_selected) {
-        trusted_fit = FitTrustedRarityGrid(image(roi), hint.region, profile);
-        rarity_fit = FitRarityGrid(image(roi), local_x, hint.y_starts, profile);
-        // 满背包同类灰色物品的重复纹理可能比格框更强；有前景支持的灰条也应约束右侧相位。
-        const bool gray_rarity_fit = transfer && rarity_fit.has_value() && rarity_fit->supporting_strong_cells == 0
-                                     && rarity_fit->supporting_chromatic_cells == 0
-                                     && rarity_fit->supporting_cells >= kMinimumGrayRarityTextureCells
-                                     && HasGrayRarityTextureSupport(image, roi, *rarity_fit, profile, hint.y_starts, texture_context);
-        reliable_rarity_fit = rarity_fit.has_value()
-                              && (!transfer || rarity_fit->supporting_strong_cells >= kMinimumReliableRarityCells
-                                  || rarity_fit->supporting_chromatic_cells >= kMinimumReliableRarityCells || gray_rarity_fit);
-        if (reliable_rarity_fit) {
-            // rarity 列坐标与结构观测同处 ROI 坐标系，直接作为所有变体的公共相位锚；
-            // 右侧背包随后以它为锚做容量相位搜索，左侧仓库与存取站沿用这些列坐标。
-            local_x = rarity_fit->x_starts;
-            // Transfer 用支持行的实际范围补足粗网格；仅增加总行数会把顶部缺行错补到下面。
-            // Port 保持原有从粗起点向下生成的策略。
-            if (complete_transfer_panel) {
-                const int first_row = std::min(0, rarity_fit->first_supported_row);
-                const int last_row = std::max(static_cast<int>(hint.y_starts.size()) - 1, rarity_fit->last_supported_row);
-                const int count = std::min(profile.maximum_rows, last_row - first_row + 1);
-                for (int row = 0; row < count; ++row) {
-                    local_y.push_back(rarity_fit->origin + (first_row + row) * rarity_fit->pitch);
-                }
-            }
-            else if (transfer && left_side) {
-                // rarity 只确定规则相位；仓库底部残行的色带可能被底栏遮住，行范围还需采纳连续的实测格框。
-                std::vector<int> observed_rows;
-                for (int observed : hint.y_starts) {
-                    const int row = cvRound(static_cast<double>(observed - rarity_fit->origin) / rarity_fit->pitch);
-                    const int projected = rarity_fit->origin + row * rarity_fit->pitch;
-                    const cv::Rect projected_cell(roi.x + local_x.front(), roi.y + projected, profile.cell_size, profile.cell_size);
-                    if (std::abs(projected - observed) <= profile.observed_pitch_tolerance
-                        && IsFormal(projected_cell, roi, profile.minimum_top_visibility, profile.minimum_bottom_visibility)) {
-                        observed_rows.push_back(row);
-                    }
-                }
-                std::ranges::sort(observed_rows);
-                observed_rows.erase(std::unique(observed_rows.begin(), observed_rows.end()), observed_rows.end());
-
-                int first_row = rarity_fit->first_supported_row;
-                int last_row = rarity_fit->last_supported_row;
-                while (std::ranges::binary_search(observed_rows, first_row - 1)) {
-                    --first_row;
-                }
-                while (std::ranges::binary_search(observed_rows, last_row + 1)) {
-                    ++last_row;
-                }
-                for (int row = first_row; row <= last_row; ++row) {
-                    local_y.push_back(rarity_fit->origin + row * rarity_fit->pitch);
-                }
-
+    // 全空面板先用规则边框和低纹理确认；命中后不再扫描色带。
+    // 空网格用连续边框重新拟合起点和间距，不能把粗轴的最小二乘误差当成固定 pitch。
+    const auto empty_x_fit = FitTransferAxis(
+        local_x,
+        boundary_x,
+        hint.region.x,
+        profile.cell_size,
+        { static_cast<double>(profile.pitch_min), static_cast<double>(profile.pitch_max) },
+        profile.observed_pitch_tolerance,
+        maximum_columns,
+        true,
+        true);
+    const auto empty_grid =
+        empty_x_fit ? FitTransferEmptyGrid(hint, empty_x_fit->starts, empty_x_fit->pitch, profile, cell_score, signed_x, signed_y)
+                    : std::nullopt;
+    const bool empty_grid_selected =
+        empty_grid
+        && IsTransferEmptyGridCandidate(image, roi, empty_grid->x_starts, empty_grid->y_starts, profile.cell_size, texture_context);
+    if (empty_grid_selected) {
+        local_x = empty_grid->x_starts;
+        local_y = empty_grid->y_starts;
+    }
+    const auto trusted_fit = empty_grid_selected ? std::nullopt : FitTrustedRarityGrid(image(roi), hint.region, profile);
+    const double structure = NormalizedStructureSupport(cell_score, local_x, local_y);
+    bool trusted_selected = false;
+    double trusted_candidate_score = 0.0;
+    double aligned_ratio = 0.0;
+    std::vector<std::string> rejected_reasons;
+    if (trusted_fit) {
+        aligned_ratio = static_cast<double>(AlignedTrustedStrips(*trusted_fit, local_x, local_y, profile)) / trusted_fit->supporting_cells;
+        const double trusted_structure = NormalizedStructureSupport(cell_score, trusted_fit->x_starts, trusted_fit->y_starts);
+        const double trusted_consistency = 0.5 * (trusted_fit->x_axis.confidence + trusted_fit->y_axis.confidence);
+        trusted_candidate_score = kTrustedStructureWeight * trusted_structure + kTrustedConfidenceWeight * trusted_fit->mean_confidence
+                                  + kTrustedConsistencyWeight * trusted_consistency;
+        const bool single = trusted_fit->supporting_cells == 1;
+        if (!HasRarityTextureSupport(image, roi, *trusted_fit, profile, GridType::Transfer, texture_context)) {
+            rejected_reasons.emplace_back("insufficient-strip-foreground");
+        }
+        else if (single && (aligned_ratio > 0.0 || trusted_structure < kMinimumSingleStripStructure)) {
+            rejected_reasons.emplace_back("single-strip-kept-structure");
+        }
+        else {
+            trusted_selected = true;
+            local_x = ExtendRarityAxis(trusted_fit->x_axis, local_x, maximum_columns, profile.phase_tolerance);
+            local_y = ExtendRarityAxis(trusted_fit->y_axis, hint.y_starts, profile.maximum_rows, profile.phase_tolerance);
+            if (left_side) {
                 // 末行可能只有物品主体，底栏会遮住整行 rarity；沿已确定 pitch 试探时只接受有前景且仍有格框支持的行。
                 double existing_structure_support = 0.0;
                 for (int y : local_y) {
@@ -2305,7 +2152,7 @@ GridLayout BuildTransferLayout(
                     existing_structure_support = std::max(existing_structure_support, support / local_x.size());
                 }
                 while (local_y.size() < static_cast<std::size_t>(profile.maximum_rows)) {
-                    const int next_y = local_y.back() + cvRound(rarity_fit->pitch);
+                    const int next_y = local_y.back() + cvRound(trusted_fit->y_axis.pitch);
                     int textured_cells = 0;
                     double next_structure_support = 0.0;
                     bool formal_row = true;
@@ -2331,55 +2178,15 @@ GridLayout BuildTransferLayout(
                     local_y.push_back(next_y);
                 }
             }
-            else {
-                // 便捷存取站仍沿用 rarity 拟合后的完整行范围；这里不能让 local_y 为空，否则整页会被提前判为空网格。
-                const int first_row = 0;
-                const int last_row = std::max(static_cast<int>(hint.y_starts.size()), rarity_fit->supporting_rows) - 1;
-                const int count = std::min(profile.maximum_rows, last_row - first_row + 1);
-                for (int row = 0; row < count; ++row) {
-                    local_y.push_back(rarity_fit->origin + (first_row + row) * rarity_fit->pitch);
-                }
-            }
         }
-        else {
-            if (!structural_y) {
-                structural_y = build_structural_y();
-            }
-            local_y = std::move(*structural_y);
-        }
+    }
+    else if (!empty_grid_selected) {
+        rejected_reasons.emplace_back("no-trusted-strip");
     }
     if (local_x.empty() || local_y.empty()) {
         return {};
     }
-    bool trusted_selected = false;
-    double trusted_candidate_score = 0.0;
-    const double legacy_structure = NormalizedStructureSupport(cell_score, local_x, local_y);
-    double legacy_rarity = 0.0;
-    std::vector<std::string> rejected_reasons;
-    if (trusted_fit) {
-        legacy_rarity = static_cast<double>(AlignedTrustedStrips(*trusted_fit, local_x, local_y, profile)) / trusted_fit->supporting_cells;
-        const double trusted_structure = NormalizedStructureSupport(cell_score, trusted_fit->x_starts, trusted_fit->y_starts);
-        const double trusted_consistency = 0.5 * (trusted_fit->x_axis.confidence + trusted_fit->y_axis.confidence);
-        trusted_candidate_score = kTrustedStructureWeight * trusted_structure + kTrustedConfidenceWeight * trusted_fit->mean_confidence
-                                  + kTrustedConsistencyWeight * trusted_consistency;
-        if (legacy_rarity == 0.0
-            && (trusted_fit->supporting_cells >= kMinimumTrustedCellsWithoutLegacySupport
-                || trusted_structure >= kMinimumTrustedStructureWithoutLegacySupport)) {
-            local_x = trusted_fit->x_starts;
-            local_y = trusted_fit->y_starts;
-            trusted_selected = true;
-        }
-        else if (legacy_rarity > 0.0) {
-            rejected_reasons.emplace_back("trusted-evidence-already-explained");
-        }
-        else {
-            rejected_reasons.emplace_back("trusted-candidate-lacks-structure");
-        }
-    }
-    else if (!empty_grid_selected) {
-        rejected_reasons.emplace_back("no-trusted-chromatic-strip");
-    }
-    const double legacy_candidate_score = kLegacyStructureWeight * legacy_structure + kLegacyRarityWeight * legacy_rarity;
+    const double structure_candidate_score = kStructureWeight * structure + (1.0 - kStructureWeight) * aligned_ratio;
     if (local_y.size() < static_cast<std::size_t>(profile.maximum_rows)) {
         const auto row_support = [&](int y) {
             double total = 0.0;
@@ -2399,10 +2206,8 @@ GridLayout BuildTransferLayout(
         }
         const int pitch_y = spacings.empty() ? profile.preferred_pitch : static_cast<int>(std::floor(Median(spacings) + 0.5));
         const int clamped_pitch_y = std::clamp(pitch_y, profile.pitch_min, profile.pitch_max);
-        const bool stable_rarity_lattice =
-            (reliable_rarity_fit && rarity_fit->supporting_rows >= static_cast<int>(kStableRarityMinimumRows))
-            || (trusted_selected && trusted_fit->y_axis.direct_indices.size() >= kStableRarityMinimumRows);
         if (complete_transfer_panel) {
+            const bool stable_rarity_lattice = trusted_selected && trusted_fit->y_axis.direct_indices.size() >= kStableRarityMinimumRows;
             const int minimum_y = -cvFloor((1.0 - profile.minimum_top_visibility) * profile.cell_size);
             const int panel_y_end = roi.height + cvFloor((1.0 - profile.minimum_bottom_visibility) * profile.cell_size);
             const auto panel_y =
@@ -2433,33 +2238,13 @@ GridLayout BuildTransferLayout(
                 local_y.assign(panel_y.begin() + first, panel_y.begin() + last + 1);
             }
         }
-        else if (!transfer) {
-            const std::size_t completion_limit = trusted_selected && trusted_fit->y_axis.direct_indices.size() == 1
-                                                     ? std::min<std::size_t>(kSingleObservationCompletionLimit, profile.maximum_rows)
-                                                     : static_cast<std::size_t>(profile.maximum_rows);
-            while (local_y.size() < completion_limit) {
-                const int following = local_y.back() + clamped_pitch_y;
-                if (hint.region.y + hint.region.height - following < profile.minimum_bottom_visibility * profile.cell_size) {
-                    break;
-                }
-                if (!stable_rarity_lattice && (minimum_support <= 0.0 || row_support(following) < minimum_support)) {
-                    break;
-                }
-                local_y.push_back(following);
-            }
-        }
     }
-    // 右侧七列始终检查分类工具栏遮挡；左侧四列的末行空行启发式只用于缺少 rarity 证据的旧结构路径。
-    if (!transfer && (column_count == 7 || (!reliable_rarity_fit && !trusted_selected))) {
-        local_y = DropPortRows(image, roi, local_x, local_y, column_count, profile.cell_size);
-    }
-
-    if (transfer && left_side && !empty_grid_selected && !reliable_rarity_fit && !trusted_selected) {
+    if (left_side && !empty_grid_selected && !trusted_selected) {
         double maximum_structure = 0.0;
         cv::minMaxLoc(cell_score, nullptr, &maximum_structure);
-        // 左侧 legacy 候选也必须包含真实格框；零响应不能仅凭规则轴生成假网格。
+        // 左侧结构候选也必须包含真实格框；零响应不能仅凭规则轴生成假网格。
         if (maximum_structure <= kEpsilon) {
-            LogDebug << "Transfer-left legacy candidate rejected: no structure response." << VAR(grid_index);
+            LogDebug << "Transfer-left structure candidate rejected: no structure response." << VAR(grid_index);
             return {};
         }
         // 背景模糊纹理也可能产生少量格框响应；至少一格必须有物品级前景，才能确认这是实际仓库内容。
@@ -2471,11 +2256,11 @@ GridLayout BuildTransferLayout(
             });
         });
         if (!has_foreground_cell) {
-            LogDebug << "Transfer-left legacy candidate rejected: no foreground cell." << VAR(grid_index);
+            LogDebug << "Transfer-left structure candidate rejected: no foreground cell." << VAR(grid_index);
             return {};
         }
         // 当前观测到的无稀有度接受路径必须留痕，便于实机排查潜在的幻影网格。
-        LogDebug << "Transfer-left legacy candidate accepted without rarity evidence." << VAR(grid_index) << VAR(local_x.size())
+        LogDebug << "Transfer-left structure candidate accepted without rarity anchor." << VAR(grid_index) << VAR(local_x.size())
                  << VAR(local_y.size());
     }
 
@@ -2484,19 +2269,11 @@ GridLayout BuildTransferLayout(
         if (!empty_grid_selected) {
             double maximum_structure = 0.0;
             cv::minMaxLoc(cell_score, nullptr, &maximum_structure);
-            if (maximum_structure <= kEpsilon && !reliable_rarity_fit) {
+            if (maximum_structure <= kEpsilon && !trusted_selected) {
                 return {};
             }
-            const auto final_phase = FitTransferPanelPhase(
-                cell_score,
-                // rarity/trusted 证据接管相位后必须以当前轴为锚；继续使用旧粗轴会把正确色带相位当成半格偏移拒绝。
-                reliable_rarity_fit || trusted_selected ? local_x : observed_x_phase,
-                local_y,
-                profile,
-                hint.region,
-                signed_x,
-                signed_y,
-                reliable_rarity_fit || trusted_selected);
+            const auto final_phase =
+                FitTransferPanelPhase(cell_score, local_x, local_y, profile, hint.region, signed_x, signed_y, trusted_selected);
             if (!final_phase) {
                 LogDebug << "Transfer-right phase search rejected all candidates." << VAR(grid_index) << VAR(local_x.size())
                          << VAR(local_y.size());
@@ -2504,8 +2281,8 @@ GridLayout BuildTransferLayout(
             }
             // 列容量必须由面板宽度恢复：rarity 列只覆盖有物品的列，空列会被截掉。
             local_x = final_phase->x_starts;
-            // 未选用 trusted 时，可靠 rarity 行相位已排除提示条干扰；二维结构竞争会被提示条边缘拉回错误行相位。
-            if (!reliable_rarity_fit || trusted_selected) {
+            // 有色带锚定时保留行相位，避免背包已满提示条的边缘把整页拉回错误行。
+            if (!trusted_selected) {
                 local_y = final_phase->y_starts;
             }
         }
@@ -2529,7 +2306,7 @@ GridLayout BuildTransferLayout(
     if (!final_x_axis || !final_y_axis) {
         return {};
     }
-    const bool preserve_left_structural_axis = transfer && left_side && !reliable_rarity_fit && !trusted_selected;
+    const bool preserve_left_structural_axis = left_side && !trusted_selected;
     if (!empty_grid_selected && !preserve_left_structural_axis) {
         local_x = ProjectRegularAxis(*final_x_axis);
         local_y = ProjectRegularAxis(*final_y_axis);
@@ -2545,8 +2322,8 @@ GridLayout BuildTransferLayout(
             if (!IsFormal(cell, roi, profile.minimum_top_visibility, profile.minimum_bottom_visibility)) {
                 continue;
             }
-            if (transfer && left_side && (reliable_rarity_fit || trusted_selected)) {
-                // 只有已有 rarity/trusted 物品证据时才过滤低纹理格；无物品证据时保留已观测结构，避免缩放几何被误删。
+            if (left_side && trusted_selected) {
+                // 有色带证据才过滤低纹理格；否则保留已观测结构，避免缩放几何被误删。
                 const auto texture = ScoreTransferForeground(image, cell, texture_context);
                 if (!texture || *texture < kDefaultLowTextureThreshold) {
                     continue;
@@ -2578,8 +2355,8 @@ GridLayout BuildTransferLayout(
                                             : 0.0;
     const double maximum_residual = std::max(final_x_axis->maximum_residual, final_y_axis->maximum_residual);
     const double consistency = std::clamp(1.0 - maximum_residual / kMaximumRegularAxisResidual, 0.0, 1.0);
-    const double selected_score = trusted_selected ? trusted_candidate_score : legacy_candidate_score;
-    const double other_score = trusted_selected ? legacy_candidate_score : trusted_candidate_score;
+    const double selected_score = trusted_selected ? trusted_candidate_score : structure_candidate_score;
+    const double other_score = trusted_selected ? structure_candidate_score : trusted_candidate_score;
     layout.selection_diagnostics = GridSelectionDiagnostics {
         .origin = cv::Point2d(roi.x + final_x_axis->origin, roi.y + final_y_axis->origin),
         .pitch = cv::Point2d(final_x_axis->pitch, final_y_axis->pitch),
@@ -2597,8 +2374,169 @@ GridLayout BuildTransferLayout(
         .fallback_used = !trusted_selected,
         .fallback_reason = trusted_selected      ? ""
                            : empty_grid_selected ? "empty-grid-structure"
-                                                 : "legacy-structure-without-conflicting-trusted-rarity",
+                                                 : "structure-without-reliable-strips",
         .rejected_reasons = std::move(rejected_reasons),
+    };
+    return layout;
+}
+
+// 无色条或只见一行/列时，从连续框的格心拟合间距。每次只保留一个格距内的主峰。
+std::optional<RegularAxisFit> fit_frame_axis(const cv::Mat& frames, bool horizontal, int maximum_count, const TransferGridProfile& profile)
+{
+    cv::Mat projection;
+    cv::reduce(frames, projection, horizontal ? 0 : 1, cv::REDUCE_SUM, CV_32S);
+    const int extent = horizontal ? frames.cols : frames.rows;
+    projection = projection.reshape(1, 1);
+    std::vector<LatticeObservation> observations;
+    const int half = profile.cell_size / 2;
+    while (true) {
+        double strength = 0.0;
+        cv::Point peak;
+        cv::minMaxLoc(projection, nullptr, &strength, nullptr, &peak);
+        if (strength <= 0.0) {
+            break;
+        }
+        observations.push_back({ static_cast<double>(peak.x - half), strength, true });
+        projection.colRange(std::max(0, peak.x - half), std::min(extent, peak.x + half + 1)).setTo(0);
+    }
+    const auto fit = [&](const auto& points) {
+        return BestTrustedAxis(
+            points,
+            maximum_count,
+            { profile.pitch_min, profile.pitch_max },
+            profile.preferred_pitch,
+            profile.phase_tolerance,
+            profile.observed_pitch_tolerance);
+    };
+    // 缺一侧横边的残行可能把色条上沿当成格子底边。完整框已能测距时，残框只验证位置，不参与拉伸网格。
+    auto complete = observations;
+    std::erase_if(complete, [&](const auto& point) { return point.position <= 0 || point.position + profile.cell_size >= extent; });
+    if (auto axis = fit(complete); axis && !axis->low_geometry_confidence) {
+        return axis;
+    }
+    return fit(observations);
+}
+
+GridLayout
+    build_port_layout(const cv::Mat& image, const TransferPanelRegion& panel, TransferGridVariant variant, double scale, int grid_index)
+{
+    // 在原图上量格框和色条。先缩到 Win32 再放回会抹掉细边，还会让临界可见率受两次取整影响。
+    auto profile = TransferProfileFor(variant);
+    profile.cell_size = cvRound(profile.cell_size * scale);
+    profile.rarity_anchor_offset = cvRound(profile.rarity_anchor_offset * scale);
+    profile.pitch_min = cvRound(profile.pitch_min * scale);
+    profile.pitch_max = cvRound(profile.pitch_max * scale);
+    profile.preferred_pitch = cvRound(profile.preferred_pitch * scale);
+    const int size = profile.cell_size;
+    const cv::Rect& window = panel.search_roi;
+    if (window.width < size * kMinimumHorizontalVisibility || window.height < size * profile.minimum_bottom_visibility
+        || panel.texture_roi.empty()) {
+        return {};
+    }
+    const cv::Mat crop = image(window);
+    const cv::Rect bounds(0, 0, crop.cols, crop.rows);
+    auto strips = FitTrustedRarityGrid(crop, bounds, profile);
+    const TransferTextureContext context { image, panel.texture_roi, 1.0 };
+    if (strips && !HasRarityTextureSupport(image, window, *strips, profile, GridType::PortStorager, &context)) {
+        strips.reset();
+    }
+
+    cv::Mat frames = cv::Mat::zeros(crop.size(), CV_8U);
+    ContinuousFrameScore(image(panel.texture_roi), size).copyTo(frames(panel.texture_roi - window.tl()));
+    // 格心落在视窗内仍可能只露出半格。先排除不合格位置，避免这些位置的强边抢走格框峰值。
+    const int half = size / 2;
+    const int side = cvCeil(size * kMinimumHorizontalVisibility) - half;
+    const int top = cvCeil(size * profile.minimum_top_visibility) - half;
+    const int bottom = cvCeil(size * profile.minimum_bottom_visibility) - half;
+    frames.colRange(0, side).setTo(0);
+    frames.colRange(frames.cols - side + 1, frames.cols).setTo(0);
+    frames.rowRange(0, top).setTo(0);
+    frames.rowRange(frames.rows - bottom + 1, frames.rows).setTo(0);
+    const auto select_axis = [&](bool horizontal, int capacity) -> std::optional<RegularAxisFit> {
+        const auto* anchor = strips ? (horizontal ? &strips->x_axis : &strips->y_axis) : nullptr;
+        if (anchor && !anchor->low_geometry_confidence) {
+            return *anchor;
+        }
+        auto frame = fit_frame_axis(frames, horizontal, capacity, profile);
+        if (!anchor) {
+            return frame;
+        }
+        // 孤立色条能给出位置但不能测量间距。只有同相的格框才可以给它补充实测间距。
+        if (frame && !frame->low_geometry_confidence
+            && std::abs(std::remainder(frame->origin - anchor->origin, frame->pitch)) <= profile.phase_tolerance) {
+            return frame;
+        }
+        return *anchor;
+    };
+    const auto x_axis = select_axis(true, window.width / profile.pitch_min + 1);
+    const auto y_axis = select_axis(false, profile.maximum_rows);
+    if (!x_axis || !y_axis) {
+        return {};
+    }
+
+    // 等距轴只预测待核验的位置，不证明某行存在。尤其是末行没有色条时，必须看见该格其余连续的边。
+    const int radius = profile.phase_tolerance;
+    cv::dilate(frames, frames, cv::getStructuringElement(cv::MORPH_RECT, cv::Size(2 * radius + 1, 2 * radius + 1)));
+    const auto project = [](RegularAxisFit axis, int extent) {
+        axis.minimum_index = cvFloor(-axis.origin / axis.pitch);
+        axis.maximum_index = cvFloor((extent - axis.origin) / axis.pitch);
+        return ProjectRegularAxis(axis);
+    };
+    const auto xs = project(*x_axis, window.width);
+    const auto ys = project(*y_axis, window.height);
+    GridLayout layout {
+        .match_policy = profile.match_policy,
+        .grid_index = grid_index,
+        .cell_size = size,
+        .pitch_x = x_axis->pitch,
+        .pitch_y = y_axis->pitch,
+    };
+    int framed = 0;
+    for (int y : ys) {
+        for (int x : xs) {
+            const cv::Rect cell(x, y, size, size);
+            if (!IsFormal(cell, bounds, profile.minimum_top_visibility, profile.minimum_bottom_visibility)) {
+                continue;
+            }
+            const bool frame = frames.at<unsigned char>(y + half, x + half) != 0;
+            const bool strip = strips && std::ranges::any_of(strips->strips, [&](const auto& candidate) {
+                                   return std::abs(candidate.box.x - x) <= radius
+                                          && std::abs(candidate.box.br().y - profile.rarity_anchor_offset - y) <= radius;
+                               });
+            if (!frame && !strip) {
+                continue;
+            }
+            framed += frame;
+            layout.bounds |= cell + window.tl();
+            layout.cells.push_back({ grid_index, 0, 0, cell + window.tl(), panel.texture_roi });
+        }
+    }
+    if (layout.cells.empty()) {
+        return {};
+    }
+    for (auto& cell : layout.cells) {
+        cell.row = cvRound((cell.cell_box.y - layout.bounds.y) / layout.pitch_y);
+        cell.column = cvRound((cell.cell_box.x - layout.bounds.x) / layout.pitch_x);
+        layout.rows = std::max(layout.rows, cell.row + 1);
+        layout.columns = std::max(layout.columns, cell.column + 1);
+    }
+    const double structure = static_cast<double>(framed) / layout.cells.size();
+    const double rarity = strips ? strips->mean_confidence : 0.0;
+    const double consistency = (x_axis->confidence + y_axis->confidence) / 2.0;
+    layout.selection_diagnostics = GridSelectionDiagnostics {
+        .origin = layout.bounds.tl(),
+        .pitch = { layout.pitch_x, layout.pitch_y },
+        .rows = layout.rows,
+        .columns = layout.columns,
+        .best_score = kTrustedStructureWeight * structure + kTrustedConfidenceWeight * rarity + kTrustedConsistencyWeight * consistency,
+        .structure_score = structure,
+        .rarity_score = rarity,
+        .consistency_score = consistency,
+        .maximum_residual = std::max(x_axis->maximum_residual, y_axis->maximum_residual),
+        .residual_trend = std::max(std::abs(x_axis->residual_trend), std::abs(y_axis->residual_trend)),
+        .trusted_rarity_cells = strips ? strips->rarity_counts : std::array<int, 6> {},
+        .fallback_used = !strips,
+        .fallback_reason = strips ? "" : "structure-without-reliable-strips",
     };
     return layout;
 }
@@ -2633,18 +2571,6 @@ bool HasFormalCardExtent(const cv::Rect& cell, const cv::Rect& roi, GridType typ
     const double minimum_bottom_visibility =
         is_scaled_valuables ? kScaledValuablesMinimumBottomVisibility : kDefaultMinimumBottomVisibility;
     return IsFormal(cell, roi, kDefaultMinimumTopVisibility, minimum_bottom_visibility);
-}
-
-bool ShouldDropPortFirstRow(int column_count, double first_row_support, double second_row_support, int first_row_y, int cell_size)
-{
-    // 七列端口面板第二行需达到的最低结构支持，避免用弱第二行判断首行为空。
-    constexpr double kSecondRowMinimumSupport = 0.20;
-    // 首行结构支持低于第二行该比例时移除首行；调高更容易删除弱首行。
-    constexpr double kFirstToSecondSupportRatio = 0.50;
-    // 分类工具栏约占右面板顶部一个 cell；首行已完全越过该带时，即使结构较弱也应视为正常物品行。
-    const bool overlaps_toolbar = cell_size > 0 && first_row_y < cell_size;
-    return column_count == 7 && overlaps_toolbar && second_row_support >= kSecondRowMinimumSupport
-           && first_row_support < second_row_support * kFirstToSecondSupportRatio;
 }
 
 std::vector<int> CompleteRewardsRowStarts(const std::vector<int>& observed_starts, double pitch)
@@ -2911,9 +2837,9 @@ GridDetection DetectGridNormalized(
     if (type == GridType::CreditTrade) {
         Append(result, DetectCreditTrade(image, roi));
     }
-    else if (type == GridType::Transfer || type == GridType::PortStorager) {
-        auto hints = DiscoverTransferGridHints(image(roi), type == GridType::Transfer);
-        if (type == GridType::Transfer && hints.empty() && allow_transfer_hint_fallback) {
+    else if (type == GridType::Transfer) {
+        auto hints = DiscoverTransferGridHints(image(roi));
+        if (hints.empty() && allow_transfer_hint_fallback) {
             // 该入口只能由已按 TransferPanelRegionsFor 切分的单侧面板开启；禁止整幅 ROI 横跨左右面板搜索。
             hints.push_back(
                 {
@@ -2924,7 +2850,7 @@ GridDetection DetectGridNormalized(
                 });
         }
         for (int index = 0; index < static_cast<int>(hints.size()); ++index) {
-            Append(result, BuildTransferLayout(image, roi, hints[index], index, type, texture_context));
+            Append(result, BuildTransferLayout(image, roi, hints[index], index, texture_context));
         }
     }
     else if (type == GridType::Shipment) {
@@ -2967,6 +2893,18 @@ GridDetection DetectGrid(const cv::Mat& image, GridType type, const cv::Rect& ro
         };
     }
     const double resolved_scale = *estimated_scale;
+    if (type == GridType::PortStorager) {
+        GridDetection result { .type = type, .roi = roi, .grid_scale = resolved_scale };
+        const auto panels = TransferPanelRegionsFor(resolved_scale, roi, type);
+        for (std::size_t index = 0; index < panels.size(); ++index) {
+            const auto variant = index == 0 ? TransferGridVariant::PortStoragerLeft : TransferGridVariant::PortStoragerRight;
+            Append(result, build_port_layout(image, panels[index], variant, resolved_scale, static_cast<int>(result.grids.size())));
+        }
+        if (result.cells.empty()) {
+            result.failure_message = "PortStorager panel intersection contains no formal cells";
+        }
+        return result;
+    }
     if (type == GridType::Transfer) {
         GridDetection result { .type = type, .roi = roi, .grid_scale = resolved_scale };
         const auto panels = TransferPanelRegionsFor(resolved_scale, roi);
@@ -3015,9 +2953,6 @@ GridDetection DetectGrid(const cv::Mat& image, GridType type, const cv::Rect& ro
     const cv::Rect analysis_roi = ScaleRectForGridAnalysis(roi, 1.0 / resolved_scale, analysis_size);
     GridDetection result = DetectGridNormalized(analysis_image, type, analysis_roi, resolved_scale);
     ScaleDetectionToSource(result, resolved_scale, image.size());
-    if (type == GridType::Transfer || type == GridType::PortStorager) {
-        RefineScaledTransferDetection(image, roi, resolved_scale, result);
-    }
     result.roi = roi;
     result.grid_scale = resolved_scale;
     return result;

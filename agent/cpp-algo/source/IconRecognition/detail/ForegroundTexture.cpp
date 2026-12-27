@@ -99,7 +99,7 @@ std::optional<double> ForegroundTextureScore(
     const int right = transfer ? kTransferContentInset : kContentInsetRight;
     const int bottom = transfer ? kTransferContentInset : kContentInsetBottom;
     const cv::Rect content(region.x + left, region.y + top, region.width - left - right, region.height - top - bottom);
-    if (transfer && texture_roi) {
+    if (texture_roi) {
         const cv::Rect visible = content & *texture_roi & cv::Rect(0, 0, image.cols, image.rows);
         if (content.empty() || visible.width < 3 || visible.height < 3
             || visible.area() < content.area() * kTransferMinimumTextureCoverage) {

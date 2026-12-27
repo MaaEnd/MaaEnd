@@ -53,41 +53,6 @@ const std::array<cv::Vec3f, 6>& RarityLabPrototypes()
     return prototypes;
 }
 
-double RarityRowEvidence::maximumCoverage() const
-{
-    return *std::ranges::max_element(coverages);
-}
-
-double RarityRowEvidence::maximumChromaticCoverage() const
-{
-    return *std::ranges::max_element(coverages.begin() + 1, coverages.end());
-}
-
-RarityRowEvidence MeasureRarityRow(const cv::Mat& lab_row)
-{
-    if (lab_row.empty() || lab_row.type() != CV_32FC3 || lab_row.rows != 1) {
-        return {};
-    }
-    RarityRowEvidence evidence;
-    const auto& prototypes = RarityLabPrototypes();
-    for (std::size_t index = 0; index < prototypes.size(); ++index) {
-        const auto& prototype = prototypes[index];
-        int covered = 0;
-        for (int column = 0; column < lab_row.cols; ++column) {
-            if (cv::norm(lab_row.at<cv::Vec3f>(0, column) - prototype) <= kLabDistance) {
-                ++covered;
-            }
-        }
-        evidence.coverages[index] = static_cast<double>(covered) / lab_row.cols;
-    }
-    return evidence;
-}
-
-double RarityRowCoverage(const cv::Mat& lab_row)
-{
-    return MeasureRarityRow(lab_row).maximumCoverage();
-}
-
 RarityResult ClassifyRarity(const cv::Mat& image, const cv::Rect& slot, double grid_scale)
 {
     if (image.empty() || image.channels() < 3) {

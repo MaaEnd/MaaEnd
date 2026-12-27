@@ -198,4 +198,47 @@ std::vector<float> MedianProjection(const cv::Mat& values, bool x_axis)
     return result;
 }
 
+cv::Mat ContinuousFrameScore(const cv::Mat& window, int cell_size)
+{
+    // 720p 两格间的缝仅数像素，必须检查到紧邻圆角的位置，否则上一格的底边也能拼成下一格的上边。
+    constexpr int kCornerInset = 1;
+    // 每个通道只要求与紧邻背景有微小差别，不假设不同截图的边框亮度相同。
+    constexpr int kMinimumContrast = 2;
+    const int half = cell_size / 2;
+    const int tail = cell_size - half;
+    const int length = cell_size - 2 * kCornerInset;
+    if (length <= 0 || window.cols < 2 || window.rows < 2) {
+        return {};
+    }
+
+    const auto opposite_edges = [&](bool vertical) {
+        const int dx = vertical ? 1 : 0;
+        const int dy = vertical ? 0 : 1;
+        const cv::Rect previous(0, 0, window.cols - dx, window.rows - dy);
+        cv::Mat delta;
+        cv::absdiff(window(previous), window(previous + cv::Point(dx, dy)), delta);
+        std::vector<cv::Mat> channels;
+        cv::split(delta, channels);
+        cv::Mat contrast = channels.front();
+        for (int index = 1; index < std::min(3, window.channels()); ++index) {
+            cv::max(contrast, channels[index], contrast);
+        }
+        // 允许缩放取整造成的一个像素偏移。随后在整条直段取最小值，强边不能补偿另一处断边。
+        cv::dilate(contrast, contrast, cv::Mat());
+        cv::Mat padded;
+        // 视窗外没有观测，用最小值运算的中性值填充；不能从原图 ROI 外借用工具栏的边缘。
+        cv::copyMakeBorder(contrast, padded, half + dy, tail, half + dx, tail, cv::BORDER_CONSTANT | cv::BORDER_ISOLATED, 255);
+        const cv::Size span = vertical ? cv::Size(1, length) : cv::Size(length, 1);
+        cv::erode(padded, padded, cv::getStructuringElement(cv::MORPH_RECT, span), cv::Point(0, 0));
+        const cv::Rect first(dy * kCornerInset, dx * kCornerInset, window.cols, window.rows);
+        cv::Mat weakest;
+        cv::min(padded(first), padded(first + cv::Point(dx * cell_size, dy * cell_size)), weakest);
+        return weakest;
+    };
+    cv::Mat score;
+    cv::min(opposite_edges(true), opposite_edges(false), score);
+    cv::threshold(score, score, kMinimumContrast - 1, 0, cv::THRESH_TOZERO);
+    return score;
+}
+
 } // namespace iconrecognition::detail

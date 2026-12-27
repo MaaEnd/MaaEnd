@@ -815,8 +815,7 @@ public:
             detail::MatchContext context(image);
             // 反查在排序之后进行，只有平滑救回的格子需要记住对应图像。
             std::vector<std::pair<cv::Rect, const cv::Mat*>> blurred_rechecks;
-            const bool transfer = request.grid_type == GridType::Transfer;
-            const bool measure_texture = transfer || request.grid_type == GridType::PortStorager;
+            const bool measure_texture = request.grid_type == GridType::Transfer || request.grid_type == GridType::PortStorager;
             for (const auto& grid : detected_grids) {
                 for (const auto& cell : grid.cells) {
                     // 纹理阈值按原图标定。同一格的所有模板变体和模糊重试共用这个测量值。
@@ -828,14 +827,14 @@ public:
                             cell.cell_box,
                             request.grid_type,
                             cell.texture_roi,
-                            transfer ? detail::TextureBoundaryMode::SourceContext : detail::TextureBoundaryMode::IsolatedRegion);
+                            detail::TextureBoundaryMode::SourceContext);
                         if (performance) {
                             performance->foreground_texture_ms += ElapsedMilliseconds(texture_started);
                         }
                     }
                     const bool low_texture = foreground_texture && *foreground_texture < detail::kDefaultLowTextureThreshold;
-                    // 搬运界面的空格跳过稀有度分类、匹配和地区禁用后备。
-                    if (transfer && low_texture) {
+                    // 两侧面板都在原图可信区域判空，未知纹理仍继续匹配。
+                    if (low_texture) {
                         result.diagnostics->cells.push_back(
                             detail::CellRecognitionDiagnostics {
                                 .cell_box = cell.cell_box,
@@ -848,9 +847,12 @@ public:
                         continue;
                     }
                     const cv::Rect slot = single_roi ? cell.cell_box : SlotFor(request.grid_type, cell, grid_scale);
+                    // 存取站末行可能只露出图标，不能把底栏颜色当成稀有度。
+                    const bool hidden_strip =
+                        request.grid_type == GridType::PortStorager && cell.texture_roi && slot.br().y > cell.texture_roi->br().y;
                     const auto evaluate = [&](const cv::Mat& source) -> ItemCellAttempt {
                         const auto rarity_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
-                        const auto detected = single_roi ? detail::RarityResult {} : detail::ClassifyRarity(source, slot, grid_scale);
+                        const auto detected = single_roi || hidden_strip ? detail::RarityResult {} : detail::ClassifyRarity(source, slot, grid_scale);
                         if (performance) {
                             performance->rarity_classification_ms += ElapsedMilliseconds(rarity_started);
                         }
@@ -906,7 +908,7 @@ public:
                     // 只为原图分数达到精查下限且未判空的格子重试。重试未通过时保留原图诊断。
                     auto [evaluation, rarity, best_variant_score] = evaluate(image);
                     bool blur_used = false;
-                    if (!evaluation.accepted && !low_texture && best_variant_score >= request.subpixel_threshold) {
+                    if (!evaluation.accepted && best_variant_score >= request.subpixel_threshold) {
                         if (const auto* blurred = context.fallbackImage(grid.match_policy)) {
                             auto retry = evaluate(*blurred);
                             if (retry.evaluation.accepted) {

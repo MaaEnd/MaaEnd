@@ -6,6 +6,7 @@
 #include "../detail/EdgeOcclusion.h"
 #include "../detail/GridAnchors.h"
 #include "../detail/GridDetector.h"
+#include "../detail/GridFeatures.h"
 #include "../detail/GridGeometry.h"
 #include "../detail/GridProfiles.h"
 #include "../detail/IconMatcher.h"
@@ -377,20 +378,17 @@ void TestValuablesCardExtentUsesScaledProfileOcclusionPolicy()
         "other card grids must keep the default 70% bottom visibility rule");
 }
 
-void TestPortOcclusionPolicyDropsOnlyWeakSevenColumnFirstRow()
+void TestPortContinuousFrameEvidence()
 {
-    Check(
-        iconrecognition::detail::ShouldDropPortFirstRow(7, 0.08, 0.30, 61, 80),
-        "seven-column port grid must drop a first row that is much weaker than the complete second row");
-    Check(
-        !iconrecognition::detail::ShouldDropPortFirstRow(7, 0.20, 0.30, 61, 80),
-        "seven-column port grid must retain a first row with comparable structure");
-    Check(
-        !iconrecognition::detail::ShouldDropPortFirstRow(4, 0.08, 0.30, 61, 80),
-        "left four-column panel must not reuse the right toolbar-occlusion rule");
-    Check(
-        !iconrecognition::detail::ShouldDropPortFirstRow(7, 0.08, 0.30, 72, 64),
-        "complete Win32 first row below the toolbar must not be dropped even when its structure support is weak");
+    cv::Mat image(90, 90, CV_8UC3, cv::Scalar::all(50));
+    const cv::Rect box(10, 10, 64, 64);
+    image(box).setTo(cv::Scalar::all(60));
+    const auto supported = [&]() {
+        return iconrecognition::detail::ContinuousFrameScore(image, box.width).at<unsigned char>(42, 42) != 0;
+    };
+    Check(supported(), "four continuous sides must locate a cell without a rarity strip");
+    image(cv::Rect(9, 30, 5, 15)).setTo(cv::Scalar::all(50));
+    Check(!supported(), "a missing segment must not be compensated by three strong sides");
 }
 
 void TestRewardsRowCompletesInternalMissingCards()
@@ -457,25 +455,27 @@ void TestTransferBottomVisibilityIsGridSpecific()
     Check(TransferProfileFor(TransferGridVariant::TransferLeft).minimum_bottom_visibility == 0.65, "transfer left bottom visibility");
     Check(TransferProfileFor(TransferGridVariant::TransferRight).minimum_bottom_visibility == 0.65, "transfer right bottom visibility");
     Check(TransferProfileFor(TransferGridVariant::PortStoragerLeft).minimum_bottom_visibility == 0.70, "port left visibility unchanged");
-    Check(TransferProfileFor(TransferGridVariant::PortStoragerRight).minimum_bottom_visibility == 0.80, "port right visibility unchanged");
+    Check(TransferProfileFor(TransferGridVariant::PortStoragerRight).minimum_bottom_visibility == 0.70, "port right bottom visibility");
 }
 
 void TestPortStoragerWideRoiUsesStablePanelPartitions()
 {
-    const auto win32 = iconrecognition::detail::PartitionPortStoragerRegions(cv::Size(880, 350));
-    Check(win32.size() == 2, "Win32 port full ROI must produce two panel regions");
-    Check(win32[0].x == 0 && win32[0].width >= 318, "Win32 left panel region must retain all four columns");
-    Check(win32[1].x >= 365 && win32[1].x <= 380, "Win32 right panel region must begin before the first storage column");
-    Check((win32[1].width - 64) / 68 + 1 == 7, "Win32 right panel region must not admit an eighth column");
-
-    const auto adb = iconrecognition::detail::PartitionPortStoragerRegions(cv::Size(920, 328));
-    Check(adb.size() == 2, "ADB port full ROI must produce two panel regions");
-    Check(adb[0].x == 0 && adb[0].width >= 295, "ADB left panel region must retain all four columns");
-    Check(adb[1].x >= 380 && adb[1].x <= 388, "ADB right panel region must begin before the first storage column");
-    Check((adb[1].width - 64) / 68 + 1 == 7, "ADB right panel region must not admit an eighth column");
-
-    const auto right_profile = iconrecognition::detail::TransferProfileFor(iconrecognition::detail::TransferGridVariant::PortStoragerRight);
-    Check(right_profile.minimum_bottom_visibility >= 0.80, "port right grid must reject a row with only 75% bottom visibility");
+    using namespace iconrecognition::detail;
+    constexpr auto type = iconrecognition::GridType::PortStorager;
+    const auto win32 = TransferPanelRegionsFor(kWin32ControllerGridScale, cv::Rect(190, 250, 880, 350), type);
+    const auto adb = TransferPanelRegionsFor(kAdbControllerGridScale, cv::Rect(78, 228, 1150, 410), type);
+    Check(win32[0].search_roi.br().y == 576 && adb[0].search_roi.br().y == 629, "left panel must use its own footer");
+    const auto right = TransferPanelRegionsFor(kAdbControllerGridScale, cv::Rect(562, 326, 620, 293), type);
+    Check(right[0].search_roi.empty() && right[1].search_roi == adb[1].search_roi, "split and full must see the same window");
+    const auto profile = TransferProfileFor(TransferGridVariant::PortStoragerRight);
+    const auto visible = [&](const cv::Rect& cell, const TransferPanelRegion& panel) {
+        return IsFormal(cell, panel.search_roi, profile.minimum_top_visibility, profile.minimum_bottom_visibility);
+    };
+    Check(!visible({ 585, 528, 64, 64 }, win32[1]), "Win32 footer must exclude the 29px remnant before matching");
+    Check(visible({ 585, 511, 64, 64 }, win32[1]), "Win32 must retain 46 visible pixels");
+    Check(visible({ 571, 310, 80, 80 }, adb[1]) && !visible({ 571, 309, 80, 80 }, adb[1]), "80 percent at the top is inclusive");
+    Check(visible({ 571, 545, 80, 80 }, adb[1]), "ADB must retain the 61px row even when its bottom edge is hidden");
+    Check(visible({ 571, 550, 80, 80 }, adb[1]) && !visible({ 571, 551, 80, 80 }, adb[1]), "70 percent is inclusive");
 }
 
 void TestValuablesGridKeepsSixColumnsAtAdbDensity()
@@ -829,7 +829,7 @@ int main(int argc, char** argv)
         TestTransferBottomVisibilityIsGridSpecific();
         TestControllerTypeSelectsKnownGridScale();
         TestValuablesCardExtentUsesScaledProfileOcclusionPolicy();
-        TestPortOcclusionPolicyDropsOnlyWeakSevenColumnFirstRow();
+        TestPortContinuousFrameEvidence();
         TestRewardsRowCompletesInternalMissingCards();
         TestRewardsDefaultFiltersIncludeAllRewardStorageKinds();
         TestShipmentProfileAcceptsTwoCompleteRows();

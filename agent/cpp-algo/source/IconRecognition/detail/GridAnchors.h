@@ -12,22 +12,6 @@
 namespace iconrecognition::detail
 {
 
-struct RarityGridFit
-{
-    std::vector<int> x_starts;
-    int origin = 0;
-    int pitch_x = 0;
-    int pitch = 0;
-    int supporting_rows = 0;
-    // 色带实际支持的首末行索引（闭区间），相对 origin；负索引表示粗起点上方的行。
-    int first_supported_row = 0;
-    int last_supported_row = 0;
-    int supporting_cells = 0;
-    int supporting_strong_cells = 0;
-    int supporting_chromatic_cells = 0;
-    double mean_coverage = 0.0;
-};
-
 struct TrustedRarityGridFit
 {
     RegularAxisFit x_axis;
@@ -49,11 +33,6 @@ std::optional<RegularAxisFit> BestTrustedAxis(
     double phase_tolerance,
     double observed_pitch_tolerance);
 
-std::optional<RarityGridFit> FitRarityGrid(
-    const cv::Mat& image,
-    const std::vector<int>& x_starts,
-    const std::vector<int>& coarse_y_starts,
-    const TransferGridProfile& profile);
 std::optional<TrustedRarityGridFit> FitTrustedRarityGrid(const cv::Mat& image, const cv::Rect& region, const TransferGridProfile& profile);
 
 } // namespace iconrecognition::detail

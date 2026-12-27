@@ -177,11 +177,15 @@ CSV 中的预期 `item_id` 可匹配实际主 ID 或 `aliases`；每格只计一
 
 回归审核至少覆盖：
 
-- 六档 rarity 覆盖向量，以及灰色/黄色同色背景与真实窄条的区别；
+- 六档可信颜色条计数、近色背景是否跨格粘连、同屏同档的颜色一致性，以及孤立灰条和重复横线对网格位置的影响；
+- 送货选中框下的细条、同卡多条混色边缘和干员卡片定位；
 - 同一行混合 rarity 共同支持晶格，不要求整行同色；
 - 浮点 pitch 的整数投影无累积误差，递增可变 pitch 序列被拒绝；
-- transfer 和 port_storager 的双侧 ROI、稀疏网格、full/split 一致性。
+- transfer 和 port_storager 的双侧 ROI、稀疏网格、full/split 一致性；
+- 便捷存取站完整框、断边、无底条末行和工具栏遮挡。先核对 `diagnostics.cells[]` 中实际进入逐格识别的位置，再核对 `matches`，避免把残格未命中误当成定位已正确排除。
 
 全量审核应分别根据 Win32 与 ADB 数据集中实际存在的图片统计 case 数，并覆盖 transfer 与 port_storager 的可用 ROI。正确 match 总数不能整体下降，任一数据集新增整片错位立即视为失败；结构和色带都不足时，明确失败优于输出低置信网格。
 
 人工 detail 的 `diagnostics.grids[]` 应按控制器检查几何尺度：Win32 的双侧网格 pitch 通常为 68–70px、最大残差不超过 2.25px；ADB 结果映射回原图后，pitch 通常为 85–87.5px、最大残差不超过 2.8125px。两套数据都应检查可信 rarity 计数、fallback 原因，以及 full/split 的 origin、pitch、行列数是否一致。
+
+`trusted_rarity_cells` 统计通过行列拟合的颜色条，可能包含之后被工具栏规则裁掉的行。它不是原始候选数，也不等于物品命中数。结合网格级 `fallback_used` 判断最终是否采用色条定位，再按 `matches` 核对具体物品与位置。
