@@ -12,8 +12,34 @@ const LOCAL_SIGNATURE = 0x04034b50;
 const ZIP64_SENTINEL = 0xffffffff;
 const MAX_EOCD_SEARCH = 22 + 0xffff;
 
-const LOG_ENTRY_RE = /(^|\/)cpp-algo\/debug\/maafw[^/]*\.log$/i;
+const LOG_ENTRY_RE = /(^|\/)cpp-algo\/debug\/maafw[^/]*\.log(?:\.gz)?$/i;
 const ZIPLINE_ENTRY_RE = /(^|\/)record\/Ziplines\.json$/i;
+// MaaUtils rotates logs at 128 MiB. Leave room for the last writes before rotation.
+const MAX_GZIP_LOG_MIB = 256;
+
+/** Read a local file or a ZIP entry, including gzip-compressed log backups. */
+export async function readTextFile(blob, name) {
+  if (!/\.gz$/i.test(name)) return blob.text();
+  if (typeof DecompressionStream !== "function") {
+    throw new Error("当前浏览器不支持 gzip 解压，请升级浏览器后重试");
+  }
+  let size = 0;
+  const limit = new TransformStream({
+    transform(chunk, controller) {
+      size += chunk.byteLength;
+      if (size > MAX_GZIP_LOG_MIB * 1024 * 1024) throw new RangeError();
+      controller.enqueue(chunk);
+    },
+  });
+  try {
+    const stream = blob.stream().pipeThrough(new DecompressionStream("gzip")).pipeThrough(limit);
+    return await new Response(stream).text();
+  } catch (err) {
+    // Response.text() may replace stream errors with a generic "Failed to fetch".
+    const reason = size > MAX_GZIP_LOG_MIB * 1024 * 1024 ? `日志超过 ${MAX_GZIP_LOG_MIB} MiB` : "gzip 文件无效或不完整";
+    throw new Error(`${name} 解压失败：${reason}`, {cause: err});
+  }
+}
 
 function basename(path) {
   return (
@@ -166,19 +192,16 @@ export async function openZipArchive(blob, sourceName = "archive.zip") {
     const localView = new DataView(localBytes.buffer);
     const dataOffset = entry.localOffset + 30 + localView.getUint16(26, true) + localView.getUint16(28, true);
     if (dataOffset + entry.compressedSize > blob.size) throw new Error(`${entry.name} 的压缩数据越界`);
-    const compressed = blob.slice(dataOffset, dataOffset + entry.compressedSize);
-    if (entry.method === 0) {
-      const output = await compressed.arrayBuffer();
-      if (output.byteLength !== entry.uncompressedSize) throw new Error(`${entry.name} 的解压长度不匹配`);
-      return new TextDecoder().decode(output);
+    let output = blob.slice(dataOffset, dataOffset + entry.compressedSize);
+    if (entry.method === 8) {
+      if (typeof DecompressionStream !== "function") {
+        throw new Error("当前浏览器不支持 ZIP deflate 解压，请升级浏览器后重试");
+      }
+      const stream = output.stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      output = await new Response(stream).blob();
     }
-    if (typeof DecompressionStream !== "function") {
-      throw new Error("当前浏览器不支持 ZIP deflate 解压，请升级浏览器后重试");
-    }
-    const stream = compressed.stream().pipeThrough(new DecompressionStream("deflate-raw"));
-    const output = await new Response(stream).arrayBuffer();
-    if (output.byteLength !== entry.uncompressedSize) throw new Error(`${entry.name} 的解压长度不匹配`);
-    return new TextDecoder().decode(output);
+    if (output.size !== entry.uncompressedSize) throw new Error(`${entry.name} 的解压长度不匹配`);
+    return readTextFile(output, entry.name);
   };
 
   return {sourceName, entries, readText};
