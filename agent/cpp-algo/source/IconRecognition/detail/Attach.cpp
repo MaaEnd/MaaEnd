@@ -52,6 +52,14 @@ json::object ApplyAttach(const json::object& parameters, const json::object& dat
         if (!key.starts_with(prefix)) {
             continue;
         }
+        // 数值型覆盖：attach 按键合并，不会被任务选项整体替换 custom_recognition_param 时冲掉
+        if (kind == AttachKind::Item && key == prefix + "threshold") {
+            if (!flag.is_number()) {
+                throw std::invalid_argument(name + " attach threshold must be a number");
+            }
+            output["threshold"] = flag;
+            continue;
+        }
         const auto separator = key.find('.', prefix.size());
         if (separator == std::string::npos || separator == prefix.size() || separator + 1 == key.size()) {
             throw std::invalid_argument(name + " attach key must be " + prefix + "<parameter>.<entry>: " + key);

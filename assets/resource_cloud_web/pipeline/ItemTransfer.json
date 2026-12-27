@@ -31,33 +31,28 @@
     // 最强干扰物蓝铁矿 0.55（源矿 0.47、紫晶矿 0.34），0.75 对其留约 0.2 余量且高于亚像素阈值下限 0.60；
     // 同帧赤铜矿移植实测约 0.95、粗代理口径（全轮廓掩码、无颜色项）约 0.75，两口径均未跑官方 C++ 工具复核
     "ItemTransferFindForwardItemInRepo": {
-        "custom_recognition_param": {
-            "grid_type": "transfer",
-            "threshold": 0.75
+        "attach": {
+            "IconRecognition.threshold": 0.75
         }
     },
     "ItemTransferFindReturnItemInRepo": {
-        "custom_recognition_param": {
-            "grid_type": "transfer",
-            "threshold": 0.75
+        "attach": {
+            "IconRecognition.threshold": 0.75
         }
     },
     "ItemTransferFindForwardItemInBag": {
-        "custom_recognition_param": {
-            "grid_type": "transfer",
-            "threshold": 0.75
+        "attach": {
+            "IconRecognition.threshold": 0.75
         }
     },
     "ItemTransferFindReturnItemInBag": {
-        "custom_recognition_param": {
-            "grid_type": "transfer",
-            "threshold": 0.75
+        "attach": {
+            "IconRecognition.threshold": 0.75
         }
     },
     "ItemTransferFindItemInBagReturn": {
-        "custom_recognition_param": {
-            "grid_type": "transfer",
-            "threshold": 0.75
+        "attach": {
+            "IconRecognition.threshold": 0.75
         }
     }
 }
