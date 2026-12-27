@@ -180,6 +180,19 @@ TRANSIENT_REQUEST_ERRORS: tuple[type[Exception], ...] = (
 _http_session: requests.Session | None = None
 
 
+class _ExplicitAuthOnly:
+    """No-op auth，显式禁用 netrc 认证回退。
+
+    requests 在 auth 为 None 且 trust_env 时会读取 .netrc，用其中的
+    Basic 认证覆盖显式设置的 Authorization 头；设置非 None 的 no-op
+    auth 可跳过 netrc 且不动已有 Authorization 头，trust_env（环境
+    代理）保持不变。旧 urllib 代码本就不读 .netrc，此处仅为恢复原行为。
+    """
+
+    def __call__(self, request: requests.PreparedRequest) -> requests.PreparedRequest:
+        return request
+
+
 def get_http_session() -> requests.Session:
     """返回共享的 HTTP 会话（keep-alive）。
 
@@ -191,6 +204,7 @@ def get_http_session() -> requests.Session:
     if _http_session is None:
         _http_session = requests.Session()
         _http_session.headers["User-Agent"] = "MaaEnd-setup"
+        _http_session.auth = _ExplicitAuthOnly()  # 防止 .netrc 覆盖 Bearer token
     return _http_session
 
 
