@@ -1,5 +1,31 @@
 {
     "WarEchoCruelSelected": {
+        "all_of": [
+            "WarEchoDetailIn",
+            "WarEchoLevelBrutal",
+            {
+                "recognition": "ColorMatch",
+                "roi": "WarEchoLevelBrutal",
+                "roi_offset": [
+                    -118,
+                    -14,
+                    -21,
+                    40
+                ],
+                "lower": [
+                    0,
+                    200,
+                    200
+                ],
+                "upper": [
+                    80,
+                    255,
+                    255
+                ],
+                "connected": true,
+                "count": 400
+            }
+        ],
         "pre_wait_freezes": {
             "time": 200,
             "target": [

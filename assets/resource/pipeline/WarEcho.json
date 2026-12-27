@@ -93,15 +93,13 @@
         "recognition": "And",
         "all_of": [
             "WarEchoDetailIn",
-            "WarEchoLevelBrutal",
             {
                 "recognition": "ColorMatch",
-                "roi": "WarEchoLevelBrutal",
-                "roi_offset": [
-                    -118,
-                    -14,
-                    -21,
-                    40
+                "roi": [
+                    18,
+                    278,
+                    16,
+                    52
                 ],
                 "lower": [
                     0,
@@ -113,7 +111,6 @@
                     255,
                     255
                 ],
-                "connected": true,
                 "count": 400
             }
         ],
