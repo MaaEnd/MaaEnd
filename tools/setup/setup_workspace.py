@@ -11,10 +11,11 @@ import tempfile
 import time
 import traceback
 import urllib.error
-import urllib.request
 from functools import cache
 from pathlib import Path
 from urllib.parse import quote, urlencode, urlparse
+
+import requests
 
 from . import dep_3rdparty
 from .cli_support import Console, init_localization
@@ -165,6 +166,50 @@ ARCH_VARIANT_HINTS: dict[str, tuple[str, ...]] = {
 TIMEOUT: int = 30
 CACHE_DIR: Path = PROJECT_BASE / ".cache"
 VERSION_FILE_NAME: str = "version.json"
+HTTP_MAX_ATTEMPTS: int = 3
+HTTP_RETRY_BACKOFF_SECONDS: float = 1.0
+
+# requests 在连接中断、响应被提前截断（对应 urllib 的 IncompleteRead）时
+# 抛出的瞬态网络异常。
+TRANSIENT_REQUEST_ERRORS: tuple[type[Exception], ...] = (
+    requests.exceptions.ConnectionError,
+    requests.exceptions.Timeout,
+    requests.exceptions.ChunkedEncodingError,
+)
+
+_http_session: requests.Session | None = None
+
+
+def get_http_session() -> requests.Session:
+    """返回共享的 HTTP 会话（keep-alive）。
+
+    urllib.request 的处理器硬编码 Connection: close 短连接，经代理 / TUN
+    转发时响应尾部易被提前截断为 IncompleteRead（#8120）；requests.Session
+    默认 keep-alive，且 requests 已是 pyproject.toml 核心依赖。
+    """
+    global _http_session
+    if _http_session is None:
+        _http_session = requests.Session()
+        _http_session.headers["User-Agent"] = "MaaEnd-setup"
+    return _http_session
+
+
+def _get_with_retries(url: str, **kwargs) -> requests.Response:
+    """GET，对瞬态网络错误做有限次退避重试（#8120）。"""
+    for attempt in range(1, HTTP_MAX_ATTEMPTS):
+        try:
+            return get_http_session().get(url, **kwargs)
+        except TRANSIENT_REQUEST_ERRORS as e:
+            seconds = HTTP_RETRY_BACKOFF_SECONDS * attempt
+            print(Console.warn(t(
+                "wrn_network_retry",
+                attempt=attempt,
+                attempts=HTTP_MAX_ATTEMPTS,
+                seconds=seconds,
+                error=e,
+            )))
+            time.sleep(seconds)
+    return get_http_session().get(url, **kwargs)
 
 
 @cache
@@ -308,18 +353,19 @@ def get_latest_release_url(
     try:
         print(Console.info(t("inf_get_latest_release", repo=repo)))
 
-        req = urllib.request.Request(api_url)
+        headers = {
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+        }
         if token:
-            req.add_header("Authorization", f"Bearer {token}")
-        req.add_header("Accept", "application/vnd.github+json")
-        req.add_header("User-Agent", "MaaEnd-setup")
-        req.add_header("X-GitHub-Api-Version", "2022-11-28")
+            headers["Authorization"] = f"Bearer {token}"
 
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as res:
-            tags = json.loads(res.read().decode())
-            assert isinstance(tags, list)
-            if not tags:
-                raise ValueError("No releases found (GitHub API)")
+        res = _get_with_retries(api_url, headers=headers, timeout=TIMEOUT)
+        res.raise_for_status()
+        tags = res.json()
+        assert isinstance(tags, list)
+        if not tags:
+            raise ValueError("No releases found (GitHub API)")
 
         for tag in tags:
             assert isinstance(tag, dict)
@@ -627,28 +673,26 @@ def download_file(
             if existing_size > 0:
                 print(Console.info(t("inf_resume_detected", size=to_file_size(existing_size))))
 
-        req = urllib.request.Request(url)
-        req.add_header("User-Agent", "MaaEnd-setup")
+        # identity 编码保证 Range 断点偏移与 Content-Length 校验都按原始字节计
+        req_headers = {"Accept-Encoding": "identity"}
         if extra_headers:
-            for k, v in extra_headers.items():
-                req.add_header(k, v)
+            req_headers.update(extra_headers)
         if existing_size > 0:
-            req.add_header("Range", f"bytes={existing_size}-")
+            req_headers["Range"] = f"bytes={existing_size}-"
 
         print(Console.info(t("inf_connecting")), end="", flush=True)
-        try:
-            res = urllib.request.urlopen(req, timeout=TIMEOUT)
-        except urllib.error.HTTPError as he:
-            if he.code == 416 and existing_size > 0:
-                # 416 means cached file is already complete — no need to re-download
-                print()
-                print(Console.ok(t("inf_cache_file_complete", path=dest_path)))
-                return True
-            raise
+        res = get_http_session().get(
+            url, headers=req_headers, timeout=TIMEOUT, stream=True
+        )
+        if res.status_code == 416 and existing_size > 0:
+            # 416 means cached file is already complete — no need to re-download
+            print()
+            print(Console.ok(t("inf_cache_file_complete", path=dest_path)))
+            return True
+        res.raise_for_status()
 
         with res:
-            status_code = res.getcode()
-            if status_code == 206:
+            if res.status_code == 206:
                 content_range = res.headers.get("Content-Range", "")
                 size_total = 0
                 if "/" in content_range:
@@ -677,10 +721,9 @@ def download_file(
             start_ts = time.time()
 
             with open(dest_path, file_mode) as out_file:
-                while True:
-                    chunk = res.read(8192)
+                for chunk in res.iter_content(chunk_size=8192):
                     if not chunk:
-                        break
+                        continue
                     out_file.write(chunk)
                     size_received += len(chunk)
                     session_received += len(chunk)
@@ -705,14 +748,27 @@ def download_file(
                         )
                         cached_progress_str = progress_str
         print()
+        if size_total > 0 and size_received != size_total:
+            # 提前 EOF 会让上面的读取循环提前结束；校验字节数，避免残缺文件
+            # 被误判为下载完成（#8120）。已写入的部分保留在磁盘上，下次运行
+            # 会通过 Range 断点续传补齐。
+            print(Console.err(t(
+                "err_download_incomplete",
+                path=dest_path,
+                received=size_received,
+                total=size_total,
+            )))
+            return False
         print(Console.ok(t("inf_download_complete", path=dest_path)))
         with contextlib.suppress(OSError):
             url_meta.write_text(url, encoding="utf-8")
         return True
-    except urllib.error.HTTPError as e:
-        print(Console.err(t("err_network_error_with_code", reason=e.reason, code=e.code)))
-    except urllib.error.URLError as e:
-        print(Console.err(t("err_network_error", reason=e.reason)))
+    except requests.exceptions.HTTPError as e:
+        code = e.response.status_code if e.response is not None else 0
+        reason = e.response.reason if e.response is not None else str(e)
+        print(Console.err(t("err_network_error_with_code", reason=reason, code=code)))
+    except TRANSIENT_REQUEST_ERRORS as e:
+        print(Console.err(t("err_network_error", reason=e)))
     except Exception as e:
         print(Console.err(t("err_download_failed", error_type=type(e).__name__, error=e)))
     return False
@@ -1058,12 +1114,20 @@ def _is_git_sha(version: str | None) -> bool:
 
 def _github_api_get(url: str, auth_headers: dict[str, str]) -> dict:
     """Make an authenticated GET request to the GitHub API and return parsed JSON."""
-    req = urllib.request.Request(url)
-    req.add_header("User-Agent", "MaaEnd-setup")
-    for k, v in auth_headers.items():
-        req.add_header(k, v)
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as res:
-        return json.loads(res.read())
+    headers = dict(auth_headers)
+    headers.setdefault("User-Agent", "MaaEnd-setup")
+    try:
+        res = _get_with_retries(url, headers=headers, timeout=TIMEOUT)
+        res.raise_for_status()
+        return res.json()
+    except requests.exceptions.HTTPError as e:
+        # 调用方按 urllib.error.HTTPError 的 e.code / e.reason 分支处理
+        # （如 403/429 限流），转换异常类型以保持既有异常契约不变。
+        code = e.response.status_code if e.response is not None else 0
+        reason = e.response.reason if e.response is not None else str(e)
+        raise urllib.error.HTTPError(url, code, reason, None, None) from e
+    except TRANSIENT_REQUEST_ERRORS as e:
+        raise urllib.error.URLError(str(e)) from e
 
 
 def parse_artifact_digest(value: object) -> str | None:
