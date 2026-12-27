@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"unicode/utf8"
 
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/rs/zerolog/log"
@@ -21,6 +22,12 @@ type attachToExpectedRegexParam struct {
 	// 传 true：子串匹配，如 .*(escaped).*
 	// AccountSwitch 邮箱匹配使用此参数，因为 OCR 文本可能包含" 最近"等后缀。
 	Substring *bool `json:"substring,omitempty"`
+	// Confusables 控制是否对关键词中的 ASCII 字母/数字做视觉易混字符类扩展。
+	// 默认（不传）：逐字符精确匹配，如 ^(escaped)$。
+	// 传 true：易混字符扩展为字符类，如 lgyjny 中的 l 生成 [1IlL]，
+	// OCR 把小写 l 读成大写 I 时仍能命中，供 VisitFriends 好友名匹配使用。
+	// AccountSwitch 等安全敏感调用方不要开启，避免不同账号名被误判为同一账号。
+	Confusables *bool `json:"confusables,omitempty"`
 }
 
 // AttachToExpectedRegexAction merges attach keywords from the target node itself
@@ -64,9 +71,13 @@ func (a *AttachToExpectedRegexAction) Run(ctx *maa.Context, arg *maa.CustomActio
 	if param.Substring != nil {
 		substring = *param.Substring
 	}
+	confusables := false
+	if param.Confusables != nil {
+		confusables = *param.Confusables
+	}
 	for _, target := range targets {
 		if param.Keywords != nil {
-			if !applyKeywordsRegexOverride(ctx, target, *param.Keywords, substring, "AttachToExpectedRegexAction") {
+			if !applyKeywordsRegexOverride(ctx, target, *param.Keywords, substring, confusables, "AttachToExpectedRegexAction") {
 				return false
 			}
 			continue
@@ -78,20 +89,9 @@ func (a *AttachToExpectedRegexAction) Run(ctx *maa.Context, arg *maa.CustomActio
 	return true
 }
 
-func applyKeywordsRegexOverride(ctx *maa.Context, targetNodeName, keywordsInput string, substring bool, component string) bool {
+func applyKeywordsRegexOverride(ctx *maa.Context, targetNodeName, keywordsInput string, substring, confusables bool, component string) bool {
 	keywords := splitInputKeywords(keywordsInput)
-	expected := "a^"
-	if len(keywords) > 0 {
-		escaped := make([]string, 0, len(keywords))
-		for _, keyword := range keywords {
-			escaped = append(escaped, regexp.QuoteMeta(keyword))
-		}
-		if substring {
-			expected = fmt.Sprintf(".*(%s).*", strings.Join(escaped, "|"))
-		} else {
-			expected = fmt.Sprintf("^(%s)$", strings.Join(escaped, "|"))
-		}
-	}
+	expected := buildKeywordsExpected(keywords, substring, confusables)
 	override := map[string]any{
 		targetNodeName: map[string]any{
 			"recognition": map[string]any{
@@ -112,6 +112,70 @@ func applyKeywordsRegexOverride(ctx *maa.Context, targetNodeName, keywordsInput 
 		return false
 	}
 	return true
+}
+
+// buildKeywordsExpected 由关键词列表生成 expected 正则。
+// 关键词列表为空时返回 "a^"（永不匹配），与原有行为一致。
+// confusables 为 true 时对关键词做视觉易混字符类扩展（见 expandConfusablePattern）。
+func buildKeywordsExpected(keywords []string, substring, confusables bool) string {
+	if len(keywords) == 0 {
+		return "a^"
+	}
+	escaped := make([]string, 0, len(keywords))
+	for _, keyword := range keywords {
+		if confusables {
+			escaped = append(escaped, expandConfusablePattern(keyword))
+		} else {
+			escaped = append(escaped, regexp.QuoteMeta(keyword))
+		}
+	}
+	joined := strings.Join(escaped, "|")
+	if substring {
+		return fmt.Sprintf(".*(%s).*", joined)
+	}
+	return fmt.Sprintf("^(%s)$", joined)
+}
+
+// visualConfusables 把 OCR 在游戏字体下常见误读的 ASCII 字符归为同一视觉类，
+// 匹配时关键词中的任一字符都能命中类内其他字符（如 l/I/1 互换）。
+// 类内容只含普通 ASCII 字母数字，无需在字符类里转义。
+var visualConfusables = map[byte]string{
+	'l': "1IlL",
+	'I': "1IlL",
+	'1': "1IlL",
+	'L': "1IlL",
+	'O': "0Oo",
+	'0': "0Oo",
+	'o': "0Oo",
+	'S': "5Ss",
+	'5': "5Ss",
+	's': "5Ss",
+	'B': "8B",
+	'8': "8B",
+	'Z': "2Zz",
+	'2': "2Zz",
+	'z': "2Zz",
+	'G': "6G",
+	'6': "6G",
+}
+
+// expandConfusablePattern 把关键词转为正则片段：易混 ASCII 字符生成字符类，
+// 其余字符逐字 QuoteMeta。
+// 必须按 rune 迭代：多字节中文按字节处理会被 string(byte) 破坏。
+func expandConfusablePattern(keyword string) string {
+	var b strings.Builder
+	for _, r := range keyword {
+		if r < utf8.RuneSelf {
+			if class, ok := visualConfusables[byte(r)]; ok {
+				b.WriteString("[")
+				b.WriteString(class)
+				b.WriteString("]")
+				continue
+			}
+		}
+		b.WriteString(regexp.QuoteMeta(string(r)))
+	}
+	return b.String()
 }
 
 func splitInputKeywords(keywordsInput string) []string {

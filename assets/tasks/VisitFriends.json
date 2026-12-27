@@ -134,7 +134,8 @@
                     "custom_action_param": {
                         "target": "VisitFriendsRecognitionItemNamePriorityByEnterButton",
                         "keywords": "{PriorityRemarkName}",
-                        "substring": true
+                        "substring": true,
+                        "confusables": true
                     }
                 },
                 "VisitFriendsPrioritySearchInit": {
