@@ -1788,7 +1788,17 @@
         },
         "next": [
             "ItemTransferCheckIfFullReturn",
+            "ItemTransferBagReturnItemStillInBag",
             "ItemTransferBagReturnCompleted"
+        ]
+    },
+    "ItemTransferBagReturnItemStillInBag": {
+        "recognition": "And",
+        "all_of": [
+            "ItemTransferFindItemInBagReturn"
+        ],
+        "next": [
+            "ItemTransferBagReturnManualCleanup"
         ]
     },
     "ItemTransferCheckIfFullReturn": {
