@@ -289,6 +289,43 @@ void TestCharacterAttach()
     Require(rejected, "character attach must only support char_ids");
 }
 
+void TestThresholdAttachOverridesMergedParam()
+{
+    // 任务选项按字段合并后参数里可能已带 threshold，数值型 attach 仍以节点定义为
+    // 准，CloudWeb 画质覆写才能在任务选项整体替换 custom_recognition_param 时存活（#8079）。
+    const json::object parameters {
+        { "grid_type", "transfer" },
+        { "item_ids", json::array { "item_copper_ore" } },
+        { "threshold", 0.85 },
+    };
+    const json::object data {
+        { "attach", json::object { { "IconRecognition.threshold", 0.75 } } },
+    };
+    const auto output = iconrecognition::detail::ApplyAttach(parameters, data);
+    Require(
+        output.at("threshold").as_double() == 0.75,
+        "numeric threshold attach must override the merged parameter value");
+    Require(output.at("grid_type").as_string() == "transfer", "threshold attach must preserve other parameters");
+    Require(
+        output.at("item_ids").dumps() == json::value(json::array { "item_copper_ore" }).dumps(),
+        "threshold attach must preserve array parameters");
+
+    const json::object invalid_data {
+        { "attach", json::object { { "IconRecognition.threshold", true } } },
+    };
+    bool rejected = false;
+    try {
+        iconrecognition::detail::ApplyAttach(parameters, invalid_data);
+    }
+    catch (const std::invalid_argument& error) {
+        rejected = true;
+        Require(
+            std::string_view(error.what()).find("attach threshold must be a number") != std::string_view::npos,
+            "threshold attach failure must identify the invalid configuration");
+    }
+    Require(rejected, "non-numeric threshold attach must be rejected");
+}
+
 // 参数校验只需要有效图像，直接读取测试集真实截图；路径由 CMake 注入，不依赖当前工作目录。
 void TestEmptyImageWritesInvalidImageDetail()
 {
@@ -564,6 +601,7 @@ int main()
         TestAttachPreservesDefaultArrays();
         TestAttachDoesNotModifyUnrelatedData();
         TestMalformedAttachIsRejected();
+        TestThresholdAttachOverridesMergedParam();
         TestCharacterAttach();
         TestEmptyImageWritesInvalidImageDetail();
         TestUnknownGridTypeIsRejected();
