@@ -6,6 +6,12 @@
         "action": "DoNothing"
     },
     "GameLauncherClickStartGame": {
+        "action": "Custom",
+        "custom_action": "RepeatUntilNotFoundAction",
+        "custom_action_param": {
+            "action": "Click",
+            "wait_node": "GameLauncherClickStartGame"
+        },
         "next": [
             "GameLauncherInGame",
             "GameLauncherLoginAnnouncement",
