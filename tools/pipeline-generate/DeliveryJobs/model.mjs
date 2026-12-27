@@ -120,7 +120,8 @@ function getFillItemName(gameID) {
 }
 
 // 地区的可装箱物品取各仓储节点 fillable_items 的交集；
-// IconRecognition 物品目录未收录的物品不提供选项
+// IconRecognition 物品目录未收录的物品不提供选项；
+// 货箱（装箱页）只接受精密制品（Product）分类，其余分类（Ore/Plant/Usable/Doodad）装不进去，一并排除
 function listRegionFillItemIds(regionId, depots) {
     const depotItemSets = depots.map((depot) => new Set(depot.fillable_items));
     const commonIds = [...depotItemSets[0]].filter((id) => depotItemSets.every((set) => set.has(id)));
@@ -128,7 +129,7 @@ function listRegionFillItemIds(regionId, depots) {
     if (unsupportedIds.length > 0) {
         console.warn(`[DeliveryJobs] 地区 ${regionId} 跳过 IconRecognition 未收录物品：${unsupportedIds.join(", ")}`);
     }
-    return commonIds.filter((id) => iconRecognitionItems[id]).sort(compareFillItemIds);
+    return commonIds.filter((id) => iconRecognitionItems[id]?.categoryType === "Product").sort(compareFillItemIds);
 }
 
 function buildFillItem(gameID) {
