@@ -708,14 +708,14 @@ def download_file(
         res = get_http_session().get(
             url, headers=req_headers, timeout=TIMEOUT, stream=True
         )
-        if res.status_code == 416 and existing_size > 0:
-            # 416 means cached file is already complete — no need to re-download
-            print()
-            print(Console.ok(t("inf_cache_file_complete", path=dest_path)))
-            return True
-        res.raise_for_status()
-
         with res:
+            if res.status_code == 416 and existing_size > 0:
+                # 416 means cached file is already complete — no need to re-download
+                print()
+                print(Console.ok(t("inf_cache_file_complete", path=dest_path)))
+                return True
+            res.raise_for_status()
+
             if res.status_code == 206:
                 content_range = res.headers.get("Content-Range", "")
                 size_total = 0
