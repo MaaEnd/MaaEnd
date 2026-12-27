@@ -21,5 +21,25 @@
         },
         "pre_delay": 0,
         "post_delay": 0
+    },
+    "InGuestTerminal": {
+        "desc": "在访客终端界面",
+        "recognition": "OCR",
+        "roi": [
+            0,
+            0,
+            200,
+            70
+        ],
+        "expected": [
+            "访客终端",
+            "訪客終端",
+            "(?i)Guest\\s*Terminal",
+            "訪問端末",
+            "방문자 단말기"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
     }
 }
