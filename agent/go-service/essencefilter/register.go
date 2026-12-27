@@ -15,6 +15,19 @@ func Register() {
 	maa.AgentServerRegisterCustomAction("EssenceFilterSkillDecisionAction", &EssenceFilterSkillDecisionAction{})
 	maa.AgentServerRegisterCustomAction("EssenceFilterFinishAction", &EssenceFilterFinishAction{})
 
+	maa.AgentServerAddContextSink(&reserveEventSink{})
+	maa.AgentServerRegisterCustomAction("EssenceReserveInitAction", &EssenceReserveInitAction{})
+	maa.AgentServerRegisterCustomAction("EssenceReserveNextCombinationAction", &EssenceReserveNextCombinationAction{})
+	maa.AgentServerRegisterCustomAction("EssenceReserveCountAction", &EssenceReserveCountAction{})
+	maa.AgentServerRegisterCustomAction("EssenceReserveAdvanceAction", &EssenceReserveAdvanceAction{})
+	maa.AgentServerRegisterCustomAction("EssenceReserveDecisionAction", &EssenceReserveDecisionAction{})
+	maa.AgentServerRegisterCustomAction("EssenceReserveConfirmAction", &EssenceReserveConfirmAction{})
+	maa.AgentServerRegisterCustomAction("EssenceReserveThumbResultAction", &EssenceReserveThumbResultAction{})
+	maa.AgentServerRegisterCustomAction("EssenceReserveStageEndAction", &EssenceReserveStageEndAction{})
+	maa.AgentServerRegisterCustomAction("EssenceReserveFailAction", &EssenceReserveFailAction{})
+	maa.AgentServerRegisterCustomRecognition("EssenceReserveFilterSelectionRecognition", &EssenceReserveFilterSelectionRecognition{})
+	maa.AgentServerRegisterCustomAction("EssenceReserveFilterConfirmAction", &EssenceReserveFilterConfirmAction{})
+
 	//战斗后识别版本
 	maa.AgentServerRegisterCustomAction("EssenceFilterAfterBattleSkillDecisionAction", &EssenceFilterAfterBattleSkillDecisionAction{})
 	maa.AgentServerRegisterCustomAction("EssenceFilterAfterBattleInventoryCommitAction", &EssenceFilterAfterBattleInventoryCommitAction{})

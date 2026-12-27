@@ -146,6 +146,34 @@ After Pipeline clicks a cell, OCR nodes read the three skills and their levels. 
 
 Pipeline owns the actual button recognition, clicking, and `EssenceFilterCheckLocked` / `EssenceFilterCheckDiscarded` verification. Go must not route directly to a post-action check node, because doing so skips the operation.
 
+### Essence Duplicate Cleanup
+
+Essence Duplicate Cleanup keeps its own queue and revisit state. It reuses the inventory layout and page tracking algorithms and leaves the original filtering nodes and templates unchanged.
+
+Essences are grouped by their three stats. Selection is weapon-independent. A combination remains eligible even when no current weapon matches it.
+
+“Essences to keep per stat combination” (N) sets how many unequipped gold essences to keep. Enter a positive integer. The default is 1, including when the field is blank. Groups with fewer than N candidates keep all of them. Equipped and non-gold essences stay unchanged and do not use any slots.
+
+Enter a global group number (1–840) in the starting group field. Leave it blank to start at group 1. Entering `815` includes group 815 and counts progress from 0/26 to 26/26. The log field `group` and replay flag `--group` retain global numbers.
+
+1. **Recognition**. A single screen fits up to 9 columns and 5 rows. The tracker only initializes when the occupied cell count matches the filter count for these groups. Empty and incomplete frames cannot fix the grid dimensions or trigger scrolling. `EssenceReserveGridAdvanceRecognition` reports coordinates, quality, equipment and thumbnail marks, cumulative count and end of list. `remaining_eligible` counts unequipped gold essences queued after the current cell on this page. Detail OCR reads skills and levels. Both buttons on the right establish the actual mark.
+2. **Decisions**. `reserve_order.go` orders each category from left to right, then top to bottom. Abilities vary first. Attributes change every 5 groups and series skills every 60 groups. `reserve.State.Apply` compares the filter count, tracked count and number of inventoried cells. Equipped and non-gold essences only contribute to counts. If at least N eligible items follow on this page, the task immediately marks the current unequipped gold 1/1/1 for discard. On a single page, previously confirmed upgraded candidates also count toward this threshold. A single page of 1/1/1 candidates retains the last N. The task ranks remaining candidates by cumulative upgrade cost, highest first. Ties favor locked items, then row and column order. If an item would still qualify even if every subsequent candidate ranked higher, the task locks it while its detail is open. Cleanup tracks how many copies of each level combination to keep, so reordering the grid preserves the correct number of identical copies.
+3. **Actions**. The task checks sorting on the essence tab. It resets the filter for the first group of this run and then updates only changed options, verifying the old selection, cleared category and new selection. Empty groups keep the dialog open unless the group is the last one. Nonempty groups save the selection and stay in the results list. Lock and discard are mutually exclusive. Pipeline clicks the desired button once and verifies both states. During inventory it must also confirm the updated thumbnail at the same position before continuing. A timeout stops the run. After a single-page inventory, the task revisits cells that need locking in their original list order, then visits remaining surplus items. `EssenceReserveGridAdvanceRecognition` checks the row, column and scan epoch in `revisit` against the current frame. Detail recognition verifies the skills, levels and mark before any action. A position or state change triggers a fresh search within the same list. For multiple pages the scrollbar confirms the return to the top. The task marks all surplus unequipped gold essences for discard, even if upgraded. It never dismantles items. The next group starts only after all marks are confirmed.
+
+### Offline replay for developers
+
+At the start of each group, the client and service log show the completed and total group counts and all three current options. Confirmed empty groups count toward progress. The task writes structured events to `debug/go-service.log` in the MaaEnd user data directory. Normal log cleanup removes them. Export the log before cleanup to keep a recording. From `agent/go-service`, run the following commands with your own paths and `RUN_ID`. For a split MXU export, pass all ZIP files from the same export together.
+
+```shell
+go run -mod=readonly ./cmd/essence-reserve-replay --latest success go-service.log
+go run -mod=readonly ./cmd/essence-reserve-replay --latest failed --group 7 export.zip
+go run -mod=readonly ./cmd/essence-reserve-replay --run RUN_ID export-part001.zip export-part002.zip
+```
+
+`--latest failed` includes failed and interrupted runs. Use `--latest interrupted` for interruptions only. With no selector, the tool reads the last run in log order. The one-based `--group` flag expands the observations, decisions and action feedback for that group while validating the entire run. Replay selects rules by `rule_version`. Version 1 reproduces the second filter visit in older logs. Version 2 uses a single filter visit and detail marks. Version 3 varies abilities first and retains confirmed options that have not changed. Versions 1 through 3 mark only surplus 1/1/1 essences for discard. Version 4 marks every unequipped gold essence except the winner for discard. Version 5 restores `start_group` and reproduces marks during inventory and direct switches between lock and discard. Version 6 restores the per-group limit from `keep_count` and verifies the levels, score and inventory position of each entry in `winners`. Version 7 records and verifies the row and column of each targeted revisit. Versions 1 through 5 keep one per group. Replay runs without launching the game or rerunning image recognition.
+
+Locate events by `run_id`, `group`, `epoch` and `seq`. For recognition issues, compare `raw_skills` and `raw_levels` with the normalized values. For decision differences, compare the original and recomputed actions and reasons. For action issues, check whether `action_sent` was followed by `mark_confirmed` and then `thumbnail_updated` or `thumbnail_wait_expired`. Diverging actions, sequence gaps and missing terminal events report the last verified position. Older logs without structured events cannot be replayed.
+
 ## Controller differences
 
 The base resource defines Win32 geometry. `resource_adb` and other controller resources should override only the ROIs, templates, and swipe parameters that actually differ.

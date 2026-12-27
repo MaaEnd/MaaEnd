@@ -1,0 +1,42 @@
+{
+    "configs": {
+        "name": "(Win32-官服)基质去重整理：筛选弹窗",
+        "resource": "官服",
+        "controller": "Win32",
+        "imageRoot": "EssenceReserve"
+    },
+    "cases": [
+        {
+            "image": "基质备用整理_筛选_能力值.png",
+            "hits": [
+                "__EssenceReserveFilterVisible",
+                "EssenceReserveResetFilter",
+                "EssenceReserveSaveFilter"
+            ]
+        },
+        {
+            "image": "基质备用整理_筛选_属性.png",
+            "hits": [
+                "__EssenceReserveFilterVisible",
+                "EssenceReserveResetFilter",
+                "EssenceReserveSaveFilter"
+            ]
+        },
+        {
+            "image": "基质备用整理_筛选_系列技能.png",
+            "hits": [
+                "__EssenceReserveFilterVisible",
+                "EssenceReserveResetFilter",
+                "EssenceReserveSaveFilter"
+            ]
+        },
+        {
+            "image": "基质备用整理_列表_111锁定.png",
+            "hits": []
+        },
+        {
+            "image": "基质备用整理_列表_123锁定装备.png",
+            "hits": []
+        }
+    ]
+}

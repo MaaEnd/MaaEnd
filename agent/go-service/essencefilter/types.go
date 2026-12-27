@@ -15,6 +15,10 @@ const (
 type EssenceFilterOptions struct {
 	Mode InitMode `json:"mode"`
 
+	// Only EssenceReserveInit reads the one-based start and per-group limit.
+	ReserveStartGroup string `json:"start_group,omitempty"`
+	ReserveKeepCount  string `json:"keep_count,omitempty"`
+
 	Rarity6Weapon   bool `json:"rarity6_weapon"`
 	Rarity5Weapon   bool `json:"rarity5_weapon"`
 	Rarity4Weapon   bool `json:"rarity4_weapon"`

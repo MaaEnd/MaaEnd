@@ -21,6 +21,10 @@
                 "EssenceGridAdvanceRecognition",
                 "EssenceGridPendingRecognition",
                 "EssenceGridDetailRecognition",
+                "EssenceGridPendingThumbRecognition",
+                "EssenceReserveFilterSelectionRecognition",
+                "EssenceReserveGridAdvanceRecognition",
+                "EssenceReserveGridPendingRecognition",
                 "EveryNthHit",
                 "ExpendableRecognition",
                 "ExpressionRecognition",
@@ -72,6 +76,131 @@
         }
     },
     "allOf": [
+        {
+            "if": {
+                "required": [
+                    "custom_recognition"
+                ],
+                "properties": {
+                    "custom_recognition": {
+                        "const": "EssenceReserveGridAdvanceRecognition"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "custom_recognition_param": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                            "revisit": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "required": [
+                                    "row",
+                                    "col",
+                                    "scan_epoch"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                    "row": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                    },
+                                    "col": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                    },
+                                    "scan_epoch": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "required": [
+                    "custom_recognition"
+                ],
+                "properties": {
+                    "custom_recognition": {
+                        "const": "EssenceGridPendingThumbRecognition"
+                    }
+                }
+            },
+            "then": {
+                "required": [
+                    "custom_recognition_param"
+                ],
+                "properties": {
+                    "custom_recognition_param": {
+                        "type": "object",
+                        "required": [
+                            "thumb_state"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "thumb_state": {
+                                "enum": [
+                                    "none",
+                                    "lock",
+                                    "discard"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "required": [
+                    "custom_recognition"
+                ],
+                "properties": {
+                    "custom_recognition": {
+                        "const": "EssenceReserveFilterSelectionRecognition"
+                    }
+                }
+            },
+            "then": {
+                "required": [
+                    "custom_recognition_param"
+                ],
+                "properties": {
+                    "custom_recognition_param": {
+                        "type": "object",
+                        "required": [
+                            "slot",
+                            "selection"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "slot": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 3
+                            },
+                            "selection": {
+                                "type": "string",
+                                "enum": [
+                                    "previous",
+                                    "empty",
+                                    "target"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
         {
             "if": {
                 "type": "object",
