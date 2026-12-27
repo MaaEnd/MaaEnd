@@ -182,6 +182,7 @@ Action 节点用于执行自定义动作。常见写法如下：
     - `target: string` / `targets: string[]`：目标节点名（将被覆盖 `expected`），至少填一个；`targets` 可一次处理多个节点。
     - `substring?: bool`：可选，默认 `false`，生成精确匹配 `^(…)$`；为 `true` 时生成子串匹配 `.*(…).*`。
     - `keywords?: string`：可选。改用该字符串生成正则（按 `,`、`，`、`;`、`；`、`、` 和空白拆分并去重），不读取 `attach`。
+    - `confusables?: bool`：可选，默认 `false`。为 `true` 时，关键词中的视觉易混 ASCII 字符（`l/I/1/L`、`O/0/o`、`S/5/s`、`B/8`、`Z/2/z`、`G/6`）扩展为字符类（如 `l` → `[1IlL]`），其余字符仍逐字转义。用于 OCR 易把小写 `l` 读成大写 `I` 等场景（如好友名匹配）。仅在 `keywords` 模式下生效。
 
 处理规则：
 

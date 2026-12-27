@@ -182,6 +182,7 @@ The `AttachToExpectedRegexAction` implementation is located in `agent/go-service
     - `target: string` / `targets: string[]`: Target node name(s) whose `expected` is overwritten; at least one is required, and `targets` handles several nodes at once.
     - `substring?: bool`: Optional, default `false` (exact match `^(…)$`); `true` generates a substring match `.*(…).*`.
     - `keywords?: string`: Optional. Builds the regex from this string instead of `attach` (split on `,` `，` `;` `；` `、` and whitespace, deduplicated).
+    - `confusables?: bool`: Optional, default `false`. When `true`, visually confusable ASCII characters in keywords (`l/I/1/L`, `O/0/o`, `S/5/s`, `B/8`, `Z/2/z`, `G/6`) expand into character classes (e.g. `l` → `[1IlL]`); other characters are still escaped verbatim. Use this where OCR tends to read lowercase `l` as uppercase `I` (e.g. friend-name matching). Only effective in `keywords` mode.
 
 Processing Rules:
 
