@@ -19,14 +19,8 @@ inline constexpr std::array<double, 2> kSupportedControllerGridScales {
 // 将 MaaFramework 控制器类型映射到已经过真实截图标定的网格比例；未知类型保留图像推断回退。
 std::optional<double> GridScaleForControllerType(std::string_view controller_type);
 
-struct TransferPanelRegion
-{
-    cv::Rect search_roi;
-    cv::Rect texture_roi;
-};
-
-// 在 1280x720 原图坐标下，将调用方 ROI 分别与左右面板的可见边界、可信内容区求交。
-std::array<TransferPanelRegion, 2> TransferPanelRegionsFor(double grid_scale, const cv::Rect& roi, GridType type = GridType::Transfer);
+// 在 1280x720 原图坐标下，将调用方 ROI 分别与左右面板的可信内容区求交。
+std::array<cv::Rect, 2> TransferPanelRegionsFor(double grid_scale, const cv::Rect& roi, GridType type = GridType::Transfer);
 
 // 物品回放中有模板仅靠颜色第 5 或图案第 3 入选，两路各保留 5 个；个别网格可在其配置中覆盖。
 inline constexpr PrefilterLimits kItemPrefilter { .color_count = 5, .pattern_count = 5 };
@@ -74,29 +68,10 @@ struct TransferGridProfile
     int maximum_rows = 5;
     // 粗相位与色带锚点允许的像素偏差；调大提高容忍度，也增加错位候选。
     int phase_tolerance = 2;
-    // 顶部被 ROI 裁切时保留 cell 所需的最小可见比例。
-    double minimum_top_visibility = 0.85;
-    // 底部被 ROI 裁切时保留 cell 所需的最小可见比例。
-    double minimum_bottom_visibility = 0.70;
     MatchPolicy match_policy { .prefilter = kItemPrefilter };
-};
-
-struct TransferGridHint
-{
-    cv::Rect region;
-    cv::Rect rect;
-    double score = 0.0;
-    double occupancy = 0.0;
-    std::vector<int> x_starts;
-    std::vector<int> y_starts;
-    // 稀疏单行候选中具有前景纹理的格子比例，用于与多行背景伪网格消歧。
-    double foreground_texture_coverage = 0.0;
 };
 
 GridProfile ProfileFor(GridType type);
 TransferGridProfile TransferProfileFor(TransferGridVariant variant);
-cv::Mat BuildTransferCellScore(const cv::Mat& image, int cell_size);
-std::vector<cv::Rect> PartitionTransferRegions(cv::Size crop_size, const cv::Rect& left, const cv::Rect& right);
-std::vector<TransferGridHint> DiscoverTransferGridHints(const cv::Mat& crop);
 
 } // namespace iconrecognition::detail

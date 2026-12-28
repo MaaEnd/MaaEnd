@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <limits>
 #include <numeric>
 #include <set>
@@ -25,55 +26,11 @@ constexpr double kDiagonalPenaltyWeight = 0.20;
 constexpr double kGapBoundaryPenaltyWeight = 0.30;
 // 相邻 cell 间距偏离 profile pitch 的 Huber 惩罚权重；调高会更强地锁定先验间距。
 constexpr double kPitchDeviationPenaltyWeight = 0.05;
-// 无法估计峰曲率时使用的初始定位不确定宽度（像素）。
-constexpr double kInitialAmbiguityWidth = 2.0;
-// 曲率换算得到的定位不确定宽度下限；调低允许对尖锐峰给出更高确定性。
-constexpr double kMinimumAmbiguityWidth = 0.25;
-// 曲率换算得到的定位不确定宽度上限；调高会更保守地描述平坦峰。
-constexpr double kMaximumAmbiguityWidth = 4.0;
-// 曲率开方分母的稳定项，防止平坦峰产生无穷不确定度。
-constexpr double kCurvatureEpsilon = 1e-6;
-// 绝对结构证据在轴置信度中的权重；调高更看重最佳序列本身的强度。
-constexpr double kEvidenceConfidenceWeight = 0.85;
-// 网格候选间分数 margin 的置信权重；调高更看重唯一性，调低更依赖绝对证据分数。
-constexpr double kMarginConfidenceWeight = 0.15;
-// 轴拟合标记为低置信的阈值；调高会让更多弱轴进入保守 fallback。
-constexpr double kLowConfidenceThreshold = 0.12;
 
 double huber(double value)
 {
     const double absolute = std::abs(value);
     return absolute <= 1.0 ? 0.5 * absolute * absolute : absolute - 0.5;
-}
-
-AxisSequence fallback_axis(int length, int cell_size, int expected_pitch, int minimum_count)
-{
-    const int limit = std::max(length - cell_size, 0);
-    std::vector<int> starts;
-    for (int value = 0; value <= limit; value += std::max(expected_pitch, 1)) {
-        starts.push_back(value);
-    }
-    if (static_cast<int>(starts.size()) < minimum_count) {
-        starts.clear();
-        if (minimum_count == 1) {
-            starts.push_back(0);
-        }
-        else {
-            for (int index = 0; index < minimum_count; ++index) {
-                starts.push_back(static_cast<int>(std::floor(index * static_cast<double>(limit) / (minimum_count - 1) + 0.5)));
-            }
-        }
-    }
-    AxisSequence sequence;
-    sequence.integer_starts = starts;
-    for (int value : starts) {
-        sequence.continuous_starts.push_back(value);
-    }
-    sequence.local_scores.assign(starts.size(), 0.0);
-    for (std::size_t index = 1; index < starts.size(); ++index) {
-        sequence.spacings.push_back(starts[index] - starts[index - 1]);
-    }
-    return sequence;
 }
 
 } // namespace
@@ -136,11 +93,13 @@ AxisSequence FitSubpixelAxis(
     int cell_size,
     int expected_pitch,
     std::pair<int, int> pitch_range,
-    int minimum_count)
+    int minimum_count,
+    AxisClipping clipping)
 {
     const int length = static_cast<int>(boundary_signal.size());
-    if (length <= cell_size) {
-        return fallback_axis(length, cell_size, expected_pitch, minimum_count);
+    if (length <= cell_size || pitch_range.first <= 0 || minimum_count < 1 || clipping.leading < 0 || clipping.leading >= cell_size
+        || clipping.trailing < 0 || clipping.trailing >= cell_size) {
+        return {};
     }
     const auto boundary = NormalizeSignal(boundary_signal);
     float signed_scale = 0.0F;
@@ -152,13 +111,27 @@ AxisSequence FitSubpixelAxis(
         std::ranges::transform(signed_signal, signed_values.begin(), [&](float value) { return value / signed_scale; });
     }
     const auto support = NormalizeSignal(support_signal);
-    const int limit = length - cell_size - 1;
+    const int limit = length - cell_size - 1 + clipping.leading + clipping.trailing;
     std::vector<float> local(limit + 1, 0.0F);
-    for (int start = 0; start <= limit; ++start) {
+    for (int position = 0; position <= limit; ++position) {
+        const int start = position - clipping.leading;
         const int end = start + cell_size;
+        if (start < 0 || end >= length) {
+            // 滚动残行只有一条横边。白卡上沿由暗变亮、下沿由亮变暗，只让可见边贡献自己的半份分数。
+            const int edge = start < 0 ? end : start;
+            const double direction = start < 0 ? -signed_values[edge] : signed_values[edge];
+            if (direction > kEpsilon && boundary[edge] > kEpsilon) {
+                local[position] = static_cast<float>(0.5 * (kPairedBorderWeight * boundary[edge] + kDirectionalBorderWeight * direction));
+            }
+            continue;
+        }
         const double pair = std::sqrt(std::max(boundary[start], 0.0F) * std::max(boundary[end], 0.0F));
         const double forward = std::sqrt(std::max(signed_values[start], 0.0F) * std::max(-signed_values[end], 0.0F));
         const double reverse = std::sqrt(std::max(-signed_values[start], 0.0F) * std::max(signed_values[end], 0.0F));
+        // 格内亮度只能加强一对边界，不能靠明暗差独自生成格子。
+        if (pair <= kEpsilon && std::max(forward, reverse) <= kEpsilon) {
+            continue;
+        }
         double inside = 0.0;
         const int inside_begin = start + 2;
         const int inside_end = std::max(start + 3, end - 2);
@@ -177,16 +150,15 @@ AxisSequence FitSubpixelAxis(
         outside = outside_count ? outside / outside_count : 0.0;
         const double contrast = outside_count ? std::abs(inside - outside) : 0.0;
         const double diagonal = 0.5 * (diagonal_penalty[start] + diagonal_penalty[end]);
-        local[start] = static_cast<float>(std::max(
+        local[position] = static_cast<float>(std::max(
             kPairedBorderWeight * pair + kDirectionalBorderWeight * std::max(forward, reverse) + kContrastWeight * contrast
                 - kDiagonalPenaltyWeight * diagonal,
             0.0));
     }
-    if (*std::ranges::max_element(local) <= kEpsilon) {
-        return fallback_axis(length, cell_size, expected_pitch, minimum_count);
-    }
-
     const int maximum_count = limit / pitch_range.first + 1;
+    if (maximum_count < minimum_count || *std::ranges::max_element(local) <= kEpsilon) {
+        return {};
+    }
     const int stride = maximum_count + 1;
     const double negative_infinity = -std::numeric_limits<double>::infinity();
     std::vector<double> quality((limit + 1) * stride, negative_infinity);
@@ -195,10 +167,15 @@ AxisSequence FitSubpixelAxis(
         return start * stride + count;
     };
     for (int start = 0; start <= limit; ++start) {
-        quality[offset(start, 1)] = local[start];
+        if (local[start] > kEpsilon) {
+            quality[offset(start, 1)] = local[start];
+        }
     }
     for (int count = 2; count <= maximum_count; ++count) {
         for (int start = 0; start <= limit; ++start) {
+            if (local[start] <= kEpsilon) {
+                continue;
+            }
             double best_quality = negative_infinity;
             int best_prior = -1;
             for (int spacing = pitch_range.first; spacing <= pitch_range.second; ++spacing) {
@@ -208,7 +185,7 @@ AxisSequence FitSubpixelAxis(
                 }
                 double gap = 0.0;
                 int gap_count = 0;
-                for (int index = prior + cell_size + 1; index < start; ++index) {
+                for (int index = prior + cell_size + 1 - clipping.leading; index < start - clipping.leading; ++index) {
                     gap += std::abs(boundary_signal[index]), ++gap_count;
                 }
                 const double candidate = quality[offset(prior, count - 1)] + local[start]
@@ -223,33 +200,23 @@ AxisSequence FitSubpixelAxis(
             }
         }
     }
+    // 最少行列数只决定能否接受。扩展序列必须提升结构得分，不因 ROI 放得下就补满。
     int count = 0;
+    int endpoint = -1;
+    double best_score = 0.0;
     for (int candidate = minimum_count; candidate <= maximum_count; ++candidate) {
-        bool available = false;
         for (int start = 0; start <= limit; ++start) {
-            if (std::isfinite(quality[offset(start, candidate)])) {
-                available = true;
-                break;
+            const double score = quality[offset(start, candidate)];
+            if (score > best_score) {
+                best_score = score;
+                count = candidate;
+                endpoint = start;
             }
         }
-        if (available) {
-            count = candidate;
-        }
     }
-    if (count == 0) {
-        return fallback_axis(length, cell_size, expected_pitch, minimum_count);
+    if (endpoint < 0) {
+        return {};
     }
-    std::vector<int> endpoints;
-    for (int start = 0; start <= limit; ++start) {
-        if (std::isfinite(quality[offset(start, count)])) {
-            endpoints.push_back(start);
-        }
-    }
-    std::ranges::sort(endpoints, [&](int left, int right) { return quality[offset(left, count)] > quality[offset(right, count)]; });
-    int endpoint = endpoints.front();
-    const double best_quality = quality[offset(endpoint, count)];
-    const double second_quality = endpoints.size() > 1 ? quality[offset(endpoints[1], count)] : best_quality;
-    const double margin = std::max((best_quality - second_quality) / std::max(count, 1), 0.0);
     std::vector<int> integer_starts;
     for (int remaining = count; remaining > 0 && endpoint >= 0; --remaining) {
         integer_starts.push_back(endpoint);
@@ -258,10 +225,9 @@ AxisSequence FitSubpixelAxis(
     std::ranges::reverse(integer_starts);
 
     AxisSequence sequence;
-    std::vector<double> ambiguities;
+    double previous_position = 0.0;
     for (int start : integer_starts) {
-        double position = start;
-        double ambiguity = kInitialAmbiguityWidth;
+        double position = start - clipping.leading;
         if (start > 0 && start + 1 < static_cast<int>(local.size())) {
             const double left = local[start - 1];
             const double center = local[start];
@@ -269,24 +235,15 @@ AxisSequence FitSubpixelAxis(
             const double denominator = left - 2.0 * center + right;
             if (denominator < -kEpsilon) {
                 position += std::clamp(0.5 * (left - right) / denominator, -0.5, 0.5);
-                const double curvature = std::max(-denominator, 0.0);
-                ambiguity = std::clamp(1.0 / std::sqrt(curvature + kCurvatureEpsilon), kMinimumAmbiguityWidth, kMaximumAmbiguityWidth);
             }
         }
         position += 0.5;
-        sequence.continuous_starts.push_back(position);
+        if (!sequence.integer_starts.empty()) {
+            sequence.spacings.push_back(position - previous_position);
+        }
+        previous_position = position;
         sequence.integer_starts.push_back(static_cast<int>(std::floor(position + 0.5)));
-        sequence.local_scores.push_back(local[start]);
-        ambiguities.push_back(ambiguity);
     }
-    for (std::size_t index = 1; index < sequence.continuous_starts.size(); ++index) {
-        sequence.spacings.push_back(sequence.continuous_starts[index] - sequence.continuous_starts[index - 1]);
-    }
-    const double evidence = std::accumulate(sequence.local_scores.begin(), sequence.local_scores.end(), 0.0) / sequence.local_scores.size();
-    sequence.ambiguity_width = std::accumulate(ambiguities.begin(), ambiguities.end(), 0.0) / ambiguities.size();
-    sequence.best_vs_second_margin = margin;
-    sequence.confidence = std::clamp(kEvidenceConfidenceWeight * evidence + kMarginConfidenceWeight * std::min(margin, 1.0), 0.0, 1.0);
-    sequence.low_confidence = sequence.confidence < kLowConfidenceThreshold;
     return sequence;
 }
 
@@ -323,6 +280,49 @@ cv::Size VisibleGridShape(const std::vector<GridCell>& cells)
         rows.insert(cell.row);
     }
     return cv::Size(static_cast<int>(columns.size()), static_cast<int>(rows.size()));
+}
+
+void KeepContinuousCells(std::vector<GridCell>& cells, std::span<const int> section_tops)
+{
+    // 每个连续横段都可能是首排。只在下一行从同一列开始时换行，末排允许提前结束。
+    // 核验后仍有断点时，保留实证格数最多的一段，不拼接断点两侧或修改格子的位置。
+    const auto longest = [](std::span<const GridCell> section) {
+        std::span<const GridCell> best;
+        while (section.size() > best.size()) {
+            const auto& origin = section.front();
+            int columns = 1;
+            while (columns < std::ssize(section) && section[columns].row == origin.row
+                   && section[columns].column == origin.column + columns) {
+                ++columns;
+            }
+            int count = columns;
+            while (count < std::ssize(section) && section[count].row == origin.row + count / columns
+                   && section[count].column == origin.column + count % columns) {
+                ++count;
+            }
+            if (count > std::ssize(best)) {
+                best = section.first(count);
+            }
+            section = section.subspan(columns);
+        }
+        return best;
+    };
+
+    std::span<const GridCell> remaining(cells);
+    std::size_t kept = 0;
+    const auto retain = [&](std::span<const GridCell> section) {
+        for (const auto& cell : longest(section)) {
+            cells[kept++] = cell;
+        }
+    };
+    for (int top : section_tops) {
+        const auto end = std::ranges::lower_bound(remaining, top, {}, [](const auto& cell) { return cell.cell_box.y; });
+        const auto count = end - remaining.begin();
+        retain(remaining.first(count));
+        remaining = remaining.subspan(count);
+    }
+    retain(remaining);
+    cells.resize(kept);
 }
 
 } // namespace iconrecognition::detail

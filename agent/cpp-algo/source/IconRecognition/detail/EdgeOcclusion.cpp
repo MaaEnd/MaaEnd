@@ -9,18 +9,14 @@ namespace iconrecognition::detail
 namespace
 {
 
-// 顶部遮挡边界在模板高度 12.5%..30% 内搜索；范围来自 ADB 首行工具栏遮挡样本。
+// ADB 首行工具栏样本：忽略太窄的顶部残差带，避免将边框错位当成遮挡。
 constexpr double kTopMinimumCutoffRatio = 0.125;
-constexpr double kTopMaximumCutoffRatio = 0.30;
-// 底部遮挡边界在模板高度 50%..65% 内搜索；覆盖 ADB 底栏渐入并保留足够图标主体。
+// ADB 底栏渐入时，至少保留上半部图标主体用于遮挡恢复。
 constexpr double kBottomMinimumCutoffRatio = 0.50;
-constexpr double kBottomMaximumCutoffRatio = 0.65;
 // 顶部排除区平均 Lab 残差至少为保留区 3.5 倍，才视为连续遮挡；调低会把普通错位误判为遮挡。
 constexpr double kTopResidualRatioThreshold = 3.5;
 // 底部背景更易出现数量和稀有度纹理，因此使用更严格的 5 倍残差门槛。
 constexpr double kBottomResidualRatioThreshold = 5.0;
-// 动态 mask 重排后的前两名至少相差 0.20，避免靠隐藏边缘把相似模板抬过阈值。
-constexpr double kMinimumRecoveryMargin = 0.20;
 // 两侧都必须包含至少这些有效 mask 像素，避免透明或既有 mask 边缘用极少样本产生异常比值。
 constexpr int kMinimumActivePixels = 16;
 // 保留区接近完全一致时使用该下限避免除零，同时允许明确遮挡产生足够大的比值。
@@ -101,15 +97,18 @@ bool ShouldAcceptEdgeOcclusionRecovery(
     std::size_t original_template_index,
     std::size_t recovered_template_index,
     double recovered_score,
-    std::optional<double> recovered_margin,
     double threshold)
 {
-    return original_template_index == recovered_template_index && recovered_score >= threshold
-           && (!recovered_margin || *recovered_margin >= kMinimumRecoveryMargin);
+    // 候选范围会改变第二名，不能让同一格是否通过取决于调用方是否同时查询相似物品。
+    return original_template_index == recovered_template_index && recovered_score >= threshold;
 }
 
-std::optional<EdgeOcclusion>
-    DetectEdgeOcclusion(const cv::Mat& image, const cv::Rect& candidate_box, const PreparedTemplate& templ, Phase phase)
+std::optional<EdgeOcclusion> DetectEdgeOcclusion(
+    const cv::Mat& image,
+    const cv::Rect& candidate_box,
+    const PreparedTemplate& templ,
+    Phase phase,
+    EdgeVisibility visibility)
 {
     if (image.empty() || image.channels() < 3 || templ.image.empty() || templ.mask.empty() || templ.image.size() != templ.mask.size()
         || candidate_box.size() != templ.image.size()) {
@@ -144,10 +143,12 @@ std::optional<EdgeOcclusion>
     cv::Mat residual_mask;
     cv::bitwise_and(templ.mask, BuildPhaseValidityMask(templ.mask.size(), phase), residual_mask);
 
+    // 截线从模板顶部量起：顶部排除截线之前的区域，底部保留截线之前的区域。
+    // 这里限定的是残差突变的搜索区间，不再按恢复后剩下的像素给格子做一次准入判断。
     const int top_minimum = std::max(1, cvRound(residual.rows * kTopMinimumCutoffRatio));
-    const int top_maximum = std::max(top_minimum, cvRound(residual.rows * kTopMaximumCutoffRatio));
+    const int top_maximum = cvRound(residual.rows * (1.0 - visibility.top));
     const int bottom_minimum = std::max(1, cvRound(residual.rows * kBottomMinimumCutoffRatio));
-    const int bottom_maximum = std::max(bottom_minimum, cvRound(residual.rows * kBottomMaximumCutoffRatio));
+    const int bottom_maximum = cvRound(residual.rows * visibility.bottom);
     const auto top = BestOcclusionForSide(residual, residual_mask, EdgeOcclusionSide::Top, top_minimum, top_maximum);
     const auto bottom = BestOcclusionForSide(residual, residual_mask, EdgeOcclusionSide::Bottom, bottom_minimum, bottom_maximum);
 
@@ -163,20 +164,6 @@ std::optional<EdgeOcclusion>
         return bottom;
     }
     return top->residual_ratio / kTopResidualRatioThreshold >= bottom->residual_ratio / kBottomResidualRatioThreshold ? top : bottom;
-}
-
-void ApplyEdgeOcclusionMask(cv::Mat& mask, const EdgeOcclusion& occlusion)
-{
-    if (mask.empty()) {
-        return;
-    }
-    const int cutoff = std::clamp(occlusion.cutoff, 0, mask.rows);
-    if (occlusion.side == EdgeOcclusionSide::Top) {
-        mask.rowRange(0, cutoff).setTo(cv::Scalar(0));
-    }
-    else {
-        mask.rowRange(cutoff, mask.rows).setTo(cv::Scalar(0));
-    }
 }
 
 } // namespace iconrecognition::detail

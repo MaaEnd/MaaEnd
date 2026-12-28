@@ -83,12 +83,7 @@ std::optional<RegularAxisFit> FitCandidate(
     if (maximum + 1 > maximum_count) {
         return std::nullopt;
     }
-    for (std::size_t index = 1; index < indices.size(); ++index) {
-        if (indices[index] - indices[index - 1] > 2) {
-            return std::nullopt;
-        }
-    }
-
+    // 色条可以隔着多个空框。缺少观测只降低支持率，投影出的中间位置是否有格子由各界面核验。
     double weight_sum = 0.0;
     double weighted_index = 0.0;
     double weighted_position = 0.0;
@@ -109,7 +104,9 @@ std::optional<RegularAxisFit> FitCandidate(
     if (denominator <= std::numeric_limits<double>::epsilon()) {
         return std::nullopt;
     }
-    const double observed_pitch = numerator / denominator;
+    // 两点唯一确定间距，权重不应让恰好落在闭区间端点的整数间距因浮点舍入被拒绝。
+    const double observed_pitch = observations.size() == 2 ? (observations.back().position - observations.front().position) / maximum
+                                                           : numerator / denominator;
     if (observed_pitch < pitch_range.first - observed_pitch_tolerance || observed_pitch > pitch_range.second + observed_pitch_tolerance) {
         return std::nullopt;
     }

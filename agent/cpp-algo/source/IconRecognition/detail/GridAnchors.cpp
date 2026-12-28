@@ -7,7 +7,7 @@
 #include <tuple>
 #include <vector>
 
-#include "GridDetector.h"
+#include "ForegroundTexture.h"
 #include "RegularLattice.h"
 #include "TrustedRarity.h"
 
@@ -67,11 +67,11 @@ std::optional<RegularAxisFit> BestTrustedAxis(
 namespace
 {
 
-double NearestResidual(int position, const std::vector<int>& starts)
+double NearestResidual(double position, const std::vector<int>& starts)
 {
     double residual = std::numeric_limits<double>::infinity();
     for (int start : starts) {
-        residual = std::min(residual, static_cast<double>(std::abs(position - start)));
+        residual = std::min(residual, std::abs(position - start));
     }
     return residual;
 }
@@ -135,19 +135,18 @@ void ResolveCompetingStrips(std::vector<TrustedRarityStrip>& strips, const Trans
 
 } // namespace
 
-std::optional<TrustedRarityGridFit> FitTrustedRarityGrid(const cv::Mat& image, const cv::Rect& region, const TransferGridProfile& profile)
+std::optional<TrustedRarityGridFit> FitTrustedRarityGrid(const cv::Mat& image, const TransferGridProfile& profile, GridType type)
 {
-    if (image.empty() || (region & cv::Rect(0, 0, image.cols, image.rows)) != region || region.width <= 0 || region.height <= 0) {
-        return std::nullopt;
-    }
     std::vector<TrustedRarityStrip> strips;
     const cv::Rect bounds(0, 0, image.cols, image.rows);
     for (const auto& strip : DetectTrustedRarityStrips(image, profile.cell_size)) {
-        const cv::Point center = strip.box.tl() + cv::Point(strip.box.width / 2, strip.box.height / 2);
-        // 顶部可能只剩上一排的底色条，不能让不可识别的残格占用首行和面板容量。
         const cv::Rect cell(strip.box.x, strip.box.br().y - profile.rarity_anchor_offset, profile.cell_size, profile.cell_size);
-        if (strip.thickness >= kMinimumPanelStripThickness && region.contains(center)
-            && IsFormal(cell, bounds, profile.minimum_top_visibility, profile.minimum_bottom_visibility)) {
+        if (strip.thickness < kMinimumPanelStripThickness) {
+            continue;
+        }
+        // 每条色带只由自己上方的原图内容作证，空格的背景线不能参与测距，也不能否决别处的真色带。
+        const auto texture = ForegroundTextureScore(image, cell, type, bounds, TextureBoundaryMode::SourceContext);
+        if (texture && *texture >= kDefaultLowTextureThreshold) {
             strips.push_back(strip);
         }
     }
@@ -156,11 +155,20 @@ std::optional<TrustedRarityGridFit> FitTrustedRarityGrid(const cv::Mat& image, c
     }
     ResolveCompetingStrips(strips, profile);
 
+    // 缩放混色会让纯色核心的两端向内收缩。完整条取中心推回格子左端，避免逐列放大单边误差；
+    // 截断或明显遮短的条带无法假设左右对称，仍只采用可见起点。
+    const auto observed_left = [&](const TrustedRarityStrip& strip) {
+        const int difference = strip.box.width - profile.cell_size;
+        if (strip.box.x > 0 && strip.box.br().x < bounds.width && std::abs(difference) <= 2 * profile.phase_tolerance) {
+            return strip.box.x + 0.5 * difference;
+        }
+        return static_cast<double>(strip.box.x);
+    };
     std::vector<LatticeObservation> x_observations;
     for (const auto& strip : strips) {
-        x_observations.push_back({ static_cast<double>(strip.box.x), strip.confidence, true });
+        x_observations.push_back({ observed_left(strip), strip.confidence, true });
     }
-    const int maximum_columns = std::max(1, (region.width - profile.cell_size) / profile.pitch_min + 1);
+    const int maximum_columns = std::max(1, (bounds.width - profile.cell_size) / profile.pitch_min + 1);
     const auto fit_axis = [&](const auto& observations, int count) {
         // 同一行或列的色带边缘会因缩放取整而相差少量像素，先合并再拟合，避免同一格点被重复计数。
         return BestTrustedAxis(
@@ -177,7 +185,7 @@ std::optional<TrustedRarityGridFit> FitTrustedRarityGrid(const cv::Mat& image, c
     }
     const auto x_starts = ProjectRegularAxis(*x_axis);
     // 背景中的短横线也可能落在合理的行距上。先用列位置筛掉跨格横线，不能等行距已被拉偏后再剔除。
-    std::erase_if(strips, [&](const auto& strip) { return NearestResidual(strip.box.x, x_starts) > profile.phase_tolerance; });
+    std::erase_if(strips, [&](const auto& strip) { return NearestResidual(observed_left(strip), x_starts) > profile.phase_tolerance; });
     std::vector<LatticeObservation> y_observations;
     for (const auto& strip : strips) {
         y_observations.push_back(
@@ -190,28 +198,30 @@ std::optional<TrustedRarityGridFit> FitTrustedRarityGrid(const cv::Mat& image, c
     const auto y_starts = ProjectRegularAxis(*y_axis);
     std::array<int, 6> rarity_counts {};
     double confidence_sum = 0.0;
-    std::vector<TrustedRarityStrip> aligned;
+    std::vector<cv::Point2d> anchors;
+    bool has_full_width = false;
     for (const auto& strip : strips) {
         const int cell_top = strip.box.y + strip.box.height - profile.rarity_anchor_offset;
         if (NearestResidual(cell_top, y_starts) > profile.phase_tolerance) {
             continue;
         }
-        aligned.push_back(strip);
+        anchors.emplace_back(observed_left(strip), cell_top);
+        // 至少一条能证明格宽。只有延伸到窗口边界时才允许用裁切解释短缺的宽度。
+        const int visible_width = strip.box.br().x == bounds.width ? std::min(profile.cell_size, bounds.width - strip.box.x)
+                                                                   : profile.cell_size;
+        has_full_width |= std::abs(strip.box.width - visible_width) <= 2 * profile.phase_tolerance;
         ++rarity_counts[static_cast<std::size_t>(strip.rarity - 1)];
         confidence_sum += strip.confidence;
     }
-    const int supporting_cells = static_cast<int>(aligned.size());
-    if (supporting_cells == 0) {
+    if (!has_full_width) {
         return std::nullopt;
     }
+    const int supporting_cells = static_cast<int>(anchors.size());
     return TrustedRarityGridFit {
         .x_axis = *x_axis,
         .y_axis = *y_axis,
-        .x_starts = x_starts,
-        .y_starts = y_starts,
-        .strips = std::move(aligned),
+        .anchors = std::move(anchors),
         .rarity_counts = rarity_counts,
-        .supporting_cells = supporting_cells,
         .mean_confidence = confidence_sum / supporting_cells,
     };
 }

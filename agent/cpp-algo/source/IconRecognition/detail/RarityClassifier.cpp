@@ -1,147 +1,67 @@
 #include "RarityClassifier.h"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <tuple>
-#include <vector>
+
+#include "TrustedRarity.h"
 
 namespace iconrecognition::detail
 {
 
-namespace
+RarityResult ClassifyRarity(const cv::Mat& image, const cv::Rect& cell, double grid_scale, std::optional<RarityStripProfile> profile)
 {
-
-// 在 cell 预期底边附近搜索 rarity 色带的纵向像素半径；调大提高错位容忍度，也更易采到背景。
-constexpr int kSearchRadius = 8;
-// 像素与 rarity 原型色的最大 Lab 距离；调大提高颜色召回，调小减少相近背景误判。
-constexpr double kLabDistance = 25.0;
-// 最佳色带行需达到的原型色覆盖率；调高提高可靠性，调低可适应压缩或光照偏色。
-constexpr double kMinCoverage = 0.8;
-
-struct Candidate
-{
-    double coverage = 0.0;
-    int rarity = 0;
-    int row_offset = 0;
-};
-
-bool candidate_less(const Candidate& left, const Candidate& right)
-{
-    return std::tie(left.coverage, left.rarity, left.row_offset) < std::tie(right.coverage, right.rarity, right.row_offset);
-}
-
-} // namespace
-
-const std::array<cv::Vec3f, 6>& RarityLabPrototypes()
-{
-    // 六个 Lab 原型按数组下标依次对应 rarity 1..6，数值来自 720p 色带回归样本的代表色。
-    static const std::array<cv::Vec3f, 6> prototypes {
-        // rarity 1 灰色色带的 Lab 原型。
-        cv::Vec3f(163.0F, 128.0F, 128.0F),
-        // rarity 2 色带的 Lab 原型。
-        cv::Vec3f(198.0F, 98.0F, 191.0F),
-        // rarity 3 色带的 Lab 原型。
-        cv::Vec3f(182.0F, 113.0F, 86.0F),
-        // rarity 4 色带的 Lab 原型。
-        cv::Vec3f(129.0F, 189.0F, 55.0F),
-        // rarity 5 色带的 Lab 原型。
-        cv::Vec3f(204.0F, 136.0F, 202.0F),
-        // rarity 6 色带的 Lab 原型。
-        cv::Vec3f(163.0F, 167.0F, 191.0F),
-    };
-    return prototypes;
-}
-
-RarityResult ClassifyRarity(const cv::Mat& image, const cv::Rect& slot, double grid_scale)
-{
-    if (image.empty() || image.channels() < 3) {
-        return {};
-    }
-    const int slot_bottom = slot.y + slot.height;
-    const int search_radius = std::max(1, cvRound(kSearchRadius * grid_scale));
-    const int y1 = std::max(0, slot_bottom - search_radius);
-    const int y2 = std::min(image.rows, slot_bottom + search_radius + 1);
-    const int x1 = std::max(0, slot.x);
-    const int x2 = std::min(image.cols, slot.x + slot.width);
-    if (y2 <= y1 || x2 <= x1) {
+    if (image.empty() || image.channels() < 3 || cell.empty()) {
         return {};
     }
 
-    cv::Mat bgr;
-    const cv::Mat crop = image(cv::Rect(x1, y1, x2 - x1, y2 - y1));
-    if (image.channels() == 4) {
-        cv::cvtColor(crop, bgr, cv::COLOR_BGRA2BGR);
+    // 720p 下在预期边线两侧保留背景，沿条带也留出端点。直接截成等宽会把整片灰背景裁成一条“满宽色条”。
+    constexpr int kSearchRadius = 8;
+    constexpr int kEndPadding = 4;
+    const int radius = cvRound(kSearchRadius * grid_scale);
+    const int padding = cvRound(kEndPadding * grid_scale);
+    const bool vertical = profile && profile->vertical;
+    const bool custom = profile && profile->length > 0;
+    const int length = custom ? cvRound(profile->length * grid_scale) : cell.width;
+    const cv::Point start = custom ? cell.tl() + cv::Point(cvRound(profile->x * grid_scale), cvRound(profile->y * grid_scale))
+                                   : cv::Point(cell.x, cell.br().y);
+    const cv::Rect window = vertical ? cv::Rect(start.x - radius, start.y - padding, 2 * radius + 1, length + 2 * padding)
+                                     : cv::Rect(start.x - padding, start.y - radius, length + 2 * padding, 2 * radius + 1);
+    const cv::Rect roi = window & cv::Rect({}, image.size());
+    if (roi.empty()) {
+        return {};
+    }
+    cv::Mat band;
+    if (vertical) {
+        cv::transpose(image(roi), band);
     }
     else {
-        bgr = crop;
+        band = image(roi);
     }
-    cv::Mat lab;
-    cv::cvtColor(bgr, lab, cv::COLOR_BGR2Lab);
-    lab.convertTo(lab, CV_32FC3);
-
-    std::vector<Candidate> candidates;
-    const auto& prototypes = RarityLabPrototypes();
-    candidates.reserve(prototypes.size());
-    for (int index = 0; index < static_cast<int>(prototypes.size()); ++index) {
-        Candidate best { .coverage = -1.0, .rarity = index + 1 };
-        for (int row = 0; row < lab.rows; ++row) {
-            int covered = 0;
-            for (int column = 0; column < lab.cols; ++column) {
-                const cv::Vec3f delta = lab.at<cv::Vec3f>(row, column) - prototypes[index];
-                if (cv::norm(delta) <= kLabDistance) {
-                    ++covered;
-                }
-            }
-            const double coverage = static_cast<double>(covered) / lab.cols;
-            const Candidate current {
-                .coverage = coverage,
-                .rarity = index + 1,
-                .row_offset = y1 + row - slot_bottom,
-            };
-            if (current.coverage > best.coverage) {
-                best = current;
-            }
-        }
-        candidates.push_back(best);
-    }
-
-    const auto reliable = [](const Candidate& candidate) {
-        return candidate.coverage >= kMinCoverage;
-    };
-    const auto chromatic = [&](const Candidate& candidate) {
-        return reliable(candidate) && candidate.rarity != 1;
-    };
-    auto selected = std::max_element(candidates.begin(), candidates.end(), candidate_less);
-    const auto chromatic_selected =
-        std::max_element(candidates.begin(), candidates.end(), [&](const Candidate& left, const Candidate& right) {
-            if (chromatic(left) != chromatic(right)) {
-                return !chromatic(left);
-            }
-            return candidate_less(left, right);
-        });
-    if (chromatic_selected != candidates.end() && chromatic(*chromatic_selected)) {
-        selected = chromatic_selected;
-    }
-    else {
-        const auto reliable_selected =
-            std::max_element(candidates.begin(), candidates.end(), [&](const Candidate& left, const Candidate& right) {
-                if (reliable(left) != reliable(right)) {
-                    return !reliable(left);
-                }
-                return candidate_less(left, right);
-            });
-        if (reliable_selected != candidates.end() && reliable(*reliable_selected)) {
-            selected = reliable_selected;
+    auto strips = DetectTrustedRarityStrips(band, length);
+    const int anchor = vertical ? start.x - roi.x : start.y - roi.y;
+    // 普通底条至少应有一行落在格内。格外保留的背景只用于对比，不能把下方按钮的上沿认作灰条。
+    if (!custom) {
+        std::erase_if(strips, [&](const auto& strip) { return strip.box.y >= anchor; });
+        if (strips.empty() && profile && profile->reward_sweep && roi.x <= start.x && roi.br().x >= start.x + length) {
+            // 白光覆盖的像素不贡献颜色。只在奖励卡的底边复核，不把断条用作网格锚点。
+            strips = DetectSweptRewardStrips(band, { start.x - roi.x, start.x - roi.x + length }, anchor);
         }
     }
-    if (selected == candidates.end()) {
+    // 非标准条给的是中心线，普通格给的是底边。信用商品卡下方的投影也能形成纯灰长条，
+    // 应先比较与预期位置的距离，不能让更均匀的投影盖过卡片本身的色带。
+    const auto rank = [&](const TrustedRarityStrip& strip) {
+        const double position = custom ? strip.box.y + (strip.box.height - 1) * 0.5 : strip.box.br().y;
+        return std::tuple { -std::abs(position - anchor), strip.confidence };
+    };
+    const auto best = std::ranges::max_element(strips, {}, rank);
+    if (best == strips.end()) {
         return {};
     }
-    return RarityResult {
-        .rarity = reliable(*selected) ? std::optional<int>(selected->rarity) : std::nullopt,
-        .coverage = selected->coverage,
-        .row_offset = selected->row_offset,
+    return {
+        .rarity = best->rarity,
+        .coverage = best->color_coverage,
+        .row_offset = vertical ? std::nullopt : std::optional<int>(best->box.y - anchor),
     };
 }
 

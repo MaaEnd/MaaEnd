@@ -72,17 +72,6 @@ double LaplacianVariance(const cv::Mat& image, const cv::Rect& region, TextureBo
     return stddev[0] * stddev[0];
 }
 
-bool IsLowTexture(
-    const cv::Mat& image,
-    const cv::Rect& region,
-    GridType grid_type,
-    double threshold,
-    const std::optional<cv::Rect>& texture_roi)
-{
-    const auto score = ForegroundTextureScore(image, region, grid_type, texture_roi);
-    return score && threshold > 0.0 && *score < threshold;
-}
-
 std::optional<double> ForegroundTextureScore(
     const cv::Mat& image,
     const cv::Rect& region,

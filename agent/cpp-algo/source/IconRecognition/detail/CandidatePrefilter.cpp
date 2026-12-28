@@ -4,6 +4,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <utility>
 
@@ -134,12 +135,13 @@ void PrefilterCandidates(
     // 在与精匹配相同的搜索半径内计算邻域统计，不逐个模板搜索位移。
     const cv::Size window(2 * search_radius + 1, 2 * search_radius + 1);
     Neighborhood area;
-    cv::blur(image(bounds), area.mean, window);
+    // 滚动边缘的内容窗口可能是母图的一部分，不能把窗口外的标题、按钮等混进邻域。
+    cv::blur(image(bounds), area.mean, window, { -1, -1 }, cv::BORDER_DEFAULT | cv::BORDER_ISOLATED);
     Scores colors, patterns;
     if (limits.color_count) {
         const auto kernel = cv::getStructuringElement(cv::MORPH_RECT, window);
-        cv::erode(image(bounds), area.low, kernel);
-        cv::dilate(image(bounds), area.high, kernel);
+        cv::erode(image(bounds), area.low, kernel, { -1, -1 }, 1, cv::BORDER_CONSTANT | cv::BORDER_ISOLATED);
+        cv::dilate(image(bounds), area.high, kernel, { -1, -1 }, 1, cv::BORDER_CONSTANT | cv::BORDER_ISOLATED);
         colors.reserve(indices.size());
     }
     if (limits.pattern_count) {
@@ -161,8 +163,22 @@ void PrefilterCandidates(
             patterns.emplace_back(costs->pattern, index);
         }
     }
-    append_best(colors, limits.color_count, chosen);
-    append_best(patterns, limits.pattern_count, chosen);
+    // 复用同一次采样的代价；按档保留只影响入围名额，不改变最终的统一排名和接受阈值。
+    const auto select = [&](Scores& scores, std::size_t count) {
+        if (!limits.per_rarity) {
+            append_best(scores, count, chosen);
+            return;
+        }
+        std::map<int, Scores> groups;
+        for (const auto& score : scores) {
+            groups[templates[score.second].record.rarity].push_back(score);
+        }
+        for (auto& [rarity, group] : groups) {
+            append_best(group, count, chosen);
+        }
+    };
+    select(colors, limits.color_count);
+    select(patterns, limits.pattern_count);
     std::ranges::sort(chosen);
     chosen.erase(std::unique(chosen.begin(), chosen.end()), chosen.end());
     indices.swap(chosen);

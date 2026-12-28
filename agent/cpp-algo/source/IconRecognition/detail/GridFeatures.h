@@ -17,7 +17,7 @@ struct StructureMaps
 };
 
 StructureMaps BuildStructureMaps(const cv::Mat& image, int cell_size);
-// 以格心为索引。只忽略越过可见窗口的边段，调用方仍须检查完整格子的可见率。
+// 以 cell.br() 为索引，右、下各扩一格，任意与窗口相交的格子都可取分。可见率由调用方判断。
 cv::Mat ContinuousFrameScore(const cv::Mat& window, int cell_size);
 double Percentile(std::vector<float> values, double percentile);
 std::vector<float> RobustProjection(const cv::Mat& values, bool x_axis);

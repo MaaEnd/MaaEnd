@@ -22,5 +22,6 @@ struct TrustedRarityStrip
 };
 
 std::vector<TrustedRarityStrip> DetectTrustedRarityStrips(const cv::Mat& image, int cell_size);
+std::vector<TrustedRarityStrip> DetectSweptRewardStrips(const cv::Mat& band, cv::Range columns, int bottom);
 
 } // namespace iconrecognition::detail
