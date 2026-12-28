@@ -115,27 +115,21 @@ func Select(items []*Observation, keepCount int, singlePage bool) (Plan, error) 
 	return plan, nil
 }
 
-// remaining 为负表示缺少候选计数，不能提前弃置。多屏只用本页剩余候选判断名额是否充足。
-// 单屏还可计入此前的强化项，后续即使全是 1/1/1，也会按位置排在当前项之前。
-// 例如保留两颗时，已见一颗强化项且还剩一颗候选，单屏即可弃置当前的 1/1/1。
+// 只有单屏时，后续的 1/1/1 才一定排在当前项之前。剩余候选和已读强化项
+// 足以填满名额时可提前弃置，缺少计数或需要翻页时等待完整排名。
 func canDiscardEarly(levels [3]int, remaining, upgraded, keepCount int, singlePage bool) bool {
-	return levels == [3]int{1, 1, 1} && remaining >= 0 &&
-		(remaining >= keepCount || singlePage && upgraded+remaining >= keepCount)
+	return singlePage && remaining >= 0 && levels == [3]int{1, 1, 1} && upgraded+remaining >= keepCount
 }
 
-// 假设所有未查看的候选都优于当前项。扣除它们和已查看的更优项后，
-// 仍有保留名额才能提前锁定当前项。
+// 单屏时假设所有未查看的候选都优于当前项，仍有名额才提前锁定。
+// 多屏即使到了末页也要等待完整排名，避免提前锁定改变同分项的优先级。
 func canLockEarly(previous []*Observation, item *Observation, remaining, keepCount int, singlePage bool) bool {
-	if remaining < 0 || remaining >= keepCount || !item.Cell.eligible() || item.Cell.Mark == "lock" {
+	if !singlePage || remaining < 0 || remaining >= keepCount || !item.Cell.eligible() || item.Cell.Mark == "lock" {
 		return false
 	}
 	slots := keepCount - remaining
 	for _, other := range previous {
-		// 此前已弃置的 1/1/1 无法挤掉新锁定的副本。
-		if !other.Cell.eligible() || other.Cell.Mark == "discard" && other.Score() == 0 {
-			continue
-		}
-		if outranks(other, item, singlePage) {
+		if other.Cell.eligible() && outranks(other, item, singlePage) {
 			slots--
 			if slots == 0 {
 				return false

@@ -2,7 +2,7 @@ package reserve
 
 import "fmt"
 
-// Inventory 阶段可原地弃置确定多余的 1/1/1，或提前锁定确定入选的基质。
+// 只有单屏才允许在 Inventory 阶段提前弃置或锁定。多屏先完成整组盘点。
 // Lock 和 Cleanup 阶段在盘点完成后执行剩余的锁定和弃置操作。
 const (
 	Inventory = "inventory"

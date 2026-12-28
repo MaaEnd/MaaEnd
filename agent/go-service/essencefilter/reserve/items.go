@@ -125,9 +125,7 @@ func (s *State) visit(detail *Item) (Decision, error) {
 	if cell.Mark != "discard" && canDiscardEarly(detail.Levels, s.remainingEligible, s.upgraded, s.KeepCount, s.singlePage) {
 		return s.requestMark(item, "discard"), nil
 	}
-	// remainingEligible 只覆盖本页队列。全部格子都已被扫描器发现后，
-	// 它才包含所有尚未查看的候选，足以判断当前项能否提前锁定。
-	if s.Cumulative == s.Total && canLockEarly(s.Items[:len(s.Items)-1], item, s.remainingEligible, s.KeepCount, s.singlePage) {
+	if canLockEarly(s.Items[:len(s.Items)-1], item, s.remainingEligible, s.KeepCount, s.singlePage) {
 		return s.requestMark(item, "lock"), nil
 	}
 	return Decision{Intent: Advance, Reason: "inventoried"}, nil
