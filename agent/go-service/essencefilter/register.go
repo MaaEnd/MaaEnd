@@ -15,6 +15,7 @@ func Register() {
 	maa.AgentServerRegisterCustomAction("EssenceFilterSkillDecisionAction", &EssenceFilterSkillDecisionAction{})
 	maa.AgentServerRegisterCustomAction("EssenceFilterFinishAction", &EssenceFilterFinishAction{})
 
+	maa.AgentServerAddContextSink(&reserveEventSink{})
 	maa.AgentServerRegisterCustomAction("EssenceReserveInitAction", &EssenceReserveInitAction{})
 	maa.AgentServerRegisterCustomAction("EssenceReserveStepAction", &EssenceReserveStepAction{})
 	maa.AgentServerRegisterCustomAction("EssenceReserveCountAction", &EssenceReserveCountAction{})

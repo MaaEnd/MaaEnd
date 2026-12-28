@@ -1,6 +1,7 @@
 package essencefilter
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/essencefilter/matchapi"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/essencefilter/reserve"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/essencefilter/reservelog"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/recogtarget"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 )
@@ -82,7 +84,17 @@ func TestReserveInventoryThumbnailTimeoutStopsScan(t *testing.T) {
 	if action.Run(nil, &maa.CustomActionArg{TaskID: 7, CurrentTaskName: "EssenceReserveThumbTimeout"}) {
 		t.Fatal("continued inventory scan without a confirmed thumbnail")
 	}
-	if events := reserveLogEvents(t, buf); !slices.Equal(events, []string{"thumbnail_wait_expired", "failed"}) {
+	var events []string
+	for _, line := range bytes.Split(bytes.TrimSpace(buf.Bytes()), []byte{'\n'}) {
+		r, matched, err := reservelog.Decode(line)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if matched {
+			events = append(events, r.Event)
+		}
+	}
+	if !slices.Equal(events, []string{reservelog.Feedback, reservelog.Failed}) {
 		t.Fatalf("unexpected thumbnail timeout events %v", events)
 	}
 }

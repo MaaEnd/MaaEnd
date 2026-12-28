@@ -13,12 +13,14 @@ var currentRun *RunState
 // RunState holds all runtime state for a single EssenceFilter run.
 // Init allocates it; Finish clears it. Agent callbacks execute serially.
 type RunState struct {
-	TaskID  int64
-	Account *inventoryAccount
-	Scan    *warehouseScan
-	Loot    *rewardInventory
-	Reserve *reserve.State
-	trace   *reserveTrace
+	TaskID    int64
+	Account   *inventoryAccount
+	Scan      *warehouseScan
+	Loot      *rewardInventory
+	Reserve   *reserve.State
+	trace     *reserveTrace
+	rawSkills [3]string
+	rawLevels [3]string
 
 	filterLabels reserveFilterLabels
 

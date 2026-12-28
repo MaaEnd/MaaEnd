@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/essencefilter/reserve"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/essencefilter/reservelog"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/i18n"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/maafocus"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
@@ -134,7 +135,7 @@ func finishReserve(ctx *maa.Context, node string, st *RunState) error {
 		return err
 	}
 	st.reportReserveProgress(ctx)
-	st.trace.end("success", node, "", s)
+	st.trace.end(reservelog.Success, node, "", s)
 	maafocus.Print(ctx, i18n.T("essencefilter.reserve.summary", s.CoveredGroups, s.TotalGroups()-s.CoveredGroups,
 		s.Stats.AddedLocks, s.Stats.RemovedLocks, s.Stats.ClearedDiscards, s.Stats.AddedDiscards))
 	currentRun = nil

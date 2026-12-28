@@ -10,6 +10,7 @@ import (
 
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/essencefilter/matchapi"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/essencefilter/reserve"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/essencefilter/reservelog"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/jsonclean"
 )
 
@@ -90,6 +91,9 @@ func TestReserveProgressIncludesEmptyGroups(t *testing.T) {
 		}
 		if err := json.Unmarshal(buf.Bytes(), &fields); err != nil || fields.Completed != completed || fields.Total != 2 || fields.Progress != message {
 			t.Fatalf("unexpected progress log %s (%v)", buf, err)
+		}
+		if _, matched, err := reservelog.Decode(buf.Bytes()); err != nil || matched {
+			t.Fatalf("display progress was treated as a replay event: %s (%v)", buf, err)
 		}
 		if s.Complete {
 			continue

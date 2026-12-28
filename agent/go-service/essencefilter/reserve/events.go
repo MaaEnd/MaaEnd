@@ -1,4 +1,5 @@
-// Package reserve 按顺序处理本次运行中各组基质的观测事件，只做决策，不读取画面或执行点击。
+// Package reserve 按顺序处理各组基质的观测事件，供实际任务和离线回放共用。
+// 本包只做决策，不读取画面或执行点击。
 package reserve
 
 import "fmt"

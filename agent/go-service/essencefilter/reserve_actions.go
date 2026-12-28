@@ -9,11 +9,11 @@ import (
 
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/essencefilter/matchapi"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/essencefilter/reserve"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/essencefilter/reservelog"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/i18n"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/maafocus"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/recogtarget"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
-	"github.com/rs/zerolog/log"
 )
 
 // EssenceReserveInitAction 初始化去重任务的独立保留计划和共用网格节点。
@@ -81,9 +81,10 @@ func (a *EssenceReserveInitAction) Run(ctx *maa.Context, arg *maa.CustomActionAr
 		return reserveFailure(ctx, arg, fmt.Errorf("set reserve detail OCR threshold: %w", err))
 	}
 	st.MatchEngine, st.PipelineOpts, st.Reserve = engine, *opts, state
-	st.trace.entry(log.Info(), arg.CurrentTaskName, "ready").Int("start_group", start).
-		Int("total_groups", state.TotalGroups()).Int("keep_count", keepCount).
-		Str("rule_version", reserve.RuleVersion).Str("data_version", engine.DataVersion()).Msg("reserve initialized")
+	st.trace.write(reservelog.Record{
+		Event: reservelog.Ready, Pools: pools, Groups: len(state.Combinations), StartGroup: state.StartGroup, KeepCount: state.KeepCount,
+		RuleVersion: reserve.RuleVersion, DataVersion: engine.DataVersion(), Node: arg.CurrentTaskName,
+	})
 	if state.StartGroup == 1 {
 		maafocus.Print(ctx, i18n.T("essencefilter.reserve.started", state.TotalGroups(), state.KeepCount))
 	} else {
@@ -195,6 +196,7 @@ func (a *EssenceReserveDecisionAction) Run(ctx *maa.Context, arg *maa.CustomActi
 	}
 	item, err := st.reserveDetail()
 	if err != nil {
+		st.unresolvedDetail(arg.CurrentTaskName, err.Error())
 		return reserveFailure(ctx, arg, err)
 	}
 	var mark string
@@ -235,9 +237,9 @@ func (a *EssenceReserveThumbResultAction) Run(ctx *maa.Context, arg *maa.CustomA
 	}
 	switch arg.CurrentTaskName {
 	case "EssenceReserveThumbUpdated":
-		st.trace.entry(log.Debug(), arg.CurrentTaskName, "thumbnail_updated").Int("group", st.Reserve.Combination+1).Msg("reserve thumbnail")
+		st.trace.feedback(arg.CurrentTaskName, "thumbnail_updated")
 	case "EssenceReserveThumbTimeout":
-		st.trace.entry(log.Debug(), arg.CurrentTaskName, "thumbnail_wait_expired").Int("group", st.Reserve.Combination+1).Msg("reserve thumbnail")
+		st.trace.feedback(arg.CurrentTaskName, "thumbnail_wait_expired")
 		// 如果下一步仍要复用当前页面，必须等缩略图显示新标记才能继续。
 		if st.Reserve.ReusesPage() {
 			return reserveFailure(ctx, arg, errors.New(i18n.T("essencefilter.reserve.thumbnail_timeout")))
@@ -252,7 +254,7 @@ func (a *EssenceReserveFailAction) Run(ctx *maa.Context, arg *maa.CustomActionAr
 	// 页面导航和排序校验可能在初始化之前就失败。
 	st := startReserve(arg.TaskID, arg.CurrentTaskName)
 	if arg.CurrentTaskName == "EssenceReserveWrongSort" {
-		st.trace.end("failed", arg.CurrentTaskName, "inventory sort could not be confirmed", nil)
+		st.trace.end(reservelog.Failed, arg.CurrentTaskName, "inventory sort could not be confirmed", nil)
 		maafocus.Print(ctx, i18n.T("essencefilter.reserve.wrong_sort"))
 		return false
 	}

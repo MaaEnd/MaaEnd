@@ -229,6 +229,12 @@ func (a *EssenceFilterCheckItemAction) Run(ctx *maa.Context, arg *maa.CustomActi
 		return false
 	}
 	text := matchapi.NormalizeInputForMatch(rawText, st.MatchEngine.Locale())
+	if st.trace != nil {
+		st.rawSkills[params.Slot-1] = rawText
+		if text == "" {
+			st.unresolvedDetail(arg.CurrentTaskName, "empty_skill")
+		}
+	}
 	if text == "" {
 		log.Error().Str("component", "EssenceFilter").Int("slot", params.Slot).Str("raw", rawText).Msg("OCR empty")
 		return false
@@ -275,12 +281,18 @@ func (a *EssenceFilterCheckItemLevelAction) Run(ctx *maa.Context, arg *maa.Custo
 		log.Error().Str("component", "EssenceFilter").Int("slot", params.Slot).Msg("level OCR detail missing or empty")
 		return false
 	}
+	if st.trace != nil {
+		st.rawLevels[params.Slot-1] = rawText
+	}
 	if m := levelParseRe.FindStringSubmatch(rawText); len(m) >= 2 {
 		if lv, err := strconv.Atoi(m[1]); err == nil && lv >= 1 && lv <= 6 {
 			st.CurrentSkillLevels[params.Slot-1] = lv
 			log.Info().Str("component", "EssenceFilter").Int("slot", params.Slot).Int("level", lv).Str("raw", rawText).Msg("OCR level ok")
 			return true
 		}
+	}
+	if st.trace != nil {
+		st.unresolvedDetail(arg.CurrentTaskName, "invalid_level")
 	}
 	log.Error().Str("component", "EssenceFilter").Int("slot", params.Slot).Str("raw", rawText).Msg("level parse fail")
 	return false
