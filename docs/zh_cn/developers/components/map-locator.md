@@ -25,7 +25,6 @@ MapLocator 属于 Recognition 层，只负责坐标与方位识别，不接管�
 | 参数 | 默认值 | 说明 |
 | --------------------- | ------- | ------------------------------------------------------------------------------------ |
 | `loc_threshold` | `0.55` | 全局搜索结果的校验分数线（局部追踪不使用），分数口径同 `locConf`。无过线结果时照样交付最高峰（峰值分数需大于 0，否则返回 `TrackingLost`；之后仍经远跳与冷启动一致性校验），不是命中分数的硬下限 |
-| `yolo_threshold` | `0.70` | YOLO 置信度阈值。当前实现只保存、不参与判断：YOLO 始终取最高分的类别，改动此值不影响结果 |
 | `force_global_search` | `false` | 跨区域传送、复活、长时间切屏恢复时设为 `true`，放弃当前追踪并强制全图搜索重新锁定 |
 | `max_lost_frames` | `3` | 可容忍的连续无有效结果帧数，超过后判定追踪丢失（`OMVBase` 区域固定为 10）。调高可容忍短暂遮挡，但错误状态的持续时间相应变长 |
 | `expected_zone_id` | 空 | 非空时仅接受该区域的定位结果，用于已知角色所在区域的场景 |
@@ -53,7 +52,6 @@ MapLocator 属于 Recognition 层，只负责坐标与方位识别，不接管�
 | `0` | `Success` | 定位成功 |
 | `1` | `TrackingLost` | 追踪丢失，且全局搜索没有给出可接受的结果（含冷启动尚未凑齐一致帧、远跳被拒、YOLO 判为无小地图 `None`） |
 | `2` | `ScreenBlocked` | 小地图中心认不出角色箭头（如被任务标记盖住），本帧拒绝定位；连续遮挡超过 5 秒后不再拒绝 |
-| `3` | `Teleported` | 保留值，当前实现不会返回：帧间位移超速只会让追踪结果作废并改走全局搜索 |
 | `4` | `YoloFailed` | YOLO 没有给出区域，或给出的区域与 `expected_zone_id` / 区块 ROI 校验不符 |
 
 ### 示例
@@ -79,7 +77,6 @@ MapLocator 属于 Recognition 层，只负责坐标与方位识别，不接管�
         "custom_recognition": "MapLocateRecognition",
         "custom_recognition_param": {
             "loc_threshold": 0.55,
-            "yolo_threshold": 0.7,
             "force_global_search": true
         },
         "action": "DoNothing"
@@ -104,7 +101,7 @@ MapLocator 属于 Recognition 层，只负责坐标与方位识别，不接管�
 | `zone_id` | 目标区域名，`target` 按这一区的坐标填写 |
 | `target` | 4 个数字的数组 `[x, y, w, h]`，矩形左上角坐标与宽高 |
 
-没有可选参数。断言始终强制全局搜索，接受与 `zone_id` 同一张地图上的定位结果：定位落在同一地图的别的层上时，位置和 `target` 都换算到底图后再比。匹配分数与 YOLO 置信度沿用定位器默认值，与 `MapNavigator` 取位时一致。
+没有可选参数。断言始终强制全局搜索，接受与 `zone_id` 同一张地图上的定位结果：定位落在同一地图的别的层上时，位置和 `target` 都换算到底图后再比。匹配分数校验线沿用定位器默认值，与 `MapNavigator` 取位时一致。
 
 ### 返回值（out_detail）
 

@@ -16,10 +16,9 @@ namespace fs = std::filesystem;
 namespace maplocator
 {
 
-std::unique_ptr<YoloModel> LoadYoloModel(const std::string& yoloModelPath, double confThreshold, int threads)
+std::unique_ptr<YoloModel> LoadYoloModel(const std::string& yoloModelPath, int threads)
 {
     auto model = std::make_unique<YoloModel>();
-    model->conf_threshold = confThreshold;
 
     if (!yoloModelPath.empty()) {
         model->env = std::make_unique<Ort::Env>(ORT_LOGGING_LEVEL_WARNING, "MapLocatorYolo");

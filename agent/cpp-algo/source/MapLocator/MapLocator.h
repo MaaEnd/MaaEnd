@@ -50,17 +50,13 @@ struct LocatorResources
     std::unique_ptr<YoloModel> yolo;
     std::unique_ptr<OrientationModel> orientation;
     TrackingConfig tracking_config;
-    ImageProcessingConfig base_image_config = { .dark_map_threshold = 20.0,
-                                                .icon_diff_threshold = 40,
+    ImageProcessingConfig base_image_config = { .icon_diff_threshold = 40,
                                                 .center_mask_radius = 18,
-                                                .gradient_base_weight = 0.1,
                                                 .border_margin = 10,
                                                 .white_dilate = 11,
                                                 .color_dilate = 3 };
-    ImageProcessingConfig tier_image_config = { .dark_map_threshold = 20.0,
-                                                .icon_diff_threshold = 40,
+    ImageProcessingConfig tier_image_config = { .icon_diff_threshold = 40,
                                                 .center_mask_radius = 8,
-                                                .gradient_base_weight = 0.1,
                                                 .border_margin = 8,
                                                 .white_dilate = 9,
                                                 .color_dilate = 3 };
