@@ -72,7 +72,7 @@
         ]
     },
     "CreditShoppingBuyBlacklist": {
-        "desc": "强制购买剩余可购物品（选项：购买选项均未命中时操作=购买任意物品）",
+        "desc": "强制购买剩余可购物品（选项：没有能买的怎么办=购买所有物品）",
         "recognition": "And",
         "all_of": [
             "CreditShoppingShelfAnyItem",

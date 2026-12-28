@@ -24,6 +24,7 @@ var hitBlacklist = []string{
 	"TX Mascot.exe",           // 华硕天选姬
 	"QMBootTimeOptimizer.exe", // 腾讯电脑管家开机优化
 	"WiseTurbo.exe",           // Wise Care 365
+	"explorer.exe",            // Windows 任务栏、资源管理器窗口
 }
 
 // overlapBlacklist 按窗口矩形重叠判定：适合窗口大小即内容大小、锁定后可穿透点击的窗口。

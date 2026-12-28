@@ -2,11 +2,11 @@
     "DailyEventGoToFinishByRedDot": {
         "recognition": {
             "param": {
-                // 只框本格左侧：文字框左移 40 覆盖箭头，宽度收到 60，高度收到 20
+                // 左缘不超出卡片，避免背景偏白时未选中也被判为已切换；宽度不缩减，避免短标题校验面积不足 150
                 "roi_offset": [
-                    -40,
+                    -5,
                     7,
-                    -25,
+                    0,
                     -5
                 ]
             }
@@ -17,9 +17,9 @@
             "param": {
                 // 同红点支路
                 "roi_offset": [
-                    -40,
+                    -5,
                     7,
-                    -25,
+                    0,
                     -5
                 ]
             }
@@ -55,24 +55,28 @@
     "DailyEventRecognitionItemTextByRedDot": {
         "recognition": {
             "param": {
+                // 对齐主干策略，只截取左侧前 4 字（未选中 x=56..133 / 选中 x=72..150），避开左侧横杠/箭头装饰与右侧宣传图背景字
                 "roi_offset": [
-                    -214,
+                    -194,
                     -2,
-                    124,
-                    59
-                ]
+                    64,
+                    52
+                ],
+                "threshold": 0.7
             }
         }
     },
     "DailyEventRecognitionItemTextByNew": {
         "recognition": {
             "param": {
+                // NEW 标较红点宽 21px、靠左 16px，换算后与红点支路覆盖同一文字区域
                 "roi_offset": [
-                    -214,
+                    -178,
                     -2,
-                    124,
-                    59
-                ]
+                    43,
+                    52
+                ],
+                "threshold": 0.7
             }
         }
     }

@@ -31,7 +31,6 @@ SAME_SPOT_PX = 1.0
 LEVEL_GAP_M = 2.0
 # 直线距离在这以内的点归成一簇：簇与簇之间按步行距离排，簇内按直线排、绕开走不到的点
 CLUSTER_PX = 20.0
-ASSERT_HALF_PX = 10.0
 ANCHOR_CANDIDATES = 6
 TWO_OPT_ROUNDS = 50
 TWO_OPT_NEIGHBORS = 6
@@ -388,12 +387,6 @@ class Library:
             "zone_id": zone_id,
             "anchor": {"id": anchor["id"], "entry": anchor["entry"], "u": anchor["u"], "v": anchor["v"],
                        "name": anchor["area_names"].get("zh_cn", "")},
-            "assert_target": [
-                round(anchor["u"] - ASSERT_HALF_PX, 2),
-                round(anchor["v"] - ASSERT_HALF_PX, 2),
-                ASSERT_HALF_PX * 2,
-                ASSERT_HALF_PX * 2,
-            ],
             "order": [point["id"] for point in order],
             "unreachable": [points[index]["id"] for index in unreachable],
             "blocked": blocked,
@@ -437,18 +430,10 @@ def route_document(route_id: str, plan: dict[str, Any]) -> dict[str, Any]:
             "action": "Custom",
             "custom_action": "SubTask",
             "custom_action_param": {"sub": [plan["anchor"]["entry"]]},
-            "next": [f"{node}AssertLocation"],
+            "next": [f"{node}Goto"],
             "focus": {"Node.Recognition.Succeeded": f"$task.AutoCollect.route.{route_id}.label"},
         },
         f"{node}End": {"pre_delay": 0, "post_delay": 0},
-        f"{node}AssertLocation": {
-            "desc": "传送到采集点",
-            "recognition": "Custom",
-            "custom_recognition": "MapLocateAssertLocation",
-            "custom_recognition_param": {"zone_id": plan["zone_id"], "target": plan["assert_target"]},
-            "action": "DoNothing",
-            "next": [f"{node}Goto"],
-        },
         f"{node}Goto": {
             "desc": "前往采集点",
             "action": {

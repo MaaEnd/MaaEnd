@@ -41,7 +41,7 @@ uv run autocollect-route
 
 单击 `已有路线` 中的一条打开它：地图按路线文件原样绘制全部导航段，分层坐标换算到底图，并逐段按运行时语义展开；起点传送点放大标出，路线采集的点设为已选（与采集物点位相差 5 px 以内视为同一个点）。右上角列出路线文件、起点传送、导航段数、采集点数、产物与特殊结构。再次单击同一条路线可恢复原路线的采集点。
 
-各段的展开起点：段前有 `MapLocateAssertLocation` 时取断言框中心；没有时，上一段终点离本段首点 30 px 以内则接着上一段展开（如乘升降索），否则从本段首点展开（如乘滑索）。
+各段的展开起点：第一段取起点传送点，段前有 `MapLocateAssertLocation` 时取断言框中心；都没有时，上一段终点离本段首点 30 px 以内则接着上一段展开（如乘升降索），否则从本段首点展开（如乘滑索）。
 
 打开后照常框选增减采集点，生成按钮变为 `重新生成 <路线 id>`，预览列出相对原路线新增与移除的采集点数，与起点不连通的点同样排除在外。`写入任务` 用生成的路线替换原路线：
 
@@ -72,7 +72,7 @@ uv run autocollect-route
 
 ## 生成结果
 
-路线文件与现有路线同构：`Start` 进入传送点、`AssertLocation` 断言到达、`Goto` 执行 `MapNavigateAction`。`path` 以 `ZONE` 开头，采集点写作 `[u, v, "COLLECT" | "DIG", true]`。含 `DIG` 路点的路线在 `Goto` 之后追加 `Wait10sec` 节点，等挖掘掉落入包后再结束；纯 `COLLECT` 路线不追加。以下采集点前插入一个 `NAVMESH`（该坐标存在多层重叠可走面时附带 `target_deck_y`），由运行时规划前往，其余采集点直线前往：
+路线文件与现有路线同构：`Start` 进入传送点、`Goto` 执行 `MapNavigateAction`。`path` 以 `ZONE` 开头，采集点写作 `[u, v, "COLLECT" | "DIG", true]`。含 `DIG` 路点的路线在 `Goto` 之后追加 `Wait10sec` 节点，等挖掘掉落入包后再结束；纯 `COLLECT` 路线不追加。以下采集点前插入一个 `NAVMESH`（该坐标存在多层重叠可走面时附带 `target_deck_y`），由运行时规划前往，其余采集点直线前往：
 
 1. 首个采集点；
 2. 与上一点相距超过 15 px（含高度折算）的采集点。现有手写路线中采集点之间直走的段最长 13.1 px，更远的段均依赖录制路点或 `NAVMESH`；
@@ -135,6 +135,6 @@ uv run autocollect-route generate
 4. 确认标题图标后，用 `pre_wait_freezes` 等待从标题图标 ROI 左上角到存量 OCR 区域右下角的画面稳定 300 毫秒，再做一次存量 OCR。存量低于 7、置信度不低于 0.9 且标题图标与关闭按钮均匹配时，`AutoCollectStock<图标名>Low` 点击 X。`AutoCollectStockPanelGone` 用 `InMapAny` 确认回到地图并等面板区域静止后，沿锚点继续。全部区域都不足时才停用本轮路线，停用成功后提示跳过。
 5. 存量充足、读数不完整或置信度不足时不再检查后续区域，照常执行路线。`AutoCollectStockPanelClose` 同时识别到区域标题图标和右上角的 X 时，点击 X 关闭面板，地图保持打开供传送使用。
 
-打开区域或选择列表项的点击失败、轮询超时时，先尝试用 `AutoCollectStockPanelClose` 关闭仍能确认的详情面板。无法确认面板或关闭失败时，`AutoCollectStockPanelLeave` 交给后续传送流程处理。打不开地图或停用路线失败时，`AutoCollectStockCheckAborted` 返回调度并照常执行路线。找不到某片区域的图标（包括被角色标记盖住）时，`AutoCollectStockKept` 同样返回调度并照常执行路线。
+打开区域或选择列表项的点击失败、轮询超时时，先尝试用 `AutoCollectStockPanelClose` 关闭仍能确认的详情面板。无法确认面板或关闭失败时，`AutoCollectStockPanelLeave` 交给后续传送流程处理。选择列表打开时右上角没有 X，触屏端又不能按 ESC，后续流程关不掉，所以列表还开着时由 `AutoCollectStockPanelListLeft` 点选中行，换成有 X 的详情面板；`AutoCollectStockPanelListReplaced` 识别到 X 并等面板静止后才结束，避免后续流程把过渡画面当成地图。没有列表、打不开地图或停用路线失败时，`AutoCollectStockCheckAborted` 返回调度并照常执行路线。找不到某片区域的图标（包括被角色标记盖住）时，`AutoCollectStockKept` 同样返回调度并照常执行路线。
 
 区域图标在本子区域地图上也拖不进 `MapFind` 的可点击范围时，路线照常执行，这是 `MapFind` 的限制，例如 `WulingRedBolete1`：图标在首墩地图东边界旁，比可点击范围右侧多出约 13 px。

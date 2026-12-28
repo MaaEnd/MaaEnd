@@ -457,10 +457,12 @@
               <input
                 id="log-file-input"
                 type="file"
-                accept=".log,.txt,.zip,text/plain,application/zip"
+                accept=".log,.gz,.txt,.zip,text/plain,application/gzip,application/zip"
                 multiple
                 hidden />
-              <div class="sidebar-hint">支持 MaaEnd ZIP 分包或解压后的 cpp-algo/debug/maafw*.log；文件不会上传</div>
+              <div class="sidebar-hint">
+                支持 MaaEnd ZIP 分包或 cpp-algo/debug 下的 .log 和 .log.gz 文件。文件不会上传
+              </div>
               <div id="log-import-meta" class="log-import-meta">尚未导入日志</div>
 
               <label class="sidebar-label" for="log-run-filter">按时间、节点、文件或原因筛选</label>

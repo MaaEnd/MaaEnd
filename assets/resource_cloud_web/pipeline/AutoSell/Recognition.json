@@ -1,0 +1,26 @@
+{
+    // CloudWeb 串流下放宽蓝通道上限（与 CloudADB 一致）
+    "AutoSellFriendsPriceCurrentAreaRecognition": {
+        "upper": [
+            255,
+            255,
+            40
+        ]
+    },
+    // CloudWeb 串流下细竖条蓝通道偏高，放宽上限
+    "AutoSellFriendsPricesExpectedGoToHighlightRecognition": {
+        "upper": [
+            255,
+            255,
+            80
+        ]
+    },
+    // CloudWeb 串流色度压缩使绿线边缘蓝通道偏高，放宽上限
+    "AutoSellStockRedistributionItemGreenLineRecognition": {
+        "upper": [
+            190,
+            220,
+            105
+        ]
+    }
+}

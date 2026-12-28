@@ -20,6 +20,7 @@ const (
 	overflowQuotaNodeName          = "AutoStockpileGetQuota"
 	overflowQuotaAdditionNodeName  = "AutoStockpileGetQuotaAddition"
 	locateGoodsNodeName            = "AutoStockpileLocateGoods"
+	locatePriceIconNodeName        = "AutoStockpileLocatePriceIcon"
 	goodsPriceNodeName             = "AutoStockpileGetGoods"
 	swipeShelfDownNodeName         = "AutoStockpileSwipeShelfDown"
 	swipeShelfUpNodeName           = "AutoStockpileSwipeShelfUp"

@@ -963,5 +963,62 @@
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0
+    },
+    // 列表行不透明，选中行灰度 56、未选中行灰度 90，行距约 43 px；弹出时选中第一行，2～4 行时 y=440/418/404
+    "InMapOverlapListSelectedRow": {
+        "desc": "图标重叠选择列表中选中行的灰底",
+        "recognition": "ColorMatch",
+        "roi": [
+            902,
+            400,
+            148,
+            74
+        ],
+        "method": 40,
+        "lower": [
+            0,
+            0,
+            48
+        ],
+        "upper": [
+            180,
+            30,
+            64
+        ],
+        "connected": true,
+        "count": 2000
+    },
+    "InMapOverlapListNextRow": {
+        "desc": "图标重叠选择列表中选中行正下方、未选中行的灰底",
+        "recognition": "ColorMatch",
+        "roi": "InMapOverlapListSelectedRow",
+        "roi_offset": [
+            0,
+            43,
+            0,
+            0
+        ],
+        "method": 40,
+        "lower": [
+            0,
+            0,
+            82
+        ],
+        "upper": [
+            180,
+            30,
+            98
+        ],
+        "connected": true,
+        "count": 2000
+    },
+    "InMapOverlapList": {
+        "desc": "在地图界面，图标重叠时弹出的选择列表，识别框是选中行。列表打开期间右上角没有 X",
+        "recognition": "And",
+        "all_of": [
+            "InMapOverlapListSelectedRow",
+            "InMapOverlapListNextRow"
+        ],
+        "box_index": 0
     }
 }

@@ -1,0 +1,11 @@
+{
+    // CloudADB 串流下「当前」徽标实测主色为 (253,251,18)，边缘/压缩像素的 B 可到 36；
+    // 共用云覆盖把 B 限制在 10 会漏识别（#8122）。只在 CloudADB 放宽蓝通道上限，保留其余参数。
+    "AutoSellFriendsPriceCurrentAreaRecognition": {
+        "upper": [
+            255,
+            255,
+            40
+        ]
+    }
+}

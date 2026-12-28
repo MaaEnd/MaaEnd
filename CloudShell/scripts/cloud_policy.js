@@ -14,6 +14,13 @@
         return type === "webgl2" ? null : getContext.call(this, type, ...args);
     };
 
+    // 官网按指针类型选择串流模式，键盘等无指针启动时则检测触屏能力。
+    // 只让主页面按无触屏的键鼠设备启动，保留 iframe 的原始输入信息。
+    if (window === window.top) {
+        Object.defineProperty(PointerEvent.prototype, "pointerType", {configurable: true, get: () => "mouse"});
+        Object.defineProperty(navigator, "maxTouchPoints", {configurable: true, get: () => 0});
+    }
+
     const kExpectTtlMs = 1000;
     const expected = [];
     let foreground = true;

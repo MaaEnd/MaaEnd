@@ -79,6 +79,7 @@ def _build_navtest(runtime: Any, emit: Emit, log: Log, start: dict) -> Any:
         assert_target=start.get("assert_target"),
         zipline_account_id=str(start.get("zipline_account_id") or ""),
         map_zones=start.get("map_zones") or {},
+        route_params=start.get("route_params") or {},
     )
     service.start(session_config_from_payload(start.get("config") or {}))
     return service

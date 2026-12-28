@@ -2163,7 +2163,8 @@
                         ],
                         "expected": [
                             "战争回响",
-                            "戰爭回響"
+                            "戰爭回響",
+                            "(?i)Echoes of War"
                         ]
                     }
                 }
@@ -3288,15 +3289,6 @@
                 ],
                 "box_index": 0
             }
-        },
-        "pre_wait_freezes": {
-            "time": 400,
-            "target": [
-                900,
-                100,
-                250,
-                160
-            ]
         },
         "pre_delay": 200,
         "action": {

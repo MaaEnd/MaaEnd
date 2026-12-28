@@ -15,6 +15,7 @@
             "[JumpBack]__ScenePrivateLogin",
             "[JumpBack]SceneNoticeRewardsUpgrade",
             "[JumpBack]SceneNoticeRewardsConfirm",
+            "[JumpBack]__ScenePrivateConfirmCrossPlatformOrder",
             "[JumpBack]__ScenePrivateLoginMonthlyPassConfirm",
             "[JumpBack]__ScenePrivateWorldSpaceExit",
             "[JumpBack]__ScenePrivateWorldDialogLeave",

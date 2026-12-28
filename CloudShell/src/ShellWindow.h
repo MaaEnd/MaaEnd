@@ -50,6 +50,7 @@ private:
     static LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
     LRESULT handleMessage(UINT msg, WPARAM wparam, LPARAM lparam);
 
+    bool getFixedWindowSize(UINT dpi, SIZE& size) const;
     void applyFixedClientSize(UINT dpi, const POINT* origin);
 
     // 记录错误并以非零退出码关闭窗口

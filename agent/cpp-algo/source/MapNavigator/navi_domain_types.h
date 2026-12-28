@@ -256,14 +256,6 @@ struct TurnCommandResult
     int64_t send_ms = 0;
 };
 
-enum class MotionPredictMode
-{
-    Idle,
-    Walk,
-    Sprint,
-    Corrective,
-};
-
 enum class LocalDriverAction
 {
     Forward,

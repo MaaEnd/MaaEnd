@@ -22,21 +22,23 @@ import {
 } from "./model.js";
 import {roundHalfEven} from "./rounding.js";
 
+/** @typedef {{points:Array<Object>, routeParams:Object}} RouteSnapshot */
+
 /**
- * Deep-copy a points array for history snapshots (points are plain
- * primitive-valued objects, so structuredClone / JSON round-trip are both faithful).
- * @param {Array<Object>} points
- * @returns {Array<Object>}
+ * Deep-copy a route for history snapshots (points and params are plain
+ * JSON values, so structuredClone / JSON round-trip are both faithful).
+ * @param {RouteSnapshot} route
+ * @returns {RouteSnapshot}
  */
-function deepCopyPoints(points) {
+function deepCopyRoute(route) {
   if (typeof structuredClone === "function") {
     try {
-      return structuredClone(points);
+      return structuredClone(route);
     } catch {
       // fall through to JSON
     }
   }
-  return JSON.parse(JSON.stringify(points));
+  return JSON.parse(JSON.stringify(route));
 }
 
 // --- undo/redo (history_store.py) ----------------------------------------------------
@@ -46,40 +48,40 @@ export class UndoRedoHistory {
   /** @param {number} [maxDepth=50] */
   constructor(maxDepth = 50) {
     this._maxDepth = maxDepth;
-    /** @type {Array<Array<Object>>} */
+    /** @type {RouteSnapshot[]} */
     this._undo = [];
-    /** @type {Array<Array<Object>>} */
+    /** @type {RouteSnapshot[]} */
     this._redo = [];
   }
 
   /**
    * Push the current value and clear the redo stack.
-   * @param {Array<Object>} value
+   * @param {RouteSnapshot} value
    * @returns {void}
    */
   snapshot(value) {
-    this._undo.push(deepCopyPoints(value));
+    this._undo.push(deepCopyRoute(value));
     if (this._undo.length > this._maxDepth) this._undo.shift();
     this._redo.length = 0;
   }
 
   /**
-   * @param {Array<Object>} current the live value (pushed onto redo)
-   * @returns {?Array<Object>} the restored value, or null if nothing to undo
+   * @param {RouteSnapshot} current the live value (pushed onto redo)
+   * @returns {?RouteSnapshot} the restored value, or null if nothing to undo
    */
   undo(current) {
     if (!this._undo.length) return null;
-    this._redo.push(deepCopyPoints(current));
+    this._redo.push(deepCopyRoute(current));
     return this._undo.pop();
   }
 
   /**
-   * @param {Array<Object>} current the live value (pushed onto undo)
-   * @returns {?Array<Object>} the restored value, or null if nothing to redo
+   * @param {RouteSnapshot} current the live value (pushed onto undo)
+   * @returns {?RouteSnapshot} the restored value, or null if nothing to redo
    */
   redo(current) {
     if (!this._redo.length) return null;
-    this._undo.push(deepCopyPoints(current));
+    this._undo.push(deepCopyRoute(current));
     return this._redo.pop();
   }
 
@@ -448,6 +450,8 @@ export class AppState {
   constructor() {
     /** @type {Array<Object>} route points (canonical, normalized) */
     this.points = [];
+    /** @type {Object} imported `custom_action_param` fields besides `path` and `zip`. */
+    this.routeParams = {};
     /** @type {ZoneState} */
     this.zoneState = new ZoneState();
     /** @type {UndoRedoHistory} */
@@ -486,9 +490,9 @@ export class AppState {
     this._normalizeSelection();
   }
 
-  /** Snapshot current points for undo (call before a mutating edit). @returns {void} */
+  /** Snapshot the current route for undo (call before a mutating edit). @returns {void} */
   snapshot() {
-    this.history.snapshot(this.points);
+    this.history.snapshot({points: this.points, routeParams: this.routeParams});
   }
 
   /**
@@ -570,13 +574,14 @@ export class AppState {
   }
 
   /**
-   * Undo/redo: swap the point list and re-segment. Selection is reset.
+   * Undo/redo: swap the route and re-segment. Selection is reset.
    * @returns {boolean} whether it moved
    */
   undo() {
-    const restored = this.history.undo(this.points);
+    const restored = this.history.undo({points: this.points, routeParams: this.routeParams});
     if (restored === null) return false;
-    this.points = restored;
+    this.points = restored.points;
+    this.routeParams = restored.routeParams;
     this.zoneState.rebuild(this.points);
     this._normalizeSelection();
     return true;
@@ -584,9 +589,10 @@ export class AppState {
 
   /** @returns {boolean} */
   redo() {
-    const restored = this.history.redo(this.points);
+    const restored = this.history.redo({points: this.points, routeParams: this.routeParams});
     if (restored === null) return false;
-    this.points = restored;
+    this.points = restored.points;
+    this.routeParams = restored.routeParams;
     this.zoneState.rebuild(this.points);
     this._normalizeSelection();
     return true;
@@ -630,6 +636,7 @@ export class AppState {
    */
   editInsertManualNavmeshPoint(worldX, worldY, zone, targetTier = "") {
     this.snapshot();
+    if (!this.points.length) this.routeParams = {};
     const localIdx = PointEditing.insertPoint(
       this.points,
       this.zonePointGlobalIndices(),

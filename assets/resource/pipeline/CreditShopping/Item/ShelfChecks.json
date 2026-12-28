@@ -1,4 +1,6 @@
 {
+    // Win32 基准（128px 物品框）的价格数字右对齐，末位数字固定在 x+116 起的 16px 内；
+    // 左侧是信用点币图标（1 位数时右缘约 +111）。CanAfford / CanNotAfford 只检查末位数字。
     "CreditShoppingPriority1Discount": {
         "desc": "优先购买1折扣。相对物品识别框，预写为 75% 及以上",
         "recognition": "OCR",
@@ -112,9 +114,9 @@
         "recognition": "ColorMatch",
         "roi": "CreditShoppingPriority1Item",
         "roi_offset": [
-            95,
+            116,
             132,
-            -92,
+            -112,
             -114
         ],
         "method": 40,
@@ -128,16 +130,16 @@
             6,
             150
         ],
-        "count": 30
+        "count": 15
     },
     "CreditShoppingPriority2CanAfford": {
         "desc": "优先购买2买得起。相对物品框",
         "recognition": "ColorMatch",
         "roi": "CreditShoppingPriority2Item",
         "roi_offset": [
-            95,
+            116,
             132,
-            -92,
+            -112,
             -114
         ],
         "method": 40,
@@ -151,16 +153,16 @@
             6,
             150
         ],
-        "count": 30
+        "count": 15
     },
     "CreditShoppingPriority3CanAfford": {
         "desc": "优先购买3买得起。相对物品框",
         "recognition": "ColorMatch",
         "roi": "CreditShoppingPriority3Item",
         "roi_offset": [
-            95,
+            116,
             132,
-            -92,
+            -112,
             -114
         ],
         "method": 40,
@@ -174,16 +176,16 @@
             6,
             150
         ],
-        "count": 30
+        "count": 15
     },
     "CreditShoppingPriority1CanNotAfford": {
         "desc": "优先购买1买不起。相对物品框",
         "recognition": "ColorMatch",
         "roi": "CreditShoppingPriority1Item",
         "roi_offset": [
-            95,
+            116,
             132,
-            -92,
+            -112,
             -114
         ],
         "lower": [
@@ -196,16 +198,16 @@
             150,
             150
         ],
-        "count": 20
+        "count": 15
     },
     "CreditShoppingPriority2CanNotAfford": {
         "desc": "优先购买2买不起。相对物品框",
         "recognition": "ColorMatch",
         "roi": "CreditShoppingPriority2Item",
         "roi_offset": [
-            95,
+            116,
             132,
-            -92,
+            -112,
             -114
         ],
         "lower": [
@@ -218,16 +220,16 @@
             150,
             150
         ],
-        "count": 20
+        "count": 15
     },
     "CreditShoppingPriority3CanNotAfford": {
         "desc": "优先购买3买不起。相对物品框",
         "recognition": "ColorMatch",
         "roi": "CreditShoppingPriority3Item",
         "roi_offset": [
-            95,
+            116,
             132,
-            -92,
+            -112,
             -114
         ],
         "lower": [
@@ -240,16 +242,16 @@
             150,
             150
         ],
-        "count": 20
+        "count": 15
     },
     "CreditShoppingShelfAnyCanAfford": {
         "desc": "任意物品买得起。相对物品框，偏移与三档购买相同；行优先排序，直购按 上排左→右、下排左→右 的顺序取格",
         "recognition": "ColorMatch",
         "roi": "CreditShoppingShelfAnyItem",
         "roi_offset": [
-            95,
+            116,
             132,
-            -92,
+            -112,
             -114
         ],
         "method": 40,
@@ -263,11 +265,11 @@
             6,
             150
         ],
-        "count": 30,
+        "count": 15,
         "order_by": "Vertical"
     },
     "CreditShoppingPriority1UnaffordableCondition": {
-        "desc": "优先购买1目标物品在架且买不起。与 AutoGetCreditsBuyPriority1 判据相同，但不被「自动获取信用点」开关覆写，供买不起提示使用",
+        "desc": "优先购买1目标物品在架且买不起。与 AutoGetCreditsBuyPriority1 判据相同，但不被「买不起时自动获取信用点」开关覆写，供买不起提示使用",
         "recognition": "And",
         "all_of": [
             "CreditShoppingPriority1Item",
@@ -277,7 +279,7 @@
         "box_index": 0
     },
     "CreditShoppingPriority2UnaffordableCondition": {
-        "desc": "优先购买2目标物品在架且买不起。与 AutoGetCreditsBuyPriority2 判据相同，但不被「自动获取信用点」开关覆写，供买不起提示使用",
+        "desc": "优先购买2目标物品在架且买不起。与 AutoGetCreditsBuyPriority2 判据相同，但不被「买不起时自动获取信用点」开关覆写，供买不起提示使用",
         "recognition": "And",
         "all_of": [
             "CreditShoppingPriority2Item",
@@ -287,7 +289,7 @@
         "box_index": 0
     },
     "CreditShoppingPriority3UnaffordableCondition": {
-        "desc": "优先购买3目标物品在架且买不起。与 AutoGetCreditsBuyPriority3 判据相同，但不被「自动获取信用点」开关覆写，供买不起提示使用",
+        "desc": "优先购买3目标物品在架且买不起。与 AutoGetCreditsBuyPriority3 判据相同，但不被「买不起时自动获取信用点」开关覆写，供买不起提示使用",
         "recognition": "And",
         "all_of": [
             "CreditShoppingPriority3Item",

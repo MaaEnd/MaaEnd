@@ -148,6 +148,12 @@ func buildTemplatePath(id string) string {
 	return filepath.ToSlash(filepath.Join("AutoStockpile", "Goods", id+".png"))
 }
 
+// buildPriceIconTemplatePath 根据地区构造价格前货币 icon 的模板路径。
+// 例如：输入 "Wuling" 返回 "AutoStockpile/PriceIcon/Wuling.png"
+func buildPriceIconTemplatePath(region string) string {
+	return filepath.ToSlash(filepath.Join("AutoStockpile", "PriceIcon", region+".png"))
+}
+
 func validateItemMap(itemMap *ItemMap) error {
 	if itemMap == nil {
 		return fmt.Errorf("item_map is nil")

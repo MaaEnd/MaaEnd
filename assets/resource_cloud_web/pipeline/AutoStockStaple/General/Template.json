@@ -1,0 +1,19 @@
+{
+    // 放宽 CloudWeb 下调度券上限灰字的 HSV 取色范围，避免武陵「/5600万」截字
+    "CurrentStockBillCapColor": {
+        "recognition": {
+            "param": {
+                "lower": [
+                    0,
+                    0,
+                    135
+                ],
+                "upper": [
+                    100,
+                    45,
+                    175
+                ]
+            }
+        }
+    }
+}

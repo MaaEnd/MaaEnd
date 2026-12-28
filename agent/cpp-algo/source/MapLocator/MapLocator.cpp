@@ -176,7 +176,7 @@ struct GlobalSearchBatch
     GlobalSearchBatchInput input;
     std::shared_ptr<ScaleTaskControl> control = std::make_shared<ScaleTaskControl>();
     FineMatchResult result;
-    std::atomic<size_t> remaining = 0;
+    bool completed = false;
     std::mutex completion_mutex;
     std::condition_variable completion_condition;
     std::exception_ptr exception;
@@ -243,9 +243,11 @@ void run_global_search_batch(GlobalSearchBatch* batch)
         }
     }
 
-    if (batch->remaining.fetch_sub(1, std::memory_order_acq_rel) == 1) {
-        batch->completion_condition.notify_all();
+    {
+        std::lock_guard<std::mutex> lock(batch->completion_mutex);
+        batch->completed = true;
     }
+    batch->completion_condition.notify_all();
 }
 
 std::shared_ptr<GlobalSearchBatch>
@@ -255,7 +257,6 @@ std::shared_ptr<GlobalSearchBatch>
     batch->input = std::move(input);
     batch->control->priority.store(ScaleTaskPriority::GlobalPrimary, std::memory_order_relaxed);
     batch->control->reserve_tracking_capacity.store(threads == SearchThreads::YieldToTracking, std::memory_order_relaxed);
-    batch->remaining.store(1, std::memory_order_relaxed);
     executor->submit(batch->control, ScaleTaskClass::Global, [batch]() { run_global_search_batch(batch.get()); });
     return batch;
 }
@@ -263,7 +264,7 @@ std::shared_ptr<GlobalSearchBatch>
 void wait_global_search_batch(GlobalSearchBatch* batch)
 {
     std::unique_lock<std::mutex> lock(batch->completion_mutex);
-    batch->completion_condition.wait(lock, [batch]() { return batch->remaining.load(std::memory_order_acquire) == 0; });
+    batch->completion_condition.wait(lock, [batch]() { return batch->completed; });
     if (batch->exception) {
         std::rethrow_exception(batch->exception);
     }
@@ -503,12 +504,6 @@ MapPosition stabilize_position(std::optional<MapPosition>* stable, const MapPosi
 
     const double dist = std::hypot(raw.x - (*stable)->x, raw.y - (*stable)->y);
     const double stableMin = ZoneScoreLines(raw.zone_id).stable_min;
-    if (raw.score >= stableMin && dist <= kStableDeadband) {
-        MapPosition out = raw;
-        out.x = (*stable)->x;
-        out.y = (*stable)->y;
-        return out;
-    }
     if (raw.score >= stableMin && dist < kStableReleaseDist) {
         MapPosition out = raw;
         out.x = (*stable)->x;
@@ -777,7 +772,7 @@ GlobalSearchComputation start_refine_search(LocatorResources* resources, const G
 GlobalSearchAttempt finish_global_search(LocatorResources* resources, const GlobalSearchComputation& computation)
 {
     GlobalSearchAttempt attempt;
-    if (!computation.batch || !computation.strategy) {
+    if (!computation.batch) {
         return attempt;
     }
 
@@ -840,7 +835,7 @@ GlobalSearchComputation start_global_search(
         .strategy = std::move(strategy),
         .target_zone_id = targetZoneId,
     };
-    if (!computation.strategy || targetZoneId.empty()) {
+    if (targetZoneId.empty()) {
         LogInfo << "Global Search Aborted: YOLO returned no result.";
         return computation;
     }
@@ -895,7 +890,7 @@ GlobalSearchComputation start_global_search(
 
 YoloCoarseResult predict_coarse(YoloModel* yolo, const cv::Mat& minimap)
 {
-    if (!yolo || !yolo->loaded) {
+    if (!yolo) {
         return {};
     }
     return PredictCoarseByYolo(yolo, minimap);
@@ -920,16 +915,11 @@ void apply_zone_guard(MapLocator* locator, const YoloCoarseResult& predicted)
 std::optional<AsyncYoloHandle> apply_and_relaunch_periodic_yolo(MapLocator* locator, const cv::Mat& minimap, TimePoint now)
 {
     YoloModel* yolo = locator->resources.yolo.get();
-    if (!yolo || !yolo->loaded) {
+    if (!yolo) {
         return std::nullopt;
     }
 
     PeriodicYolo& periodic = locator->periodic_yolo;
-    std::unique_lock<std::mutex> lock(periodic.mutex, std::try_to_lock);
-    if (!lock.owns_lock()) {
-        return std::nullopt;
-    }
-
     if (periodic.pending.has_value() && periodic.pending->future.valid()) {
         const bool isReady = periodic.pending->future.wait_for(std::chrono::seconds(0)) == std::future_status::ready;
         if (isReady && !periodic.pending->zone_guard_applied) {
@@ -938,7 +928,7 @@ std::optional<AsyncYoloHandle> apply_and_relaunch_periodic_yolo(MapLocator* loca
             periodic.pending->zone_guard_applied = true;
         }
 
-        if (periodic.pending->frame_id == locator->active_frame_id) {
+        if (periodic.pending->frame_id == locator->frame_id) {
             return AsyncYoloHandle { .frame_id = periodic.pending->frame_id, .future = periodic.pending->future };
         }
         if (!isReady) {
@@ -955,8 +945,8 @@ std::optional<AsyncYoloHandle> apply_and_relaunch_periodic_yolo(MapLocator* loca
     periodic.last_check = now;
     cv::Mat yoloInput = minimap.clone();
     auto future = std::async(std::launch::async, [yolo, yoloInput]() { return PredictCoarseByYolo(yolo, yoloInput); }).share();
-    periodic.pending = AsyncYoloState { .frame_id = locator->active_frame_id, .future = future };
-    return AsyncYoloHandle { .frame_id = locator->active_frame_id, .future = std::move(future) };
+    periodic.pending = AsyncYoloState { .frame_id = locator->frame_id, .future = future };
+    return AsyncYoloHandle { .frame_id = locator->frame_id, .future = std::move(future) };
 }
 
 SearchConstraint build_search_constraint(
@@ -1079,7 +1069,7 @@ GlobalSearchAttempt try_global_search(
         targetZoneId,
         constraint,
         current_strategy_configs(*locator),
-        locator->active_frame_id,
+        locator->frame_id,
         SearchThreads::All);
     return finish_global_search_candidates(&locator->resources, std::move(candidates));
 }
@@ -1137,11 +1127,11 @@ std::optional<GlobalSearchCandidates>
 
     const std::string expectedZoneSelector = expected_zone_for(input.expected_zone_selector, input.accepted_zone_ids, coarse);
     const SearchConstraint constraint = build_search_constraint(*resources, expectedZoneSelector, targetZoneId, coarse);
-    if (coarse.valid && !coarse.is_none && !constraint.yolo_validated) {
+    if (coarse.valid && !constraint.yolo_validated) {
         return std::nullopt;
     }
     const bool isPathHeatmapZone = IsPathHeatmapZone(targetZoneId);
-    if (coarse.valid && !coarse.is_none && coarse.has_roi && !isPathHeatmapZone && constraint.mode != GlobalSearchMode::RoiFine) {
+    if (coarse.valid && coarse.has_roi && !isPathHeatmapZone && constraint.mode != GlobalSearchMode::RoiFine) {
         return std::nullopt;
     }
 
@@ -1279,15 +1269,6 @@ struct FrameContext
     std::shared_ptr<FrameSearch> search;
 };
 
-void apply_frame_thresholds(MapLocator* locator, const LocateOptions& options)
-{
-    locator->match_config.pass_threshold = options.loc_threshold;
-    locator->match_config.yolo_conf_threshold = options.yolo_threshold;
-    if (locator->resources.yolo) {
-        locator->resources.yolo->conf_threshold = options.yolo_threshold;
-    }
-}
-
 // 箭头不可见时，小地图中心可能被任务标记等盖住；在匹配及更新追踪状态前拒帧。
 // 超时放行以免长期遮挡处卡死；镜头朝向导航由调用方显式跳过此拦截。
 std::optional<LocateResult>
@@ -1356,7 +1337,7 @@ bool should_search_before_tracking(const MapLocator& locator, const FrameContext
 void start_frame_search(MapLocator* locator, FrameContext* frame, SearchThreads threads)
 {
     FrameSearchInput input {
-        .frame_id = locator->active_frame_id,
+        .frame_id = locator->frame_id,
         .minimap = frame->minimap.clone(),
         .template_features = frame->template_features,
         .expected_zone_selector = frame->expected_zone_selector,
@@ -1426,7 +1407,7 @@ YoloCoarseResult frame_coarse(MapLocator* locator, const FrameContext& frame)
     if (frame.search) {
         return wait_frame_search_coarse(frame.search.get());
     }
-    if (frame.same_frame_yolo.has_value() && frame.same_frame_yolo->frame_id == locator->active_frame_id
+    if (frame.same_frame_yolo.has_value() && frame.same_frame_yolo->frame_id == locator->frame_id
         && frame.same_frame_yolo->future.valid()) {
         return frame.same_frame_yolo->future.get();
     }
@@ -1503,7 +1484,7 @@ GlobalSearchAttempt
     GlobalSearchAttempt global;
     bool prefetchedCandidatesConsumed = false;
     if (frame->search) {
-        auto prefetchedCandidates = take_frame_search_candidates(frame->search.get(), locator->active_frame_id, targetZoneId, constraint);
+        auto prefetchedCandidates = take_frame_search_candidates(frame->search.get(), locator->frame_id, targetZoneId, constraint);
         if (prefetchedCandidates.has_value()) {
             prefetchedCandidatesConsumed = true;
             global = finish_global_search_candidates(&locator->resources, std::move(*prefetchedCandidates));
@@ -1613,19 +1594,19 @@ LocateResult locate_globally(MapLocator* locator, FrameContext* frame, const std
         return LocateResult { .status = LocateStatus::YoloFailed, .debug_message = debugMessage };
     }
 
-    if ((frame->expected_zone_id.empty() && coarse.valid && coarse.is_none) || targetZoneId == "None") {
+    if (targetZoneId == "None") {
         return hold_for_ui_occlusion(locator, frame->now);
     }
 
     const std::string expectedZoneSelector = expected_zone_for(frame->expected_zone_selector, frame->accepted_zone_ids, coarse);
     const SearchConstraint constraint = build_search_constraint(locator->resources, expectedZoneSelector, targetZoneId, coarse);
     log_search_constraint(constraint, expectedZoneSelector, targetZoneId, coarse);
-    if (coarse.valid && !coarse.is_none && !constraint.yolo_validated) {
+    if (coarse.valid && !constraint.yolo_validated) {
         return LocateResult { .status = LocateStatus::YoloFailed,
                               .debug_message = "YOLO is confident but zone validation failed. Aborting before broad search." };
     }
     const bool isPathHeatmapZone = IsPathHeatmapZone(targetZoneId);
-    if (coarse.valid && !coarse.is_none && coarse.has_roi && !isPathHeatmapZone && constraint.mode != GlobalSearchMode::RoiFine) {
+    if (coarse.valid && coarse.has_roi && !isPathHeatmapZone && constraint.mode != GlobalSearchMode::RoiFine) {
         return LocateResult { .status = LocateStatus::YoloFailed,
                               .debug_message = "YOLO is confident but ROI constraint validation failed. Aborting to avoid broad search." };
     }
@@ -1651,13 +1632,13 @@ LocateResult
     locate_frame(MapLocator* locator, const cv::Mat& minimap, const LocateOptions& options, const std::shared_future<double>& angle_future)
 {
     const auto now = std::chrono::steady_clock::now();
-    locator->active_frame_id = ++locator->frame_id;
+    ++locator->frame_id;
 
     if (!locator->initialized) {
         return LocateResult { .status = LocateStatus::NotInitialized, .debug_message = "MapLocator not initialized." };
     }
 
-    apply_frame_thresholds(locator, options);
+    locator->match_config.pass_threshold = options.loc_threshold;
     if (std::optional<LocateResult> blocked = gate_occluded_frame(&locator->occlusion, options, angle_future, now)) {
         return *blocked;
     }
@@ -1698,10 +1679,10 @@ LocateResult
 
 } // namespace
 
-bool InitializeLocator(MapLocator* locator, const MapLocatorConfig& cfg)
+void InitializeLocator(MapLocator* locator, const MapLocatorConfig& cfg)
 {
     if (locator->initialized) {
-        return true;
+        return;
     }
     LocatorResources& resources = locator->resources;
     resources.config = cfg;
@@ -1712,8 +1693,7 @@ bool InitializeLocator(MapLocator* locator, const MapLocatorConfig& cfg)
     load_available_zones(&resources, resources.config.map_resource_dir);
 
     if (!resources.config.yolo_model_path.empty()) {
-        resources.yolo =
-            LoadYoloModel(resources.config.yolo_model_path, locator->match_config.yolo_conf_threshold, resources.config.yolo_threads);
+        resources.yolo = LoadYoloModel(resources.config.yolo_model_path, resources.config.yolo_threads);
     }
 
     // 摄像机朝向：预处理在 C++ 里执行，参考配对分类器的推理是本阶段的主要开销，故用 2 个
@@ -1723,7 +1703,6 @@ bool InitializeLocator(MapLocator* locator, const MapLocatorConfig& cfg)
     }
 
     locator->initialized = true;
-    return true;
 }
 
 LocateResult Locate(MapLocator* locator, const cv::Mat& frame, const LocateOptions& options)

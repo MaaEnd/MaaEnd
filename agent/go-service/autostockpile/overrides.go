@@ -150,16 +150,17 @@ func recognitionParamROI(node *maa.Node) ([]int, error) {
 	return []int{rect[0], rect[1], rect[2], rect[3]}, nil
 }
 
-func overrideGoodsPriceROI(ctx *maa.Context, goodsROI []int) error {
+func overridePriceIconRecognition(ctx *maa.Context, templatePath string, goodsROI []int) error {
 	if ctx == nil {
 		return fmt.Errorf("context is nil")
 	}
 
 	return ctx.OverridePipeline(map[string]any{
-		goodsPriceNodeName: map[string]any{
+		locatePriceIconNodeName: map[string]any{
 			"recognition": map[string]any{
 				"param": map[string]any{
-					"roi": append([]int(nil), goodsROI...),
+					"template": []string{templatePath},
+					"roi":      append([]int(nil), goodsROI...),
 				},
 			},
 		},

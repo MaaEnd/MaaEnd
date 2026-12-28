@@ -8,120 +8,336 @@
         {
             "image": "自动采集_普通路线1_定位点1.png",
             "hits": [
-                "AutoCollectValleyIVFirebuckle1AssertLocation1",
-                "AutoCollectValleyIVUmbraline1AssertLocation1"
+                {
+                    "name": "AutoCollectValleyIVFirebuckle1AssertLocation1",
+                    "zone_id": "ValleyIV_Base",
+                    "target": [
+                        436,
+                        901,
+                        20,
+                        20
+                    ]
+                },
+                {
+                    "name": "AutoCollectValleyIVUmbraline1AssertLocation1",
+                    "zone_id": "ValleyIV_Base",
+                    "target": [
+                        436,
+                        901,
+                        20,
+                        20
+                    ]
+                }
             ]
         },
         {
             "image": "自动采集_普通路线3_定位点1.png",
             "hits": [
-                "AutoCollectWulingScorchbug1AssertLocation1"
+                {
+                    "name": "AutoCollectWulingScorchbug1AssertLocation1",
+                    "zone_id": "Wuling_Base",
+                    "target": [
+                        601,
+                        2573,
+                        20,
+                        20
+                    ]
+                }
             ]
         },
         {
             "image": "自动采集_普通路线4_定位点1.png",
             "hits": [
-                "AutoCollectWulingGlowbug1AssertLocation1"
+                {
+                    "name": "AutoCollectWulingGlowbug1AssertLocation1",
+                    "zone_id": "Wuling_Base",
+                    "target": [
+                        1066,
+                        2498,
+                        20,
+                        20
+                    ]
+                }
             ]
         },
         {
             "image": "自动采集_普通路线5_定位点1.png",
             "hits": [
-                "AutoCollectWulingFluffedJincao1AssertLocation1",
-                "AutoCollectWulingThornyYazhen1AssertLocation1"
+                {
+                    "name": "AutoCollectWulingFluffedJincao1AssertLocation1",
+                    "zone_id": "Wuling_Base",
+                    "target": [
+                        578,
+                        2109,
+                        20,
+                        20
+                    ]
+                },
+                {
+                    "name": "AutoCollectWulingThornyYazhen1AssertLocation1",
+                    "zone_id": "Wuling_Base",
+                    "target": [
+                        578,
+                        2109,
+                        20,
+                        20
+                    ]
+                }
             ]
         },
         {
             "image": "自动采集_普通路线6_定位点1.png",
             "hits": [
-                "AutoCollectWulingRedjadeGinseng1AssertLocation1"
+                {
+                    "name": "AutoCollectWulingRedjadeGinseng1AssertLocation1",
+                    "zone_id": "Wuling_Base",
+                    "target": [
+                        685,
+                        2231,
+                        20,
+                        20
+                    ]
+                }
             ]
         },
         {
             "image": "自动采集_普通路线8_定位点1.png",
             "hits": [
-                "AutoCollectWulingAmberRice1AssertLocation1"
+                {
+                    "name": "AutoCollectWulingAmberRice1AssertLocation1",
+                    "zone_id": "Wuling_Base",
+                    "target": [
+                        1379,
+                        1743,
+                        20,
+                        20
+                    ]
+                }
             ]
         },
         {
             "image": "自动采集_路线1_定位点.png",
             "hits": [
-                "AutoCollectWulingBlightedJadeleaf1AssertLocation"
+                {
+                    "name": "AutoCollectWulingBlightedJadeleaf1AssertLocation",
+                    "zone_id": "Wuling_Base",
+                    "target": [
+                        1037,
+                        1778,
+                        20,
+                        20
+                    ]
+                }
             ]
         },
         {
             "image": "自动采集_路线10_定位点1.png",
             "hits": [
-                "AutoCollectWulingRubyBolete1AssertLocation1"
+                {
+                    "name": "AutoCollectWulingRubyBolete1AssertLocation1",
+                    "zone_id": "Wuling_Base",
+                    "target": [
+                        1061,
+                        2192,
+                        20,
+                        20
+                    ]
+                }
             ]
         },
         {
             "image": "自动采集_路线11_定位点1.png",
             "hits": [
-                "AutoCollectWulingUmbronyx1AssertLocation1"
+                {
+                    "name": "AutoCollectWulingUmbronyx1AssertLocation1",
+                    "zone_id": "Wuling_Base",
+                    "target": [
+                        824,
+                        2402,
+                        20,
+                        20
+                    ]
+                }
             ]
         },
         {
             "image": "自动采集_路线12_定位点1.png",
             "hits": [
-                "AutoCollectWulingRedBolete1AssertLocation1"
+                {
+                    "name": "AutoCollectWulingRedBolete1AssertLocation1",
+                    "zone_id": "Wuling_Base",
+                    "target": [
+                        684,
+                        2232,
+                        20,
+                        20
+                    ]
+                }
             ]
         },
         {
             "image": "自动采集_路线13_定位点1.png",
             "hits": [
-                "AutoCollectValleyIVAuronyx1AssertLocation1"
+                {
+                    "name": "AutoCollectValleyIVAuronyx1AssertLocation1",
+                    "zone_id": "ValleyIV_Base",
+                    "target": [
+                        1092,
+                        443,
+                        20,
+                        20
+                    ]
+                }
             ]
         },
         {
             "image": "自动采集_路线14_定位点1.png",
             "hits": [
-                "AutoCollectValleyIVKalkodendra1AssertLocation1"
+                {
+                    "name": "AutoCollectValleyIVKalkodendra1AssertLocation1",
+                    "zone_id": "ValleyIV_Base",
+                    "target": [
+                        601,
+                        961,
+                        20,
+                        20
+                    ]
+                }
             ]
         },
         {
             "image": "自动采集_路线15_定位点.png",
             "hits": [
-                "AutoCollectWulingCrimsonSpearleaf1AssertLocation"
+                {
+                    "name": "AutoCollectWulingCrimsonSpearleaf1AssertLocation",
+                    "zone_id": "Wuling_Base",
+                    "target": [
+                        1204.96,
+                        588.59,
+                        20,
+                        20
+                    ]
+                }
             ]
         },
         {
             "image": "自动采集_路线16_定位点.png",
             "hits": [
-                "AutoCollectWulingProtocolith1AssertLocation"
+                {
+                    "name": "AutoCollectWulingProtocolith1AssertLocation",
+                    "zone_id": "Wuling_L8_382",
+                    "target": [
+                        137.19,
+                        266.39,
+                        11.29,
+                        11
+                    ]
+                }
             ]
         },
         {
             "image": "自动采集_路线2_定位点.png",
             "hits": [
-                "AutoCollectWulingFalseAggela1AssertLocation"
+                {
+                    "name": "AutoCollectWulingFalseAggela1AssertLocation",
+                    "zone_id": "Wuling_Base",
+                    "target": [
+                        1006,
+                        1583,
+                        20,
+                        20
+                    ]
+                }
             ]
         },
         {
             "image": "自动采集_路线3_定位点.png",
             "hits": [
-                "AutoCollectWulingVitrodendra1AssertLocation",
-                "AutoCollectWulingCosmagaric1AssertLocation1",
-                "AutoCollectWulingIgneosite1AssertLocation1"
+                {
+                    "name": "AutoCollectWulingVitrodendra1AssertLocation",
+                    "zone_id": "Wuling_Base",
+                    "target": [
+                        802,
+                        1893,
+                        20,
+                        20
+                    ]
+                },
+                {
+                    "name": "AutoCollectWulingCosmagaric1AssertLocation1",
+                    "zone_id": "Wuling_Base",
+                    "target": [
+                        793,
+                        1884,
+                        20,
+                        20
+                    ]
+                },
+                {
+                    "name": "AutoCollectWulingIgneosite1AssertLocation1",
+                    "zone_id": "Wuling_Base",
+                    "target": [
+                        793,
+                        1884,
+                        20,
+                        20
+                    ]
+                }
             ]
         },
         {
             "image": "自动采集_路线4_定位点.png",
             "hits": [
-                "AutoCollectValleyIVChrysodendra1AssertLocation"
+                {
+                    "name": "AutoCollectValleyIVChrysodendra1AssertLocation",
+                    "zone_id": "ValleyIV_Base",
+                    "target": [
+                        642,
+                        367,
+                        20,
+                        20
+                    ]
+                }
             ]
         },
         {
             "image": "自动采集_路线5_定位点.png",
             "hits": [
-                "AutoCollectValleyIVKalkonyx1AssertLocation",
-                "AutoCollectValleyIVPinkBolete1AssertLocation"
+                {
+                    "name": "AutoCollectValleyIVKalkonyx1AssertLocation",
+                    "zone_id": "ValleyIV_Base",
+                    "target": [
+                        520,
+                        688,
+                        20,
+                        20
+                    ]
+                },
+                {
+                    "name": "AutoCollectValleyIVPinkBolete1AssertLocation",
+                    "zone_id": "ValleyIV_Base",
+                    "target": [
+                        520,
+                        687,
+                        20,
+                        20
+                    ]
+                }
             ]
         },
         {
             "image": "自动采集_路线7_定位点1.png",
             "hits": [
-                "AutoCollectWulingBloodcapWulingstone1AssertLocation1"
+                {
+                    "name": "AutoCollectWulingBloodcapWulingstone1AssertLocation1",
+                    "zone_id": "Wuling_Base",
+                    "target": [
+                        583,
+                        1555,
+                        20,
+                        20
+                    ]
+                }
             ]
         }
     ]

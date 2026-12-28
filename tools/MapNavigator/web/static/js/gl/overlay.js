@@ -1112,6 +1112,7 @@ export class Overlay {
    *   @param {Array<{from:number[],to:number[],door_path:number[][],board_anchor:?number[]}>} [astar.lifterSegments]
    *     lifters ridden upwards
    *   @param {Array<{from:number[],to:number[]}>} [astar.jumpPadSegments] jump pads launched from pad to landing
+   *   @param {Array<{from:number[],to:number[]}>} [astar.moveJumpSegments] running jumps from takeoff to landing
    * @returns {void}
    */
   _drawAstarPreview(camera, astar) {
@@ -1165,7 +1166,9 @@ export class Overlay {
 
     this._drawLifterSegments(camera, lifterSegments);
 
-    this._drawJumpPadSegments(camera, jumpPadSegments);
+    this._drawJumpArcs(camera, jumpPadSegments, "#f472b6");
+
+    this._drawJumpArcs(camera, astar.moveJumpSegments || [], "#84cc16");
 
     this._drawBlindWalks(camera, astar.blindWalks || []);
 
@@ -1421,12 +1424,13 @@ export class Overlay {
   }
 
   /**
-   * Pink dashed arc from the pad center to its landing, with a ring on the pad and a dot at the landing.
+   * Dashed arc from the takeoff to its landing, with a ring on the takeoff and a dot at the landing.
    * @param {Camera} camera
    * @param {Array<{from:number[],to:number[]}>} segments
+   * @param {string} color
    * @returns {void}
    */
-  _drawJumpPadSegments(camera, segments) {
+  _drawJumpArcs(camera, segments, color) {
     const ctx = this.ctx;
     ctx.save();
     ctx.lineCap = "round";
@@ -1441,7 +1445,7 @@ export class Overlay {
       ctx.setLineDash([6, 5]);
       for (const [style, width] of [
         ["rgba(0, 0, 0, 0.5)", 6],
-        ["#f472b6", 3],
+        [color, 3],
       ]) {
         ctx.beginPath();
         ctx.moveTo(x1, y1);
@@ -1454,7 +1458,7 @@ export class Overlay {
       ctx.setLineDash([]);
       ctx.beginPath();
       ctx.arc(x1, y1, 7, 0, Math.PI * 2);
-      ctx.fillStyle = "#f472b6";
+      ctx.fillStyle = color;
       ctx.fill();
       ctx.lineWidth = 2;
       ctx.strokeStyle = "#ffffff";
@@ -1462,7 +1466,7 @@ export class Overlay {
 
       ctx.beginPath();
       ctx.arc(x2, y2, 4, 0, Math.PI * 2);
-      ctx.fillStyle = "#f472b6";
+      ctx.fillStyle = color;
       ctx.fill();
       ctx.lineWidth = 1.5;
       ctx.strokeStyle = "#ffffff";

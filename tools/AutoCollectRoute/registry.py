@@ -65,11 +65,11 @@ STOCK_PANEL_COUNT_ROI = [1120, 160, 105, 40]
 STOCK_PANEL_TIMEOUT_MS = 5000
 STOCK_PANEL_RATE_LIMIT_MS = 250
 STOCK_PANEL_EXIT = ["AutoCollectStockPanelClose", "AutoCollectStockPanelLeave"]
-# 关闭详情面板后等右侧面板区域静止：确认回到地图后再等（PanelGone），无法确认时动作后等（PanelClose）
+# 等右侧面板区域静止：确认回到地图（PanelGone）或列表换成面板（PanelListReplaced）后再等，无法确认时动作后等（PanelClose）
 STOCK_PANEL_FREEZE = {"time": 300, "target": [940, 45, 320, 555]}
 # 当前区域存量不足时，继续检查下一片区域或停用路线。
 STOCK_ANCHOR_AFTER = "AutoCollectStockAfter"
-# 打开地图或停用路线失败时，照常执行路线并返回调度。
+# 无法确认面板关闭、打开地图或停用路线失败时，照常执行路线并返回调度。
 STOCK_ABORTED = "AutoCollectStockCheckAborted"
 # 找不到区域图标时，照常执行路线并返回调度。
 STOCK_KEPT = "AutoCollectStockKept"
@@ -728,8 +728,29 @@ def stock_panel_shared_nodes() -> dict[str, Any]:
             "rate_limit": 0,
         },
         "AutoCollectStockPanelLeave": {
-            "desc": "详情面板未能确认关闭，交给随后的传送流程处理",
+            "desc": "详情面板未能确认关闭，交给随后的传送流程处理；选择列表还开着时先换成详情面板",
             "recognition": "DirectHit",
+            "pre_delay": 0,
+            "action": "DoNothing",
+            "post_delay": 0,
+            "rate_limit": 0,
+            "next": ["AutoCollectStockPanelListLeft", STOCK_ABORTED],
+        },
+        "AutoCollectStockPanelListLeft": {
+            "desc": "选择列表留在屏幕上：点选中行换成详情面板，面板有 X，由随后的传送流程关闭",
+            "recognition": "And",
+            "all_of": ["InMapOverlapList"],
+            "pre_delay": 0,
+            "action": "Click",
+            "post_delay": 0,
+            "rate_limit": 0,
+            "next": ["AutoCollectStockPanelListReplaced"],
+        },
+        "AutoCollectStockPanelListReplaced": {
+            "desc": "选择列表已换成详情面板：出现 X 且面板区域静止后结束，避免随后的传送流程把过渡画面当成地图",
+            "recognition": "And",
+            "all_of": ["CloseButtonType1"],
+            "pre_wait_freezes": STOCK_PANEL_FREEZE,
             "pre_delay": 0,
             "action": "DoNothing",
             "post_delay": 0,

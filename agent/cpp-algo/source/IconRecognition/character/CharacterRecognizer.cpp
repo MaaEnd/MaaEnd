@@ -211,6 +211,7 @@ Result CharacterRecognizer::recognizeOriginal(const cv::Mat& source, const Reque
         return result;
     }
     const int search_radius = iconrecognition::detail::GridSearchRadius(detail::GridScale(request.platform));
+    iconrecognition::detail::MatchContext context(image);
     auto& matches = result.matches;
     // 同一残行（横向切换栏为残列）只复制一次掩膜，避免修改目录内共享的模板。
     detail::Templates clipped;
@@ -246,16 +247,25 @@ Result CharacterRecognizer::recognizeOriginal(const cv::Mat& source, const Reque
             }
         }
         const auto slot = box + viewport.tl();
-        const auto ranking = iconrecognition::detail::RankSlot(
-            image,
-            slot,
-            clipped.empty() ? templates : clipped,
-            std::nullopt,
-            request.threshold,
-            request.subpixel_threshold,
-            search_radius,
-            layout.prefilter,
-            perf);
+        const auto rank = [&](const cv::Mat& source) {
+            return iconrecognition::detail::RankSlot(
+                source,
+                slot,
+                clipped.empty() ? templates : clipped,
+                std::nullopt,
+                request.threshold,
+                request.subpixel_threshold,
+                search_radius,
+                layout.match_policy.prefilter,
+                perf);
+        };
+        auto ranking = rank(image);
+        const double original_score = ranking.best.diagnostics.score;
+        if (original_score >= request.subpixel_threshold && original_score < request.threshold) {
+            if (const auto* blurred = context.fallbackImage(layout.match_policy)) {
+                ranking = rank(*blurred);
+            }
+        }
         const auto& best = ranking.best;
         if (best.diagnostics.score < request.threshold) {
             continue;

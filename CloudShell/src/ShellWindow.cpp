@@ -174,8 +174,11 @@ LRESULT ShellWindow::handleMessage(UINT msg, WPARAM wparam, LPARAM lparam)
         }
         break;
 
+    case WM_GETDPISCALEDSIZE:
+        // 跨屏拖动时提前告诉 Windows 目标外框尺寸，避免它按 DPI 比例缩放整个窗口。
+        return getFixedWindowSize(static_cast<UINT>(wparam), *reinterpret_cast<SIZE*>(lparam));
+
     case WM_DPICHANGED: {
-        // 建议矩形会按新 DPI 缩放客户区，只取它的左上角
         const auto* suggested = reinterpret_cast<const RECT*>(lparam);
         const POINT origin { suggested->left, suggested->top };
         applyFixedClientSize(HIWORD(wparam), &origin);
@@ -211,7 +214,7 @@ LRESULT ShellWindow::handleMessage(UINT msg, WPARAM wparam, LPARAM lparam)
     return DefWindowProcW(hwnd_, msg, wparam, lparam);
 }
 
-void ShellWindow::applyFixedClientSize(UINT dpi, const POINT* origin)
+bool ShellWindow::getFixedWindowSize(UINT dpi, SIZE& size) const
 {
     const auto ex_style = static_cast<DWORD>(GetWindowLongPtrW(hwnd_, GWL_EXSTYLE));
 
@@ -219,12 +222,22 @@ void ShellWindow::applyFixedClientSize(UINT dpi, const POINT* origin)
     RECT rect { 0, 0, options_.width, options_.height };
     if (!AdjustWindowRectExForDpi(&rect, kWindowStyle, FALSE, ex_style, dpi)) {
         log::Error("AdjustWindowRectExForDpi failed: {}", GetLastError());
+        return false;
+    }
+    size = { rect.right - rect.left, rect.bottom - rect.top };
+    return true;
+}
+
+void ShellWindow::applyFixedClientSize(UINT dpi, const POINT* origin)
+{
+    SIZE size {};
+    if (!getFixedWindowSize(dpi, size)) {
         return;
     }
 
     const POINT position = origin ? *origin : POINT {};
     const UINT flags = SWP_NOZORDER | SWP_NOACTIVATE | (origin ? 0 : SWP_NOMOVE);
-    SetWindowPos(hwnd_, nullptr, position.x, position.y, rect.right - rect.left, rect.bottom - rect.top, flags);
+    SetWindowPos(hwnd_, nullptr, position.x, position.y, size.cx, size.cy, flags);
 }
 
 void ShellWindow::initWebView()

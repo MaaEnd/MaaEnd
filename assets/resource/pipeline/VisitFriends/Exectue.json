@@ -158,19 +158,9 @@
     },
     "VisitFriendsEnterMenuTerminalSuccess": {
         "desc": "进入好友菜单成功的标志",
-        "recognition": "OCR",
-        "roi": [
-            0,
-            0,
-            200,
-            70
-        ],
-        "expected": [
-            "访客终端",
-            "訪客終端",
-            "(?i)Guest\\s*Terminal",
-            "訪問端末",
-            "방문자 단말기"
+        "recognition": "And",
+        "all_of": [
+            "InGuestTerminal"
         ],
         "pre_wait_freezes": 400,
         "pre_delay": 0,
@@ -687,28 +677,17 @@
         "desc": "从好友菜单返回世界界面",
         "recognition": "And",
         "all_of": [
-            {
-                "recognition": "OCR",
-                "roi": [
-                    0,
-                    0,
-                    200,
-                    70
-                ],
-                "expected": [
-                    "访客终端",
-                    "訪客終端",
-                    "Guest Terminal",
-                    "GUEST TERMINAL",
-                    "訪問端末",
-                    "방문자 단말기"
-                ]
-            },
+            "InGuestTerminal",
             "CloseButtonType1"
         ],
         "box_index": 1,
         "pre_wait_freezes": 400,
-        "action": "Click",
+        "action": "Custom",
+        "custom_action": "RepeatUntilNotFoundAction",
+        "custom_action_param": {
+            "action": "Click",
+            "wait_node": "InGuestTerminal"
+        },
         "next": [
             "VisitFriendsShipEnterStockRedistribution",
             "VisitFriendsQuickVisitUnavailable",

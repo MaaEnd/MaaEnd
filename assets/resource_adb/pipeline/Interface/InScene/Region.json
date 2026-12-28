@@ -7,5 +7,24 @@
             200,
             70
         ]
+    },
+    // 触屏端列表按约 1.25 倍放大，行距约 53 px；2～4 行时选中行 y=460/433/416
+    "InMapOverlapListSelectedRow": {
+        "roi": [
+            966,
+            412,
+            176,
+            90
+        ],
+        "count": 3000
+    },
+    "InMapOverlapListNextRow": {
+        "roi_offset": [
+            0,
+            53,
+            0,
+            0
+        ],
+        "count": 3000
     }
 }

@@ -20,6 +20,7 @@
 #include "../Common/paths.h"
 #include "../MapNavigator/navi_param.h"
 #include "../MapNavigator/planning/navmesh_queries.h"
+#include "../MapNavigator/sensing/task_stop.h"
 #include "../utils.h"
 
 #include "MapLocateAction.h"
@@ -328,10 +329,6 @@ bool try_locate_on_minimap(MaaContext* context, const MaaImageBuffer* image, con
     }
 
     auto locator = getOrInitLocator();
-    if (!locator) {
-        LogError << "MapLocateAction: Locator init failed";
-        return false;
-    }
 
     cv::Mat minimap;
     const cv::Mat image_mat = to_mat(actual_image);
@@ -372,11 +369,7 @@ std::shared_ptr<MapLocator> getOrInitLocator()
         cfg.yolo_threads = (hardwareThreads >= 8) ? 4 : ((hardwareThreads >= 4) ? 2 : 1);
 
         auto loc = std::make_shared<MapLocator>();
-        bool ok = InitializeLocator(loc.get(), cfg);
-        if (!ok) {
-            LogError << "Initialize failed!";
-        }
-
+        InitializeLocator(loc.get(), cfg);
         return loc;
     }();
 
@@ -441,12 +434,7 @@ MaaBool MAA_CALL MapLocateAssertLocationRun(
         return MAA_FALSE;
     }
 
-    auto locator = getOrInitLocator();
-    if (!locator) {
-        LogError << "MapLocateAssertLocation: Locator init failed";
-        return MAA_FALSE;
-    }
-    ResetTrackingState(locator.get());
+    ResetTrackingState(getOrInitLocator().get());
 
     const mapnavigator::NaviParam navi_param;
     LocateOptions options;
@@ -472,6 +460,9 @@ MaaBool MAA_CALL MapLocateAssertLocationRun(
         LogInfo << "MapLocateAssertLocation waiting" << VAR(frame) << VAR(param.zone_id) << VAR(located) << VAR(result.debug_message);
         if (frame + 1 < kAssertLocateMaxFrames) {
             std::this_thread::sleep_for(kAssertLocatePollDelay);
+        }
+        if (mapnavigator::TaskStopping(context)) {
+            break;
         }
     }
 

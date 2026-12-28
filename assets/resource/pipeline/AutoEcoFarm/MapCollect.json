@@ -14,24 +14,18 @@
     },
     "__AutoEcoFarmFindWulingCityFarm": {
         "desc": "在地图上定位并点击武陵城自动农植机",
-        "recognition": {
-            "type": "Custom",
-            "param": {
-                "custom_recognition": "MapFind",
-                "custom_recognition_param": {
-                    "zone": "Wuling",
-                    "icon": "FarmTerminal",
-                    "at": [
-                        795.101,
-                        1251.929
-                    ]
-                }
-            }
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "Wuling",
+            "icon": "FarmTerminal",
+            "at": [
+                795.101,
+                1251.929
+            ]
         },
         "pre_delay": 0,
-        "action": {
-            "type": "Click"
-        },
+        "action": "Click",
         "post_wait_freezes": {
             "time": 200,
             "target": [
@@ -58,9 +52,7 @@
         ],
         "box_index": 1,
         "pre_delay": 0,
-        "action": {
-            "type": "Click"
-        },
+        "action": "Click",
         "post_wait_freezes": {
             "time": 200,
             "target": [
@@ -92,24 +84,18 @@
     },
     "__AutoEcoFarmFindSisPaintingFarm": {
         "desc": "在地图上定位并点击祀的画自动农植机",
-        "recognition": {
-            "type": "Custom",
-            "param": {
-                "custom_recognition": "MapFind",
-                "custom_recognition_param": {
-                    "zone": "Wuling",
-                    "icon": "FarmTerminal",
-                    "at": [
-                        2255.866,
-                        400.073
-                    ]
-                }
-            }
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "Wuling",
+            "icon": "FarmTerminal",
+            "at": [
+                2255.866,
+                400.073
+            ]
         },
         "pre_delay": 0,
-        "action": {
-            "type": "Click"
-        },
+        "action": "Click",
         "post_wait_freezes": {
             "time": 200,
             "target": [
@@ -136,9 +122,7 @@
         ],
         "box_index": 1,
         "pre_delay": 0,
-        "action": {
-            "type": "Click"
-        },
+        "action": "Click",
         "post_wait_freezes": {
             "time": 200,
             "target": [
@@ -158,9 +142,6 @@
     "__AutoEcoFarmRanchExecute": {
         "desc": "开始处理祀的画 - 牧场",
         "pre_delay": 0,
-        "action": {
-            "type": "DoNothing"
-        },
         "anchor": {
             "__AutoEcoFarmFindFacilityAnchor": "__AutoEcoFarmFindRanch",
             "__AutoEcoFarmStoreFacilityAnchor": "__AutoEcoFarmStoreRanch"
@@ -173,24 +154,18 @@
     },
     "__AutoEcoFarmFindRanch": {
         "desc": "在地图上定位并点击祀的画牧场",
-        "recognition": {
-            "type": "Custom",
-            "param": {
-                "custom_recognition": "MapFind",
-                "custom_recognition_param": {
-                    "zone": "Wuling",
-                    "icon": "Ranch",
-                    "at": [
-                        2246.75,
-                        425.5
-                    ]
-                }
-            }
+        "recognition": "Custom",
+        "custom_recognition": "MapFind",
+        "custom_recognition_param": {
+            "zone": "Wuling",
+            "icon": "Ranch",
+            "at": [
+                2246.75,
+                425.5
+            ]
         },
         "pre_delay": 0,
-        "action": {
-            "type": "Click"
-        },
+        "action": "Click",
         "post_wait_freezes": {
             "time": 200,
             "target": [
@@ -209,25 +184,19 @@
     },
     "__AutoEcoFarmChooseRanch": {
         "desc": "地图标记重叠时，在候选列表中选择牧场",
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "roi": [
-                    -500,
-                    350,
-                    400,
-                    300
-                ],
-                "template": [
-                    "AutoEcoFarm/RanchPanel.png"
-                ],
-                "threshold": 0.85
-            }
-        },
+        "recognition": "TemplateMatch",
+        "roi": [
+            -500,
+            350,
+            400,
+            300
+        ],
+        "template": [
+            "AutoEcoFarm/RanchPanel.png"
+        ],
+        "threshold": 0.85,
         "pre_delay": 0,
-        "action": {
-            "type": "Click"
-        },
+        "action": "Click",
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -243,9 +212,7 @@
         ],
         "box_index": 1,
         "pre_delay": 0,
-        "action": {
-            "type": "Click"
-        },
+        "action": "Click",
         "post_wait_freezes": {
             "time": 200,
             "target": [
@@ -291,16 +258,12 @@
             "SceneNoticeRewardsConfirm"
         ],
         "pre_delay": 0,
-        "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "SubTask",
-                "custom_action_param": {
-                    "sub": [
-                        "SceneNoticeRewardsConfirm"
-                    ]
-                }
-            }
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneNoticeRewardsConfirm"
+            ]
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -336,16 +299,12 @@
     "__AutoEcoFarmEnterSisPaintingMap": {
         "desc": "通过公共 Scene 子任务进入祀的画地图",
         "pre_delay": 0,
-        "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "SubTask",
-                "custom_action_param": {
-                    "sub": [
-                        "SceneEnterMapWulingSisPainting"
-                    ]
-                }
-            }
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterMapWulingSisPainting"
+            ]
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -356,25 +315,19 @@
     },
     "__AutoEcoFarmChooseFarmTerminal": {
         "desc": "地图标记重叠时，在候选列表中选择自动农植机",
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "roi": [
-                    -500,
-                    350,
-                    400,
-                    300
-                ],
-                "template": [
-                    "AutoEcoFarm/FarmTerminalPanel.png"
-                ],
-                "threshold": 0.85
-            }
-        },
+        "recognition": "TemplateMatch",
+        "roi": [
+            -500,
+            350,
+            400,
+            300
+        ],
+        "template": [
+            "AutoEcoFarm/FarmTerminalPanel.png"
+        ],
+        "threshold": 0.85,
         "pre_delay": 0,
-        "action": {
-            "type": "Click"
-        },
+        "action": "Click",
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -383,42 +336,34 @@
     },
     "__AutoEcoFarmFarmTerminalPanel": {
         "desc": "识别自动农植机面板图标",
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "roi": [
-                    945,
-                    45,
-                    65,
-                    45
-                ],
-                "template": [
-                    "AutoEcoFarm/FarmTerminalPanel.png"
-                ],
-                "threshold": 0.85
-            }
-        },
+        "recognition": "TemplateMatch",
+        "roi": [
+            945,
+            45,
+            65,
+            45
+        ],
+        "template": [
+            "AutoEcoFarm/FarmTerminalPanel.png"
+        ],
+        "threshold": 0.85,
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0
     },
     "__AutoEcoFarmRanchPanel": {
         "desc": "识别牧场面板图标",
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "roi": [
-                    945,
-                    45,
-                    65,
-                    45
-                ],
-                "template": [
-                    "AutoEcoFarm/RanchPanel.png"
-                ],
-                "threshold": 0.85
-            }
-        },
+        "recognition": "TemplateMatch",
+        "roi": [
+            945,
+            45,
+            65,
+            45
+        ],
+        "template": [
+            "AutoEcoFarm/RanchPanel.png"
+        ],
+        "threshold": 0.85,
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0
@@ -436,24 +381,20 @@
     },
     "__AutoEcoFarmStoreButton": {
         "desc": "按完整文字识别存仓按钮",
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    900,
-                    460,
-                    380,
-                    180
-                ],
-                "expected": [
-                    "存至武陵仓库",
-                    "存放至武陵倉庫",
-                    "(?i)Store\\s*in\\s*Wuling\\s*Depot",
-                    "武陵倉庫へ保存",
-                    "무릉 창고에 보관하기"
-                ]
-            }
-        },
+        "recognition": "OCR",
+        "roi": [
+            900,
+            460,
+            380,
+            180
+        ],
+        "expected": [
+            "存至武陵仓库",
+            "存放至武陵倉庫",
+            "(?i)Store\\s*in\\s*Wuling\\s*Depot",
+            "武陵倉庫へ保存",
+            "무릉 창고에 보관하기"
+        ],
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0
@@ -490,16 +431,12 @@
             "SceneNoticeRewardsConfirm"
         ],
         "pre_delay": 0,
-        "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "SubTask",
-                "custom_action_param": {
-                    "sub": [
-                        "SceneNoticeRewardsConfirm"
-                    ]
-                }
-            }
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneNoticeRewardsConfirm"
+            ]
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -510,15 +447,11 @@
     "__AutoEcoFarmStoreCooldown": {
         "desc": "存仓奖励关闭后等待 5 秒",
         "pre_delay": 0,
-        "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "CountDownAction",
-                "custom_action_param": {
-                    "duration": 5,
-                    "duration_type": 1
-                }
-            }
+        "action": "Custom",
+        "custom_action": "CountDownAction",
+        "custom_action_param": {
+            "duration": 5,
+            "duration_type": 1
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -540,9 +473,7 @@
         ],
         "box_index": 2,
         "pre_delay": 0,
-        "action": {
-            "type": "Click"
-        },
+        "action": "Click",
         "post_wait_freezes": {
             "time": 200,
             "target": [
@@ -577,16 +508,12 @@
             "SceneNoticeRewardsConfirm"
         ],
         "pre_delay": 0,
-        "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "SubTask",
-                "custom_action_param": {
-                    "sub": [
-                        "SceneNoticeRewardsConfirm"
-                    ]
-                }
-            }
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneNoticeRewardsConfirm"
+            ]
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -604,9 +531,7 @@
         ],
         "box_index": 1,
         "pre_delay": 0,
-        "action": {
-            "type": "Click"
-        },
+        "action": "Click",
         "post_wait_freezes": {
             "time": 200,
             "target": [

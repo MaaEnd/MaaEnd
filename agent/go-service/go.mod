@@ -5,7 +5,7 @@ go 1.25.6
 require (
 	github.com/MaaXYZ/maa-framework-go/v4 v4.1.0
 	github.com/bytedance/sonic v1.15.5
-	github.com/elazarl/goproxy v1.9.0
+	github.com/elazarl/goproxy v1.9.5
 	github.com/gofrs/flock v0.13.0
 	github.com/rs/zerolog v1.34.0
 	github.com/shirou/gopsutil/v4 v4.26.2

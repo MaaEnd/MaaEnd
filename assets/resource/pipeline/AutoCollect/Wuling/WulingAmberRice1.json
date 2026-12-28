@@ -24,24 +24,6 @@
             ]
         },
         "next": [
-            "AutoCollectWulingAmberRice1AssertLocation1"
-        ]
-    },
-    "AutoCollectWulingAmberRice1AssertLocation1": {
-        "desc": "传送到采集点",
-        "recognition": "Custom",
-        "custom_recognition": "MapLocateAssertLocation",
-        "custom_recognition_param": {
-            "zone_id": "Wuling_Base",
-            "target": [
-                1379,
-                1743,
-                20,
-                20
-            ]
-        },
-        "action": "DoNothing",
-        "next": [
             "AutoCollectWulingAmberRice1Goto"
         ]
     },

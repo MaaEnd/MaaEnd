@@ -248,6 +248,7 @@ export default [
         controller: [
             "ADB",
             "CloudADB",
+            "CloudWeb",
             "PlayCover",
             "Linux-Gamescope",
             "Linux-ScreenCast",

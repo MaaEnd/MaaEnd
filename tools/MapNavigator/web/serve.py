@@ -956,6 +956,7 @@ async def api_import_analyze(payload: dict[str, Any] = Body(default_factory=dict
                         "zone_options": zone_options,
                         "route_count": route.route_count,
                         "zip_enabled": route.zip_enabled,
+                        "route_params": route.route_params,
                     }
                 # 无片段/无可选区域 -> 沿用原点位直接归一化
 
@@ -970,6 +971,7 @@ async def api_import_analyze(payload: dict[str, Any] = Body(default_factory=dict
                 "points": final_points,
                 "route_count": route.route_count,
                 "zip_enabled": route.zip_enabled,
+                "route_params": route.route_params,
             }
         finally:
             with suppress(OSError):
@@ -1231,6 +1233,7 @@ async def _ws_session(websocket: WebSocket, mode: SessionMode) -> None:
         path = first.get("path")
         assert_target = first.get("assert_target")
         map_zones = first.get("map_zones")
+        route_params = first.get("route_params")
         start_msg = {
             "type": "start",
             "config": payload,
@@ -1242,6 +1245,7 @@ async def _ws_session(websocket: WebSocket, mode: SessionMode) -> None:
             "heading_source": first.get("heading_source", "character"),
             "assert_target": assert_target if isinstance(assert_target, dict) else None,
             "map_zones": map_zones if isinstance(map_zones, dict) else {},
+            "route_params": route_params if isinstance(route_params, dict) else {},
             "live_only": bool(first.get("live_only")),
         }
 

@@ -8,17 +8,13 @@
             200,
             555
         ],
-        "action": {
-            "type": "Click",
-            "param": {
-                "target_offset": [
-                    142,
-                    0,
-                    0,
-                    0
-                ]
-            }
-        }
+        "action": "Click",
+        "target_offset": [
+            142,
+            0,
+            0,
+            0
+        ]
     },
     "__AutoEcoFarmFilterFarmingSelected": {
         "roi_offset": [
@@ -29,20 +25,16 @@
         ]
     },
     "__AutoEcoFarmFilterScrollDown": {
-        "action": {
-            "type": "Swipe",
-            "param": {
-                "begin": [
-                    120,
-                    598
-                ],
-                "end": [
-                    120,
-                    72
-                ],
-                "duration": 400
-            }
-        }
+        "action": "Swipe",
+        "begin": [
+            120,
+            598
+        ],
+        "end": [
+            120,
+            72
+        ],
+        "duration": 400
     },
     "__AutoEcoFarmFilterNoProgress": {
         "roi": [

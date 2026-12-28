@@ -55,7 +55,7 @@ func Capture(ctx *maa.Context, ctrl *maa.Controller, useCache, stayOnCurrentScre
 		return captureErr(allowUnknown, "cannot determine controller type")
 	}
 	if !useRegistryUID(typ) {
-		return captureByOCR(ctx, ctrl, typ, stayOnCurrentScreen, allowUnknown, outputType)
+		return captureByOCR(ctx, ctrl, stayOnCurrentScreen, allowUnknown, outputType)
 	}
 
 	raw, err := gamesetting.GetCachedUID()
@@ -77,8 +77,8 @@ func controllerType(ctrl *maa.Controller) string {
 	return pienv.ResolveControllerKind(ctrl)
 }
 
-func captureByOCR(ctx *maa.Context, ctrl *maa.Controller, ctrlKind string, stayOnCurrentScreen, allowUnknown bool, outputType OutputType) (string, error) {
-	raw, err := readUIDByOCR(ctx, ctrl, ctrlKind, stayOnCurrentScreen, allowUnknown)
+func captureByOCR(ctx *maa.Context, ctrl *maa.Controller, stayOnCurrentScreen, allowUnknown bool, outputType OutputType) (string, error) {
+	raw, err := readUIDByOCR(ctx, ctrl, stayOnCurrentScreen, allowUnknown)
 	if err != nil || !IsValidRawUID(raw) {
 		return raw, err
 	}
@@ -93,7 +93,7 @@ func Observe(ctx *maa.Context, ctrl *maa.Controller, outputType OutputType) (str
 	if useRegistryUID(typ) {
 		raw, err = gamesetting.GetCachedUID()
 	} else {
-		raw, err = readUIDByOCR(ctx, ctrl, typ, true, false)
+		raw, err = readUIDByOCR(ctx, ctrl, true, false)
 	}
 	if err != nil {
 		return "", err
@@ -105,7 +105,7 @@ func Observe(ctx *maa.Context, ctrl *maa.Controller, outputType OutputType) (str
 	return formatUID(raw, outputType)
 }
 
-func readUIDByOCR(ctx *maa.Context, ctrl *maa.Controller, ctrlKind string, stayOnCurrentScreen, allowUnknown bool) (string, error) {
+func readUIDByOCR(ctx *maa.Context, ctrl *maa.Controller, stayOnCurrentScreen, allowUnknown bool) (string, error) {
 	if ctx == nil || ctrl == nil {
 		return captureErr(allowUnknown, "OCR capture requires context and controller")
 	}
@@ -122,15 +122,11 @@ func readUIDByOCR(ctx *maa.Context, ctrl *maa.Controller, ctrlKind string, stayO
 	if err != nil || img == nil {
 		return captureErr(allowUnknown, "screenshot failed: %w", err)
 	}
-	// 移动端 UID 在安全区内；PC 端更靠左，需开检测
-	roi, onlyRec := maa.Rect{60, 690, 155, 25}, true
-	if !pienv.IsAdbLikeControllerType(ctrlKind) {
-		roi, onlyRec = maa.Rect{0, 688, 215, 32}, false
-	}
+	// 不同设备的安全区偏移不同，从左侧边缘开始检测，避免截掉 UID 首位。
 	param := maa.OCRParam{
-		ROI:      maa.NewTargetRect(roi),
+		ROI:      maa.NewTargetRect(maa.Rect{0, 688, 215, 32}),
 		Expected: []string{".*"},
-		OnlyRec:  onlyRec,
+		OnlyRec:  false,
 		OrderBy:  maa.OCROrderByLength,
 	}
 	detail, err := ctx.RunRecognitionDirect(maa.RecognitionTypeOCR, &param, img)

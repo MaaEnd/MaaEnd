@@ -90,6 +90,7 @@ class NavTestService:
         self._armed_zip = False
         self._armed_heading_source = "character"
         self._armed_account = ""
+        self._armed_route_params: dict[str, Any] = {}
         self._tasker: Any = None
         self._resource: Any = None
         self._position_thread: threading.Thread | None = None
@@ -233,6 +234,7 @@ class NavTestService:
         assert_target: dict | None = None,
         zipline_account_id: str = "",
         map_zones: dict[str, str] | None = None,
+        route_params: dict[str, Any] | None = None,
     ) -> None:
         """装载待跑的东西: 有断言框就装框, 否则装线。F3 跑的就是这一份。
 
@@ -264,6 +266,7 @@ class NavTestService:
             self._armed_zip = bool(zip_enabled and kind == "route")
             self._armed_heading_source = heading_source if kind == "route" else "character"
             self._armed_account = str(zipline_account_id or "")
+            self._armed_route_params = route_params or {}
         self._on_armed(len(nodes), kind)
 
     def _export_assert(self, assert_target: dict) -> list[Any] | None:
@@ -296,6 +299,7 @@ class NavTestService:
                     heading_source=msg.get("heading_source", "character"),
                     zipline_account_id=str(msg.get("zipline_account_id") or ""),
                     map_zones=msg.get("map_zones") or {},
+                    route_params=msg.get("route_params") or {},
                 )
             if kind == "run":
                 self.trigger_run()
@@ -432,6 +436,7 @@ class NavTestService:
             zip_enabled = self._armed_zip
             heading_source = self._armed_heading_source
             account_id = self._armed_account
+            route_params = self._armed_route_params
         if not path:
             return
         if tasker.stopping or tasker.running:
@@ -453,7 +458,12 @@ class NavTestService:
             self._on_phase("preparing", "正在准备路线试跑…")
             self._on_status("● 试跑中 —— 按 F4 立即终止", "#ef4444")
             node_name = NODE_NAME
-            custom_action_param: dict[str, Any] = {"path": path, "heading_source": heading_source, "zip": zip_enabled}
+            custom_action_param: dict[str, Any] = {
+                **route_params,
+                "path": path,
+                "heading_source": heading_source,
+                "zip": zip_enabled,
+            }
             override = {
                 node_name: {
                     "recognition": "DirectHit",

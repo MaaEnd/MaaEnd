@@ -2,17 +2,13 @@
     "__AutoEcoFarmFilterStart": {
         "desc": "展开地图筛选，清空后仅勾选农牧相关",
         "pre_delay": 0,
-        "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "PipelineOverride",
-                "custom_action_param": {
-                    "patch": {
-                        "__AutoEcoFarmFilterNoProgress": {
-                            "attach": {
-                                "ready": false
-                            }
-                        }
+        "action": "Custom",
+        "custom_action": "PipelineOverride",
+        "custom_action_param": {
+            "patch": {
+                "__AutoEcoFarmFilterNoProgress": {
+                    "attach": {
+                        "ready": false
                     }
                 }
             }
@@ -26,58 +22,67 @@
     },
     "__AutoEcoFarmFilterOpen": {
         "desc": "打开收起的标记显示管理面板",
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    0,
-                    600,
-                    380,
-                    120
-                ],
-                "expected": [
-                    "标记显示管理",
-                    "標記顯示管理",
-                    "(?i)Marker\\s*Tags",
-                    "フィルタ",
-                    "표식 관리"
-                ]
-            }
-        },
+        "recognition": "OCR",
+        "roi": [
+            0,
+            600,
+            380,
+            120
+        ],
+        "expected": [
+            "标记显示管理",
+            "標記顯示管理",
+            "(?i)Marker\\s*Tags",
+            "フィルタ",
+            "표식 관리"
+        ],
         "pre_delay": 0,
-        "action": {
-            "type": "Click"
-        },
+        "action": "Click",
         "post_delay": 0,
         "rate_limit": 0,
+        "next": [
+            "__AutoEcoFarmFilterOpenSuccess"
+        ]
+    },
+    "__AutoEcoFarmFilterOpenSuccess": {
+        "desc": "打开收起的标记显示管理面板成功",
+        "recognition": "And",
+        "all_of": [
+            "__AutoEcoFarmFilterClearAll"
+        ],
+        "pre_wait_freezes": {
+            "time": 100,
+            "target": [
+                0,
+                0,
+                365,
+                690
+            ]
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
         "next": [
             "__AutoEcoFarmFilterClearAll"
         ]
     },
     "__AutoEcoFarmFilterClearAll": {
         "desc": "清空选中标记显示",
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    0,
-                    580,
-                    380,
-                    140
-                ],
-                "expected": [
-                    "清空选中",
-                    "清除選取",
-                    "(?i)Clear\\s*All",
-                    "一括解除",
-                    "선택 초기화"
-                ]
-            }
-        },
+        "recognition": "OCR",
+        "roi": [
+            0,
+            580,
+            380,
+            140
+        ],
+        "expected": [
+            "清空选中",
+            "清除選取",
+            "(?i)Clear\\s*All",
+            "一括解除",
+            "선택 초기화"
+        ],
         "pre_delay": 0,
-        "action": {
-            "type": "Click"
-        },
+        "action": "Click",
         "post_wait_freezes": {
             "time": 100,
             "target": [
@@ -110,18 +115,14 @@
     },
     "__AutoEcoFarmFilterNoProgress": {
         "desc": "尚未找到农牧图标且滑动后列表已无明显变化时报告失败，不继续原地盲滑",
-        "recognition": {
-            "type": "Custom",
-            "param": {
-                "custom_recognition": "ListCompleteRecognition",
-                "roi": [
-                    20,
-                    65,
-                    330,
-                    570
-                ]
-            }
-        },
+        "recognition": "Custom",
+        "custom_recognition": "ListCompleteRecognition",
+        "roi": [
+            20,
+            65,
+            330,
+            570
+        ],
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0,
@@ -139,20 +140,16 @@
             "__AutoEcoFarmFilterClearAll"
         ],
         "pre_delay": 0,
-        "action": {
-            "type": "Swipe",
-            "param": {
-                "begin": [
-                    190,
-                    580
-                ],
-                "end": [
-                    190,
-                    150
-                ],
-                "duration": 350
-            }
-        },
+        "action": "Swipe",
+        "begin": [
+            190,
+            580
+        ],
+        "end": [
+            190,
+            150
+        ],
+        "duration": 350,
         "post_wait_freezes": {
             "time": 200,
             "target": [
@@ -173,33 +170,25 @@
     // 此处仍依赖当前左列布局；若未来换列，需重新适配 roi 或增加完整类别文字识别。
     "__AutoEcoFarmFilterSelectFarming": {
         "desc": "按农牧类别图标勾选",
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "roi": [
-                    20,
-                    65,
-                    160,
-                    570
-                ],
-                "template": [
-                    "AutoEcoFarm/FarmingFilter.png"
-                ],
-                "threshold": 0.85
-            }
-        },
+        "recognition": "TemplateMatch",
+        "roi": [
+            20,
+            65,
+            160,
+            570
+        ],
+        "template": [
+            "AutoEcoFarm/FarmingFilter.png"
+        ],
+        "threshold": 0.85,
         "pre_delay": 0,
-        "action": {
-            "type": "Click",
-            "param": {
-                "target_offset": [
-                    114,
-                    0,
-                    0,
-                    0
-                ]
-            }
-        },
+        "action": "Click",
+        "target_offset": [
+            114,
+            0,
+            0,
+            0
+        ],
         "post_wait_freezes": {
             "time": 100,
             "target": [
@@ -217,22 +206,18 @@
     },
     "__AutoEcoFarmFilterFarmingSelected": {
         "desc": "确认农牧相关复选框已选中",
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "roi": "__AutoEcoFarmFilterSelectFarming",
-                "roi_offset": [
-                    104,
-                    -10,
-                    24,
-                    20
-                ],
-                "template": [
-                    "AutoEcoFarm/FarmingFilterSelected.png"
-                ],
-                "threshold": 0.85
-            }
-        },
+        "recognition": "TemplateMatch",
+        "roi": "__AutoEcoFarmFilterSelectFarming",
+        "roi_offset": [
+            104,
+            -10,
+            24,
+            20
+        ],
+        "template": [
+            "AutoEcoFarm/FarmingFilterSelected.png"
+        ],
+        "threshold": 0.85,
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0,
@@ -242,36 +227,28 @@
     },
     "__AutoEcoFarmFilterClose": {
         "desc": "识别筛选面板标题后点击外侧收起面板",
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    0,
-                    0,
-                    380,
-                    120
-                ],
-                "expected": [
-                    "标记显示管理",
-                    "標記顯示管理",
-                    "(?i)Marker\\s*Tags",
-                    "フィルタ",
-                    "표식 관리"
-                ]
-            }
-        },
+        "recognition": "OCR",
+        "roi": [
+            0,
+            0,
+            380,
+            120
+        ],
+        "expected": [
+            "标记显示管理",
+            "標記顯示管理",
+            "(?i)Marker\\s*Tags",
+            "フィルタ",
+            "표식 관리"
+        ],
         "pre_delay": 0,
-        "action": {
-            "type": "Click",
-            "param": {
-                "target_offset": [
-                    500,
-                    0,
-                    0,
-                    0
-                ]
-            }
-        },
+        "action": "Click",
+        "target_offset": [
+            500,
+            0,
+            0,
+            0
+        ],
         "post_wait_freezes": {
             "time": 200,
             "target": [
