@@ -203,12 +203,10 @@ By default all fields are **required** in `from_json()`. Prefix with `MEO_OPT` t
 ```cpp
 struct LocateOptions {
     double loc_threshold = 0.55;
-    double yolo_threshold = 0.70;
     bool force_global_search = false;
 
     MEO_JSONIZATION(
         MEO_OPT loc_threshold,
-        MEO_OPT yolo_threshold,
         MEO_OPT force_global_search)
 };
 ```

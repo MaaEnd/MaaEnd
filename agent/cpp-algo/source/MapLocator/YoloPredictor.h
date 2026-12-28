@@ -45,10 +45,9 @@ struct YoloModel
     cv::Mat rgb_scratch;
     cv::Mat float_scratch;
     std::vector<float> input_tensor_scratch;
-    double conf_threshold = 0.60;
 };
 
-std::unique_ptr<YoloModel> LoadYoloModel(const std::string& yoloModelPath, double confThreshold, int threads);
+std::unique_ptr<YoloModel> LoadYoloModel(const std::string& yoloModelPath, int threads);
 
 YoloCoarseResult PredictCoarseByYolo(YoloModel* model, const cv::Mat& minimap);
 

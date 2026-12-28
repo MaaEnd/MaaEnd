@@ -1280,15 +1280,6 @@ struct FrameContext
     std::shared_ptr<FrameSearch> search;
 };
 
-void apply_frame_thresholds(MapLocator* locator, const LocateOptions& options)
-{
-    locator->match_config.pass_threshold = options.loc_threshold;
-    locator->match_config.yolo_conf_threshold = options.yolo_threshold;
-    if (locator->resources.yolo) {
-        locator->resources.yolo->conf_threshold = options.yolo_threshold;
-    }
-}
-
 // 箭头不可见时，小地图中心可能被任务标记等盖住；在匹配及更新追踪状态前拒帧。
 // 超时放行以免长期遮挡处卡死；镜头朝向导航由调用方显式跳过此拦截。
 std::optional<LocateResult>
@@ -1658,7 +1649,7 @@ LocateResult
         return LocateResult { .status = LocateStatus::NotInitialized, .debug_message = "MapLocator not initialized." };
     }
 
-    apply_frame_thresholds(locator, options);
+    locator->match_config.pass_threshold = options.loc_threshold;
     if (std::optional<LocateResult> blocked = gate_occluded_frame(&locator->occlusion, options, angle_future, now)) {
         return *blocked;
     }
@@ -1713,8 +1704,7 @@ bool InitializeLocator(MapLocator* locator, const MapLocatorConfig& cfg)
     load_available_zones(&resources, resources.config.map_resource_dir);
 
     if (!resources.config.yolo_model_path.empty()) {
-        resources.yolo =
-            LoadYoloModel(resources.config.yolo_model_path, locator->match_config.yolo_conf_threshold, resources.config.yolo_threads);
+        resources.yolo = LoadYoloModel(resources.config.yolo_model_path, resources.config.yolo_threads);
     }
 
     // 摄像机朝向：预处理在 C++ 里执行，参考配对分类器的推理是本阶段的主要开销，故用 2 个

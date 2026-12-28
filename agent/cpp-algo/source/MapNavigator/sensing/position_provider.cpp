@@ -58,8 +58,8 @@ void log_locate_result(const maplocator::LocateResult& locate_result)
         const double cam_rot = locate_result.cam_rot ? locate_result.cam_rot->rot : -1.0;
         const double cam_rot_conf = locate_result.cam_rot ? locate_result.cam_rot->confidence : -1.0;
         LogInfo << "MapLocator" << VAR(status) << VAR(locate_result.debug_message) << VAR(position.zone_id) << VAR(position.x)
-                << VAR(position.y) << VAR(position.score) << VAR(position.slice_index) << VAR(position.angle) << VAR(cam_rot)
-                << VAR(cam_rot_conf) << VAR(position.latency_ms);
+                << VAR(position.y) << VAR(position.score) << VAR(position.angle) << VAR(cam_rot) << VAR(cam_rot_conf)
+                << VAR(position.latency_ms);
     }
     else {
         LogInfo << "MapLocator" << VAR(status) << VAR(locate_result.debug_message) << "position=null";
