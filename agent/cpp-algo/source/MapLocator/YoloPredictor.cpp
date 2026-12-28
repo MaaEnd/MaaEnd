@@ -20,63 +20,60 @@ std::unique_ptr<YoloModel> LoadYoloModel(const std::string& yoloModelPath, int t
 {
     auto model = std::make_unique<YoloModel>();
 
-    if (!yoloModelPath.empty()) {
-        model->env = std::make_unique<Ort::Env>(ORT_LOGGING_LEVEL_WARNING, "MapLocatorYolo");
-        Ort::SessionOptions sessionOptions;
-        sessionOptions.SetIntraOpNumThreads(std::max(1, threads));
-        sessionOptions.SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_BASIC);
+    model->env = std::make_unique<Ort::Env>(ORT_LOGGING_LEVEL_WARNING, "MapLocatorYolo");
+    Ort::SessionOptions sessionOptions;
+    sessionOptions.SetIntraOpNumThreads(std::max(1, threads));
+    sessionOptions.SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_BASIC);
 
-        auto osModelPath = MAA_NS::to_osstring(yoloModelPath);
-        model->session = std::make_unique<Ort::Session>(*model->env, osModelPath.c_str(), sessionOptions);
-        model->loaded = true;
+    auto osModelPath = MAA_NS::to_osstring(yoloModelPath);
+    model->session = std::make_unique<Ort::Session>(*model->env, osModelPath.c_str(), sessionOptions);
 
-        fs::path modelPath = MAA_NS::path(yoloModelPath);
-        fs::path jsonPath = modelPath;
-        jsonPath.replace_extension(".json");
+    fs::path modelPath = MAA_NS::path(yoloModelPath);
+    fs::path jsonPath = modelPath;
+    jsonPath.replace_extension(".json");
 
-        auto j_opt = common::OpenJsoncFile(jsonPath);
-        if (j_opt) {
-            Json j = *j_opt;
+    auto j_opt = common::OpenJsoncFile(jsonPath);
+    if (j_opt) {
+        Json j = *j_opt;
 
-            if (j.contains("input_name")) {
-                model->input_names.push_back(j["input_name"].as<std::string>());
-            }
-            if (j.contains("output_name")) {
-                model->output_names.push_back(j["output_name"].as<std::string>());
-            }
-
-            if (j.contains("classes")) {
-                model->class_names = j["classes"].as<std::vector<std::string>>();
-            }
-            if (j.contains("region_mapping")) {
-                for (auto& [key, val] : j["region_mapping"].as_object()) {
-                    model->region_mapping[key] = val.as<std::string>();
-                }
-            }
-            LogInfo << "Loaded config from: " << jsonPath;
+        if (j.contains("input_name")) {
+            model->input_names.push_back(j["input_name"].as<std::string>());
         }
-        else {
-            LogWarn << "Config file not found or invalid json: " << jsonPath;
+        if (j.contains("output_name")) {
+            model->output_names.push_back(j["output_name"].as<std::string>());
         }
 
-        fs::path tileMappingPath = modelPath;
-        tileMappingPath.replace_filename(MAA_NS::path("tile_mapping.json"));
-        auto tileMappingOpt = common::OpenJsoncFile(tileMappingPath);
-        if (tileMappingOpt) {
-            const Json& tileMapping = *tileMappingOpt;
-            for (auto& [key, val] : tileMapping.as_object()) {
-                model->tile_regions.emplace(key, val.as<YoloTileRegion>());
+        if (j.contains("classes")) {
+            model->class_names = j["classes"].as<std::vector<std::string>>();
+        }
+        if (j.contains("region_mapping")) {
+            for (auto& [key, val] : j["region_mapping"].as_object()) {
+                model->region_mapping[key] = val.as<std::string>();
             }
-            const std::string tileMappingPathUtf8 = MAA_NS::path_to_utf8_string(tileMappingPath);
-            LogInfo << "Loaded tile mapping" << VAR(tileMappingPathUtf8) << VAR(model->tile_regions.size());
         }
-        else {
-            const std::string tileMappingPathUtf8 = MAA_NS::path_to_utf8_string(tileMappingPath);
-            LogWarn << "Tile mapping file not found or invalid json" << VAR(tileMappingPathUtf8);
-        }
-
-        LogInfo << "YOLO Model loaded successfully.";
+        LogInfo << "Loaded config from: " << jsonPath;
     }
+    else {
+        LogWarn << "Config file not found or invalid json: " << jsonPath;
+    }
+
+    fs::path tileMappingPath = modelPath;
+    tileMappingPath.replace_filename(MAA_NS::path("tile_mapping.json"));
+    auto tileMappingOpt = common::OpenJsoncFile(tileMappingPath);
+    if (tileMappingOpt) {
+        const Json& tileMapping = *tileMappingOpt;
+        for (auto& [key, val] : tileMapping.as_object()) {
+            model->tile_regions.emplace(key, val.as<YoloTileRegion>());
+        }
+        const std::string tileMappingPathUtf8 = MAA_NS::path_to_utf8_string(tileMappingPath);
+        LogInfo << "Loaded tile mapping" << VAR(tileMappingPathUtf8) << VAR(model->tile_regions.size());
+    }
+    else {
+        const std::string tileMappingPathUtf8 = MAA_NS::path_to_utf8_string(tileMappingPath);
+        LogWarn << "Tile mapping file not found or invalid json" << VAR(tileMappingPathUtf8);
+    }
+
+    LogInfo << "YOLO Model loaded successfully.";
 
     return model;
 }
@@ -106,10 +103,6 @@ YoloCoarseResult PredictCoarseByYolo(YoloModel* model, const cv::Mat& minimap)
     std::lock_guard<std::mutex> lock(model->mutex);
     YoloCoarseResult result;
 
-    if (!model->loaded || !model->session) {
-        LogError << "YOLO Error: Model is NOT loaded.";
-        return result;
-    }
     if (minimap.empty()) {
         LogError << "YOLO Error: Input minimap is empty.";
         return result;

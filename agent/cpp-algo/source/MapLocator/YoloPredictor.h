@@ -33,7 +33,6 @@ struct YoloModel
     std::vector<std::string> input_names;
     std::vector<std::string> output_names;
 
-    bool loaded = false;
     std::vector<std::string> class_names;
     std::unordered_map<std::string, std::string> region_mapping;
     std::unordered_map<std::string, YoloTileRegion> tile_regions;

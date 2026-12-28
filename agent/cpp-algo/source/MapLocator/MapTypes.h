@@ -190,7 +190,6 @@ constexpr double kSeamFallbackMinPeakScore = 0.0;
 // 小地图被遮挡时最长拒绝多久，超时放行以免长期被遮挡的点位彻底卡死；上界是导航起步等待定位的 10s 预算。
 constexpr int kOcclusionRejectTimeoutMs = 5000;
 
-constexpr double kStableDeadband = 0.15;
 constexpr double kStableReleaseDist = 0.40;
 // tracking 接受结果的分数下限；低于此值无论 psr/delta 如何均判为 ambiguous，走 hold 路径
 constexpr double kTrackingHardScoreFloor = 0.47;
