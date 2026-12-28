@@ -134,6 +134,12 @@ EssenceGrid processes only tracker `new_cells`:
 4. enqueue accepted cells;
 5. Pipeline clicks the target center. The scanner compares the large detail icon before and after the click. Go compares two complete reads by ordered affixes, levels and the panel tier when available. Only equal reads trigger one more click at the same coordinate. Equal items count separately. Marking uses the final read.
 
+### Shared cell recognition
+
+`EssenceGridScan/InventoryCell.cpp` reads the quality stripe, lock and discard marks, and corner badges. Warehouse reports use the original badge regions to decide when to stop. Duplicate cleanup uses a separate queue, a smaller equipment template and a wider search around selection borders. Each task tracks its own scroll position and pending coordinates.
+
+Configure CMake with `-DMAAEND_BUILD_RECOGRID_TESTS=ON`, build `recogrid-regression-tests` and run `ctest -C RelWithDebInfo -R recogrid-regression --output-on-failure` in the build directory. The tests require the Win32 Official CN essence screenshots in `tests/MaaEndTestset`.
+
 ## Go and Pipeline
 
 C++ returns the cell, tracking status, and coverage result; the existing `EssenceFilterReadLockStateAction` selects the next Pipeline node. `EssenceGridPendingRecognition` only supplies the click center and samples the core before clicking, while `EssenceGridDetailRecognition` only reads the resulting tier and core change. Neither switches responsibilities by node name. Pipeline's `EssenceGridClickPending.max_hit` preserves the two-click limit per cell. Go clears it when dispatching a new cell and counts completed detail reads for the identical-detail reclick rule.

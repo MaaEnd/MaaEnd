@@ -134,6 +134,12 @@ EssenceGrid 只处理 Tracker 的 `new_cells`：
 4. 把通过的格子加入队列。
 5. Pipeline 点击目标格中心。扫描器比较点击前后右侧大图的核心图案和颜色。Go 比较两份完整读数的词条顺序和等级，色条清晰时也比较详情品质。只有两份读数相同且核心未变才在原坐标补点一次。最终读数用于标记和计数，不同格位上的相同基质分别计数。
 
+### 共享格子识别
+
+`EssenceGridScan/InventoryCell.cpp` 统一读取品质色条、锁定和弃置标记及角标。仓库报告按原来的角标范围判断是否可以提前结束。去重盘点使用独立队列和更小的装备模板，选中边框附近的标记会扩大取样范围。两者各自保存翻页进度，互不复用待点击坐标。
+
+配置 CMake 时开启 `-DMAAEND_BUILD_RECOGRID_TESTS=ON`，构建 `recogrid-regression-tests` 后在构建目录运行 `ctest -C RelWithDebInfo -R recogrid-regression --output-on-failure`。测试需要 `tests/MaaEndTestset` 中的 Win32 官服基质截图。
+
 ## Go 与 Pipeline
 
 C++ 返回格位、追踪状态和覆盖结果，由现有 `EssenceFilterReadLockStateAction` 选择下一个 Pipeline 节点。`EssenceGridPendingRecognition` 只提供点击中心并采样点击前的核心，`EssenceGridDetailRecognition` 只读取点击后的品质和核心变化，不再按节点名称切换职责。Pipeline 的 `EssenceGridClickPending.max_hit` 保留每格最多两次点击的限制，Go 在派发新格子时清零，并记录已完成的详情读取次数，供相同详情补点规则使用。
