@@ -1,0 +1,15 @@
+{
+    "__CloseButtonType4": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    1054,
+                    0,
+                    226,
+                    180
+                ]
+            }
+        }
+    }
+}
