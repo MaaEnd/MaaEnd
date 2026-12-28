@@ -177,17 +177,27 @@ func (e *Engine) InventorySkills(ocr OCRInput) ([3]InventorySkill, error) {
 	return skills, nil
 }
 
-// InventoryMatch projects resolved affixes onto every supported weapon combination.
-func (e *Engine) InventoryMatch(skills [3]InventorySkill) *InventoryMatch {
-	var result InventoryMatch
+// 面板中的词条池顺序可能不同，调整顺序时要保持词条 ID 与等级一一对应。
+func orderByPool(skills [3]InventorySkill) *ResolvedEssence {
+	var result ResolvedEssence
 	var used [3]bool
 	for _, skill := range skills {
-		if skill.Pool < 1 || skill.Pool > 3 || used[skill.Pool-1] {
+		slot := skill.Pool - 1
+		if slot < 0 || slot >= len(used) || used[slot] {
 			return nil
 		}
-		used[skill.Pool-1] = true
-		result.SkillIDs[skill.Pool-1] = skill.ID
-		result.Levels[skill.Pool-1] = skill.Level
+		used[slot] = true
+		result.SkillIDs[slot] = skill.ID
+		result.Levels[slot] = skill.Level
+	}
+	return &result
+}
+
+// InventoryMatch 将解析出的词条与所有支持的武器组合匹配。
+func (e *Engine) InventoryMatch(skills [3]InventorySkill) *InventoryMatch {
+	result := orderByPool(skills)
+	if result == nil {
+		return nil
 	}
 	targets := e.BuildTargets(EssenceFilterOptions{
 		Rarity4Weapon: true, Rarity5Weapon: true, Rarity6Weapon: true,
@@ -196,8 +206,7 @@ func (e *Engine) InventoryMatch(skills [3]InventorySkill) *InventoryMatch {
 	if !ok {
 		return nil
 	}
-	result.Weapons = match.Weapons
-	return &result
+	return &InventoryMatch{SkillIDs: result.SkillIDs, Levels: result.Levels, Weapons: match.Weapons}
 }
 
 // BuildTargets builds exact-matching target combinations based on rarity toggles.

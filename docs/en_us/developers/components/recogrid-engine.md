@@ -134,6 +134,12 @@ EssenceGrid processes only tracker `new_cells`:
 4. enqueue accepted cells;
 5. Pipeline clicks the target center. The scanner compares the large detail icon before and after the click. Go compares two complete reads by ordered affixes, levels and the panel tier when available. Only equal reads trigger one more click at the same coordinate. Equal items count separately. Marking uses the final read.
 
+### Shared cell recognition
+
+`EssenceGridScan/InventoryCell.cpp` reads the quality stripe, lock and discard marks, and corner badges. Warehouse reports use the original badge regions to decide when to stop. Duplicate cleanup uses a separate queue, a smaller equipment template and a wider search around selection borders. Each task tracks its own scroll position and pending coordinates.
+
+Configure CMake with `-DMAAEND_BUILD_RECOGRID_TESTS=ON`, build `recogrid-regression-tests` and run `ctest -C RelWithDebInfo -R recogrid-regression --output-on-failure` in the build directory. From the repository root, run `git submodule update --init -- tests/MaaEndTestset` to fetch the Win32 Official CN essence screenshots pinned by this commit.
+
 ## Go and Pipeline
 
 C++ returns the cell, tracking status, and coverage result; the existing `EssenceFilterReadLockStateAction` selects the next Pipeline node. `EssenceGridPendingRecognition` only supplies the click center and samples the core before clicking, while `EssenceGridDetailRecognition` only reads the resulting tier and core change. Neither switches responsibilities by node name. Pipeline's `EssenceGridClickPending.max_hit` preserves the two-click limit per cell. Go clears it when dispatching a new cell and counts completed detail reads for the identical-detail reclick rule.
@@ -145,6 +151,46 @@ After Pipeline clicks a cell, OCR nodes read the three skills and their levels. 
 - otherwise: return to `EssenceGridAdvance`.
 
 Pipeline owns the actual button recognition, clicking, and `EssenceFilterCheckLocked` / `EssenceFilterCheckDiscarded` verification. Go must not route directly to a post-action check node, because doing so skips the operation.
+
+### Essence Duplicate Cleanup
+
+Essence Duplicate Cleanup shares tab and mark recognition with the original filter. It handles clicks, confirmation and errors independently.
+
+To follow a cell observation through the Go decision and mark confirmation, see the [Essence Duplicate Cleanup workflow and module guide](../tasks/essence-reserve-maintain.md).
+
+Essences are grouped by their three stats. Selection is weapon-independent. A combination remains eligible even when no current weapon matches it.
+
+“Essences to keep per stat combination” (N) sets how many unequipped gold essences to keep. Enter a positive integer. The default is 1, including when the field is blank. Groups with fewer than N candidates keep all of them. Equipped and non-gold essences stay unchanged and do not use any slots.
+
+Enter a global group number (1–840) in the starting group field. Leave it blank to start at group 1. Entering `815` includes group 815 and counts progress from 0/26 to 26/26. The log field `group` and replay flag `--group` retain global numbers.
+
+The filter dialog uses a separate [FilterSelection.cpp](../../../../agent/cpp-algo/source/EssenceReserve/FilterSelection.cpp). Go supplies the slot, check type and full option name. On one frame, C++ verifies the dialog and category heading, computes the visible area and checks the unique target and checkmark position. It returns the target box and verification result. Pipeline handles scrolling, clicks, waits and count OCR. Go parses the count and decides whether to skip an empty group or begin inventory. Dialog recognition leaves the grid queue untouched.
+
+In inventory, `EssenceReserveNextCombination` configures the first pending slot and routes directly to `EssenceReserveOpenFilter`. Intermediate empty groups stay in the dialog. All three slots share `EssenceReserveFilterScroll`, `EssenceReserveFilterClear`, `EssenceReserveFilterSelect` and `EssenceReserveFilterConfirm`. Go uses `FilterConfirmed` to find the first unconfirmed slot and updates the options, swipe endpoint and next node. C++ matches only that slot’s heading in `__EssenceReserveFilterHeadingOCR`.
+
+All three names and the first two levels use the recognition definitions in [CheckItem.json](../../../../assets/resource/pipeline/EssenceFilter/CheckItem.json). Cleanup sets their threshold to 0.5 in its own task context and keeps a separate third-level crop at `y=330`. The original filter keeps its threshold of 0.3 and its third-level crop at `y=329`.
+
+`EssenceReserveStepAction` forwards fixed events from eight nodes using [reserveSteps](../../../../agent/go-service/essencefilter/reserve_actions.go). For `EssenceReserveFilterConfirm`, it checks the `slot` and `selection` returned by C++. Once all three slots are confirmed, `EssenceReserveCheckFilterCount` reads the count and passes it to `EssenceReserveCountAction` for parsing.
+
+1. **Recognition**. A single screen fits up to 9 columns and 5 rows. The tracker only initializes when the occupied cell count matches the filter count for these groups. Empty and incomplete frames cannot fix the grid dimensions or trigger scrolling. `EssenceReserveGridAdvanceRecognition` reports coordinates, quality, equipment and thumbnail marks, cumulative count and end of list. `remaining_eligible` counts unequipped gold essences queued after the current cell on this page. Detail OCR reads skills and levels. Both buttons on the right establish the actual mark.
+2. **Decisions**. `reserve_order.go` orders each category from left to right, then top to bottom. Abilities vary first. Attributes change every 5 groups and series skills every 60 groups. `reserve.State.Apply` compares the filter count, tracked count and number of inventoried cells. Equipped and non-gold essences only contribute to counts. If at least N eligible items follow on this page, the task immediately marks the current unequipped gold 1/1/1 for discard. On a single page, previously confirmed upgraded candidates also count toward this threshold. A single page of 1/1/1 candidates retains the last N. The task ranks remaining candidates by cumulative upgrade cost, highest first. Ties favor locked items, then row and column order. If an item would still qualify even if every subsequent candidate ranked higher, the task locks it while its detail is open. At the end of inventory, `Select` in `reserve/select.go` builds the keep and discard plan. Rescans locate pending items by skills, levels, marks and copy counts without ranking again.
+3. **Actions**. The task checks sorting on the essence tab. It resets the filter for the first group of this run and then updates only changed options, verifying the old selection, cleared category and new selection. Empty groups keep the dialog open unless the group is the last one. Nonempty groups save the selection and stay in the results list. Lock and discard are mutually exclusive. Pipeline clicks the desired button once and verifies both states. During inventory it must also confirm the updated thumbnail at the same position before continuing. A timeout stops the run. After a single-page inventory, the task revisits cells that need locking in their original list order, then visits remaining surplus items. `EssenceReserveGridAdvanceRecognition` checks the row, column and scan epoch in `revisit` against the current frame. Detail recognition verifies the skills, levels and mark before any action. A position or state change triggers a fresh search within the same list. For multiple pages the scrollbar confirms the return to the top. The task marks all surplus unequipped gold essences for discard, even if upgraded. It never dismantles items. The next group starts only after all marks are confirmed.
+
+### Offline replay for developers
+
+At the start of each group, the client and service log show the completed and total group counts and all three current options. Confirmed empty groups count toward progress. The task writes structured events to `debug/go-service.log` in the MaaEnd user data directory. Normal log cleanup removes them. Export the log before cleanup to keep a recording. From `agent/go-service`, run the following commands with your own paths and `RUN_ID`. For a split MXU export, pass all ZIP files from the same export together.
+
+```shell
+go run -mod=readonly ./cmd/essence-reserve-replay --latest success go-service.log
+go run -mod=readonly ./cmd/essence-reserve-replay --latest failed --group 7 export.zip
+go run -mod=readonly ./cmd/essence-reserve-replay --run RUN_ID export-part001.zip export-part002.zip
+```
+
+`--latest failed` includes failed and interrupted runs. Use `--latest interrupted` for interruptions only. With no selector, the tool reads the last run in log order. The one-based `--group` flag expands the observations, decisions and action feedback for that group while validating the entire run.
+
+Replay supports only the current rule version, 8. If `rule_version` is missing or differs in the selected run’s `ready` event, the command reports the recorded and expected versions and stops. Replay restores `start_group` and `keep_count`, verifies each entry in `winners` by level, score and inventory position, and checks single-page revisit coordinates. Each mark records its score and quota in `decision.basis`, along with the remaining candidate count for early actions or the lowest winning score for planned actions. Replay runs without launching the game or rerunning image recognition.
+
+Locate events by `run_id`, `group`, `epoch` and `seq`. For recognition issues, compare `raw_skills` and `raw_levels` with the normalized values. For decision differences, compare the original and recomputed actions and reasons. For action issues, check whether `action_sent` was followed by `mark_confirmed` and then `thumbnail_updated` or `thumbnail_wait_expired`. Diverging actions, sequence gaps and missing terminal events report the last verified position. Older logs without structured events cannot be replayed.
 
 ## Controller differences
 

@@ -1,0 +1,248 @@
+{
+    "configs": {
+        "name": "(Win32-官服)基质去重整理：库存与三条词条",
+        "resource": "官服",
+        "controller": "Win32",
+        "imageRoot": "EssenceReserve"
+    },
+    "cases": [
+        {
+            "image": "基质备用整理_列表_111锁定.png",
+            "hits": [
+                "__EssenceReserveInventoryVisible",
+                "__EssenceReserveDetailUnequipped",
+                "EssenceReserveAtTop",
+                "EssenceReserveReturnToTop",
+                "EssenceReserveDecisionLocked",
+                "EssenceReserveReadCount",
+                {
+                    "node": "EssenceReserveOpenFilter",
+                    "box": [
+                        284,
+                        650,
+                        24,
+                        24
+                    ]
+                },
+                {
+                    "node": "EssenceReserveCheckItemSlot1",
+                    "box": [
+                        1000,
+                        235,
+                        115,
+                        27
+                    ]
+                },
+                {
+                    "node": "EssenceReserveCheckItemSlot1Level",
+                    "box": [
+                        1216,
+                        254,
+                        27,
+                        22
+                    ]
+                },
+                {
+                    "node": "EssenceReserveCheckItemSlot2",
+                    "box": [
+                        1000,
+                        272,
+                        115,
+                        27
+                    ]
+                },
+                {
+                    "node": "EssenceReserveCheckItemSlot2Level",
+                    "box": [
+                        1216,
+                        292,
+                        27,
+                        22
+                    ]
+                },
+                {
+                    "node": "EssenceReserveCheckItemSlot3",
+                    "box": [
+                        1000,
+                        309,
+                        115,
+                        27
+                    ]
+                },
+                {
+                    "node": "EssenceReserveCheckItemSlot3Level",
+                    "box": [
+                        1216,
+                        330,
+                        27,
+                        22
+                    ]
+                }
+            ]
+        },
+        {
+            "image": "基质备用整理_列表_123锁定装备.png",
+            "hits": [
+                "__EssenceReserveInventoryVisible",
+                "__EssenceReserveDetailUnequipped",
+                "EssenceReserveAtTop",
+                "EssenceReserveReturnToTop",
+                "EssenceReserveDecisionLocked",
+                "EssenceReserveReadCount",
+                {
+                    "node": "EssenceReserveOpenFilter",
+                    "box": [
+                        284,
+                        650,
+                        24,
+                        24
+                    ]
+                },
+                {
+                    "node": "EssenceReserveCheckItemSlot1",
+                    "box": [
+                        1000,
+                        235,
+                        115,
+                        27
+                    ]
+                },
+                {
+                    "node": "EssenceReserveCheckItemSlot1Level",
+                    "box": [
+                        1216,
+                        254,
+                        27,
+                        22
+                    ]
+                },
+                {
+                    "node": "EssenceReserveCheckItemSlot2",
+                    "box": [
+                        1000,
+                        272,
+                        115,
+                        27
+                    ]
+                },
+                {
+                    "node": "EssenceReserveCheckItemSlot2Level",
+                    "box": [
+                        1216,
+                        292,
+                        27,
+                        22
+                    ]
+                },
+                {
+                    "node": "EssenceReserveCheckItemSlot3",
+                    "box": [
+                        1000,
+                        309,
+                        115,
+                        27
+                    ]
+                },
+                {
+                    "node": "EssenceReserveCheckItemSlot3Level",
+                    "box": [
+                        1216,
+                        330,
+                        27,
+                        22
+                    ]
+                }
+            ]
+        },
+        {
+            "image": "基质备用整理_单格库存_列检测回归.png",
+            "hits": [
+                "__EssenceReserveInventoryVisible",
+                "__EssenceReserveDetailUnequipped",
+                "EssenceReserveAtTop",
+                "EssenceReserveReturnToTop",
+                "EssenceReserveDecision",
+                "EssenceReserveReadCount",
+                {
+                    "node": "EssenceReserveOpenFilter",
+                    "box": [
+                        284,
+                        650,
+                        24,
+                        24
+                    ]
+                },
+                {
+                    "node": "EssenceReserveCheckItemSlot1",
+                    "box": [
+                        1000,
+                        235,
+                        115,
+                        27
+                    ]
+                },
+                {
+                    "node": "EssenceReserveCheckItemSlot1Level",
+                    "box": [
+                        1216,
+                        254,
+                        27,
+                        22
+                    ]
+                },
+                {
+                    "node": "EssenceReserveCheckItemSlot2",
+                    "box": [
+                        1000,
+                        272,
+                        115,
+                        27
+                    ]
+                },
+                {
+                    "node": "EssenceReserveCheckItemSlot2Level",
+                    "box": [
+                        1216,
+                        292,
+                        27,
+                        22
+                    ]
+                },
+                {
+                    "node": "EssenceReserveCheckItemSlot3",
+                    "box": [
+                        1000,
+                        309,
+                        115,
+                        27
+                    ]
+                },
+                {
+                    "node": "EssenceReserveCheckItemSlot3Level",
+                    "box": [
+                        1216,
+                        330,
+                        27,
+                        22
+                    ]
+                }
+            ]
+        },
+        {
+            "image": "基质备用整理_列表_武器页误判.png",
+            "hits": []
+        },
+        {
+            "image": "基质备用整理_筛选_能力值.png",
+            "hits": []
+        },
+        {
+            "image": "基质备用整理_筛选_属性.png",
+            "hits": []
+        },
+        {
+            "image": "基质备用整理_筛选_系列技能.png",
+            "hits": []
+        }
+    ]
+}

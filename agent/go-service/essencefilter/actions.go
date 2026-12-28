@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/essencefilter/matchapi"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/recogtarget"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/rs/zerolog/log"
 )
@@ -184,6 +185,14 @@ func (a *EssenceFilterInitAction) Run(ctx *maa.Context, arg *maa.CustomActionArg
 
 // --- CheckItem / CheckItemLevel / SkillDecision（同一 case：单格技能识别与决策）---
 
+// 仅去重整理用 And 组合详情校验与 OCR。原筛选、盘点和战后识别直接使用节点返回的 OCR 结果。
+func (st *RunState) itemOCRDetail(ctx *maa.Context, arg *maa.CustomActionArg) (*maa.RecognitionDetail, error) {
+	if st.Reserve == nil {
+		return arg.RecognitionDetail, nil
+	}
+	return recogtarget.SelectDetail(ctx, arg.CurrentTaskName, arg.RecognitionDetail)
+}
+
 // EssenceFilterCheckItemAction - OCR skills and match
 type EssenceFilterCheckItemAction struct{}
 
@@ -209,12 +218,23 @@ func (a *EssenceFilterCheckItemAction) Run(ctx *maa.Context, arg *maa.CustomActi
 		st.CurrentSkills = [3]string{}
 		st.CurrentSkillLevels = [3]int{}
 	}
-	rawText, ok := firstOCRText(arg.RecognitionDetail)
+	detail, err := st.itemOCRDetail(ctx, arg)
+	if err != nil {
+		log.Error().Err(err).Str("component", "EssenceFilter").Msg("failed to select skill OCR detail")
+		return false
+	}
+	rawText, ok := firstOCRText(detail)
 	if !ok {
 		log.Error().Str("component", "EssenceFilter").Msg("OCR detail missing from pipeline")
 		return false
 	}
 	text := matchapi.NormalizeInputForMatch(rawText, st.MatchEngine.Locale())
+	if st.trace != nil {
+		st.rawSkills[params.Slot-1] = rawText
+		if text == "" {
+			st.unresolvedDetail(arg.CurrentTaskName, "empty_skill")
+		}
+	}
 	if text == "" {
 		log.Error().Str("component", "EssenceFilter").Int("slot", params.Slot).Str("raw", rawText).Msg("OCR empty")
 		return false
@@ -247,14 +267,22 @@ func (a *EssenceFilterCheckItemLevelAction) Run(ctx *maa.Context, arg *maa.Custo
 		log.Error().Str("component", "EssenceFilter").Int("slot", params.Slot).Msg("invalid level slot param")
 		return false
 	}
-	rawText, ok := firstOCRText(arg.RecognitionDetail)
+	st := currentRun
+	if st == nil || st.TaskID != arg.TaskID {
+		return false
+	}
+	detail, err := st.itemOCRDetail(ctx, arg)
+	if err != nil {
+		log.Error().Err(err).Str("component", "EssenceFilter").Msg("failed to select level OCR detail")
+		return false
+	}
+	rawText, ok := firstOCRText(detail)
 	if !ok {
 		log.Error().Str("component", "EssenceFilter").Int("slot", params.Slot).Msg("level OCR detail missing or empty")
 		return false
 	}
-	st := currentRun
-	if st == nil || st.TaskID != arg.TaskID {
-		return false
+	if st.trace != nil {
+		st.rawLevels[params.Slot-1] = rawText
 	}
 	if m := levelParseRe.FindStringSubmatch(rawText); len(m) >= 2 {
 		if lv, err := strconv.Atoi(m[1]); err == nil && lv >= 1 && lv <= 6 {
@@ -262,6 +290,9 @@ func (a *EssenceFilterCheckItemLevelAction) Run(ctx *maa.Context, arg *maa.Custo
 			log.Info().Str("component", "EssenceFilter").Int("slot", params.Slot).Int("level", lv).Str("raw", rawText).Msg("OCR level ok")
 			return true
 		}
+	}
+	if st.trace != nil {
+		st.unresolvedDetail(arg.CurrentTaskName, "invalid_level")
 	}
 	log.Error().Str("component", "EssenceFilter").Int("slot", params.Slot).Str("raw", rawText).Msg("level parse fail")
 	return false
