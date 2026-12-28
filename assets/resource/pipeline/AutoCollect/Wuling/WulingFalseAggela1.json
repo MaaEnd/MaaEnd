@@ -9,7 +9,7 @@
             ]
         },
         "next": [
-            "AutoCollectWulingFalseAggela1AssertLocation"
+            "AutoCollectWulingFalseAggela1Goto"
         ],
         "focus": {
             "Node.Recognition.Succeeded": "$task.AutoCollect.route.WulingFalseAggela1.label"
@@ -18,24 +18,6 @@
     "AutoCollectWulingFalseAggela1End": {
         "pre_delay": 0,
         "post_delay": 0
-    },
-    "AutoCollectWulingFalseAggela1AssertLocation": {
-        "desc": "传送到采集点",
-        "recognition": "Custom",
-        "custom_recognition": "MapLocateAssertLocation",
-        "custom_recognition_param": {
-            "zone_id": "Wuling_Base",
-            "target": [
-                1006,
-                1583,
-                20,
-                20
-            ]
-        },
-        "action": "DoNothing",
-        "next": [
-            "AutoCollectWulingFalseAggela1Goto"
-        ]
     },
     "AutoCollectWulingFalseAggela1Goto": {
         "desc": "前往采集点",

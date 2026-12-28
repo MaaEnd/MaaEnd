@@ -10,7 +10,7 @@
             ]
         },
         "next": [
-            "AutoCollectWulingRubyBolete1AssertLocation1"
+            "AutoCollectWulingRubyBolete1Goto1"
         ],
         "focus": {
             "Node.Recognition.Succeeded": "$task.AutoCollect.route.WulingRubyBolete1.label"
@@ -19,24 +19,6 @@
     "AutoCollectWulingRubyBolete1End": {
         "pre_delay": 0,
         "post_delay": 0
-    },
-    "AutoCollectWulingRubyBolete1AssertLocation1": {
-        "desc": "传送到采集点",
-        "recognition": "Custom",
-        "custom_recognition": "MapLocateAssertLocation",
-        "custom_recognition_param": {
-            "zone_id": "Wuling_Base",
-            "target": [
-                1061,
-                2192,
-                20,
-                20
-            ]
-        },
-        "action": "DoNothing",
-        "next": [
-            "AutoCollectWulingRubyBolete1Goto1"
-        ]
     },
     "AutoCollectWulingRubyBolete1Goto1": {
         "desc": "前往采集点",

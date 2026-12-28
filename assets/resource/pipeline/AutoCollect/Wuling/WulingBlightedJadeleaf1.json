@@ -9,7 +9,7 @@
             ]
         },
         "next": [
-            "AutoCollectWulingBlightedJadeleaf1AssertLocation"
+            "AutoCollectWulingBlightedJadeleaf1Goto"
         ],
         "focus": {
             "Node.Recognition.Succeeded": "$task.AutoCollect.route.WulingBlightedJadeleaf1.label"
@@ -18,24 +18,6 @@
     "AutoCollectWulingBlightedJadeleaf1End": {
         "pre_delay": 0,
         "post_delay": 0
-    },
-    "AutoCollectWulingBlightedJadeleaf1AssertLocation": {
-        "desc": "传送到采集点",
-        "recognition": "Custom",
-        "custom_recognition": "MapLocateAssertLocation",
-        "custom_recognition_param": {
-            "zone_id": "Wuling_Base",
-            "target": [
-                1037,
-                1778,
-                20,
-                20
-            ]
-        },
-        "action": "DoNothing",
-        "next": [
-            "AutoCollectWulingBlightedJadeleaf1Goto"
-        ]
     },
     "AutoCollectWulingBlightedJadeleaf1Goto": {
         "desc": "前往采集点",

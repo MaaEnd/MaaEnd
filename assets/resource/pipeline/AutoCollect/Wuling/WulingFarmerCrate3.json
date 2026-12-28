@@ -9,7 +9,7 @@
             ]
         },
         "next": [
-            "AutoCollectWulingFarmerCrate3AssertLocation"
+            "AutoCollectWulingFarmerCrate3Goto"
         ],
         "focus": {
             "Node.Recognition.Succeeded": "$task.AutoCollect.route.WulingFarmerCrate3.label"
@@ -18,24 +18,6 @@
     "AutoCollectWulingFarmerCrate3End": {
         "pre_delay": 0,
         "post_delay": 0
-    },
-    "AutoCollectWulingFarmerCrate3AssertLocation": {
-        "desc": "传送到采集点",
-        "recognition": "Custom",
-        "custom_recognition": "MapLocateAssertLocation",
-        "custom_recognition_param": {
-            "zone_id": "Wuling_Base",
-            "target": [
-                2480.96,
-                584.83,
-                20.0,
-                20.0
-            ]
-        },
-        "action": "DoNothing",
-        "next": [
-            "AutoCollectWulingFarmerCrate3Goto"
-        ]
     },
     "AutoCollectWulingFarmerCrate3Goto": {
         "desc": "前往采集点",
