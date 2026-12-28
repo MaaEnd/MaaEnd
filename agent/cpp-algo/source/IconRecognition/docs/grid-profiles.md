@@ -29,7 +29,7 @@
 
 `GridDetector` 复用 Win32 标准 profile 与 ADB 240 dpi 放大 profile，调用方不能指定比例。Custom 入口按运行时 `type` 将 `Win32`、`Linux`、`MacOS` 暂映射到标准 profile，将 `Adb`、`PlayCover`、`native_android` 暂映射到 ADB profile；CloudADB 的运行时 `type` 是 `Adb`。除 Win32/Adb 外，这些映射暂没有独立截图数据验证，后续可按实际画面调整；其他情况从 ROI 图像推断。双侧网格、据点交易和贵重品库按当前密度换算几何参数，直接在原图定位。其他网格将 ADB 画面临时归一化到标准逻辑密度，返回前再将检测结果映射为原图坐标。临时归一化图不会进入图标匹配阶段。profile 判断只读取调用方 ROI，不向外扩展；证据不足时直接失败。公开参数与失败行为见[开发者使用指南](/docs/zh_cn/developers/components/icon-recognition.md)。
 
-`Transfer` 和 `PortStorager` 通过 `TransferPanelRegionsFor()` 将调用方 ROI 与左右面板的可信内容区分别求交。色条定位、格框连续性、可见率和前景判空共用这个窗口，不把渐隐区计入可见高度。两种界面、两种控制器的边界分别标定。
+`Transfer` 和 `PortStorager` 通过 `TransferPanelRegionsFor()` 将调用方 ROI 与左右面板的可信内容区分别求交。色条定位、格框连续性、可见率和前景判空共用这个窗口。各界面、控制器和面板分别标定边界。对比同一排图标滚动前后的边缘对比度，浅渐隐中仍保留清晰轮廓的部分可以计入可见高度，不能直接把渐隐起点当作遮挡边界。
 
 背包、仓库和便捷存取站的左右面板从各自的 `match_policy.visibility` 读取可见比例下限，默认取值相同。顶部遮挡更容易盖住图标主体，因此顶部的下限高于底部。格框和色条先测距，再用可信窗口内的可见高度除以原图投影的完整格高，达到下限即通过，不额外放宽像素，也不要求格心落在窗口内。调整下限也会改变动态遮挡的截线搜索范围，但不改变格框和色条的测距范围。其他界面的格子准入仍由各自的布局规则决定。
 

@@ -14,12 +14,14 @@ namespace
 // 双侧网格的公共 64px cell、68..70px pitch 和可见性默认值。
 constexpr TransferGridProfile kBaseTransferProfile {};
 
-// 1280×720 原图上可用于识别的左右窗口，排除标题、操作栏和渐隐区。
+// 1280×720 原图上可用于识别的左右窗口，排除标题、操作栏和细节严重衰减的渐隐区。
 // 框线、色条、可见率和前景判空只用同一份标定；向内收缩会排除更多首末残行。
-const std::array<cv::Rect, 2> kWin32TransferPanelBounds { cv::Rect(160, 219, 547, 259), cv::Rect(770, 215, 341, 266) };
+// 左侧浅渐隐内仍能对齐物品轮廓；右侧淡出更快，两侧不能共用上下边界。
+const std::array<cv::Rect, 2> kWin32TransferPanelBounds { cv::Rect(160, 214, 547, 269), cv::Rect(770, 215, 341, 266) };
 const std::array<cv::Rect, 2> kWin32PortPanelBounds { cv::Rect(190, 255, 290, 318), cv::Rect(570, 334, 500, 221) };
 // ADB（240 dpi）面板布局独立标定，不能由 Win32 坐标乘模板比例得到。
-const std::array<cv::Rect, 2> kAdbTransferPanelBounds { cv::Rect(41, 182, 683, 325), cv::Rect(803, 179, 426, 332) };
+// 对齐同排图标滚动前后的轮廓，左侧顶部和底部只保留仍有约八成对比度的浅渐隐区。
+const std::array<cv::Rect, 2> kAdbTransferPanelBounds { cv::Rect(41, 180, 683, 332), cv::Rect(803, 179, 426, 332) };
 const std::array<cv::Rect, 2> kAdbPortPanelBounds { cv::Rect(78, 229, 364, 397), cv::Rect(562, 327, 614, 276) };
 
 // 据点交易按 96px cell、310x109px pitch 标定。

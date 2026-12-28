@@ -308,10 +308,10 @@ void TestTransferPanelIntersections()
     using namespace iconrecognition::detail;
     const cv::Rect full(0, 0, 1280, 720);
     const auto win32 = TransferPanelRegionsFor(kWin32ControllerGridScale, full);
-    Check(win32[0] == cv::Rect(160, 219, 547, 259), "Win32 left trusted bounds must exclude the fade");
+    Check(win32[0] == cv::Rect(160, 214, 547, 269), "Win32 left bounds must include the usable part of the fade");
     Check(win32[1] == cv::Rect(770, 215, 341, 266), "Win32 right trusted bounds must exclude the fade");
     const auto adb = TransferPanelRegionsFor(kAdbControllerGridScale, full);
-    Check(adb[0] == cv::Rect(41, 182, 683, 325), "ADB left bounds must use the native controller profile");
+    Check(adb[0] == cv::Rect(41, 180, 683, 332), "ADB left bounds must use the native controller profile");
     Check(adb[1] == cv::Rect(803, 179, 426, 332), "ADB right trusted bounds must exclude the fade");
     const cv::Rect restricted(820, 230, 300, 200);
     const auto single = TransferPanelRegionsFor(kAdbControllerGridScale, restricted);
