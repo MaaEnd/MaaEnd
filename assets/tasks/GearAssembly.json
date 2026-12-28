@@ -28,18 +28,21 @@
     "option": {
         "GearAssemblyGearName": {
             "type": "select",
+            // 图标模板截自 Win32，其他控制端尚未适配
+            "controller": [
+                "Win32-Front"
+            ],
             "label": "$task.GearAssembly.option.GearAssemblyGearName.label",
             "cases": [
                 {
                     "name": "RedeemerHands",
                     "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerHands.label",
                     "pipeline_override": {
-                        "GearAssemblySelectFirstGear": {
-                            "all_of": [
-                                "GearAssemblyRedeemerHands"
-                            ]
+                        "GearAssemblySpecifiedGearIcon": {
+                            "template": "GearAssembly/RedeemerHands.png"
                         },
                         "GearAssemblySpecifiedMatched": {
+                            "enabled": true,
                             "expected": [
                                 "纾难手套",
                                 "紓難手套",
@@ -54,12 +57,11 @@
                     "name": "RedeemerGloves",
                     "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerGloves.label",
                     "pipeline_override": {
-                        "GearAssemblySelectFirstGear": {
-                            "all_of": [
-                                "GearAssemblyRedeemerGloves"
-                            ]
+                        "GearAssemblySpecifiedGearIcon": {
+                            "template": "GearAssembly/RedeemerGloves.png"
                         },
                         "GearAssemblySpecifiedMatched": {
+                            "enabled": true,
                             "expected": [
                                 "纾难护手",
                                 "紓難護手",
@@ -74,12 +76,11 @@
                     "name": "RedeemerArmor",
                     "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerArmor.label",
                     "pipeline_override": {
-                        "GearAssemblySelectFirstGear": {
-                            "all_of": [
-                                "GearAssemblyRedeemerArmor"
-                            ]
+                        "GearAssemblySpecifiedGearIcon": {
+                            "template": "GearAssembly/RedeemerArmor.png"
                         },
                         "GearAssemblySpecifiedMatched": {
+                            "enabled": true,
                             "expected": [
                                 "纾难护甲",
                                 "紓難護甲",
@@ -94,12 +95,11 @@
                     "name": "RedeemerPlates",
                     "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerPlates.label",
                     "pipeline_override": {
-                        "GearAssemblySelectFirstGear": {
-                            "all_of": [
-                                "GearAssemblyRedeemerPlates"
-                            ]
+                        "GearAssemblySpecifiedGearIcon": {
+                            "template": "GearAssembly/RedeemerPlates.png"
                         },
                         "GearAssemblySpecifiedMatched": {
+                            "enabled": true,
                             "expected": [
                                 "纾难重甲",
                                 "紓難重甲",
@@ -114,12 +114,12 @@
                     "name": "RedeemerSealT1",
                     "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerSealT1.label",
                     "pipeline_override": {
-                        "GearAssemblySelectFirstGear": {
-                            "all_of": [
-                                "GearAssemblyRedeemerSealT1"
-                            ]
+                        "GearAssemblySpecifiedGearIcon": {
+                            "template": "GearAssembly/RedeemerSeal.png",
+                            "index": 0
                         },
                         "GearAssemblySpecifiedMatched": {
+                            "enabled": true,
                             "expected": [
                                 "纾难印章·壹型",
                                 "紓難印章·I",
@@ -134,12 +134,11 @@
                     "name": "RedeemerSeal",
                     "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerSeal.label",
                     "pipeline_override": {
-                        "GearAssemblySelectFirstGear": {
-                            "all_of": [
-                                "GearAssemblyRedeemerSeal"
-                            ]
+                        "GearAssemblySpecifiedGearIcon": {
+                            "template": "GearAssembly/RedeemerSeal.png"
                         },
                         "GearAssemblySpecifiedMatched": {
+                            "enabled": true,
                             "expected": [
                                 // 完整匹配，不要命中同图标的壹型
                                 "^纾难印章$",
@@ -155,12 +154,12 @@
                     "name": "RedeemerTagT1",
                     "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerTagT1.label",
                     "pipeline_override": {
-                        "GearAssemblySelectFirstGear": {
-                            "all_of": [
-                                "GearAssemblyRedeemerTagT1"
-                            ]
+                        "GearAssemblySpecifiedGearIcon": {
+                            "template": "GearAssembly/RedeemerTag.png",
+                            "index": 0
                         },
                         "GearAssemblySpecifiedMatched": {
+                            "enabled": true,
                             "expected": [
                                 "纾难识别牌·壹型",
                                 "紓難識別證·I",
@@ -175,12 +174,11 @@
                     "name": "RedeemerTag",
                     "label": "$task.GearAssembly.option.GearAssemblyGearName.cases.RedeemerTag.label",
                     "pipeline_override": {
-                        "GearAssemblySelectFirstGear": {
-                            "all_of": [
-                                "GearAssemblyRedeemerTag"
-                            ]
+                        "GearAssemblySpecifiedGearIcon": {
+                            "template": "GearAssembly/RedeemerTag.png"
                         },
                         "GearAssemblySpecifiedMatched": {
+                            "enabled": true,
                             "expected": [
                                 // 完整匹配，不要命中同图标的壹型
                                 "^纾难识别牌$",
@@ -306,6 +304,9 @@
                             }
                         },
                         "GearAssemblySelectFirstGear": {
+                            "all_of": [
+                                "GearAssemblySpecifiedGearIcon"
+                            ],
                             "next": [
                                 "GearAssemblySpecifiedMatched"
                             ]

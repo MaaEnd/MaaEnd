@@ -1,8 +1,10 @@
 {
     // 选择方式为「指定装备」时用到的节点，其余沿用 GearAssembly.json 的流程
-    // GearAssemblySelectFirstGear 改为按图标点开指定装备，再由 GearAssemblySpecifiedMatched 核对名字
+    // GearAssemblySelectFirstGear 改为按 GearAssemblySpecifiedGearIcon 点开指定装备，再由 GearAssemblySpecifiedMatched 核对名字
     "GearAssemblySpecifiedMatched": {
         "desc": "详情里的装备名就是指定装备，对不上就不制作",
+        // 由 GearAssemblyGearName 选项开启；该选项仅 Win32 可用，其他控制端选「指定装备」会直接失败，不会制作
+        "enabled": false,
         "recognition": "OCR",
         "roi": [
             470,
@@ -26,8 +28,8 @@
             "GearAssemblyCheckFailedAndFinish"
         ]
     },
-    "GearAssemblyRedeemerHands": {
-        "desc": "纾难手套",
+    "GearAssemblySpecifiedGearIcon": {
+        "desc": "指定装备的图标",
         "recognition": "TemplateMatch",
         "roi": [
             35,
@@ -35,91 +37,9 @@
             410,
             520
         ],
-        "template": "GearAssembly/RedeemerHands.png"
-    },
-    "GearAssemblyRedeemerGloves": {
-        "desc": "纾难护手",
-        "recognition": "TemplateMatch",
-        "roi": [
-            35,
-            100,
-            410,
-            520
-        ],
-        "template": "GearAssembly/RedeemerGloves.png"
-    },
-    "GearAssemblyRedeemerArmor": {
-        "desc": "纾难护甲",
-        "recognition": "TemplateMatch",
-        "roi": [
-            35,
-            100,
-            410,
-            520
-        ],
-        "template": "GearAssembly/RedeemerArmor.png"
-    },
-    "GearAssemblyRedeemerPlates": {
-        "desc": "纾难重甲",
-        "recognition": "TemplateMatch",
-        "roi": [
-            35,
-            100,
-            410,
-            520
-        ],
-        "template": "GearAssembly/RedeemerPlates.png"
-    },
-    "GearAssemblyRedeemerSealT1": {
-        "desc": "纾难印章·壹型",
-        "recognition": "TemplateMatch",
-        "roi": [
-            35,
-            100,
-            410,
-            520
-        ],
+        // 由 GearAssemblyGearName 选项覆写
         "template": "GearAssembly/RedeemerSeal.png",
-        // 印章、识别牌各有两件图标相同，壹型固定在左边；点开后还会核对名字
-        "order_by": "Horizontal",
-        "index": 0
-    },
-    "GearAssemblyRedeemerSeal": {
-        "desc": "纾难印章",
-        "recognition": "TemplateMatch",
-        "roi": [
-            35,
-            100,
-            410,
-            520
-        ],
-        "template": "GearAssembly/RedeemerSeal.png",
-        "order_by": "Horizontal",
-        "index": -1
-    },
-    "GearAssemblyRedeemerTagT1": {
-        "desc": "纾难识别牌·壹型",
-        "recognition": "TemplateMatch",
-        "roi": [
-            35,
-            100,
-            410,
-            520
-        ],
-        "template": "GearAssembly/RedeemerTag.png",
-        "order_by": "Horizontal",
-        "index": 0
-    },
-    "GearAssemblyRedeemerTag": {
-        "desc": "纾难识别牌",
-        "recognition": "TemplateMatch",
-        "roi": [
-            35,
-            100,
-            410,
-            520
-        ],
-        "template": "GearAssembly/RedeemerTag.png",
+        // 印章、识别牌各有两件图标相同，壹型固定在左边，由选项把 index 覆写为 0；点开后还会核对名字
         "order_by": "Horizontal",
         "index": -1
     }
