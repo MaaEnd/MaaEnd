@@ -33,7 +33,6 @@ struct YoloModel
     std::vector<std::string> input_names;
     std::vector<std::string> output_names;
 
-    bool loaded = false;
     std::vector<std::string> class_names;
     std::unordered_map<std::string, std::string> region_mapping;
     std::unordered_map<std::string, YoloTileRegion> tile_regions;
@@ -45,10 +44,9 @@ struct YoloModel
     cv::Mat rgb_scratch;
     cv::Mat float_scratch;
     std::vector<float> input_tensor_scratch;
-    double conf_threshold = 0.60;
 };
 
-std::unique_ptr<YoloModel> LoadYoloModel(const std::string& yoloModelPath, double confThreshold, int threads);
+std::unique_ptr<YoloModel> LoadYoloModel(const std::string& yoloModelPath, int threads);
 
 YoloCoarseResult PredictCoarseByYolo(YoloModel* model, const cv::Mat& minimap);
 

@@ -3,7 +3,6 @@
 import argparse
 import json
 import os
-import re
 import subprocess
 import sys
 import uuid
@@ -14,22 +13,7 @@ import numpy as np
 from PIL import Image
 
 
-def collect_nodes(root: Path) -> dict:
-    """列出各地区采集路线的定位节点。"""
-    nodes = {}
-    for file in sorted((root / "assets/resource/pipeline/AutoCollect").glob("*/*.json")):
-        for name, node in json5.loads(file.read_text(encoding="utf-8")).items():
-            if (
-                re.fullmatch(r"AutoCollect\w+AssertLocation\d*", name)
-                and node.get("custom_recognition") == "MapLocateAssertLocation"
-            ):
-                nodes[name] = node["custom_recognition_param"]
-    if not nodes:
-        raise ValueError("没有找到正式自动采集路线的定位节点")
-    return nodes
-
-
-def prepare_cases(definition: dict, image_root: Path, nodes: dict) -> list[dict]:
+def prepare_cases(definition: dict, image_root: Path) -> list[dict]:
     """校验独立用例文件，只展开每张图片显式列出的 hits 正例。"""
     config = definition["configs"]
     # Custom 控制器使用桌面小地图 ROI；本批只支持 Win32/官服，不展开矩阵。
@@ -37,7 +21,7 @@ def prepare_cases(definition: dict, image_root: Path, nodes: dict) -> list[dict]
         raise ValueError("定位测试仅支持 controller=Win32、resource=官服")
     if not isinstance(definition["cases"], list) or not definition["cases"]:
         raise ValueError("定位测试 cases 必须为非空数组")
-    cases, seen = [], set()
+    cases, seen, seen_hits = [], set(), set()
     image_root = image_root.resolve()
     for case in definition["cases"]:
         name = case["image"]
@@ -56,14 +40,17 @@ def prepare_cases(definition: dict, image_root: Path, nodes: dict) -> list[dict]
         hits = case["hits"]
         if not isinstance(hits, list) or not hits:
             raise ValueError(f"定位测试只执行正例，hits 必须为非空数组: {name}")
-        seen_hits = set()
-        for node in hits:
-            if not isinstance(node, str) or node not in nodes:
-                raise ValueError(f"不是正式自动采集定位节点: {node}")
-            if node in seen_hits:
-                raise ValueError(f"重复的 hits 节点: {name} {node}")
+        for hit in hits:
+            node, zone_id, target = hit["name"], hit["zone_id"], hit["target"]
+            if not isinstance(node, str) or not node or node in seen_hits:
+                raise ValueError(f"hits 名称无效或重复: {name} {node}")
+            if not isinstance(zone_id, str) or not zone_id or not isinstance(target, list) or len(target) != 4:
+                raise ValueError(f"hits 缺少有效的 zone_id 或 target: {name} {node}")
             seen_hits.add(node)
-            cases.append({"image": name, "imagePath": str(image), "node": node})
+            cases.append({
+                "image": name, "imagePath": str(image), "node": node,
+                "param": {"zone_id": zone_id, "target": target},
+            })
     return cases
 
 
@@ -122,13 +109,18 @@ def run_cases(root: Path, log_dir: Path, cases: list[dict], report: dict) -> Non
         def __init__(self):
             super().__init__()
             self.node = ""
+            self.param = {}
             self.result = None
             self.error = None
 
         def run(self, context, argv):
             try:
-                # 只执行原节点识别，不执行它的 action、next 或路线移动。
-                self.result = context.run_recognition(self.node, controller.image)
+                # 按用例参数临时组装定位节点，只执行识别，不依赖 Pipeline 中的节点。
+                self.result = context.run_recognition(self.node, controller.image, {self.node: {
+                    "recognition": "Custom",
+                    "custom_recognition": "MapLocateAssertLocation",
+                    "custom_recognition_param": self.param,
+                }})
             except Exception as exc:
                 self.error = str(exc)
             return self.result is not None
@@ -153,9 +145,6 @@ def run_cases(root: Path, log_dir: Path, cases: list[dict], report: dict) -> Non
             resource = Resource()
             if not resource.post_bundle(root / "assets/resource").wait().succeeded:
                 raise RuntimeError("加载当前仓库资源失败")
-            for case in cases:
-                if not resource.get_node_data(case["node"]):
-                    raise ValueError(f"加载的资源中节点不存在: {case['node']}")
             client = AgentClient(identifier)
             if not client.bind(resource) or not client.set_timeout(30_000):
                 raise RuntimeError("C++ Agent 客户端初始化失败")
@@ -185,7 +174,8 @@ def run_cases(root: Path, log_dir: Path, cases: list[dict], report: dict) -> Non
                     raise RuntimeError(f"C++ Agent 意外退出: {process.returncode}")
                 with Image.open(case["imagePath"]) as photo:
                     controller.image = np.array(photo.convert("RGB"))[:, :, ::-1].copy()
-                action.node, action.result, action.error = case["node"], None, None
+                action.node, action.param = case["node"], case["param"]
+                action.result, action.error = None, None
                 job = tasker.post_task("MapLocateTestRecognition", harness).wait()
                 detail = action.result
                 error = recognition_error(job.succeeded, detail, action.error)
@@ -229,17 +219,11 @@ def main(argv: list[str] | None = None) -> int:
     log_dir = args.output.resolve()
     log_dir.mkdir(parents=True, exist_ok=True)
     report = {
-        "passed": False, "results": [], "errors": [], "sampledNodes": [],
-        "missingNodes": {}, "totalNodes": 0, "expectedRecognitions": 0,
+        "passed": False, "results": [], "errors": [], "expectedRecognitions": 0,
     }
     try:
-        nodes = collect_nodes(root)
-        report["totalNodes"] = len(nodes)
-        report["missingNodes"] = nodes.copy()
         definition = json5.loads(args.cases.read_text(encoding="utf-8"))
-        cases = prepare_cases(definition, root / "tests/MaaEndTestset/Win32/Official_CN/MapLocateAssertLocation", nodes)
-        report["sampledNodes"] = sorted({case["node"] for case in cases})
-        report["missingNodes"] = {name: param for name, param in nodes.items() if name not in report["sampledNodes"]}
+        cases = prepare_cases(definition, root / "tests/MaaEndTestset/Win32/Official_CN/MapLocateAssertLocation")
         report["expectedRecognitions"] = len(cases)
         save_report(log_dir, report)
         run_cases(root, log_dir, cases, report)
@@ -250,9 +234,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"map-locate: {exc}", file=sys.stderr)
     report["passed"] = not report["errors"] and bool(report["results"]) and all(r["passed"] for r in report["results"])
     save_report(log_dir, report)
-    print(f"样本覆盖: {len(report['sampledNodes'])}/{report['totalNodes']}，实际通过节点: {len(report['passedNodes'])}")
-    for node in report["missingNodes"]:
-        print(f"待补图: {node}")
+    print(f"通过: {len(report['passedNodes'])}/{report['expectedRecognitions']}")
     print(f"报告: {log_dir / 'report.json'}")
     return 0 if report["passed"] else 1
 

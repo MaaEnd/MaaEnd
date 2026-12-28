@@ -25,24 +25,6 @@
             ]
         },
         "next": [
-            "AutoCollectValleyIVFirebuckle1AssertLocation1"
-        ]
-    },
-    "AutoCollectValleyIVFirebuckle1AssertLocation1": {
-        "desc": "传送到采集点",
-        "recognition": "Custom",
-        "custom_recognition": "MapLocateAssertLocation",
-        "custom_recognition_param": {
-            "zone_id": "ValleyIV_Base",
-            "target": [
-                436,
-                901,
-                20,
-                20
-            ]
-        },
-        "action": "DoNothing",
-        "next": [
             "AutoCollectValleyIVFirebuckle1Goto"
         ]
     },

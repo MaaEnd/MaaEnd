@@ -107,7 +107,6 @@ enum class PeakRefineMode
 };
 
 double DeliveredScore(TemplateFeatureKind kind, const MatchResultRaw& window, const MatchResultRaw& refined);
-std::optional<MatchResultRaw> CoreMatch(const cv::Mat& searchImgRaw, const cv::Mat& templRaw, const cv::Mat& weightMask);
 PreparedSearchFeature PrepareSearchFeature(const cv::Mat& searchImgRaw);
 std::optional<MatchResultRaw> CoreMatchPrepared(
     const PreparedSearchFeature& searchFeature,
