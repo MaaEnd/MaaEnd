@@ -139,28 +139,17 @@
                 "only_rec": true
             },
             "Direction": "right",
-            // 加减按钮轮廓相似，悬停变色时可能误认另一端，分别限定在各自的按钮范围内。
             "DecreaseButton": {
-                "template": "OutpostTrading/DecreaseButton.png",
-                "roi": [
-                    953,
-                    553,
-                    44,
-                    44
-                ],
-                "threshold": 0.78
+                "template": [
+                    "OutpostTrading/DecreaseButton.png",
+                    "OutpostTrading/DecreaseButtonHover.png"
+                ]
             },
             "IncreaseButton": {
-                "template": "OutpostTrading/IncreaseButton.png",
-                "roi": [
-                    1211,
-                    553,
-                    44,
-                    44
-                ],
-                // 用归一化平方差区分悬停时的灰底白字和禁用时的暗灰按钮。
-                "method": 10001,
-                "threshold": 0.68
+                "template": [
+                    "OutpostTrading/IncreaseButton.png",
+                    "OutpostTrading/IncreaseButtonHover.png"
+                ]
             },
             // 这两个字段把本次滑动的判定回传给调用方：BetterSliding 每次结束都会把其中一个节点置 enabled=true，
             // 另一个（若配置了）置 false。目标越界（调不到目标数量）→ AlreadySatisfied 置真；
