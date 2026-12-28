@@ -432,7 +432,7 @@
     "resource/image/Common/Button/CancelButtonType1Hover": "3e81281fe28edf23254ca7ef2c63999b04e8b9cca82989e041449ae8ea03dd73",
     "resource/image/Common/Button/YellowConfirmButtonType1Hover": "3c2211f4de46f3eafd58efc1f2fa818f28e432887f7c2e002f42190a21952cb2",
     "resource/image/Common/Button/CloseButtonType4": "4c366bb6a75f293d894ae169d05e00eb57897f2df52d049bf8f4e51ca73aa08e",
-    "resource/image/Common/Button/CloseButtonType2": "ac1b781a100cc7488f7b34a9bb8522f450d11a4cddaf56a1a321e32a01b43dfe",
+    "resource/image/Common/Button/CloseButtonType2": "b70f3772bf586051817fcda34f508c07a0d14e41bbdc78846cd00bca4164c618",
     "resource/image/Common/Button/LevelUpButtonHover": "eb9add8659e9feb9241d2d87c69c3650fdf2d71bcefa75f5cf1ccb6cd87c7151",
     "resource/image/Common/Button/CancelButtonType1LineHover": "f6c086a42fc972a559fa93b4cd1273aaa74320fb62e0a199cce6ed778fea8fc4",
     "resource/image/Common/Button/EnvironmentMonitoringButton": "64026af3bda560260f163a7728cacc5f372f672bd052f2c387d2e96724cfcd81",
@@ -2963,5 +2963,7 @@
     "resource/image/SceneManager/LoadingIconEnglish": "51fefc05633e6d723ef41688e6a25d01517811bd4f63d6e7898097b30c37cd4e",
     "resource/image/Crafting/UnselectedItem": "0bf61e759b89e3f074b6948ebc2b65288eb29a6b8d9b3c9c27b2486581241542",
     "resource/image/AutoStockpile/PriceIcon/ValleyIV": "6c6c6be3d83af93950fb0babf38955ee8dfd85e34afc86717d35702f4005842b",
-    "resource/image/AutoStockpile/PriceIcon/Wuling": "766efecbde6802d3f6a5d51fdbc849f9302c2031a761e89cdc167d123ac1d4ad"
+    "resource/image/AutoStockpile/PriceIcon/Wuling": "766efecbde6802d3f6a5d51fdbc849f9302c2031a761e89cdc167d123ac1d4ad",
+    "resource/image/OutpostTrading/DecreaseButtonHover": "addedad54f40ec617593c45a3acb2e922601a5842f087c730272558d93b71038",
+    "resource/image/OutpostTrading/IncreaseButtonHover": "b57dcdd23dbefe3b3c6394d290f88cdca8b52ec2fd0191871575539e7325fbf1"
 }
