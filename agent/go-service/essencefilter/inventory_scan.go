@@ -132,22 +132,33 @@ func (s *warehouseScan) verify(c gridSelection) error {
 	return nil
 }
 
+// 只有 Best 对应的识别结果触发了当前操作。
+func bestCustomDetail(d *maa.RecognitionDetail) ([]byte, error) {
+	if d == nil || d.Results == nil || d.Results.Best == nil {
+		return nil, fmt.Errorf("recognition detail is empty")
+	}
+	custom, ok := d.Results.Best.AsCustom()
+	if !ok || custom == nil {
+		return nil, fmt.Errorf("result is not Custom recognition")
+	}
+	return []byte(custom.Detail), nil
+}
+
 // EssenceFilterReadLockStateAction consumes the same recognition detail as the
 // click path, including the final C++ count and viewport verification.
 type EssenceFilterReadLockStateAction struct{}
 
 func (*EssenceFilterReadLockStateAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 	st := currentRun
-	detail := arg.RecognitionDetail
-	if st == nil || st.TaskID != arg.TaskID || detail == nil || detail.Results == nil || detail.Results.Best == nil {
+	if st == nil || st.TaskID != arg.TaskID {
 		return false
 	}
-	custom, ok := detail.Results.Best.AsCustom()
-	if !ok || custom == nil {
+	raw, err := bestCustomDetail(arg.RecognitionDetail)
+	if err != nil {
 		return false
 	}
 	c := gridSelection{Row: -1, Col: -1, Issued: -1, Resolved: -1, Expected: -1}
-	if err := json.Unmarshal([]byte(custom.Detail), &c); err != nil {
+	if err := json.Unmarshal(raw, &c); err != nil {
 		return inventoryFailed(err)
 	}
 	if c.Row >= 0 && c.StartRow != st.warehouseDetail.startRow {
@@ -222,16 +233,12 @@ func (*EssenceFilterReadDetailAction) Run(_ *maa.Context, arg *maa.CustomActionA
 	if st == nil || st.TaskID != arg.TaskID {
 		return false
 	}
-	d := arg.RecognitionDetail
-	if d == nil || d.Results == nil || d.Results.Best == nil {
-		return false
-	}
-	result, ok := d.Results.Best.AsCustom()
-	if !ok || result == nil {
+	raw, err := bestCustomDetail(arg.RecognitionDetail)
+	if err != nil {
 		return false
 	}
 	var read warehouseDetailRead
-	if err := json.Unmarshal([]byte(result.Detail), &read); err != nil {
+	if err := json.Unmarshal(raw, &read); err != nil {
 		return inventoryFailed(err)
 	}
 	r := &st.warehouseDetail

@@ -152,6 +152,30 @@ Pipeline 点击格子后，OCR 节点读取三个技能和等级。Go 的 `decid
 
 实际按钮识别、点击和 `EssenceFilterCheckLocked` / `EssenceFilterCheckDiscarded` 确认都属于 Pipeline。Go 不能直接跳到确认节点，否则会跳过动作。
 
+### 基质去重整理
+
+去重整理复用原筛选任务中等价的页签与标记识别。点击、状态确认和错误出口由去重任务独立控制。
+
+按三个词条的组合分组。保留规则与武器无关，即使当前没有适配武器，也会为该组合保留符合条件的基质。
+
+“每种词条组合保留数量”指定每组最多保留的未装备金色基质数量 N。填写正整数，默认或留空时为 1。候选不足 N 颗时全部保留。已装备和非金色基质不占名额，也不更改标记。
+
+在“起始组合编号”中填写全局编号（1–840），留空从第 1 组开始。输入 `815` 时从第 815 组本身开始，进度从 0/26 计到 26/26。日志中的 `group` 仍用全局编号。
+
+筛选弹窗使用独立的 [FilterSelection.cpp](../../../../agent/cpp-algo/source/EssenceReserve/FilterSelection.cpp)。Go 提供槽位、核验方式和完整词条。C++ 在同一帧确认弹窗与类别标题，计算该类别的可见范围，核对唯一目标和勾选位置，只返回目标框与核验结果。Pipeline 负责滚动、点击、等待和筛选数量 OCR。Go 解析数量，决定跳过空组或开始盘点。弹窗识别不读写网格扫描队列。
+
+库存页的 `EssenceReserveNextCombination` 配好首个待处理槽位后直达 `EssenceReserveOpenFilter`。中间空组在弹窗内继续。三个槽位共用 `EssenceReserveFilterScroll`、`EssenceReserveFilterClear`、`EssenceReserveFilterSelect` 和 `EssenceReserveFilterConfirm`。Go 根据 `FilterConfirmed` 选取首个未确认槽位，更新词条、滚动终点和下一跳。C++ 只匹配 `__EssenceReserveFilterHeadingOCR` 里对应槽位的标题。
+
+三个词条名和前两个等级复用 [CheckItem.json](../../../../assets/resource/pipeline/EssenceFilter/CheckItem.json) 的识别定义。去重任务在自身上下文把这五项的阈值设为 0.5，第三槽等级沿用独立的 `y=330` 区域。原筛选仍用 0.3，第三槽等级从 `y=329` 开始。
+
+`EssenceReserveStepAction` 通过 [reserveSteps](../../../../agent/go-service/essencefilter/reserve_actions.go) 转发 8 个节点的固定事件。处理 `EssenceReserveFilterConfirm` 时，它核对 C++ 返回的 `slot` 和 `selection`。三个槽位都确认后，`EssenceReserveCheckFilterCount` 才读取数量并交给 `EssenceReserveCountAction` 解析。
+
+1. **识别**。单屏可容纳的组合（最多 9 列、5 行）要等实际占用格数与筛选数量一致，才用当前帧初始化网格。空帧或缺格时不固定网格尺寸，也不下滑。`EssenceReserveGridAdvanceRecognition` 报告坐标、品质、装备、缩略图标记、累计数量和是否到底。`remaining_eligible` 只统计当前格之后、本页队列中未装备的金色基质。打开详情后，OCR 读取词条和等级，右侧两个按钮共同确认标记。
+2. **决策**。`reserve_order.go` 按筛选页每个类别从左到右、从上到下排列选项。先遍历能力值，每 5 组切换属性，每 60 组切换系列技能。`reserve.State.Apply` 核对筛选数量、网格累计数和已盘点格数。已装备和非金色基质只计数。若本页后面还有至少 N 颗候选，直接将当前未装备的金色 1/1/1 基质标记为弃置。单屏组合还会把前面已确认升级的候选计入这一判断。单屏内候选全为 1/1/1 时保留最后 N 颗。其余候选按累计升级花费从高到低选取，同分优先已锁定项，再按行列顺序。若即使后续候选全部排名更高，当前项也能入选，就直接在详情中锁定。盘点结束时，`reserve/select.go` 的 `Select` 生成保留与弃置计划。重扫只按词条、等级、标记和副本数量重新定位，不再排名。
+3. **操作**。进入基质页后检查排序。本次首组重置筛选，此后仅更换有变化的词条，逐项确认旧勾选、取消后的空选状态和新勾选。中间的空组在原弹窗继续，末组为空时关闭弹窗。非空组保存后留在结果列表。锁定和弃置互斥，直接点击目标按钮，再核验两项状态。盘点中标记后须确认同一格的缩略图已更新才能继续，超时则停止。单屏盘点完成后，任务先按原列表顺序回访需要锁定的格子，再回访剩余待弃置项。`EssenceReserveGridAdvanceRecognition` 用 `revisit` 指定的行、列及扫描批次重新检查目标格。打开详情后再次核对词条、等级和标记。若位置或状态改变，在原列表重新定位。跨页时通过滚动条确认回到顶部。其余未装备的金色基质无论是否升级都标记为弃置。全部标记确认后才进入下一组，任务不执行分解。
+
+在 `debug/go-service.log` 中按 `run_id` 和全局 `group` 定位组合。保留 Debug 日志可核对 `count`、`detail_observed` 中的 `decision.reason` 和 `decision.basis`，再用 `mark_confirmed` 与缩略图结果确认标记。任务结束时检查 `stats`、已处理组数和异常节点。
+
 ## 控制器差异
 
 基础资源定义 Win32 几何；`resource_adb` 等控制器资源只覆盖确实不同的 ROI、模板和滑动参数。

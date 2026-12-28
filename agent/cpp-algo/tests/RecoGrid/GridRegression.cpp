@@ -1,12 +1,14 @@
 #include <cstdint>
 #include <iostream>
 #include <string>
+#include <vector>
 
 #include <MaaUtils/ImageIo.h>
 #include <MaaUtils/NoWarningCV.hpp>
 #include <MaaUtils/Platform.h>
 
 #include "EssenceGridScan/InventoryFilter.h"
+#include "EssenceReserve/FilterSelection.h"
 #include "EssenceReserve/Scanner.h"
 
 namespace
@@ -21,6 +23,43 @@ const essencegridscan::InventoryLayout kLayout { kFirst, kPitch };
 
 using essencereserve::Scanner;
 using essencereserve::Templates;
+
+bool check_filter_selection()
+{
+    using essencereserve::FilterSelection;
+    const FilterSelection series { 3, "target", "强攻" };
+    const FilterSelection attribute { 2, "previous", "攻击提升" };
+    const FilterSelection ability { 1, "empty", "敏捷提升" };
+    if (!ability.valid() || !attribute.valid() || !series.valid() || FilterSelection { 0, "empty", "x" }.valid()
+        || FilterSelection { 4, "empty", "x" }.valid() || FilterSelection { 1, "latest", "x" }.valid()
+        || FilterSelection { 1, "target", "" }.valid()) {
+        return false;
+    }
+    const std::vector<std::string> headings { "^能力值$", "^属性$", "^系列技能$" };
+    if (ability.headingPattern(headings) != "^能力值$" || attribute.headingPattern(headings) != "^属性$"
+        || series.headingPattern(headings) != "^系列技能$" || !series.headingPattern({ "a", "b" }).empty()
+        || !ability.headingPattern({ "a", "", "c" }).empty() || !attribute.headingPattern({ "a", "b", "a" }).empty()
+        || !FilterSelection { 4, "target", "x" }.headingPattern(headings).empty()) {
+        return false;
+    }
+    // 目标选项未命中或命中多项，都不能证明当前没有选中项。
+    if (!FilterSelection::acceptsCount(0, false, true) || !FilterSelection::acceptsCount(1, true, false)
+        || FilterSelection::acceptsCount(1, true, true) || FilterSelection::acceptsCount(2, true, false)
+        || FilterSelection::acceptsCount(0, false, false) || FilterSelection::acceptsCount(1, false, false)
+        || FilterSelection::acceptsCount(0, true, true)) {
+        return false;
+    }
+    const auto region = series.region({ 600, 236, 80, 16 });
+    if (!region || *region != cv::Rect(232, 270, 812, 212) || attribute.region({ 610, 350, 40, 16 })
+        || ability.region({ 610, 162, 40, 16 })) {
+        return false;
+    }
+    const cv::Rect target { 244, 280, 70, 16 };
+    return FilterSelection::matches(*region, target, { 468, 281, 14, 14 })
+           && !FilterSelection::matches(*region, target, { 741, 281, 14, 14 })
+           && !FilterSelection::matches(*region, target, { 468, 324, 14, 14 })
+           && FilterSelection::matches(*region, { 517, 451, 40, 16 }, { 741, 452, 14, 14 });
+}
 
 Templates load_templates(bool report = false)
 {
@@ -186,6 +225,10 @@ int main()
     }
     if (!check_filter()) {
         std::cerr << "Original inventory filtering or report termination failed\n";
+        passed = false;
+    }
+    if (!check_filter_selection()) {
+        std::cerr << "Filter dialog selection validation failed\n";
         passed = false;
     }
     for (int count = 1; count <= kCapacity; ++count) {

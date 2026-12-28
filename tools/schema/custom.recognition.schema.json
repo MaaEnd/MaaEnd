@@ -22,6 +22,7 @@
                 "EssenceGridPendingRecognition",
                 "EssenceGridDetailRecognition",
                 "EssenceGridPendingThumbRecognition",
+                "EssenceReserveFilterSelectionRecognition",
                 "EssenceReserveGridAdvanceRecognition",
                 "EssenceReserveGridPendingRecognition",
                 "EveryNthHit",
@@ -152,6 +153,52 @@
                                     "lock",
                                     "discard"
                                 ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "required": [
+                    "custom_recognition"
+                ],
+                "properties": {
+                    "custom_recognition": {
+                        "const": "EssenceReserveFilterSelectionRecognition"
+                    }
+                }
+            },
+            "then": {
+                "required": [
+                    "custom_recognition_param"
+                ],
+                "properties": {
+                    "custom_recognition_param": {
+                        "type": "object",
+                        "required": [
+                            "slot",
+                            "selection"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "slot": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 3
+                            },
+                            "selection": {
+                                "type": "string",
+                                "enum": [
+                                    "previous",
+                                    "empty",
+                                    "target"
+                                ]
+                            },
+                            "expected": {
+                                "type": "string",
+                                "description": "OCR pattern supplied by Go for the previous or target option. Missing or empty patterns disable recognition."
                             }
                         }
                     }

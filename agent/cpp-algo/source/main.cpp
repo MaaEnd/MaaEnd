@@ -155,7 +155,7 @@ int main(int argc, char** argv)
         essencegridscan::EssenceGrid::detailRecognitionRun,
         &essence_grid);
     MaaAgentServerRegisterCustomAction("EssenceGridResetAction", essencegridscan::EssenceGrid::resetActionRun, &essence_grid);
-    if (!essencereserve::RegisterRecognitions()) {
+    if (!essencereserve::RegisterRecognitions() || !essencereserve::RegisterFilterRecognition()) {
         std::cerr << "Failed to register EssenceReserve recognitions\n";
         return -1;
     }

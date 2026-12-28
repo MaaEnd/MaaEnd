@@ -246,6 +246,7 @@
         "tasks/EssenceFilter.json",
         "tasks/BatchUseDetector.json",
         "tasks/SanityExtractor.json",
+        "tasks/EssenceReserve.json",
         // group: open_world
         "tasks/AutoCollect.json",
         "tasks/AutoEcoFarm.json",
