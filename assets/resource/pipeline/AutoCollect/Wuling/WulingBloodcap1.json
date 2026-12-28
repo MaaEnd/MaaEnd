@@ -9,7 +9,7 @@
             ]
         },
         "next": [
-            "AutoCollectWulingBloodcap1AssertLocation"
+            "AutoCollectWulingBloodcap1Goto"
         ],
         "focus": {
             "Node.Recognition.Succeeded": "$task.AutoCollect.route.WulingBloodcap1.label"
@@ -18,24 +18,6 @@
     "AutoCollectWulingBloodcap1End": {
         "pre_delay": 0,
         "post_delay": 0
-    },
-    "AutoCollectWulingBloodcap1AssertLocation": {
-        "desc": "传送到采集点",
-        "recognition": "Custom",
-        "custom_recognition": "MapLocateAssertLocation",
-        "custom_recognition_param": {
-            "zone_id": "Wuling_Base",
-            "target": [
-                590.28,
-                2572.47,
-                40.0,
-                40.0
-            ]
-        },
-        "action": "DoNothing",
-        "next": [
-            "AutoCollectWulingBloodcap1Goto"
-        ]
     },
     "AutoCollectWulingBloodcap1Goto": {
         "desc": "前往采集点",

@@ -24,7 +24,7 @@
 }
 ```
 
-- `name`：用例名，不可重复。当前用例以对应的定位节点命名，便于回溯。
+- `name`：用例名，不可重复。当前用例沿用路线原定位节点的名字，便于回溯到路线。
 - `zone_id`：起点所在区域，按定位器的区域命名填写（与 `MapLocateAssertLocation` 的 `zone_id` 一致）。
 - `start`：起点 `[x, y]`，坐标系与 `zone_id` 一致；分层区起点会由 Agent 先换算到底图坐标。
 - `goal`：终点 `[x, y]`，即 `NAVMESH` 的 `target`。
@@ -35,14 +35,14 @@
 
 ## 当前用例
 
-当前用例覆盖自动采集已注册路线（Route1–17、CommonRoute1–8）中，每个 `MapLocateAssertLocation` 定位点到随后首个 `NAVMESH` 目标的一段：
+当前用例覆盖自动采集已注册路线（Route1–17、CommonRoute1–8）中，每个传送落点到随后首个 `NAVMESH` 目标的一段：
 
-- 起点：定位节点的 `zone_id`，坐标取 `target` 矩形 `[x, y, w, h]` 的中心。
-- 终点：定位节点之后第一个 `MapNavigateAction` 的 `path` 中首个 `NAVMESH` 的 `target` 及其 `target_tier` / `target_deck_y`。
-- 导航节点 `path` 中没有 `NAVMESH` 的定位点（只有逐点路径）不需要寻路规划，不纳入用例。
+- 起点：传送落点所在区域与坐标。
+- 终点：传送之后第一个 `MapNavigateAction` 的 `path` 中首个 `NAVMESH` 的 `target` 及其 `target_tier` / `target_deck_y`。
+- 导航节点 `path` 中没有 `NAVMESH` 的落点（只有逐点路径）不需要寻路规划，不纳入用例。
 - 首个 `NAVMESH` 之前的 `RUN` 或逐点坐标不纳入，直接从起点规划到终点。
 
-用例数据是一次性从 Pipeline 提取后手工维护的。修改相关路线的定位点或 `NAVMESH` 目标时，需同步更新本文件。
+用例数据是一次性从 Pipeline 提取后手工维护的。修改相关路线的传送点或 `NAVMESH` 目标时，需同步更新本文件。
 
 ## 工作方式
 
