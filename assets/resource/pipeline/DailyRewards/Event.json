@@ -114,11 +114,11 @@
             "type": "ColorMatch",
             "param": {
                 "roi": "DailyEventGoToByRedDot",
-                // 只框本格左侧：左移 20、宽度收到 60（右侧缩略图不进 ROI）、高度收到 20
+                // 左缘不超出卡片，避免背景偏白时未选中也被判为已切换
                 "roi_offset": [
-                    -20,
+                    -5,
                     4,
-                    -29,
+                    -15,
                     -3
                 ],
                 "method": 40,
@@ -143,12 +143,12 @@
             "type": "ColorMatch",
             "param": {
                 "roi": "DailyEventGoToByNew",
-                // 本支路点击框更矮，向上取 2px 才能盖住箭头
+                // 同红点支路
                 "roi_offset": [
-                    -10,
-                    -2,
-                    -30,
-                    5
+                    -5,
+                    4,
+                    -15,
+                    -3
                 ],
                 "method": 40,
                 "lower": [
@@ -280,16 +280,17 @@
             "type": "OCR",
             "param": {
                 "roi": "DailyEventRecognitionRedDot",
-                // 避免截取到背景文本，只截取前四个字左右大小，没有背景干扰
+                // 只截取标题前四个字左右，避开左侧装饰横杠与右侧宣传图
                 "roi_offset": [
-                    -175,
+                    -157,
                     0,
-                    80,
+                    68,
                     44
                 ],
                 "expected": [
                     ".{3,}" // 匹配三个及以上字符
-                ]
+                ],
+                "threshold": 0.7
             }
         }
     },
@@ -299,16 +300,17 @@
             "type": "OCR",
             "param": {
                 "roi": "DailyEventRecognitionNew",
-                // 避免截取到背景文本，只截取前四个字左右大小
+                // NEW 标比红点宽且靠左，换算后与红点支路覆盖同一文字区域
                 "roi_offset": [
-                    -175,
+                    -146,
                     0,
-                    80,
+                    57,
                     44
                 ],
                 "expected": [
                     ".{3,}" // 匹配三个及以上字符
-                ]
+                ],
+                "threshold": 0.7
             }
         }
     },
