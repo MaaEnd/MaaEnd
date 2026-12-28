@@ -45,7 +45,8 @@
         ],
         "expected": [
             "当前星数",
-            "當前星數"
+            "當前星數",
+            "(?i)Current\\s*Stars"
         ]
     },
     "WarEchoSelectCruel": {
@@ -63,7 +64,8 @@
                 ],
                 "expected": [
                     "残酷",
-                    "殘酷"
+                    "殘酷",
+                    "(?i)Brutal"
                 ]
             }
         ],
@@ -328,7 +330,8 @@
                 ],
                 "expected": [
                     "开始挑战",
-                    "開始挑戰"
+                    "開始挑戰",
+                    "(?i)^Start$"
                 ]
             }
         ],
@@ -537,12 +540,13 @@
         "roi": [
             40,
             150,
-            400,
+            560,
             110
         ],
         "expected": [
             "挑战成功",
-            "挑戰成功"
+            "挑戰成功",
+            "(?i)Challenge\\s*Complete"
         ]
     },
     "WarEchoFightSuccess": {
@@ -559,7 +563,8 @@
                     75
                 ],
                 "expected": [
-                    "完成"
+                    "完成",
+                    "(?i)^Complete\\s*It$"
                 ]
             }
         ],
