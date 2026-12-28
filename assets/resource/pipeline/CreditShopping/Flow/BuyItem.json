@@ -111,7 +111,7 @@
         "action": "Custom",
         "custom_action": "ERROR",
         "focus": {
-            "Node.Action.Failed": "购买失败"
+            "Node.Action.Failed": "$task.CreditShopping.focus.purchase_failed"
         }
     },
     "CreditShoppingBuyConfirm": {

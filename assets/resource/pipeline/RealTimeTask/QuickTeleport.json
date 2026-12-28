@@ -32,7 +32,7 @@
             "RealTimeFakeTrue"
         ],
         "focus": {
-            "Node.Action.Succeeded": "点击协议传送点"
+            "Node.Action.Succeeded": "$task.RealTimeTask.focus.select_teleport_point"
         }
     },
     "RealTimeQuickTeleportDirect": {
@@ -52,7 +52,7 @@
             "RealTimeFakeTrue"
         ],
         "focus": {
-            "Node.Action.Succeeded": "点击传送按钮"
+            "Node.Action.Succeeded": "$task.RealTimeTask.focus.teleport_direct"
         }
     }
 }

@@ -45,7 +45,7 @@
             "RealTimeFakeTrue"
         ],
         "focus": {
-            "Node.Action.Succeeded": "拾取掉落物"
+            "Node.Action.Succeeded": "$task.RealTimeTask.focus.pick_loot"
         }
     },
     "AutoPickInteractive": {
@@ -132,7 +132,7 @@
             "RealTimeFakeTrue"
         ],
         "focus": {
-            "Node.Action.Succeeded": "拾取交互物"
+            "Node.Action.Succeeded": "$task.RealTimeTask.focus.pick_interactive_item"
         }
     }
 }

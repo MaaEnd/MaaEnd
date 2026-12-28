@@ -154,7 +154,7 @@
             "AutoEssenceCapacityClickRecycle"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "武器基质高于阈值，分解 200 个"
+            "Node.Recognition.Succeeded": "$task.AutoEssence.focus.capacity_exceeded"
         }
     },
     "AutoEssenceCapacityEnough": {
@@ -175,7 +175,7 @@
             "AutoEssenceCapacityReturnWorld"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "武器基质未高于阈值，返回大世界"
+            "Node.Recognition.Succeeded": "$task.AutoEssence.focus.capacity_ok"
         }
     },
     "AutoEssenceCapacityReadFailed": {
@@ -184,7 +184,7 @@
             "type": "StopTask"
         },
         "focus": {
-            "Node.Action.Starting": "读不到武器基质数量，已停止任务"
+            "Node.Action.Starting": "$task.AutoEssence.focus.capacity_read_failed"
         }
     },
     "AutoEssenceCapacityClickRecycle": {
@@ -929,7 +929,7 @@
             "AutoEssenceCapacityConfirmPrompt"
         ],
         "focus": {
-            "Node.Action.Starting": "分解 200 个武器基质"
+            "Node.Action.Starting": "$task.AutoEssence.focus.decompose_200"
         }
     },
     "AutoEssenceCapacityConfirmPrompt": {

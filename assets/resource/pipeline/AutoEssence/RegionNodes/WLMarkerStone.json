@@ -8,7 +8,7 @@
         },
         "post_delay": 0,
         "focus": {
-            "Node.Action.Starting": "📌目标地点：首墩"
+            "Node.Action.Starting": "$task.AutoEssence.focus.destination_WLMarkerStone"
         }
     },
     "GotoTriggerPointMaybeTeleport_WLMarkerStone": {
@@ -29,7 +29,7 @@
             "GotoTriggerPointMove_WLMarkerStone"
         ],
         "focus": {
-            "Node.Action.Starting": "✈️准备传送到最近锚点"
+            "Node.Action.Starting": "$task.AutoEssence.focus.teleport_to_nearest_anchor"
         }
     },
     "GotoTriggerPointMove_WLMarkerStone": {
@@ -61,7 +61,7 @@
             "[Anchor]AutoEssenceMoveToTriggerPointMaybeTeleport"
         ],
         "focus": {
-            "Node.Action.Starting": "🚶正在前往激发点附近",
+            "Node.Action.Starting": "$task.AutoEssence.focus.move_near_trigger",
             "Node.Action.Succeeded": {
                 "trace": true
             },
@@ -106,7 +106,7 @@
             "[Anchor]AutoEssenceMoveToTriggerPointMaybeTeleport"
         ],
         "focus": {
-            "Node.Action.Starting": "🚶正在前往激发点",
+            "Node.Action.Starting": "$task.AutoEssence.focus.move_to_trigger",
             "Node.Action.Succeeded": {
                 "trace": true
             },

@@ -43,7 +43,7 @@
             "DailyEmailStart"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "开始领取邮件奖励"
+            "Node.Recognition.Succeeded": "$task.DailyRewards.focus.mail_rewards_start"
         }
     },
     "DailyTaskRewardSub": {
@@ -55,7 +55,7 @@
             "DailyTaskStart"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "开始领取每日任务奖励"
+            "Node.Recognition.Succeeded": "$task.DailyRewards.focus.daily_missions_start"
         }
     },
     "DailyClaimDeliveryJobsRewardSub": {
@@ -78,7 +78,7 @@
             "DailyEventStart"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "开始领取活动奖励"
+            "Node.Recognition.Succeeded": "$task.DailyRewards.focus.event_rewards_start"
         }
     },
     "DailyProtocolPassRewardSub": {
@@ -90,7 +90,7 @@
             "DailyProtocolPassStart"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "开始领取通行证奖励"
+            "Node.Recognition.Succeeded": "$task.DailyRewards.focus.protocol_pass_start"
         }
     },
     "DailyExclusionZoneRebuildingRewardSub": {

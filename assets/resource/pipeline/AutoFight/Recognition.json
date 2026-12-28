@@ -364,7 +364,7 @@
             }
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "识别到敌人"
+            "Node.Recognition.Succeeded": "$task.AutoFight.focus.enemy_detected"
         }
     },
     "__AutoFightRecognitionProtocolSpaceMechanicsGate": {

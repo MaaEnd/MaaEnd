@@ -14,7 +14,7 @@
             }
         },
         "focus": {
-            "Node.Action.Starting": "进入培养素材页"
+            "Node.Action.Starting": "$task.Common.focus.open_materials_tab"
         }
     },
     "InStashValuablesTab": {
@@ -32,7 +32,7 @@
             }
         },
         "focus": {
-            "Node.Action.Starting": "进入珍贵物品标签页界面"
+            "Node.Action.Starting": "$task.Common.focus.open_valuables_tab"
         }
     }
 }

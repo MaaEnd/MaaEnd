@@ -219,7 +219,7 @@
             "[JumpBack]SceneEnterMenuValuablesValuableTab"
         ],
         "focus": {
-            "Node.Action.Starting": "即将进入贵重品库珍贵物品页"
+            "Node.Action.Starting": "$task.PullCountCalculator.focus.open_valuables"
         }
     },
     "PullCountCalculatorInStashValuablesTab": {

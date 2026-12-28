@@ -149,7 +149,7 @@
             "AutoCollectClickEnd"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "识别到采集物"
+            "Node.Recognition.Succeeded": "$task.AutoCollect.focus.item_detected"
         }
     },
     // 食材箱爆出的掉落物会占住交互键，只能按住 Alt 点名点开

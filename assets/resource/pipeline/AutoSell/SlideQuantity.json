@@ -220,7 +220,7 @@
             "AutoSellFriendsPricesExpectedBuyClick"
         ],
         "focus": {
-            "Node.Action.Succeeded": "按库存 100% 调整出售数量"
+            "Node.Action.Succeeded": "$task.AutoSell.focus.quantity_100_percent"
         },
         "attach": {
             "TargetQuantity": 100
@@ -260,7 +260,7 @@
             "AutoSellFriendsPricesExpectedBuyClick"
         ],
         "focus": {
-            "Node.Action.Succeeded": "按库存 90% 调整出售数量"
+            "Node.Action.Succeeded": "$task.AutoSell.focus.quantity_90_percent"
         },
         "attach": {
             "TargetQuantity": 90
@@ -300,7 +300,7 @@
             "AutoSellFriendsPricesExpectedBuyClick"
         ],
         "focus": {
-            "Node.Action.Succeeded": "按库存 80% 调整出售数量"
+            "Node.Action.Succeeded": "$task.AutoSell.focus.quantity_80_percent"
         },
         "attach": {
             "TargetQuantity": 80
@@ -340,7 +340,7 @@
             "AutoSellFriendsPricesExpectedBuyClick"
         ],
         "focus": {
-            "Node.Action.Succeeded": "按库存 70% 调整出售数量"
+            "Node.Action.Succeeded": "$task.AutoSell.focus.quantity_70_percent"
         },
         "attach": {
             "TargetQuantity": 70
@@ -380,7 +380,7 @@
             "AutoSellFriendsPricesExpectedBuyClick"
         ],
         "focus": {
-            "Node.Action.Succeeded": "按库存 60% 调整出售数量"
+            "Node.Action.Succeeded": "$task.AutoSell.focus.quantity_60_percent"
         },
         "attach": {
             "TargetQuantity": 60
@@ -420,7 +420,7 @@
             "AutoSellFriendsPricesExpectedBuyClick"
         ],
         "focus": {
-            "Node.Action.Succeeded": "按库存 50% 调整出售数量"
+            "Node.Action.Succeeded": "$task.AutoSell.focus.quantity_50_percent"
         },
         "attach": {
             "TargetQuantity": 50
@@ -460,7 +460,7 @@
             "AutoSellFriendsPricesExpectedBuyClick"
         ],
         "focus": {
-            "Node.Action.Succeeded": "按库存 40% 调整出售数量"
+            "Node.Action.Succeeded": "$task.AutoSell.focus.quantity_40_percent"
         },
         "attach": {
             "TargetQuantity": 40
@@ -500,7 +500,7 @@
             "AutoSellFriendsPricesExpectedBuyClick"
         ],
         "focus": {
-            "Node.Action.Succeeded": "按库存 30% 调整出售数量"
+            "Node.Action.Succeeded": "$task.AutoSell.focus.quantity_30_percent"
         },
         "attach": {
             "TargetQuantity": 30
@@ -540,7 +540,7 @@
             "AutoSellFriendsPricesExpectedBuyClick"
         ],
         "focus": {
-            "Node.Action.Succeeded": "按库存 20% 调整出售数量"
+            "Node.Action.Succeeded": "$task.AutoSell.focus.quantity_20_percent"
         },
         "attach": {
             "TargetQuantity": 20
@@ -580,7 +580,7 @@
             "AutoSellFriendsPricesExpectedBuyClick"
         ],
         "focus": {
-            "Node.Action.Succeeded": "按库存 10% 调整出售数量"
+            "Node.Action.Succeeded": "$task.AutoSell.focus.quantity_10_percent"
         },
         "attach": {
             "TargetQuantity": 10
@@ -620,7 +620,7 @@
             "AutoSellFriendsPricesExpectedBuyClick"
         ],
         "focus": {
-            "Node.Action.Succeeded": "按库存 5% 调整出售数量"
+            "Node.Action.Succeeded": "$task.AutoSell.focus.quantity_5_percent"
         },
         "attach": {
             "TargetQuantity": 5
@@ -660,7 +660,7 @@
             "AutoSellFriendsPricesExpectedBuyClick"
         ],
         "focus": {
-            "Node.Action.Succeeded": "按库存 1% 调整出售数量"
+            "Node.Action.Succeeded": "$task.AutoSell.focus.quantity_1_percent"
         },
         "attach": {
             "TargetQuantity": 1
@@ -701,7 +701,7 @@
             "AutoSellFriendsPricesExpectedBuyClick"
         ],
         "focus": {
-            "Node.Action.Succeeded": "调度券余量不足一档，只出售 1 件"
+            "Node.Action.Succeeded": "$task.AutoSell.focus.sell_one"
         }
     },
     "AutoSellSlideNoRoom": {
@@ -718,7 +718,7 @@
             "AutoSellFriendsPricesBackToView0"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "调度券余量不足，结束本地区售卖"
+            "Node.Recognition.Succeeded": "$task.AutoSell.focus.no_quota"
         }
     },
     "AutoSellSlideSkip": {
@@ -731,7 +731,7 @@
             "AutoSellFriendsPricesBackToView0"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "分档数据没采到，跳过该物资"
+            "Node.Recognition.Succeeded": "$task.AutoSell.focus.skip_unknown_quantity"
         }
     },
     "AutoSellScanValleyIVClearCap": {

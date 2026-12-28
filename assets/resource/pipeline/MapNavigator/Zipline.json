@@ -69,7 +69,7 @@
             "MapNavigatorZiplineMountEnd"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "识别到滑索架交互提示",
+            "Node.Recognition.Succeeded": "$task.MapNavigator.focus.zipline_prompt",
             "Node.Action.Succeeded": {
                 "trace": true
             },

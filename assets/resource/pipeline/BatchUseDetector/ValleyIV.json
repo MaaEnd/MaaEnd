@@ -33,7 +33,7 @@
             "BatchUseDetectorConfirmValleyIVDetectorName"
         ],
         "focus": {
-            "Node.Action.Starting": "寻找谷地探物器"
+            "Node.Action.Starting": "$task.BatchUseDetector.focus.find_ValleyIVDetector"
         }
     },
     "BatchUseDetectorConfirmValleyIVDetectorName": {
@@ -55,7 +55,7 @@
             "BatchUseDetectorFinished"
         ],
         "focus": {
-            "Node.Action.Starting": "确认谷地探物器名称"
+            "Node.Action.Starting": "$task.BatchUseDetector.focus.confirm_ValleyIVDetector"
         }
     },
     "BatchUseDetectorFindValleyIVCompass": {
@@ -79,7 +79,7 @@
             "BatchUseDetectorConfirmValleyIVCompassName"
         ],
         "focus": {
-            "Node.Action.Starting": "寻找四号谷地谷地罗盘"
+            "Node.Action.Starting": "$task.BatchUseDetector.focus.find_ValleyIVCompass"
         }
     },
     "BatchUseDetectorConfirmValleyIVCompassName": {
@@ -101,7 +101,7 @@
             "BatchUseDetectorFinished"
         ],
         "focus": {
-            "Node.Action.Starting": "确认谷地罗盘名称"
+            "Node.Action.Starting": "$task.BatchUseDetector.focus.confirm_ValleyIVCompass"
         }
     }
 }

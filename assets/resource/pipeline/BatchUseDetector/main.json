@@ -8,7 +8,7 @@
             "[JumpBack]SceneEnterMenuValuablesValuableTab"
         ],
         "focus": {
-            "Node.Action.Starting": "主任务启动"
+            "Node.Action.Starting": "$task.BatchUseDetector.focus.start"
         }
     },
     "BatchUseDetectorInStashValuablesTab": {
@@ -88,7 +88,7 @@
         "custom_action": "FalseAction",
         "post_delay": 0,
         "focus": {
-            "Node.Recognition.Succeeded": "没有找到选择的探物器/罗盘"
+            "Node.Recognition.Succeeded": "$task.BatchUseDetector.focus.item_not_found"
         }
     },
     "BatchUseDetectorClickWhiteConfirmButton": {
@@ -122,7 +122,7 @@
             "BatchUseDetectorBacktoValuablesTab"
         ],
         "focus": {
-            "Node.PipelineNode.Failed": "当前无法使用探物器/罗盘"
+            "Node.PipelineNode.Failed": "$task.BatchUseDetector.focus.unavailable"
         }
     },
     "BatchUseDetectorBacktoValuablesTab": {
@@ -155,7 +155,7 @@
         "pre_delay": 0,
         "post_delay": 0,
         "focus": {
-            "Node.Action.Starting": "主任务结束"
+            "Node.Action.Starting": "$task.BatchUseDetector.focus.finished"
         }
     }
 }

@@ -37,7 +37,7 @@
             "[JumpBack]YellowConfirmButtonType1"
         ],
         "focus": {
-            "Node.Action.Succeeded": "刷新商品"
+            "Node.Action.Succeeded": "$task.CreditShopping.focus.refresh_items"
         }
     }
 }

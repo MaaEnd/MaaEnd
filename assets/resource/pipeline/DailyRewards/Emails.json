@@ -27,7 +27,7 @@
             "DailyEmailFinish"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "已进入邮件界面"
+            "Node.Recognition.Succeeded": "$task.DailyRewards.focus.mail_opened"
         }
     },
     "DailyEmailCheckEmailEnd": {
@@ -45,7 +45,7 @@
         "repeat": 2,
         "repeat_wait_freezes": 1000,
         "focus": {
-            "Node.Recognition.Succeeded": "返回主界面"
+            "Node.Recognition.Succeeded": "$task.Common.focus.return_to_main"
         }
     },
     "DailyEmailStart": {
@@ -86,7 +86,7 @@
             "type": "Click"
         },
         "focus": {
-            "Node.Recognition.Succeeded": "获取邮件奖励"
+            "Node.Recognition.Succeeded": "$task.DailyRewards.focus.claim_mail_rewards"
         }
     },
     "DailyEmailConfirmTSA": {
@@ -130,7 +130,7 @@
             "DailyEmailReceiveTSAClaim"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "收取暂存区物资"
+            "Node.Recognition.Succeeded": "$task.DailyRewards.focus.claim_temporary_storage"
         }
     },
     "DailyEmailNoEmailRewards": {
@@ -155,7 +155,7 @@
             }
         },
         "focus": {
-            "Node.Recognition.Succeeded": "暂无邮件奖励"
+            "Node.Recognition.Succeeded": "$task.DailyRewards.focus.no_mail_rewards"
         }
     },
     "DailyEmailReceiveEmail": {
@@ -206,7 +206,7 @@
             }
         },
         "focus": {
-            "Node.Recognition.Succeeded": "无法领取"
+            "Node.Recognition.Succeeded": "$task.DailyRewards.focus.temporary_storage_unavailable"
         }
     },
     "DailyEmailReceiveTSACannotClaimText": {

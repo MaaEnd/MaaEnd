@@ -8,7 +8,7 @@
         },
         "post_delay": 0,
         "focus": {
-            "Node.Action.Starting": "📌目标地点：北部禁区"
+            "Node.Action.Starting": "$task.AutoEssence.focus.destination_WLNorthWulingExclusionZone"
         }
     },
     "GotoTriggerPointMaybeTeleport_WLNorthWulingExclusionZone": {
@@ -29,7 +29,7 @@
             "GotoTriggerPointMove_WLNorthWulingExclusionZone"
         ],
         "focus": {
-            "Node.Action.Starting": "✈️准备传送到最近锚点"
+            "Node.Action.Starting": "$task.AutoEssence.focus.teleport_to_nearest_anchor"
         }
     },
     "GotoTriggerPointMove_WLNorthWulingExclusionZone": {
@@ -59,7 +59,7 @@
             "GotoTriggerPointMoveExact_WLNorthWulingExclusionZone"
         ],
         "focus": {
-            "Node.Action.Starting": "🚶正在前往预备位置",
+            "Node.Action.Starting": "$task.AutoEssence.focus.move_to_staging_point",
             "Node.Action.Succeeded": {
                 "trace": true
             },
@@ -105,7 +105,7 @@
             "[Anchor]AutoEssenceMoveToTriggerPointMaybeTeleport"
         ],
         "focus": {
-            "Node.Action.Starting": "🚶正在前往激发点",
+            "Node.Action.Starting": "$task.AutoEssence.focus.move_to_trigger",
             "Node.Action.Succeeded": {
                 "trace": true
             },

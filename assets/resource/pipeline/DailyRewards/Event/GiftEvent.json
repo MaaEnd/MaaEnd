@@ -22,7 +22,7 @@
             "DailyEventUnreadGiftEventFinish"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "进入赠礼活动"
+            "Node.Recognition.Succeeded": "$task.DailyRewards.focus.open_gift_event"
         }
     },
     "DailyEventUnreadGiftEventPickAll": {

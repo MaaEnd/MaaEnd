@@ -22,7 +22,7 @@
             "__SeizeDeliveryJobsEnterJobList"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "已位于四号谷地仓储管理"
+            "Node.Recognition.Succeeded": "$task.SeizeDeliveryJobs.focus.in_depot_ValleyIV"
         }
     },
     "__SeizeDeliveryJobsRecoFilterValleyIV": {
@@ -54,7 +54,7 @@
             "SeizeDeliveryJobsLoop"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "当前已是四号谷地筛选，直接进入抢单"
+            "Node.Recognition.Succeeded": "$task.SeizeDeliveryJobs.focus.filter_active_ValleyIV"
         }
     },
     "SeizeDeliveryJobsJobListSelectValleyIVFilterPre": {
@@ -70,7 +70,7 @@
             "SeizeDeliveryJobsJobListSelectValleyIVFilter"
         ],
         "focus": {
-            "Node.Action.Succeeded": "展开地区筛选"
+            "Node.Action.Succeeded": "$task.SeizeDeliveryJobs.focus.expand_filter"
         }
     },
     "SeizeDeliveryJobsJobListSelectValleyIVFilter": {
@@ -87,7 +87,7 @@
             "SeizeDeliveryJobsLoop"
         ],
         "focus": {
-            "Node.Action.Succeeded": "切换到四号谷地筛选"
+            "Node.Action.Succeeded": "$task.SeizeDeliveryJobs.focus.select_filter_ValleyIV"
         }
     },
     "SeizeDeliveryJobsEnterWulingJobList": {
@@ -113,7 +113,7 @@
             "__SeizeDeliveryJobsEnterJobList"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "已位于武陵仓储管理"
+            "Node.Recognition.Succeeded": "$task.SeizeDeliveryJobs.focus.in_depot_Wuling"
         }
     },
     "__SeizeDeliveryJobsRecoFilterWuling": {
@@ -145,7 +145,7 @@
             "SeizeDeliveryJobsLoop"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "当前已是武陵筛选，直接进入抢单"
+            "Node.Recognition.Succeeded": "$task.SeizeDeliveryJobs.focus.filter_active_Wuling"
         }
     },
     "SeizeDeliveryJobsJobListSelectWulingFilterPre": {
@@ -161,7 +161,7 @@
             "SeizeDeliveryJobsJobListSelectWulingFilter"
         ],
         "focus": {
-            "Node.Action.Succeeded": "展开地区筛选"
+            "Node.Action.Succeeded": "$task.SeizeDeliveryJobs.focus.expand_filter"
         }
     },
     "SeizeDeliveryJobsJobListSelectWulingFilter": {
@@ -178,7 +178,7 @@
             "SeizeDeliveryJobsLoop"
         ],
         "focus": {
-            "Node.Action.Succeeded": "切换到武陵筛选"
+            "Node.Action.Succeeded": "$task.SeizeDeliveryJobs.focus.select_filter_Wuling"
         }
     }
 }

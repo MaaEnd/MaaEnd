@@ -60,7 +60,7 @@
             "EssenceGridAdvance"
         ],
         "focus": {
-            "Node.Action.Succeeded": "初始化完成"
+            "Node.Action.Succeeded": "$task.EssenceFilter.focus.initialized"
         },
         "attach": {
             "mode": "filter"
@@ -80,7 +80,7 @@
             "EssenceGridAdvance"
         ],
         "focus": {
-            "Node.Action.Succeeded": "初始化完成"
+            "Node.Action.Succeeded": "$task.EssenceFilter.focus.initialized"
         },
         "attach": {
             "mode": "inventory",
@@ -107,7 +107,7 @@
             "FailedNode"
         ],
         "focus": {
-            "Node.Action.Succeeded": "任务完成"
+            "Node.Action.Succeeded": "$task.EssenceFilter.focus.finished"
         }
     },
     "EssenceFilterScanCompleted": {

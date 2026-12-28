@@ -201,7 +201,7 @@
             "AutoSellStockRedistributionItemOpenInRegionalDevelopment"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "该好友没有目标物品，查找下一个好友"
+            "Node.Recognition.Succeeded": "$task.AutoSell.focus.friend_item_missing"
         }
     },
     "AutoSellStockRedistributionItemOpenPrepareFriendsFailedToWuling": {
@@ -221,7 +221,7 @@
             "AutoSellStockRedistributionItemOpenInRegionalDevelopment"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "该好友没有目标物品，查找下一个好友"
+            "Node.Recognition.Succeeded": "$task.AutoSell.focus.friend_item_missing"
         }
     },
     "AutoSellStockRedistributionItemOpenInFriends": {
@@ -334,7 +334,7 @@
             "AutoSellFriendsPricesBackToView0"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "没有可售卖的物资"
+            "Node.Recognition.Succeeded": "$task.AutoSell.focus.no_goods_to_sell"
         }
     },
     "AutoSellFriendsPricesOpen": {
@@ -598,7 +598,7 @@
             "AutoSellFriendsPricesExpectedBuyBackToSellGoods"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "当前拜访好友是最高价，可以售卖"
+            "Node.Recognition.Succeeded": "$task.AutoSell.focus.best_price_here"
         }
     },
     "AutoSellFriendsPricesExpectedBuyBackToSellGoods": {
@@ -683,7 +683,7 @@
             "SceneNoticeRewardsConfirm"
         ],
         "focus": {
-            "Node.Action.Succeeded": "售卖成功"
+            "Node.Action.Succeeded": "$task.AutoSell.focus.sold"
         }
     },
     "AutoSellFriendsPricesExpectedGoTo": {
@@ -708,7 +708,7 @@
             "AutoSellFriendsPricesExpectedGoToConfirm"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "当前拜访好友不是最高价，前往拜访"
+            "Node.Recognition.Succeeded": "$task.AutoSell.focus.visit_best_price_friend"
         }
     },
     "AutoSellFriendsPricesExpectedGoToConfirm": {

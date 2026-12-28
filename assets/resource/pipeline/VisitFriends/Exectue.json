@@ -753,7 +753,7 @@
         "action": "StopTask",
         "post_delay": 0,
         "focus": {
-            "Node.Recognition.Succeeded": "快速拜访不可用，拜访完成"
+            "Node.Recognition.Succeeded": "$task.VisitFriends.focus.quick_visit_unavailable"
         }
     },
     "VisitFriendsShipEnterStockRedistribution": {
@@ -811,7 +811,7 @@
             "VisitFriendsPressStockRedistribution"
         ],
         "focus": {
-            "Node.Action.Starting": "正在走向物资调度终端",
+            "Node.Action.Starting": "$task.Common.focus.enter_stock_redistribution",
             "Node.Action.Succeeded": {
                 "trace": true
             },
@@ -1099,7 +1099,7 @@
             "VisitFriendsBtwSellNoStock"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "已售满15W，结束售卖"
+            "Node.Recognition.Succeeded": "$task.VisitFriends.focus.sale_limit"
         }
     },
     "VisitFriendsBtwSellCloseSellGoodsPage": {

@@ -423,7 +423,7 @@ def wait10sec_node(node: str) -> dict[str, Any]:
         "pre_delay": 0,
         "post_delay": 10000,
         "next": [f"{node}End"],
-        "focus": {"Node.Recognition.Succeeded": "等待10s完成收集"},
+        "focus": {"Node.Recognition.Succeeded": "$task.AutoCollect.focus.wait_for_collection"},
     }
 
 
