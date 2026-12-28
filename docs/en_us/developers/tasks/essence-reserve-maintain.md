@@ -15,7 +15,7 @@ flowchart TD
     B --> C{"Filter count"}
     C -->|Zero| D["Confirm empty group"]
     C -->|Positive| E["Save filter and read the first cell"]
-    E --> F{"Is an early mark safe?"}
+    E --> F{"Does the group fit on one page and qualify for an early mark?"}
     F -->|Yes| G["Mark and verify detail and thumbnail"]
     G --> H{"Inventory complete?"}
     F -->|No or already marked| H
@@ -126,8 +126,8 @@ Each `And` first checks the page. The first slot also checks that the essence is
 | Ability and attribute, each | 0 | 30 | 90 | 210 | 460 | 910 |
 | Series skill | 0 | 120 | 420 | — | — | — |
 
-- **Early discard.** Only a `111` that is not already marked for discard qualifies. `canDiscardEarly` allows it when at least N eligible items follow on this page. On one page, previously observed upgraded items also count, so even the last cell can qualify.
-- **Early lock.** Coverage must have reached the total and the remaining count must be known. `canLockEarly` reserves space for every unread candidate and subtracts previously seen candidates that rank higher. It locks the current item only if a place remains. A discarded `111` cannot displace a newly locked copy.
+- **Early discard.** This requires a single page and a known remaining candidate count. For a `111` without a discard mark, `canDiscardEarly` allows a discard when the remaining candidates and previously seen upgraded items together fill at least N places.
+- **Early lock.** This requires a single page and a known remaining candidate count. `canLockEarly` reserves a place for every unread candidate and subtracts previously seen candidates that rank higher. It locks the current item only if a place remains. Previously discarded copies still participate in ranking.
 - **Final selection.** The filter count, tracked cell count and number of distinct visited positions must agree. `Select` keeps up to N items by descending score. Ties favor locked items, then earlier rows and columns. On a single page, zero-cost ties favor later eligible copies even if an earlier `111` was locked.
 
 Consider one page with N = 2. If the only eligible items are unmarked `121` and `131`, even second place guarantees the first a slot. Both can be locked in place with two detail visits in total. With four eligible `111` copies, the last two win. See `TestEarlyLockAvoidsRevisits` and `TestKeepCount111ReservesLastEligibleCopies` in [keep_count_test.go](../../../../agent/go-service/essencefilter/reserve/keep_count_test.go).
@@ -147,7 +147,7 @@ Assume six unmarked, unequipped gold items on one page and N = 2. Positions belo
 
 ## Plan execution and revisit checks
 
-The `inventory` phase allows early marks in place. Once inventory is complete, `Plan.changes` queues outstanding winner locks before surplus discards. The first pending change determines the phase, `lock` or `cleanup`. The task calls `nextMark` after planning and after each confirmation. A nonempty group finishes only when the queue is empty.
+Only single-page groups allow early marks during `inventory`. For multiple pages, even the last cell must wait for `ScanEnd` to verify the whole group before any marks change. Once inventory is complete, `Plan.changes` queues outstanding winner locks before surplus discards. The first pending change determines the phase, `lock` or `cleanup`. The task calls `nextMark` after planning and after each confirmation. A nonempty group finishes only when the queue is empty.
 
 | Situation | Execution path |
 | --- | --- |
