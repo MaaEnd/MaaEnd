@@ -2965,5 +2965,11 @@
     "resource/image/AutoStockpile/PriceIcon/ValleyIV": "6c6c6be3d83af93950fb0babf38955ee8dfd85e34afc86717d35702f4005842b",
     "resource/image/AutoStockpile/PriceIcon/Wuling": "766efecbde6802d3f6a5d51fdbc849f9302c2031a761e89cdc167d123ac1d4ad",
     "resource/image/OutpostTrading/DecreaseButtonHover": "addedad54f40ec617593c45a3acb2e922601a5842f087c730272558d93b71038",
-    "resource/image/OutpostTrading/IncreaseButtonHover": "b57dcdd23dbefe3b3c6394d290f88cdca8b52ec2fd0191871575539e7325fbf1"
+    "resource/image/OutpostTrading/IncreaseButtonHover": "b57dcdd23dbefe3b3c6394d290f88cdca8b52ec2fd0191871575539e7325fbf1",
+    "resource/image/GearAssembly/RedeemerPlates": "69fdf227d1413b4043b26dd90c07585920a0500f14c5a5a4395277234e175d65",
+    "resource/image/GearAssembly/RedeemerTag": "15ea4062be9de4511ee90e997224c37bafc750ec0470d2d18d6a882b06a7a5b9",
+    "resource/image/GearAssembly/RedeemerArmor": "6f397ab4f6b228ddb09cfaa7a64fe428b3dad49244136d734e751caf884273da",
+    "resource/image/GearAssembly/RedeemerSeal": "9dfba6a2fe10ae21b9f3027692e1f43ca035b410ee594c0c1f046762f425891b",
+    "resource/image/GearAssembly/RedeemerHands": "21c6f2d05575046e348c285c54c1f2950bf370e631c48b1223fb4a1fed368e18",
+    "resource/image/GearAssembly/RedeemerGloves": "38cf949e74b5504bfcb3c522a9804bf9d8aaa5885d42c93083f801cfa4245eeb"
 }
