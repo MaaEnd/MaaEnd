@@ -9,7 +9,7 @@
             ]
         },
         "next": [
-            "AutoCollectWulingCrimsonSpearleaf1AssertLocation"
+            "AutoCollectWulingCrimsonSpearleaf1Goto"
         ],
         "focus": {
             "Node.Recognition.Succeeded": "$task.AutoCollect.route.WulingCrimsonSpearleaf1.label"
@@ -18,24 +18,6 @@
     "AutoCollectWulingCrimsonSpearleaf1End": {
         "pre_delay": 0,
         "post_delay": 0
-    },
-    "AutoCollectWulingCrimsonSpearleaf1AssertLocation": {
-        "desc": "传送到采集点",
-        "recognition": "Custom",
-        "custom_recognition": "MapLocateAssertLocation",
-        "custom_recognition_param": {
-            "zone_id": "Wuling_Base",
-            "target": [
-                1204.96,
-                588.59,
-                20,
-                20
-            ]
-        },
-        "action": "DoNothing",
-        "next": [
-            "AutoCollectWulingCrimsonSpearleaf1Goto"
-        ]
     },
     "AutoCollectWulingCrimsonSpearleaf1Goto": {
         "desc": "前往采集点",

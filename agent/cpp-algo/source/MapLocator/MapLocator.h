@@ -50,17 +50,13 @@ struct LocatorResources
     std::unique_ptr<YoloModel> yolo;
     std::unique_ptr<OrientationModel> orientation;
     TrackingConfig tracking_config;
-    ImageProcessingConfig base_image_config = { .dark_map_threshold = 20.0,
-                                                .icon_diff_threshold = 40,
+    ImageProcessingConfig base_image_config = { .icon_diff_threshold = 40,
                                                 .center_mask_radius = 18,
-                                                .gradient_base_weight = 0.1,
                                                 .border_margin = 10,
                                                 .white_dilate = 11,
                                                 .color_dilate = 3 };
-    ImageProcessingConfig tier_image_config = { .dark_map_threshold = 20.0,
-                                                .icon_diff_threshold = 40,
+    ImageProcessingConfig tier_image_config = { .icon_diff_threshold = 40,
                                                 .center_mask_radius = 8,
-                                                .gradient_base_weight = 0.1,
                                                 .border_margin = 8,
                                                 .white_dilate = 9,
                                                 .color_dilate = 3 };
@@ -78,7 +74,6 @@ struct AsyncYoloState
 // 每隔几秒在后台跑一次 YOLO，用来发现跟踪没察觉的换区和小地图消失
 struct PeriodicYolo
 {
-    std::mutex mutex;
     std::optional<AsyncYoloState> pending;
     std::chrono::steady_clock::time_point last_check {};
 };
@@ -101,12 +96,11 @@ struct MapLocator
     std::vector<MapPosition> cold_start;
     OcclusionGate occlusion;
     std::uint64_t frame_id = 0;
-    std::uint64_t active_frame_id = 0;
     // 最后声明、最先析构：后台 YOLO 推理要用 resources.yolo，析构时先等它跑完
     PeriodicYolo periodic_yolo;
 };
 
-bool InitializeLocator(MapLocator* locator, const MapLocatorConfig& config);
+void InitializeLocator(MapLocator* locator, const MapLocatorConfig& config);
 LocateResult Locate(MapLocator* locator, const cv::Mat& minimap, const LocateOptions& options);
 void ResetTrackingState(MapLocator* locator);
 

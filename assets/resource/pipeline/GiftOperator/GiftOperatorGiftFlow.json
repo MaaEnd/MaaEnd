@@ -561,10 +561,10 @@
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    603,
-                    646,
-                    75,
-                    74
+                    616,
+                    679,
+                    48,
+                    40
                 ],
                 "template": [
                     "RealTimeTask/AutoSkipNext2.png"

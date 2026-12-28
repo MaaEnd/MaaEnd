@@ -9,7 +9,7 @@
             ]
         },
         "next": [
-            "AutoCollectWulingLoquaciousShroom3AssertLocation"
+            "AutoCollectWulingLoquaciousShroom3Goto"
         ],
         "focus": {
             "Node.Recognition.Succeeded": "$task.AutoCollect.route.WulingLoquaciousShroom3.label"
@@ -18,24 +18,6 @@
     "AutoCollectWulingLoquaciousShroom3End": {
         "pre_delay": 0,
         "post_delay": 0
-    },
-    "AutoCollectWulingLoquaciousShroom3AssertLocation": {
-        "desc": "传送到采集点",
-        "recognition": "Custom",
-        "custom_recognition": "MapLocateAssertLocation",
-        "custom_recognition_param": {
-            "zone_id": "Wuling_Base",
-            "target": [
-                479.81,
-                2744.49,
-                20.0,
-                20.0
-            ]
-        },
-        "action": "DoNothing",
-        "next": [
-            "AutoCollectWulingLoquaciousShroom3Goto"
-        ]
     },
     "AutoCollectWulingLoquaciousShroom3Goto": {
         "desc": "前往采集点",

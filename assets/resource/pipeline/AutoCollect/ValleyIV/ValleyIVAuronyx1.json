@@ -10,7 +10,7 @@
             ]
         },
         "next": [
-            "AutoCollectValleyIVAuronyx1AssertLocation1"
+            "AutoCollectValleyIVAuronyx1Goto1"
         ],
         "focus": {
             "Node.Recognition.Succeeded": "$task.AutoCollect.route.ValleyIVAuronyx1.label"
@@ -19,24 +19,6 @@
     "AutoCollectValleyIVAuronyx1End": {
         "pre_delay": 0,
         "post_delay": 0
-    },
-    "AutoCollectValleyIVAuronyx1AssertLocation1": {
-        "desc": "传送到采集点",
-        "recognition": "Custom",
-        "custom_recognition": "MapLocateAssertLocation",
-        "custom_recognition_param": {
-            "zone_id": "ValleyIV_Base",
-            "target": [
-                1092,
-                443,
-                20,
-                20
-            ]
-        },
-        "action": "DoNothing",
-        "next": [
-            "AutoCollectValleyIVAuronyx1Goto1"
-        ]
     },
     "AutoCollectValleyIVAuronyx1Goto1": {
         "desc": "前往采集点",
