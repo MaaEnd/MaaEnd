@@ -56,6 +56,7 @@ func runWithVisits(t *testing.T, count int, items []testInput) (*State, []itemVi
 		order[i] = &items[i]
 	}
 	var visits []itemVisit
+	const pageSize = 45
 	visitCell := func(i, limit, remaining int) Decision {
 		t.Helper()
 		in := order[i]
@@ -67,6 +68,9 @@ func runWithVisits(t *testing.T, count int, items []testInput) (*State, []itemVi
 		}
 		apply(t, s, ev, OpenDetail)
 		d := apply(t, s, detailEvent(*in), "")
+		if len(items) > pageSize && s.Phase == Inventory && d.Intent != Advance {
+			t.Fatalf("multi-page inventory issued %s at cell %d before ScanEnd", d.Intent, i+1)
+		}
 		visits = append(visits, itemVisit{i + 1, d.Intent})
 		if d.Intent == Advance {
 			return d
@@ -83,7 +87,6 @@ func runWithVisits(t *testing.T, count int, items []testInput) (*State, []itemVi
 		in.cell.Mark = mark
 		return d
 	}
-	const pageSize = 45
 	for pass := 0; !s.GroupComplete; pass++ {
 		if pass > len(items)+1 {
 			t.Fatal("marking did not converge")
@@ -220,6 +223,21 @@ func TestKeepCountRevisitIdenticalCopies(t *testing.T) {
 	want := []itemVisit{{1, Advance}, {3, Advance}, {5, Advance}, {1, EnsureLocked}, {3, EnsureLocked}}
 	if !slices.Equal(visits, want) || s.Stats != (Stats{AddedLocks: 2}) {
 		t.Fatalf("expected only the two unequipped copies to be revisited: %v, %+v", visits, s.Stats)
+	}
+}
+
+func TestMultiPageRestoresEarlierDiscardedCopy(t *testing.T) {
+	// 两颗同分候选分处首页和末页。首颗虽已弃置，仍应按原盘点顺序入选。
+	items := make([]testInput, 46)
+	for i := range items {
+		items[i].cell = Cell{Quality: "high_purity_purple", Mark: "none"}
+	}
+	items[0] = gold(0, "discard", [3]int{1, 1, 1})
+	items[45] = gold(0, "none", [3]int{1, 1, 1})
+	s := runWithKeepCount(t, 1, items)
+	if items[0].cell.Mark != "lock" || items[45].cell.Mark != "discard" ||
+		s.Stats != (Stats{AddedLocks: 1, ClearedDiscards: 1, AddedDiscards: 1}) {
+		t.Fatalf("first=%s last=%s stats=%+v", items[0].cell.Mark, items[45].cell.Mark, s.Stats)
 	}
 }
 
