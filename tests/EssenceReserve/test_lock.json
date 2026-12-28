@@ -1,0 +1,105 @@
+{
+    "configs": {
+        "name": "(Win32-官服)基质筛选与去重整理：详情标记复核",
+        "resource": "官服",
+        "controller": "Win32",
+        "imageRoot": "EssenceReserve"
+    },
+    "cases": [
+        {
+            "image": "基质备用整理_列表_111锁定.png",
+            "hits": [
+                {
+                    "node": "EssenceFilterCheckLocked",
+                    "box": [
+                        1217,
+                        180,
+                        21,
+                        21
+                    ]
+                },
+                {
+                    "node": "EssenceFilterClickDiscardItem",
+                    "box": [
+                        1195,
+                        180,
+                        21,
+                        21
+                    ]
+                },
+                "EssenceReserveConfirmLocked"
+            ]
+        },
+        {
+            "image": "基质备用整理_列表_123锁定装备.png",
+            "hits": [
+                {
+                    "node": "EssenceFilterCheckLocked",
+                    "box": [
+                        1217,
+                        180,
+                        21,
+                        21
+                    ]
+                },
+                {
+                    "node": "EssenceFilterClickDiscardItem",
+                    "box": [
+                        1195,
+                        180,
+                        21,
+                        21
+                    ]
+                },
+                "EssenceReserveConfirmLocked"
+            ]
+        },
+        {
+            "image": "基质备用整理_单格库存_列检测回归.png",
+            "hits": [
+                {
+                    "node": "EssenceFilterClickLockItem",
+                    "box": [
+                        1217,
+                        180,
+                        21,
+                        21
+                    ]
+                },
+                {
+                    "node": "EssenceFilterClickDiscardItem",
+                    "box": [
+                        1195,
+                        180,
+                        21,
+                        21
+                    ]
+                },
+                "EssenceReserveDecision"
+            ]
+        },
+        {
+            "image": "基质备用整理_筛选_能力值.png",
+            "hits": [
+                {
+                    "node": "EssenceFilterCheckLocked",
+                    "box": [
+                        1217,
+                        180,
+                        21,
+                        21
+                    ]
+                },
+                {
+                    "node": "EssenceFilterClickDiscardItem",
+                    "box": [
+                        1195,
+                        180,
+                        21,
+                        21
+                    ]
+                }
+            ]
+        }
+    ]
+}

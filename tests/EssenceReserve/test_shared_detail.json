@@ -1,0 +1,67 @@
+{
+    "configs": {
+        "name": "(Win32-官服)基质筛选与去重整理：共享详情 OCR 和第三槽等级位置",
+        "resource": "官服",
+        "controller": "Win32",
+        "imageRoot": "EssenceReserve"
+    },
+    "cases": [
+        {
+            "image": "基质备用整理_列表_111锁定.png",
+            "hits": [
+                "EssenceFilterCheckItemSlot1",
+                "EssenceFilterCheckItemSlot1Level",
+                "EssenceFilterCheckItemSlot2",
+                "EssenceFilterCheckItemSlot2Level",
+                "EssenceFilterCheckItemSlot3",
+                {
+                    "node": "EssenceFilterCheckItemSlot3Level",
+                    "box": [
+                        1216,
+                        329,
+                        27,
+                        22
+                    ]
+                }
+            ]
+        },
+        {
+            "image": "基质备用整理_列表_123锁定装备.png",
+            "hits": [
+                "EssenceFilterCheckItemSlot1",
+                "EssenceFilterCheckItemSlot1Level",
+                "EssenceFilterCheckItemSlot2",
+                "EssenceFilterCheckItemSlot2Level",
+                "EssenceFilterCheckItemSlot3",
+                {
+                    "node": "EssenceFilterCheckItemSlot3Level",
+                    "box": [
+                        1216,
+                        329,
+                        27,
+                        22
+                    ]
+                }
+            ]
+        },
+        {
+            "image": "基质备用整理_单格库存_列检测回归.png",
+            "hits": [
+                "EssenceFilterCheckItemSlot1",
+                "EssenceFilterCheckItemSlot1Level",
+                "EssenceFilterCheckItemSlot2",
+                "EssenceFilterCheckItemSlot2Level",
+                "EssenceFilterCheckItemSlot3",
+                {
+                    "node": "EssenceFilterCheckItemSlot3Level",
+                    "box": [
+                        1216,
+                        329,
+                        27,
+                        22
+                    ]
+                }
+            ]
+        }
+    ]
+}

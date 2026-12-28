@@ -1,0 +1,1495 @@
+{
+    "EssenceReserveMain": {
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "EssenceReserveCloseFilter",
+            "EssenceReserveSwitchTab",
+            "EssenceReserveTabSelected",
+            "[JumpBack]SceneEnterMenuValuables"
+        ],
+        "on_error": "EssenceReserveFail"
+    },
+    "__EssenceReserveInventoryVisible": {
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [
+                    490,
+                    3,
+                    42,
+                    48
+                ],
+                "method": 40,
+                "lower": [
+                    20,
+                    100,
+                    180
+                ],
+                "upper": [
+                    40,
+                    255,
+                    255
+                ],
+                "count": 300
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__EssenceReserveDetailUnequipped": {
+        "desc": "装备中的基质右下角有白色详情按钮。确认基质页和该区域的深色背景后才读取或更改标记。",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveInventoryVisible",
+                    {
+                        "recognition": {
+                            "type": "ColorMatch",
+                            "param": {
+                                "roi": [
+                                    1100,
+                                    650,
+                                    60,
+                                    22
+                                ],
+                                "method": 6,
+                                "lower": [
+                                    0
+                                ],
+                                "upper": [
+                                    110
+                                ],
+                                "count": 1100
+                            }
+                        }
+                    }
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "EssenceReserveGridAdvance": {
+        "desc": "识别当前组合中的下一个格子或回访位置",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "EssenceReserveGridAdvanceRecognition"
+            }
+        },
+        "pre_wait_freezes": {
+            "time": 100,
+            "target": [
+                18,
+                72,
+                956,
+                558
+            ]
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceReserveAdvanceAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "FailedNode",
+        "on_error": "EssenceReserveFail",
+        "attach": {
+            "thumb_discard_template_path": "resource/image/EssenceFilter/ThumbDiscard.png",
+            "thumb_lock_template_paths": [
+                "resource/image/EssenceFilter/ThumbLock.png",
+                "resource/image/EssenceFilter/LockPurple.png"
+            ],
+            "thumb_equipped_template_path": "resource/image/EssenceReserve/ThumbEquipped.png",
+            "first_cell": [
+                36,
+                87,
+                96,
+                96
+            ],
+            "row_pitch": 103.5,
+            "roi": [
+                18,
+                72,
+                956,
+                558
+            ],
+            "normalized_size": [
+                1280,
+                720
+            ],
+            "scan_epoch": 0,
+            "group_size": -1
+        }
+    },
+    "EssenceReserveGridClickPending": {
+        "desc": "复核待选格的装备状态并打开基质详情",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveInventoryVisible",
+                    "__EssenceReservePendingUnEquipped"
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    24,
+                    24,
+                    -48,
+                    -48
+                ]
+            }
+        },
+        "post_wait_freezes": {
+            "time": 50,
+            "target": [
+                979,
+                101,
+                283,
+                250
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveCheckItemSlot1",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveGridSwipeNext": {
+        "desc": "滑动到下一页基质网格",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveInventoryVisible"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [
+                    135,
+                    291
+                ],
+                "end": [
+                    135,
+                    76
+                ],
+                "end_hold": 700,
+                "duration": 101
+            }
+        },
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                18,
+                72,
+                956,
+                570
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveGridAdvance",
+        "on_error": "EssenceReserveFail"
+    },
+    "__EssenceReservePendingUnEquipped": {
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "EssenceReserveGridPendingRecognition"
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__EssenceReserveFilterVisible": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    588,
+                    143,
+                    106,
+                    42
+                ],
+                "template": "EssenceReserve/FilterTitle.png",
+                "threshold": 0.9
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__EssenceReserveSortQuality": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    40,
+                    647,
+                    125,
+                    30
+                ],
+                "expected": [
+                    "品质"
+                ],
+                "only_rec": true,
+                "threshold": 0.5
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__EssenceReserveSortDescending": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    182,
+                    647,
+                    69,
+                    30
+                ],
+                "expected": [
+                    "降序"
+                ],
+                "only_rec": true,
+                "threshold": 0.5
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "EssenceReserveCloseFilter": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveFilterVisible"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    1083,
+                    151,
+                    21,
+                    25
+                ]
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveMain",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveTabSelected": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "EssenceFilterInitNormalize"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveValidateSort",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveSwitchTab": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "EssenceFilterSwitchTab"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                18,
+                72,
+                956,
+                570
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveValidateSort",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveValidateSort": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveInventoryVisible",
+                    "__EssenceReserveSortQuality",
+                    "__EssenceReserveSortDescending"
+                ],
+                "box_index": 2
+            }
+        },
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveInit",
+        "on_error": "EssenceReserveWrongSort"
+    },
+    "EssenceReserveInit": {
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceReserveInitAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveNextCombination",
+        "on_error": "EssenceReserveFail",
+        "attach": {
+            "start_group": "",
+            "keep_count": "1"
+        }
+    },
+    "EssenceReserveOpenFilter": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveInventoryVisible",
+                    {
+                        "recognition": {
+                            "type": "TemplateMatch",
+                            "param": {
+                                "roi": [
+                                    277,
+                                    640,
+                                    39,
+                                    42
+                                ],
+                                "template": [
+                                    "EssenceReserve/FilterButton.png",
+                                    "EssenceReserve/FilterButtonActive.png"
+                                ],
+                                "threshold": 0.9
+                            }
+                        }
+                    }
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                200,
+                197,
+                906,
+                322
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveResetFilter",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveResetFilter": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveFilterVisible",
+                    {
+                        "recognition": {
+                            "type": "TemplateMatch",
+                            "param": {
+                                "roi": [
+                                    835,
+                                    525,
+                                    49,
+                                    49
+                                ],
+                                "template": "EssenceReserve/FilterReset.png",
+                                "threshold": 0.9
+                            }
+                        }
+                    }
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                200,
+                197,
+                869,
+                311
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "EssenceReserveFilterSelect",
+            "EssenceReserveFilterScroll"
+        ],
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveSaveFilter": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveFilterVisible",
+                    {
+                        "recognition": {
+                            "type": "TemplateMatch",
+                            "param": {
+                                "roi": [
+                                    888,
+                                    524,
+                                    210,
+                                    51
+                                ],
+                                "template": "EssenceReserve/FilterSave.png",
+                                "threshold": 0.9
+                            }
+                        }
+                    }
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                18,
+                72,
+                956,
+                570
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveReadCount",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveDecisionLocked": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveDetailUnequipped",
+                    "EssenceFilterCheckLocked",
+                    "EssenceFilterClickDiscardItem"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceReserveDecisionAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveGridAdvance",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveDecisionDiscarded": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveDetailUnequipped",
+                    "EssenceFilterClickLockItem",
+                    "EssenceFilterCheckDiscarded"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceReserveDecisionAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveGridAdvance",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveDecision": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveDetailUnequipped",
+                    "EssenceFilterClickLockItem",
+                    "EssenceFilterClickDiscardItem"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceReserveDecisionAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveGridAdvance",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveStageEnd": {
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceReserveStepAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveFail": {
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceReserveFailAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "EssenceReserveWrongSort": {
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceReserveFailAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "EssenceReserveReadCount": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveInventoryVisible"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceReserveStepAction"
+            }
+        },
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                18,
+                72,
+                956,
+                570
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveGridAdvance",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveClickLock": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveDetailUnequipped",
+                    "__EssenceReservePendingUnEquipped",
+                    "EssenceFilterClickLockItem"
+                ],
+                "box_index": 2
+            }
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 50,
+            "target": [
+                1188,
+                176,
+                56,
+                31
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveConfirmLocked",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveClickDiscard": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveDetailUnequipped",
+                    "__EssenceReservePendingUnEquipped",
+                    "EssenceFilterClickDiscardItem"
+                ],
+                "box_index": 2
+            }
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 50,
+            "target": [
+                1188,
+                176,
+                56,
+                31
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveConfirmDiscarded",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveConfirmLocked": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveDetailUnequipped",
+                    "EssenceFilterCheckLocked",
+                    "EssenceFilterClickDiscardItem"
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceReserveStepAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveAwaitThumb",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveConfirmDiscarded": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveDetailUnequipped",
+                    "EssenceFilterCheckDiscarded",
+                    "EssenceFilterClickLockItem"
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceReserveStepAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveAwaitThumb",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveAwaitThumb": {
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "timeout": 3000,
+        "rate_limit": 100,
+        "next": "EssenceReserveThumbUpdated",
+        "on_error": "EssenceReserveThumbTimeout"
+    },
+    "EssenceReserveThumbUpdated": {
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "EssenceGridPendingThumbRecognition",
+                "custom_recognition_param": {
+                    "thumb_state": "none"
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceReserveThumbResultAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveRescan",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveThumbTimeout": {
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceReserveThumbResultAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveRescan",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveRescan": {
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveReadCount",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveCheckItemSlot1": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveDetailUnequipped",
+                    "EssenceFilterCheckItemSlot1"
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceFilterCheckItemAction",
+                "custom_action_param": {
+                    "slot": 1,
+                    "is_last": false
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveCheckItemSlot1Level",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveCheckItemSlot1Level": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveInventoryVisible",
+                    "EssenceFilterCheckItemSlot1Level"
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceFilterCheckItemLevelAction",
+                "custom_action_param": {
+                    "slot": 1
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveCheckItemSlot2",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveCheckItemSlot2": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveInventoryVisible",
+                    "EssenceFilterCheckItemSlot2"
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceFilterCheckItemAction",
+                "custom_action_param": {
+                    "slot": 2,
+                    "is_last": false
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveCheckItemSlot2Level",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveCheckItemSlot2Level": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveInventoryVisible",
+                    "EssenceFilterCheckItemSlot2Level"
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceFilterCheckItemLevelAction",
+                "custom_action_param": {
+                    "slot": 2
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveCheckItemSlot3",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveCheckItemSlot3": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveInventoryVisible",
+                    "EssenceFilterCheckItemSlot3"
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceFilterCheckItemAction",
+                "custom_action_param": {
+                    "slot": 3,
+                    "is_last": true
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveCheckItemSlot3Level",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveCheckItemSlot3Level": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveInventoryVisible",
+                    {
+                        "recognition": {
+                            "type": "OCR",
+                            "param": {
+                                "roi": [
+                                    1216,
+                                    330,
+                                    27,
+                                    22
+                                ],
+                                "expected": [
+                                    "\\+?\\d+"
+                                ],
+                                "only_rec": true,
+                                "threshold": 0.5
+                            }
+                        }
+                    }
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceFilterCheckItemLevelAction",
+                "custom_action_param": {
+                    "slot": 3
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "EssenceReserveDecisionLocked",
+            "EssenceReserveDecisionDiscarded",
+            "EssenceReserveDecision"
+        ],
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveNextCombination": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveInventoryVisible"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceReserveStepAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveOpenFilter",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveReturnToTop": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveInventoryVisible"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "EssenceReserveAtTop",
+            "EssenceReserveBelowTop"
+        ],
+        "on_error": "EssenceReserveFail"
+    },
+    "__EssenceReserveListTop": {
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [
+                    966,
+                    87,
+                    4,
+                    5
+                ],
+                "method": 6,
+                "lower": [
+                    160
+                ],
+                "upper": [
+                    255
+                ],
+                "count": 6
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "EssenceReserveAtTop": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveInventoryVisible",
+                    "__EssenceReserveListTop"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceReserveStepAction"
+            }
+        },
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                18,
+                72,
+                956,
+                570
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveGridAdvance",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveBelowTop": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveInventoryVisible"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceReserveStepAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveSwipeBack",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveSwipeBack": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveInventoryVisible"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [
+                    135,
+                    120
+                ],
+                "end": [
+                    135,
+                    560
+                ],
+                "end_hold": 700,
+                "duration": 205
+            }
+        },
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                18,
+                72,
+                956,
+                570
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveReturnToTop",
+        "on_error": "EssenceReserveFail"
+    },
+    "__EssenceReserveFilterScrollbar": {
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [
+                    1094,
+                    195,
+                    7,
+                    318
+                ],
+                "method": 6,
+                "lower": [
+                    160
+                ],
+                "upper": [
+                    255
+                ],
+                "count": 100
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "EssenceReserveFilterScroll": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveFilterVisible",
+                    "__EssenceReserveFilterScrollbar"
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": true,
+                "end": [
+                    1097,
+                    200
+                ],
+                "duration": 350
+            }
+        },
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                200,
+                197,
+                906,
+                322
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveFilterSelect",
+        "on_error": "EssenceReserveFail"
+    },
+    "__EssenceReserveFilterHeadingOCR": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    530,
+                    197,
+                    260,
+                    320
+                ],
+                "expected": [
+                    "^能力值$",
+                    "^属性$",
+                    "^系列技能$"
+                ],
+                "threshold": 0.5
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "EssenceReserveFilterClear": {
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "EssenceReserveFilterSelectionRecognition",
+                "custom_recognition_param": {
+                    "slot": 1,
+                    "selection": "previous"
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                200,
+                197,
+                906,
+                322
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveFilterSelect",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveFilterSelect": {
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "EssenceReserveFilterSelectionRecognition",
+                "custom_recognition_param": {
+                    "slot": 1,
+                    "selection": "empty"
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                200,
+                197,
+                906,
+                322
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveFilterConfirm",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveFilterConfirm": {
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "EssenceReserveFilterSelectionRecognition",
+                "custom_recognition_param": {
+                    "slot": 1,
+                    "selection": "target"
+                }
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceReserveStepAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveCheckFilterCount",
+        "on_error": "EssenceReserveFail"
+    },
+    "__EssenceReserveFilterOptionOCR": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    232,
+                    197,
+                    812,
+                    320
+                ],
+                "expected": [
+                    "敏捷提升",
+                    "攻击提升",
+                    "迸发",
+                    "强攻"
+                ],
+                "replace": [
+                    [
+                        "进发",
+                        "迸发"
+                    ]
+                ],
+                "threshold": 0.5,
+                "order_by": "Expected"
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__EssenceReserveFilterSelectedTemplate": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    232,
+                    197,
+                    812,
+                    320
+                ],
+                "template": "EssenceReserve/FilterOptionSelected.png",
+                "threshold": 0.7
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "__EssenceReserveCheckFilterCountOCR": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    273,
+                    535,
+                    100,
+                    27
+                ],
+                "expected": [
+                    "^\\d+$"
+                ],
+                "only_rec": true,
+                "threshold": 0.5
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "EssenceReserveCheckFilterCount": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveFilterVisible",
+                    "__EssenceReserveCheckFilterCountOCR"
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceReserveCountAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveSaveFilter",
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveNextEmptyCombination": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveFilterVisible",
+                    "__EssenceReserveEmptyFilterCountOCR"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EssenceReserveStepAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "EssenceReserveFilterClear",
+            "EssenceReserveFilterScroll"
+        ],
+        "on_error": "EssenceReserveFail"
+    },
+    "EssenceReserveCloseEmptyFilter": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__EssenceReserveFilterVisible",
+                    "__EssenceReserveEmptyFilterCountOCR"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    1083,
+                    151,
+                    21,
+                    25
+                ]
+            }
+        },
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                18,
+                72,
+                956,
+                570
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": "EssenceReserveNextCombination",
+        "on_error": "EssenceReserveFail"
+    },
+    "__EssenceReserveEmptyFilterCountOCR": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    273,
+                    535,
+                    100,
+                    27
+                ],
+                "expected": [
+                    "^0$"
+                ],
+                "only_rec": true,
+                "threshold": 0.5
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    }
+}
