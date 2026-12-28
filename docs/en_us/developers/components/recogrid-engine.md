@@ -138,7 +138,7 @@ EssenceGrid processes only tracker `new_cells`:
 
 `EssenceGridScan/InventoryCell.cpp` reads the quality stripe, lock and discard marks, and corner badges. Warehouse reports use the original badge regions to decide when to stop. Duplicate cleanup uses a separate queue, a smaller equipment template and a wider search around selection borders. Each task tracks its own scroll position and pending coordinates.
 
-Configure CMake with `-DMAAEND_BUILD_RECOGRID_TESTS=ON`, build `recogrid-regression-tests` and run `ctest -C RelWithDebInfo -R recogrid-regression --output-on-failure` in the build directory. The tests require the Win32 Official CN essence screenshots in `tests/MaaEndTestset`.
+Configure CMake with `-DMAAEND_BUILD_RECOGRID_TESTS=ON`, build `recogrid-regression-tests` and run `ctest -C RelWithDebInfo -R recogrid-regression --output-on-failure` in the build directory. From the repository root, run `git submodule update --init -- tests/MaaEndTestset` to fetch the Win32 Official CN essence screenshots pinned by this commit.
 
 ## Go and Pipeline
 

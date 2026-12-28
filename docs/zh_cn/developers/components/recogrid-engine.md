@@ -138,7 +138,7 @@ EssenceGrid 只处理 Tracker 的 `new_cells`：
 
 `EssenceGridScan/InventoryCell.cpp` 统一读取品质色条、锁定和弃置标记及角标。仓库报告按原来的角标范围判断是否可以提前结束。去重盘点使用独立队列和更小的装备模板，选中边框附近的标记会扩大取样范围。两者各自保存翻页进度，互不复用待点击坐标。
 
-配置 CMake 时开启 `-DMAAEND_BUILD_RECOGRID_TESTS=ON`，构建 `recogrid-regression-tests` 后在构建目录运行 `ctest -C RelWithDebInfo -R recogrid-regression --output-on-failure`。测试需要 `tests/MaaEndTestset` 中的 Win32 官服基质截图。
+配置 CMake 时开启 `-DMAAEND_BUILD_RECOGRID_TESTS=ON`，构建 `recogrid-regression-tests` 后在构建目录运行 `ctest -C RelWithDebInfo -R recogrid-regression --output-on-failure`。在仓库根目录运行 `git submodule update --init -- tests/MaaEndTestset`，获取本次提交指定的 Win32 官服基质截图。
 
 ## Go 与 Pipeline
 
