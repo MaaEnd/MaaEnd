@@ -516,15 +516,12 @@ void TestGridDiagnosticsSerializeSelectionEvidence()
             .pitch = cv::Point2d(69.0, 69.0),
             .rows = 2,
             .columns = 1,
-            .best_score = 0.91,
-            .second_score = 0.42,
-            .score_margin = 0.49,
+            .x_from_strip = true,
+            .y_from_strip = false,
             .structure_score = 0.72,
             .rarity_score = 0.95,
             .consistency_score = 1.0,
             .trusted_rarity_cells = { 0, 1, 0, 0, 0, 0 },
-            .fallback_used = false,
-            .rejected_reasons = { "legacy-conflict" },
         });
 
     const auto object = diagnostics.to_json().as_object();
@@ -534,7 +531,9 @@ void TestGridDiagnosticsSerializeSelectionEvidence()
     Require(grid.at("origin").as_object().at("x").as_double() == 161.0, "grid diagnostics must preserve origin");
     Require(grid.at("pitch").as_object().at("y").as_double() == 69.0, "grid diagnostics must preserve pitch");
     Require(grid.at("trusted_rarity_cells").as_array().at(1).as_integer() == 1, "grid diagnostics must preserve six-color evidence");
-    Require(grid.at("rejected_reasons").as_array().size() == 1, "grid diagnostics must preserve rejection reasons");
+    Require(
+        grid.at("x_source").as_string() == "strip" && grid.at("y_source").as_string() == "frame",
+        "grid diagnostics must distinguish the two axis sources");
 }
 
 void TestRecognizerPreloadsEveryRequestedTemplateSize()

@@ -323,20 +323,12 @@ void TestTransferPanelIntersections()
 
 void TestGridGeometryModuleContract()
 {
-    const std::vector<float> empty_signal(220, 0.0F);
-    const auto axis =
-        iconrecognition::detail::FitSubpixelAxis(empty_signal, empty_signal, empty_signal, empty_signal, 64, 69, { 67, 71 }, 3);
-    Check(axis.integer_starts.empty(), "empty evidence must not invent a grid from the expected pitch");
-
     std::vector<iconrecognition::detail::GridCell> visible_cells {
         { .grid_index = 0, .row = 0, .column = 0, .cell_box = cv::Rect(10, 10, 64, 64) },
         { .grid_index = 0, .row = 0, .column = 1, .cell_box = cv::Rect(79, 10, 64, 64) },
         { .grid_index = 0, .row = 1, .column = 0, .cell_box = cv::Rect(10, 79, 64, 64) },
         { .grid_index = 0, .row = 2, .column = 1, .cell_box = cv::Rect(79, 148, 64, 64) },
     };
-    Check(
-        iconrecognition::detail::VisibleGridShape(visible_cells) == cv::Size(2, 3),
-        "visible grid shape must exclude filtered axes that produced no cell");
     iconrecognition::detail::KeepContinuousCells(visible_cells);
     Check(visible_cells.size() == 3 && visible_cells.back().row == 1, "keep the partial last row without jumping across a gap");
 }
@@ -443,29 +435,6 @@ void TestRewardsDefaultFiltersIncludeAllRewardStorageKinds()
         "rewards defaults must include progression items and consumables stored in ValuableDepot");
 }
 
-void TestShipmentProfileAcceptsTwoCompleteRows()
-{
-    const auto profile = iconrecognition::detail::ProfileFor(iconrecognition::GridType::Shipment);
-    const cv::Rect roi(0, 0, 390, 310);
-    constexpr int kPhaseX = 12;
-    constexpr int kPhaseY = 72;
-    int complete_rows = 0;
-    for (int row = 0; row < 3; ++row) {
-        const int y = cvRound(kPhaseY + row * profile.pitch_y);
-        if (iconrecognition::detail::HasFormalCardExtent(
-                cv::Rect(kPhaseX, y, profile.cell_size, profile.cell_size),
-                roi,
-                iconrecognition::GridType::Shipment,
-                1.0)) {
-            ++complete_rows;
-        }
-    }
-    Check(complete_rows == 2, "shipment fixture must leave exactly two complete rows above the bottom toolbar");
-    Check(
-        profile.min_rows <= complete_rows,
-        "shipment profile must allow a strong card phase with two complete rows: min_rows=" + std::to_string(profile.min_rows));
-}
-
 void TestSharedPanelVisibility()
 {
     using namespace iconrecognition::detail;
@@ -501,10 +470,49 @@ void TestPortStoragerWideRoiUsesStablePanelPartitions()
     Check(visible({ 571, 551, 80, 80 }, adb[1]) && !visible({ 571, 552, 80, 80 }, adb[1]), "ADB needs at least 52 of 80 pixels");
 }
 
-void TestValuablesGridKeepsSixColumnsAtAdbDensity()
+void TestSingleCardGrid()
 {
-    const auto profile = iconrecognition::detail::ProfileFor(iconrecognition::GridType::Valuables);
-    Check(profile.min_columns == 6, "valuables profile must allow the six-column ADB layout");
+    using namespace iconrecognition::detail;
+    const cv::Rect roi(24, 76, 950, 570);
+    for (const auto type : { iconrecognition::GridType::Valuables, iconrecognition::GridType::Trade }) {
+        cv::Mat image(720, 1280, CV_8UC3, cv::Scalar::all(40));
+        const auto detect = [&] { return DetectGrid(image, type, roi); };
+        Check(detect().cells.empty(), "a blank panel must not create cells");
+        const auto profile = ProfileFor(type);
+        for (double scale : kSupportedControllerGridScales) {
+            const int size = cvRound(profile.cell_size * scale);
+            const cv::Rect card(36, 90, size, size);
+            image(card).setTo(cv::Scalar::all(240));
+            // 选中框一条独立的高光恰好接近另一种密度的格宽，不能借用主卡的亮区证明尺寸。
+            const cv::Rect highlight(card.x, card.y - 4, profile.cell_size, 2);
+            image(highlight).setTo(cv::Scalar::all(240));
+            const auto grid = detect();
+            Check(grid.cells.size() == 1 && grid.cells.front().cell_box == card, "one card must locate a 1x1 grid");
+            image(highlight).setTo(cv::Scalar::all(40));
+            for (const auto offset : { cv::Point(cvRound(profile.pitch_x * scale), 0), cv::Point(0, cvRound(profile.pitch_y * scale)) }) {
+                image(card + offset).setTo(cv::Scalar::all(240));
+                const auto pair = detect();
+                Check(pair.cells.size() == 2 && pair.cells.back().cell_box == card + offset, "one row or column must not require another");
+                image(card + offset).setTo(cv::Scalar::all(40));
+            }
+            image(card).setTo(cv::Scalar::all(40));
+            // 没有相邻行可测距时，单卡仍需按实际可见边定位，不额外放宽或收紧可见率。
+            for (const bool top : { true, false }) {
+                cv::Rect edge = card;
+                edge.y = top ? roi.y : roi.br().y - size;
+                while (HasFormalCardExtent(edge, roi, type, scale)) {
+                    edge.y += top ? -1 : 1;
+                }
+                image(edge & roi).setTo(cv::Scalar::all(240));
+                Check(detect().cells.empty(), "a card below the visibility limit must be excluded");
+                edge.y += top ? 1 : -1;
+                image(edge & roi).setTo(cv::Scalar::all(240));
+                const auto clipped = detect();
+                Check(clipped.cells.size() == 1 && clipped.cells.front().cell_box == edge, "the visible edge must locate a clipped card");
+                image(edge & roi).setTo(cv::Scalar::all(40));
+            }
+        }
+    }
 }
 
 void TestRarityCandidatePassesAreDisjointAndComplete()
@@ -628,14 +636,11 @@ void TestEdgeOcclusionSkipsRewardsAndSingleRoi()
 void TestEdgeOcclusionRecoveryPolicyIsConservative()
 {
     Check(
-        iconrecognition::detail::ShouldAttemptEdgeOcclusionRecovery(iconrecognition::GridType::Trade, 0.82, 0.85, 0.60, false),
+        iconrecognition::detail::ShouldAttemptEdgeOcclusionRecovery(iconrecognition::GridType::Trade, 0.82, 0.85, 0.60),
         "a regular-grid candidate rejected after subpixel refinement must enter edge recovery");
     Check(
-        !iconrecognition::detail::ShouldAttemptEdgeOcclusionRecovery(iconrecognition::GridType::Trade, 0.91, 0.90, 0.60, false),
+        !iconrecognition::detail::ShouldAttemptEdgeOcclusionRecovery(iconrecognition::GridType::Trade, 0.91, 0.90, 0.60),
         "an already accepted candidate must not pay for edge recovery");
-    Check(
-        !iconrecognition::detail::ShouldAttemptEdgeOcclusionRecovery(iconrecognition::GridType::Transfer, 0.82, 0.85, 0.60, true),
-        "a low-texture transfer cell must remain rejected before edge recovery");
 
     Check(
         iconrecognition::detail::ShouldAcceptEdgeOcclusionRecovery(3, 3, 0.88, 0.85),
@@ -858,9 +863,8 @@ int main(int argc, char** argv)
         TestPortContinuousFrameEvidence();
         TestRewardsRowVerifiesInternalCards();
         TestRewardsDefaultFiltersIncludeAllRewardStorageKinds();
-        TestShipmentProfileAcceptsTwoCompleteRows();
         TestPortStoragerWideRoiUsesStablePanelPartitions();
-        TestValuablesGridKeepsSixColumnsAtAdbDensity();
+        TestSingleCardGrid();
         TestRegularLatticeUsesOneGlobalFloatingPitch();
         TestRegularLatticeUsesObservedPitchTolerance();
         TestRegularLatticeRejectsAccumulatingResiduals();

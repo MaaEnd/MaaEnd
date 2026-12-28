@@ -76,6 +76,8 @@
 
 `RegularLattice` 只从观测拟合规则轴，区分实测索引和投影位置，不规定允许缺几个观测。各检测器用本界面的图像证据核验格子。按行排满的列表再调用 `GridGeometry` 的 `KeepContinuousCells` 选择连续部分，分组边界由调用方提供。信用交易只保留实测白卡，不要求商品位置连续。
 
+据点交易和贵重品库共用 `DetectWhiteCardGrid`，从原图上独立验证的白卡提取行列位置，与送货共用 `FitCardAxis`。单张卡的尺寸即可用于判别密度。首行被裁切时仍能提供列位置，行距优先从上沿清晰的卡片测量。拟合后逐格核验外沿，不依赖稀有度或图标分类结果。
+
 背包、仓库和便捷存取站共用 `DetectPanels`。`GridFeatures` 的 `ContinuousFrameScore` 按颜色通道独立验证可见直边的轮廓、连续性及端点，不读取色条结果。`GridDetector` 用框线先测列，再用连续格框选择整片行的位置和间距。`GridAnchors` 独立返回色条轴和校正后的格子起点。两路共用可信窗口，优先保留共同支持的位置，只在错位方向比较间距证据。测距不读取识别可见率下限。确定位置后，`GridDetector` 用 `MatchPolicy::visibility` 筛格，`EdgeOcclusion` 用同一策略限定截线搜索。控制器未知时复用两种密度的定位结果选择网格，识别结果不反向影响网格位置。
 
 `DetectRewardCards` 从奖励页白底独立定位卡片，在过大的亮块内分离粘连，并用原始亮度复核分出的卡片。`VerifiedRewardsRowStarts` 复用白底和亮度图核验实测白卡之间的缺口。`DetectRewardsGrid` 按居中面板的容量、左对齐换行和滚动窗口验证布局。`DetectRewardsAtBestScale` 复用同一检测器比较两种密度，同格数时用 `TrustedRarity` 独立扫描整个奖励区域的底条再与布局核对，不调用逐格判色。扫光复核由奖励网格的 `match_policy.rarity_strip` 启用，普通物品与战后基质从同一布局取得策略。

@@ -27,7 +27,7 @@ struct EdgeOcclusion
 };
 
 bool SupportsEdgeOcclusion(GridType type);
-bool ShouldAttemptEdgeOcclusionRecovery(GridType type, double score, double threshold, double subpixel_threshold, bool low_texture);
+bool ShouldAttemptEdgeOcclusionRecovery(GridType type, double score, double threshold, double subpixel_threshold);
 bool ShouldAcceptEdgeOcclusionRecovery(
     std::size_t original_template_index,
     std::size_t recovered_template_index,

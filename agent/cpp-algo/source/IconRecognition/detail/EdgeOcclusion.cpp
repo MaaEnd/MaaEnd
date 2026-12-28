@@ -88,9 +88,9 @@ bool SupportsEdgeOcclusion(GridType type)
     return type != GridType::Rewards && type != GridType::SingleRoi;
 }
 
-bool ShouldAttemptEdgeOcclusionRecovery(GridType type, double score, double threshold, double subpixel_threshold, bool low_texture)
+bool ShouldAttemptEdgeOcclusionRecovery(GridType type, double score, double threshold, double subpixel_threshold)
 {
-    return SupportsEdgeOcclusion(type) && !low_texture && score >= subpixel_threshold && score < threshold;
+    return SupportsEdgeOcclusion(type) && score >= subpixel_threshold && score < threshold;
 }
 
 bool ShouldAcceptEdgeOcclusionRecovery(

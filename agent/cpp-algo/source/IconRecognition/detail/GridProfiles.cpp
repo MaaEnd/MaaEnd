@@ -22,13 +22,11 @@ const std::array<cv::Rect, 2> kWin32PortPanelBounds { cv::Rect(190, 255, 290, 31
 const std::array<cv::Rect, 2> kAdbTransferPanelBounds { cv::Rect(41, 182, 683, 325), cv::Rect(803, 179, 426, 332) };
 const std::array<cv::Rect, 2> kAdbPortPanelBounds { cv::Rect(78, 229, 364, 397), cv::Rect(562, 327, 614, 276) };
 
-// 据点交易按 96px cell、310x109px pitch 和至少 3x3 卡片区域标定。
+// 据点交易按 96px cell、310x109px pitch 标定。
 constexpr GridProfile kTradeGridProfile {
     .cell_size = 96,
     .pitch_x = 310.0,
     .pitch_y = 109.0,
-    .min_columns = 3,
-    .min_rows = 3,
     // 交易图标下方是背景；稀有度在名称左侧的短竖条上。
     .match_policy = { .prefilter = kItemPrefilter, .rarity_strip = RarityStripProfile { 114, 22, 16, true } },
 };
@@ -38,20 +36,17 @@ constexpr GridProfile kTransferGridProfile {
     .pitch_x = kBaseTransferProfile.preferred_pitch,
     .pitch_y = kBaseTransferProfile.preferred_pitch,
 };
-// 贵重品库按 96px cell、103.5px 双轴 pitch 标定；ADB 首屏六列。短列表不要求铺满窗口，逐格核验白卡。
+// 贵重品库按 96px cell、103.5px 双轴 pitch 标定；短列表逐格核验白卡。
 constexpr GridProfile kValuablesGridProfile {
     .cell_size = 96,
     .pitch_x = 103.5,
     .pitch_y = 103.5,
-    .min_columns = 6,
 };
 // 送货界面按 64px cell、73.6x112px pitch 标定；底部操作栏可能只留下两行完整卡片。
 constexpr GridProfile kShipmentGridProfile {
     .cell_size = 64,
     .pitch_x = 73.6,
     .pitch_y = 112.0,
-    .min_columns = 4,
-    .min_rows = 2,
 };
 // 信用交易卡片按 128px cell、161x205px pitch 标定，行列位置由实际白卡决定。
 constexpr GridProfile kCreditTradeGridProfile {
@@ -66,8 +61,6 @@ constexpr GridProfile kRewardsGridProfile {
     .cell_size = 96,
     .pitch_x = 117.0,
     .pitch_y = 132.0,
-    .min_columns = 1,
-    .min_rows = 1,
     .match_policy = { .prefilter = kItemPrefilter, .rarity_strip = RarityStripProfile { .reward_sweep = true } },
 };
 

@@ -361,7 +361,6 @@ struct CellEvaluation
 {
     std::vector<detail::PreparedTemplate> active;
     SlotRanking ranking;
-    std::optional<double> foreground_texture;
     std::optional<detail::EdgeOcclusion> edge_occlusion;
     std::optional<double> top2_margin;
     std::optional<std::string> rejected_reason;
@@ -385,7 +384,6 @@ struct ItemCellContext
     const detail::MatchPolicy& policy;
     double grid_scale;
     detail::RecognitionPerformanceDiagnostics* performance;
-    std::optional<double> foreground_texture;
 };
 
 CellEvaluation EvaluateCellTemplates(
@@ -394,7 +392,7 @@ CellEvaluation EvaluateCellTemplates(
     const std::vector<detail::PreparedTemplate>& selected,
     std::optional<int> rarity)
 {
-    const auto& [image, request, policy, grid_scale, performance, foreground_texture] = input;
+    const auto& [image, request, policy, grid_scale, performance] = input;
     const auto grid_type = request.grid_type;
     const bool single_roi = grid_type == GridType::SingleRoi;
     const double threshold = request.threshold;
@@ -416,15 +414,7 @@ CellEvaluation EvaluateCellTemplates(
     SlotSearch search { slot, detail::GridSearchRadius(grid_scale) };
     result.ranking = RankSlot(image, search, result.active, rarity, threshold, subpixel_threshold, policy.prefilter, performance);
 
-    result.foreground_texture = foreground_texture;
-    const bool low_texture = result.foreground_texture && *result.foreground_texture < detail::kDefaultLowTextureThreshold;
-
-    if (detail::ShouldAttemptEdgeOcclusionRecovery(
-            grid_type,
-            result.ranking.best.diagnostics.score,
-            threshold,
-            subpixel_threshold,
-            low_texture)) {
+    if (detail::ShouldAttemptEdgeOcclusionRecovery(grid_type, result.ranking.best.diagnostics.score, threshold, subpixel_threshold)) {
         const auto& original_template = result.active[result.ranking.best.template_index];
         result.edge_occlusion = detail::DetectEdgeOcclusion(
             image,
@@ -458,12 +448,9 @@ CellEvaluation EvaluateCellTemplates(
     result.top2_margin = result.ranking.ranked.size() > 1
                              ? std::optional<double>(best.diagnostics.score - result.ranking.ranked[1].diagnostics.score)
                              : std::nullopt;
-    const bool texture_rejected = best.diagnostics.score >= threshold && low_texture;
-    result.accepted = best.diagnostics.score >= threshold && !texture_rejected;
+    result.accepted = best.diagnostics.score >= threshold;
     if (!result.accepted) {
-        result.rejected_reason =
-            texture_rejected ? "low-foreground-texture"
-                             : (best.diagnostics.score < subpixel_threshold ? "below-subpixel-threshold" : "below-accept-threshold");
+        result.rejected_reason = best.diagnostics.score < subpixel_threshold ? "below-subpixel-threshold" : "below-accept-threshold";
     }
     result.mask_kind = detail::DescribeMaskKind(active_mask_kind, templ.composite);
     if (!single_roi && result.recovered_search) {
@@ -822,7 +809,7 @@ public:
                         performance->rarity_classification_ms += ElapsedMilliseconds(rarity_started);
                     }
                     const auto evaluate = [&](const cv::Mat& source) -> ItemCellAttempt {
-                        const ItemCellContext input { source, request, policy, grid_scale, performance_ptr, foreground_texture };
+                        const ItemCellContext input { source, request, policy, grid_scale, performance_ptr };
                         auto current = EvaluateCellTemplates(input, slot, selected, rarity.rarity);
                         double best_variant_score = current.ranking.best.diagnostics.score;
                         // 未获选的变体也可能够资格重试，主候选仍按既有规则选取。
@@ -898,7 +885,7 @@ public:
                             .region_unavailable_fallback_used = templ.region_unavailable,
                             .best_phase = cv::Point2d(best.phase.x, best.phase.y),
                             .rejected_reason = evaluation.rejected_reason,
-                            .foreground_texture = evaluation.foreground_texture,
+                            .foreground_texture = foreground_texture,
                             .rarity = single_roi && evaluation.accepted ? std::optional<int>(templ.record.rarity) : rarity.rarity,
                             .rarity_coverage = single_roi ? 0.0 : rarity.coverage,
                             .rarity_row_offset = single_roi ? std::optional<int> {} : rarity.row_offset,

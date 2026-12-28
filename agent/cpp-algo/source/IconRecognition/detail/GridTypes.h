@@ -27,18 +27,15 @@ struct GridSelectionDiagnostics
     cv::Point2d pitch;
     int rows = 0;
     int columns = 0;
-    double best_score = 0.0;
-    double second_score = 0.0;
-    double score_margin = 0.0;
+    // 单条色带只能提供位置，另一轴的间距可能来自格框，需分轴记录实际采信的证据。
+    bool x_from_strip = false;
+    bool y_from_strip = false;
     double structure_score = 0.0;
     double rarity_score = 0.0;
     double consistency_score = 0.0;
     double maximum_residual = 0.0;
     double residual_trend = 0.0;
     std::array<int, 6> trusted_rarity_cells {};
-    bool fallback_used = false;
-    std::string fallback_reason;
-    std::vector<std::string> rejected_reasons;
 };
 
 struct GridLayout

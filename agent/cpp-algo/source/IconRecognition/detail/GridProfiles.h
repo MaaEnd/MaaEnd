@@ -35,10 +35,6 @@ struct GridProfile
     double pitch_x = 64.0;
     // 相邻行起点的垂直间距，允许使用浮点值描述稳定的平均 pitch。
     double pitch_y = 64.0;
-    // 接受网格所需的最少列数，防止单个结构峰误建网格。
-    int min_columns = 1;
-    // 接受网格所需的最少行数，防止单个结构峰误建网格。
-    int min_rows = 1;
     MatchPolicy match_policy { .prefilter = kItemPrefilter };
 };
 

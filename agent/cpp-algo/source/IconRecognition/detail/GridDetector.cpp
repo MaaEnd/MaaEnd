@@ -23,48 +23,20 @@ namespace iconrecognition::detail
 namespace
 {
 
-// 响应、分母和归一化的近零阈值，仅用于数值稳定性。
-constexpr double kEpsilon = 1e-8;
 // 从信用交易卡片左边缘到 128px 图标 cell 的横向偏移；数值增大时 cell 向右移动。
 constexpr int kCreditTradeCellOffsetX = 10;
 // 从信用交易卡片顶边到 128px 图标 cell 的纵向偏移；数值增大时 cell 向下移动。
 constexpr int kCreditTradeCellOffsetY = 6;
 // ADB 放大贵重品库的底部工具栏会裁掉末行约三分之一；强卡片边界成立时允许保留至少 65% 可见的末行。
 constexpr double kScaledValuablesMinimumBottomVisibility = 0.65;
-// 自动 profile 为 1.0 和 1.25，取中点区分 Win32 基准布局与 ADB 放大布局；调低会让更多显式比例采用宽松底边策略。
-constexpr double kScaledValuablesProfileMinimumScale = 1.125;
 // 左右被 ROI 裁切时保留 cell 所需的最小可见比例；调高减少边缘残格，调低提高边缘召回。
 constexpr double kMinimumHorizontalVisibility = 0.70;
-// 单网格初始周期估计相对 profile pitch 的搜索半径；调大可适应缩放偏差，但增加误周期候选。
-constexpr int kSingleLatticePitchSearchRadius = 8;
-// 周期估计后正式轴拟合允许的 pitch 偏差；调大提高容忍度，也会放宽不规则序列。
+// 卡片间距允许的像素量化误差；调大可容忍间距波动，也会放宽不规则序列。
 constexpr int kSingleLatticePitchTolerance = 1;
-// 卡片纵向评分避开左右边缘的最小内缩像素数。
-constexpr int kCardMinimumInset = 6;
-// 卡片纵向评分内缩相对 cell 的比例；调大更避开边框，也减少参与评分的横向范围。
-constexpr double kCardInsetRatio = 0.08;
-// 卡片上下边界采样带的最小半宽（像素）。
-constexpr int kCardMinimumBand = 4;
-// 卡片上下边界采样带相对 cell 的比例；调大增强宽边响应，也会混入更多邻域。
-constexpr double kCardBandRatio = 0.05;
-// 卡片 pitch 细化相对 profile 先验允许的最大偏差；调大提高召回，也会扩大搜索空间。
-constexpr double kCardProfilePitchRadius = 8.0;
-// 卡片 pitch 细化相对当前估计允许的局部偏差；调小更保守，调大可能跳到相邻周期。
-constexpr double kCardCurrentPitchRadius = 1.5;
-// 卡片 pitch 细化步长（像素）；调小提高精度但增加评分次数。
+// 两端交易截图中灰色空占位约 207 灰阶，白卡约 250。调低会混入占位，调高会切断抗锯齿边缘。
+constexpr int kTradeCardMinimumBrightness = 226;
+// 双侧面板在原图上细分行距和起点，单位为像素；步长越小，搜索越精细、耗时越高。
 constexpr double kPitchRefinementStep = 0.25;
-// 卡片 pitch 浮点循环的闭区间容差，仅用于确保搜索包含上界。
-constexpr double kPitchLoopEpsilon = 0.001;
-// 采用卡片细化结果所需的最低绝对分数增益；调高更保守，调低更容易替换初始相位。
-constexpr double kCardMinimumAbsoluteGain = 30.0;
-// 采用卡片细化结果所需的最低相对增益倍数；调高要求改善更明显。
-constexpr double kCardMinimumRelativeGain = 1.20;
-// 可信色带候选中结构支持的权重；调高更依赖格框证据。
-constexpr double kTrustedStructureWeight = 0.40;
-// 可信色带平均置信度的权重；调高更依赖颜色、连续性和背景对比质量。
-constexpr double kTrustedConfidenceWeight = 0.35;
-// 可信色带横纵轴一致性的权重；调高更偏好两轴都稳定的晶格。
-constexpr double kTrustedConsistencyWeight = 0.25;
 // 信用交易白卡与同行同列起点的允许偏差占格距的比例；调大可容忍边角缺损，也会混入错位亮块。
 constexpr double kCreditTradeMaximumPhaseResidualRatio = 0.04;
 // 信用交易白色卡片的 HSV 下界；提高 V 会漏掉偏暗卡片，放宽 S 会混入彩色区域。
@@ -101,6 +73,8 @@ constexpr double kRewardsMinimumCardAspectRatio = 0.82;
 constexpr double kRewardsMaximumCardAspectRatio = 1.22;
 // 720p 白卡外沿有圆角和图标遮挡；按有效边长判断，调高会漏掉局部被遮挡的卡片。
 constexpr double kMinimumWhiteCardEdgeCoverage = 0.60;
+// 720p 白卡边带覆盖圆角、底色带和选中框。加深会把更多卡内纹理当作外沿。
+constexpr double kWhiteCardEdgeDepthRatio = 0.08;
 // 归一化后跨过抗锯齿边缘取样，底边向内避开彩条，不依赖彩条颜色或是否被扫光遮住。
 constexpr int kRewardsEdgeOffset = 2;
 constexpr int kRewardsBottomInset = 7;
@@ -131,97 +105,16 @@ constexpr int kShipmentCardClosingSize = 3;
 
 double MinimumCardBottomVisibility(GridType type, double source_grid_scale)
 {
-    return type == GridType::Valuables && source_grid_scale >= kScaledValuablesProfileMinimumScale
+    return type == GridType::Valuables && source_grid_scale == kAdbControllerGridScale
                ? kScaledValuablesMinimumBottomVisibility
                : kDefaultMinimumBottomVisibility;
-}
-
-GridLayout DetectSingleLattice(const cv::Mat& image, GridType type, const cv::Rect& roi, double source_grid_scale)
-{
-    const GridProfile profile = ProfileFor(type);
-    const cv::Mat crop = image(roi);
-    const StructureMaps maps = BuildStructureMaps(crop, profile.cell_size);
-    const auto x_signal = RobustProjection(maps.vertical, true);
-    const auto y_signal = RobustProjection(maps.horizontal, false);
-    const auto diagonal_x = RobustProjection(maps.diagonal_penalty, true);
-    const auto diagonal_y = RobustProjection(maps.diagonal_penalty, false);
-    const auto signed_x = AggregateSigned(maps.signed_x, true);
-    const auto signed_y = AggregateSigned(maps.signed_y, false);
-    cv::Mat bgr;
-    if (crop.channels() == 4) {
-        cv::cvtColor(crop, bgr, cv::COLOR_BGRA2BGR);
-    }
-    else {
-        bgr = crop;
-    }
-    cv::Mat gray;
-    cv::cvtColor(bgr, gray, cv::COLOR_BGR2GRAY);
-    gray.convertTo(gray, CV_32F, 1.0 / 255.0);
-    const auto support_x = MedianProjection(gray, true);
-    const auto support_y = MedianProjection(gray, false);
-    const int pitch_x = EstimatePeriod(
-        x_signal,
-        static_cast<int>(std::floor(profile.pitch_x)) - kSingleLatticePitchSearchRadius,
-        static_cast<int>(std::ceil(profile.pitch_x)) + kSingleLatticePitchSearchRadius);
-    const int pitch_y = EstimatePeriod(
-        y_signal,
-        static_cast<int>(std::floor(profile.pitch_y)) - kSingleLatticePitchSearchRadius,
-        static_cast<int>(std::ceil(profile.pitch_y)) + kSingleLatticePitchSearchRadius);
-    const std::pair<int, int> pitch_range_x { pitch_x - kSingleLatticePitchTolerance, pitch_x + kSingleLatticePitchTolerance };
-    const std::pair<int, int> pitch_range_y { pitch_y - kSingleLatticePitchTolerance, pitch_y + kSingleLatticePitchTolerance };
-    const AxisSequence x_axis =
-        FitSubpixelAxis(x_signal, signed_x, support_x, diagonal_x, profile.cell_size, pitch_x, pitch_range_x, profile.min_columns);
-    const AxisClipping clipping {
-        .leading = profile.cell_size - cvCeil(profile.cell_size * kDefaultMinimumTopVisibility),
-        .trailing = profile.cell_size - cvCeil(profile.cell_size * MinimumCardBottomVisibility(type, source_grid_scale)),
-    };
-    const AxisSequence y_axis =
-        FitSubpixelAxis(y_signal, signed_y, support_y, diagonal_y, profile.cell_size, pitch_y, pitch_range_y, profile.min_rows, clipping);
-
-    GridLayout layout;
-    layout.match_policy = profile.match_policy;
-    layout.grid_index = 0;
-    layout.cell_size = profile.cell_size;
-    layout.pitch_x = x_axis.spacings.empty() ? pitch_x : Median(x_axis.spacings);
-    layout.pitch_y = y_axis.spacings.empty() ? pitch_y : Median(y_axis.spacings);
-    std::vector<int> kept_x;
-    std::vector<int> kept_y;
-    for (int local_x : x_axis.integer_starts) {
-        const int absolute_x = roi.x + local_x;
-        if (IsFormal(cv::Rect(absolute_x, roi.y, profile.cell_size, profile.cell_size), roi)) {
-            kept_x.push_back(absolute_x);
-        }
-    }
-    for (int local_y : y_axis.integer_starts) {
-        const int absolute_y = roi.y + local_y;
-        if (HasFormalCardExtent(cv::Rect(roi.x, absolute_y, profile.cell_size, profile.cell_size), roi, type, source_grid_scale)) {
-            kept_y.push_back(absolute_y);
-        }
-    }
-    for (int row = 0; row < static_cast<int>(kept_y.size()); ++row) {
-        for (int column = 0; column < static_cast<int>(kept_x.size()); ++column) {
-            layout.cells.push_back({ 0, row, column, cv::Rect(kept_x[column], kept_y[row], profile.cell_size, profile.cell_size) });
-        }
-    }
-    if (layout.cells.empty()) {
-        return layout;
-    }
-    layout.rows = static_cast<int>(kept_y.size());
-    layout.columns = static_cast<int>(kept_x.size());
-    layout.bounds = cv::Rect(
-        kept_x.front(),
-        kept_y.front(),
-        kept_x.back() + profile.cell_size - kept_x.front(),
-        kept_y.back() + profile.cell_size - kept_y.front());
-    return layout;
 }
 
 // 白卡内部可能被图标、角标或价格覆盖。检查亮区是否沿外沿分布，允许一侧被遮住。
 bool HasWhiteCardEdges(const cv::Mat& card)
 {
     constexpr int kMinimumSides = 3;
-    constexpr double kEdgeDepthRatio = 0.08;
-    const int depth = std::max(1, cvRound(std::min(card.cols, card.rows) * kEdgeDepthRatio));
+    const int depth = std::max(1, cvRound(std::min(card.cols, card.rows) * kWhiteCardEdgeDepthRatio));
     const auto supported = [&](const cv::Mat& edge, int axis) {
         cv::Mat occupied;
         cv::reduce(edge, occupied, axis, cv::REDUCE_MAX);
@@ -255,31 +148,6 @@ void FinalizeContinuousLayout(GridLayout& layout)
         layout.rows = std::max(layout.rows, cell.row + 1);
         layout.columns = std::max(layout.columns, cell.column + 1);
     }
-}
-
-void VerifyValuablesCards(const cv::Mat& image, const cv::Rect& roi, double source_grid_scale, GridLayout& layout)
-{
-    if (layout.cells.empty()) {
-        return;
-    }
-    // 贵重品的暗底与白卡在同一屏内分离。末行可能只剩一个物品，不能用整行的平均亮度判断它是否存在。
-    cv::Mat gray;
-    cv::cvtColor(image(roi), gray, cv::COLOR_BGR2GRAY);
-    cv::Mat bright;
-    cv::threshold(gray, bright, 0, 255, cv::THRESH_BINARY | cv::THRESH_OTSU);
-    // 整行投影会漏掉稀疏末行，只在紧邻下一行逐张核验，不能按剩余宽度补满。
-    const int next_y = cvRound(layout.cells.front().cell_box.y + layout.rows * layout.pitch_y);
-    for (int column = 0; column < layout.columns; ++column) {
-        const cv::Rect cell(layout.cells[column].cell_box.x, next_y, layout.cell_size, layout.cell_size);
-        if (HasFormalCardExtent(cell, roi, GridType::Valuables, source_grid_scale)) {
-            layout.cells.push_back({ 0, layout.rows, column, cell });
-        }
-    }
-    std::erase_if(layout.cells, [&](const GridCell& cell) {
-        const cv::Rect visible = (cell.cell_box & roi) - roi.tl();
-        return visible.empty() || !HasWhiteCardEdges(bright(visible));
-    });
-    FinalizeContinuousLayout(layout);
 }
 
 // 亮块内的局部分割线不一定是卡边。用原始亮度验证完整格子的四条边，避免把图标内部横线当成卡顶。
@@ -701,112 +569,6 @@ std::optional<double> EstimateScaleFromStructure(const cv::Mat& image, GridType 
     return candidates.front().scale;
 }
 
-double CardVerticalPhaseScore(const cv::Mat& gray, int phase_y, double pitch_y, int cell_size, const std::vector<int>& x_starts)
-{
-    const int inset = std::max(kCardMinimumInset, cvRound(cell_size * kCardInsetRatio));
-    const int band = std::max(kCardMinimumBand, cvRound(cell_size * kCardBandRatio));
-    std::vector<double> scores;
-    for (int row = 0;; ++row) {
-        const int y = cvRound(phase_y + row * pitch_y);
-        if (y + cell_size + band > gray.rows) {
-            break;
-        }
-        if (y - band < 0) {
-            continue;
-        }
-        for (int x : x_starts) {
-            const int x1 = std::max(0, x + inset);
-            const int x2 = std::min(gray.cols, x + cell_size - inset);
-            if (x2 <= x1) {
-                continue;
-            }
-            const auto mean = [&](int top, int bottom) {
-                return cv::mean(gray(cv::Rect(x1, top, x2 - x1, bottom - top)))[0];
-            };
-            const double inside_top = mean(y + 2, y + 2 + band);
-            const double outside_top = mean(y - band, y);
-            const double inside_bottom = mean(y + cell_size - band - 2, y + cell_size - 2);
-            const double outside_bottom = mean(y + cell_size, y + cell_size + band);
-            scores.push_back(std::max(inside_top - outside_top, 0.0) + std::max(inside_bottom - outside_bottom, 0.0));
-        }
-    }
-    return Median(std::move(scores));
-}
-
-void RefineCardVerticalPhase(const cv::Mat& image, const cv::Rect& roi, GridType type, double source_grid_scale, GridLayout& layout)
-{
-    if (layout.cells.empty()) {
-        return;
-    }
-    cv::Mat bgr;
-    if (image.channels() == 4) {
-        cv::cvtColor(image, bgr, cv::COLOR_BGRA2BGR);
-    }
-    else {
-        bgr = image;
-    }
-    cv::Mat gray;
-    cv::cvtColor(bgr, gray, cv::COLOR_BGR2GRAY);
-    std::vector<int> x_starts;
-    for (const auto& cell : layout.cells) {
-        if (cell.row == 0) {
-            x_starts.push_back(cell.cell_box.x);
-        }
-    }
-    const int current_y = layout.cells.front().cell_box.y;
-    const double current_pitch = layout.pitch_y;
-    const double current_score = CardVerticalPhaseScore(gray, current_y, current_pitch, layout.cell_size, x_starts);
-    const GridProfile profile = ProfileFor(type);
-    const double pitch_min = std::max(profile.pitch_y - kCardProfilePitchRadius, current_pitch - kCardCurrentPitchRadius);
-    const double pitch_max = std::min(profile.pitch_y + kCardProfilePitchRadius, current_pitch + kCardCurrentPitchRadius);
-    const int phase_stop = std::min(roi.y + roi.height, roi.y + cvRound(current_pitch));
-    std::tuple<double, double, double, int, double> best { -1.0, 0.0, 0.0, current_y, current_pitch };
-    for (int phase_y = roi.y; phase_y < phase_stop; ++phase_y) {
-        for (double pitch = pitch_min; pitch <= pitch_max + kPitchLoopEpsilon; pitch += kPitchRefinementStep) {
-            const auto candidate = std::tuple {
-                CardVerticalPhaseScore(gray, phase_y, pitch, layout.cell_size, x_starts),
-                -std::abs(pitch - current_pitch),
-                -std::abs(phase_y - current_y),
-                phase_y,
-                pitch,
-            };
-            if (candidate > best) {
-                best = candidate;
-            }
-        }
-    }
-    const auto [best_score, ignored_pitch, ignored_phase, best_y, best_pitch] = best;
-    if (best_score < current_score + kCardMinimumAbsoluteGain || best_score < current_score * kCardMinimumRelativeGain) {
-        return;
-    }
-    std::vector<int> y_starts;
-    for (int row = 0;; ++row) {
-        const int y = cvRound(best_y + row * best_pitch);
-        if (y >= roi.y + roi.height) {
-            break;
-        }
-        if (HasFormalCardExtent(cv::Rect(x_starts.front(), y, layout.cell_size, layout.cell_size), roi, type, source_grid_scale)) {
-            y_starts.push_back(y);
-        }
-    }
-    if (static_cast<int>(y_starts.size()) < profile.min_rows) {
-        return;
-    }
-    layout.cells.clear();
-    for (int row = 0; row < static_cast<int>(y_starts.size()); ++row) {
-        for (int column = 0; column < static_cast<int>(x_starts.size()); ++column) {
-            layout.cells.push_back({ 0, row, column, cv::Rect(x_starts[column], y_starts[row], layout.cell_size, layout.cell_size) });
-        }
-    }
-    layout.pitch_y = best_pitch;
-    layout.rows = static_cast<int>(y_starts.size());
-    layout.bounds = cv::Rect(
-        x_starts.front(),
-        y_starts.front(),
-        x_starts.back() + layout.cell_size - x_starts.front(),
-        y_starts.back() + layout.cell_size - y_starts.front());
-}
-
 bool HasShipmentCardBackground(const cv::Mat& bright, const cv::Rect& cell)
 {
     const cv::Rect bounds(0, 0, bright.cols, bright.rows);
@@ -840,7 +602,7 @@ bool HasShipmentCardBackground(const cv::Mat& bright, const cv::Rect& cell)
     return (left + right) * 0.5 >= kShipmentMinimumSideContrast;
 }
 
-std::optional<RegularAxisFit> FitShipmentAxis(const std::vector<cv::Rect>& cards, bool horizontal, const GridProfile& profile, int extent)
+std::optional<RegularAxisFit> FitCardAxis(const std::vector<cv::Rect>& cards, bool horizontal, const GridProfile& profile, int extent)
 {
     std::vector<int> positions;
     for (const cv::Rect& card : cards) {
@@ -865,6 +627,114 @@ std::optional<RegularAxisFit> FitShipmentAxis(const std::vector<cv::Rect>& cards
         { pitch - kSingleLatticePitchTolerance, pitch + kSingleLatticePitchTolerance },
         pitch,
         kSingleLatticePitchTolerance);
+}
+
+// 取各扫描线首尾亮点的中位数。选中框会扩大整条边，角标只影响局部，不能直接用连通域的外接框定位。
+std::pair<int, int> WhiteCardSpan(const cv::Mat& mask)
+{
+    std::vector<double> starts;
+    std::vector<double> ends;
+    for (int row = 0; row < mask.rows; ++row) {
+        const auto* pixels = mask.ptr<unsigned char>(row);
+        int first = 0;
+        int last = mask.cols;
+        while (first < last && !pixels[first]) {
+            ++first;
+        }
+        while (last > first && !pixels[last - 1]) {
+            --last;
+        }
+        if (first < last) {
+            starts.push_back(first);
+            ends.push_back(last);
+        }
+    }
+    return { cvRound(Median(std::move(starts))), cvRound(Median(std::move(ends))) };
+}
+
+GridLayout DetectWhiteCardGrid(const cv::Mat& image, GridType type, const cv::Rect& roi, double source_grid_scale)
+{
+    GridProfile profile = ProfileFor(type);
+    profile.cell_size = cvRound(profile.cell_size * source_grid_scale);
+    profile.pitch_x *= source_grid_scale;
+    profile.pitch_y *= source_grid_scale;
+    const int size = profile.cell_size;
+    const int depth = cvRound(size * kWhiteCardEdgeDepthRatio);
+    cv::Mat gray;
+    cv::cvtColor(image(roi), gray, cv::COLOR_BGR2GRAY);
+    cv::Mat bright;
+    if (type == GridType::Trade) {
+        cv::compare(gray, kTradeCardMinimumBrightness, bright, cv::CMP_GE);
+    }
+    else {
+        cv::threshold(gray, bright, 0, 255, cv::THRESH_BINARY | cv::THRESH_OTSU);
+    }
+
+    cv::Mat labels;
+    cv::Mat stats;
+    cv::Mat centroids;
+    const int count = cv::connectedComponentsWithStats(bright, labels, stats, centroids);
+    std::vector<cv::Rect> cards;
+    std::vector<cv::Rect> leading_cards;
+    for (int index = 1; index < count; ++index) {
+        const cv::Rect box = ComponentBox(stats, index);
+        if (std::abs(box.width - size) > depth || box.height > size + 2 * depth || stats.at<int>(index, cv::CC_STAT_AREA) == roi.area()) {
+            continue;
+        }
+        const cv::Mat mask = labels(box) == index;
+        const auto [left, right] = WhiteCardSpan(mask);
+        const auto [top, bottom] = WhiteCardSpan(mask.t());
+        if (std::abs(right - left - size) > depth) {
+            continue;
+        }
+        // 图标会压低局部白底的起点。用整个亮区判断是否触及顶部渐隐带，不能因此把同一残行拆开。
+        const bool clipped_top = box.y <= depth && box.br().y < roi.height;
+        const int x = box.x + cvRound((left + right - size) * 0.5);
+        const int y = clipped_top ? box.y + bottom - size - std::max(0, right - left - size) / 2
+                                  : box.y + top + std::max(0, bottom - top - size) / 2;
+        const cv::Rect cell(x, y, size, size);
+        const cv::Rect visible = cell & cv::Rect({}, roi.size());
+        // 参与测距的亮块必须自己覆盖可见外沿，选中框的高光不能借用下方白卡冒充另一种尺寸。
+        if (!visible.empty() && HasWhiteCardEdges(labels, index, visible)) {
+            (clipped_top ? leading_cards : cards).emplace_back(cell + roi.tl());
+        }
+    }
+
+    // 首行渐隐会使白底起点偏低，不能拉偏其余行。只有这一行时改由各卡下沿共同定位。
+    auto y_axis = FitCardAxis(cards, false, profile, roi.height);
+    if (cards.empty() && !leading_cards.empty()) {
+        std::vector<double> tops;
+        for (const auto& card : leading_cards) {
+            tops.push_back(card.y);
+        }
+        y_axis = RegularAxisFit { .origin = Median(std::move(tops)), .pitch = profile.pitch_y };
+    }
+    else if (y_axis && !leading_cards.empty()) {
+        y_axis->minimum_index = -1;
+    }
+    cards.insert(cards.end(), leading_cards.begin(), leading_cards.end());
+    const auto x_axis = FitCardAxis(cards, true, profile, roi.width);
+    if (!x_axis || !y_axis) {
+        return {};
+    }
+    GridLayout layout;
+    layout.match_policy = profile.match_policy;
+    layout.cell_size = size;
+    layout.pitch_x = x_axis->pitch;
+    layout.pitch_y = y_axis->pitch;
+    // 投影只给出复核位置，稀疏末行和空占位都要逐格查白卡。
+    const auto xs = ProjectRegularAxis(*x_axis);
+    const auto ys = ProjectRegularAxis(*y_axis);
+    for (int row = 0; row < std::ssize(ys); ++row) {
+        for (int column = 0; column < std::ssize(xs); ++column) {
+            const cv::Rect cell(xs[column], ys[row], size, size);
+            if (HasFormalCardExtent(cell, roi, type, source_grid_scale) && HasWhiteCardEdges(bright((cell & roi) - roi.tl()))) {
+                layout.cells.push_back({ 0, row, column, cell });
+            }
+        }
+    }
+    FinalizeContinuousLayout(layout);
+    return layout;
 }
 
 GridLayout DetectShipmentGrid(const cv::Mat& image, const cv::Rect& roi)
@@ -928,8 +798,8 @@ GridLayout DetectShipmentGrid(const cv::Mat& image, const cv::Rect& roi)
             add_card(cell);
         }
     }
-    const auto x_axis = FitShipmentAxis(cards, true, profile, roi.width);
-    const auto y_axis = FitShipmentAxis(cards, false, profile, roi.height);
+    const auto x_axis = FitCardAxis(cards, true, profile, roi.width);
+    const auto y_axis = FitCardAxis(cards, false, profile, roi.height);
     if (!x_axis || !y_axis) {
         return {};
     }
@@ -1242,12 +1112,12 @@ GridLayout BuildPanelLayout(const cv::Mat& image, const cv::Rect& window, Transf
             strips.reset();
         }
     }
-    const auto select_axis = [&](const std::optional<RegularAxisFit>& frame, const RegularAxisFit* anchor) -> std::optional<RegularAxisFit> {
+    const auto select_axis = [&](const std::optional<RegularAxisFit>& frame, const RegularAxisFit* anchor) -> const RegularAxisFit* {
         // 同一行或列的色条能确定位置但不能测距。只用对齐的格框补充间距。
         if (!anchor || (anchor->low_geometry_confidence && frame && !frame->low_geometry_confidence && aligned(*frame, *anchor))) {
-            return frame;
+            return frame ? &*frame : nullptr;
         }
-        return *anchor;
+        return anchor;
     };
     const auto x_axis = select_axis(frame_x, strips ? &strips->x_axis : nullptr);
     const auto y_axis = select_axis(frame_y, strips ? &strips->y_axis : nullptr);
@@ -1300,15 +1170,14 @@ GridLayout BuildPanelLayout(const cv::Mat& image, const cv::Rect& window, Transf
         .pitch = { layout.pitch_x, layout.pitch_y },
         .rows = layout.rows,
         .columns = layout.columns,
-        .best_score = kTrustedStructureWeight * structure + kTrustedConfidenceWeight * rarity + kTrustedConsistencyWeight * consistency,
+        .x_from_strip = strips && x_axis == &strips->x_axis,
+        .y_from_strip = strips && y_axis == &strips->y_axis,
         .structure_score = structure,
         .rarity_score = rarity,
         .consistency_score = consistency,
         .maximum_residual = std::max(x_axis->maximum_residual, y_axis->maximum_residual),
         .residual_trend = std::max(std::abs(x_axis->residual_trend), std::abs(y_axis->residual_trend)),
         .trusted_rarity_cells = strips ? strips->rarity_counts : std::array<int, 6> {},
-        .fallback_used = !strips,
-        .fallback_reason = strips ? "" : "structure-without-reliable-strips",
     };
     return layout;
 }
@@ -1425,7 +1294,7 @@ void ScaleDetectionToSource(GridDetection& detection, double scale, const cv::Si
     }
 }
 
-GridDetection DetectGridNormalized(const cv::Mat& image, GridType type, const cv::Rect& roi, double source_grid_scale)
+GridDetection DetectCardGrid(const cv::Mat& image, GridType type, const cv::Rect& roi, double source_grid_scale)
 {
     GridDetection result {
         .type = type,
@@ -1444,14 +1313,7 @@ GridDetection DetectGridNormalized(const cv::Mat& image, GridType type, const cv
         Append(result, DetectShipmentGrid(image, roi));
     }
     else {
-        GridLayout layout = DetectSingleLattice(image, type, roi, source_grid_scale);
-        if (type == GridType::Trade || type == GridType::Valuables) {
-            RefineCardVerticalPhase(image, roi, type, source_grid_scale, layout);
-        }
-        if (type == GridType::Valuables) {
-            VerifyValuablesCards(image, roi, source_grid_scale, layout);
-        }
-        Append(result, std::move(layout));
+        Append(result, DetectWhiteCardGrid(image, type, roi, source_grid_scale));
     }
     if (result.cells.empty() && result.failure_message.empty()) {
         result.failure_message = "grid ROI contains no formal cells";
@@ -1461,15 +1323,16 @@ GridDetection DetectGridNormalized(const cv::Mat& image, GridType type, const cv
 
 GridDetection DetectAtScale(const cv::Mat& image, GridType type, const cv::Rect& roi, double resolved_scale)
 {
-    if (resolved_scale == kWin32ControllerGridScale) {
-        return DetectGridNormalized(image, type, roi, resolved_scale);
+    // 两种方形白卡直接测原图边界，避免 ADB 渐隐处缩放和二次取整改变可见率。
+    if (resolved_scale == kWin32ControllerGridScale || type == GridType::Trade || type == GridType::Valuables) {
+        return DetectCardGrid(image, type, roi, resolved_scale);
     }
 
     const cv::Size analysis_size(std::max(1, cvRound(image.cols / resolved_scale)), std::max(1, cvRound(image.rows / resolved_scale)));
     cv::Mat analysis_image;
     cv::resize(image, analysis_image, analysis_size, 0.0, 0.0, cv::INTER_AREA);
     const cv::Rect analysis_roi = ScaleRectForGridAnalysis(roi, 1.0 / resolved_scale, analysis_size);
-    GridDetection result = DetectGridNormalized(analysis_image, type, analysis_roi, resolved_scale);
+    GridDetection result = DetectCardGrid(analysis_image, type, analysis_roi, resolved_scale);
     ScaleDetectionToSource(result, resolved_scale, image.size());
     result.roi = roi;
     result.grid_scale = resolved_scale;
@@ -1532,6 +1395,15 @@ GridDetection DetectGrid(const cv::Mat& image, GridType type, const cv::Rect& ro
     }
     if (!grid_scale_hint && type == GridType::Rewards) {
         return DetectRewardsAtBestScale(image, roi);
+    }
+    if (!grid_scale_hint && (type == GridType::Trade || type == GridType::Valuables)) {
+        // 单张卡没有重复周期，直接用白卡尺寸判别密度。
+        auto standard = DetectAtScale(image, type, roi, kWin32ControllerGridScale);
+        auto enlarged = DetectAtScale(image, type, roi, kAdbControllerGridScale);
+        if (standard.cells.size() == enlarged.cells.size()) {
+            return GridDetection { .type = type, .roi = roi, .failure_message = "unable to select a controller profile from white cards" };
+        }
+        return standard.cells.size() > enlarged.cells.size() ? std::move(standard) : std::move(enlarged);
     }
     const auto scale = grid_scale_hint ? grid_scale_hint : EstimateScaleFromStructure(image, type, roi);
     if (!scale) {
