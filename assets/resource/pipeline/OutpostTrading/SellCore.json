@@ -140,10 +140,16 @@
             },
             "Direction": "right",
             "DecreaseButton": {
-                "template": "OutpostTrading/DecreaseButton.png"
+                "template": [
+                    "OutpostTrading/DecreaseButton.png",
+                    "OutpostTrading/DecreaseButtonHover.png"
+                ]
             },
             "IncreaseButton": {
-                "template": "OutpostTrading/IncreaseButton.png"
+                "template": [
+                    "OutpostTrading/IncreaseButton.png",
+                    "OutpostTrading/IncreaseButtonHover.png"
+                ]
             },
             // 这两个字段把本次滑动的判定回传给调用方：BetterSliding 每次结束都会把其中一个节点置 enabled=true，
             // 另一个（若配置了）置 false。目标越界（调不到目标数量）→ AlreadySatisfied 置真；

@@ -1,0 +1,41 @@
+{
+    "configs": {
+        "name": "装备制造，测试按图标找指定装备",
+        "resource": "官服",
+        "controller": [
+            "Win32"
+        ],
+        "imageRoot": "GearAssembly"
+    },
+    "cases": [
+        {
+            "name": "升序，纾难印章已点开",
+            "image": "高阶独立装备_升序_纾难印章.png",
+            "hits": [
+                {
+                    "node": "GearAssemblySpecifiedGearIcon",
+                    "box": [
+                        140,
+                        210,
+                        96,
+                        96
+                    ]
+                },
+                "GearAssemblySpecifiedMatched"
+            ]
+        },
+        {
+            "name": "降序，纾难被底栏挡住",
+            "image": "高阶独立装备_默认选中.png",
+            "hits": []
+        },
+        {
+            "image": "高阶套组装备_默认选中.png",
+            "hits": []
+        },
+        {
+            "image": "基础装备_默认选中.png",
+            "hits": []
+        }
+    ]
+}

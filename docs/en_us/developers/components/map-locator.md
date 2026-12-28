@@ -25,7 +25,6 @@ No required parameters. Optional parameters (`custom_recognition_param`):
 | Parameter | Default | Description |
 | --------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `loc_threshold` | `0.55` | Validation score for global-search results (local tracking does not use it), on the same scale as `locConf`. If nothing clears it, the best raw peak is still delivered (its score must be above 0, otherwise the status is `TrackingLost`; it is still subject to the far-jump and cold-start consensus checks), so it is not a hard floor on the hit score |
-| `yolo_threshold` | `0.70` | YOLO confidence threshold. The current implementation stores it but never compares against it: YOLO always takes the top-scoring class, so changing it has no effect |
 | `force_global_search` | `false` | Set to `true` after cross-region teleports, respawns, or long screen switches to abandon tracking and re-lock via a full-map search |
 | `max_lost_frames` | `3` | Number of consecutive frames without a valid result that tracking tolerates; beyond it tracking is declared lost (fixed at 10 for `OMVBase` zones). Raising it tolerates brief occlusion but also lengthens how long an incorrect state persists |
 | `expected_zone_id` | Empty | When non-empty, only localization results in this zone are accepted. Useful when the character's area is already known |
@@ -53,7 +52,6 @@ Successful localization does not guarantee an available orientation. Callers mus
 | `0` | `Success` | Localization succeeded |
 | `1` | `TrackingLost` | Tracking lost, and the global search produced no acceptable result (including cold-start frames still collecting consensus, rejected far jumps, and YOLO classifying the frame as `None`) |
 | `2` | `ScreenBlocked` | The character arrow at the minimap centre is not visible (e.g., covered by a quest marker), so the frame is rejected; after 5 s of continuous occlusion frames are no longer rejected |
-| `3` | `Teleported` | Reserved; the current implementation never returns it: an over-speed jump only invalidates the tracking result and falls back to a global search |
 | `4` | `YoloFailed` | YOLO produced no zone, or its zone failed validation against `expected_zone_id` / the tile ROI |
 
 ### Examples
@@ -79,7 +77,6 @@ Overriding parameters (e.g., forcing a global search after a long-distance telep
         "custom_recognition": "MapLocateRecognition",
         "custom_recognition_param": {
             "loc_threshold": 0.55,
-            "yolo_threshold": 0.7,
             "force_global_search": true
         },
         "action": "DoNothing"
@@ -104,7 +101,7 @@ Required parameters (`custom_recognition_param`):
 | `zone_id` | Target zone name; `target` is given in this zone's coordinates |
 | `target` | Array of 4 numbers `[x, y, w, h]`: rectangle top-left corner and size |
 
-There are no optional parameters. The assertion always forces a global search and accepts localization results on the same map as `zone_id`: when the result lands on another tier of that map, both the position and `target` are converted to the basemap before comparison. The match score and YOLO confidence use the locator defaults, matching how `MapNavigator` captures positions.
+There are no optional parameters. The assertion always forces a global search and accepts localization results on the same map as `zone_id`: when the result lands on another tier of that map, both the position and `target` are converted to the basemap before comparison. The match-score validation line uses the locator default, matching how `MapNavigator` captures positions.
 
 ### Return Value (out_detail)
 

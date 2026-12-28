@@ -14,8 +14,8 @@
 
 | 模块 | 路径 | 作用 |
 | ------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 任务入口 | `assets/tasks/EnvironmentMonitoring.json` | interface 任务定义（无可配置选项，控制器 = Win32-Front / Linux / ADB / CloudADB / PlayCover） |
-| 主流程 Pipeline | `assets/resource/pipeline/EnvironmentMonitoring.json` | 主入口节点 `EnvironmentMonitoringMain`，循环识别两个监测终端 |
+| 任务入口 | `assets/tasks/EnvironmentMonitoring.json` | interface 任务定义（可配置执行周期，控制器 = Win32-Front / Linux / ADB / CloudADB / PlayCover） |
+| 主流程 Pipeline | `assets/resource/pipeline/EnvironmentMonitoring.json` | 入口节点 `EnvironmentMonitoringSchedule` 判断执行周期，命中后进入 `EnvironmentMonitoringMain`，循环识别两个监测终端 |
 | 终端分组（生成） | `assets/resource/pipeline/EnvironmentMonitoring/Terminals.json` | 城郊监测终端 / 首墩监测终端的入口节点与各自的观察点 `next` 列表（**生成**） |
 | 终端跳转 | `assets/resource/pipeline/EnvironmentMonitoring/Locations.json` | `EnvironmentMonitoringGoTo*` 与 `Select*` 节点，从主菜单进入对应终端 |
 | 拍照流程 | `assets/resource/pipeline/EnvironmentMonitoring/TakePhoto.json` | 进入拍照模式、调整朝向、识别拍照按钮、达成目标后回到终端 |
@@ -37,7 +37,7 @@
 
 ## 主流程
 
-环境监测在运行时按以下层次循环：
+任务先由 `ScheduleRecognition` 判断今天是否在用户勾选的执行周期内，不在则直接结束；命中后按以下层次循环：
 
 ```text
 EnvironmentMonitoringMain

@@ -3,7 +3,7 @@
         {
             "name": "EnvironmentMonitoring",
             "label": "$task.EnvironmentMonitoring.label",
-            "entry": "EnvironmentMonitoringMain",
+            "entry": "EnvironmentMonitoringSchedule",
             "description": "$task.EnvironmentMonitoring.description",
             "group": [
                 "regional_development"
@@ -17,7 +17,104 @@
                 "Linux-Wlroots",
                 "PlayCover",
                 "Win32-Front"
+            ],
+            "option": [
+                "EnvironmentMonitoringSchedule"
             ]
         }
-    ]
+    ],
+    "option": {
+        "EnvironmentMonitoringSchedule": {
+            "type": "checkbox",
+            "label": "$option.TaskSchedule.label",
+            "cases": [
+                {
+                    "name": "EnvironmentMonitoringScheduleMonday",
+                    "label": "$option.TaskScheduleMonday.label",
+                    "pipeline_override": {
+                        "EnvironmentMonitoringScheduleEnabled": {
+                            "attach": {
+                                "monday": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "EnvironmentMonitoringScheduleTuesday",
+                    "label": "$option.TaskScheduleTuesday.label",
+                    "pipeline_override": {
+                        "EnvironmentMonitoringScheduleEnabled": {
+                            "attach": {
+                                "tuesday": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "EnvironmentMonitoringScheduleWednesday",
+                    "label": "$option.TaskScheduleWednesday.label",
+                    "pipeline_override": {
+                        "EnvironmentMonitoringScheduleEnabled": {
+                            "attach": {
+                                "wednesday": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "EnvironmentMonitoringScheduleThursday",
+                    "label": "$option.TaskScheduleThursday.label",
+                    "pipeline_override": {
+                        "EnvironmentMonitoringScheduleEnabled": {
+                            "attach": {
+                                "thursday": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "EnvironmentMonitoringScheduleFriday",
+                    "label": "$option.TaskScheduleFriday.label",
+                    "pipeline_override": {
+                        "EnvironmentMonitoringScheduleEnabled": {
+                            "attach": {
+                                "friday": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "EnvironmentMonitoringScheduleSaturday",
+                    "label": "$option.TaskScheduleSaturday.label",
+                    "pipeline_override": {
+                        "EnvironmentMonitoringScheduleEnabled": {
+                            "attach": {
+                                "saturday": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "EnvironmentMonitoringScheduleSunday",
+                    "label": "$option.TaskScheduleSunday.label",
+                    "pipeline_override": {
+                        "EnvironmentMonitoringScheduleEnabled": {
+                            "attach": {
+                                "sunday": true
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": [
+                "EnvironmentMonitoringScheduleMonday",
+                "EnvironmentMonitoringScheduleTuesday",
+                "EnvironmentMonitoringScheduleWednesday",
+                "EnvironmentMonitoringScheduleThursday",
+                "EnvironmentMonitoringScheduleFriday",
+                "EnvironmentMonitoringScheduleSaturday",
+                "EnvironmentMonitoringScheduleSunday"
+            ]
+        }
+    }
 }

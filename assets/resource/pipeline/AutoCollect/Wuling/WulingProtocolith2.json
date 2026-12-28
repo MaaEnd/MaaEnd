@@ -9,7 +9,7 @@
             ]
         },
         "next": [
-            "AutoCollectWulingProtocolith2AssertLocation"
+            "AutoCollectWulingProtocolith2Goto"
         ],
         "focus": {
             "Node.Recognition.Succeeded": "$task.AutoCollect.route.WulingProtocolith2.label"
@@ -18,24 +18,6 @@
     "AutoCollectWulingProtocolith2End": {
         "pre_delay": 0,
         "post_delay": 0
-    },
-    "AutoCollectWulingProtocolith2AssertLocation": {
-        "desc": "传送到采集点",
-        "recognition": "Custom",
-        "custom_recognition": "MapLocateAssertLocation",
-        "custom_recognition_param": {
-            "zone_id": "Wuling_Base",
-            "target": [
-                2470.37,
-                750.29,
-                20.0,
-                20.0
-            ]
-        },
-        "action": "DoNothing",
-        "next": [
-            "AutoCollectWulingProtocolith2Goto"
-        ]
     },
     "AutoCollectWulingProtocolith2Goto": {
         "desc": "前往采集点",

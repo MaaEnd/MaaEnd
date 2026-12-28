@@ -16,7 +16,6 @@ struct MapPosition
     double x = 0.0;
     double y = 0.0;
     double score = 0.0;
-    int slice_index = 0;
     double angle = 0.0; // 当前帧角色朝向，负值表示未识别到；定位成功不保证朝向可用。
     long long latency_ms = 0;
 };
@@ -45,7 +44,6 @@ struct SearchHint
 struct LocateOptions
 {
     double loc_threshold = 0.55;      // 全局结果的校验线, 都没过线时照样交付最高峰
-    double yolo_threshold = 0.70;
     bool force_global_search = false; // 是否强制放弃当前追踪，进行全局全图搜
     int max_lost_frames = 3;          // 允许丢失追踪的帧数
     std::string expected_zone_id;     // 非空时仅接受该区域的定位结果
@@ -65,7 +63,6 @@ struct LocateOptions
 
     MEO_JSONIZATION(
         MEO_OPT loc_threshold,
-        MEO_OPT yolo_threshold,
         MEO_OPT force_global_search,
         MEO_OPT max_lost_frames,
         MEO_OPT expected_zone_id,
@@ -76,10 +73,9 @@ struct LocateOptions
 enum class LocateStatus
 {
     Success,
-    TrackingLost,  // 追踪丢失，且全局搜失败
-    ScreenBlocked, // 画面被UI大面积遮挡
-    Teleported,    // 速度异常判定为传送
-    YoloFailed,    // YOLO未识别出合法地图
+    TrackingLost,   // 追踪丢失，且全局搜失败
+    ScreenBlocked,  // 画面被UI大面积遮挡
+    YoloFailed = 4, // YOLO未识别出合法地图
     NotInitialized
 };
 
@@ -194,7 +190,6 @@ constexpr double kSeamFallbackMinPeakScore = 0.0;
 // 小地图被遮挡时最长拒绝多久，超时放行以免长期被遮挡的点位彻底卡死；上界是导航起步等待定位的 10s 预算。
 constexpr int kOcclusionRejectTimeoutMs = 5000;
 
-constexpr double kStableDeadband = 0.15;
 constexpr double kStableReleaseDist = 0.40;
 // tracking 接受结果的分数下限；低于此值无论 psr/delta 如何均判为 ambiguous，走 hold 路径
 constexpr double kTrackingHardScoreFloor = 0.47;
@@ -261,17 +256,13 @@ struct TrackingConfig
 
 struct MatchConfig
 {
-    int fine_search_radius = 40;  // 精搜半径(px)
     double pass_threshold = 0.55; // 全局结果的校验线, 都没过线时照样交付最高峰
-    double yolo_conf_threshold = 0.60;
 };
 
 struct ImageProcessingConfig
 {
-    double dark_map_threshold;
-    int icon_diff_threshold;     // 黄/蓝图标与地图色差判定
-    int center_mask_radius;      // 玩家箭头遮蔽半径
-    double gradient_base_weight; // 保底权重
+    int icon_diff_threshold; // 黄/蓝图标与地图色差判定
+    int center_mask_radius;  // 玩家箭头遮蔽半径
     int border_margin;
     int white_dilate;
     int color_dilate;

@@ -18,13 +18,11 @@ enum class ScaleTaskPriority : int
 {
     Discarded = 0,
     GlobalPrimary = 2,
-    Tracking = 3,
     Coordinator = 4,
 };
 
 enum class ScaleTaskClass
 {
-    Tracking,
     Global,
     Coordinator,
 };
@@ -155,9 +153,6 @@ private:
                 if (task.taskClass == ScaleTaskClass::Global) {
                     ++activeGlobalTasks;
                 }
-                else if (task.taskClass == ScaleTaskClass::Tracking) {
-                    ++activeTrackingTasks;
-                }
                 else if (task.taskClass == ScaleTaskClass::Coordinator) {
                     ++activeCoordinatorTasks;
                 }
@@ -169,9 +164,6 @@ private:
                 std::lock_guard<std::mutex> lock(mutex);
                 if (task.taskClass == ScaleTaskClass::Global) {
                     --activeGlobalTasks;
-                }
-                else if (task.taskClass == ScaleTaskClass::Tracking) {
-                    --activeTrackingTasks;
                 }
                 else if (task.taskClass == ScaleTaskClass::Coordinator) {
                     --activeCoordinatorTasks;
@@ -185,7 +177,6 @@ private:
     std::deque<QueuedTask> queue;
     mutable std::mutex mutex;
     std::condition_variable condition;
-    size_t activeTrackingTasks = 0;
     size_t activeGlobalTasks = 0;
     size_t activeCoordinatorTasks = 0;
     size_t globalConcurrencyLimit = 1;

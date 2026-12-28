@@ -1,7 +1,7 @@
 ---
 name: autocollect-add-route
-description: 新增或改写 MaaEnd 的 AutoCollect 自动采集路线。默认包含路线文件创建、在路线登记表中登记，并运行生成器产出调度节点、任务选项与多语言文案。适用于“参考现有 AutoCollect 路线新建一条采集线”“给定传送点与路径点位生成路线文件并注册到任务中”“用户已经写好路线文件，只需要登记”等场景。注意：本 skill 仅适用于参考 `assets/resource/pipeline/AutoCollect/ValleyIV/ValleyIVPinkBolete1.json` 的单段 `MapNavigateAction` 路线，不处理多段 `GotoFindN` 路线；定位节点必须使用 `MapLocateAssertLocation`。
-argument-hint: 新建路线时提供地区（`ValleyIV` 或 `Wuling`）、采集物（如“星门菌”或 `item_plant_mushroom_2_2`）、第一个传送点（如 `SceneEnterWorldValleyIVTheHubRockhillPassage`）、断言点和完整 path 点列，以及“点击采集”或“挖掘类路线”。如果用户已经有路线文件、只需要登记，则只提供路线文件路径即可。
+description: 新增或改写 MaaEnd 的 AutoCollect 自动采集路线。默认包含路线文件创建、在路线登记表中登记，并运行生成器产出调度节点、任务选项与多语言文案。适用于“参考现有 AutoCollect 路线新建一条采集线”“给定传送点与路径点位生成路线文件并注册到任务中”“用户已经写好路线文件，只需要登记”等场景。注意：本 skill 仅适用于参考 `assets/resource/pipeline/AutoCollect/ValleyIV/ValleyIVPinkBolete1.json` 的单段 `MapNavigateAction` 路线，不处理多段 `GotoFindN` 路线。
+argument-hint: 新建路线时提供地区（`ValleyIV` 或 `Wuling`）、采集物（如“星门菌”或 `item_plant_mushroom_2_2`）、第一个传送点（如 `SceneEnterWorldValleyIVTheHubRockhillPassage`）和完整 path 点列，以及“点击采集”或“挖掘类路线”。如果用户已经有路线文件、只需要登记，则只提供路线文件路径即可。
 ---
 
 # AutoCollect 新增路线
@@ -21,7 +21,7 @@ argument-hint: 新建路线时提供地区（`ValleyIV` 或 `Wuling`）、采集
 
 这里的“新路线”仅指参考 `ValleyIVPinkBolete1.json` 的单段路线：
 
-- 定位节点使用 `MapLocateAssertLocation`
+- 传送后直接进入导航，不加位置断言节点；`path` 中 `ZONE` 之后的第一步用 `NAVMESH`，从实际落点规划路线
 - 导航节点固定为单个 `AutoCollect<路线 id>Goto`
 - `MapNavigateAction` 的采集点通过同一条 `path` 中的动作点控制
 - 最终 `next` 指向 `AutoCollect<路线 id>End`；`path` 含 `DIG` 时先指向 `AutoCollect<路线 id>Wait10sec`，再由它指向 `End`
@@ -77,7 +77,7 @@ argument-hint: 新建路线时提供地区（`ValleyIV` 或 `Wuling`）、采集
 1. 地区：`ValleyIV` 或 `Wuling`
 2. 采集物：名称或 id，可以有多种；稀有与常规采集物不能放在同一条路线
 3. 第一个传送点：`SceneEnterWorldXxx` 入口名
-4. 断言点与完整路径点列
+4. 完整路径点列
 5. 采集类型：点击采集或挖掘
 
 ### 场景 B：仅登记
@@ -90,7 +90,6 @@ argument-hint: 新建路线时提供地区（`ValleyIV` 或 `Wuling`）、采集
 
 - 地区或采集物，无法确定路线 id
 - 第一个传送点，无法写 `Start` 的 `SubTask`
-- 断言点，无法生成 `MapLocateAssertLocation.target`
 - 完整路径点列，无法生成 `path`
 - 采集类型，无法把 `true` 转换成 `COLLECT` 或 `DIG`
 
@@ -103,24 +102,19 @@ argument-hint: 新建路线时提供地区（`ValleyIV` 或 `Wuling`）、采集
 本 skill 仅生成以下结构：
 
 - `AutoCollect<路线 id>Start`
-- `AutoCollect<路线 id>AssertLocation`
 - `AutoCollect<路线 id>Goto`
 - `AutoCollect<路线 id>End`
 - `AutoCollect<路线 id>Wait10sec`（`path` 含 `DIG` 时）
 
 用户要求拆成 `GotoFind1/2/3...` 或使用 `anchor` 串联多段节点时，不属于本 skill 范围，先澄清。
 
-### 2. 传送入口与断言点不要混淆
+### 2. 传送入口可以复用
 
-用户说“传送点参考某条路线”，通常只表示复用该路线的 `SceneEnterWorldXxx`，不表示复用旧路线的断言坐标。用户另外给出定位坐标时，`AssertLocation` 必须使用新坐标。
+用户说“传送点参考某条路线”，通常只表示复用该路线的 `SceneEnterWorldXxx`，不表示复用旧路线的路径坐标。
 
-### 3. 首个断言点与导航路径分离
+### 3. 定位点不写入路线
 
-用户说明“第一个点只是定位点”时：
-
-- 首个坐标视为断言点 `[x, y]`，换算为 `target: [x-10, y-10, 20, 20]`
-- 不要把这个点再放进 `path`
-- `MapLocateAssertLocation` 直接写 `zone_id` 和 `target`，不要包一层 `expected` 数组
+用户说明“第一个点只是定位点”时，不要把这个点放进 `path`，也不用为它生成节点。
 
 ### 4. 把用户输入的 `true` 转换成动作字符串
 
@@ -163,7 +157,6 @@ argument-hint: 新建路线时提供地区（`ValleyIV` 或 `Wuling`）、采集
 {
     "AutoCollect<路线 id>Start": { ... },
     "AutoCollect<路线 id>End": { ... },
-    "AutoCollect<路线 id>AssertLocation": { ... },
     "AutoCollect<路线 id>Goto": { ... },
     "AutoCollect<路线 id>Wait10sec": { ... }
 }
@@ -175,24 +168,16 @@ argument-hint: 新建路线时提供地区（`ValleyIV` 或 `Wuling`）、采集
 
 - `"enabled": false`，由任务选项按勾选启用
 - `action` 为 `"Custom"`，`custom_action` 为 `"SubTask"`，第一个传送点放进 `custom_action_param.sub`
-- `next` 指向 `AutoCollect<路线 id>AssertLocation`
+- `next` 指向 `AutoCollect<路线 id>Goto`
 - `focus.Node.Recognition.Succeeded` 为 `$task.AutoCollect.route.<路线 id>.label`
 
 `End` 节点保持 `"pre_delay": 0, "post_delay": 0`。
-
-`AssertLocation` 节点：
-
-- `desc` 写 `传送到采集点`
-- `recognition` 写 `"Custom"`，`custom_recognition` 写 `"MapLocateAssertLocation"`
-- `zone_id` 从 `path` 第一项 `ZONE` 推导，不单独追问
-- 断言点 `[x, y]` 默认换算为 `[x-10, y-10, 20, 20]`，用户给出其它容差矩形时按用户的写
-- `action` 为 `"DoNothing"`，`next` 指向 `AutoCollect<路线 id>Goto`
 
 `Goto` 节点：
 
 - `desc` 写 `前往采集点`
 - `action.type` 为 `"Custom"`，`action.param.custom_action` 为 `"MapNavigateAction"`
-- `path` 第一项是 `{"action": "ZONE", "zone_id": "..."}`，之后是完整单段路线，采集点用 `"COLLECT"` / `"DIG"`
+- `path` 第一项是 `{"action": "ZONE", "zone_id": "..."}`，第二项用 `NAVMESH`，之后是完整单段路线，采集点用 `"COLLECT"` / `"DIG"`
 - `next`：`path` 不含 `DIG` 时指向 `AutoCollect<路线 id>End`；含 `DIG` 时指向 `AutoCollect<路线 id>Wait10sec`（见规则 5）
 - 不写 `anchor`，不拆分导航节点
 
@@ -240,8 +225,8 @@ uv run autocollect-route generate
 - [ ] 路线 id 与地区、`items` 一致，文件放在对应地区目录
 - [ ] 节点名都以 `AutoCollect<路线 id>` 开头
 - [ ] `Start` 使用了正确的传送入口，focus 指向 `$task.AutoCollect.route.<路线 id>.label`
-- [ ] `AssertLocation` 使用 `MapLocateAssertLocation` 的扁平结构和新的断言点
-- [ ] 若首个点仅用于断言，则没有混入 `path`
+- [ ] `Start.next` 直接指向 `Goto`，`path` 中 `ZONE` 之后的第一步是 `NAVMESH`
+- [ ] 若首个点仅用于定位，则没有混入 `path`
 - [ ] 路线只有一个 `Goto`，没有 `GotoFindN` 或 `anchor`
 - [ ] `path` 中没有残留布尔 `true` 作为采集标记
 - [ ] `path` 含 `DIG` 的路线已补 `Wait10sec` 节点，`Goto.next` 指向它
@@ -250,7 +235,7 @@ uv run autocollect-route generate
 
 ## 验证建议
 
-1. 检查路线执行顺序：传送 -> 位置断言 -> 单段导航/采集 ->（挖掘类）等待 10 秒 -> 结束
+1. 检查路线执行顺序：传送 -> 单段导航/采集 ->（挖掘类）等待 10 秒 -> 结束
 2. 检查生成后的 `assets/tasks/AutoCollect.json` 中，对应地区的采集物选项里出现了该采集物，勾选它会启用 `AutoCollect<路线 id>Start`
 3. 检查 `Dispatch.json` 中该采集物的调度节点 `next` 含 `[JumpBack]__AutoCollect<路线 id>Run`
 4. 新路线需经实机运行确认
@@ -269,7 +254,6 @@ uv run autocollect-route generate
 ## 关键实现
 
 - 路线 id 由地区、采集物英文名与序号组成
-- 使用 `MapLocateAssertLocation` 校验断言点换算得到的 `[x-10, y-10, 20, 20]`
 - 将用户输入的 `[x, y, true]` 按采集类型转换为 `"COLLECT"` 或 `"DIG"`
 - `path` 含 `DIG` 的路线在 `Goto` 之后补 `Wait10sec`，等掉落物入包后再结束
 
@@ -287,4 +271,4 @@ uv run autocollect-route generate
 - 不要把内部提示文案写成英文
 - 不要生成任何多段 `GotoFindN` 结构
 - 不要把用户输入的 `[x, y, true]` 原样写入最终 `path`
-- 用户已经有路线文件且只要求登记时，不要继续追问传送点、断言点、path 或采集类型
+- 用户已经有路线文件且只要求登记时，不要继续追问传送点、path 或采集类型

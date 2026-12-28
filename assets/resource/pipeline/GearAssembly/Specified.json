@@ -1,0 +1,46 @@
+{
+    // 选择方式为「指定装备」时用到的节点，其余沿用 GearAssembly.json 的流程
+    // GearAssemblySelectFirstGear 改为按 GearAssemblySpecifiedGearIcon 点开指定装备，再由 GearAssemblySpecifiedMatched 核对名字
+    "GearAssemblySpecifiedMatched": {
+        "desc": "详情里的装备名就是指定装备，对不上就不制作",
+        // 由 GearAssemblyGearName 选项开启；该选项仅 Win32 可用，其他控制端选「指定装备」会直接失败，不会制作
+        "enabled": false,
+        "recognition": "OCR",
+        "roi": [
+            470,
+            118,
+            400,
+            36
+        ],
+        // 由 GearAssemblyGearName 选项覆写
+        "expected": [
+            "^纾难印章$",
+            "^紓難印章$",
+            "(?i)^Redeemer\\s*Seal$",
+            "^救国印章$",
+            "^위기 탈출 도장$"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GearAssemblyClickProduceBtn",
+            "GearAssemblyCheckFailedAndFinish"
+        ]
+    },
+    "GearAssemblySpecifiedGearIcon": {
+        "desc": "指定装备的图标",
+        "recognition": "TemplateMatch",
+        "roi": [
+            35,
+            100,
+            410,
+            520
+        ],
+        // 由 GearAssemblyGearName 选项覆写
+        "template": "GearAssembly/RedeemerSeal.png",
+        // 印章、识别牌各有两件图标相同，壹型固定在左边，由选项把 index 覆写为 0；点开后还会核对名字
+        "order_by": "Horizontal",
+        "index": -1
+    }
+}

@@ -14,8 +14,8 @@ The core maintenance points for Environment Monitoring are as follows:
 
 | Module | Path | Function |
 | ----------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Task Entry | `assets/tasks/EnvironmentMonitoring.json` | Interface task definition (no configurable options, controller = Win32-Front / Linux / ADB / CloudADB / PlayCover) |
-| Main Flow Pipeline | `assets/resource/pipeline/EnvironmentMonitoring.json` | Main entry node `EnvironmentMonitoringMain`, loops to identify the two monitoring terminals |
+| Task Entry | `assets/tasks/EnvironmentMonitoring.json` | Interface task definition (configurable execution cycle, controller = Win32-Front / Linux / ADB / CloudADB / PlayCover) |
+| Main Flow Pipeline | `assets/resource/pipeline/EnvironmentMonitoring.json` | Entry node `EnvironmentMonitoringSchedule` checks the execution cycle, then `EnvironmentMonitoringMain` loops to identify the two monitoring terminals |
 | Terminal Grouping (Generated) | `assets/resource/pipeline/EnvironmentMonitoring/Terminals.json` | Entry nodes for Outskirts Monitoring Terminal / Marker Stone Monitoring Terminal and their respective observation point `next` lists (**generated**) |
 | Terminal Jump | `assets/resource/pipeline/EnvironmentMonitoring/Locations.json` | `EnvironmentMonitoringGoTo*` and `Select*` nodes, enter the corresponding terminal from the main menu |
 | Photo Taking Flow | `assets/resource/pipeline/EnvironmentMonitoring/TakePhoto.json` | Enter photo mode, adjust orientation, identify the photo button, return to terminal after achieving the goal |
@@ -37,7 +37,7 @@ The core maintenance points for Environment Monitoring are as follows:
 
 ## Main Flow
 
-Environment Monitoring runs in the following hierarchical loop at runtime:
+`ScheduleRecognition` first checks whether today is within the execution cycle selected by the user, and the task ends immediately if not; otherwise it runs in the following hierarchical loop:
 
 ```text
 EnvironmentMonitoringMain

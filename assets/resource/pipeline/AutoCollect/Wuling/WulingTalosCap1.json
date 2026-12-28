@@ -9,7 +9,7 @@
             ]
         },
         "next": [
-            "AutoCollectWulingTalosCap1AssertLocation"
+            "AutoCollectWulingTalosCap1Goto"
         ],
         "focus": {
             "Node.Recognition.Succeeded": "$task.AutoCollect.route.WulingTalosCap1.label"
@@ -18,24 +18,6 @@
     "AutoCollectWulingTalosCap1End": {
         "pre_delay": 0,
         "post_delay": 0
-    },
-    "AutoCollectWulingTalosCap1AssertLocation": {
-        "desc": "传送到采集点",
-        "recognition": "Custom",
-        "custom_recognition": "MapLocateAssertLocation",
-        "custom_recognition_param": {
-            "zone_id": "Wuling_Base",
-            "target": [
-                1803.92,
-                986.89,
-                16.29,
-                16.67
-            ]
-        },
-        "action": "DoNothing",
-        "next": [
-            "AutoCollectWulingTalosCap1Goto"
-        ]
     },
     "AutoCollectWulingTalosCap1Goto": {
         "desc": "前往采集点",
