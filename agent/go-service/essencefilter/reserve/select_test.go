@@ -56,10 +56,21 @@ func TestSelect(t *testing.T) {
 				}
 				items = append(items, candidate(i, levels, mark))
 			}
+			// 保留原指针顺序，另存格子和详情的值，避免原地修改也改变对照数据。
 			before := slices.Clone(items)
+			cells := make([]Cell, len(items))
+			details := make([]Item, len(items))
+			for i, item := range items {
+				cells[i], details[i] = item.Cell, *item.Resolved
+			}
 			plan, err := Select(items, tt.count, true)
 			if err != nil || !slices.Equal(items, before) {
 				t.Fatalf("select mutated input or failed: %v", err)
+			}
+			for i, item := range items {
+				if item.Cell != cells[i] || item.Resolved == nil || *item.Resolved != details[i] {
+					t.Fatalf("Select modified input at index %d", i)
+				}
 			}
 			columns := func(entries []*Observation) []int {
 				var cols []int
@@ -98,7 +109,7 @@ func TestSelectExclusionsAndValidation(t *testing.T) {
 }
 
 // 穷举四颗基质的强化状态与初始标记，共 6^4 种组合。
-// 每次提前操作都应与基于未改动的完整单屏数据生成的计划一致。
+// 单屏提前操作应与原始输入的完整排名一致，多屏不允许任何提前操作。
 func TestEarlyMarksAgreeWithSelection(t *testing.T) {
 	for code := 0; code < 6*6*6*6; code++ {
 		var items []*Observation
@@ -113,6 +124,10 @@ func TestEarlyMarksAgreeWithSelection(t *testing.T) {
 			upgraded := 0
 			for i, item := range items {
 				remaining := len(items) - i - 1
+				if canDiscardEarly(item.Resolved.Levels, remaining, upgraded, keep, false) ||
+					canLockEarly(items[:i], item, remaining, keep, false) {
+					t.Fatalf("multi-page early mark: case %d, keep %d, item %d", code, keep, i)
+				}
 				discard := canDiscardEarly(item.Resolved.Levels, remaining, upgraded, keep, true)
 				lock := canLockEarly(items[:i], item, remaining, keep, true)
 				winner := slices.Contains(plan.Keep, item)
@@ -132,7 +147,29 @@ func TestEarlyMarksNeedEvidence(t *testing.T) {
 	if canDiscardEarly(item.Resolved.Levels, -1, 4, 2, true) || canLockEarly(nil, item, -1, 2, true) {
 		t.Fatal("missing count authorized a change")
 	}
-	if canDiscardEarly(item.Resolved.Levels, 1, 1, 2, false) {
-		t.Fatal("counted previous upgrades across pages")
+}
+
+func TestMultiPageWaitsForSelection(t *testing.T) {
+	one := [3]int{1, 1, 1}
+	// 多屏同分时靠前的 111 入选，不能仅因后面还有两颗就提前弃置。
+	a, b := candidate(0, [3]int{1, 2, 1}, "none"), candidate(1, one, "none")
+	items := []*Observation{a, b, candidate(2, one, "none"), candidate(3, one, "none")}
+	plan, err := Select(items, 2, false)
+	if err != nil || !slices.Equal(plan.Keep, []*Observation{a, b}) {
+		t.Fatalf("expected 121 and the first 111 to win, err=%v", err)
+	}
+	if canDiscardEarly(one, 2, 1, 2, false) {
+		t.Error("early discard would remove the first 111")
+	}
+
+	// 已弃置的副本仍可入选。即使已读到末页最后一格，也要等盘点完成再锁定。
+	first, last := candidate(0, one, "discard"), candidate(1, one, "none")
+	items = []*Observation{first, last}
+	plan, err = Select(items, 1, false)
+	if err != nil || !slices.Equal(plan.Keep, []*Observation{first}) {
+		t.Fatalf("expected the discarded first copy to win, err=%v", err)
+	}
+	if canLockEarly(items[:1], last, 0, 1, false) {
+		t.Error("early lock would give the last copy priority")
 	}
 }
