@@ -228,8 +228,7 @@
                 {
                     "name": "Yes",
                     "option": [
-                        "GearAssemblyType",
-                        "GearAssemblySortOrder"
+                        "GearAssemblyType"
                     ],
                     "pipeline_override": {
                         "DailyTaskAssemble": {

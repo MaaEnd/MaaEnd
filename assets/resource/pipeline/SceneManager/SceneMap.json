@@ -384,7 +384,16 @@
                 "threshold": 0.9
             }
         },
-        "pre_wait_freezes": 300,
+        // 等右下角整片页签栏静止，避免只有命中的页签停稳、其他页签仍在滑入
+        "pre_wait_freezes": {
+            "time": 300,
+            "target": [
+                -350,
+                -150,
+                350,
+                150
+            ]
+        },
         "pre_delay": 0,
         "post_delay": 0
     },

@@ -515,15 +515,6 @@ double DeliveredScore(TemplateFeatureKind kind, const MatchResultRaw& window, co
     return 1.0 - std::max(window.second_score, 0.0) / window.score;
 }
 
-std::optional<MatchResultRaw> CoreMatch(const cv::Mat& searchImgRaw, const cv::Mat& templRaw, const cv::Mat& weightMask)
-{
-    if (searchImgRaw.rows < templRaw.rows || searchImgRaw.cols < templRaw.cols) {
-        return std::nullopt;
-    }
-
-    return CoreMatchPrepared(PrepareSearchFeature(searchImgRaw), templRaw, weightMask);
-}
-
 MatchStrategy MakeMatchStrategy(
     const std::string& zoneId,
     const TrackingConfig& trackingCfg,
