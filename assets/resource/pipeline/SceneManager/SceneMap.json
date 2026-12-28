@@ -312,9 +312,7 @@
         "post_delay": 0,
         "next": [
             "__ScenePrivateMapDijiangEnterMapOverview",
-            "__ScenePrivateMapOtherAreaEnterMapOverview",
-            // 总览页签滑入时仍可能命中 InMapAny，此时已在总览，直接返回父节点。
-            "__ScenePrivateMapAnyEnterMapOverviewSuccess"
+            "__ScenePrivateMapOtherAreaEnterMapOverview"
         ]
     },
     "__ScenePrivateMapDijiangEnterMapOverview": {
