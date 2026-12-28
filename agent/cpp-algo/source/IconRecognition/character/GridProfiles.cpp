@@ -36,7 +36,7 @@ Layout cards(
     CardAnchor anchor,
     double column_pitch,
     std::vector<double> row_pitches,
-    iconrecognition::detail::PrefilterLimits prefilter = kCharacterPrefilter)
+    iconrecognition::detail::MatchPolicy policy = { .prefilter = kCharacterPrefilter })
 {
     const bool adb = platform == Platform::Adb;
     const double scale = GridScale(platform);
@@ -69,7 +69,7 @@ Layout cards(
         .size = anchor == CardAnchor::LightFrame ? kContactSize : standard_size,
         .anchor = anchor,
         .portrait_inset = anchor == CardAnchor::DarkFrame ? cvRound(kStationInset * scale) : 0,
-        .prefilter = prefilter,
+        .match_policy = policy,
     };
 }
 

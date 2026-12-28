@@ -3289,15 +3289,6 @@
                 "box_index": 0
             }
         },
-        "pre_wait_freezes": {
-            "time": 400,
-            "target": [
-                900,
-                100,
-                250,
-                160
-            ]
-        },
         "pre_delay": 200,
         "action": {
             "type": "Custom",

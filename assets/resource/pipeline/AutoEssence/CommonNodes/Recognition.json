@@ -211,6 +211,27 @@
             }
         }
     },
+    "__AutoEssenceRecoPreEngraveWarning": {
+        "desc": "识别预刻写警告弹窗文案（仅识别）",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    0,
+                    250,
+                    1280,
+                    200
+                ],
+                "expected": [
+                    "当前未进行基质预刻写",
+                    "目前未預刻寫基質",
+                    "(?i)No\\s*essence\\s*pre\\s*-?\\s*engraving",
+                    "刻印指定を行っていません",
+                    "사전\\s*각인을\\s*진행하지\\s*않았습니다"
+                ]
+            }
+        }
+    },
     "__AutoEssenceRecoChooseOverrideEngraveNow": {
         "desc": "战利品领取界面「进行刻写」区域文案（仅识别）",
         "recognition": {

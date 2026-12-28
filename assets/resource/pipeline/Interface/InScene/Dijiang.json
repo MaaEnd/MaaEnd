@@ -2,16 +2,46 @@
     "InControlNexus": {
         "desc": "在帝江号总控中枢界面",
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "And",
             "param": {
-                "roi": [
-                    15,
-                    437,
-                    225,
-                    153
-                ],
-                "template": [
-                    "ClaimDijiangRewards/InControlNexus.png"
+                "all_of": [
+                    {
+                        "recognition": {
+                            "type": "TemplateMatch",
+                            "param": {
+                                "roi": [
+                                    15,
+                                    437,
+                                    225,
+                                    153
+                                ],
+                                "template": [
+                                    "ClaimDijiangRewards/InControlNexus.png"
+                                ]
+                            }
+                        }
+                    },
+                    // 访客终端也有总控中枢图标，需同时确认左上角标题
+                    {
+                        "recognition": {
+                            "type": "OCR",
+                            "param": {
+                                "roi": [
+                                    0,
+                                    0,
+                                    200,
+                                    70
+                                ],
+                                "expected": [
+                                    "总控中枢",
+                                    "總控中樞",
+                                    "(?i)Control\\s*Nexus",
+                                    "指揮中枢",
+                                    "핵심 제어 중추"
+                                ]
+                            }
+                        }
+                    }
                 ]
             }
         }

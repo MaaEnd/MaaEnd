@@ -55,7 +55,7 @@ import {
 } from "./nogo_zones.js";
 import {AppState, Mode} from "./state.js";
 import {logRunSegment, logZiplineGeometry, logZiplineTowers, parseMapNavigatorLog} from "./log_analysis.js";
-import {groupLogInputFiles, openZipArchive, selectMaaEndArchiveEntries} from "./log_archive.js";
+import {groupLogInputFiles, openZipArchive, readTextFile, selectMaaEndArchiveEntries} from "./log_archive.js";
 import {
   listZiplineAccounts,
   measureZiplinePair,
@@ -5249,7 +5249,7 @@ class MapNavigatorApp {
       for (const file of inputs.plainFiles) {
         const sourceName = file.webkitRelativePath || file.name;
         setStatus(`正在解析 ${sourceName}…`, "#3b82f6");
-        runs.push(...parseMapNavigatorLog(await file.text(), sourceName));
+        runs.push(...parseMapNavigatorLog(await readTextFile(file, sourceName), sourceName));
         parsedLogCount += 1;
       }
 
@@ -6952,7 +6952,7 @@ class MapNavigatorApp {
       setStatus(
         this.selectedLogRun
           ? "日志分析模式：默认单击查看点位；右上角可开启滑索架测距，拖动仍可平移。"
-          : "日志分析模式：请选择 MaaEnd ZIP 分包或解压后的 cpp-algo/debug/maafw*.log。",
+          : "日志分析模式：请选择 MaaEnd ZIP 分包或 cpp-algo/debug 下的 .log、.log.gz 文件。",
         "#3b82f6",
       );
     } else if (modeName === "nogo") {
