@@ -1,7 +1,5 @@
 #include "EssenceGridScan.h"
 
-#include "InventoryLayout.h"
-
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -27,6 +25,9 @@
 #include "../RecoGrid/GridGeometry.h"
 #include "../RecoGrid/GridRecognizer.h"
 #include "../utils.h"
+#include "InventoryCell.h"
+#include "InventoryFilter.h"
+#include "InventoryLayout.h"
 
 namespace essencegridscan
 {
@@ -44,7 +45,7 @@ struct EssenceTemplateConfig
     bool operator==(const EssenceTemplateConfig&) const = default;
 };
 
-struct EssenceGridConfig
+struct EssenceGridConfig : InventoryFilter
 {
     std::string thumb_discard_template_path_;
     std::vector<std::string> thumb_lock_template_paths_;
@@ -54,12 +55,6 @@ struct EssenceGridConfig
     cv::Rect preview_core_;
     cv::Rect preview_quality_;
     double row_pitch_ = 0.0;
-    bool flawless_essence_ = false;
-    bool pure_essence_ = false;
-    bool collect_inventory_ = false;
-    bool skip_thumb_lock_ = false;
-    bool skip_thumb_discard_ = false;
-
     MEO_JSONIZATION(
         MEO_KEY("thumb_discard_template_path") thumb_discard_template_path_,
         MEO_KEY("thumb_lock_template_paths") thumb_lock_template_paths_,
@@ -83,34 +78,9 @@ struct EssenceCell
     std::string thumb_state_ = "none";
 };
 
-struct HsvRange
-{
-    int hue_min_ = 0;
-    int hue_max_ = 0;
-    int saturation_min_ = 0;
-    int value_min_ = 0;
-};
-
-constexpr HsvRange kFlawlessGoldHsvRange { 16, 29, 71, 89 };
-constexpr HsvRange kHighPurityPurpleHsvRange { 128, 158, 61, 71 };
-constexpr int kQualitySampleHeightDivisor = 10;
-constexpr int kMinQualityPixels = 80;
-constexpr int kQualityDominanceRatio = 2;
-constexpr int kThumbSearchWidthPercent = 20;
-constexpr int kThumbSearchHeightPercent = 20;
 constexpr int kMaxUnchangedDetailCoreDistance = 4; // 0..64 color distance between the same area of two frames
 constexpr int kDetailCoreSize = 16;
 constexpr int kDetailCoreDistanceScale = 64;
-constexpr double kThumbLockMatchThreshold = 0.7;
-constexpr double kThumbDiscardMatchThreshold = 0.75;
-constexpr double kCornerBadgeMatchThreshold = 0.7;
-// After the entry tab switch the warehouse lists Essences by quality, descending,
-// in three groups: wishlist badge (top-left thumb), then equipped (top-right sword),
-// then the rest. Inside each group the locked ones come first; discard and unmarked
-// are not ordered. A cell with no lock, no sword and no badge therefore has no locked
-// Essence after it. A report ends once the last rows it has seen are this many full
-// rows of such cells, so a single misread cell cannot end it.
-constexpr int kPlainRowsAfterLocked = 3;
 // The last row is complete up to 10 px (PC) or 14 px (ADB) before the list reaches
 // its scroll limit, so a swipe at the bottom may still move the grid that far.
 constexpr double kMaxBottomShiftRows = 0.25;
@@ -138,10 +108,8 @@ struct EssenceGridState
     std::size_t current_page_queue_index_ = 0;
     bool scan_required_ = true;
     int plain_rows_ = 0; // latest consecutive full rows without a lock, a sword or a wishlist badge
-    cv::Mat thumb_discard_template_;
-    cv::Mat thumb_equipped_template_;
+    ThumbTemplates templates_;
     cv::Mat thumb_wishlist_template_;
-    std::vector<cv::Mat> thumb_lock_templates_;
     std::optional<EssenceTemplateConfig> loaded_template_config_;
 };
 
@@ -195,10 +163,8 @@ bool ensure_loaded(EssenceGridState& state, const EssenceTemplateConfig& config)
         return false;
     }
 
-    state.thumb_discard_template_ = std::move(thumb_discard_template);
-    state.thumb_equipped_template_ = std::move(thumb_equipped_template);
+    state.templates_ = { std::move(thumb_discard_template), std::move(thumb_equipped_template), std::move(thumb_lock_templates) };
     state.thumb_wishlist_template_ = std::move(thumb_wishlist_template);
-    state.thumb_lock_templates_ = std::move(thumb_lock_templates);
     state.loaded_template_config_ = config;
     state.task_id_ = MaaInvalidId;
     LogInfo << "EssenceGridScan templates loaded" << VAR(config.thumb_discard_template_path_) << VAR(config.thumb_lock_template_paths_);
@@ -322,179 +288,6 @@ json::object to_json_rect(const cv::Rect& rect)
     return output;
 }
 
-struct QualityStats
-{
-    std::string quality_ = "unknown";
-    int gold_pixels_ = 0;
-    int purple_pixels_ = 0;
-};
-
-bool is_in_hsv_range(const cv::Vec3b& hsv, const HsvRange& range)
-{
-    return hsv[0] >= range.hue_min_ && hsv[0] <= range.hue_max_ && hsv[1] >= range.saturation_min_ && hsv[2] >= range.value_min_;
-}
-
-bool is_gold_pixel(const cv::Vec3b& hsv)
-{
-    return is_in_hsv_range(hsv, kFlawlessGoldHsvRange);
-}
-
-bool is_purple_pixel(const cv::Vec3b& hsv)
-{
-    return is_in_hsv_range(hsv, kHighPurityPurpleHsvRange);
-}
-
-QualityStats classify_quality(const cv::Mat& sample)
-{
-    QualityStats stats;
-    cv::Mat bgr;
-    if (sample.channels() == 4) {
-        cv::cvtColor(sample, bgr, cv::COLOR_BGRA2BGR);
-    }
-    else if (sample.channels() == 3) {
-        bgr = sample;
-    }
-    else if (sample.channels() == 1) {
-        cv::cvtColor(sample, bgr, cv::COLOR_GRAY2BGR);
-    }
-    else {
-        return stats;
-    }
-
-    cv::Mat hsv;
-    cv::cvtColor(bgr, hsv, cv::COLOR_BGR2HSV);
-    for (int row = 0; row < hsv.rows; ++row) {
-        for (int col = 0; col < hsv.cols; ++col) {
-            const cv::Vec3b pixel = hsv.at<cv::Vec3b>(row, col);
-            if (is_gold_pixel(pixel)) {
-                stats.gold_pixels_++;
-            }
-            if (is_purple_pixel(pixel)) {
-                stats.purple_pixels_++;
-            }
-        }
-    }
-
-    if (stats.gold_pixels_ >= kMinQualityPixels && stats.gold_pixels_ >= stats.purple_pixels_ * kQualityDominanceRatio) {
-        stats.quality_ = "flawless_gold";
-    }
-    else if (stats.purple_pixels_ >= kMinQualityPixels && stats.purple_pixels_ >= stats.gold_pixels_ * kQualityDominanceRatio) {
-        stats.quality_ = "high_purity_purple";
-    }
-    return stats;
-}
-
-QualityStats classify_cell_quality(const cv::Mat& image, const cv::Rect& screen_cell, int half_row_gap)
-{
-    const cv::Rect image_bounds(0, 0, image.cols, image.rows);
-    const cv::Rect cell = screen_cell & image_bounds;
-    if (cell.empty()) {
-        return {};
-    }
-
-    const int sample_height = std::max(1, cell.height / kQualitySampleHeightDivisor);
-    // A selected shell can draw its rarity stripe below the nominal cell.
-    // Stop halfway across the row gap to keep the next card out of the sample.
-    const cv::Rect sample_rect = cv::Rect(cell.x, cell.br().y - sample_height, cell.width, sample_height + half_row_gap) & image_bounds;
-    return classify_quality(image(sample_rect));
-}
-
-cv::Mat to_gray_for_template(const cv::Mat& image)
-{
-    if (image.empty()) {
-        return {};
-    }
-    if (image.channels() == 1) {
-        return image;
-    }
-
-    cv::Mat gray;
-    if (image.channels() == 4) {
-        cv::cvtColor(image, gray, cv::COLOR_BGRA2GRAY);
-    }
-    else if (image.channels() == 3) {
-        cv::cvtColor(image, gray, cv::COLOR_BGR2GRAY);
-    }
-    return gray;
-}
-
-double match_template_score(const cv::Mat& search, const cv::Mat& templ)
-{
-    if (search.empty() || templ.empty() || search.cols < templ.cols || search.rows < templ.rows) {
-        return {};
-    }
-
-    const cv::Mat search_gray = to_gray_for_template(search);
-    const cv::Mat template_gray = to_gray_for_template(templ);
-    if (search_gray.empty() || template_gray.empty()) {
-        return {};
-    }
-
-    cv::Mat result;
-    cv::matchTemplate(search_gray, template_gray, result, cv::TM_CCOEFF_NORMED);
-
-    double score = 0.0;
-    cv::minMaxLoc(result, nullptr, &score);
-    return std::isfinite(score) ? score : 0.0;
-}
-
-std::string detect_cell_thumb_state(const EssenceGridState& state, const cv::Mat& image, const cv::Rect& screen_cell)
-{
-    const cv::Rect image_bounds(0, 0, image.cols, image.rows);
-    const cv::Rect cell = screen_cell & image_bounds;
-    if (cell.empty()) {
-        return "none";
-    }
-
-    const int search_width = std::max(1, cell.width * kThumbSearchWidthPercent / 100);
-    const int search_height = std::max(1, cell.height * kThumbSearchHeightPercent / 100);
-    const cv::Rect search_rect(cell.x, cell.y + cell.height - search_height, search_width, search_height);
-    const cv::Mat search = image(search_rect & image_bounds);
-
-    double lock_score = 0.0;
-    for (const cv::Mat& lock_template : state.thumb_lock_templates_) {
-        lock_score = std::max(lock_score, match_template_score(search, lock_template));
-    }
-    if (match_template_score(search, state.thumb_discard_template_) >= kThumbDiscardMatchThreshold) {
-        return "discard";
-    }
-    if (lock_score >= kThumbLockMatchThreshold) {
-        return "lock";
-    }
-    return "none";
-}
-
-// The equipped sword fills the top-right third of a card, the wishlist badge the top-left third.
-bool has_corner_badge(const cv::Mat& image, const cv::Rect& box, bool right, const cv::Mat& badge)
-{
-    const int left_width = box.width / 3;
-    const int right_x = box.width * 2 / 3;
-    const cv::Rect corner(right ? box.x + right_x : box.x, box.y, right ? box.width - right_x : left_width, box.height / 3);
-    return match_template_score(image(corner & cv::Rect({}, image.size())), badge) >= kCornerBadgeMatchThreshold;
-}
-
-bool should_dispatch_quality(const EssenceCell& cell, const EssenceGridConfig& config)
-{
-    if (cell.quality_ == "flawless_gold") {
-        return config.flawless_essence_;
-    }
-    if (cell.quality_ == "high_purity_purple") {
-        return config.pure_essence_;
-    }
-    return false;
-}
-
-bool should_dispatch_thumb_state(const EssenceCell& cell, const EssenceGridConfig& config)
-{
-    if (cell.thumb_state_ == "lock") {
-        return !config.skip_thumb_lock_;
-    }
-    if (cell.thumb_state_ == "discard") {
-        return !config.skip_thumb_discard_;
-    }
-    return true;
-}
-
 void write_error(MaaStringBuffer* out_detail, const char* message, const char* reason = nullptr)
 {
     if (out_detail == nullptr) {
@@ -555,11 +348,11 @@ void write_advance_detail(
     detail["selected_row"] = selected ? selected->grid_.row : -1;
     detail["selected_col"] = selected ? selected->grid_.col : -1;
     detail["selected_for_filter"] =
-        selected && should_dispatch_quality(*selected, config) && should_dispatch_thumb_state(*selected, config);
+        selected && config.acceptsQuality(selected->quality_) && config.acceptsMark(selected->thumb_state_);
     detail["selected_quality"] = selected ? selected->quality_ : "unknown";
     detail["selected_thumb_state"] = selected ? selected->thumb_state_ : "none";
     detail["plain_rows"] = state.plain_rows_;
-    detail["locked_end"] = config.collect_inventory_ && state.plain_rows_ >= kPlainRowsAfterLocked;
+    detail["locked_end"] = config.reachedLockedEnd(state.plain_rows_);
     detail["selected_box"] = selected ? to_json_rect(selected->grid_.screen_rect) : json::object {};
     detail["reached_end"] = verified_end;
     detail["bottom_check"] = needs_bottom_check(result, state.inventory_count_.value_or(0));
@@ -719,7 +512,7 @@ int core_distance(const cv::Mat& before, const cv::Mat& after)
 std::string panel_quality(const EssenceGridConfig& config, const cv::Mat& image)
 {
     const auto stripe = recogrid::ScaleRect(config.preview_quality_, config.normalized_size_, image.size()) & cv::Rect({}, image.size());
-    return stripe.empty() ? "unknown" : classify_quality(image(stripe)).quality_;
+    return stripe.empty() ? "unknown" : ReadQuality(image(stripe));
 }
 
 void rebuild_current_page_queue(
@@ -745,8 +538,8 @@ void rebuild_current_page_queue(
     for (const gridtracker::Cell& cell : result.new_cells) {
         EssenceCell essence_cell {
             .grid_ = cell,
-            .quality_ = classify_cell_quality(image, cell.screen_rect, half_row_gap).quality_,
-            .thumb_state_ = detect_cell_thumb_state(state, image, cell.screen_rect),
+            .quality_ = ReadCellQuality(image, cell.screen_rect, half_row_gap),
+            .thumb_state_ = ReadMark(image, cell.screen_rect, state.templates_).value_or("none"),
         };
         state.current_page_cells_.push_back(essence_cell);
         if (config.collect_inventory_) {
@@ -759,14 +552,14 @@ void rebuild_current_page_queue(
             }
             ++row_cells;
             const bool locked = essence_cell.thumb_state_ == "lock";
-            row_plain = row_plain && !locked && !has_corner_badge(image, cell.screen_rect, true, state.thumb_equipped_template_)
-                        && !has_corner_badge(image, cell.screen_rect, false, state.thumb_wishlist_template_);
+            row_plain = row_plain && !locked && !HasCornerBadge(image, cell.screen_rect, true, state.templates_.equipped_)
+                        && !HasCornerBadge(image, cell.screen_rect, false, state.thumb_wishlist_template_);
             if (!locked) {
                 state.resolved_.emplace(cell.row, cell.col);
                 continue;
             }
         }
-        if (!config.collect_inventory_ && !should_dispatch_thumb_state(essence_cell, config)) {
+        if (!config.collect_inventory_ && !config.acceptsMark(essence_cell.thumb_state_)) {
             state.resolved_.emplace(cell.row, cell.col);
             continue;
         }
@@ -775,7 +568,7 @@ void rebuild_current_page_queue(
             state.resolved_.emplace(cell.row, cell.col);
             continue;
         }
-        if (config.collect_inventory_ || should_dispatch_quality(essence_cell, config)) {
+        if (config.collect_inventory_ || config.acceptsQuality(essence_cell.quality_)) {
             state.current_page_queue_.push_back(std::move(essence_cell));
         }
         else {
@@ -844,7 +637,7 @@ MaaBool EssenceGrid::advance(
         const cv::Mat scanned_image = to_mat(image);
         if (std::string_view(node_name) == kVerifyPrefixNode) {
             const auto count = read_inventory_count(context, image);
-            if (!config.collect_inventory_ || state.plain_rows_ < kPlainRowsAfterLocked || !state.last_scan_result_ || !count
+            if (!config.reachedLockedEnd(state.plain_rows_) || !state.last_scan_result_ || !count
                 || count != state.inventory_count_) {
                 write_error(out_detail, "Locked inventory end changed");
                 return 0;

@@ -21,6 +21,9 @@
                 "EssenceGridAdvanceRecognition",
                 "EssenceGridPendingRecognition",
                 "EssenceGridDetailRecognition",
+                "EssenceGridPendingThumbRecognition",
+                "EssenceReserveGridAdvanceRecognition",
+                "EssenceReserveGridPendingRecognition",
                 "EveryNthHit",
                 "ExpendableRecognition",
                 "ExpressionRecognition",
@@ -72,6 +75,89 @@
         }
     },
     "allOf": [
+        {
+            "if": {
+                "required": [
+                    "custom_recognition"
+                ],
+                "properties": {
+                    "custom_recognition": {
+                        "const": "EssenceReserveGridAdvanceRecognition"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "custom_recognition_param": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                            "revisit": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "required": [
+                                    "row",
+                                    "col",
+                                    "scan_epoch"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                    "row": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                    },
+                                    "col": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                    },
+                                    "scan_epoch": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "required": [
+                    "custom_recognition"
+                ],
+                "properties": {
+                    "custom_recognition": {
+                        "const": "EssenceGridPendingThumbRecognition"
+                    }
+                }
+            },
+            "then": {
+                "required": [
+                    "custom_recognition_param"
+                ],
+                "properties": {
+                    "custom_recognition_param": {
+                        "type": "object",
+                        "required": [
+                            "thumb_state"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "thumb_state": {
+                                "enum": [
+                                    "none",
+                                    "lock",
+                                    "discard"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
         {
             "if": {
                 "type": "object",
