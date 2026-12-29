@@ -733,7 +733,8 @@
                 "expected": [
                     "缺少原料",
                     "无法获取",
-                    "無法提取"
+                    "無法提取",
+                    "(?i)Not\\s*Enough\\s*Materials"
                 ]
             }
         },
