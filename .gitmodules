@@ -1,12 +1,15 @@
 [submodule "agent/cpp-algo/MaaUtils"]
 	path = agent/cpp-algo/MaaUtils
 	url = https://github.com/MaaXYZ/MaaUtils.git
+	branch = master
 [submodule "assets/resource/model"]
 	path = assets/resource/model
 	url = https://github.com/MaaEnd/MaaEnd-AI.git
+	branch = main
 [submodule "tests/MaaEndTestset"]
 	path = tests/MaaEndTestset
 	url = https://github.com/MaaEnd/MaaEndTestset
+	branch = main
 [submodule "Android/MaaFwApp"]
 	path = Android/MaaFwApp
 	url = https://github.com/Aliothmoon/MaaFwApp.git
