@@ -8,16 +8,20 @@ on:
       - "agent/cpp-algo/MaaUtils"
       - "assets/resource/model"
       - "tests/MaaEndTestset"
+      - "Android/MaaFwApp"
 
+  # 必需检查不能按路径跳过整个工作流；没有指针变更时在本地直接通过。
   pull_request:
-    branches:
-      - "**"
-    paths:
-      - "agent/cpp-algo/MaaUtils"
-      - "assets/resource/model"
-      - "tests/MaaEndTestset"
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
 
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 # 同一 PR / 分支再次推送时取消上一次运行，旧提交的验证不必跑完
 concurrency:
@@ -26,70 +30,31 @@ concurrency:
 
 jobs:
   check-submodule:
+    # 新建分支的 push 没有可比较的前序提交。
+    if: github.event_name != 'push' || github.event.before != '0000000000000000000000000000000000000000'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
-      EVENT_NAME: ${{ github.event_name }}
-      PR_TITLE: ${{ github.event.pull_request.title }}
-      PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-      PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-      PUSH_BEFORE: ${{ github.event.before }}
-      PUSH_AFTER: ${{ github.event.after }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+      GIT_TERMINAL_PROMPT: "0"
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          # PR 只需要预合并提交和它的父提交；push 可能一次推送多条提交。
+          fetch-depth: ${{ github.event_name == 'push' && '0' || '2' }}
+          sparse-checkout: .github/scripts
+          persist-credentials: false
 
-      - name: Validate submodule update naming
+      - name: Test submodule checks
         run: |
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            echo "::notice::Manual trigger, skipping submodule check"
-            exit 0
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || ! git diff --quiet "$BASE_SHA" HEAD -- \
+            .github/workflows/check-submodule.yml .github/scripts/check_submodule.py \
+            .github/scripts/test_check_submodule.py; then
+            python3 -m unittest discover -s .github/scripts -p test_check_submodule.py -v
           fi
 
-          if [ "$EVENT_NAME" = "pull_request" ]; then
-            BASE="$PR_BASE_SHA"
-            HEAD_SHA="$PR_HEAD_SHA"
-            TITLE="$PR_TITLE"
-            SOURCE="PR title"
-          else
-            BASE="$PUSH_BEFORE"
-            HEAD_SHA="$PUSH_AFTER"
-            TITLE=$(git log --format="%s" "$BASE..$HEAD_SHA")
-            SOURCE="commit titles"
-          fi
-
-          # Skip if base is all zeros (e.g. new branch with no prior commits)
-          if [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
-            echo "::notice::New branch, skipping submodule check"
-            exit 0
-          fi
-
-          echo "Diff range: $BASE .. $HEAD_SHA"
-
-          SUBMODULE_PATHS=$(git config --file .gitmodules --get-regexp path | awk '{print $2}')
-          echo "Registered submodules:"
-          echo "$SUBMODULE_PATHS"
-
-          CHANGED_FILES=$(git diff --name-only "$BASE" "$HEAD_SHA")
-
-          HAS_CHANGE=0
-          for path in $SUBMODULE_PATHS; do
-            if echo "$CHANGED_FILES" | grep -Fxq "$path"; then
-              echo "Submodule updated: $path"
-              HAS_CHANGE=1
-            fi
-          done
-
-          if [ "$HAS_CHANGE" -eq 0 ]; then
-            echo "No submodule changes detected, check passed."
-            exit 0
-          fi
-
-          echo "Checking $SOURCE: $TITLE"
-
-          if echo "$TITLE" | grep -qiE "(submodule|子模块)"; then
-            echo "::notice::$SOURCE contains 'submodule' or '子模块', check passed."
-          else
-            echo "::error::Submodule updated but $SOURCE does not contain 'submodule' or '子模块'. Please include the keyword in the title."
-            exit 1
-          fi
+      - name: Validate submodule updates
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: python3 .github/scripts/check_submodule.py
