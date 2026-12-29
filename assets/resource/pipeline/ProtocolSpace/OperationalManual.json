@@ -23,10 +23,12 @@
             350,
             430
         ],
+        // OCR splits "Operator Progression" across two lines. "Progression" also appears under Weapon.
         "expected": [
             "员养成",
             "員養成",
-            "Operator Progression"
+            "(?i)Operator\\s*Progression",
+            "(?i)^Operator$"
         ],
         "pre_wait_freezes": 200,
         "action": "Click",
