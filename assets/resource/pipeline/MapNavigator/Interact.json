@@ -32,7 +32,7 @@
             "MapNavigatorInteractEnd"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "识别到交互提示",
+            "Node.Recognition.Succeeded": "$task.MapNavigator.focus.interaction_prompt",
             "Node.Action.Succeeded": {
                 "trace": true
             },

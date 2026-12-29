@@ -26,7 +26,7 @@
         "rate_limit": 0,
         "next": [],
         "focus": {
-            "Node.Recognition.Succeeded": "培养道具缓存仍有效，跳过同步"
+            "Node.Recognition.Succeeded": "$task.OperatorGrowth.focus.material_data_current"
         }
     },
     "ItemDataReady": {

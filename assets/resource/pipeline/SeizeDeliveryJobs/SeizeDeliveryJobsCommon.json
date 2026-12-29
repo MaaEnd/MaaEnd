@@ -52,7 +52,7 @@
             "__SeizeDeliveryJobsInJobList"
         ],
         "focus": {
-            "Node.Action.Starting": "点击运送委托列表"
+            "Node.Action.Starting": "$task.SeizeDeliveryJobs.focus.open_job_list"
         }
     },
     "__SeizeDeliveryJobsInJobList": {
@@ -78,7 +78,7 @@
             "[Anchor]SeizeDeliveryJobsAfterEnterJobList" // 外部调用者需要覆写此锚点的所指
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "已位于运送委托列表"
+            "Node.Recognition.Succeeded": "$task.SeizeDeliveryJobs.focus.job_list_open"
         }
     },
     // ===== 当前送货任务识别 =====

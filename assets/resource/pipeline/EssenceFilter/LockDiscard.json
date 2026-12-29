@@ -36,7 +36,7 @@
             "EssenceFilterCheckLocked"
         ],
         "focus": {
-            "Node.Action.Succeeded": "已锁定基质"
+            "Node.Action.Succeeded": "$task.EssenceFilter.focus.lock_essence"
         }
     },
     "EssenceFilterCheckLocked": {
@@ -69,7 +69,7 @@
             "FailedNode"
         ],
         "focus": {
-            "Node.Action.Succeeded": "已确认上锁"
+            "Node.Action.Succeeded": "$task.EssenceFilter.focus.lock_detected"
         }
     },
     "EssenceFilterDiscardItem": {
@@ -109,7 +109,7 @@
             "EssenceFilterCheckDiscarded"
         ],
         "focus": {
-            "Node.Action.Succeeded": "已废弃基质"
+            "Node.Action.Succeeded": "$task.EssenceFilter.focus.mark_discarded"
         }
     },
     "EssenceFilterCheckDiscarded": {
@@ -142,7 +142,7 @@
             "FailedNode"
         ],
         "focus": {
-            "Node.Action.Succeeded": "已确认废弃"
+            "Node.Action.Succeeded": "$task.EssenceFilter.focus.discard_mark_detected"
         }
     }
 }

@@ -66,7 +66,7 @@
             "AutoStockpileCancelBuy"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "可购买数量不足，取消购买"
+            "Node.Recognition.Succeeded": "$task.AutoStockpile.focus.quota_insufficient"
         }
     },
     "AutoStockpileSwipeSpecificQuantity": {
@@ -118,7 +118,7 @@
             "AutoStockpileRelayNodeSwipe"
         ],
         "focus": {
-            "Node.Action.Failed": "定量滑动失败，取消购买"
+            "Node.Action.Failed": "$task.AutoStockpile.focus.quantity_failed"
         }
     },
     "AutoStockpileSwipeMax": {
@@ -151,7 +151,7 @@
             "AutoStockpileRelayNodeSwipe"
         ],
         "focus": {
-            "Node.Recognition.Starting": "Dev: 跳过滑动"
+            "Node.Recognition.Starting": "$task.AutoStockpile.focus.dev_skip_slider"
         }
     },
     "AutoStockpileRelayNodeSwipe": {
@@ -173,7 +173,7 @@
             "AutoStockpileCancelBuy"
         ],
         "focus": {
-            "Node.Recognition.Starting": "Dev: 跳过购买"
+            "Node.Recognition.Starting": "$task.AutoStockpile.focus.dev_skip_buy"
         }
     },
     "AutoStockpileBuy": {
@@ -216,7 +216,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "focus": {
-            "Node.Action.Succeeded": "购买成功"
+            "Node.Action.Succeeded": "$task.AutoStockpile.focus.purchase_succeeded"
         }
     },
     "CloseRewardsButtonColor": {

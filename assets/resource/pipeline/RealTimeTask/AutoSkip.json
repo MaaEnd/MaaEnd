@@ -63,7 +63,7 @@
             "RealTimeAutoSkipEntry"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "进入剧情场景"
+            "Node.Recognition.Succeeded": "$task.RealTimeTask.focus.story_enter"
         }
     },
     "RealTimeAutoSkipEntry": {
@@ -111,7 +111,7 @@
         "pre_delay": 0,
         "post_delay": 0,
         "focus": {
-            "Node.Recognition.Succeeded": "退出剧情场景"
+            "Node.Recognition.Succeeded": "$task.RealTimeTask.focus.story_exit"
         }
     },
     "RealTimeAutoSkipAll": {
@@ -133,7 +133,7 @@
             "RealTimeAutoSkipEntry"
         ],
         "focus": {
-            "Node.Action.Succeeded": "跳过全部剧情"
+            "Node.Action.Succeeded": "$task.RealTimeTask.focus.skip_story"
         }
     },
     "RealTimeAutoSkipAllConfirm": {
@@ -148,7 +148,7 @@
             "RealTimeAutoSkipEntry"
         ],
         "focus": {
-            "Node.Action.Succeeded": "确认跳过全部剧情"
+            "Node.Action.Succeeded": "$task.RealTimeTask.focus.confirm_skip_story"
         }
     },
     "RealTimeAutoSkipChoose": {
@@ -168,7 +168,7 @@
             "RealTimeAutoSkipEntry"
         ],
         "focus": {
-            "Node.Action.Succeeded": "选择剧情分支"
+            "Node.Action.Succeeded": "$task.RealTimeTask.focus.choose_dialogue"
         }
     },
     "RealTimeAutoSkipNext": {
@@ -204,7 +204,7 @@
             "RealTimeAutoSkipEntry"
         ],
         "focus": {
-            "Node.Action.Succeeded": "点击剧情下一步"
+            "Node.Action.Succeeded": "$task.RealTimeTask.focus.next_scene"
         }
     }
 }

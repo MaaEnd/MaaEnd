@@ -14,7 +14,7 @@
             "DailyEventUnreadHongYun"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "进入宏运连连乐活动"
+            "Node.Recognition.Succeeded": "$task.DailyRewards.focus.open_hongyun_event"
         }
     },
     "DailyEventUnreadHongYun": {

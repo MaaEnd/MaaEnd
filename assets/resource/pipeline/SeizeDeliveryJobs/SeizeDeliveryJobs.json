@@ -128,7 +128,7 @@
             "SeizeDeliveryJobsEnterWulingJobList"
         ],
         "focus": {
-            "Node.Action.Starting": "抢单前传送到帝江号舰桥"
+            "Node.Action.Starting": "$task.SeizeDeliveryJobs.focus.teleport_to_dijiang"
         }
     },
     "SeizeDeliveryJobsReadyAfterDijiangTeleport": {
@@ -157,7 +157,7 @@
             "SeizeDeliveryJobsFailedExistDueTask"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "手里已经有单了"
+            "Node.Recognition.Succeeded": "$task.SeizeDeliveryJobs.focus.job_pending"
         }
     },
     "SeizeDeliveryJobsFailedExistDueTask": {
@@ -168,7 +168,7 @@
             // 视作任务结束
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "**同时只能接一个单**"
+            "Node.Recognition.Succeeded": "$task.SeizeDeliveryJobs.focus.one_job_only"
         }
     },
     "SeizeDeliveryJobsFailedChanceExhausted": {
@@ -188,7 +188,7 @@
             // 视作任务结束
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "**今日接取的委托已达上限**"
+            "Node.Recognition.Succeeded": "$task.SeizeDeliveryJobs.focus.daily_limit"
         }
     },
     // ===== 下面是运送委托列表中的流程节点 =====
@@ -385,7 +385,7 @@
             // 无后续节点，即停止任务
         ],
         "focus": {
-            "Node.Action.Starting": "**抢到了！记得及时送货哟~**"
+            "Node.Action.Starting": "$task.SeizeDeliveryJobs.focus.job_accepted"
         }
     },
     "SeizeDeliveryJobsTaskEnd": {

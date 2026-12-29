@@ -6,7 +6,7 @@
             "__BS-T-2"
         ],
         "focus": {
-            "Node.Recognition.Starting": "开始BetterSliding测试"
+            "Node.Recognition.Starting": "$task.BetterSliding.focus.test_start"
         }
     },
     "__BS-1": {
@@ -81,7 +81,7 @@
             "__BS-T-2"
         ],
         "focus": {
-            "Node.Action.Starting": "保留325"
+            "Node.Action.Starting": "$task.BetterSliding.focus.keep_325"
         }
     },
     "__BS-3": {
@@ -119,7 +119,7 @@
             "__BS-T-2"
         ],
         "focus": {
-            "Node.Action.Starting": "滑动10%"
+            "Node.Action.Starting": "$task.BetterSliding.focus.set_10_percent"
         }
     },
     "__BS-4": {
@@ -158,7 +158,7 @@
             "__BS-T-2"
         ],
         "focus": {
-            "Node.Action.Starting": "保留10%"
+            "Node.Action.Starting": "$task.BetterSliding.focus.keep_10_percent"
         }
     },
     "__BS-5": {
@@ -197,7 +197,7 @@
             "__BS-T-2"
         ],
         "focus": {
-            "Node.Action.Starting": "325（不微调，直接收尾）"
+            "Node.Action.Starting": "$task.BetterSliding.focus.set_325_direct"
         }
     },
     "__BS-6": {
@@ -237,7 +237,7 @@
             "__BS-T-5"
         ],
         "focus": {
-            "Node.Action.Starting": "保留10000（不可实现）"
+            "Node.Action.Starting": "$task.BetterSliding.focus.keep_10000_unreachable"
         }
     },
     "__BS-7": {
@@ -276,7 +276,7 @@
             "__BS-T-2"
         ],
         "focus": {
-            "Node.Action.Starting": "325（不微调，保证多于Target）"
+            "Node.Action.Starting": "$task.BetterSliding.focus.above_325"
         }
     },
     "__BS-8": {
@@ -315,7 +315,7 @@
             "__BS-T-2"
         ],
         "focus": {
-            "Node.Action.Starting": "325（不微调，保证少于Target）"
+            "Node.Action.Starting": "$task.BetterSliding.focus.below_325"
         }
     },
     "__BS-T-1": {
@@ -346,13 +346,13 @@
             "__BS-T-1"
         ],
         "focus": {
-            "Node.Action.Starting": "正在归位"
+            "Node.Action.Starting": "$task.BetterSliding.focus.reset_slider"
         }
     },
     "__BS-T-3": {
         "desc": "退出测试",
         "focus": {
-            "Node.Recognition.Starting": "退出测试"
+            "Node.Recognition.Starting": "$task.BetterSliding.focus.test_finished"
         }
     },
     "__BS-T-4": {
@@ -361,7 +361,7 @@
             "__BS-T-2"
         ],
         "focus": {
-            "Node.Action.Starting": "路由成功（预期行为无bug）"
+            "Node.Action.Starting": "$task.BetterSliding.focus.next_step_ok"
         }
     },
     "__BS-T-5": {
@@ -369,7 +369,7 @@
             "__BS-T-2"
         ],
         "focus": {
-            "Node.Action.Starting": "路由失败（出bug了）"
+            "Node.Action.Starting": "$task.BetterSliding.focus.next_step_failed"
         }
     }
 }

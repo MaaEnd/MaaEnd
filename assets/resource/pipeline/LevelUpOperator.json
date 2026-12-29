@@ -47,7 +47,7 @@
             "LevelUpOperatorSetFilter"
         ],
         "focus": {
-            "Node.Action.Succeeded": "正在进入干员列表"
+            "Node.Action.Succeeded": "$task.LevelUpOperator.focus.open_operator_list"
         }
     },
     "LevelUpOperatorSetFilter": {
@@ -104,7 +104,7 @@
             "LevelUpOperatorInitialSelectOperatorPosition"
         ],
         "focus": {
-            "Node.Action.Succeeded": "排序方式已切换为升序"
+            "Node.Action.Succeeded": "$task.LevelUpOperator.focus.ascending_order"
         }
     },
     "LevelUpOperatorInitialSelectOperatorPosition": {
@@ -120,7 +120,7 @@
             "[JumpBack]OperatorListScrollUp"
         ],
         "focus": {
-            "Node.Action.Succeeded": "正在选择列表中第一个干员"
+            "Node.Action.Succeeded": "$task.LevelUpOperator.focus.select_first_operator"
         }
     },
     "OperatorListScrollUpFinished": {
@@ -149,7 +149,7 @@
             "LevelUpOperatorExitOperatorList"
         ],
         "focus": {
-            "Node.Action.Succeeded": "已选择第一个干员"
+            "Node.Action.Succeeded": "$task.LevelUpOperator.focus.first_operator_selected"
         }
     },
     "LevelUpOperatorExitOperatorList": {
@@ -187,7 +187,7 @@
             "LevelUpOperatorSearchAvailableOperator"
         ],
         "focus": {
-            "Node.Action.Succeeded": "已退出干员列表"
+            "Node.Action.Succeeded": "$task.LevelUpOperator.focus.close_operator_list"
         }
     },
     "OperatorListScrollUp": {
@@ -234,7 +234,7 @@
             "LevelUpOperatorEnterLevelUpMenu"
         ],
         "focus": {
-            "Node.Action.Succeeded": "正在搜寻可升级的干员"
+            "Node.Action.Succeeded": "$task.LevelUpOperator.focus.search_available"
         }
     },
     "LevelUpOperatorLevelThresholdCheck": {
@@ -253,7 +253,7 @@
             "LevelUpOperatorAtListRear"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "当前干员等级大于等于最大等级限制，切换到下一个干员"
+            "Node.Recognition.Succeeded": "$task.LevelUpOperator.focus.level_threshold_reached"
         }
     },
     "LevelUpOperatorAtListRear": {
@@ -401,7 +401,7 @@
             "LevelUpOperatorExitLevelUpMenu"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "尝试打开升级界面"
+            "Node.Recognition.Succeeded": "$task.LevelUpOperator.focus.open_level_up_menu"
         }
     },
     "LevelUpOperatorExitLevelUpMenu": {
@@ -481,7 +481,7 @@
             "LevelUpOperatorFinished"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "已搜索完所有干员，未发现可升级干员"
+            "Node.Recognition.Succeeded": "$task.LevelUpOperator.focus.no_available_operator"
         }
     },
     "LevelUpOperatorSwitchToNextOperator": {
@@ -540,7 +540,7 @@
             "LevelUpOperatorConfirmLevelUp"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "识别到添加升级材料按钮"
+            "Node.Recognition.Succeeded": "$task.LevelUpOperator.focus.add_material_button_found"
         }
     },
     "LevelUpOperatorConfirmLevelUp": {
@@ -569,7 +569,7 @@
             "LevelUpOperatorFinished"
         ],
         "focus": {
-            "Node.Action.Succeeded": "已确认升级"
+            "Node.Action.Succeeded": "$task.LevelUpOperator.focus.level_up_confirmed"
         }
     },
     "LevelUpOperatorFinished": {
@@ -578,7 +578,7 @@
         "pre_delay": 0,
         "post_delay": 0,
         "focus": {
-            "Node.Recognition.Starting": "已完成干员升级任务"
+            "Node.Recognition.Starting": "$task.LevelUpOperator.focus.finished"
         }
     }
 }

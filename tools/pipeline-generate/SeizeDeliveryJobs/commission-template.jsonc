@@ -22,7 +22,7 @@
             "__SeizeDeliveryJobsEnterJobList"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "已位于${AreaName}仓储管理"
+            "Node.Recognition.Succeeded": "$task.SeizeDeliveryJobs.focus.in_depot_${MapName}"
         }
     },
     "__SeizeDeliveryJobsRecoFilter${MapName}": {
@@ -54,7 +54,7 @@
             "SeizeDeliveryJobsLoop"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "当前已是${AreaName}筛选，直接进入抢单"
+            "Node.Recognition.Succeeded": "$task.SeizeDeliveryJobs.focus.filter_active_${MapName}"
         }
     },
     "SeizeDeliveryJobsJobListSelect${MapName}FilterPre": {
@@ -70,7 +70,7 @@
             "SeizeDeliveryJobsJobListSelect${MapName}Filter"
         ],
         "focus": {
-            "Node.Action.Succeeded": "展开地区筛选"
+            "Node.Action.Succeeded": "$task.SeizeDeliveryJobs.focus.expand_filter"
         }
     },
     "SeizeDeliveryJobsJobListSelect${MapName}Filter": {
@@ -87,7 +87,7 @@
             "SeizeDeliveryJobsLoop"
         ],
         "focus": {
-            "Node.Action.Succeeded": "切换到${AreaName}筛选"
+            "Node.Action.Succeeded": "$task.SeizeDeliveryJobs.focus.select_filter_${MapName}"
         }
     }
 }

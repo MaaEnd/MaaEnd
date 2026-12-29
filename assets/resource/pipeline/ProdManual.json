@@ -208,7 +208,7 @@
             "param": {}
         },
         "focus": {
-            "Node.Recognition.Succeeded": "进入简易制作界面"
+            "Node.Recognition.Succeeded": "$task.ReceiveProdManual.focus.open_quick_craft"
         }
     },
     "ProdManualOpenInList": {
@@ -243,7 +243,7 @@
             }
         },
         "focus": {
-            "Node.Recognition.Succeeded": "进入收集进度界面"
+            "Node.Recognition.Succeeded": "$task.ReceiveProdManual.focus.open_collection_progress"
         }
     },
     "ProdManualOpenInMain": {
@@ -273,7 +273,7 @@
             "ProdManualOpenInMainClick"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "进入背包界面"
+            "Node.Recognition.Succeeded": "$task.ReceiveProdManual.focus.open_backpack"
         }
     },
     "ProdManualOpenInMainClick": {
@@ -318,7 +318,7 @@
             "ProdManualOpenInMenuSwipe"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "进入背包界面"
+            "Node.Recognition.Succeeded": "$task.ReceiveProdManual.focus.open_backpack"
         }
     },
     "ProdManualOpenInMenuOpen": {
@@ -394,7 +394,7 @@
             "ProdManualOpenInProdClick"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "进入简易手册界面"
+            "Node.Recognition.Succeeded": "$task.ReceiveProdManual.focus.open_manual"
         }
     },
     "ProdManualOpenInProdClick": {
@@ -441,7 +441,7 @@
             "param": {}
         },
         "focus": {
-            "Node.Action.Succeeded": "已返回主界面"
+            "Node.Action.Succeeded": "$task.ReceiveProdManual.focus.returned_to_main"
         }
     },
     "ProdManualBackAtList": {
@@ -523,8 +523,8 @@
             "ProdManualBackAtPM"
         ],
         "focus": {
-            "Node.Action.Succeeded": "返回主界面",
-            "Node.Recognition.Succeeded": "奖励已全部领取"
+            "Node.Action.Succeeded": "$task.Common.focus.return_to_main",
+            "Node.Recognition.Succeeded": "$task.ReceiveProdManual.focus.all_rewards_claimed"
         }
     },
     "ProdManualStart": {
@@ -564,7 +564,7 @@
             "ProdManualConfirmReward"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "领取收集奖励"
+            "Node.Recognition.Succeeded": "$task.ReceiveProdManual.focus.claim_collection_rewards"
         }
     }
 }

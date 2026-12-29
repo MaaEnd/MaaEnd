@@ -8,7 +8,7 @@
         "custom_action": "AutoFightMainAction",
         "post_delay": 0,
         "focus": {
-            "Node.Recognition.Succeeded": "进入战斗场景"
+            "Node.Recognition.Succeeded": "$task.AutoFight.focus.enter_combat"
         },
         "attach": {
             "enable_attack": true,

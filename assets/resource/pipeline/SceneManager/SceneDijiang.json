@@ -140,7 +140,7 @@
             "__ScenePrivateWorldEnterMenuControlNexusSuccess"
         ],
         "focus": {
-            "Node.PipelineNode.Failed": "进入帝江号总控中枢界面失败"
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.control_nexus_failed"
         }
     },
     "__ScenePrivateWorldEnterMenuControlNexusSuccess": {

@@ -112,7 +112,7 @@
             }
         },
         "focus": {
-            "Node.Action.Succeeded": "UID 添加结束"
+            "Node.Action.Succeeded": "$task.BatchAddFriends.focus.uid_finished"
         }
     },
     "BatchAddFriendsStrangersStart": {
@@ -155,7 +155,7 @@
             "BatchAddFriendsStrangersEnd"
         ],
         "focus": {
-            "Node.Action.Succeeded": "开始批量添加好友"
+            "Node.Action.Succeeded": "$task.BatchAddFriends.focus.start"
         }
     }
 }

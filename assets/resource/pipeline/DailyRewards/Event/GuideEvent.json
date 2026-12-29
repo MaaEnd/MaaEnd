@@ -22,7 +22,7 @@
             "DailyEventUnreadGuideEventFinish"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "进入引入活动"
+            "Node.Recognition.Succeeded": "$task.DailyRewards.focus.open_guide_event"
         }
     },
     "DailyEventUnreadGuideEventClaim": {

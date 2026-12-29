@@ -51,7 +51,7 @@
             "EssenceFilterAfterBattleFailed"
         ],
         "focus": {
-            "Node.Action.Succeeded": "已定位基质详情"
+            "Node.Action.Succeeded": "$task.EssenceFilter.focus.details_found"
         }
     },
     "EssenceFilterAfterBattleIsflawless": {
@@ -85,7 +85,7 @@
             "EssenceFilterAfterBattleFailed"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "是无瑕基质"
+            "Node.Recognition.Succeeded": "$task.EssenceFilter.focus.flawless_essence"
         }
     },
     "EssenceFilterAfterBattleIsPure": {
@@ -119,7 +119,7 @@
             "EssenceFilterAfterBattleFailed"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "是高纯基质"
+            "Node.Recognition.Succeeded": "$task.EssenceFilter.focus.pure_essence"
         }
     },
     "EssenceFilterAfterBattleTierGateFlawless": {

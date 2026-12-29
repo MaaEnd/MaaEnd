@@ -29,7 +29,7 @@
             "RealTimeFakeTrue"
         ],
         "focus": {
-            "Node.Action.Succeeded": "确认长距滑索"
+            "Node.Action.Succeeded": "$task.RealTimeTask.focus.confirm_zipline"
         }
     }
 }

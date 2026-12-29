@@ -28,7 +28,7 @@
             "__VisitFriendsEnterRestore"
         ],
         "focus": {
-            "Node.Action.Succeeded": "开始拜访好友"
+            "Node.Action.Succeeded": "$task.VisitFriends.focus.start"
         }
     },
     // 子任务链：gate 依次命中一次，每条子链跑完回跳本链起点，最后由 restore 接回原 next。
@@ -217,7 +217,7 @@
         "pre_delay": 0,
         "post_delay": 0,
         "focus": {
-            "Node.Recognition.Succeeded": "好友助力和线索交换次数已满，停止拜访"
+            "Node.Recognition.Succeeded": "$task.VisitFriends.focus.all_limits"
         }
     },
     "VisitFriendsAssistFull": {
@@ -304,7 +304,7 @@
         },
         "post_delay": 0,
         "focus": {
-            "Node.Action.Succeeded": "助力次数已满；列表改为只认可线索交换好友"
+            "Node.Action.Succeeded": "$task.VisitFriends.focus.assist_limit"
         }
     },
     "VisitFriendsClueExchangeFull": {
@@ -343,7 +343,7 @@
         },
         "post_delay": 0,
         "focus": {
-            "Node.Action.Succeeded": "线索交换次数已满，已关闭线索交换检查与领取"
+            "Node.Action.Succeeded": "$task.VisitFriends.focus.exchange_limit"
         }
     }
 }

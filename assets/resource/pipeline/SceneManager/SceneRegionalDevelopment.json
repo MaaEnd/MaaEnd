@@ -24,7 +24,7 @@
         "action": "Custom",
         "custom_action": "FalseAction",
         "focus": {
-            "Node.Recognition.Succeeded": "据点管理菜单未解锁"
+            "Node.Recognition.Succeeded": "$task.SceneManager.focus.outpost_management_locked"
         }
     },
     "__ScenePrivateMenuRegionalDevelopmentStockRedistributionLocked": {
@@ -52,7 +52,7 @@
         "action": "Custom",
         "custom_action": "FalseAction",
         "focus": {
-            "Node.Recognition.Succeeded": "物资调度菜单未解锁"
+            "Node.Recognition.Succeeded": "$task.SceneManager.focus.stock_redistribution_locked"
         }
     },
     "__ScenePrivateMenuRegionalDevelopmentDepotNodeLocked": {
@@ -80,7 +80,7 @@
         "action": "Custom",
         "custom_action": "FalseAction",
         "focus": {
-            "Node.Recognition.Succeeded": "仓储节点菜单未解锁"
+            "Node.Recognition.Succeeded": "$task.SceneManager.focus.depot_locked"
         }
     },
     "__ScenePrivateMenuRegionalDevelopmentEnvironmentMonitoringLocked": {
@@ -108,7 +108,7 @@
         "action": "Custom",
         "custom_action": "FalseAction",
         "focus": {
-            "Node.Recognition.Succeeded": "环境监测菜单未解锁"
+            "Node.Recognition.Succeeded": "$task.SceneManager.focus.monitoring_locked"
         }
     },
     "__ScenePrivateMenuRegionalDevelopmentWulingExclusionZoneRebuildingLocked": {
@@ -136,7 +136,7 @@
         "action": "Custom",
         "custom_action": "FalseAction",
         "focus": {
-            "Node.Recognition.Succeeded": "重建禁区菜单未解锁"
+            "Node.Recognition.Succeeded": "$task.SceneManager.focus.rebuilding_locked"
         }
     },
     "__ScenePrivateMenuRegionalDevelopmentView2EnterMenuRegionalDevelopment": {

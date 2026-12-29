@@ -68,7 +68,7 @@
             "AutoStockpileTask"
         ],
         "focus": {
-            "Node.Recognition.Starting": "正在前往: 四号谷地"
+            "Node.Recognition.Starting": "$task.AutoStockpile.focus.enter_valley_iv"
         }
     },
     "AutoStockpileElasticWuling": {
@@ -96,7 +96,7 @@
             "AutoStockpileTask"
         ],
         "focus": {
-            "Node.Recognition.Starting": "正在前往: 武陵"
+            "Node.Recognition.Starting": "$task.AutoStockpile.focus.enter_wuling"
         }
     },
     "AutoStockpileDone": {

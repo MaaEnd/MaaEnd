@@ -263,7 +263,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "focus": {
-            "Node.Action.Succeeded": "背包已满"
+            "Node.Action.Succeeded": "$task.GearAssembly.focus.backpack_full"
         }
     },
     "GearAssemblyGearListScrollEnd": {
@@ -371,7 +371,7 @@
         "pre_delay": 0,
         "post_delay": 0,
         "focus": {
-            "Node.Action.Succeeded": "无可制造装备"
+            "Node.Action.Succeeded": "$task.GearAssembly.focus.no_available_gear"
         }
     },
     "GearAssemblyGetGearPosition": {
@@ -426,7 +426,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "focus": {
-            "Node.Action.Succeeded": "无法制作"
+            "Node.Action.Succeeded": "$task.GearAssembly.focus.cannot_assemble"
         }
     },
     "GearAssemblyCheckFailedAndContinue": {
@@ -449,7 +449,7 @@
             "GearAssemblySwipeToNextRow"
         ],
         "focus": {
-            "Node.Action.Succeeded": "无法制作，查找下一个装备"
+            "Node.Action.Succeeded": "$task.GearAssembly.focus.try_next_gear"
         }
     }
 }

@@ -197,7 +197,7 @@
     "DailyEventFinish": {
         "desc": "结束任务",
         "focus": {
-            "Node.Recognition.Succeeded": "领取活动奖励结束"
+            "Node.Recognition.Succeeded": "$task.DailyRewards.focus.event_rewards_finished"
         }
     },
     "DailyEventUnreadUnknown": {
@@ -205,7 +205,7 @@
         "pre_delay": 0,
         "post_delay": 0,
         "focus": {
-            "Node.Recognition.Succeeded": "跳过未支持的活动"
+            "Node.Recognition.Succeeded": "$task.DailyRewards.focus.skip_unsupported_event"
         }
     },
     "DailyEventRecognitionRedDot": {

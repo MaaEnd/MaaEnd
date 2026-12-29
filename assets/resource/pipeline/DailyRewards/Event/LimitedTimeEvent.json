@@ -22,7 +22,7 @@
             "DailyEventUnreadLimitedTimeEventFinish"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "进入限时活动"
+            "Node.Recognition.Succeeded": "$task.DailyRewards.focus.open_limited_event"
         }
     },
     "DailyEventUnreadLimitedTimeEventClaim": {

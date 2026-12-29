@@ -34,7 +34,7 @@
         },
         "post_delay": 0,
         "focus": {
-            "Node.Action.Succeeded": "未开启设施助力"
+            "Node.Action.Succeeded": "$task.VisitFriends.focus.assist_disabled"
         }
     },
     "VisitFriendsMenuScanVisited": {
@@ -271,7 +271,7 @@
         "pre_delay": 0,
         "post_delay": 0,
         "focus": {
-            "Node.Recognition.Succeeded": "好友列表已滚动到底部，拜访完成"
+            "Node.Recognition.Succeeded": "$task.VisitFriends.focus.list_finished"
         }
     },
     "VisitFriendsBtwSellRestore": {
@@ -302,7 +302,7 @@
             "VisitFriendsMenuScanRemarkFallbackReopen"
         ],
         "focus": {
-            "Node.Action.Succeeded": "已恢复顺便出售的所有覆盖"
+            "Node.Action.Succeeded": "$task.VisitFriends.focus.restore_sale_settings"
         }
     },
     "VisitFriendsMenuScanPriorityFallbackToRemark": {
@@ -336,7 +336,7 @@
             "VisitFriendsBtwSellRestore"
         ],
         "focus": {
-            "Node.Action.Succeeded": "白名单已扫完，转为备注好友继续拜访"
+            "Node.Action.Succeeded": "$task.VisitFriends.focus.priority_done_remarks"
         }
     },
     "VisitFriendsMenuScanPriorityFallbackToNormal": {
@@ -376,7 +376,7 @@
             "VisitFriendsBtwSellRestore"
         ],
         "focus": {
-            "Node.Action.Succeeded": "白名单已扫完，重新打开列表并拜访任意好友"
+            "Node.Action.Succeeded": "$task.VisitFriends.focus.priority_done_normal"
         }
     },
     "VisitFriendsMenuScanRemarkFallback": {
@@ -407,7 +407,7 @@
             "VisitFriendsMenuScanRemarkFallbackReopen"
         ],
         "focus": {
-            "Node.Action.Succeeded": "备注好友已扫完，重新打开列表并拜访任意好友"
+            "Node.Action.Succeeded": "$task.VisitFriends.focus.remarks_done"
         }
     },
     "VisitFriendsMenuScanRemarkFallbackReopen": {

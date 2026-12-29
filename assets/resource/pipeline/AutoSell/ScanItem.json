@@ -16,7 +16,7 @@
             "AutoSellScanValleyIVSwitchTab"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "正在前往四号谷地扫描拥有物资"
+            "Node.Recognition.Succeeded": "$task.AutoSell.focus.scan_valley_iv"
         }
     },
     "AutoSellScanValleyIVSwitchTab": {
@@ -87,7 +87,7 @@
             "AutoSellScanWulingSwitchTab"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "正在前往武陵扫描拥有物资"
+            "Node.Recognition.Succeeded": "$task.AutoSell.focus.scan_wuling"
         }
     },
     "AutoSellScanWulingSwitchTab": {
@@ -156,7 +156,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "focus": {
-            "Node.Recognition.Succeeded": "当前区域物资为空"
+            "Node.Recognition.Succeeded": "$task.AutoSell.focus.no_regional_goods"
         }
     }
 }

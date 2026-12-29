@@ -81,7 +81,7 @@
             "AutoCollectWulingFarmerCrate3End"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "等待10s完成收集"
+            "Node.Recognition.Succeeded": "$task.AutoCollect.focus.wait_for_collection"
         }
     }
 }

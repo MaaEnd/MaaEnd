@@ -8,7 +8,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "focus": {
-            "Node.Recognition.Succeeded": "**进入抢单后处理流程**"
+            "Node.Recognition.Succeeded": "$task.SeizeDeliveryJobs.focus.post_processing_start"
         }
     },
     "SeizeDeliveryJobsTeleport": {
@@ -159,7 +159,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "focus": {
-            "Node.Recognition.Succeeded": "**传送好了！记得及时送货哟~**"
+            "Node.Recognition.Succeeded": "$task.SeizeDeliveryJobs.focus.teleported_to_depot"
         }
     },
     "SeizeDeliveryJobsSuccessWalkDone": {
@@ -170,7 +170,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "focus": {
-            "Node.Recognition.Succeeded": "**走到位了！记得及时送货哟~**"
+            "Node.Recognition.Succeeded": "$task.SeizeDeliveryJobs.focus.arrived_at_depot"
         }
     }
 }

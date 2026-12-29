@@ -148,7 +148,7 @@
         },
         "post_delay": 0,
         "focus": {
-            "Node.Action.Succeeded": "确认在基质界面"
+            "Node.Action.Succeeded": "$task.EssenceFilter.focus.inventory_tab_open"
         }
     }
 }

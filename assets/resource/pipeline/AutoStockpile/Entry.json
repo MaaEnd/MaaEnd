@@ -108,7 +108,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "focus": {
-            "Node.Recognition.Succeeded": "该地区未解锁弹性物资调度，跳过该地区"
+            "Node.Recognition.Succeeded": "$task.AutoStockpile.focus.region_locked"
         }
     },
     "AutoStockpileGotoElasticGoods": {

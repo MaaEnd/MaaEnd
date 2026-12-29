@@ -199,7 +199,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "focus": {
-            "Node.Recognition.Succeeded": "跳过本次购买"
+            "Node.Recognition.Succeeded": "$task.AutoStockpile.focus.skip_purchase"
         }
     },
     "AutoStockpileDecisionFailed": {
@@ -207,7 +207,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "focus": {
-            "Node.Recognition.Starting": "<span style=\"color: orange\">⚠️超过最大复核重试次数，已跳过地区</span>"
+            "Node.Recognition.Starting": "$task.AutoStockpile.focus.retry_limit"
         }
     },
     "AutoStockpileReconcileDecision": {

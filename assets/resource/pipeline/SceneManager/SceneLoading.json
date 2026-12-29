@@ -62,7 +62,7 @@
             "__SceneCheckColorFailedScreenShot"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "<span style=\"color: #807F00; font-weight: bold;\">黄色 (#807F00)</span>",
+            "Node.Recognition.Succeeded": "$task.SceneManager.focus.check_yellow",
             "Node.Action.Starting": "$task.SceneManager.focus.color_match_failed_prefix"
         }
     },
@@ -129,7 +129,7 @@
             "__SceneCheckColorFailedScreenShot"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "<span style=\"color: #007F7F; font-weight: bold;\">青色 (#007F7F)</span>",
+            "Node.Recognition.Succeeded": "$task.SceneManager.focus.check_teal",
             "Node.Action.Starting": "$task.SceneManager.focus.color_match_failed_prefix"
         }
     },
@@ -196,7 +196,7 @@
             "__SceneCheckColorFailedScreenShot"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "<span style=\"color: #80007F; font-weight: bold;\">紫色 (#80007F)</span>",
+            "Node.Recognition.Succeeded": "$task.SceneManager.focus.check_purple",
             "Node.Action.Starting": "$task.SceneManager.focus.color_match_failed_prefix"
         }
     },

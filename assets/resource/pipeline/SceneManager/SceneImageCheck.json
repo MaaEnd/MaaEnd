@@ -20,7 +20,7 @@
             "__SceneImageCheckDialogIn"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "正在检查画面，提示登出账号是正常现象，会自动取消"
+            "Node.Recognition.Succeeded": "$task.SceneManager.focus.image_check_start"
         }
     },
     "__SceneImageCheckRunOnce": {
@@ -103,7 +103,7 @@
             "__SceneImageCheckFinishExitSuccess"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "画面检查通过"
+            "Node.Recognition.Succeeded": "$task.SceneManager.focus.image_check_passed"
         }
     },
     "__SceneImageCheckFinishExitSuccess": {

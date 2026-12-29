@@ -63,7 +63,7 @@
             "AutoEssenceDispatcher"
         ],
         "focus": {
-            "Node.Action.Starting": "▶️**准备开始本次基质刷取**"
+            "Node.Action.Starting": "$task.AutoEssence.focus.prepare"
         }
     },
     "AutoEssenceSetupLocation": {
@@ -110,7 +110,7 @@
         "desc": "抽取淤积点失败（通常是因为所有淤积点均未启用），此时结束任务",
         "action": "StopTask",
         "focus": {
-            "Node.Action.Starting": "🤔**未选择任何地区**\n请在任务设置中至少勾选一个地区后重试~"
+            "Node.Action.Starting": "$task.AutoEssence.focus.no_location_selected"
         }
     },
     "AutoEssenceTargetPrepare": {
@@ -133,7 +133,7 @@
             "AutoEssenceInventoryScanFailed"
         ],
         "focus": {
-            "Node.Action.Starting": "📦目标模式：检查当前账号的基质库存"
+            "Node.Action.Starting": "$task.AutoEssence.focus.scan_inventory"
         }
     },
     "AutoEssenceRunInventoryFilter": {
@@ -165,14 +165,14 @@
             "AutoEssenceInventoryScanFailed"
         ],
         "focus": {
-            "Node.Action.Succeeded": "📦目标模式：基质仓储已加载"
+            "Node.Action.Succeeded": "$task.AutoEssence.focus.inventory_loaded"
         }
     },
     "AutoEssenceInventoryScanFailed": {
         "desc": "目标模式无法确认基质库存时结束刷取",
         "action": "StopTask",
         "focus": {
-            "Node.Action.Starting": "❌**基质库存盘点失败**\n请确认已在基质界面可盘点后重试"
+            "Node.Action.Starting": "$task.AutoEssence.focus.inventory_scan_failed"
         }
     },
     "AutoEssenceTargetPlan": {
@@ -228,7 +228,7 @@
             "[Anchor]AutoEssenceMoveToTriggerPoint"
         ],
         "focus": {
-            "Node.Action.Starting": "🧠正在判断当前状态"
+            "Node.Action.Starting": "$task.AutoEssence.focus.check_state"
         }
     },
     "__AutoEssenceForceTeleportOnce": {
@@ -269,7 +269,7 @@
             "AutoEssenceReadyToStart"
         ],
         "focus": {
-            "Node.Action.Starting": "👆点击激发按钮"
+            "Node.Action.Starting": "$task.AutoEssence.focus.click_activate"
         }
     },
     "AutoEssenceReadyToStart": {
@@ -311,7 +311,7 @@
             "[Anchor]AutoEssenceMoveToTriggerPoint"
         ],
         "focus": {
-            "Node.Action.Starting": "😕误入工业设备界面，点击关闭按钮"
+            "Node.Action.Starting": "$task.AutoEssence.focus.close_factory_device"
         }
     },
     "AutoEssenceClickEssenceStartPrepare": {
@@ -382,7 +382,7 @@
             "AutoEssenceClickEssenceStartButton"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "✅预刻写条件正确"
+            "Node.Recognition.Succeeded": "$task.AutoEssence.focus.engraving_conditions_matched"
         }
     },
     // 预刻写条件行会随两段文字长度整体左右挪动，两段之间没有固定分界，
@@ -531,7 +531,7 @@
             "AutoEssenceFindAttributeSelection"
         ],
         "focus": {
-            "Node.Action.Starting": "⚙️正在调整预刻写条件"
+            "Node.Action.Starting": "$task.AutoEssence.focus.adjust_engraving_conditions"
         }
     },
     "AutoEssenceFindAttributeSelection": {
@@ -905,7 +905,7 @@
             "AutoEssenceChallengeEnter"
         ],
         "focus": {
-            "Node.Action.Starting": "👆点击开启挑战按钮"
+            "Node.Action.Starting": "$task.AutoEssence.focus.click_start"
         }
     },
     "AutoEssenceDismissWarningEngravePermitInsufficientContinue": {
@@ -1000,7 +1000,7 @@
             "AutoEssencePreEngraveWarningDismissed"
         ],
         "focus": {
-            "Node.Action.Starting": "👷无视预刻写警告，继续刷取"
+            "Node.Action.Starting": "$task.AutoEssence.focus.ignore_engraving_warning"
         }
     },
     "AutoEssencePreEngraveWarningDismissed": {
@@ -1128,7 +1128,7 @@
             "AutoEssenceChallengeEnter"
         ],
         "focus": {
-            "Node.Action.Starting": "👷理智不足，继续刷取"
+            "Node.Action.Starting": "$task.AutoEssence.focus.continue_low_sanity"
         }
     },
     "AutoEssenceChallengeEnter": {
@@ -1148,7 +1148,7 @@
             "AutoEssenceChallengeFinished"
         ],
         "focus": {
-            "Node.Recognition.Starting": "⚔️正在通过自动战斗挑战"
+            "Node.Recognition.Starting": "$task.AutoEssence.focus.challenge_enter"
         }
     },
     "AutoEssenceChallengeFinished": {
@@ -1169,8 +1169,8 @@
             "[Anchor]AutoEssenceMoveToTriggerPoint"
         ],
         "focus": {
-            "Node.Recognition.Starting": "🔍检查挑战是否结束",
-            "Node.Action.Starting": "👌识别到挑战结束"
+            "Node.Recognition.Starting": "$task.AutoEssence.focus.check_challenge_finished",
+            "Node.Action.Starting": "$task.AutoEssence.focus.challenge_finished"
         }
     },
     "AutoEssenceInObtain": {
@@ -1214,7 +1214,7 @@
             }
         },
         "focus": {
-            "Node.Action.Starting": "🖐️滑动交互列表"
+            "Node.Action.Starting": "$task.AutoEssence.focus.scroll_interactions"
         }
     },
     "AutoEssenceClickObtainButton": {
@@ -1262,7 +1262,7 @@
             "AutoEssenceChooseScalingPre"
         ],
         "focus": {
-            "Node.Action.Starting": "👆点击领取奖励按钮"
+            "Node.Action.Starting": "$task.AutoEssence.focus.click_obtain"
         }
     },
     "AutoEssenceClickDiscardButton": {
@@ -1297,7 +1297,7 @@
             "AutoEssenceConfirmDiscard"
         ],
         "focus": {
-            "Node.Action.Starting": "👆点击放弃奖励按钮"
+            "Node.Action.Starting": "$task.AutoEssence.focus.click_discard"
         }
     },
     "AutoEssenceChooseScalingPre": {
@@ -1337,7 +1337,7 @@
             "AutoEssenceAfterChooseScaling"
         ],
         "focus": {
-            "Node.Action.Starting": "👆点击单倍领取按钮"
+            "Node.Action.Starting": "$task.AutoEssence.focus.reward_scale_1"
         }
     },
     "AutoEssenceChooseScaling2": {
@@ -1363,7 +1363,7 @@
             "AutoEssenceAfterChooseScaling"
         ],
         "focus": {
-            "Node.Action.Starting": "👆点击双倍领取按钮"
+            "Node.Action.Starting": "$task.AutoEssence.focus.reward_scale_2"
         }
     },
     "AutoEssenceAfterChooseScaling": {
@@ -1393,7 +1393,7 @@
             "type": "Click"
         },
         "focus": {
-            "Node.Action.Starting": "👆点击关闭刻写按钮"
+            "Node.Action.Starting": "$task.AutoEssence.focus.disable_engraving"
         }
     },
     "AutoEssenceChooseOverrideOn": {
@@ -1413,7 +1413,7 @@
             "type": "Click"
         },
         "focus": {
-            "Node.Action.Starting": "👆点击开启刻写按钮"
+            "Node.Action.Starting": "$task.AutoEssence.focus.enable_engraving"
         }
     },
     "AutoEssenceConfirmObtain": {
@@ -1453,7 +1453,7 @@
             "EssenceFilterAfterBattleFailed"
         ],
         "focus": {
-            "Node.Action.Starting": "👆点击确认领取按钮"
+            "Node.Action.Starting": "$task.AutoEssence.focus.confirm_obtain"
         }
     },
     "AutoEssenceConfirmDiscard": {
@@ -1478,7 +1478,7 @@
             "AutoEssenceOnSuccess"
         ],
         "focus": {
-            "Node.Action.Starting": "👆点击确认放弃按钮"
+            "Node.Action.Starting": "$task.AutoEssence.focus.confirm_discard"
         }
     },
     "AutoEssenceLowSp": {
@@ -1500,7 +1500,7 @@
             "AutoEssenceLowDisappear"
         ],
         "focus": {
-            "Node.Action.Starting": "✖️关闭体力不足弹窗"
+            "Node.Action.Starting": "$task.AutoEssence.focus.close_low_sanity"
         }
     },
     "AutoEssenceLowDisappear": {
@@ -1621,14 +1621,14 @@
             "AutoEssenceLowSpStop"
         ],
         "focus": {
-            "Node.Action.Starting": "✖️关闭领取奖励界面"
+            "Node.Action.Starting": "$task.AutoEssence.focus.close_reward_screen"
         }
     },
     "AutoEssenceLowSpStop": {
         "desc": "体力不足分支最终停止任务并展示提示",
         "action": "StopTask",
         "focus": {
-            "Node.Action.Starting": "😴**体力不足，任务结束**\n如需继续刷取，请补充足够的体力值~"
+            "Node.Action.Starting": "$task.AutoEssence.focus.stop_low_sanity"
         }
     },
     "AutoEssenceOnSuccess": {
@@ -1640,7 +1640,7 @@
             "AutoEssenceAfterStashBackpack"
         ],
         "focus": {
-            "Node.Action.Starting": "✅已完成一次基质刷取"
+            "Node.Action.Starting": "$task.AutoEssence.focus.round_completed"
         }
     },
     "AutoEssenceAfterBattleRunEndLootReport": {
@@ -1673,7 +1673,7 @@
         "desc": "成功完成了所有基质刷取，安全结束任务",
         "action": "StopTask",
         "focus": {
-            "Node.Action.Starting": "🎉**已完成所规定次数的基质刷取**"
+            "Node.Action.Starting": "$task.AutoEssence.focus.all_rounds_completed"
         }
     }
 }

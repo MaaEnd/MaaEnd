@@ -40,7 +40,7 @@
         "action": "DoNothing",
         "next": [],
         "focus": {
-            "Node.Action.Starting": "测试结果：B 已进入 on_error，错误路径结束"
+            "Node.Action.Starting": "$task.DevTest.focus.jump_back_error_handled"
         }
     },
     "JumpBackOnErrorTestReturnedToParent": {
@@ -49,7 +49,7 @@
         "action": "DoNothing",
         "next": [],
         "focus": {
-            "Node.Action.Starting": "测试结果：已返回 JumpBackOnErrorTestParent，说明错误路径发生了 JumpBack"
+            "Node.Action.Starting": "$task.DevTest.focus.jump_back_returned"
         }
     }
 }

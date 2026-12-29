@@ -53,7 +53,7 @@
             "AutoSellPressStockRedistribution"
         ],
         "focus": {
-            "Node.Action.Starting": "正在走向物资调度终端",
+            "Node.Action.Starting": "$task.Common.focus.enter_stock_redistribution",
             "Node.Action.Succeeded": {
                 "trace": true
             },
@@ -112,7 +112,7 @@
             "focus_matched_resolved_expression": true
         },
         "focus": {
-            "Node.Recognition.Succeeded": "四号谷地调度券已达上限"
+            "Node.Recognition.Succeeded": "$task.AutoSell.focus.valley_iv_quota_full"
         }
     },
     "AutoSellTicketWulingOverflow": {
@@ -124,7 +124,7 @@
             "focus_matched_resolved_expression": true
         },
         "focus": {
-            "Node.Recognition.Succeeded": "武陵调度券已达上限"
+            "Node.Recognition.Succeeded": "$task.AutoSell.focus.wuling_quota_full"
         }
     }
 }

@@ -22,7 +22,7 @@
             "DailyEventUnreadLimitedTimeSigninFinish"
         ],
         "focus": {
-            "Node.Recognition.Succeeded": "进入限时签到活动"
+            "Node.Recognition.Succeeded": "$task.DailyRewards.focus.open_limited_sign_in"
         }
     },
     "DailyEventUnreadLimitedTimeSigninPickAll": {

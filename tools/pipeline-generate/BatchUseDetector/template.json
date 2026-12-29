@@ -28,7 +28,7 @@
             "BatchUseDetectorConfirm${Detector}Name"
         ],
         "focus": {
-            "Node.Action.Starting": "寻找${LocationDetector}"
+            "Node.Action.Starting": "$task.BatchUseDetector.focus.find_${Detector}"
         }
     },
     "BatchUseDetectorConfirm${Detector}Name": {
@@ -50,7 +50,7 @@
             "BatchUseDetectorFinished"
         ],
         "focus": {
-            "Node.Action.Starting": "确认${LocationDetector}名称"
+            "Node.Action.Starting": "$task.BatchUseDetector.focus.confirm_${Detector}"
         }
     },
     "BatchUseDetectorFind${Compass}": {
@@ -74,7 +74,7 @@
             "BatchUseDetectorConfirm${Compass}Name"
         ],
         "focus": {
-            "Node.Action.Starting": "寻找${LocationName}${LocationCompass}"
+            "Node.Action.Starting": "$task.BatchUseDetector.focus.find_${Compass}"
         }
     },
     "BatchUseDetectorConfirm${Compass}Name": {
@@ -96,7 +96,7 @@
             "BatchUseDetectorFinished"
         ],
         "focus": {
-            "Node.Action.Starting": "确认${LocationCompass}名称"
+            "Node.Action.Starting": "$task.BatchUseDetector.focus.confirm_${Compass}"
         }
     }
 }
