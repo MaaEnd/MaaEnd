@@ -45,6 +45,7 @@ struct DesktopBackend
 
 DesktopKeyCodes ReadDesktopKeyCodes(MaaContext* context);
 InputBackend MakeDesktopInputBackend(BackendKind kind, MaaController* ctrl, std::string controller_type, const DesktopKeyCodes& key_codes);
+void ApplyDesktopViewScale(InputBackend* backend);
 void EnableDesktopBackgroundInput(InputBackend* backend);
 InputBackend OpenDesktopInputBackend(MaaController* ctrl, std::string controller_type, const DesktopKeyCodes& key_codes);
 void CloseDesktopInputBackend(const InputBackend& backend);

@@ -211,14 +211,17 @@ InputBackend MakeDesktopInputBackend(BackendKind kind, MaaController* ctrl, std:
     desktop.hover_x = kDesktopDefaultHoverAnchorX;
     desktop.hover_y = kDesktopDefaultHoverAnchorY;
 
-    const ViewScale view_scale = compute_view_scale(ctrl, desktop.backend_name);
-    backend.default_turn_units_per_degree = view_scale.yaw_units_per_degree;
-    backend.default_pitch_range_units = view_scale.pitch_range_units;
-
     if (backend.ctrl == nullptr) {
         backend.unsupported_reason = "controller handle is null";
     }
     return backend;
+}
+
+void ApplyDesktopViewScale(InputBackend* backend)
+{
+    const ViewScale view_scale = compute_view_scale(backend->ctrl, backend->desktop.backend_name);
+    backend->default_turn_units_per_degree = view_scale.yaw_units_per_degree;
+    backend->default_pitch_range_units = view_scale.pitch_range_units;
 }
 
 void EnableDesktopBackgroundInput(InputBackend* backend)
@@ -246,6 +249,7 @@ InputBackend OpenDesktopInputBackend(MaaController* ctrl, std::string controller
 {
     LogInfo << "MapNavigator input backend selected." << VAR(controller_type) << " backend=win32";
     InputBackend backend = MakeDesktopInputBackend(BackendKind::Desktop, ctrl, std::move(controller_type), key_codes);
+    ApplyDesktopViewScale(&backend);
     EnableDesktopBackgroundInput(&backend);
     return backend;
 }

@@ -31,6 +31,8 @@ constexpr int32_t kViewDeltaCenterX = kWorkWidth / 2;
 constexpr int32_t kViewDeltaCenterY = kWorkHeight / 2;
 // 页面按屏幕与串流比例放大单步位移，放大 3 倍后仍在 SDK 的 ±127 截断内
 constexpr int32_t kViewDeltaMaxStep = 42;
+// 客户区 1280 宽时的实测值
+constexpr double kCloudWebTurnUnitsPerDegree = 4.0;
 constexpr double kCloudWebMaxBatchDeltaDeg = 10.5;
 constexpr double kCloudWebMinEmitDeltaDeg = 1.0;
 // 每拍限发 1 批并保持最小发送间隔，避免连发在云端/WebView2 队列堆积
@@ -85,7 +87,10 @@ bool IsCloudWebController()
 InputBackend OpenCloudWebInputBackend(MaaController* ctrl, std::string controller_type, const desktop::DesktopKeyCodes& key_codes)
 {
     LogInfo << "MapNavigator input backend selected." << VAR(controller_type) << " backend=cloud_web";
-    return desktop::MakeDesktopInputBackend(BackendKind::CloudWeb, ctrl, std::move(controller_type), key_codes);
+    InputBackend backend = desktop::MakeDesktopInputBackend(BackendKind::CloudWeb, ctrl, std::move(controller_type), key_codes);
+    backend.default_turn_units_per_degree = kCloudWebTurnUnitsPerDegree;
+    backend.default_pitch_range_units = ComputeDefaultPitchRangeUnits();
+    return backend;
 }
 
 SteeringTransportProfile CloudWebSteeringProfile()
