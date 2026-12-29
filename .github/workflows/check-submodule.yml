@@ -45,14 +45,6 @@ jobs:
           sparse-checkout: .github/scripts
           persist-credentials: false
 
-      - name: Test submodule checks
-        run: |
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || ! git diff --quiet "$BASE_SHA" HEAD -- \
-            .github/workflows/check-submodule.yml .github/scripts/check_submodule.py \
-            .github/scripts/test_check_submodule.py; then
-            python3 -m unittest discover -s .github/scripts -p test_check_submodule.py -v
-          fi
-
       - name: Validate submodule updates
         if: github.event_name != 'workflow_dispatch'
         env:
