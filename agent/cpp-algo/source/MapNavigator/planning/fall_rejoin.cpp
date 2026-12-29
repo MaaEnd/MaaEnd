@@ -18,7 +18,7 @@ bool rides_or_lands(const Waypoint& waypoint)
 {
     return waypoint.zipline_hop || waypoint.rope_ride || waypoint.rope_top || waypoint.boat_ride || waypoint.boat_landing
            || waypoint.lifter_ride || waypoint.lifter_landing || waypoint.jump_pad_uid != 0 || waypoint.jump_pad_landing
-           || waypoint.move_jump;
+           || waypoint.lotus_ride || waypoint.lotus_landing || waypoint.move_jump;
 }
 
 bool is_plain_interact(const Waypoint& waypoint)

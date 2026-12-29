@@ -177,7 +177,7 @@ void UpdateWalkMode(Navigator* nav, NaviPhase phase)
         walkmode::RequestWalk(&nav->process->walk, nav->input_backend, true);
         return;
     }
-    if (MoveJumpHoldsCourse(*nav)) {
+    if (phase == NaviPhase::WaitLotus || MoveJumpHoldsCourse(*nav)) {
         walkmode::RequestWalk(&nav->process->walk, nav->input_backend, false);
         return;
     }

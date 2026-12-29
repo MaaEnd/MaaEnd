@@ -1926,6 +1926,10 @@ void join_tail(RecastPlanResult* joined, const RecastPlanResult& b, size_t base,
         jump.index += base;
         r.move_jumps.push_back(jump);
     }
+    for (LotusRide lotus : b.lotuses) {
+        lotus.index += base;
+        r.lotuses.push_back(std::move(lotus));
+    }
     r.snap_goal = b.snap_goal;
     r.warnings.insert(r.warnings.end(), b.warnings.begin(), b.warnings.end());
     r.warnings.push_back(warning);
@@ -2035,6 +2039,41 @@ RecastPlanResult join_move_jump_hop(RecastPlanResult a, const RecastPlanResult& 
     ride.index = base;
     r.move_jumps.push_back(ride);
     join_tail(&r, b, base, "running jump across a gap");
+    return r;
+}
+
+std::optional<LotusRide> lotus_ride(const FieldsPack& fp, uint16_t zone_id, const FieldsLotusRec& rec)
+{
+    const FieldsJumpKinematics& k = fp.jump_kinematics;
+    LotusRide ride {
+        .motion = { .start_speed = k.run.start_speed,
+                    .air_max_speed = k.run.air_max_speed,
+                    .air_deceleration = k.run.air_deceleration,
+                    .coast_deceleration = fp.lotus_coast_deceleration,
+                    .px_per_m = FieldsJumpLinkPxPerM(fp, zone_id) },
+        .landing_height = rec.to.h,
+    };
+    for (size_t i = 0; i < rec.nodes.size(); ++i) {
+        const FieldsLotusNode& node = rec.nodes[i];
+        const std::optional<double> air_s = i == 0 ? 0.0 : JumpAirTime(k, node.h - rec.nodes[i - 1].h);
+        if (!air_s) {
+            return std::nullopt;
+        }
+        ride.pads.push_back(
+            { .uid = node.uid, .center = { .x = node.x, .y = node.y }, .radius_m = node.radius_m, .air_s = *air_s, .sinks = node.sinks });
+    }
+    return ride;
+}
+
+RecastPlanResult join_lotus_hop(RecastPlanResult a, const RecastPlanResult& b, LotusRide ride, double cost_px)
+{
+    const size_t base = a.points.size();
+    const double total_cost = a.length + cost_px + b.length;
+    RecastPlanResult r = join_head(std::move(a), b);
+    r.length = total_cost;
+    ride.index = base;
+    r.lotuses.push_back(std::move(ride));
+    join_tail(&r, b, base, "lotus hops across water");
     return r;
 }
 
@@ -4273,6 +4312,7 @@ enum class HopKind : uint8_t
     Lifter,
     JumpPad,
     MoveJump,
+    Lotus,
 };
 
 // rec 是该类机关在本区记录表里的下标
@@ -4401,6 +4441,7 @@ struct RegionComp
 {
     uint32_t rid = 0;
     uint32_t scc = 0;
+    double snap_px = 0.0;
 };
 
 using ReachCache = std::unordered_map<uint64_t, std::vector<uint8_t>>;
@@ -4495,6 +4536,16 @@ std::vector<PendingHop> mechanism_hops(std::vector<SideQuery>* sides, const Fiel
         p.hop.from = jump->approach;
         p.hop.ride = jump->cost_px;
         p.hop.landing_room_m = room;
+        p.hop.rec = i;
+        out.push_back(p);
+    }
+    const std::span<const FieldsLotusRec> lotuses = FieldsLotusesOfZone(fp, zone_id);
+    for (size_t i = 0; i < lotuses.size(); ++i) {
+        if (!lotus_ride(fp, zone_id, lotuses[i])) {
+            continue;
+        }
+        PendingHop p = pending_hop(sides, HopKind::Lotus, lotuses[i].from, lotuses[i].to);
+        p.hop.ride = static_cast<double>(lotuses[i].cost_px);
         p.hop.rec = i;
         out.push_back(p);
     }
@@ -4888,8 +4939,25 @@ HopState initial_hop_state(const PlanScope& scope, const RegionHop& hop)
             return HopState::Bad;
         }
         return std::isinf(hop.landing_room_m) ? HopState::Unchecked : HopState::Ok;
+    case HopKind::Lotus:
+        return nested ? HopState::Bad : HopState::Ok;
     }
     return HopState::Bad;
+}
+
+constexpr double kLotusMaxGoalSnapPx = 1.5;
+
+bool lotus_usable(const RecastPlanRequest& req, const RegionComp& goal, const FieldsLotusRec& rec)
+{
+    if (!req.lotus_off || goal.snap_px > kLotusMaxGoalSnapPx) {
+        return false;
+    }
+    for (size_t i = 1; i < rec.nodes.size(); ++i) {
+        if (listed_uid(*req.lotus_off, rec.nodes[i].uid)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 WorldPoint state_point(const GraphSearch& g, size_t state)
@@ -5148,6 +5216,7 @@ void check_hop(GraphSearch* g, size_t i)
         check_rope_hop(g, i);
         return;
     case HopKind::Boat:
+    case HopKind::Lotus:
         g->hop_state[i] = HopState::Ok;
         return;
     case HopKind::Lifter:
@@ -5314,6 +5383,8 @@ RecastPlanResult join_hop(RecastPlanResult a, const RecastPlanResult& b, const G
         return join_jump_pad_hop(std::move(a), b, FieldsJumpPadsOfZone(fp, zone_id)[hop.rec]);
     case HopKind::MoveJump:
         return join_move_jump_hop(std::move(a), b, *graph_move_jump(fp, zone_id, hop));
+    case HopKind::Lotus:
+        return join_lotus_hop(std::move(a), b, *lotus_ride(fp, zone_id, FieldsLotusesOfZone(fp, zone_id)[hop.rec]), hop.ride);
     }
     return a;
 }
@@ -5343,6 +5414,8 @@ const char* hop_kind_name(HopKind kind)
         return "jump_pad";
     case HopKind::MoveJump:
         return "move_jump";
+    case HopKind::Lotus:
+        return "lotus";
     }
     return "";
 }
@@ -5379,7 +5452,14 @@ std::optional<RegionComp> goal_component(const GraphQuery& q, const WorldPoint& 
     if (rec < 0 || p.gw.scc[static_cast<size_t>(rec)] == 0) {
         return std::nullopt;
     }
-    return RegionComp { .rid = p.gw.rec[static_cast<size_t>(rec)].rid, .scc = p.gw.scc[static_cast<size_t>(rec)] };
+    const GridSpanRec& cell = p.gw.rec[static_cast<size_t>(rec)];
+    const int64_t dx = static_cast<int64_t>(cell.cell) % p.nx - r;
+    const int64_t dy = static_cast<int64_t>(cell.cell) / p.nx - r;
+    return RegionComp {
+        .rid = cell.rid,
+        .scc = p.gw.scc[static_cast<size_t>(rec)],
+        .snap_px = std::hypot(static_cast<double>(dx), static_cast<double>(dy)) * kCS,
+    };
 }
 
 std::optional<RecastPlanResult>
@@ -5407,8 +5487,10 @@ std::optional<RecastPlanResult>
     g.leg_scope.hopping = true;
     g.hops = graph->hops;
     g.hop_state.reserve(g.hops.size());
+    const std::span<const FieldsLotusRec> lotuses = FieldsLotusesOfZone(*q.zone.fields, q.zone.zc->zone_id);
     for (const RegionHop& hop : g.hops) {
-        g.hop_state.push_back(initial_hop_state(scope, hop));
+        const bool lotus_off = hop.kind == HopKind::Lotus && !lotus_usable(req, *goal, lotuses[hop.rec]);
+        g.hop_state.push_back(lotus_off ? HopState::Bad : initial_hop_state(scope, hop));
     }
     // 直达这段调用方刚规划过, 不通
     g.legs.emplace(leg_ends(g, 0, kGoalTarget), RecastPlanResult {});

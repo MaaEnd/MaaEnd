@@ -21,6 +21,7 @@ enum class NaviPhase
     WaitZipline,
     WaitFind,
     WaitJumpPad,
+    WaitLotus,
     WaitRope,
     WaitBoat,
     WaitLifter,
@@ -92,6 +93,7 @@ std::optional<double> LandedDeckY(const Session& session, const NaviPosition& po
 bool RouteAheadHasBoatRide(const Session& session);
 bool RouteAheadHasLifterRide(const Session& session);
 bool RouteAheadHasPlannedJumpPad(const Session& session);
+bool RouteAheadHasLotusRide(const Session& session);
 bool RouteAheadHasMoveJump(const Session& session);
 
 bool FinalSuccessReady(const Session& session, const NaviPosition& position);

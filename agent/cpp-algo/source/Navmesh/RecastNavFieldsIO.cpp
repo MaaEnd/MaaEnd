@@ -445,6 +445,85 @@ bool parse_jump_links(
     return true;
 }
 
+// FLOT 段: 头 24 B 含松开前进后的空中减速度, 区索引 zone_count × 16 B, 记录 count × 316 B
+constexpr size_t kLotusHeaderSize = 24;
+constexpr size_t kLotusZoneSize = 16;
+constexpr size_t kLotusRecSize = 316;
+constexpr size_t kLotusNodesAt = 60;
+constexpr size_t kLotusNodeSize = 16;
+constexpr uint32_t kLotusMaxNodes = 16;
+constexpr uint16_t kLotusRecVersion = 1;
+constexpr double kLotusUidCellsPerPx = 4.0;
+
+uint32_t lotus_uid(float x, float y)
+{
+    const uint32_t cx = static_cast<uint32_t>(std::lround(x * kLotusUidCellsPerPx));
+    const uint32_t cy = static_cast<uint32_t>(std::lround(y * kLotusUidCellsPerPx));
+    return (cx << 16U) | cy;
+}
+
+bool parse_lotuses(FieldsPack* pack, const uint8_t* p, size_t len)
+{
+    if (len < kLotusHeaderSize) {
+        LogError << "Fields lotus section is truncated." << VAR(len);
+        return false;
+    }
+    const uint32_t count = peek_u32(p);
+    const uint16_t ver = peek_u16(p + 4);
+    const uint32_t zone_count = peek_u32(p + 8);
+    if (ver != kLotusRecVersion) {
+        LogError << "Fields lotus record version mismatch." << VAR(ver) << VAR(kLotusRecVersion);
+        return false;
+    }
+    const uint64_t want =
+        kLotusHeaderSize + static_cast<uint64_t>(zone_count) * kLotusZoneSize + static_cast<uint64_t>(count) * kLotusRecSize;
+    if (want != len) {
+        LogError << "Fields lotus section size does not match its record count." << VAR(len) << VAR(want);
+        return false;
+    }
+    pack->lotus_coast_deceleration = peek_f32(p + 16);
+    const uint8_t* zp = p + kLotusHeaderSize;
+    const uint8_t* rp = zp + static_cast<size_t>(zone_count) * kLotusZoneSize;
+    pack->lotus_zones.resize(zone_count);
+    for (uint32_t i = 0; i < zone_count; ++i) {
+        const uint8_t* e = zp + static_cast<size_t>(i) * kLotusZoneSize;
+        FieldsLinkZone& z = pack->lotus_zones[i];
+        z.zone_id = peek_u16(e);
+        z.first = peek_u32(e + 4);
+        z.len = peek_u32(e + 8);
+        if (z.first > count || z.len > count - z.first) {
+            LogError << "Fields lotus zone index is out of bounds." << VAR(z.zone_id) << VAR(z.first) << VAR(z.len) << VAR(count);
+            return false;
+        }
+    }
+    pack->lotuses.resize(count);
+    for (uint32_t i = 0; i < count; ++i) {
+        const uint8_t* e = rp + static_cast<size_t>(i) * kLotusRecSize;
+        FieldsLotusRec& r = pack->lotuses[i];
+        r.from = peek_link_side(e);
+        r.to = peek_link_side(e + 24);
+        r.cost_px = peek_f32(e + 48);
+        const uint32_t node_count = peek_u32(e + 52);
+        const uint32_t sinks = peek_u32(e + 56);
+        if (node_count < 2 || node_count > kLotusMaxNodes) {
+            LogError << "Fields lotus chain has an invalid node count." << VAR(i) << VAR(node_count) << VAR(kLotusMaxNodes);
+            return false;
+        }
+        r.nodes.resize(node_count);
+        for (uint32_t k = 0; k < node_count; ++k) {
+            const uint8_t* n = e + kLotusNodesAt + k * kLotusNodeSize;
+            FieldsLotusNode& node = r.nodes[k];
+            node.x = peek_f32(n);
+            node.y = peek_f32(n + 4);
+            node.h = peek_f32(n + 8);
+            node.radius_m = peek_f32(n + 12);
+            node.sinks = ((sinks >> k) & 1U) != 0;
+            node.uid = lotus_uid(node.x, node.y);
+        }
+    }
+    return true;
+}
+
 // FOPN 段: 头 16 B, 区索引 zone_count × 12 B, 记录 count × 16 B, 区内按 (gy, gx, h 位模式) 升序
 constexpr size_t kOpenHeaderSize = 16;
 constexpr size_t kOpenZoneSize = 12;
@@ -817,6 +896,14 @@ bool LoadFieldsPack(FieldsPack* pack, const BaseNavPack& main)
             return false;
         }
     }
+    pack->lotus_coast_deceleration = 0.0F;
+    pack->lotuses.clear();
+    pack->lotus_zones.clear();
+    if (const auto it = mech.find("FLOT"); it != mech.end()) {
+        if (!parse_lotuses(pack, it->second.p, it->second.len)) {
+            return false;
+        }
+    }
     const Sec con = secs["FCON"];
     const std::vector<uint8_t> want = expected_const();
     if (con.len != kConstSize || std::memcmp(con.p, want.data(), kConstSize) != 0) {
@@ -1023,6 +1110,16 @@ float FieldsJumpLinkPxPerM(const FieldsPack& pack, uint16_t zone_id)
         }
     }
     return 0.0F;
+}
+
+std::span<const FieldsLotusRec> FieldsLotusesOfZone(const FieldsPack& pack, uint16_t zone_id)
+{
+    for (const FieldsLinkZone& z : pack.lotus_zones) {
+        if (z.zone_id == zone_id) {
+            return z.len == 0 ? std::span<const FieldsLotusRec> {} : std::span<const FieldsLotusRec>(pack.lotuses.data() + z.first, z.len);
+        }
+    }
+    return {};
 }
 
 std::span<const FieldsOpenRec> FieldsOpensOfZone(const FieldsPack& pack, uint16_t zone_id)

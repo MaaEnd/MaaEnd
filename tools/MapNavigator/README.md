@@ -226,7 +226,7 @@ BaseNav 用于直接从 GLB 三角面生成寻路数据。它不是展示图，�
 ```text
 assets/resource/model/map/navmesh/<区域>.mesh.nav.gz    # 地形：三角面、连边、区表
 assets/resource/model/map/navmesh/<区域>.grid.nav.gz    # 寻路：格图与可达域
-assets/resource/model/map/navmesh/<区域>.mech.nav.gz    # 机关：升降索、竹筏、升降梯、跳台、跳边
+assets/resource/model/map/navmesh/<区域>.mech.nav.gz    # 机关：升降索、竹筏、升降梯、跳台、跳边、荷叶
 assets/resource/model/map/navmesh/<区域>.occluder.gz    # 遮挡体
 ```
 

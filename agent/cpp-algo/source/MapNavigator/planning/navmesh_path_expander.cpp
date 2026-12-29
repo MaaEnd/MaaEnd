@@ -18,6 +18,7 @@
 #include <MaaUtils/Logger.h>
 #include <MaaUtils/Platform.h>
 
+#include "../../Navmesh/BaseNavGeometry.h"
 #include "../../Navmesh/NavParallel.h"
 #include "../navi_config.h"
 #include "../navi_log.h"
@@ -158,7 +159,7 @@ bool same_route_request(const navmesh::BaseNavRouteRequest& a, const navmesh::Ba
     return a.zone_name == b.zone_name && a.start.x == b.start.x && a.start.y == b.start.y && a.goal.x == b.goal.x && a.goal.y == b.goal.y
            && a.floor_y == b.floor_y && a.start_floor_y == b.start_floor_y && a.goal_floor_y == b.goal_floor_y
            && a.goal_deck_y == b.goal_deck_y && a.start_deck_y == b.start_deck_y && a.rope_off == b.rope_off && a.boat_off == b.boat_off
-           && a.lifter_off == b.lifter_off && a.jump_pad_off == b.jump_pad_off && a.move_jumps == b.move_jumps
+           && a.lifter_off == b.lifter_off && a.jump_pad_off == b.jump_pad_off && a.lotus_off == b.lotus_off && a.move_jumps == b.move_jumps
            && std::equal(a.no_go_discs.begin(), a.no_go_discs.end(), b.no_go_discs.begin(), b.no_go_discs.end(), same_disc);
 }
 
@@ -325,6 +326,9 @@ navmesh::BaseNavRouteRequest authored_leg_request(const ExpansionContext& ctx, c
 {
     navmesh::BaseNavRouteRequest request = leg_request(ctx, state, target.point, target.floor_y, target.deck_y);
     request.move_jumps = ctx.param->move_jump_enabled;
+    if (ctx.param->move_jump_enabled) {
+        request.lotus_off = ctx.param->lotus_off;
+    }
     return request;
 }
 
@@ -393,6 +397,7 @@ navmesh::recast::RecastPlanResult
         .start_deck_y = request.start_deck_y,
         .no_go_discs = request.no_go_discs,
         .move_jumps = request.move_jumps,
+        .lotus_off = request.lotus_off,
     };
     return navmesh::recast::PlanRecastRoute(
         &mesh.engine,
@@ -455,6 +460,7 @@ navmesh::BaseNavRouteResult corridor_result(
     result.path.lifters = std::move(plan.lifters);
     result.path.jump_pads = std::move(plan.jump_pads);
     result.path.move_jumps = std::move(plan.move_jumps);
+    result.path.lotuses = std::move(plan.lotuses);
     result.cost = plan.length;
     if (out_diagnostic != nullptr) {
         out_diagnostic->start = request.start;
@@ -707,6 +713,25 @@ void mark_move_jump(std::vector<Waypoint>* out_path, const navmesh::WorldPath& p
     }
 }
 
+void mark_lotus(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path, size_t index)
+{
+    for (const navmesh::LotusRide& lotus : path.lotuses) {
+        if (lotus.index != index || index == 0) {
+            continue;
+        }
+        Waypoint landing = std::move(out_path->back());
+        out_path->pop_back();
+        ensure_ride_start_waypoint(out_path, path, index);
+        Waypoint& launch = out_path->back();
+        launch.action = ActionType::JUMP_PAD;
+        launch.lotus_ride = lotus;
+        landing.strict_arrival = true;
+        landing.target_deck_y = lotus.landing_height;
+        landing.lotus_landing = true;
+        out_path->push_back(std::move(landing));
+    }
+}
+
 void emit_point(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path, size_t index, bool strict_arrival)
 {
     out_path->push_back(Waypoint { .x = path.points[index].x, .y = path.points[index].y, .action = ActionType::RUN });
@@ -719,6 +744,7 @@ void emit_point(std::vector<Waypoint>* out_path, const navmesh::WorldPath& path,
     mark_lifter(out_path, path, index);
     mark_jump_pad(out_path, path, index);
     mark_move_jump(out_path, path, index);
+    mark_lotus(out_path, path, index);
 }
 
 void append_pulled_corners(
@@ -773,6 +799,11 @@ void append_pulled_corners(
         for (const navmesh::MoveJumpRide& jump : path.move_jumps) {
             if (jump.index > cursor && jump.index < reach_limit) {
                 reach_limit = jump.index;
+            }
+        }
+        for (const navmesh::LotusRide& lotus : path.lotuses) {
+            if (lotus.index > cursor && lotus.index < reach_limit) {
+                reach_limit = lotus.index;
             }
         }
         double swallowed_clearance = std::numeric_limits<double>::infinity();
@@ -852,6 +883,22 @@ bool fail_with(std::string* out_error, std::string message)
     return false;
 }
 
+bool segment_crosses_lotus(const CachedNavmesh& mesh, uint16_t zone_id, const navmesh::WorldPoint& a, const navmesh::WorldPoint& b)
+{
+    const navmesh::recast::FieldsPack& fields = *mesh.engine.fields;
+    const double px_per_m = navmesh::recast::FieldsJumpLinkPxPerM(fields, zone_id);
+    for (const navmesh::recast::FieldsLotusRec& rec : navmesh::recast::FieldsLotusesOfZone(fields, zone_id)) {
+        for (size_t i = 1; i + 1 < rec.nodes.size(); ++i) {
+            const navmesh::WorldPoint center { .x = rec.nodes[i].x, .y = rec.nodes[i].y };
+            const navmesh::WorldPoint closest = navmesh::detail::ClosestPointOnSegment(center, a, b);
+            if (navmesh::detail::Distance(center, closest) <= rec.nodes[i].radius_m * px_per_m) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 bool append_blind_target_fallback(
     ExpansionContext* ctx,
     LegState* state,
@@ -924,6 +971,12 @@ bool append_blind_target_fallback(
         LogWarn << "NAVMESH blind-target fallback rejected: residual gap too large." << VAR(state->navmesh_zone) << VAR(state->current_zone)
                 << VAR(target.x) << VAR(target.y) << VAR(blind_gap) << VAR(kBlindTargetMaxExtension);
         return fail_with(out_error, std::format("剩余盲走距离 {:.2f}px 超过 {:.2f}px 上限", blind_gap, kBlindTargetMaxExtension));
+    }
+    const navmesh::WorldPoint reached = approach.path.points.back();
+    if (segment_crosses_lotus(*ctx->mesh, zone->zone_id, reached, target)) {
+        LogWarn << "NAVMESH blind-target fallback rejected: lotus water lies in between." << VAR(state->navmesh_zone)
+                << VAR(state->current_zone) << VAR(reached.x) << VAR(reached.y) << VAR(target.x) << VAR(target.y);
+        return fail_with(out_error, "目标隔着荷叶水面，走不过去");
     }
 
     if (!append_generated_waypoints(out_path, approach.path, {}, ctx->mesh, approach.path.zone_id)) {
@@ -1126,6 +1179,39 @@ navmesh::BaseNavRouteResult prefetched_or_planned_route(
     return plan_corridor_route(*ctx.mesh, request, ctx.stop, out_diagnostic);
 }
 
+constexpr double kShoreDeckRadiusPx = 1.0;
+
+// 岸沿下面叠着水底的面, 起点可能吸到水底
+void retry_lotus_from_nearby_decks(NavmeshLegPlan* leg, const ExpansionContext& ctx)
+{
+    const navmesh::BaseNavZone* zone = navmesh::FindBaseNavZoneByName(ctx.mesh->pack, leg->request.zone_name);
+    if (!leg->request.lotus_off || leg->request.start_deck_y > navmesh::kBaseNavFloorYValidMin || zone == nullptr
+        || navmesh::recast::FieldsLotusesOfZone(*ctx.mesh->engine.fields, zone->zone_id).empty()) {
+        return;
+    }
+    const std::vector<double> decks = navmesh::recast::RecastDecksNear(
+        &ctx.mesh->engine,
+        ctx.mesh->pack,
+        ctx.mesh->planner,
+        leg->request.zone_name,
+        leg->request.start,
+        kShoreDeckRadiusPx);
+    for (const double deck : decks) {
+        navmesh::BaseNavRouteRequest request = leg->request;
+        request.start_deck_y = static_cast<float>(deck);
+        NavmeshRouteDiagnostic diagnostic;
+        navmesh::BaseNavRouteResult result = plan_corridor_route(*ctx.mesh, request, ctx.stop, diagnostic_sink(ctx, &diagnostic));
+        if (navmesh::RouteSucceeded(result) && !result.path.lotuses.empty()) {
+            LogInfo << "NAVMESH start moved to a nearby deck to reach lotus pads." << VAR(request.start.x) << VAR(request.start.y)
+                    << VAR(deck) << VAR(decks);
+            leg->request = std::move(request);
+            leg->route_result = std::move(result);
+            leg->route_diagnostic = std::move(diagnostic);
+            return;
+        }
+    }
+}
+
 void plan_leg_with_start_recovery(NavmeshLegPlan* leg, LegState* state, std::vector<Waypoint>* out_path, const ExpansionContext& ctx)
 {
     const auto plan_started_at = std::chrono::steady_clock::now();
@@ -1137,6 +1223,9 @@ void plan_leg_with_start_recovery(NavmeshLegPlan* leg, LegState* state, std::vec
             leg->route_result = plan_corridor_route(*ctx.mesh, leg->request, ctx.stop, diagnostic_sink(ctx, &leg->route_diagnostic));
             leg->start_recovered = true;
         }
+    }
+    if (!navmesh::RouteSucceeded(leg->route_result) && leg->route_result.status != navmesh::BaseNavRouteStatus::NoGo) {
+        retry_lotus_from_nearby_decks(leg, ctx);
     }
     leg->plan_ms = ElapsedMs(plan_started_at);
 }

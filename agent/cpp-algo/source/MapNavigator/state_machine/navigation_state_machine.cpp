@@ -12,6 +12,7 @@
 #include "../process_state.h"
 #include "../semantic/async_prompt_action.h"
 #include "../semantic/heading_turn.h"
+#include "../semantic/lotus_action.h"
 #include "../semantic/semantic_helpers.h"
 #include "../semantic/semantic_nodes.h"
 #include "../semantic/transit_wait.h"
@@ -169,6 +170,9 @@ TickStep run_navigate_steps(Navigator* nav, NavigateTick* tick)
     if (step != TickStep::Next) {
         return step;
     }
+    if (semantic_nodes::StartLotusNearby(nav)) {
+        return TickStep::EndTick;
+    }
     tick->arrival_distance = ResolveArrivalDistance(*nav, *tick);
     step = HandleWaypointArrival(nav, tick);
     if (step != TickStep::Next) {
@@ -311,6 +315,7 @@ bool TickPhase(Navigator* nav, NaviPhase phase)
     case NaviPhase::WaitZipline:
     case NaviPhase::WaitFind:
     case NaviPhase::WaitJumpPad:
+    case NaviPhase::WaitLotus:
     case NaviPhase::WaitRope:
     case NaviPhase::WaitBoat:
     case NaviPhase::WaitLifter: {
@@ -325,6 +330,9 @@ bool TickPhase(Navigator* nav, NaviPhase phase)
         }
         if (semantic_result.jump_pad_unavailable != 0) {
             return AbandonJumpPad(nav, semantic_result.jump_pad_unavailable);
+        }
+        if (semantic_result.lotus_unavailable != 0) {
+            return AbandonLotus(nav, semantic_result.lotus_unavailable);
         }
         if (semantic_result.request_failure) {
             return FailNavigation(nav, semantic_result.failure_reason, semantic_result.failure_log_message, 0.0, 0.0, 0);

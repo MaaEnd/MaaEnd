@@ -53,7 +53,7 @@ export function buildEditPreviewPlan(points, explicitStart = null) {
 /**
  * Normalize a successful runtime response into the overlay's route shape.
  * @param {Object} result `/api/route-preview` response
- * @returns {{points:Array, walk_segments:Array, zipline_segments:Array, rope_segments:Array, boat_segments:Array, lifter_segments:Array, jump_pad_segments:Array, move_jump_segments:Array, diagnostics:Array, zipline:Object}}
+ * @returns {{points:Array, walk_segments:Array, zipline_segments:Array, rope_segments:Array, boat_segments:Array, lifter_segments:Array, jump_pad_segments:Array, move_jump_segments:Array, lotus_segments:Array, diagnostics:Array, zipline:Object}}
  */
 export function routePreviewData(result) {
   return {
@@ -65,6 +65,7 @@ export function routePreviewData(result) {
     lifter_segments: result.lifter_segments || [],
     jump_pad_segments: result.jump_pad_segments || [],
     move_jump_segments: result.move_jump_segments || [],
+    lotus_segments: result.lotus_segments || [],
     diagnostics: result.diagnostics || [],
     zipline: result.zipline || {},
   };
@@ -84,17 +85,19 @@ export function routePreviewStatus(route, result, subject) {
   const lifters = (route.lifter_segments || []).length;
   const jumpPads = (route.jump_pad_segments || []).length;
   const moveJumps = (route.move_jump_segments || []).length;
+  const lotusHops = (route.lotus_segments || []).reduce((sum, segment) => sum + segment.pads.length - 1, 0);
   const expanded = result.expanded_waypoints || route.points.length;
   const ropeNote = ropes > 0 ? `坐 ${ropes} 次升降索，` : "";
   const boatNote = boats > 0 ? `坐 ${boats} 次竹筏，` : "";
   const lifterNote = lifters > 0 ? `坐 ${lifters} 次升降梯，` : "";
   const jumpPadNote = jumpPads > 0 ? `踩 ${jumpPads} 次跳台，` : "";
   const moveJumpNote = moveJumps > 0 ? `跑跳 ${moveJumps} 次，` : "";
-  const expandNote = `${ropeNote}${boatNote}${lifterNote}${jumpPadNote}${moveJumpNote}展开为 ${expanded} 个运行时路点。`;
+  const lotusNote = lotusHops > 0 ? `跳荷叶 ${lotusHops} 次，` : "";
+  const expandNote = `${ropeNote}${boatNote}${lifterNote}${jumpPadNote}${moveJumpNote}${lotusNote}展开为 ${expanded} 个运行时路点。`;
   if (hops > 0) {
     return [`${subject}：采用 ${hops} 跳滑索，${expandNote}`, "#10b981"];
   }
-  const rides = ropes + boats + lifters + jumpPads + moveJumps > 0;
+  const rides = ropes + boats + lifters + jumpPads + moveJumps + lotusHops > 0;
   const fallback = rides ? `未用滑索，${expandNote}` : "已回退为步行路线。";
   if (route.zipline.account_unknown) {
     return [`${subject}：没有可用于规划的账号记录，${fallback}`, "#f59e0b"];
@@ -161,6 +164,9 @@ export function routePreviewForDisplay(route, failure, project, {diagnostics = [
     moveJumpSegments: (previewRoute.move_jump_segments || [])
       .filter((segment) => Array.isArray(segment?.from) && Array.isArray(segment?.to))
       .map((segment) => ({...segment, from: project(segment.from), to: project(segment.to)})),
+    lotusHops: (previewRoute.lotus_segments || []).flatMap(({pads}) =>
+      pads.slice(1).map((pad, index) => ({from: project(pads[index].center), to: project(pad.center)})),
+    ),
     failure: failure
       ? {
           ...failure,

@@ -29,6 +29,8 @@ const NAVIGATION_REASON_TEXT = Object.freeze({
   zipline_recovery_route_unavailable: "滑索恢复后找不到可接回的剩余路线",
   crosstier_escape_stalled: "跨层脱困路线持续没有进展",
   river_fall_recovery_timeout: "落水恢复持续没有进展并超时",
+  lotus_unavailable: "荷叶跳不过去，也没有别的路线可走",
+  river_fall_after_lotus: "跳过荷叶后掉水，上岸后接不回剩余路线",
   offroute_wedge_timeout: "偏离路线后持续没有路线进展，解卡超时",
   dynamic_recovery_timeout: "动态解卡持续没有进展并超时",
   no_progress_timeout: "导航持续没有进展并超时",
@@ -823,6 +825,38 @@ export function parseMapNavigatorLog(text, sourceName = "maafw.log") {
         reason,
         text: reason ? `放弃跑跳（${reason}）` : "运行时放弃了跑跳",
         detail: failures ? `第 ${failures} 次` : "",
+        dropped: null,
+        position: null,
+      });
+    } else if (line.includes("Lotus crossing abandoned; handing off to replan.")) {
+      const reason = valueOf(line, "reason") || "";
+      appendLogItem(current, "incidents", {
+        kind: "lotus-abandoned",
+        timestamp: timestampOf(line),
+        reason,
+        text: reason ? `放弃跳荷叶（${reason}）` : "运行时放弃了跳荷叶",
+        detail: valueOf(line, "pad_uid") ? `pad_uid=${valueOf(line, "pad_uid")}` : "",
+        dropped: null,
+        position: null,
+      });
+    } else if (line.includes("Recovery timed out approaching a lotus takeoff; replanning.")) {
+      const padUid = valueOf(line, "pad_uid");
+      appendLogItem(current, "incidents", {
+        kind: "lotus-abandoned",
+        timestamp: timestampOf(line),
+        reason: "recovery_timeout",
+        text: "放弃跳荷叶（走向起跳点时脱困超时）",
+        detail: padUid ? `pad_uid=${padUid}` : "",
+        dropped: null,
+        position: null,
+      });
+    } else if (line.includes("Fell into the water after a lotus crossing; re-expanding the remaining route.")) {
+      appendLogItem(current, "incidents", {
+        kind: "lotus-river-fall",
+        timestamp: timestampOf(line),
+        reason: "river_fall_after_lotus",
+        text: "跳过荷叶后掉水，从当前位置重新规划",
+        detail: "",
         dropped: null,
         position: null,
       });

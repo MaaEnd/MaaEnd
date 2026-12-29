@@ -382,6 +382,12 @@ std::optional<TickStep> recovery_timeout_step(Navigator* nav, const NavigateTick
                     << VAR(waypoint.jump_pad_uid) << VAR(waypoint.x) << VAR(waypoint.y);
             return EndTickWith(AbandonJumpPad(nav, waypoint.jump_pad_uid));
         }
+        if (waypoint.lotus_ride) {
+            const uint32_t pad_uid = waypoint.lotus_ride->pads[1].uid;
+            LogWarn << "Recovery timed out approaching a lotus takeoff; replanning." << VAR(recovery_elapsed_ms) << VAR(pad_uid)
+                    << VAR(waypoint.x) << VAR(waypoint.y);
+            return EndTickWith(AbandonLotus(nav, pad_uid));
+        }
         return EndTickWith(FailNavigation(
             nav,
             "dynamic_recovery_timeout",

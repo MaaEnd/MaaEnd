@@ -213,6 +213,26 @@ struct FieldsJumpLinkZone
     float px_per_m = 0.0F;
 };
 
+// radius_m 是内切半径, uid 由位置算出, 同一片荷叶在各条链里相同
+struct FieldsLotusNode
+{
+    uint32_t uid = 0;
+    float x = 0.0F;
+    float y = 0.0F;
+    float h = 0.0F;
+    float radius_m = 0.0F;
+    bool sinks = false;
+};
+
+// nodes 首尾是两岸的起落圈
+struct FieldsLotusRec
+{
+    FieldsLinkSide from;
+    FieldsLinkSide to;
+    float cost_px = 0.0F;
+    std::vector<FieldsLotusNode> nodes;
+};
+
 struct FieldsLinkZone
 {
     uint16_t zone_id = 0;
@@ -256,6 +276,9 @@ struct FieldsPack
     FieldsJumpKinematics jump_kinematics;
     std::vector<FieldsJumpLinkRec> jump_links;
     std::vector<FieldsJumpLinkZone> jump_link_zones;
+    float lotus_coast_deceleration = 0.0F;
+    std::vector<FieldsLotusRec> lotuses;
+    std::vector<FieldsLinkZone> lotus_zones;
 };
 
 bool LoadFieldsPack(FieldsPack* pack, const BaseNavPack& main);
@@ -283,6 +306,8 @@ std::span<const FieldsJumpPadRec> FieldsJumpPadsOfZone(const FieldsPack& pack, u
 std::span<const FieldsJumpLinkRec> FieldsJumpLinksOfZone(const FieldsPack& pack, uint16_t zone_id);
 
 float FieldsJumpLinkPxPerM(const FieldsPack& pack, uint16_t zone_id);
+
+std::span<const FieldsLotusRec> FieldsLotusesOfZone(const FieldsPack& pack, uint16_t zone_id);
 
 bool LoadSharedFieldsPack(std::shared_ptr<const FieldsPack>* out, const BaseNavPack& main);
 }

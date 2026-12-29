@@ -50,6 +50,8 @@ struct BaseNavRouteRequest
     std::optional<std::vector<uint32_t>> lifter_off;
     // 为空表示不用跳台, 有值时列出用不了的跳台实体 uid
     std::optional<std::vector<uint32_t>> jump_pad_off;
+    // 为空表示不跳荷叶, 有值时列出落不上去的荷叶 uid
+    std::optional<std::vector<uint32_t>> lotus_off;
     bool move_jumps = false;
 };
 
