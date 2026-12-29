@@ -132,9 +132,11 @@ func parseOperatorConflictParam(raw string, ctx *maa.Context) (*operatorConflict
 	if p.Result != operatorConflictResultManaged && p.Result != operatorConflictResultProtected {
 		return nil, fmt.Errorf("invalid result %q", p.Result)
 	}
-	if p.Usage != operatorUsageTarget && p.Usage != operatorUsageRestore {
-		return nil, fmt.Errorf("invalid usage %q", p.Usage)
+	usage, err := resolveOperatorStage(p.Usage)
+	if err != nil {
+		return nil, err
 	}
+	p.Usage = usage
 	resolved, err := location.Resolve(ctx)
 	if err != nil {
 		return nil, err

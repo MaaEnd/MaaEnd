@@ -1,7 +1,6 @@
 {
     "OutpostTradingInitializeReserveSession": {
         "desc": "初始化独立物品保留规则会话",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingReserveSession",
@@ -16,7 +15,6 @@
     },
     "OutpostTradingRegisterReserveRule1": {
         "desc": "注册第1条独立物品保留规则",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingReserveSession",
@@ -33,7 +31,6 @@
     },
     "OutpostTradingRegisterReserveRule2": {
         "desc": "注册第2条独立物品保留规则",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingReserveSession",
@@ -50,7 +47,6 @@
     },
     "OutpostTradingRegisterReserveRule3": {
         "desc": "注册第3条独立物品保留规则",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingReserveSession",
@@ -67,7 +63,6 @@
     },
     "OutpostTradingRegisterReserveRule4": {
         "desc": "注册第4条独立物品保留规则",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingReserveSession",
@@ -84,7 +79,6 @@
     },
     "OutpostTradingRegisterReserveRule5": {
         "desc": "注册第5条独立物品保留规则",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingReserveSession",
@@ -101,7 +95,6 @@
     },
     "OutpostTradingRegisterReserveRule6": {
         "desc": "注册第6条独立物品保留规则",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingReserveSession",
@@ -115,7 +108,6 @@
     },
     "OutpostTradingConfigurePrioritySession": {
         "desc": "配置是否启用优先售卖",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingPrioritySession",

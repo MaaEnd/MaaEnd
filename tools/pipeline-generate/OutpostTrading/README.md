@@ -41,17 +41,15 @@ node tools/pipeline-generate/OutpostTrading/sync-locales.mjs
 # 使用已缓存的数据生成部署所需的最小选品数据
 node tools/pipeline-generate/OutpostTrading/selection-data.mjs
 
-# 等价于在当前目录运行
-pnpm exec maa-pipeline-generate --config pipeline-config.json
-pnpm exec maa-pipeline-generate --config sell-config.json
-pnpm exec maa-pipeline-generate --config session-config.json
-pnpm exec maa-pipeline-generate --config task-config.json
+# 使用已缓存的数据渲染五组配置（包括主循环），先清除需要合并的旧产物
+node tools/pipeline-generate/run-all.mjs OutpostTrading
 ```
 
 ## 维护注意
 
-- 不要手改生成产物；修改对应模板或数据投影后重新生成。
+- 不要手改生成产物；修改对应模板或数据投影后重新生成。不要直接对已有任务文件运行 `maa-pipeline-generate --config task-config.json`，否则旧的数组会与新值合并，导致 `roi` 超过四项。
+- `task-data.mjs` 从手写的 `Operator.json` 读取干员识别参数，生成强制刷新选项时只改 `mode`。修改这些参数后也要重新生成任务。
 - 新增货品通常只需更新据点交易数据，`sync-locales.mjs` 会自动补齐五语言 `item.*` 键。
 - 新增据点后检查生成的地区 `next`、SceneManager 入口及 `OutpostTradingCurrentLocation` 锚点。
-- 各据点共用 `OperatorFlow.json`、`SellCore.json` 等手工维护的流程，ADB 的坐标差异由 `resource_adb/pipeline/OutpostTrading/` 下的共用覆盖文件提供，不再为每个据点生成一份。
+- 各据点共用 `Operator.json`、`SellCore.json` 等手工维护的流程，ADB 的坐标差异由 `resource_adb/pipeline/OutpostTrading/` 下的共用覆盖文件提供，不再为每个据点生成一份。
 - 新增地区时先在基础资源包的 `OutpostTrading/` 下手动创建地区子目录再运行生成（生成器只创建 `outputDir`）。

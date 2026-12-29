@@ -103,7 +103,6 @@
     },
     "OutpostTradingConfigureSelectionStrategy": {
         "desc": "配置选品策略",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingPrioritySession",
@@ -116,7 +115,6 @@
     },
     "OutpostTradingConfigureMinimumPrice": {
         "desc": "配置最低售卖单价（对所有选品策略生效）",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingPrioritySession",

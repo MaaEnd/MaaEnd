@@ -1,7 +1,7 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "title": "OutpostTrading Custom Action Schema",
-    "description": "OutpostTrading custom action parameter definitions. Referenced by custom.action.schema.json.",
+    "title": "OutpostTrading Custom Component Schemas",
+    "description": "OutpostTrading custom action and recognition parameter definitions.",
     "$defs": {
         "RelativeRect": {
             "description": "Rectangle relative to a goods-cell anchor: [offset_x, offset_y, width, height].",
@@ -88,6 +88,137 @@
                     "maxItems": 4
                 }
             }
+        },
+        "OperatorCacheMode": {
+            "enum": [
+                "cache",
+                "refresh"
+            ]
+        },
+        "OperatorSessionParam": {
+            "type": "object",
+            "required": ["operation"],
+            "unevaluatedProperties": false,
+            "oneOf": [
+                {
+                    "properties": {
+                        "operation": {"const": "reset"},
+                        "mode": {"$ref": "#/$defs/OperatorCacheMode"}
+                    },
+                    "required": ["mode"]
+                },
+                {
+                    "properties": {
+                        "operation": {"const": "register"},
+                        "location": {"type": "string", "minLength": 1},
+                        "active": {"type": "boolean"}
+                    },
+                    "required": ["location"]
+                },
+                {
+                    "properties": {
+                        "operation": {"const": "enter_location"},
+                        "outpost_prosperity_max": {"type": "boolean"}
+                    }
+                },
+                {
+                    "properties": {
+                        "operation": {"const": "begin"},
+                        "usage": {
+                            "enum": [
+                                "target",
+                                "restore"
+                            ]
+                        }
+                    },
+                    "required": ["usage"]
+                },
+                {
+                    "properties": {
+                        "operation": {"const": "complete"},
+                        "changed": {"type": "boolean"}
+                    }
+                },
+                {
+                    "properties": {
+                        "operation": {
+                            "enum": [
+                                "skip",
+                                "exclude_selected"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "OperatorRecognitionParam": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "mode",
+                "roi"
+            ],
+            "properties": {
+                "mode": {"$ref": "#/$defs/OperatorCacheMode"},
+                "usage": {
+                    "description": "Only account-wide scans specify usage. Assignment nodes inherit the current stage.",
+                    "const": "all"
+                },
+                "result": {
+                    "enum": [
+                        "scan_done",
+                        "retry",
+                        "not_found",
+                        "error"
+                    ]
+                },
+                "roi": {"type": "array", "items": {"type": "integer"}, "minItems": 4, "maxItems": 4}
+            }
+        },
+        "OperatorConflictParam": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["result"],
+            "properties": {
+                "result": {
+                    "enum": [
+                        "managed",
+                        "protected"
+                    ]
+                }
+            }
+        },
+        "ReserveSessionParam": {
+            "type": "object",
+            "required": ["operation"],
+            "unevaluatedProperties": false,
+            "oneOf": [
+                {
+                    "properties": {
+                        "operation": {
+                            "enum": [
+                                "reset",
+                                "apply",
+                                "satisfy"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "properties": {
+                        "operation": {"const": "register"},
+                        "item_id": {"type": "string"},
+                        "quantity": {"type": "integer", "minimum": -1}
+                    }
+                },
+                {
+                    "properties": {
+                        "operation": {"const": "select"},
+                        "item_id": {"type": "string", "minLength": 1}
+                    },
+                    "required": ["item_id"]
+                }
+            ]
         },
         "PrioritySessionParam": {
             "oneOf": [

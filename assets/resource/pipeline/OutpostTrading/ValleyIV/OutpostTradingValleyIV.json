@@ -48,7 +48,6 @@
     },
     "OutpostTradingValleyIVInitializePrioritySession": {
         "desc": "切换四号谷地优先售卖配置",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingPrioritySession",
@@ -64,7 +63,6 @@
     },
     "OutpostTradingValleyIVRegisterPriorityItem1": {
         "desc": "注册四号谷地第1个优先售卖物品",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingPrioritySession",
@@ -80,7 +78,6 @@
     },
     "OutpostTradingValleyIVRegisterPriorityItem2": {
         "desc": "注册四号谷地第2个优先售卖物品",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingPrioritySession",
@@ -96,7 +93,6 @@
     },
     "OutpostTradingValleyIVRegisterPriorityItem3": {
         "desc": "注册四号谷地第3个优先售卖物品",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingPrioritySession",
@@ -112,7 +108,6 @@
     },
     "OutpostTradingValleyIVRegisterPriorityItem4": {
         "desc": "注册四号谷地第4个优先售卖物品",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingPrioritySession",
@@ -128,7 +123,6 @@
     },
     "OutpostTradingValleyIVRegisterPriorityItem5": {
         "desc": "注册四号谷地第5个优先售卖物品",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingPrioritySession",
@@ -144,7 +138,6 @@
     },
     "OutpostTradingValleyIVRegisterPriorityItem6": {
         "desc": "注册四号谷地第6个优先售卖物品",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "OutpostTradingPrioritySession",
@@ -160,7 +153,6 @@
     },
     "OutpostTradingValleyIVPrepareOperatorCache": {
         "desc": "四号谷地售卖前准备联络干员缓存",
-        "recognition": "DirectHit",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "SubTask",
