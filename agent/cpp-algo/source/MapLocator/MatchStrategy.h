@@ -12,9 +12,9 @@ namespace maplocator
 
 struct MatchFeature
 {
-    cv::Mat image;     // 最终参与 matchTemplate 的图 (灰度图或梯度热力图)
+    cv::Mat image;     // 参与 matchTemplate 的图（局部对比度归一图或路面热力图）
     cv::Mat mask;      // 对应的权重 Mask
-    cv::Mat templ_raw; // 给YOLO吃的未预处理原图
+    cv::Mat templ_raw; // 未做匹配预处理的小地图，供生成掩膜和 Chamfer 补偿使用
 };
 
 struct MatchResultRaw

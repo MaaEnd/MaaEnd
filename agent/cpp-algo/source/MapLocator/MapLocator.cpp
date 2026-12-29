@@ -137,13 +137,10 @@ using TimePoint = std::chrono::steady_clock::time_point;
 // 精修窗围绕粗扫峰位的半径，取值远大于实测的粗扫/精修位置差
 constexpr int kGlobalRefineRadius = 24;
 
-// 池子大小不只定并发上限，还是两处分流常数的标定口径：executor 的 globalConcurrencyLimit
-// 按 workerCount/3 给全局搜索留额（不足 5 个 worker 时退化成不限流），ensureFrameSearch 要求
-// 至少 6 个才肯起协调器。缩池子会连带改掉这两条，得单独实测，不跟着尺度搜索一起动。
+// 改这个数会连带改变全局搜索的限流额度（workerCount / 3）和后台搜索能否启用（至少 6 个线程）
 constexpr size_t kMatchWorkerLimit = 11;
 
-// 掩膜是半径 min(w,h)/2 - border_margin 的圆，取最小的 border_margin(tier 图为 8) 估圆的外接框，
-// 保证按它算出的补边量对所有图都不小于实际裁剪后的模板
+// 取各图 border_margin 的最小值（tier 图的 8），保证补边量不小于裁剪后模板的一半
 constexpr int kMinMaskBorderMargin = 8;
 
 // 模板中心只能落在搜索窗内缩 模板/2 的地方，搜索窗要按这个量补边，infer_margin 才是真的可达余量
@@ -154,7 +151,7 @@ int global_search_roi_pad(const cv::Size& templSize)
     return static_cast<int>(std::ceil(side / 2.0)) + 1;
 }
 
-// 跟踪还可能赢下这一帧时，推测性的全局搜索限量占用线程，给跟踪留出余量
+// 跟踪结果可能被采用时，推测性的全局搜索限量占用线程
 enum class SearchThreads
 {
     All,
@@ -202,8 +199,7 @@ FineMatchResult match_global_search_batch(const GlobalSearchBatchInput& input)
         scaledWeightMask = input.template_feature.mask;
     }
 
-    // 掩膜是模板中心的圆，圆外恒为 0，对带掩膜的 NCC 零贡献。先缩放再裁掉全零边框，
-    // 结果逐位相同，但模板更小、搜索窗可以少补一圈。
+    // 掩膜外的全零边框对带掩膜的匹配没有贡献，裁掉后搜索窗可以少补一圈。
     const cv::Rect valid = scaledWeightMask.empty() ? cv::Rect {} : cv::boundingRect(scaledWeightMask);
     if (valid.empty()) {
         return result;
@@ -648,10 +644,7 @@ TrackingOutcome track_frame(
         cv::bitwise_not(patchEdge, patchEdgeInv);
         cv::distanceTransform(patchEdgeInv, distTrans, cv::DIST_L2, 3);
 
-        // 倒角匹配降级补偿：
-        // 当发生大比例旋转、透明UI遮罩异常或者光影畸变时，纯基于像素灰度的NCC会退化甚至失败 (分数低于阈值)。
-        // 此时提取搜索区与模板图的 Canny 强边缘，计算搜索图边缘距离变换场在该模板轮廓覆盖下的平均距离。
-        // 它衡量两者线框的拓扑拟合程度，若平均几何距离小(<4.5像素)，则说明其实地形拓扑依然吻合，仅是色度失真，强制保送及格。
+        // 模板边缘到底图边缘的平均距离够小，说明地形轮廓仍吻合、只是灰度失真，按匹配有效处理。
         cv::Scalar meanDistScalar = cv::mean(distTrans, templEdge(cv::Rect(0, 0, matchedRect.width, matchedRect.height)));
         double meanDist = meanDistScalar[0];
 
@@ -665,8 +658,7 @@ TrackingOutcome track_frame(
         }
     }
 
-    // 本帧不可信：交付上一帧坐标保持导航输入连续，同时记一次丢失。连续攒满 max_lost_frames
-    // 后 IsTracking 失效，自然翻进全局重新观测，不会一直吃陈旧坐标。
+    // 保留上一帧坐标时必须记一次丢失，否则 IsTracking 一直成立，会一直沿用旧坐标。
     if (onlyAmbiguous && IsTracking(locator->track, maxAllowedLost) && !validation.is_valid) {
         outcome.wants_global_search = true;
         auto hold = *locator->track.last_known_pos;
@@ -778,7 +770,7 @@ GlobalSearchAttempt finish_global_search(LocatorResources* resources, const Glob
 
     wait_global_search_batch(computation.batch.get());
 
-    // 粗扫只负责挑位置，随后在它周围的小窗里连续求极大定坐标；精修开不起来就直接用粗扫结果
+    // 坐标取粗扫峰位周围小窗里连续求极大的结果，精修没有结果就用粗扫的
     const GlobalSearchComputation* evaluated = &computation;
     GlobalSearchComputation refined;
     if (const auto center = best_raw_center(computation)) {
@@ -1208,7 +1200,7 @@ YoloCoarseResult wait_frame_search_coarse(FrameSearch* search)
     return search->coarse.value_or(YoloCoarseResult {});
 }
 
-// 等后台搜索做完；它搜的帧、区域和约束跟这一帧要的一致才取走候选
+// 等后台任务把全局搜索提交完；它搜的帧、区域和约束跟这一帧要的一致才取走候选
 std::optional<GlobalSearchCandidates> take_frame_search_candidates(
     FrameSearch* search,
     std::uint64_t expectedFrameId,
@@ -1268,8 +1260,7 @@ struct FrameContext
     std::shared_ptr<FrameSearch> search;
 };
 
-// 箭头不可见时，小地图中心可能被任务标记等盖住；在匹配及更新追踪状态前拒帧。
-// 超时放行以免长期遮挡处卡死；镜头朝向导航由调用方显式跳过此拦截。
+// 箭头不可见时小地图中心可能被盖住，须在匹配和更新跟踪状态之前拒帧，超时放行以免卡死。
 std::optional<LocateResult>
     gate_occluded_frame(OcclusionGate* gate, const LocateOptions& options, const std::shared_future<double>& angle_future, TimePoint now)
 {
@@ -1441,9 +1432,7 @@ LocateResult hold_for_ui_occlusion(MapLocator* locator, TimePoint now)
     return LocateResult { .status = LocateStatus::Success, .position = nonePos, .debug_message = "Occluded by UI (None)" };
 }
 
-// 调用方给了先验位置时，在每个先验附近再搜一小窗，跟 YOLO 格窗比原始峰分，高者胜出。
-// YOLO 报到相邻格时正确位置根本不在它的窗里，窗内最优再高也是错的，分数门看不出来。
-// 只在 YOLO 验过区域的帧上搜：区域都没认出来的帧上，小窗撞出的峰没有对照。
+// YOLO 报到相邻格时正确位置不在它的窗里，光看分数发现不了，所以在先验附近另搜小窗比峰分。
 GlobalSearchAttempt search_hint_windows(
     MapLocator* locator,
     FrameContext* frame,
@@ -1451,6 +1440,7 @@ GlobalSearchAttempt search_hint_windows(
     const SearchConstraint& constraint,
     GlobalSearchAttempt global)
 {
+    // 区域没认出来的帧上没有对照，小窗撞出的峰不可信。
     if (!constraint.yolo_validated) {
         return global;
     }
@@ -1695,8 +1685,7 @@ void InitializeLocator(MapLocator* locator, const MapLocatorConfig& cfg)
         resources.yolo = LoadYoloModel(resources.config.yolo_model_path, resources.config.yolo_threads);
     }
 
-    // 摄像机朝向：预处理在 C++ 里执行，参考配对分类器的推理是本阶段的主要开销，故用 2 个
-    // intra-op 线程并行，缩短同步帧追加的定位延迟。
+    // 朝向推理同步计入每帧定位延迟，用 2 个 intra-op 线程缩短它。
     if (!resources.config.camera_orientation_ref_model_path.empty()) {
         resources.orientation = LoadOrientationModel(resources.config.camera_orientation_ref_model_path, 2);
     }

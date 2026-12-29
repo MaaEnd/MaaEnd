@@ -44,8 +44,7 @@ uint8_t to_byte(float value)
     return static_cast<uint8_t>(std::clamp(std::lround(value), 0L, 255L));
 }
 
-// 双线性采样一个像素写入 out（长度 image.channels()）。
-// clamp_to_edge 为真时越界取边缘（观测条带），否则越界取 0（参考条带）。
+// out 的长度须不少于 image.channels()；clamp_to_edge 为假时越界取 0。
 void sample_bilinear(const cv::Mat& image, float x, float y, bool clamp_to_edge, float* out)
 {
     const int channels = image.channels();

@@ -21,16 +21,13 @@ namespace
 constexpr const char* kClassifierInputName = "strip";
 constexpr const char* kClassifierOutputName = "pmf";
 
-// PMF 解码的定峰窗口半径（bin）：argmax 后在该窗口内按概率加权求圆均值。
+// 定峰窗口半径（bin）：窗口内按概率加权求圆均值，找峰和关联先验也用它。
 constexpr int kRefineRadius = 5;
-// 候选峰的两条门限只用来把噪声排除在候选之外，不做「次峰要够高才算数」的判断：正确识别的非主峰
-// 信号低于 0.001，而真双峰的峰高差距可以很极端。典型峰高为 [0.1, 0.2)，5% 相对门限落在 0.005~0.01：
-// 低于主峰 5% 的次模（例如主峰 0.15、次峰 0.006）按现行门限不算合格次峰，先验在这类帧上不启用。
+// 两条门限只求滤掉噪声：真双峰的峰高可以相差很大，抬高会漏掉真次峰。
 constexpr float kMinPeakHeight = 0.005f;
 constexpr float kSecondaryPeakRatio = 0.05f;
 
-// 参考资产缺失或非 BGRA 时的占位输入：1x1 全 0 BGRA。采样窗不可能落在这块资产里，
-// 参考条带据此全为「参考缺失」。
+// 底图缺失或不是 BGRA 时的占位输入，alpha 为 0，参考条带因此全为「参考缺失」。
 const cv::Mat kUnavailableAsset(1, 1, CV_8UC4, cv::Scalar::all(0));
 
 bool load_session(
@@ -135,7 +132,7 @@ std::optional<CameraOrientation> decode_pmf(const float* pmf, size_t count, std:
                 has_prior_peak = true;
             }
         }
-        // 次峰间隔没有保证，故不设对跖前提：只要求先验落在某个合格峰的精修窗内。
+        // 有次峰时才用先验选峰；次峰间隔没有保证，不要求两峰相对。
         if (has_secondary_peak && has_prior_peak) {
             center = prior_peak;
             used_prior = true;
@@ -161,9 +158,7 @@ std::optional<CameraOrientation> decode_pmf(const float* pmf, size_t count, std:
         decoded = 0.0;
     }
 
-    // 置信度 = 合成模长 × cos(解码方向与合成方向的夹角)；
-    // 分布集中且窗口均值对准合成方向时接近 1，均匀、多峰对消时趋 0。
-    // 夹角超过 90° 时为负，语义上属"强烈不一致"，对外统一裁到 0，只在日志里保留。
+    // 未用先验时置信度按整条分布算：集中且与解码方向一致才接近 1，均匀或多峰对消时趋近 0。
     const double resultantAngle = std::atan2(resultantSin, resultantCos) * (180.0 / std::numbers::pi);
     const double resultantLength = std::hypot(resultantSin, resultantCos);
     const double alignmentCos = std::cos(std::abs(decoded - resultantAngle) * (std::numbers::pi / 180.0));
@@ -174,7 +169,6 @@ std::optional<CameraOrientation> decode_pmf(const float* pmf, size_t count, std:
         LogWarn << "CameraOrientation: decoded direction diverges from resultant" << VAR(decoded) << VAR(resultantAngle);
     }
 
-    // LogTrace << "CameraOrientation pmf:" << std::vector<float>(pmf, pmf + count);
     LogDebug << "CameraOrientation:" << VAR(decoded) << VAR(confidence) << VAR(center) << VAR(primary_center) << VAR(used_prior)
              << VAR(camera_heading_prior);
 
