@@ -1,6 +1,6 @@
 {
-    "version": "1.7.2+12641590-7",
-    "sha256": "0c802ea9ac244af71e331af2960f9f7002b1680716a4200227912760181b8aeb",
+    "version": "1.7.2+13078852-8",
+    "sha256": "424d26cc0f90db5b8d7f5b508377c39767d306c6381c9634549478d8d2a1c037",
     "stages": {
         "1": {
             "names": {
@@ -24023,6 +24023,202 @@
                         "item_plant_crylplant_1_2": 16,
                         "item_plant_crylplant_1_3": 16,
                         "item_plant_crylplant_2_1": 84
+                    }
+                }
+            }
+        },
+        "chr_0041_warfarin": {
+            "names": {
+                "zh_cn": "华法琳",
+                "zh_tw": "華法琳",
+                "en_us": "Warfarin",
+                "ja_jp": "ワルファリン",
+                "ko_kr": "와파린"
+            },
+            "rarity": 6,
+            "profession": "ASSAULT",
+            "char_type": "Fire",
+            "stage_materials_source": "foresight_table",
+            "stage_materials": {
+                "1": {
+                    "level": {
+                        "item_char_break_stage_1_2": 33,
+                        "item_expcard_stage1_low": 3736,
+                        "item_gold": 53460,
+                        "item_plant_mushroom_1_1": 3,
+                        "item_plant_mushroom_1_2": 5
+                    },
+                    "skills": {
+                        "item_char_skill_level_1_6": 328,
+                        "item_gold": 66000,
+                        "item_plant_crylplant_1_1": 12,
+                        "item_plant_crylplant_1_2": 16
+                    }
+                },
+                "2": {
+                    "level": {
+                        "item_char_break_stage_1_2": 33,
+                        "item_char_break_stage_3_4": 24,
+                        "item_expcard_stage1_low": 3736,
+                        "item_expcard_stage2_low": 466,
+                        "item_gold": 198640,
+                        "item_plant_mushroom_1_1": 3,
+                        "item_plant_mushroom_1_2": 5,
+                        "item_plant_mushroom_1_3": 5
+                    },
+                    "skills": {
+                        "item_char_skill_level_1_6": 328,
+                        "item_char_skill_level_7_12": 116,
+                        "item_gold": 212800,
+                        "item_plant_crylplant_1_1": 12,
+                        "item_plant_crylplant_1_2": 16,
+                        "item_plant_crylplant_1_3": 16
+                    }
+                },
+                "3": {
+                    "level": {
+                        "item_char_break_stage_1_2": 33,
+                        "item_char_break_stage_3_4": 60,
+                        "item_char_skill_specialize_6": 20,
+                        "item_expcard_stage1_low": 3736,
+                        "item_expcard_stage2_low": 1046,
+                        "item_gold": 537620,
+                        "item_plant_mushroom_1_1": 3,
+                        "item_plant_mushroom_1_2": 5,
+                        "item_plant_mushroom_1_3": 5,
+                        "item_plant_mushroom_2_3": 8
+                    },
+                    "skills": {
+                        "item_char_skill_level_1_6": 421,
+                        "item_char_skill_level_7_12": 214,
+                        "item_gold": 311400,
+                        "item_plant_crylplant_1_1": 12,
+                        "item_plant_crylplant_1_2": 16,
+                        "item_plant_crylplant_1_3": 16
+                    }
+                },
+                "4": {
+                    "level": {
+                        "item_char_break_stage_1_2": 33,
+                        "item_char_break_stage_3_4": 60,
+                        "item_char_skill_specialize_6": 20,
+                        "item_expcard_stage1_low": 3736,
+                        "item_expcard_stage2_low": 1046,
+                        "item_gold": 537620,
+                        "item_plant_mushroom_1_1": 3,
+                        "item_plant_mushroom_1_2": 5,
+                        "item_plant_mushroom_1_3": 5,
+                        "item_plant_mushroom_2_3": 8
+                    },
+                    "skills": {
+                        "item_char_skill_crown": 24,
+                        "item_char_skill_level_1_6": 421,
+                        "item_char_skill_level_7_12": 570,
+                        "item_char_skill_specialize_2": 116,
+                        "item_char_skill_specialize_5": 116,
+                        "item_gold": 787400,
+                        "item_plant_crylplant_1_1": 12,
+                        "item_plant_crylplant_1_2": 16,
+                        "item_plant_crylplant_1_3": 16,
+                        "item_plant_crylplant_2_2": 84
+                    }
+                }
+            }
+        },
+        "chr_0042_namtch": {
+            "names": {
+                "zh_cn": "南契",
+                "zh_tw": "南契",
+                "en_us": "Namtch",
+                "ja_jp": "ナンチー",
+                "ko_kr": "남치"
+            },
+            "rarity": 6,
+            "profession": "VANGUARD",
+            "char_type": "Pulse",
+            "stage_materials_source": "foresight_table",
+            "stage_materials": {
+                "1": {
+                    "level": {
+                        "item_char_break_stage_1_2": 33,
+                        "item_expcard_stage1_low": 3736,
+                        "item_gold": 53460,
+                        "item_plant_mushroom_1_1": 3,
+                        "item_plant_mushroom_1_2": 5
+                    },
+                    "skills": {
+                        "item_char_skill_level_1_6": 328,
+                        "item_gold": 66000,
+                        "item_plant_crylplant_1_1": 12,
+                        "item_plant_crylplant_1_2": 16
+                    }
+                },
+                "2": {
+                    "level": {
+                        "item_char_break_stage_1_2": 33,
+                        "item_char_break_stage_3_4": 24,
+                        "item_expcard_stage1_low": 3736,
+                        "item_expcard_stage2_low": 466,
+                        "item_gold": 198640,
+                        "item_plant_mushroom_1_1": 3,
+                        "item_plant_mushroom_1_2": 5,
+                        "item_plant_mushroom_1_3": 5
+                    },
+                    "skills": {
+                        "item_char_skill_level_1_6": 328,
+                        "item_char_skill_level_7_12": 116,
+                        "item_gold": 212800,
+                        "item_plant_crylplant_1_1": 12,
+                        "item_plant_crylplant_1_2": 16,
+                        "item_plant_crylplant_1_3": 16
+                    }
+                },
+                "3": {
+                    "level": {
+                        "item_char_break_stage_1_2": 33,
+                        "item_char_break_stage_3_4": 60,
+                        "item_char_skill_specialize_4": 20,
+                        "item_expcard_stage1_low": 3736,
+                        "item_expcard_stage2_low": 1046,
+                        "item_gold": 537620,
+                        "item_plant_mushroom_1_1": 3,
+                        "item_plant_mushroom_1_2": 5,
+                        "item_plant_mushroom_1_3": 5,
+                        "item_plant_mushroom_2_2": 8
+                    },
+                    "skills": {
+                        "item_char_skill_level_1_6": 461,
+                        "item_char_skill_level_7_12": 206,
+                        "item_gold": 311200,
+                        "item_plant_crylplant_1_1": 12,
+                        "item_plant_crylplant_1_2": 16,
+                        "item_plant_crylplant_1_3": 16
+                    }
+                },
+                "4": {
+                    "level": {
+                        "item_char_break_stage_1_2": 33,
+                        "item_char_break_stage_3_4": 60,
+                        "item_char_skill_specialize_4": 20,
+                        "item_expcard_stage1_low": 3736,
+                        "item_expcard_stage2_low": 1046,
+                        "item_gold": 537620,
+                        "item_plant_mushroom_1_1": 3,
+                        "item_plant_mushroom_1_2": 5,
+                        "item_plant_mushroom_1_3": 5,
+                        "item_plant_mushroom_2_2": 8
+                    },
+                    "skills": {
+                        "item_char_skill_crown": 24,
+                        "item_char_skill_level_1_6": 461,
+                        "item_char_skill_level_7_12": 562,
+                        "item_char_skill_specialize_1": 116,
+                        "item_char_skill_specialize_6": 116,
+                        "item_gold": 787200,
+                        "item_plant_crylplant_1_1": 12,
+                        "item_plant_crylplant_1_2": 16,
+                        "item_plant_crylplant_1_3": 16,
+                        "item_plant_crylplant_2_3": 84
                     }
                 }
             }

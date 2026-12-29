@@ -86,6 +86,8 @@
     "iconRecognition.character.name.chr_0038_purrche": "噗切娜",
     "iconRecognition.character.name.chr_0039_mimino": "米米诺",
     "iconRecognition.character.name.chr_0040_sweetpie": "小刻",
+    "iconRecognition.character.name.chr_0041_warfarin": "华法琳",
+    "iconRecognition.character.name.chr_0042_namtch": "南契",
     "iconRecognition.name.ap_supply_lt_abs1": "限时理智回复液",
     "iconRecognition.name.ap_supply_lt_l": "应急理智浓缩液",
     "iconRecognition.name.ap_supply_lt_n": "应急理智加强剂",
@@ -1084,6 +1086,11 @@
     "iconRecognition.name.wpn_sword_0024": "聚合工业",
     "iconRecognition.name.wpn_sword_0025": "唤月",
     "iconRecognition.name.wpn_sword_0026": "遥望",
+    "iconRecognition.name.item_charpotentialup_chr_0039_mimino": "米米诺的信物",
+    "iconRecognition.name.wpn_pistol_0014": "惊雷",
+    "iconRecognition.name.wpn_pistol_0015": "辉光",
+    "iconRecognition.name.wpn_sword_0027": "赤红道标",
+    "iconRecognition.name.wpn_sword_0028": "烛光",
     "item.ActivityXiraniteEnrLung": "重息壤龙泡泡",
     "item.ActivityXiraniteLung": "息壤龙泡泡",
     "item.AerospaceMaterialI": "基础航天建材",
@@ -3507,6 +3514,8 @@
     "weapon.wpn_pistol_0011": "★6 落草",
     "weapon.wpn_pistol_0012": "★5 O.B.J.迅极",
     "weapon.wpn_pistol_0013": "★5 明日之星",
+    "weapon.wpn_pistol_0014": "★6 惊雷",
+    "weapon.wpn_pistol_0015": "★6 辉光",
     "weapon.wpn_sword_0003": "★3 塔尔11",
     "weapon.wpn_sword_0005": "★5 钢铁余音",
     "weapon.wpn_sword_0006": "★6 熔铸火焰",
@@ -3529,5 +3538,7 @@
     "weapon.wpn_sword_0023": "★5 点心时刻",
     "weapon.wpn_sword_0024": "★6 聚合工业",
     "weapon.wpn_sword_0025": "★6 唤月",
-    "weapon.wpn_sword_0026": "★6 遥望"
+    "weapon.wpn_sword_0026": "★6 遥望",
+    "weapon.wpn_sword_0027": "★6 赤红道标",
+    "weapon.wpn_sword_0028": "★6 烛光"
 }

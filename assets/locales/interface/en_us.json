@@ -86,6 +86,8 @@
     "iconRecognition.character.name.chr_0038_purrche": "Purrchena",
     "iconRecognition.character.name.chr_0039_mimino": "Mimino",
     "iconRecognition.character.name.chr_0040_sweetpie": "Kay",
+    "iconRecognition.character.name.chr_0041_warfarin": "Warfarin",
+    "iconRecognition.character.name.chr_0042_namtch": "Namtch",
     "iconRecognition.name.ap_supply_lt_abs1": "LTO Sanity Syrup",
     "iconRecognition.name.ap_supply_lt_l": "Emergency Sanity Concentrate",
     "iconRecognition.name.ap_supply_lt_n": "Emergency Sanity Booster",
@@ -1084,6 +1086,11 @@
     "iconRecognition.name.wpn_sword_0024": "Complexed Industry",
     "iconRecognition.name.wpn_sword_0025": "Lunar Calling",
     "iconRecognition.name.wpn_sword_0026": "Farsight",
+    "iconRecognition.name.item_charpotentialup_chr_0039_mimino": "Mimino's Token",
+    "iconRecognition.name.wpn_pistol_0014": "Shocking Arc",
+    "iconRecognition.name.wpn_pistol_0015": "Radiant Light",
+    "iconRecognition.name.wpn_sword_0027": "Sanguine Meridian",
+    "iconRecognition.name.wpn_sword_0028": "Candle Light",
     "item.ActivityXiraniteEnrLung": "Heavy Xiranite Chubby Lung",
     "item.ActivityXiraniteLung": "Xiranite Chubby Lung",
     "item.AerospaceMaterialI": "Aerospace Material I",
@@ -3507,6 +3514,8 @@
     "weapon.wpn_pistol_0011": "★6 Brigand's Calling",
     "weapon.wpn_pistol_0012": "★5 OBJ Velocitous",
     "weapon.wpn_pistol_0013": "★5 Star of Tomorrow",
+    "weapon.wpn_pistol_0014": "★6 Shocking Arc",
+    "weapon.wpn_pistol_0015": "★6 Radiant Light",
     "weapon.wpn_sword_0003": "★3 Tarr 11",
     "weapon.wpn_sword_0005": "★5 Sundering Steel",
     "weapon.wpn_sword_0006": "★6 Forgeborn Scathe",
@@ -3529,5 +3538,7 @@
     "weapon.wpn_sword_0023": "★5 Dessert Moment",
     "weapon.wpn_sword_0024": "★6 Complexed Industry",
     "weapon.wpn_sword_0025": "★6 Lunar Calling",
-    "weapon.wpn_sword_0026": "★6 Farsight"
+    "weapon.wpn_sword_0026": "★6 Farsight",
+    "weapon.wpn_sword_0027": "★6 Sanguine Meridian",
+    "weapon.wpn_sword_0028": "★6 Candle Light"
 }

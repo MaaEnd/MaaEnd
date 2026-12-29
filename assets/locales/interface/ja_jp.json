@@ -86,6 +86,8 @@
     "iconRecognition.character.name.chr_0038_purrche": "プチエナ",
     "iconRecognition.character.name.chr_0039_mimino": "ミミノ",
     "iconRecognition.character.name.chr_0040_sweetpie": "ケーちゃん",
+    "iconRecognition.character.name.chr_0041_warfarin": "ワルファリン",
+    "iconRecognition.character.name.chr_0042_namtch": "ナンチー",
     "iconRecognition.name.ap_supply_lt_abs1": "一時理性回復剤",
     "iconRecognition.name.ap_supply_lt_l": "上級理性回復剤",
     "iconRecognition.name.ap_supply_lt_n": "初級理性回復剤",
@@ -1084,6 +1086,11 @@
     "iconRecognition.name.wpn_sword_0024": "複合工業",
     "iconRecognition.name.wpn_sword_0025": "問月",
     "iconRecognition.name.wpn_sword_0026": "ファーサイト",
+    "iconRecognition.name.item_charpotentialup_chr_0039_mimino": "ミミノの印",
+    "iconRecognition.name.wpn_pistol_0014": "アークショック",
+    "iconRecognition.name.wpn_pistol_0015": "光輝",
+    "iconRecognition.name.wpn_sword_0027": "スカーレット・メリディアン",
+    "iconRecognition.name.wpn_sword_0028": "燭光",
     "item.ActivityXiraniteEnrLung": "重息壌龍泡泡",
     "item.ActivityXiraniteLung": "息壌龍泡泡",
     "item.AerospaceMaterialI": "基礎宇宙建材",
@@ -3507,6 +3514,8 @@
     "weapon.wpn_pistol_0011": "★6 落草",
     "weapon.wpn_pistol_0012": "★5 O.B.J.迅速",
     "weapon.wpn_pistol_0013": "★5 ライジングスター",
+    "weapon.wpn_pistol_0014": "★6 アークショック",
+    "weapon.wpn_pistol_0015": "★6 光輝",
     "weapon.wpn_sword_0003": "★3 タール11",
     "weapon.wpn_sword_0005": "★5 鋼鉄余音",
     "weapon.wpn_sword_0006": "★6 フレイムフォージ",
@@ -3529,5 +3538,7 @@
     "weapon.wpn_sword_0023": "★5 スイーツタイム",
     "weapon.wpn_sword_0024": "★6 複合工業",
     "weapon.wpn_sword_0025": "★6 問月",
-    "weapon.wpn_sword_0026": "★6 ファーサイト"
+    "weapon.wpn_sword_0026": "★6 ファーサイト",
+    "weapon.wpn_sword_0027": "★6 スカーレット・メリディアン",
+    "weapon.wpn_sword_0028": "★6 燭光"
 }

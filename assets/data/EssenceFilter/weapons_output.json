@@ -1944,6 +1944,86 @@
             ]
         }
     },
+    "wpn_lance_0017": {
+        "internal_id": "wpn_lance_0017",
+        "icon_id": "wpn_lance_0017",
+        "rarity": 6,
+        "weapon_type": "Lance",
+        "names": {
+            "CN": "甜美交易",
+            "TC": "甜美交易",
+            "EN": "Sweet Deal",
+            "JP": "スウィートディール",
+            "KR": "달콤한 거래"
+        },
+        "skills": {
+            "CN": [
+                "力量提升·大",
+                "自然伤害提升·大",
+                "流转·甘甜动能"
+            ],
+            "TC": [
+                "力量提升·大",
+                "自然傷害提升·大",
+                "流轉·甘甜動能"
+            ],
+            "EN": [
+                "Strength [L]",
+                "Nature DMG [L]",
+                "Flow: Sweetening Function"
+            ],
+            "JP": [
+                "筋力UP・大",
+                "自然ダメージUP・大",
+                "流回・あまいエネルギー"
+            ],
+            "KR": [
+                "힘 증가 · 대",
+                "자연 피해 증가 · 대",
+                "흐름 · 달콤한 에너지"
+            ]
+        }
+    },
+    "wpn_lance_0018": {
+        "internal_id": "wpn_lance_0018",
+        "icon_id": "wpn_lance_0018",
+        "rarity": 6,
+        "weapon_type": "Lance",
+        "names": {
+            "CN": "突击流星",
+            "TC": "突擊流星",
+            "EN": "Raid Comet",
+            "JP": "アサルトメテオ",
+            "KR": "유성 돌격"
+        },
+        "skills": {
+            "CN": [
+                "力量提升·大",
+                "终结技充能效率提升·大",
+                "迸发·划破天际"
+            ],
+            "TC": [
+                "力量提升·大",
+                "終結技蓄能效率提升·大",
+                "迸發·劃破天際"
+            ],
+            "EN": [
+                "Strength [L]",
+                "ULT Efficiency [L]",
+                "Detonate: Skybreaker"
+            ],
+            "JP": [
+                "筋力UP・大",
+                "必殺技効率UP・大",
+                "噴発・スカイブレイカー"
+            ],
+            "KR": [
+                "힘 증가 · 대",
+                "궁극기 충전 효율 증가 · 대",
+                "방출 · 하늘 가르기"
+            ]
+        }
+    },
     "wpn_pistol_0001": {
         "internal_id": "wpn_pistol_0001",
         "icon_id": "wpn_pistol_0001",
@@ -2416,6 +2496,46 @@
                 "민첩 증가 · 중",
                 "궁극기 충전 효율 증가 · 중",
                 "방출 · 신속한 일격"
+            ]
+        }
+    },
+    "wpn_pistol_0013": {
+        "internal_id": "wpn_pistol_0013",
+        "icon_id": "wpn_pistol_0013",
+        "rarity": 5,
+        "weapon_type": "Pistol",
+        "names": {
+            "CN": "明日之星",
+            "TC": "明日之星",
+            "EN": "Star of Tomorrow",
+            "JP": "ライジングスター",
+            "KR": "떠오르는 별"
+        },
+        "skills": {
+            "CN": [
+                "力量提升·中",
+                "终结技充能效率提升·中",
+                "强攻·全般支援"
+            ],
+            "TC": [
+                "力量提升·中",
+                "終結技蓄能效率提升·中",
+                "強攻·全般支援"
+            ],
+            "EN": [
+                "Strength [M]",
+                "ULT Efficiency [M]",
+                "Assault: Total Support"
+            ],
+            "JP": [
+                "筋力UP・中",
+                "必殺技効率UP・中",
+                "強攻・全般支援"
+            ],
+            "KR": [
+                "힘 증가 · 중",
+                "궁극기 충전 효율 증가 · 중",
+                "강공 · 전면적 지원"
             ]
         }
     },
@@ -3334,123 +3454,163 @@
             ]
         }
     },
-    "wpn_lance_0017": {
-        "internal_id": "wpn_lance_0017",
-        "icon_id": "wpn_lance_0017",
+    "wpn_pistol_0014": {
+        "internal_id": "wpn_pistol_0014",
+        "icon_id": "wpn_pistol_0014",
         "rarity": 6,
-        "weapon_type": "Lance",
-        "names": {
-            "CN": "甜美交易",
-            "TC": "甜美交易",
-            "EN": "Sweet Deal",
-            "JP": "スウィートディール",
-            "KR": "달콤한 거래"
-        },
-        "skills": {
-            "CN": [
-                "力量提升·大",
-                "自然伤害提升·大",
-                "流转·甘甜动能"
-            ],
-            "TC": [
-                "力量提升·大",
-                "自然傷害提升·大",
-                "流轉·甘甜動能"
-            ],
-            "EN": [
-                "Strength [L]",
-                "Nature DMG [L]",
-                "Flow: Sweetening Function"
-            ],
-            "JP": [
-                "筋力UP・大",
-                "自然ダメージUP・大",
-                "流回・あまいエネルギー"
-            ],
-            "KR": [
-                "힘 증가 · 대",
-                "자연 피해 증가 · 대",
-                "흐름 · 달콤한 에너지"
-            ]
-        }
-    },
-    "wpn_lance_0018": {
-        "internal_id": "wpn_lance_0018",
-        "icon_id": "wpn_lance_0018",
-        "rarity": 6,
-        "weapon_type": "Lance",
-        "names": {
-            "CN": "突击流星",
-            "TC": "突擊流星",
-            "EN": "Raid Comet",
-            "JP": "アサルトメテオ",
-            "KR": "유성 돌격"
-        },
-        "skills": {
-            "CN": [
-                "力量提升·大",
-                "终结技充能效率提升·大",
-                "迸发·划破天际"
-            ],
-            "TC": [
-                "力量提升·大",
-                "終結技蓄能效率提升·大",
-                "迸發·劃破天際"
-            ],
-            "EN": [
-                "Strength [L]",
-                "ULT Efficiency [L]",
-                "Detonate: Skybreaker"
-            ],
-            "JP": [
-                "筋力UP・大",
-                "必殺技効率UP・大",
-                "噴発・スカイブレイカー"
-            ],
-            "KR": [
-                "힘 증가 · 대",
-                "궁극기 충전 효율 증가 · 대",
-                "방출 · 하늘 가르기"
-            ]
-        }
-    },
-    "wpn_pistol_0013": {
-        "internal_id": "wpn_pistol_0013",
-        "icon_id": "wpn_pistol_0013",
-        "rarity": 5,
         "weapon_type": "Pistol",
         "names": {
-            "CN": "明日之星",
-            "TC": "明日之星",
-            "EN": "Star of Tomorrow",
-            "JP": "ライジングスター",
-            "KR": "떠오르는 별"
+            "CN": "惊雷",
+            "TC": "驚雷",
+            "EN": "Shocking Arc",
+            "JP": "アークショック",
+            "KR": "벼락"
         },
         "skills": {
             "CN": [
-                "力量提升·中",
-                "终结技充能效率提升·中",
-                "强攻·全般支援"
+                "意志提升·大",
+                "终结技充能效率提升·大",
+                "流转·惊雷烈风"
             ],
             "TC": [
-                "力量提升·中",
-                "終結技蓄能效率提升·中",
-                "強攻·全般支援"
+                "意志提升·大",
+                "終結技蓄能效率提升·大",
+                "流轉·驚雷烈風"
             ],
             "EN": [
-                "Strength [M]",
-                "ULT Efficiency [M]",
-                "Assault: Total Support"
+                "Will [L]",
+                "ULT Efficiency [L]",
+                "Flow: Ionizing Sirocco"
             ],
             "JP": [
-                "筋力UP・中",
-                "必殺技効率UP・中",
-                "強攻・全般支援"
+                "意志UP・大",
+                "必殺技効率UP・大",
+                "流回・雷鳴烈風"
             ],
             "KR": [
-                "힘 증가 · 중",
-                "궁극기 충전 효율 증가 · 중",
-                "강공 · 전면적 지원"
+                "의지 증가 · 대",
+                "궁극기 충전 효율 증가 · 대",
+                "흐름 · 우레의 열풍"
+            ]
+        }
+    },
+    "wpn_pistol_0015": {
+        "internal_id": "wpn_pistol_0015",
+        "icon_id": "wpn_pistol_0015",
+        "rarity": 6,
+        "weapon_type": "Pistol",
+        "names": {
+            "CN": "辉光",
+            "TC": "輝光",
+            "EN": "Radiant Light",
+            "JP": "光輝",
+            "KR": "찬란한 빛"
+        },
+        "skills": {
+            "CN": [
+                "敏捷提升·大",
+                "终结技充能效率提升·大",
+                "流转·唯有浴血"
+            ],
+            "TC": [
+                "敏捷提升·大",
+                "終結技蓄能效率提升·大",
+                "流轉·唯有浴血"
+            ],
+            "EN": [
+                "Agility [L]",
+                "ULT Efficiency [L]",
+                "Flow: Only Bloodbath"
+            ],
+            "JP": [
+                "敏捷UP・大",
+                "必殺技効率UP・大",
+                "流回・果てなき血戦"
+            ],
+            "KR": [
+                "민첩 증가 · 대",
+                "궁극기 충전 효율 증가 · 대",
+                "흐름 · 오직 혈투뿐"
+            ]
+        }
+    },
+    "wpn_sword_0027": {
+        "internal_id": "wpn_sword_0027",
+        "icon_id": "wpn_sword_0027",
+        "rarity": 6,
+        "weapon_type": "Sword",
+        "names": {
+            "CN": "赤红道标",
+            "TC": "赤紅道標",
+            "EN": "Sanguine Meridian",
+            "JP": "スカーレット・メリディアン",
+            "KR": "붉은색의 이정표"
+        },
+        "skills": {
+            "CN": [
+                "智识提升·大",
+                "攻击提升·大",
+                "压制·命脉涌动"
+            ],
+            "TC": [
+                "智識提升·大",
+                "攻擊提升·大",
+                "壓制·命脈湧動"
+            ],
+            "EN": [
+                "Intellect [L]",
+                "ATK [L]",
+                "Suppression: Pulse of Life"
+            ],
+            "JP": [
+                "知性UP・大",
+                "攻撃力UP・大",
+                "圧制・生命の鼓動"
+            ],
+            "KR": [
+                "지능 증가 · 대",
+                "공격력 증가 · 대",
+                "억제 · 생명의 맥동"
+            ]
+        }
+    },
+    "wpn_sword_0028": {
+        "internal_id": "wpn_sword_0028",
+        "icon_id": "wpn_sword_0028",
+        "rarity": 6,
+        "weapon_type": "Sword",
+        "names": {
+            "CN": "烛光",
+            "TC": "燭光",
+            "EN": "Candle Light",
+            "JP": "燭光",
+            "KR": "촛불"
+        },
+        "skills": {
+            "CN": [
+                "智识提升·大",
+                "灼热伤害提升·大",
+                "未知"
+            ],
+            "TC": [
+                "智識提升·大",
+                "灼熱傷害提升·大",
+                "未知"
+            ],
+            "EN": [
+                "Intellect [L]",
+                "Heat DMG [L]",
+                "Unknown"
+            ],
+            "JP": [
+                "知性UP・大",
+                "灼熱ダメージUP・大",
+                "未知"
+            ],
+            "KR": [
+                "지능 증가 · 대",
+                "열기 피해 증가 · 대",
+                "알 수 없음"
             ]
         }
     }
