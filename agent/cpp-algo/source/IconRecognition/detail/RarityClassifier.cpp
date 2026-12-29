@@ -23,8 +23,8 @@ RarityResult ClassifyRarity(const cv::Mat& image, const cv::Rect& cell, double g
     const bool vertical = profile && profile->vertical;
     const bool custom = profile && profile->length > 0;
     const int length = custom ? cvRound(profile->length * grid_scale) : cell.width;
-    const cv::Point start = custom ? cell.tl() + cv::Point(cvRound(profile->x * grid_scale), cvRound(profile->y * grid_scale))
-                                   : cv::Point(cell.x, cell.br().y);
+    const cv::Point start =
+        custom ? cell.tl() + cv::Point(cvRound(profile->x * grid_scale), cvRound(profile->y * grid_scale)) : cv::Point(cell.x, cell.br().y);
     const cv::Rect window = vertical ? cv::Rect(start.x - radius, start.y - padding, 2 * radius + 1, length + 2 * padding)
                                      : cv::Rect(start.x - padding, start.y - radius, length + 2 * padding, 2 * radius + 1);
     const cv::Rect roi = window & cv::Rect({}, image.size());

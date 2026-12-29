@@ -443,7 +443,9 @@ void TestSharedPanelVisibility()
         const auto profile = TransferProfileFor(variant);
         const auto visibility = profile.match_policy.visibility;
         const cv::Rect window(0, 0, 80, 160);
-        const auto visible = [&](int y) { return IsFormal({ 0, y, 80, 80 }, window, visibility.top, visibility.bottom); };
+        const auto visible = [&](int y) {
+            return IsFormal({ 0, y, 80, 80 }, window, visibility.top, visibility.bottom);
+        };
         const int top = cvCeil(80 * visibility.top) - 80;
         const int bottom = window.height - cvCeil(80 * visibility.bottom);
         Check(visible(top) && !visible(top - 1) && visible(bottom) && !visible(bottom + 1), "shared panel visibility");
@@ -476,7 +478,9 @@ void TestSingleCardGrid()
     const cv::Rect roi(24, 76, 950, 570);
     for (const auto type : { iconrecognition::GridType::Valuables, iconrecognition::GridType::Trade }) {
         cv::Mat image(720, 1280, CV_8UC3, cv::Scalar::all(40));
-        const auto detect = [&] { return DetectGrid(image, type, roi); };
+        const auto detect = [&] {
+            return DetectGrid(image, type, roi);
+        };
         Check(detect().cells.empty(), "a blank panel must not create cells");
         const auto profile = ProfileFor(type);
         for (double scale : kSupportedControllerGridScales) {

@@ -351,7 +351,14 @@ bool ValidateCandidateCell(
     const auto& search = input.search;
     const auto active = search.visible ? ActiveTemplates(*input.image, grid_type, search.slot, templates) : ActiveTemplateSelection {};
     const SlotRanking ranking = RankSlot(
-        *input.image, search, search.visible ? active.templates : templates, std::nullopt, threshold, subpixel_threshold, {}, nullptr);
+        *input.image,
+        search,
+        search.visible ? active.templates : templates,
+        std::nullopt,
+        threshold,
+        subpixel_threshold,
+        {},
+        nullptr);
     const auto& actual = templates[ranking.best.template_index].record;
     return ranking.best.diagnostics.score >= threshold && actual.icon_id == expected.icon_id
            && actual.fluid_icon_id == expected.fluid_icon_id;
@@ -803,8 +810,9 @@ public:
                     policy.prefilter.per_rarity = hidden_strip;
                     // 色条属于原图网格，而非各变体的模板框；平滑重试也复用这次分类。
                     const auto rarity_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
-                    const auto rarity = single_roi || hidden_strip ? detail::RarityResult {}
-                                                                   : detail::ClassifyRarity(image, cell.cell_box, grid_scale, policy.rarity_strip);
+                    const auto rarity = single_roi || hidden_strip
+                                            ? detail::RarityResult {}
+                                            : detail::ClassifyRarity(image, cell.cell_box, grid_scale, policy.rarity_strip);
                     if (performance) {
                         performance->rarity_classification_ms += ElapsedMilliseconds(rarity_started);
                     }
@@ -813,11 +821,12 @@ public:
                         auto current = EvaluateCellTemplates(input, slot, selected, rarity.rarity);
                         double best_variant_score = current.ranking.best.diagnostics.score;
                         // 未获选的变体也可能够资格重试，主候选仍按既有规则选取。
-                        const auto evaluate_variant = [&](const cv::Rect& variant_slot, const auto& variant_templates, std::optional<int> tier) {
-                            auto variant = EvaluateCellTemplates(input, variant_slot, variant_templates, tier);
-                            best_variant_score = std::max(best_variant_score, variant.ranking.best.diagnostics.score);
-                            return variant;
-                        };
+                        const auto evaluate_variant =
+                            [&](const cv::Rect& variant_slot, const auto& variant_templates, std::optional<int> tier) {
+                                auto variant = EvaluateCellTemplates(input, variant_slot, variant_templates, tier);
+                                best_variant_score = std::max(best_variant_score, variant.ranking.best.diagnostics.score);
+                                return variant;
+                            };
                         if (!alternate_selected.empty() && current.ranking.fallback_used && !current.accepted) {
                             const auto alternate_slot = SlotFor(request.grid_type, cell, grid_scale, AlternateTemplateSizeFor(grid_scale));
                             auto alternate = evaluate_variant(alternate_slot, alternate_selected, rarity.rarity);
@@ -897,8 +906,9 @@ public:
                                     : std::nullopt,
                             .edge_occlusion_cutoff =
                                 evaluation.recovered_search ? std::optional<int>(evaluation.edge_occlusion->cutoff) : std::nullopt,
-                            .edge_occlusion_residual_ratio =
-                                evaluation.recovered_search ? std::optional<double>(evaluation.edge_occlusion->residual_ratio) : std::nullopt,
+                            .edge_occlusion_residual_ratio = evaluation.recovered_search
+                                                                 ? std::optional<double>(evaluation.edge_occlusion->residual_ratio)
+                                                                 : std::nullopt,
                             .row = single_roi ? std::optional<int> {} : std::optional<int>(cell.row),
                             .column = single_roi ? std::optional<int> {} : std::optional<int>(cell.column),
                         });
@@ -910,11 +920,12 @@ public:
                     }
                     if (recheck_enabled && (matched_image != &image || evaluation.recovered_search)) {
                         // 普通反查按格子复核；遮挡恢复必须沿用测出截线时的模板尺寸和绝对可见区。
-                        fallback_rechecks.push_back({
-                            cell.cell_box,
-                            matched_image,
-                            evaluation.recovered_search.value_or(SlotSearch { cell.cell_box, kGridSearchRadius }),
-                        });
+                        fallback_rechecks.push_back(
+                            {
+                                cell.cell_box,
+                                matched_image,
+                                evaluation.recovered_search.value_or(SlotSearch { cell.cell_box, kGridSearchRadius }),
+                            });
                     }
                     result.matches.push_back(
                         ItemMatch {
@@ -966,9 +977,8 @@ public:
                                 false);
                             if (candidate.region_unavailable) {
                                 // 当前地区不可用命中必须使用同一界面状态复核，避免普通模板替代受限物品后返回错误状态。
-                                templates->second = BuildRegionUnavailableRecheckTemplates(
-                                    templates->second,
-                                    catalog_.loadRegionUnavailable(size));
+                                templates->second =
+                                    BuildRegionUnavailableRecheckTemplates(templates->second, catalog_.loadRegionUnavailable(size));
                             }
                         }
                         const auto expected = std::ranges::find_if(selected, [&](const auto& templ) {

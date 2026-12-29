@@ -105,9 +105,8 @@ constexpr int kShipmentCardClosingSize = 3;
 
 double MinimumCardBottomVisibility(GridType type, double source_grid_scale)
 {
-    return type == GridType::Valuables && source_grid_scale == kAdbControllerGridScale
-               ? kScaledValuablesMinimumBottomVisibility
-               : kDefaultMinimumBottomVisibility;
+    return type == GridType::Valuables && source_grid_scale == kAdbControllerGridScale ? kScaledValuablesMinimumBottomVisibility
+                                                                                       : kDefaultMinimumBottomVisibility;
 }
 
 // 白卡内部可能被图标、角标或价格覆盖。检查亮区是否沿外沿分布，允许一侧被遮住。
@@ -163,8 +162,7 @@ bool HasRewardsCardOutline(const cv::Mat& value, const cv::Rect& cell)
     const cv::Mat rows = value.rowRange(cell.y, cell.br().y);
     const cv::Mat cols = value.colRange(cell.x, cell.br().x);
     const int right = cell.br().x - 1;
-    return supported(rows.col(cell.x + offset), rows.col(cell.x - offset))
-           && supported(rows.col(right - offset), rows.col(right + offset))
+    return supported(rows.col(cell.x + offset), rows.col(cell.x - offset)) && supported(rows.col(right - offset), rows.col(right + offset))
            && supported(cols.row(cell.y + offset), cols.row(cell.y - offset))
            && supported(cols.row(cell.br().y - kRewardsBottomInset), cols.row(cell.br().y + offset));
 }
@@ -690,8 +688,8 @@ GridLayout DetectWhiteCardGrid(const cv::Mat& image, GridType type, const cv::Re
         // 图标会压低局部白底的起点。用整个亮区判断是否触及顶部渐隐带，不能因此把同一残行拆开。
         const bool clipped_top = box.y <= depth && box.br().y < roi.height;
         const int x = box.x + cvRound((left + right - size) * 0.5);
-        const int y = clipped_top ? box.y + bottom - size - std::max(0, right - left - size) / 2
-                                  : box.y + top + std::max(0, bottom - top - size) / 2;
+        const int y =
+            clipped_top ? box.y + bottom - size - std::max(0, right - left - size) / 2 : box.y + top + std::max(0, bottom - top - size) / 2;
         const cv::Rect cell(x, y, size, size);
         const cv::Rect visible = cell & cv::Rect({}, roi.size());
         // 参与测距的亮块必须自己覆盖可见外沿，选中框的高光不能借用下方白卡冒充另一种尺寸。
@@ -891,11 +889,7 @@ GridLayout DetectCreditTrade(const cv::Mat& image, const cv::Rect& roi)
         if (column < 0 || row < 0 || std::abs(card.x - origin.x) > maximum_residual || std::abs(card.y - origin.y) > maximum_residual) {
             continue;
         }
-        const cv::Rect cell(
-            origin.x + kCreditTradeCellOffsetX,
-            origin.y + kCreditTradeCellOffsetY,
-            profile.cell_size,
-            profile.cell_size);
+        const cv::Rect cell(origin.x + kCreditTradeCellOffsetX, origin.y + kCreditTradeCellOffsetY, profile.cell_size, profile.cell_size);
         if (IsFormal(cell, roi) && occupied.emplace(row, column).second) {
             layout.cells.push_back({ 0, row, column, cell });
             layout.bounds |= cell;
@@ -984,7 +978,11 @@ std::optional<RegularAxisFit> FitFrameColumns(const cv::Mat& frames, const Trans
             }
         }
         return FitRegularAxis(
-            best, maximum_count, { profile.pitch_min, profile.pitch_max }, profile.preferred_pitch, profile.observed_pitch_tolerance);
+            best,
+            maximum_count,
+            { profile.pitch_min, profile.pitch_max },
+            profile.preferred_pitch,
+            profile.observed_pitch_tolerance);
     };
     // 左右边齐全的列能测距时，不让窗口边缘的残列拉伸网格。
     auto complete = observations;
@@ -1062,7 +1060,11 @@ std::optional<RegularAxisFit> FitFrameRows(const cv::Mat& frames, const RegularA
         }
     }
     return FitRegularAxis(
-        best, profile.maximum_rows, { profile.pitch_min, profile.pitch_max }, profile.preferred_pitch, profile.observed_pitch_tolerance);
+        best,
+        profile.maximum_rows,
+        { profile.pitch_min, profile.pitch_max },
+        profile.preferred_pitch,
+        profile.observed_pitch_tolerance);
 }
 
 GridLayout BuildPanelLayout(const cv::Mat& image, const cv::Rect& window, TransferGridVariant variant, const GridDetection& detection)

@@ -207,8 +207,8 @@ std::optional<TrustedRarityGridFit> FitTrustedRarityGrid(const cv::Mat& image, c
         }
         anchors.emplace_back(observed_left(strip), cell_top);
         // 至少一条能证明格宽。只有延伸到窗口边界时才允许用裁切解释短缺的宽度。
-        const int visible_width = strip.box.br().x == bounds.width ? std::min(profile.cell_size, bounds.width - strip.box.x)
-                                                                   : profile.cell_size;
+        const int visible_width =
+            strip.box.br().x == bounds.width ? std::min(profile.cell_size, bounds.width - strip.box.x) : profile.cell_size;
         has_full_width |= std::abs(strip.box.width - visible_width) <= 2 * profile.phase_tolerance;
         ++rarity_counts[static_cast<std::size_t>(strip.rarity - 1)];
         confidence_sum += strip.confidence;

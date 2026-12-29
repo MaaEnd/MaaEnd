@@ -156,8 +156,7 @@ std::vector<StripCore> FindStripCores(const cv::Mat& lab, int minimum_width, int
             const cv::Rect run(left, y, width, 1);
             const auto above = std::ranges::find_if(previous, [&](std::size_t index) {
                 const auto& core = cores[index];
-                return core.box.br().y == y && (core.box | run).width <= maximum_width
-                       && cv::norm(core.color - color) <= tolerance;
+                return core.box.br().y == y && (core.box | run).width <= maximum_width && cv::norm(core.color - color) <= tolerance;
             });
             if (above == previous.end()) {
                 current.push_back(cores.size());
@@ -290,8 +289,8 @@ std::vector<TrustedRarityStrip> DetectTrustedRarityStrips(const cv::Mat& image, 
         const double coverage = static_cast<double>(core.pixels) / box.area();
         const double continuity = StripContinuity(core);
         const auto backgrounds = BackgroundBoxes(box, lab.size());
-        if (coverage < kMinimumCoverage || continuity < kMinimumContinuity || backgrounds.empty()
-            || !HasStripEndpoint(image, box, -1) || !HasStripEndpoint(image, box, 1)) {
+        if (coverage < kMinimumCoverage || continuity < kMinimumContinuity || backgrounds.empty() || !HasStripEndpoint(image, box, -1)
+            || !HasStripEndpoint(image, box, 1)) {
             continue;
         }
         std::vector<double> deltas;
@@ -312,14 +311,15 @@ std::vector<TrustedRarityStrip> DetectTrustedRarityStrips(const cv::Mat& image, 
             confidence *= kSingleBackgroundPenalty;
         }
         colors.push_back(core.color);
-        candidates.push_back(TrustedRarityStrip {
-            .box = box,
-            .rarity = static_cast<int>(prototype - prototypes.begin()) + 1,
-            .color_coverage = coverage,
-            .thickness = box.height,
-            .confidence = confidence,
-            .can_seed_lattice = prototype != prototypes.begin(),
-        });
+        candidates.push_back(
+            TrustedRarityStrip {
+                .box = box,
+                .rarity = static_cast<int>(prototype - prototypes.begin()) + 1,
+                .color_coverage = coverage,
+                .thickness = box.height,
+                .confidence = confidence,
+                .can_seed_lattice = prototype != prototypes.begin(),
+            });
     }
 
     // 只让同屏、同稀有度、不同位置的色带互相作证。偏色只降权，不因只有一个样本或跨设备偏色拒绝真条。
@@ -395,17 +395,18 @@ std::vector<TrustedRarityStrip> DetectSweptRewardStrips(const cv::Mat& band, cv:
         const double area = width * box.height;
         const auto backgrounds = BackgroundBoxes(box, lab.size());
         if (colored < kMinimumFragment * area || colored + white < kMinimumExplained * area || backgrounds.size() < 2
-            || std::ranges::any_of(backgrounds, [&](const auto& bg) {
-                   return BackgroundDelta(lab, bg, core.color) < kMinimumBackgroundDelta;
-               })) {
+            || std::ranges::any_of(
+                backgrounds,
+                [&](const auto& bg) { return BackgroundDelta(lab, bg, core.color) < kMinimumBackgroundDelta; })) {
             continue;
         }
-        result.push_back({
-            .box = box,
-            .rarity = static_cast<int>(prototype - prototypes.begin()) + 1,
-            .color_coverage = colored / area,
-            .confidence = colored / area,
-        });
+        result.push_back(
+            {
+                .box = box,
+                .rarity = static_cast<int>(prototype - prototypes.begin()) + 1,
+                .color_coverage = colored / area,
+                .confidence = colored / area,
+            });
     }
     return result;
 }

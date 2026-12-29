@@ -105,8 +105,8 @@ std::optional<RegularAxisFit> FitCandidate(
         return std::nullopt;
     }
     // 两点唯一确定间距，权重不应让恰好落在闭区间端点的整数间距因浮点舍入被拒绝。
-    const double observed_pitch = observations.size() == 2 ? (observations.back().position - observations.front().position) / maximum
-                                                           : numerator / denominator;
+    const double observed_pitch =
+        observations.size() == 2 ? (observations.back().position - observations.front().position) / maximum : numerator / denominator;
     if (observed_pitch < pitch_range.first - observed_pitch_tolerance || observed_pitch > pitch_range.second + observed_pitch_tolerance) {
         return std::nullopt;
     }
