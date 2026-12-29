@@ -2971,5 +2971,22 @@
     "resource/image/GearAssembly/RedeemerArmor": "6f397ab4f6b228ddb09cfaa7a64fe428b3dad49244136d734e751caf884273da",
     "resource/image/GearAssembly/RedeemerSeal": "9dfba6a2fe10ae21b9f3027692e1f43ca035b410ee594c0c1f046762f425891b",
     "resource/image/GearAssembly/RedeemerHands": "21c6f2d05575046e348c285c54c1f2950bf370e631c48b1223fb4a1fed368e18",
-    "resource/image/GearAssembly/RedeemerGloves": "38cf949e74b5504bfcb3c522a9804bf9d8aaa5885d42c93083f801cfa4245eeb"
+    "resource/image/GearAssembly/RedeemerGloves": "38cf949e74b5504bfcb3c522a9804bf9d8aaa5885d42c93083f801cfa4245eeb",
+    "resource/image/IconRecognition/6/wpn_sword_0028": "aed14d2644be3fb447a096ebfcbeb9297bf2c1211c38f23bb6cbca65fe15f947",
+    "resource/image/IconRecognition/6/wpn_pistol_0014": "b9f6368eb382a5d8a2d970c2365f6cc2efc957e66affa7821230002c3b0d6bee",
+    "resource/image/IconRecognition/6/wpn_sword_0027": "32b3009ac75157f5ff90c87bad085bc8733ac90fd86fdf00296412e18cabcd78",
+    "resource/image/IconRecognition/6/wpn_pistol_0015": "ff9b2aa5a0707f70a0a364ea2010311034bbf80c6b264b6d6d3da731ea689c49",
+    "resource/image/IconRecognition/char/charroundicon/icon_round_chr_0042_namtch": "952e50e8023de4c4de744bd7924812576bab719a2daf2430c0f26c0d7baa28b8",
+    "resource/image/IconRecognition/char/charroundicon/icon_round_chr_0041_warfarin": "5e815ac5deb4da103c14a646a95397c3ed28d1385b9b85c7adc8d5c370533674",
+    "resource/image/IconRecognition/char/charicon/icon_chr_0041_warfarin": "85af01fa14734a1609cde8fac8f712c68650854d0ec835d8dfef5f42710154d8",
+    "resource/image/IconRecognition/char/charicon/icon_chr_0042_namtch": "6a46854b3a342d2c901a2f3acda14337e6946f8d8218e1aa40839bfa7c9bfd83",
+    "resource/image/IconRecognition/char/charbattleicon/icon_chr_0039_mimino": "2a5f9b642565d7027c9d27631604a3be314c0d43f1bfd4e98daabeb401f140d7",
+    "resource/image/IconRecognition/5/item_charpotentialup_chr_0039_mimino": "545d349fcd85518ae1ec7f642f2a6991d3fe999d8a4c4da61ba211f98fbc3dc5",
+    "resource/image/UI/Item/wpn_sword_0028": "c1aa90515b0fde90b6356d7863e2d1015d77a86bbe3c4449a8152bd9285a2d8e",
+    "resource/image/UI/Item/wpn_pistol_0014": "58aabfc7445c138eb117726d1a15b6d2309c6adf4c53b14bcb3ab5d12e31c295",
+    "resource/image/UI/Item/item_charpotentialup_chr_0039_mimino": "618e3c1a75a889c803f0f33bec6956b02f828e39a36849c25635469b6f1aefbf",
+    "resource/image/UI/Item/wpn_sword_0027": "0d2d3d8e20732a38258033167960ee2e322b55e57a052c419971eac2f693bc8e",
+    "resource/image/UI/Item/wpn_pistol_0015": "c6d92d5778ab3f48fad79e17136c86253ea278e98e60e79d56b56b1681ecfca6",
+    "resource/image/UI/Character/chr_0041_warfarin": "f945d97cdc6ca21c5505c3d775ab0815f60253a77fd951a0a574cb4e126066a9",
+    "resource/image/UI/Character/chr_0042_namtch": "0598ccff335280587b01139ce2e37b5e7c7114630b4a8a840f8f890a489c01df"
 }
