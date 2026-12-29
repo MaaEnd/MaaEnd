@@ -588,11 +588,11 @@ TrackingOutcome track_frame(
     }
 
     if (!trackResult) {
-        LogInfo << "tryTracking: CoreMatch returned nullopt.";
+        LogInfo << "Tracking: template match returned nothing.";
         return outcome;
     }
 
-    LogInfo << "tryTracking" << VAR(trackResult->score) << VAR(trackResult->psr) << VAR(trackResult->delta)
+    LogInfo << "Tracking: best match." << VAR(trackResult->score) << VAR(trackResult->psr) << VAR(trackResult->delta)
             << VAR(trackResult->second_score);
 
     auto validation =
@@ -836,18 +836,17 @@ GlobalSearchComputation start_global_search(
         .target_zone_id = targetZoneId,
     };
     if (targetZoneId.empty()) {
-        LogInfo << "Global Search Aborted: YOLO returned no result.";
+        LogWarn << "Global Search Aborted: target zone is empty.";
         return computation;
     }
 
     if (resources->zones.find(targetZoneId) == resources->zones.end()) {
-        std::string msg = "Global Search Aborted: YOLO predicted '" + targetZoneId + "', but this map is NOT loaded in 'zones'.";
-        LogInfo << msg;
+        LogWarn << "Global Search Aborted: target zone map is not loaded." << VAR(targetZoneId);
         return computation;
     }
 
     if (!constraint.yolo_validated) {
-        LogInfo << "Global Search Aborted: no validated YOLO constraint." << VAR(targetZoneId);
+        LogWarn << "Global Search Aborted: no validated YOLO constraint." << VAR(targetZoneId);
         return computation;
     }
 
@@ -864,7 +863,7 @@ GlobalSearchComputation start_global_search(
             constraint.roi.height + pad * 2);
         const cv::Rect constrainedRect = paddedRoi & mapBounds;
         if (constrainedRect.empty()) {
-            LogInfo << "Global Search Aborted: coarse ROI is outside of map bounds.";
+            LogWarn << "Global Search Aborted: coarse ROI is outside of map bounds." << VAR(targetZoneId);
             return computation;
         }
         computation.constrained_rect = constrainedRect;

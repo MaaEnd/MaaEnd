@@ -317,14 +317,14 @@ bool try_locate_on_minimap(MaaContext* context, const MaaImageBuffer* image, con
         const MaaCtrlId screencap_id = MaaControllerPostScreencap(controller);
         MaaControllerWait(controller, screencap_id);
         if (!MaaControllerCachedImage(controller, captured_image.Get()) || MaaImageBufferIsEmpty(captured_image.Get())) {
-            LogError << "MapLocateRecognition: Image buffer is empty";
+            LogError << "MapLocate: image buffer is empty";
             return false;
         }
         actual_image = captured_image.Get();
     }
 
     if (actual_image == nullptr || MaaImageBufferIsEmpty(actual_image)) {
-        LogError << "MapLocateRecognition: Image buffer is empty";
+        LogError << "MapLocate: image buffer is empty";
         return false;
     }
 
@@ -333,7 +333,7 @@ bool try_locate_on_minimap(MaaContext* context, const MaaImageBuffer* image, con
     cv::Mat minimap;
     const cv::Mat image_mat = to_mat(actual_image);
     if (!TryExtractMinimap(image_mat, uses_adb_minimap_roi(detect_controller_type(context)), &minimap)) {
-        LogError << "MapLocateRecognition: ROI empty";
+        LogError << "MapLocate: minimap ROI is empty";
         return false;
     }
 
@@ -401,16 +401,16 @@ MaaBool MAA_CALL MapLocateRecognitionRun(
         if (out_box != nullptr) {
             *out_box = make_point_box(result.position.value());
         }
-        LogInfo << "OK " << VAR(result.position->zone_id) << VAR(result.position->x) << VAR(result.position->y)
+        LogInfo << "MapLocateRecognition located" << VAR(result.position->zone_id) << VAR(result.position->x) << VAR(result.position->y)
                 << VAR(result.position->angle) << VAR(result.position->score) << VAR(result.position->latency_ms);
         return MAA_TRUE;
     }
     if (result.status == LocateStatus::ScreenBlocked) {
-        LogWarn << "Screen Blocked";
+        LogWarn << "MapLocateRecognition screen blocked" << VAR(result.debug_message);
         return MAA_FALSE;
     }
 
-    LogWarn << "failed: " << result.debug_message;
+    LogWarn << "MapLocateRecognition failed" << VAR(result.debug_message);
     return MAA_FALSE;
 }
 
