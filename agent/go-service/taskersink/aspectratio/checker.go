@@ -5,6 +5,7 @@ import (
 	"math"
 	"runtime"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/gamesetting"
@@ -25,7 +26,9 @@ const (
 )
 
 // AspectRatioChecker checks if the device resolution is 16:9 before task execution
-type AspectRatioChecker struct{}
+type AspectRatioChecker struct {
+	pending sync.Map // task ID -> maa.TaskerTaskDetail
+}
 
 type resolutionReader func() (int32, int32, error)
 
@@ -33,6 +36,7 @@ type resolutionReader func() (int32, int32, error)
 func (c *AspectRatioChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventStatus, detail maa.TaskerTaskDetail) {
 	// Only check on task starting
 	if event != maa.EventStatusStarting {
+		c.pending.Delete(detail.TaskID)
 		return
 	}
 
@@ -42,6 +46,15 @@ func (c *AspectRatioChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventSta
 		return
 	}
 
+	// Agent 的 Tasker 事件不阻塞原任务。先记录入口，在首个节点的同步回调里检查并修复。
+	if kind := pienv.ControllerKind(); hasLocalGameSetting() && (kind == pienv.ControllerKindWin32 || kind == pienv.ControllerKindUnknown) {
+		c.pending.Store(detail.TaskID, detail)
+		return
+	}
+	c.check(tasker, nil, detail)
+}
+
+func (c *AspectRatioChecker) check(tasker *maa.Tasker, ctx *maa.Context, detail maa.TaskerTaskDetail) {
 	log.Debug().
 		Int64("task_id", detail.TaskID).
 		Str("entry", detail.Entry).
@@ -174,7 +187,19 @@ func (c *AspectRatioChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventSta
 		}
 		width = recheckedWidth
 		height = recheckedHeight
-		aspectRatioOK, minResolutionOK, _, scaledW, scaledH = isNonADBResolutionOK(width, height)
+		if ctx != nil && controlType == pienv.ControllerKindWin32 {
+			adjustResolution(ctx, controller, width, height)
+			if tasker.Stopping() {
+				return
+			}
+			if w, h, err := controller.GetResolution(); err == nil {
+				width, height = w, h
+			}
+		}
+		aspectRatioOK, minResolutionOK, resolutionOK, scaledW, scaledH = isNonADBResolutionOK(width, height)
+		if resolutionOK {
+			return
+		}
 		actualRatio := calculateAspectRatio(int(width), int(height))
 		log.Error().
 			Int64("task_id", detail.TaskID).

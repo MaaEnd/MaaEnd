@@ -8,5 +8,7 @@ var (
 
 // Register registers the aspect ratio checker as a tasker sink
 func Register() {
-	maa.AgentServerAddTaskerSink(&AspectRatioChecker{})
+	checker := &AspectRatioChecker{}
+	maa.AgentServerAddTaskerSink(checker)
+	maa.AgentServerAddContextSink(checker)
 }

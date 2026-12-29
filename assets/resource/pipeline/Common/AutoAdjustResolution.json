@@ -1,0 +1,232 @@
+{
+    "AutoAdjustResolution": {
+        "desc": "仅本地 Win32 画面不合规时由分辨率检查器调用",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoAdjustResolutionOpen",
+            "AutoAdjustResolutionGear",
+            "AutoAdjustResolutionWorld",
+            "AutoAdjustResolutionGraphics"
+        ]
+    },
+    "AutoAdjustResolutionWorld": {
+        "recognition": "Or",
+        "any_of": [
+            "InDijiangWorld",
+            "InWorld"
+        ],
+        "pre_delay": 0,
+        "action": "ClickKey",
+        "key": 27,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoAdjustResolutionGear"
+        ]
+    },
+    "AutoAdjustResolutionGear": {
+        "desc": "窄屏菜单居中，齿轮随画面高度下移。底部 ENDFIELD 出现后菜单才可点击",
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [
+                    420,
+                    -260,
+                    450,
+                    260
+                ],
+                "expected": [
+                    "ENDFIELD"
+                ]
+            },
+            {
+                "recognition": "TemplateMatch",
+                "roi": [
+                    140,
+                    28,
+                    120,
+                    250
+                ],
+                "template": [
+                    "SceneManager/Setting/MenuGear.png"
+                ],
+                "green_mask": true,
+                "threshold": 0.6
+            }
+        ],
+        "box_index": 1,
+        "pre_delay": 0,
+        "action": "Click",
+        // 菜单随鼠标产生透视偏移，点击齿轮识别框内偏右下的小区域，避开外沿。
+        "target_offset": [
+            25,
+            23,
+            -30,
+            -30
+        ],
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoAdjustResolutionOpen",
+            "AutoAdjustResolutionGraphics"
+        ]
+    },
+    "AutoAdjustResolutionGraphics": {
+        "recognition": "And",
+        "all_of": [
+            "InSetting",
+            {
+                "recognition": "TemplateMatch",
+                "roi": [
+                    300,
+                    0,
+                    440,
+                    60
+                ],
+                "template": [
+                    "SceneManager/Setting/TabPerformanceGraphic.png"
+                ],
+                "green_mask": true
+            }
+        ],
+        "box_index": 1,
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoAdjustResolutionOpen"
+        ]
+    },
+    "AutoAdjustResolutionOpen": {
+        "recognition": "And",
+        "all_of": [
+            "InSetting",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    130,
+                    320,
+                    330
+                ],
+                "expected": [
+                    "分辨率"
+                ]
+            },
+            {
+                "recognition": "OCR",
+                "roi": [
+                    -510,
+                    160,
+                    510,
+                    310
+                ],
+                // 当前分辨率，例如 2560×1600。数值因设备而异。
+                "expected": [
+                    "^[0-9]{3,4}[×xX][0-9]{3,4}$"
+                ]
+            }
+        ],
+        "box_index": 2,
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoAdjustResolutionSelect",
+            "AutoAdjustResolutionScroll"
+        ]
+    },
+    "AutoAdjustResolutionScroll": {
+        "desc": "首屏没有合适档位时，向下翻一次，列表停稳后只查找目标分辨率",
+        "recognition": "OCR",
+        "roi": "AutoAdjustResolutionOpen",
+        "roi_offset": [
+            -24,
+            28,
+            100,
+            200
+        ],
+        // 已展开的分辨率选项，例如 1280×1024，数值随设备变化。
+        "expected": [
+            "^[0-9]{3,4}[×xX][0-9]{3,4}$"
+        ],
+        "pre_delay": 0,
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": "AutoAdjustResolutionOpen",
+                "begin_offset": [
+                    60,
+                    185,
+                    0,
+                    0
+                ],
+                "end": "AutoAdjustResolutionOpen",
+                "end_offset": [
+                    60,
+                    55,
+                    0,
+                    0
+                ],
+                "duration": 480
+            }
+        },
+        "post_wait_freezes": {
+            "time": 100,
+            "target": "AutoAdjustResolutionOpen",
+            "target_offset": [
+                -24,
+                28,
+                100,
+                200
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoAdjustResolutionSelect"
+        ]
+    },
+    "AutoAdjustResolutionSelect": {
+        "desc": "仅匹配下拉选项，跳过当前值。Go 按原窗口尺寸覆盖候选列表。",
+        "recognition": "OCR",
+        "roi": "AutoAdjustResolutionOpen",
+        "roi_offset": [
+            -24,
+            28,
+            100,
+            200
+        ],
+        // 1280×720，兼容 OCR 将乘号读成英文字母。
+        "expected": [
+            "^1280[×xX]720$"
+        ],
+        "order_by": "Vertical",
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoAdjustResolutionExit"
+        ]
+    },
+    "AutoAdjustResolutionExit": {
+        "recognition": "And",
+        "all_of": [
+            "InSetting"
+        ],
+        "pre_delay": 0,
+        "action": "ClickKey",
+        "key": 27,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "InMenuList"
+        ]
+    }
+}

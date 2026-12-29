@@ -1,0 +1,13 @@
+{
+    "configs": {
+        "name": "PC 自动调整分辨率入口",
+        "resource": "官服",
+        "controller": ["Win32"]
+    },
+    "cases": [
+        {
+            "image": "帝江号_大世界.png",
+            "hits": ["AutoAdjustResolutionWorld"]
+        }
+    ]
+}
