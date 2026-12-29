@@ -177,6 +177,30 @@
                     }
                 },
                 {
+                    "name": "wpn_sword_0027",
+                    "label": "$weapon.wpn_sword_0027",
+                    "icon": "resource/image/UI/Item/wpn_sword_0027.png",
+                    "pipeline_override": {
+                        "AutoEssenceTargetPlan": {
+                            "attach": {
+                                "wpn_sword_0027": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "wpn_sword_0028",
+                    "label": "$weapon.wpn_sword_0028",
+                    "icon": "resource/image/UI/Item/wpn_sword_0028.png",
+                    "pipeline_override": {
+                        "AutoEssenceTargetPlan": {
+                            "attach": {
+                                "wpn_sword_0028": true
+                            }
+                        }
+                    }
+                },
+                {
                     "name": "wpn_sword_0005",
                     "label": "$weapon.wpn_sword_0005",
                     "icon": "resource/image/UI/Item/wpn_sword_0005.png",
@@ -274,7 +298,9 @@
                 "wpn_sword_0022",
                 "wpn_sword_0024",
                 "wpn_sword_0025",
-                "wpn_sword_0026"
+                "wpn_sword_0026",
+                "wpn_sword_0027",
+                "wpn_sword_0028"
             ]
         },
         "AutoEssenceWeaponTypeClaymore": {
@@ -559,6 +585,30 @@
                     }
                 },
                 {
+                    "name": "wpn_pistol_0014",
+                    "label": "$weapon.wpn_pistol_0014",
+                    "icon": "resource/image/UI/Item/wpn_pistol_0014.png",
+                    "pipeline_override": {
+                        "AutoEssenceTargetPlan": {
+                            "attach": {
+                                "wpn_pistol_0014": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "wpn_pistol_0015",
+                    "label": "$weapon.wpn_pistol_0015",
+                    "icon": "resource/image/UI/Item/wpn_pistol_0015.png",
+                    "pipeline_override": {
+                        "AutoEssenceTargetPlan": {
+                            "attach": {
+                                "wpn_pistol_0015": true
+                            }
+                        }
+                    }
+                },
+                {
                     "name": "wpn_pistol_0004",
                     "label": "$weapon.wpn_pistol_0004",
                     "icon": "resource/image/UI/Item/wpn_pistol_0004.png",
@@ -613,7 +663,9 @@
                 "wpn_pistol_0008",
                 "wpn_pistol_0009",
                 "wpn_pistol_0010",
-                "wpn_pistol_0011"
+                "wpn_pistol_0011",
+                "wpn_pistol_0014",
+                "wpn_pistol_0015"
             ]
         },
         "AutoEssenceWeaponTypeWand": {

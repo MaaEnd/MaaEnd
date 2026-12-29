@@ -86,6 +86,8 @@
     "iconRecognition.character.name.chr_0038_purrche": "푸치나",
     "iconRecognition.character.name.chr_0039_mimino": "미미노",
     "iconRecognition.character.name.chr_0040_sweetpie": "케르",
+    "iconRecognition.character.name.chr_0041_warfarin": "와파린",
+    "iconRecognition.character.name.chr_0042_namtch": "남치",
     "iconRecognition.name.ap_supply_lt_abs1": "기간 한정 이성 회복제",
     "iconRecognition.name.ap_supply_lt_l": "응급 이성 농축액",
     "iconRecognition.name.ap_supply_lt_n": "응급 이성 강화제",
@@ -1084,6 +1086,11 @@
     "iconRecognition.name.wpn_sword_0024": "응집 공업",
     "iconRecognition.name.wpn_sword_0025": "환월",
     "iconRecognition.name.wpn_sword_0026": "조망",
+    "iconRecognition.name.item_charpotentialup_chr_0039_mimino": "미미노의 증표",
+    "iconRecognition.name.wpn_pistol_0014": "벼락",
+    "iconRecognition.name.wpn_pistol_0015": "찬란한 빛",
+    "iconRecognition.name.wpn_sword_0027": "붉은색의 이정표",
+    "iconRecognition.name.wpn_sword_0028": "촛불",
     "item.ActivityXiraniteEnrLung": "활동: 시라나이트 강화 폐",
     "item.ActivityXiraniteLung": "활동: 시라나이트 폐",
     "item.AerospaceMaterialI": "기초 항공 건축 재료",
@@ -3507,6 +3514,8 @@
     "weapon.wpn_pistol_0011": "★6 반항",
     "weapon.wpn_pistol_0012": "★5 O.B.J. 벨로시투스",
     "weapon.wpn_pistol_0013": "★5 떠오르는 별",
+    "weapon.wpn_pistol_0014": "★6 벼락",
+    "weapon.wpn_pistol_0015": "★6 찬란한 빛",
     "weapon.wpn_sword_0003": "★3 타르 11",
     "weapon.wpn_sword_0005": "★5 강철의 여운",
     "weapon.wpn_sword_0006": "★6 용조의 불꽃",
@@ -3529,5 +3538,7 @@
     "weapon.wpn_sword_0023": "★5 간식 시간",
     "weapon.wpn_sword_0024": "★6 응집 공업",
     "weapon.wpn_sword_0025": "★6 환월",
-    "weapon.wpn_sword_0026": "★6 조망"
+    "weapon.wpn_sword_0026": "★6 조망",
+    "weapon.wpn_sword_0027": "★6 붉은색의 이정표",
+    "weapon.wpn_sword_0028": "★6 촛불"
 }

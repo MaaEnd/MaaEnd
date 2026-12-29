@@ -257,5 +257,19 @@
         "profession": "VANGUARD",
         "char_type": "Natural",
         "weapon_type": "Lance"
+    },
+    "chr_0041_warfarin": {
+        "name": "华法琳",
+        "rarity": 6,
+        "profession": "ASSAULT",
+        "char_type": "Fire",
+        "weapon_type": null
+    },
+    "chr_0042_namtch": {
+        "name": "南契",
+        "rarity": 6,
+        "profession": "VANGUARD",
+        "char_type": "Pulse",
+        "weapon_type": null
     }
 }

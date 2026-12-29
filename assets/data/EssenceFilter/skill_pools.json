@@ -282,6 +282,14 @@
             "kr": "고통",
             "id": 14,
             "term_id": "gst_passive_magabn"
+        },
+        {
+            "cn": "未知",
+            "tc": "未知",
+            "en": "Unknown",
+            "jp": "未知",
+            "kr": "알 수 없음",
+            "id": 15
         }
     ]
 }

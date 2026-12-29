@@ -1997,6 +1997,17 @@
         "sortId1": -31,
         "sortId2": 34
     },
+    "item_charpotentialup_chr_0039_mimino": {
+        "name": "米米诺的信物",
+        "category": "珍贵物品",
+        "storageKind": "ValuableDepot",
+        "categoryType": "CommercialItem",
+        "rarity": 5,
+        "iconId": "item_charpotentialup_chr_0039_mimino",
+        "fluidIconId": "",
+        "sortId1": -31,
+        "sortId2": 38
+    },
     "item_charpotentialup_chr_0040_sweetpie": {
         "name": "小刻的信物",
         "category": "珍贵物品",
@@ -10625,6 +10636,24 @@
         "iconId": "wpn_pistol_0013",
         "fluidIconId": ""
     },
+    "wpn_pistol_0014": {
+        "name": "惊雷",
+        "category": "武器",
+        "storageKind": "ValuableDepot",
+        "categoryType": "Weapon",
+        "rarity": 6,
+        "iconId": "wpn_pistol_0014",
+        "fluidIconId": ""
+    },
+    "wpn_pistol_0015": {
+        "name": "辉光",
+        "category": "武器",
+        "storageKind": "ValuableDepot",
+        "categoryType": "Weapon",
+        "rarity": 6,
+        "iconId": "wpn_pistol_0015",
+        "fluidIconId": ""
+    },
     "wpn_sword_0003": {
         "name": "塔尔11",
         "category": "武器",
@@ -10830,6 +10859,24 @@
         "categoryType": "Weapon",
         "rarity": 6,
         "iconId": "wpn_sword_0026",
+        "fluidIconId": ""
+    },
+    "wpn_sword_0027": {
+        "name": "赤红道标",
+        "category": "武器",
+        "storageKind": "ValuableDepot",
+        "categoryType": "Weapon",
+        "rarity": 6,
+        "iconId": "wpn_sword_0027",
+        "fluidIconId": ""
+    },
+    "wpn_sword_0028": {
+        "name": "烛光",
+        "category": "武器",
+        "storageKind": "ValuableDepot",
+        "categoryType": "Weapon",
+        "rarity": 6,
+        "iconId": "wpn_sword_0028",
         "fluidIconId": ""
     }
 }
