@@ -28,7 +28,12 @@ func (c *AspectRatioChecker) OnNodePipelineNode(ctx *maa.Context, event maa.Even
 	if !ok {
 		return
 	}
-	c.check(ctx.GetTasker(), ctx, value.(maa.TaskerTaskDetail))
+	tasker := ctx.GetTasker()
+	if tasker == nil {
+		log.Error().Int64("task_id", detail.TaskID).Msg("Failed to get tasker from context")
+		return
+	}
+	c.check(tasker, ctx, value.(maa.TaskerTaskDetail))
 }
 
 func adjustResolution(ctx *maa.Context, controller *maa.Controller, width, height int32) {

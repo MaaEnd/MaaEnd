@@ -194,6 +194,11 @@ func (c *AspectRatioChecker) check(tasker *maa.Tasker, ctx *maa.Context, detail 
 			}
 			if w, h, err := controller.GetResolution(); err == nil {
 				width, height = w, h
+			} else {
+				log.Warn().Err(err).
+					Int64("task_id", detail.TaskID).
+					Str("entry", detail.Entry).
+					Msg("Failed to read resolution after adjustment")
 			}
 		}
 		aspectRatioOK, minResolutionOK, resolutionOK, scaledW, scaledH = isNonADBResolutionOK(width, height)
