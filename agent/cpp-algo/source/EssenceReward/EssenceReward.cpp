@@ -84,7 +84,8 @@ MaaBool MAA_CALL Recognize(
         for (const auto& cell : grid.cells) {
             const double score =
                 std::max(family_score(image, cell.cell_box, resources.gold_), family_score(image, cell.cell_box, resources.purple_));
-            const auto rarity = iconrecognition::detail::ClassifyRarity(image, cell.cell_box, grid.grid_scale);
+            const auto& policy = grid.grids[cell.grid_index].match_policy;
+            const auto rarity = iconrecognition::detail::ClassifyRarity(image, cell.cell_box, grid.grid_scale, policy.rarity_strip);
             std::string quality = "unknown";
             if (score >= kFamilyThreshold) {
                 if (rarity.rarity == 5) {

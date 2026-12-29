@@ -11,6 +11,7 @@
 
 #include "../detail/GridAnchors.h"
 #include "../detail/GridDetector.h"
+#include "../detail/GridGeometry.h"
 #include "../detail/RegularLattice.h"
 #include "../detail/TrustedRarity.h"
 
@@ -73,7 +74,7 @@ std::vector<CardObservation> strip_observations(const cv::Mat& panel, const Layo
     return points;
 }
 
-// 在派驻信息卡或帝江号亮底卡的局部范围内配对上沿和左沿。
+// 在派驻信息卡、侧栏或帝江号亮底卡的局部范围内配对上沿和左沿。
 // 两条边必须围绕同一张卡，标题栏的强边缘通常只有单一方向支持。
 std::vector<CardObservation> frame_observations(const cv::Mat& gray, const Layout& layout)
 {
@@ -115,12 +116,29 @@ std::vector<CardObservation> frame_observations(const cv::Mat& gray, const Layou
     const auto kernel = cv::getStructuringElement(cv::MORPH_RECT, { 2 * kPeakRadius + 1, 2 * kPeakRadius + 1 });
     cv::Mat maximum;
     cv::dilate(score, maximum, kernel);
+    // 均值可能被头像内一小段强边抬高。沿上沿和侧沿分别验证，允许发饰或信息角标遮住一段。
+    // 只复核局部峰，派驻按整张信息卡的宽度取样，帝江号避开下方深色标签区。
+    const auto continuous_edge = [&](int x, int y, bool horizontal) {
+        constexpr int kSegments = 4;
+        constexpr int kMinimumSupportedSegments = 3;
+        const int length = horizontal ? top_width : edge_height;
+        int supported = 0;
+        for (int i = 0; i < kSegments; ++i) {
+            const int start = length * i / kSegments;
+            const int span = length * (i + 1) / kSegments - start;
+            const int offset = corner + start;
+            const double contrast = horizontal ? mean(x + offset, y, span, kEdgeBand) - mean(x + offset, y - kEdgeBand, span, kEdgeBand)
+                                               : mean(x, y + offset, kEdgeBand, span) - mean(x - kEdgeBand, y + offset, kEdgeBand, span);
+            supported += (dark ? -contrast : contrast) >= kMinimumEdgeContrast * 0.5;
+        }
+        return supported >= kMinimumSupportedSegments;
+    };
     std::vector<CardObservation> points;
     for (int y = y_begin; y < y_end; ++y) {
         const auto* row = score.ptr<float>(y);
         const auto* maxima = maximum.ptr<float>(y);
         for (int x = x_begin; x < x_end; ++x) {
-            if (row[x] > 0 && row[x] == maxima[x]) {
+            if (row[x] > 0 && row[x] == maxima[x] && continuous_edge(x, y, true) && continuous_edge(x, y, false)) {
                 points.push_back({ { x + inset, y + inset }, row[x] });
             }
         }
@@ -409,10 +427,31 @@ CharacterGrid DetectCardGrid(const cv::Mat& panel, const Layout& layout, Platfor
     cv::Mat gray;
     cv::cvtColor(panel, gray, cv::COLOR_BGR2GRAY);
     const bool sidebar = layout.anchor == CardAnchor::RarityStrip;
-    auto observations = sidebar ? strip_observations(panel, layout) : frame_observations(gray, layout);
+    std::vector<CardObservation> observations;
     double observed_pitch = 0.;
-    if (!sidebar) {
-        auto fit = best_frame(observations, layout, platform, offset_y);
+    if (sidebar) {
+        observations = strip_observations(panel, layout);
+        // 侧栏彩条能精确标出列距。条带不足时，独立的上沿和两条侧边仍可定位，
+        // 但不能把标题或头像内部的孤立拐角当作新列。
+        const auto axis = fit_axis(observations, true, panel.cols, layout.column_pitch);
+        if (!axis || axis->low_geometry_confidence) {
+            auto frames = frame_observations(gray, layout);
+            std::erase_if(frames, [&](const auto& point) {
+                const cv::Rect box(point.origin, layout.size);
+                return !has_card_top(gray, box) || !has_card_sides(gray, box, layout, {}, true);
+            });
+            const auto frame_axis = fit_axis(frames, true, panel.cols, layout.column_pitch);
+            if (frame_axis && !frame_axis->low_geometry_confidence && (!axis || on_axis(cvRound(axis->origin), *frame_axis))) {
+                for (const auto& point : frames) {
+                    if (on_axis(point.origin.x, *frame_axis) && (!axis || std::abs(point.origin.x - axis->origin) > kAnchorTolerance)) {
+                        observations.push_back(point);
+                    }
+                }
+            }
+        }
+    }
+    else {
+        auto fit = best_frame(frame_observations(gray, layout), layout, platform, offset_y);
         observations = std::move(fit.observations);
         observed_pitch = fit.confirmed_pitch;
     }
@@ -430,7 +469,7 @@ CharacterGrid DetectCardGrid(const cv::Mat& panel, const Layout& layout, Platfor
     std::vector<int> rows;
     cv::Range content;
     bool grouped = false;
-    bool observed_group_break = false;
+    std::vector<int> section_tops;
     if (sidebar) {
         std::vector<int> gaps;
         for (size_t i = 1; i < columns.size(); ++i) {
@@ -456,13 +495,15 @@ CharacterGrid DetectCardGrid(const cv::Mat& panel, const Layout& layout, Platfor
                 }
                 ++last;
             }
-            observed_group_break |= last != observations.end();
             if (const auto y_fit = fit_axis({ first, last }, false, panel.rows, layout.row_pitches.front())) {
                 if (rows.empty()) {
                     leading_pitch = y_fit->pitch;
                 }
                 pitch = y_fit->pitch;
                 auto group = ProjectRegularAxis(*y_fit);
+                if (!rows.empty() && !group.empty()) {
+                    section_tops.push_back(group.front());
+                }
                 rows.insert(rows.end(), group.begin(), group.end());
             }
             first = last;
@@ -500,7 +541,7 @@ CharacterGrid DetectCardGrid(const cv::Mat& panel, const Layout& layout, Platfor
         }
     }
     std::optional<int> complete_extension;
-    if (grouped && !observed_group_break && !rows.empty()) {
+    if (grouped && section_tops.empty() && !rows.empty()) {
         const auto row_support = [&](int y) {
             const auto candidates = visible_cells(panel.size(), layout, columns, { y }, content);
             return std::ranges::count_if(candidates.cells, [&](const auto& cell) {
@@ -533,6 +574,7 @@ CharacterGrid DetectCardGrid(const cv::Mat& panel, const Layout& layout, Platfor
             rows.insert(rows.begin(), before);
         }
         if (complete_extension) {
+            section_tops.push_back(*complete_extension);
             rows.push_back(*complete_extension);
         }
         else if (after < content.end && after + layout.size.height > content.end) {
@@ -558,6 +600,8 @@ CharacterGrid DetectCardGrid(const cv::Mat& panel, const Layout& layout, Platfor
         return (complete_extension == cell.cell_box.y && !has_card_top(gray, cell.cell_box))
                || !has_card_sides(gray, cell.cell_box, layout, content);
     });
+    // 没有直接观测的位置先由可见卡边复核。「近期」末行可以不满，不能和「全部」首行连成一组。
+    item::KeepContinuousCells(grid.cells, section_tops);
     if (!grid.cells.empty()) {
         const int first_row = grid.cells.front().row;
         const int first_column = std::ranges::min_element(grid.cells, {}, &GridCell::column)->column;

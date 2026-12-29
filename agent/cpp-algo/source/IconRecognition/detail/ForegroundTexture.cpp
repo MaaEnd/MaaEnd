@@ -72,17 +72,6 @@ double LaplacianVariance(const cv::Mat& image, const cv::Rect& region, TextureBo
     return stddev[0] * stddev[0];
 }
 
-bool IsLowTexture(
-    const cv::Mat& image,
-    const cv::Rect& region,
-    GridType grid_type,
-    double threshold,
-    const std::optional<cv::Rect>& texture_roi)
-{
-    const auto score = ForegroundTextureScore(image, region, grid_type, texture_roi);
-    return score && threshold > 0.0 && *score < threshold;
-}
-
 std::optional<double> ForegroundTextureScore(
     const cv::Mat& image,
     const cv::Rect& region,
@@ -99,7 +88,7 @@ std::optional<double> ForegroundTextureScore(
     const int right = transfer ? kTransferContentInset : kContentInsetRight;
     const int bottom = transfer ? kTransferContentInset : kContentInsetBottom;
     const cv::Rect content(region.x + left, region.y + top, region.width - left - right, region.height - top - bottom);
-    if (transfer && texture_roi) {
+    if (texture_roi) {
         const cv::Rect visible = content & *texture_roi & cv::Rect(0, 0, image.cols, image.rows);
         if (content.empty() || visible.width < 3 || visible.height < 3
             || visible.area() < content.area() * kTransferMinimumTextureCoverage) {

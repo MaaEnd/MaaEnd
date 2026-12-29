@@ -7,7 +7,6 @@
 
 #include <MaaUtils/Logger.h>
 
-#include "../detail/EdgeOcclusion.h"
 #include "../detail/IconMatcher.h"
 #include "../detail/TemplateTypes.h"
 #include "GridDetector.h"
@@ -130,7 +129,6 @@ Result CharacterRecognizer::recognizeOriginal(const cv::Mat& source, const Reque
                      : detail::DetectBar(panel, layout, viewport.tl());
     }
     const auto& visible = grid.visible;
-    const bool horizontal = layout.scrollsHorizontally();
     const bool switcher = layout.kind == PortraitKind::Round;
     auto content_bounds = image_bounds;
     if (switcher) {
@@ -211,55 +209,25 @@ Result CharacterRecognizer::recognizeOriginal(const cv::Mat& source, const Reque
         return result;
     }
     const int search_radius = iconrecognition::detail::GridSearchRadius(detail::GridScale(request.platform));
-    iconrecognition::detail::MatchContext context(image);
+    // 列表边界固定在画面上。粗筛、平滑和精查共用这个窗口，ROI 仅限定位，不改变滚动边界。
+    const auto content = image(content_bounds);
+    iconrecognition::detail::MatchContext context(content);
     auto& matches = result.matches;
-    // 同一残行（横向切换栏为残列）只复制一次掩膜，避免修改目录内共享的模板。
-    detail::Templates clipped;
-
-    int active_index = -1;
     for (const auto& cell : grid.cells) {
-        const auto& box = cell.cell_box;
-        const int index = horizontal ? cell.column : cell.row;
-        if (!visible.empty() && index != active_index) {
-            const auto mask_started = perf ? PerformanceClock::now() : PerformanceClock::time_point {};
-            active_index = index;
-            clipped.clear();
-            const int start = horizontal ? box.x : box.y;
-            const int end = horizontal ? box.br().x : box.br().y;
-            if (start < visible.start || end > visible.end) {
-                namespace item = iconrecognition::detail;
-                const bool leading = start < visible.start;
-                const int cutoff = (leading ? visible.start : visible.end) - start;
-                clipped = templates;
-                for (auto& templ : clipped) {
-                    templ.mask = templ.mask.clone();
-                    if (horizontal) {
-                        templ.mask.colRange(leading ? 0 : cutoff, leading ? cutoff : templ.mask.cols).setTo(0);
-                    }
-                    else {
-                        const auto side = leading ? item::EdgeOcclusionSide::Top : item::EdgeOcclusionSide::Bottom;
-                        item::ApplyEdgeOcclusionMask(templ.mask, { .side = side, .cutoff = cutoff });
-                    }
-                }
-            }
-            if (perf) {
-                perf->active_templates_ms += ElapsedMilliseconds(mask_started);
-            }
-        }
-        const auto slot = box + viewport.tl();
+        const auto slot = cell.cell_box + viewport.tl();
+        const iconrecognition::detail::SlotSearch search { slot - content_bounds.tl(), search_radius, cv::Rect({}, content.size()) };
         const auto rank = [&](const cv::Mat& source) {
             return iconrecognition::detail::RankSlot(
                 source,
-                slot,
-                clipped.empty() ? templates : clipped,
+                search,
+                templates,
                 std::nullopt,
                 request.threshold,
                 request.subpixel_threshold,
-                search_radius,
                 layout.match_policy.prefilter,
                 perf);
         };
-        auto ranking = rank(image);
+        auto ranking = rank(content);
         const double original_score = ranking.best.diagnostics.score;
         if (original_score >= request.subpixel_threshold && original_score < request.threshold) {
             if (const auto* blurred = context.fallbackImage(layout.match_policy)) {

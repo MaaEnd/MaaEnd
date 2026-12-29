@@ -5,6 +5,7 @@
 #include <MaaUtils/NoWarningCV.hpp>
 
 #include "../IconRecognitionTypes.h"
+#include "MatchPolicy.h"
 #include "SubpixelMatcher.h"
 #include "TemplateTypes.h"
 
@@ -26,15 +27,17 @@ struct EdgeOcclusion
 };
 
 bool SupportsEdgeOcclusion(GridType type);
-bool ShouldAttemptEdgeOcclusionRecovery(GridType type, double score, double threshold, double subpixel_threshold, bool low_texture);
+bool ShouldAttemptEdgeOcclusionRecovery(GridType type, double score, double threshold, double subpixel_threshold);
 bool ShouldAcceptEdgeOcclusionRecovery(
     std::size_t original_template_index,
     std::size_t recovered_template_index,
     double recovered_score,
-    std::optional<double> recovered_margin,
     double threshold);
-std::optional<EdgeOcclusion>
-    DetectEdgeOcclusion(const cv::Mat& image, const cv::Rect& candidate_box, const PreparedTemplate& templ, Phase phase);
-void ApplyEdgeOcclusionMask(cv::Mat& mask, const EdgeOcclusion& occlusion);
+std::optional<EdgeOcclusion> DetectEdgeOcclusion(
+    const cv::Mat& image,
+    const cv::Rect& candidate_box,
+    const PreparedTemplate& templ,
+    Phase phase,
+    EdgeVisibility visibility);
 
 } // namespace iconrecognition::detail

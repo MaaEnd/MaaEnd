@@ -6,6 +6,7 @@
 #include "../detail/EdgeOcclusion.h"
 #include "../detail/GridAnchors.h"
 #include "../detail/GridDetector.h"
+#include "../detail/GridFeatures.h"
 #include "../detail/GridGeometry.h"
 #include "../detail/GridProfiles.h"
 #include "../detail/IconMatcher.h"
@@ -307,35 +308,29 @@ void TestTransferPanelIntersections()
     using namespace iconrecognition::detail;
     const cv::Rect full(0, 0, 1280, 720);
     const auto win32 = TransferPanelRegionsFor(kWin32ControllerGridScale, full);
-    Check(win32[0].search_roi == cv::Rect(160, 205, 547, 286), "Win32 left outer bounds must match the reviewed panel");
-    Check(win32[1].texture_roi == cv::Rect(770, 215, 341, 266), "Win32 right trusted bounds must exclude the fade");
+    Check(win32[0] == cv::Rect(160, 214, 547, 269), "Win32 left bounds must include the usable part of the fade");
+    Check(win32[1] == cv::Rect(770, 215, 341, 266), "Win32 right trusted bounds must exclude the fade");
     const auto adb = TransferPanelRegionsFor(kAdbControllerGridScale, full);
-    Check(adb[0].texture_roi == cv::Rect(41, 182, 683, 325), "ADB left bounds must use the native controller profile");
-    Check(adb[1].search_roi == cv::Rect(803, 171, 426, 346), "ADB right outer bounds must retain the bottom partial row");
+    Check(adb[0] == cv::Rect(41, 180, 683, 332), "ADB left bounds must use the native controller profile");
+    Check(adb[1] == cv::Rect(803, 179, 426, 332), "ADB right trusted bounds must exclude the fade");
     const cv::Rect restricted(820, 230, 300, 200);
     const auto single = TransferPanelRegionsFor(kAdbControllerGridScale, restricted);
-    Check(single[0].search_roi.empty() && single[0].texture_roi.empty(), "right-only ROI must not create a left panel");
-    Check(single[1].search_roi == restricted && single[1].texture_roi == restricted, "profile must never expand the caller ROI");
+    Check(single[0].empty(), "right-only ROI must not create a left panel");
+    Check(single[1] == restricted, "profile must never expand the caller ROI");
     const auto gap = TransferPanelRegionsFor(kWin32ControllerGridScale, cv::Rect(710, 220, 50, 200));
-    Check(gap[0].search_roi.empty() && gap[1].search_roi.empty(), "the gap between panels must not become a search region");
+    Check(gap[0].empty() && gap[1].empty(), "the gap between panels must not become a search region");
 }
 
 void TestGridGeometryModuleContract()
 {
-    const std::vector<float> empty_signal(220, 0.0F);
-    const auto axis =
-        iconrecognition::detail::FitSubpixelAxis(empty_signal, empty_signal, empty_signal, empty_signal, 64, 69, { 67, 71 }, 3);
-    Check(axis.integer_starts == std::vector<int>({ 0, 69, 138 }), "empty evidence must use the fallback axis sequence");
-
-    const std::vector<iconrecognition::detail::GridCell> visible_cells {
+    std::vector<iconrecognition::detail::GridCell> visible_cells {
         { .grid_index = 0, .row = 0, .column = 0, .cell_box = cv::Rect(10, 10, 64, 64) },
         { .grid_index = 0, .row = 0, .column = 1, .cell_box = cv::Rect(79, 10, 64, 64) },
         { .grid_index = 0, .row = 1, .column = 0, .cell_box = cv::Rect(10, 79, 64, 64) },
         { .grid_index = 0, .row = 2, .column = 1, .cell_box = cv::Rect(79, 148, 64, 64) },
     };
-    Check(
-        iconrecognition::detail::VisibleGridShape(visible_cells) == cv::Size(2, 3),
-        "visible grid shape must exclude filtered axes that produced no cell");
+    iconrecognition::detail::KeepContinuousCells(visible_cells);
+    Check(visible_cells.size() == 3 && visible_cells.back().row == 1, "keep the partial last row without jumping across a gap");
 }
 
 void TestControllerTypeSelectsKnownGridScale()
@@ -377,31 +372,56 @@ void TestValuablesCardExtentUsesScaledProfileOcclusionPolicy()
         "other card grids must keep the default 70% bottom visibility rule");
 }
 
-void TestPortOcclusionPolicyDropsOnlyWeakSevenColumnFirstRow()
+void TestPortContinuousFrameEvidence()
 {
-    Check(
-        iconrecognition::detail::ShouldDropPortFirstRow(7, 0.08, 0.30, 61, 80),
-        "seven-column port grid must drop a first row that is much weaker than the complete second row");
-    Check(
-        !iconrecognition::detail::ShouldDropPortFirstRow(7, 0.20, 0.30, 61, 80),
-        "seven-column port grid must retain a first row with comparable structure");
-    Check(
-        !iconrecognition::detail::ShouldDropPortFirstRow(4, 0.08, 0.30, 61, 80),
-        "left four-column panel must not reuse the right toolbar-occlusion rule");
-    Check(
-        !iconrecognition::detail::ShouldDropPortFirstRow(7, 0.08, 0.30, 72, 64),
-        "complete Win32 first row below the toolbar must not be dropped even when its structure support is weak");
+    cv::Mat image(90, 90, CV_8UC3, cv::Scalar::all(50));
+    const cv::Rect box(10, 10, 64, 64);
+    image(box).setTo(cv::Scalar::all(60));
+    const auto supported = [&]() {
+        return iconrecognition::detail::ContinuousFrameScore(image, box.width).at<unsigned char>(box.br()) != 0;
+    };
+    Check(supported(), "four continuous sides must locate a cell without a rarity strip");
+    const auto clipped = [&](const cv::Rect& window) {
+        const auto score = iconrecognition::detail::ContinuousFrameScore(image(window), box.width);
+        return score.at<unsigned char>(box.br() - window.tl()) != 0;
+    };
+    Check(clipped({ 0, 29, 90, 61 }), "a hidden top edge must leave the two sides and bottom usable");
+    Check(clipped({ 0, 0, 90, 52 }), "a hidden bottom edge must leave the two sides and top usable");
+    Check(!clipped({ 0, 12, 90, 60 }), "two parallel sides alone cannot locate a row");
+    image(cv::Rect(9, 30, 5, 15)).setTo(cv::Scalar::all(50));
+    Check(!supported(), "a missing segment must not be compensated by three strong sides");
+    Check(!clipped({ 0, 0, 90, 52 }), "a hidden bottom edge must not excuse a broken visible side");
+
+    // 两个通道分别沿横、纵方向平滑变化，任意矩形四周都有色差，但没有格框。
+    for (int y = 0; y < image.rows; ++y) {
+        for (int x = 0; x < image.cols; ++x) {
+            image.at<cv::Vec3b>(y, x) = { static_cast<unsigned char>(2 * x), static_cast<unsigned char>(2 * y), 0 };
+        }
+    }
+    Check(!supported() && !clipped({ 0, 0, 90, 52 }), "a smooth background gradient cannot support a frame");
+
+    // 两色转灰度后均为 50，原色仍能证明完整边界。
+    image.setTo(cv::Scalar::all(50));
+    image(box).setTo(cv::Scalar(180, 50, 0));
+    Check(supported(), "equal luminance must not hide an intact color boundary");
 }
 
-void TestRewardsRowCompletesInternalMissingCards()
+void TestRewardsRowVerifiesInternalCards()
 {
-    const std::vector<int> observed { 216, 362, 508, 944 };
-    Check(
-        iconrecognition::detail::CompleteRewardsRowStarts(observed, 146.0) == std::vector<int>({ 216, 362, 508, 654, 800, 944 }),
-        "rewards row must fill internal card gaps without extending beyond observed endpoints");
-    Check(
-        iconrecognition::detail::CompleteRewardsRowStarts({ 216, 362 }, 146.0) == std::vector<int>({ 216, 362 }),
-        "rewards row must not extrapolate beyond reliable endpoints");
+    cv::Mat image(720, 1280, CV_8UC3, cv::Scalar::all(60));
+    const cv::Rect center(592, 300, 96, 96);
+    const auto detect = [&] {
+        return iconrecognition::detail::DetectGrid(image, iconrecognition::GridType::Rewards, { 400, 250, 480, 200 }, 1.0);
+    };
+    image(center - cv::Point(117, 0)).setTo(cv::Scalar::all(230));
+    image(center + cv::Point(117, 0)).setTo(cv::Scalar::all(230));
+    Check(detect().cells.empty(), "two endpoints cannot prove the presence of a middle card");
+
+    // 图标把白底切成两个窄块，首轮找不到完整连通域，仍能在两端之间验证四边。
+    image(center).setTo(cv::Scalar::all(230));
+    image(cv::Rect(637, 300, 6, 96)).setTo(cv::Scalar::all(60));
+    const auto result = detect();
+    Check(result.cells.size() == 3 && result.cells[1].cell_box == center, "recover only the verified card in screenshot coordinates");
 }
 
 void TestRewardsDefaultFiltersIncludeAllRewardStorageKinds()
@@ -415,73 +435,84 @@ void TestRewardsDefaultFiltersIncludeAllRewardStorageKinds()
         "rewards defaults must include progression items and consumables stored in ValuableDepot");
 }
 
-void TestShipmentProfileAcceptsTwoCompleteRows()
-{
-    const auto profile = iconrecognition::detail::ProfileFor(iconrecognition::GridType::Shipment);
-    const cv::Rect roi(0, 0, 390, 310);
-    constexpr int kPhaseX = 12;
-    constexpr int kPhaseY = 72;
-    int complete_rows = 0;
-    for (int row = 0; row < 3; ++row) {
-        const int y = cvRound(kPhaseY + row * profile.pitch_y);
-        if (iconrecognition::detail::HasFormalCardExtent(
-                cv::Rect(kPhaseX, y, profile.cell_size, profile.cell_size),
-                roi,
-                iconrecognition::GridType::Shipment,
-                1.0)) {
-            ++complete_rows;
-        }
-    }
-    Check(complete_rows == 2, "shipment fixture must leave exactly two complete rows above the bottom toolbar");
-    Check(
-        profile.min_rows <= complete_rows,
-        "shipment profile must allow a strong card phase with two complete rows: min_rows=" + std::to_string(profile.min_rows));
-}
-
-void TestTransferRegionPartitionKeepsUndetectedOuterColumns()
-{
-    const cv::Rect detected_left(8, 20, 203, 271);
-    const cv::Rect detected_right(394, 18, 479, 271);
-    const auto regions = iconrecognition::detail::PartitionTransferRegions(cv::Size(880, 350), detected_left, detected_right);
-
-    Check(regions.size() == 2, "two detected grids must produce two search regions");
-    Check(regions[0].x == 0, "left transfer search region must begin at the ROI edge");
-    Check(regions[1].x > regions[0].width, "transfer search regions may preserve unstructured space between grids");
-    Check(regions[1].x < detected_right.x, "right transfer search region must retain structural context before the grid");
-    Check(regions[0].width >= detected_left.x + 4 * 69, "left transfer search region must retain room for a weak outer column");
-}
-
-void TestTransferBottomVisibilityIsGridSpecific()
+void TestSharedPanelVisibility()
 {
     using namespace iconrecognition::detail;
-    Check(TransferProfileFor(TransferGridVariant::TransferLeft).minimum_bottom_visibility == 0.65, "transfer left bottom visibility");
-    Check(TransferProfileFor(TransferGridVariant::TransferRight).minimum_bottom_visibility == 0.65, "transfer right bottom visibility");
-    Check(TransferProfileFor(TransferGridVariant::PortStoragerLeft).minimum_bottom_visibility == 0.70, "port left visibility unchanged");
-    Check(TransferProfileFor(TransferGridVariant::PortStoragerRight).minimum_bottom_visibility == 0.80, "port right visibility unchanged");
+    using Variant = TransferGridVariant;
+    for (const auto variant : { Variant::TransferLeft, Variant::TransferRight, Variant::PortStoragerLeft, Variant::PortStoragerRight }) {
+        const auto profile = TransferProfileFor(variant);
+        const auto visibility = profile.match_policy.visibility;
+        const cv::Rect window(0, 0, 80, 160);
+        const auto visible = [&](int y) { return IsFormal({ 0, y, 80, 80 }, window, visibility.top, visibility.bottom); };
+        const int top = cvCeil(80 * visibility.top) - 80;
+        const int bottom = window.height - cvCeil(80 * visibility.bottom);
+        Check(visible(top) && !visible(top - 1) && visible(bottom) && !visible(bottom + 1), "shared panel visibility");
+    }
 }
 
 void TestPortStoragerWideRoiUsesStablePanelPartitions()
 {
-    const auto win32 = iconrecognition::detail::PartitionPortStoragerRegions(cv::Size(880, 350));
-    Check(win32.size() == 2, "Win32 port full ROI must produce two panel regions");
-    Check(win32[0].x == 0 && win32[0].width >= 318, "Win32 left panel region must retain all four columns");
-    Check(win32[1].x >= 365 && win32[1].x <= 380, "Win32 right panel region must begin before the first storage column");
-    Check((win32[1].width - 64) / 68 + 1 == 7, "Win32 right panel region must not admit an eighth column");
-
-    const auto adb = iconrecognition::detail::PartitionPortStoragerRegions(cv::Size(920, 328));
-    Check(adb.size() == 2, "ADB port full ROI must produce two panel regions");
-    Check(adb[0].x == 0 && adb[0].width >= 295, "ADB left panel region must retain all four columns");
-    Check(adb[1].x >= 380 && adb[1].x <= 388, "ADB right panel region must begin before the first storage column");
-    Check((adb[1].width - 64) / 68 + 1 == 7, "ADB right panel region must not admit an eighth column");
-
-    const auto right_profile = iconrecognition::detail::TransferProfileFor(iconrecognition::detail::TransferGridVariant::PortStoragerRight);
-    Check(right_profile.minimum_bottom_visibility >= 0.80, "port right grid must reject a row with only 75% bottom visibility");
+    using namespace iconrecognition::detail;
+    constexpr auto type = iconrecognition::GridType::PortStorager;
+    const auto win32 = TransferPanelRegionsFor(kWin32ControllerGridScale, cv::Rect(190, 250, 880, 350), type);
+    const auto adb = TransferPanelRegionsFor(kAdbControllerGridScale, cv::Rect(78, 228, 1150, 410), type);
+    Check(win32[0].br().y == 573 && adb[0].br().y == 626, "left panel must use its own footer");
+    const auto right = TransferPanelRegionsFor(kAdbControllerGridScale, cv::Rect(562, 326, 620, 293), type);
+    Check(right[0].empty() && right[1] == adb[1], "split and full must see the same window");
+    const auto profile = TransferProfileFor(TransferGridVariant::PortStoragerRight);
+    const auto visible = [&](const cv::Rect& cell, const cv::Rect& panel) {
+        return IsFormal(cell, panel, profile.match_policy.visibility.top, profile.match_policy.visibility.bottom);
+    };
+    Check(!visible({ 585, 528, 64, 64 }, win32[1]), "Win32 footer must exclude the 27px remnant before matching");
+    Check(visible({ 585, 513, 64, 64 }, win32[1]) && !visible({ 585, 514, 64, 64 }, win32[1]), "Win32 needs at least 42 of 64 pixels");
+    Check(visible({ 571, 303, 80, 80 }, adb[1]) && !visible({ 571, 302, 80, 80 }, adb[1]), "70 percent at the top is inclusive");
+    Check(visible({ 571, 545, 80, 80 }, adb[1]), "ADB must retain the 58px row even when its bottom edge is hidden");
+    Check(visible({ 571, 551, 80, 80 }, adb[1]) && !visible({ 571, 552, 80, 80 }, adb[1]), "ADB needs at least 52 of 80 pixels");
 }
 
-void TestValuablesGridKeepsSixColumnsAtAdbDensity()
+void TestSingleCardGrid()
 {
-    const auto profile = iconrecognition::detail::ProfileFor(iconrecognition::GridType::Valuables);
-    Check(profile.min_columns == 6, "valuables profile must allow the six-column ADB layout");
+    using namespace iconrecognition::detail;
+    const cv::Rect roi(24, 76, 950, 570);
+    for (const auto type : { iconrecognition::GridType::Valuables, iconrecognition::GridType::Trade }) {
+        cv::Mat image(720, 1280, CV_8UC3, cv::Scalar::all(40));
+        const auto detect = [&] { return DetectGrid(image, type, roi); };
+        Check(detect().cells.empty(), "a blank panel must not create cells");
+        const auto profile = ProfileFor(type);
+        for (double scale : kSupportedControllerGridScales) {
+            const int size = cvRound(profile.cell_size * scale);
+            const cv::Rect card(36, 90, size, size);
+            image(card).setTo(cv::Scalar::all(240));
+            // 选中框一条独立的高光恰好接近另一种密度的格宽，不能借用主卡的亮区证明尺寸。
+            const cv::Rect highlight(card.x, card.y - 4, profile.cell_size, 2);
+            image(highlight).setTo(cv::Scalar::all(240));
+            const auto grid = detect();
+            Check(grid.cells.size() == 1 && grid.cells.front().cell_box == card, "one card must locate a 1x1 grid");
+            image(highlight).setTo(cv::Scalar::all(40));
+            for (const auto offset : { cv::Point(cvRound(profile.pitch_x * scale), 0), cv::Point(0, cvRound(profile.pitch_y * scale)) }) {
+                image(card + offset).setTo(cv::Scalar::all(240));
+                const auto pair = detect();
+                Check(pair.cells.size() == 2 && pair.cells.back().cell_box == card + offset, "one row or column must not require another");
+                image(card + offset).setTo(cv::Scalar::all(40));
+            }
+            image(card).setTo(cv::Scalar::all(40));
+            // 没有相邻行可测距时，单卡仍需按实际可见边定位，不额外放宽或收紧可见率。
+            for (const bool top : { true, false }) {
+                cv::Rect edge = card;
+                edge.y = top ? roi.y : roi.br().y - size;
+                while (HasFormalCardExtent(edge, roi, type, scale)) {
+                    edge.y += top ? -1 : 1;
+                }
+                image(edge & roi).setTo(cv::Scalar::all(240));
+                Check(detect().cells.empty(), "a card below the visibility limit must be excluded");
+                edge.y += top ? 1 : -1;
+                image(edge & roi).setTo(cv::Scalar::all(240));
+                const auto clipped = detect();
+                Check(clipped.cells.size() == 1 && clipped.cells.front().cell_box == edge, "the visible edge must locate a clipped card");
+                image(edge & roi).setTo(cv::Scalar::all(40));
+            }
+        }
+    }
 }
 
 void TestRarityCandidatePassesAreDisjointAndComplete()
@@ -534,6 +565,10 @@ void TestRegularLatticeUsesOneGlobalFloatingPitch()
 
 void TestRegularLatticeUsesObservedPitchTolerance()
 {
+    const std::vector<iconrecognition::detail::LatticeObservation> pair { { 71.0, 100.0, true }, { 139.0, 293.0, true } };
+    Check(
+        iconrecognition::detail::FitRegularAxis(pair, 5, { 69.0, 69.0 }, 69.0, 1.0).has_value(),
+        "unequal weights must not exclude the exact lower bound of a two-point measurement");
     const std::vector<iconrecognition::detail::LatticeObservation> quantized {
         { 618.0, 1.0, true }, { 687.0, 1.0, true }, { 755.0, 1.0, true }, { 824.0, 1.0, true }, { 893.0, 1.0, true },
     };
@@ -560,6 +595,9 @@ void TestRegularLatticeRejectsAccumulatingResiduals()
     const auto sparse = iconrecognition::detail::FitRegularAxis({ { 31.0, 1.0, true } }, 8, { 68.0, 70.0 }, 69.0);
     Check(sparse && sparse->low_geometry_confidence, "one observation may retain only its direct cell");
     Check(iconrecognition::detail::ProjectRegularAxis(*sparse) == std::vector<int> { 31 }, "one observation must not expand a remote grid");
+
+    const auto ends = iconrecognition::detail::FitRegularAxis({ { 31.0, 1.0, true }, { 238.0, 1.0, true } }, 4, { 68.0, 70.0 }, 69.0);
+    Check(ends && ends->direct_indices == std::vector<int> { 0, 3 }, "unobserved positions are not direct evidence");
 }
 
 void TestSubpixelPhasesAreStable()
@@ -598,26 +636,20 @@ void TestEdgeOcclusionSkipsRewardsAndSingleRoi()
 void TestEdgeOcclusionRecoveryPolicyIsConservative()
 {
     Check(
-        iconrecognition::detail::ShouldAttemptEdgeOcclusionRecovery(iconrecognition::GridType::Trade, 0.82, 0.85, 0.60, false),
+        iconrecognition::detail::ShouldAttemptEdgeOcclusionRecovery(iconrecognition::GridType::Trade, 0.82, 0.85, 0.60),
         "a regular-grid candidate rejected after subpixel refinement must enter edge recovery");
     Check(
-        !iconrecognition::detail::ShouldAttemptEdgeOcclusionRecovery(iconrecognition::GridType::Trade, 0.91, 0.90, 0.60, false),
+        !iconrecognition::detail::ShouldAttemptEdgeOcclusionRecovery(iconrecognition::GridType::Trade, 0.91, 0.90, 0.60),
         "an already accepted candidate must not pay for edge recovery");
-    Check(
-        !iconrecognition::detail::ShouldAttemptEdgeOcclusionRecovery(iconrecognition::GridType::Transfer, 0.82, 0.85, 0.60, true),
-        "a low-texture transfer cell must remain rejected before edge recovery");
 
     Check(
-        iconrecognition::detail::ShouldAcceptEdgeOcclusionRecovery(3, 3, 0.88, 0.32, 0.85),
-        "recovery must accept the same candidate above the caller threshold with a strong margin");
+        iconrecognition::detail::ShouldAcceptEdgeOcclusionRecovery(3, 3, 0.88, 0.85),
+        "recovery must accept the same candidate above the caller threshold");
     Check(
-        !iconrecognition::detail::ShouldAcceptEdgeOcclusionRecovery(3, 4, 0.94, 0.40, 0.85),
+        !iconrecognition::detail::ShouldAcceptEdgeOcclusionRecovery(3, 4, 0.94, 0.85),
         "recovery must not replace the original top candidate after hiding an edge");
     Check(
-        !iconrecognition::detail::ShouldAcceptEdgeOcclusionRecovery(3, 3, 0.88, 0.12, 0.85),
-        "recovery must reject an ambiguous masked ranking");
-    Check(
-        !iconrecognition::detail::ShouldAcceptEdgeOcclusionRecovery(3, 3, 0.89, 0.40, 0.90),
+        !iconrecognition::detail::ShouldAcceptEdgeOcclusionRecovery(3, 3, 0.89, 0.90),
         "recovery must honor a caller-supplied threshold instead of the default threshold");
 }
 
@@ -739,12 +771,11 @@ void CheckPrefilter(
         matcher::RecognitionPerformanceDiagnostics perf;
         const auto best = matcher::RankSlot(
                               image,
-                              slot,
+                              { slot, matcher::kGridSearchRadius },
                               templates,
                               std::nullopt,
                               iconrecognition::kDefaultThreshold,
                               iconrecognition::kDefaultSubpixelThreshold,
-                              matcher::kGridSearchRadius,
                               prefilter,
                               &perf)
                               .best;
@@ -826,16 +857,14 @@ int main(int argc, char** argv)
         TestTransferPanelIntersections();
         TestGridMatchPolicy();
         TestGridGeometryModuleContract();
-        TestTransferBottomVisibilityIsGridSpecific();
+        TestSharedPanelVisibility();
         TestControllerTypeSelectsKnownGridScale();
         TestValuablesCardExtentUsesScaledProfileOcclusionPolicy();
-        TestPortOcclusionPolicyDropsOnlyWeakSevenColumnFirstRow();
-        TestRewardsRowCompletesInternalMissingCards();
+        TestPortContinuousFrameEvidence();
+        TestRewardsRowVerifiesInternalCards();
         TestRewardsDefaultFiltersIncludeAllRewardStorageKinds();
-        TestShipmentProfileAcceptsTwoCompleteRows();
-        TestTransferRegionPartitionKeepsUndetectedOuterColumns();
         TestPortStoragerWideRoiUsesStablePanelPartitions();
-        TestValuablesGridKeepsSixColumnsAtAdbDensity();
+        TestSingleCardGrid();
         TestRegularLatticeUsesOneGlobalFloatingPitch();
         TestRegularLatticeUsesObservedPitchTolerance();
         TestRegularLatticeRejectsAccumulatingResiduals();

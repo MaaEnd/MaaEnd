@@ -1,37 +1,15 @@
 #pragma once
 
-#include <utility>
+#include <span>
+#include <vector>
 
 #include "GridTypes.h"
 
 namespace iconrecognition::detail
 {
 
-struct AxisSequence
-{
-    std::vector<double> continuous_starts;
-    std::vector<int> integer_starts;
-    std::vector<double> local_scores;
-    std::vector<double> spacings;
-    double confidence = 0.0;
-    double ambiguity_width = 4.0;
-    double best_vs_second_margin = 0.0;
-    bool low_confidence = true;
-};
-
-std::vector<float> NormalizeSignal(const std::vector<float>& source);
 double Median(std::vector<double> values);
-int EstimatePeriod(const std::vector<float>& signal, int minimum_period, int maximum_period);
-AxisSequence FitSubpixelAxis(
-    const std::vector<float>& boundary_signal,
-    const std::vector<float>& signed_signal,
-    const std::vector<float>& support_signal,
-    const std::vector<float>& diagonal_penalty,
-    int cell_size,
-    int expected_pitch,
-    std::pair<int, int> pitch_range,
-    int minimum_count);
-GridLayout BuildLattice(int grid_index, cv::Point origin, int rows, int columns, int cell_size, double pitch_x, double pitch_y);
-cv::Size VisibleGridShape(const std::vector<GridCell>& cells);
+// 仅用于按行排满的列表。传入按行列排序、逐格验过的格子，以及各后续分组首排的纵坐标。
+void KeepContinuousCells(std::vector<GridCell>& cells, std::span<const int> section_tops = {});
 
 } // namespace iconrecognition::detail

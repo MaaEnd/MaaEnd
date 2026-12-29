@@ -54,17 +54,17 @@ cv::Mat ToLab32(const cv::Mat& image)
 
 MatchDiagnostics ScoreTemplateAt(const cv::Mat& image, const cv::Rect& slot, const PreparedTemplate& templ, int search_radius, Phase phase)
 {
-    return ScoreTemplateAt(image, slot, templ, search_radius, phase, nullptr);
+    return ScoreTemplateAt(image, { slot, search_radius }, templ, phase, nullptr);
 }
 
 MatchDiagnostics ScoreTemplateAt(
     const cv::Mat& image,
-    const cv::Rect& slot,
+    const SlotSearch& placement,
     const PreparedTemplate& templ,
-    int search_radius,
     Phase phase,
     MatcherPerformanceDiagnostics* performance)
 {
+    const auto& [slot, search_radius, visible] = placement;
     MatchDiagnostics result;
     if (image.empty() || image.channels() < 3 || templ.image.empty() || templ.mask.empty() || search_radius < 0) {
         return result;
@@ -108,8 +108,37 @@ MatchDiagnostics ScoreTemplateAt(
     }
 
     const auto match_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
+    // search 已包含掩膜外接框的偏移。先在图像上求交，再转回当前候选的模板坐标。
+    const auto bounds_in_search = visible ? (*visible & search) : search;
+    const auto crop_at = [&](cv::Point offset) {
+        const auto start = search.tl() + offset;
+        return (cv::Rect(start, transformed.image.size()) & bounds_in_search) - start;
+    };
     cv::Mat response;
-    cv::matchTemplate(canvas, transformed.image, response, cv::TM_CCOEFF_NORMED, transformed.mask);
+    if (bounds_in_search == search) {
+        cv::matchTemplate(canvas, transformed.image, response, cv::TM_CCOEFF_NORMED, transformed.mask);
+    }
+    else {
+        // 只有碰到边界的轴才拆开搜索；同一行或列内裁剪相同的候选仍一次完成。
+        response = cv::Mat(canvas.rows - transformed.image.rows + 1, canvas.cols - transformed.image.cols + 1, CV_32F, cv::Scalar(-1));
+        const int width = bounds_in_search.width == search.width ? response.cols : 1;
+        const int height = bounds_in_search.height == search.height ? response.rows : 1;
+        for (int dy = 0; dy < response.rows; dy += height) {
+            for (int dx = 0; dx < response.cols; dx += width) {
+                const cv::Point offset(dx, dy);
+                const auto crop = crop_at(offset);
+                if (crop.empty() || cv::countNonZero(transformed.mask(crop)) == 0) {
+                    continue;
+                }
+                cv::matchTemplate(
+                    canvas(crop + offset + cv::Size(width - 1, height - 1)),
+                    transformed.image(crop),
+                    response(cv::Rect(dx, dy, width, height)),
+                    cv::TM_CCOEFF_NORMED,
+                    transformed.mask(crop));
+            }
+        }
+    }
     if (performance) {
         performance->template_match_ms += ElapsedMilliseconds(match_started);
     }
@@ -122,13 +151,18 @@ MatchDiagnostics ScoreTemplateAt(
     if (!std::isfinite(maximum)) {
         maximum = -1.0;
     }
-    const cv::Mat matched = canvas(cv::Rect(location, transformed.image.size()));
+    const auto crop = crop_at(location);
+    if (crop.empty()) {
+        return result;
+    }
+    const cv::Mat matched = canvas(crop + location);
+    const cv::Mat mask = transformed.mask(crop);
     if (performance) {
         performance->response_reduce_ms += ElapsedMilliseconds(reduce_started);
     }
 
     const auto lab_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
-    const cv::Mat templ_lab = ToLab32(transformed.image);
+    const cv::Mat templ_lab = ToLab32(transformed.image(crop));
     const cv::Mat matched_lab = ToLab32(matched);
     if (performance) {
         performance->lab_conversion_ms += ElapsedMilliseconds(lab_started);
@@ -137,9 +171,9 @@ MatchDiagnostics ScoreTemplateAt(
     const auto color_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
     double distance = 0.0;
     int active = 0;
-    for (int y = 0; y < transformed.mask.rows; ++y) {
-        for (int x = 0; x < transformed.mask.cols; ++x) {
-            if (transformed.mask.at<uchar>(y, x) == 0) {
+    for (int y = 0; y < mask.rows; ++y) {
+        for (int x = 0; x < mask.cols; ++x) {
+            if (mask.at<uchar>(y, x) == 0) {
                 continue;
             }
             const cv::Vec3f delta = templ_lab.at<cv::Vec3f>(y, x) - matched_lab.at<cv::Vec3f>(y, x);

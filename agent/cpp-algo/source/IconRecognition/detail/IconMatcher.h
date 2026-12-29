@@ -51,15 +51,22 @@ struct SlotRanking
     bool rarity_fallback_used = false;
 };
 
+struct SlotSearch
+{
+    cv::Rect slot;
+    int radius;
+    // 与 slot 同一图像坐标系的固定可见区，不随搜索偏移或亚像素相位移动。
+    std::optional<cv::Rect> visible;
+};
+
 // 每批稀有度候选分别粗筛，只有精匹配结果决定是否命中及是否需要下一批。
 SlotRanking RankSlot(
     const cv::Mat& image,
-    const cv::Rect& slot,
+    const SlotSearch& search,
     const std::vector<PreparedTemplate>& templates,
     std::optional<int> detected_rarity,
     double accept,
     double subpixel,
-    int search_radius,
     PrefilterLimits prefilter,
     RecognitionPerformanceDiagnostics* performance);
 
@@ -67,9 +74,8 @@ MatchDiagnostics
     ScoreTemplateAt(const cv::Mat& image, const cv::Rect& slot, const PreparedTemplate& templ, int search_radius, Phase phase = {});
 MatchDiagnostics ScoreTemplateAt(
     const cv::Mat& image,
-    const cv::Rect& slot,
+    const SlotSearch& search,
     const PreparedTemplate& templ,
-    int search_radius,
     Phase phase,
     MatcherPerformanceDiagnostics* performance);
 MatchDiagnostics

@@ -159,6 +159,7 @@ ActiveTemplateSelection
 
 using detail::RankedCandidate;
 using detail::SlotRanking;
+using detail::SlotSearch;
 
 bool CandidateLess(const RankedCandidate& left, const RankedCandidate& right, const std::vector<detail::PreparedTemplate>& templates)
 {
@@ -175,10 +176,9 @@ bool PhaseScoreBetter(const detail::MatchDiagnostics& candidate, const detail::P
 
 RankedCandidate RefineCandidate(
     const cv::Mat& image,
-    const cv::Rect& slot,
+    const SlotSearch& search,
     const std::vector<detail::PreparedTemplate>& templates,
     RankedCandidate candidate,
-    int search_radius,
     detail::RecognitionPerformanceDiagnostics* performance)
 {
     for (const detail::Phase phase : detail::PhaseGrid()) {
@@ -187,9 +187,8 @@ RankedCandidate RefineCandidate(
         }
         const auto diagnostics = detail::ScoreTemplateAt(
             image,
-            slot,
+            search,
             templates[candidate.template_index],
-            search_radius,
             phase,
             performance ? &performance->matcher : nullptr);
         if (PhaseScoreBetter(diagnostics, phase, candidate)) {
@@ -199,9 +198,8 @@ RankedCandidate RefineCandidate(
     for (const detail::Phase phase : detail::BoundaryExtensionPhases(candidate.phase)) {
         const auto diagnostics = detail::ScoreTemplateAt(
             image,
-            slot,
+            search,
             templates[candidate.template_index],
-            search_radius,
             phase,
             performance ? &performance->matcher : nullptr);
         if (PhaseScoreBetter(diagnostics, phase, candidate)) {
@@ -213,17 +211,15 @@ RankedCandidate RefineCandidate(
 
 void ScoreBaselineCandidates(
     const cv::Mat& image,
-    const cv::Rect& slot,
+    const SlotSearch& search,
     const std::vector<detail::PreparedTemplate>& templates,
     const std::vector<std::size_t>& indices,
-    int search_radius,
     std::vector<RankedCandidate>& ranked,
     detail::RecognitionPerformanceDiagnostics* performance)
 {
     const auto baseline_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
     for (const std::size_t index : indices) {
-        auto diagnostics =
-            detail::ScoreTemplateAt(image, slot, templates[index], search_radius, {}, performance ? &performance->matcher : nullptr);
+        auto diagnostics = detail::ScoreTemplateAt(image, search, templates[index], {}, performance ? &performance->matcher : nullptr);
         ranked.push_back({ index, diagnostics, diagnostics, {} });
     }
     if (performance) {
@@ -234,12 +230,11 @@ void ScoreBaselineCandidates(
 
 SlotRanking EvaluateRankedCandidates(
     const cv::Mat& image,
-    const cv::Rect& slot,
+    const SlotSearch& search,
     const std::vector<detail::PreparedTemplate>& templates,
     const std::vector<RankedCandidate>& baseline_candidates,
     double accept,
     double subpixel,
-    int search_radius,
     std::vector<std::optional<RankedCandidate>>& refinement_cache,
     detail::RecognitionPerformanceDiagnostics* performance)
 {
@@ -260,7 +255,7 @@ SlotRanking EvaluateRankedCandidates(
         if (index < kShortlistCount || ranked[index].diagnostics.score >= baseline_score - kShortlistScoreWindow) {
             const std::size_t template_index = ranked[index].template_index;
             if (!refinement_cache[template_index]) {
-                refinement_cache[template_index] = RefineCandidate(image, slot, templates, ranked[index], search_radius, performance);
+                refinement_cache[template_index] = RefineCandidate(image, search, templates, ranked[index], performance);
                 if (performance) {
                     ++performance->ranking.refined_candidates;
                 }
@@ -291,12 +286,11 @@ void detail::ValidateThresholds(double accept, double subpixel)
 
 detail::SlotRanking detail::RankSlot(
     const cv::Mat& image,
-    const cv::Rect& slot,
+    const SlotSearch& search,
     const std::vector<detail::PreparedTemplate>& templates,
     std::optional<int> detected_rarity,
     double accept,
     double subpixel,
-    int search_radius,
     detail::PrefilterLimits prefilter,
     detail::RecognitionPerformanceDiagnostics* performance)
 {
@@ -310,19 +304,11 @@ detail::SlotRanking detail::RankSlot(
         ++performance->ranking.rarity_prefiltered_cells;
         performance->ranking.rarity_preferred_candidates += passes.preferred_indices.size();
     }
-    PrefilterCandidates(image, slot, templates, passes.preferred_indices, search_radius, prefilter);
-    ScoreBaselineCandidates(image, slot, templates, passes.preferred_indices, search_radius, baseline_candidates, performance);
+    PrefilterCandidates(image, search.slot, templates, passes.preferred_indices, search.radius, prefilter);
+    ScoreBaselineCandidates(image, search, templates, passes.preferred_indices, baseline_candidates, performance);
 
-    SlotRanking ranking = EvaluateRankedCandidates(
-        image,
-        slot,
-        templates,
-        baseline_candidates,
-        accept,
-        subpixel,
-        search_radius,
-        refinement_cache,
-        performance);
+    SlotRanking ranking =
+        EvaluateRankedCandidates(image, search, templates, baseline_candidates, accept, subpixel, refinement_cache, performance);
     ranking.rarity_prefiltered = passes.prefiltered;
     if (ranking.best.diagnostics.score < accept && !passes.remaining_indices.empty()) {
         const bool refinement_attempted = ranking.fallback_used;
@@ -330,18 +316,9 @@ detail::SlotRanking detail::RankSlot(
             ++performance->ranking.rarity_fallback_cells;
             performance->ranking.rarity_remaining_candidates += passes.remaining_indices.size();
         }
-        PrefilterCandidates(image, slot, templates, passes.remaining_indices, search_radius, prefilter);
-        ScoreBaselineCandidates(image, slot, templates, passes.remaining_indices, search_radius, baseline_candidates, performance);
-        ranking = EvaluateRankedCandidates(
-            image,
-            slot,
-            templates,
-            baseline_candidates,
-            accept,
-            subpixel,
-            search_radius,
-            refinement_cache,
-            performance);
+        PrefilterCandidates(image, search.slot, templates, passes.remaining_indices, search.radius, prefilter);
+        ScoreBaselineCandidates(image, search, templates, passes.remaining_indices, baseline_candidates, performance);
+        ranking = EvaluateRankedCandidates(image, search, templates, baseline_candidates, accept, subpixel, refinement_cache, performance);
         ranking.fallback_used = ranking.fallback_used || refinement_attempted;
         ranking.rarity_prefiltered = true;
         ranking.rarity_fallback_used = true;
@@ -355,17 +332,26 @@ detail::SlotRanking detail::RankSlot(
 namespace
 {
 
+struct RecheckInput
+{
+    cv::Rect cell_box;
+    const cv::Mat* image;
+    SlotSearch search;
+};
+
 bool ValidateCandidateCell(
-    const cv::Mat& image,
-    const cv::Rect& cell_box,
+    const RecheckInput& input,
+    GridType grid_type,
     const detail::TemplateRecord& expected,
     const std::vector<detail::PreparedTemplate>& templates,
     double threshold,
     double subpixel_threshold)
 {
     // 指定分类复核需要完整的竞争模板，不能因粗筛淘汰相似物品而误放行。
-    const SlotRanking ranking =
-        RankSlot(image, cell_box, templates, std::nullopt, threshold, subpixel_threshold, kGridSearchRadius, {}, nullptr);
+    const auto& search = input.search;
+    const auto active = search.visible ? ActiveTemplates(*input.image, grid_type, search.slot, templates) : ActiveTemplateSelection {};
+    const SlotRanking ranking = RankSlot(
+        *input.image, search, search.visible ? active.templates : templates, std::nullopt, threshold, subpixel_threshold, {}, nullptr);
     const auto& actual = templates[ranking.best.template_index].record;
     return ranking.best.diagnostics.score >= threshold && actual.icon_id == expected.icon_id
            && actual.fluid_icon_id == expected.fluid_icon_id;
@@ -374,25 +360,20 @@ bool ValidateCandidateCell(
 struct CellEvaluation
 {
     std::vector<detail::PreparedTemplate> active;
-    std::vector<detail::PreparedTemplate> edge_active;
     SlotRanking ranking;
-    std::optional<double> foreground_texture;
     std::optional<detail::EdgeOcclusion> edge_occlusion;
     std::optional<double> top2_margin;
     std::optional<std::string> rejected_reason;
     std::string mask_kind;
-    bool edge_recovery_used = false;
+    std::optional<SlotSearch> recovered_search;
     bool accepted = false;
 
-    const std::vector<detail::PreparedTemplate>& effectiveTemplates() const { return edge_recovery_used ? edge_active : active; }
-
-    const detail::PreparedTemplate& bestTemplate() const { return effectiveTemplates().at(ranking.best.template_index); }
+    const detail::PreparedTemplate& bestTemplate() const { return active.at(ranking.best.template_index); }
 };
 
 struct ItemCellAttempt
 {
     CellEvaluation evaluation;
-    detail::RarityResult rarity;
     double best_variant_score;
 };
 
@@ -403,7 +384,6 @@ struct ItemCellContext
     const detail::MatchPolicy& policy;
     double grid_scale;
     detail::RecognitionPerformanceDiagnostics* performance;
-    std::optional<double> foreground_texture;
 };
 
 CellEvaluation EvaluateCellTemplates(
@@ -412,7 +392,7 @@ CellEvaluation EvaluateCellTemplates(
     const std::vector<detail::PreparedTemplate>& selected,
     std::optional<int> rarity)
 {
-    const auto& [image, request, policy, grid_scale, performance, foreground_texture] = input;
+    const auto& [image, request, policy, grid_scale, performance] = input;
     const auto grid_type = request.grid_type;
     const bool single_roi = grid_type == GridType::SingleRoi;
     const double threshold = request.threshold;
@@ -431,61 +411,34 @@ CellEvaluation EvaluateCellTemplates(
     if (performance) {
         performance->active_templates_ms += ElapsedMilliseconds(active_started);
     }
-    result.ranking = RankSlot(
-        image,
-        slot,
-        result.active,
-        rarity,
-        threshold,
-        subpixel_threshold,
-        detail::GridSearchRadius(grid_scale),
-        policy.prefilter,
-        performance);
+    SlotSearch search { slot, detail::GridSearchRadius(grid_scale) };
+    result.ranking = RankSlot(image, search, result.active, rarity, threshold, subpixel_threshold, policy.prefilter, performance);
 
-    result.foreground_texture = foreground_texture;
-    const bool low_texture = result.foreground_texture && *result.foreground_texture < detail::kDefaultLowTextureThreshold;
-
-    if (detail::ShouldAttemptEdgeOcclusionRecovery(
-            grid_type,
-            result.ranking.best.diagnostics.score,
-            threshold,
-            subpixel_threshold,
-            low_texture)) {
+    if (detail::ShouldAttemptEdgeOcclusionRecovery(grid_type, result.ranking.best.diagnostics.score, threshold, subpixel_threshold)) {
         const auto& original_template = result.active[result.ranking.best.template_index];
         result.edge_occlusion = detail::DetectEdgeOcclusion(
             image,
             cv::Rect(result.ranking.best.diagnostics.position, original_template.image.size()),
             original_template,
-            result.ranking.best.phase);
+            result.ranking.best.phase,
+            policy.visibility);
         if (result.edge_occlusion) {
-            result.edge_active = result.active;
-            for (auto& templ : result.edge_active) {
-                templ.mask = templ.mask.clone();
-                detail::ApplyEdgeOcclusionMask(templ.mask, *result.edge_occlusion);
-            }
-            // 遮挡恢复依赖前两名分差，不能因粗筛排除次优模板而高估分差。
-            SlotRanking recovered = RankSlot(
-                image,
-                slot,
-                result.edge_active,
-                rarity,
-                threshold,
-                subpixel_threshold,
-                detail::GridSearchRadius(grid_scale),
-                {},
-                performance);
-            const std::optional<double> recovered_margin =
-                recovered.ranked.size() > 1
-                    ? std::optional<double>(recovered.best.diagnostics.score - recovered.ranked[1].diagnostics.score)
-                    : std::nullopt;
+            // 首次检测给出相对模板的截线。重排允许模板再次移动，遮挡物却固定在原图上。
+            const int boundary_y = result.ranking.best.diagnostics.position.y + result.edge_occlusion->cutoff;
+            search.visible = result.edge_occlusion->side == detail::EdgeOcclusionSide::Top
+                                 ? cv::Rect(0, boundary_y, image.cols, image.rows - boundary_y)
+                                 : cv::Rect(0, 0, image.cols, boundary_y);
+            // 按可见区重新竞争，避免原先受遮挡影响的粗筛结果决定第一名。
+            SlotRanking recovered = RankSlot(image, search, result.active, rarity, threshold, subpixel_threshold, {}, performance);
             if (detail::ShouldAcceptEdgeOcclusionRecovery(
                     result.ranking.best.template_index,
                     recovered.best.template_index,
                     recovered.best.diagnostics.score,
-                    recovered_margin,
                     threshold)) {
                 result.ranking = std::move(recovered);
-                result.edge_recovery_used = true;
+                // 诊断中的 cutoff 仍相对最终 candidate_box，便于从结果还原原图截线。
+                result.edge_occlusion->cutoff = boundary_y - result.ranking.best.diagnostics.position.y;
+                result.recovered_search = search;
             }
         }
     }
@@ -495,15 +448,12 @@ CellEvaluation EvaluateCellTemplates(
     result.top2_margin = result.ranking.ranked.size() > 1
                              ? std::optional<double>(best.diagnostics.score - result.ranking.ranked[1].diagnostics.score)
                              : std::nullopt;
-    const bool texture_rejected = best.diagnostics.score >= threshold && low_texture;
-    result.accepted = best.diagnostics.score >= threshold && !texture_rejected;
+    result.accepted = best.diagnostics.score >= threshold;
     if (!result.accepted) {
-        result.rejected_reason =
-            texture_rejected ? "low-foreground-texture"
-                             : (best.diagnostics.score < subpixel_threshold ? "below-subpixel-threshold" : "below-accept-threshold");
+        result.rejected_reason = best.diagnostics.score < subpixel_threshold ? "below-subpixel-threshold" : "below-accept-threshold";
     }
     result.mask_kind = detail::DescribeMaskKind(active_mask_kind, templ.composite);
-    if (!single_roi && result.edge_recovery_used) {
+    if (!single_roi && result.recovered_search) {
         result.mask_kind += result.edge_occlusion->side == detail::EdgeOcclusionSide::Top ? "+edge_top" : "+edge_bottom";
     }
     if (templ.region_unavailable) {
@@ -813,10 +763,9 @@ public:
                 request.recognize_region_unavailable && SupportsRegionUnavailableRecognition(request.grid_type);
             std::optional<std::vector<detail::PreparedTemplate>> region_unavailable_selected;
             detail::MatchContext context(image);
-            // 反查在排序之后进行，只有平滑救回的格子需要记住对应图像。
-            std::vector<std::pair<cv::Rect, const cv::Mat*>> blurred_rechecks;
-            const bool transfer = request.grid_type == GridType::Transfer;
-            const bool measure_texture = transfer || request.grid_type == GridType::PortStorager;
+            // 排序会打乱格子顺序。原图和按策略缓存的平滑图都由本次识别持有，直到反查完成。
+            std::vector<RecheckInput> fallback_rechecks;
+            const bool measure_texture = request.grid_type == GridType::Transfer || request.grid_type == GridType::PortStorager;
             for (const auto& grid : detected_grids) {
                 for (const auto& cell : grid.cells) {
                     // 纹理阈值按原图标定。同一格的所有模板变体和模糊重试共用这个测量值。
@@ -828,14 +777,14 @@ public:
                             cell.cell_box,
                             request.grid_type,
                             cell.texture_roi,
-                            transfer ? detail::TextureBoundaryMode::SourceContext : detail::TextureBoundaryMode::IsolatedRegion);
+                            detail::TextureBoundaryMode::SourceContext);
                         if (performance) {
                             performance->foreground_texture_ms += ElapsedMilliseconds(texture_started);
                         }
                     }
                     const bool low_texture = foreground_texture && *foreground_texture < detail::kDefaultLowTextureThreshold;
-                    // 搬运界面的空格跳过稀有度分类、匹配和地区禁用后备。
-                    if (transfer && low_texture) {
+                    // 两侧面板都在原图可信区域判空，未知纹理仍继续匹配。
+                    if (low_texture) {
                         result.diagnostics->cells.push_back(
                             detail::CellRecognitionDiagnostics {
                                 .cell_box = cell.cell_box,
@@ -848,25 +797,30 @@ public:
                         continue;
                     }
                     const cv::Rect slot = single_roi ? cell.cell_box : SlotFor(request.grid_type, cell, grid_scale);
+                    // 双侧面板的末行可能只露出图标，不能把底栏颜色当成稀有度。
+                    const bool hidden_strip = cell.texture_roi && cell.cell_box.br().y > cell.texture_roi->br().y;
+                    auto policy = grid.match_policy;
+                    policy.prefilter.per_rarity = hidden_strip;
+                    // 色条属于原图网格，而非各变体的模板框；平滑重试也复用这次分类。
+                    const auto rarity_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
+                    const auto rarity = single_roi || hidden_strip ? detail::RarityResult {}
+                                                                   : detail::ClassifyRarity(image, cell.cell_box, grid_scale, policy.rarity_strip);
+                    if (performance) {
+                        performance->rarity_classification_ms += ElapsedMilliseconds(rarity_started);
+                    }
                     const auto evaluate = [&](const cv::Mat& source) -> ItemCellAttempt {
-                        const auto rarity_started = performance ? PerformanceClock::now() : PerformanceClock::time_point {};
-                        const auto detected = single_roi ? detail::RarityResult {} : detail::ClassifyRarity(source, slot, grid_scale);
-                        if (performance) {
-                            performance->rarity_classification_ms += ElapsedMilliseconds(rarity_started);
-                        }
-                        const ItemCellContext input { source, request, grid.match_policy, grid_scale, performance_ptr, foreground_texture };
-                        auto current = EvaluateCellTemplates(input, slot, selected, detected.rarity);
+                        const ItemCellContext input { source, request, policy, grid_scale, performance_ptr };
+                        auto current = EvaluateCellTemplates(input, slot, selected, rarity.rarity);
                         double best_variant_score = current.ranking.best.diagnostics.score;
                         // 未获选的变体也可能够资格重试，主候选仍按既有规则选取。
-                        const auto evaluate_variant =
-                            [&](const cv::Rect& variant_slot, const auto& variant_templates, std::optional<int> rarity) {
-                                auto variant = EvaluateCellTemplates(input, variant_slot, variant_templates, rarity);
-                                best_variant_score = std::max(best_variant_score, variant.ranking.best.diagnostics.score);
-                                return variant;
-                            };
+                        const auto evaluate_variant = [&](const cv::Rect& variant_slot, const auto& variant_templates, std::optional<int> tier) {
+                            auto variant = EvaluateCellTemplates(input, variant_slot, variant_templates, tier);
+                            best_variant_score = std::max(best_variant_score, variant.ranking.best.diagnostics.score);
+                            return variant;
+                        };
                         if (!alternate_selected.empty() && current.ranking.fallback_used && !current.accepted) {
                             const auto alternate_slot = SlotFor(request.grid_type, cell, grid_scale, AlternateTemplateSizeFor(grid_scale));
-                            auto alternate = evaluate_variant(alternate_slot, alternate_selected, detected.rarity);
+                            auto alternate = evaluate_variant(alternate_slot, alternate_selected, rarity.rarity);
                             if (PreferAlternateEvaluation(alternate, current)) {
                                 current = std::move(alternate);
                             }
@@ -881,7 +835,7 @@ public:
                                 }
                             }
                             if (!region_unavailable_selected->empty()) {
-                                auto unavailable = evaluate_variant(slot, *region_unavailable_selected, detected.rarity);
+                                auto unavailable = evaluate_variant(slot, *region_unavailable_selected, rarity.rarity);
                                 if (unavailable.accepted) {
                                     current = std::move(unavailable);
                                 }
@@ -900,22 +854,18 @@ public:
                                 current = std::move(big);
                             }
                         }
-                        return { std::move(current), detected, best_variant_score };
+                        return { std::move(current), best_variant_score };
                     };
 
                     // 只为原图分数达到精查下限且未判空的格子重试。重试未通过时保留原图诊断。
-                    auto [evaluation, rarity, best_variant_score] = evaluate(image);
-                    bool blur_used = false;
-                    if (!evaluation.accepted && !low_texture && best_variant_score >= request.subpixel_threshold) {
-                        if (const auto* blurred = context.fallbackImage(grid.match_policy)) {
+                    auto [evaluation, best_variant_score] = evaluate(image);
+                    const cv::Mat* matched_image = &image;
+                    if (!evaluation.accepted && best_variant_score >= request.subpixel_threshold) {
+                        if (const auto* blurred = context.fallbackImage(policy)) {
                             auto retry = evaluate(*blurred);
                             if (retry.evaluation.accepted) {
                                 evaluation = std::move(retry.evaluation);
-                                rarity = retry.rarity;
-                                blur_used = true;
-                                if (recheck_enabled) {
-                                    blurred_rechecks.emplace_back(cell.cell_box, blurred);
-                                }
+                                matched_image = blurred;
                             }
                         }
                     }
@@ -931,25 +881,24 @@ public:
                             .score = best.diagnostics.score,
                             .top2_margin = evaluation.top2_margin,
                             .candidate_count = evaluation.ranking.ranked.size(),
-                            .fallback_used = evaluation.ranking.fallback_used || evaluation.edge_recovery_used || blur_used,
+                            .fallback_used = evaluation.ranking.fallback_used || evaluation.recovered_search || matched_image != &image,
                             .region_unavailable_fallback_used = templ.region_unavailable,
                             .best_phase = cv::Point2d(best.phase.x, best.phase.y),
                             .rejected_reason = evaluation.rejected_reason,
-                            .foreground_texture = evaluation.foreground_texture,
+                            .foreground_texture = foreground_texture,
                             .rarity = single_roi && evaluation.accepted ? std::optional<int>(templ.record.rarity) : rarity.rarity,
                             .rarity_coverage = single_roi ? 0.0 : rarity.coverage,
                             .rarity_row_offset = single_roi ? std::optional<int> {} : rarity.row_offset,
                             .mask_kind = evaluation.mask_kind,
                             .edge_occlusion_side =
-                                evaluation.edge_recovery_used
+                                evaluation.recovered_search
                                     ? std::optional<std::string>(
                                           evaluation.edge_occlusion->side == detail::EdgeOcclusionSide::Top ? "top" : "bottom")
                                     : std::nullopt,
                             .edge_occlusion_cutoff =
-                                evaluation.edge_recovery_used ? std::optional<int>(evaluation.edge_occlusion->cutoff) : std::nullopt,
-                            .edge_occlusion_residual_ratio = evaluation.edge_recovery_used
-                                                                 ? std::optional<double>(evaluation.edge_occlusion->residual_ratio)
-                                                                 : std::nullopt,
+                                evaluation.recovered_search ? std::optional<int>(evaluation.edge_occlusion->cutoff) : std::nullopt,
+                            .edge_occlusion_residual_ratio =
+                                evaluation.recovered_search ? std::optional<double>(evaluation.edge_occlusion->residual_ratio) : std::nullopt,
                             .row = single_roi ? std::optional<int> {} : std::optional<int>(cell.row),
                             .column = single_roi ? std::optional<int> {} : std::optional<int>(cell.column),
                         });
@@ -958,6 +907,14 @@ public:
                             performance->result_assembly_ms += ElapsedMilliseconds(assembly_started);
                         }
                         continue;
+                    }
+                    if (recheck_enabled && (matched_image != &image || evaluation.recovered_search)) {
+                        // 普通反查按格子复核；遮挡恢复必须沿用测出截线时的模板尺寸和绝对可见区。
+                        fallback_rechecks.push_back({
+                            cell.cell_box,
+                            matched_image,
+                            evaluation.recovered_search.value_or(SlotSearch { cell.cell_box, kGridSearchRadius }),
+                        });
                     }
                     result.matches.push_back(
                         ItemMatch {
@@ -996,10 +953,14 @@ public:
                     if (ContainsRequestedItem(candidate.item, original_item_ids)) {
                         auto& template_cache =
                             candidate.region_unavailable ? region_unavailable_recheck_templates_by_size : recheck_templates_by_size;
-                        auto [templates, inserted] = template_cache.try_emplace(candidate.cell_box.width);
+                        const auto fallback = std::ranges::find(fallback_rechecks, candidate.cell_box, &RecheckInput::cell_box);
+                        const RecheckInput original { candidate.cell_box, &image, { candidate.cell_box, kGridSearchRadius } };
+                        const auto& input = fallback == fallback_rechecks.end() ? original : *fallback;
+                        const int size = input.search.slot.width;
+                        auto [templates, inserted] = template_cache.try_emplace(size);
                         if (inserted) {
                             templates->second = detail::SelectCandidateTemplates(
-                                RoiTemplates(candidate.cell_box.width),
+                                RoiTemplates(size),
                                 recheck_candidates,
                                 detail::DefaultItemFilters(GridType::SingleRoi),
                                 false);
@@ -1007,7 +968,7 @@ public:
                                 // 当前地区不可用命中必须使用同一界面状态复核，避免普通模板替代受限物品后返回错误状态。
                                 templates->second = BuildRegionUnavailableRecheckTemplates(
                                     templates->second,
-                                    catalog_.loadRegionUnavailable(candidate.cell_box.width));
+                                    catalog_.loadRegionUnavailable(size));
                             }
                         }
                         const auto expected = std::ranges::find_if(selected, [&](const auto& templ) {
@@ -1016,11 +977,9 @@ public:
                         if (expected == selected.end()) {
                             throw std::runtime_error("selected template missing for recheck item: " + candidate.item.item_id);
                         }
-                        const auto blurred =
-                            std::ranges::find_if(blurred_rechecks, [&](const auto& entry) { return entry.first == candidate.cell_box; });
                         valid = ValidateCandidateCell(
-                            blurred == blurred_rechecks.end() ? image : *blurred->second,
-                            candidate.cell_box,
+                            input,
+                            request.grid_type,
                             expected->record,
                             templates->second,
                             request.threshold,

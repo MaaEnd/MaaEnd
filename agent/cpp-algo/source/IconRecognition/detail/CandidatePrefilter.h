@@ -13,6 +13,8 @@ struct PrefilterLimits
 {
     std::size_t color_count = 0;
     std::size_t pattern_count = 0;
+    // 底条被遮挡时无法优先搜索某一档，按档保留候选，避免小类被全库挤出。
+    bool per_rarity = false;
 };
 
 void PrefilterCandidates(
