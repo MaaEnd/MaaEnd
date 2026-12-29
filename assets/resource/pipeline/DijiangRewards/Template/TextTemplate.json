@@ -392,8 +392,11 @@
                     303,
                     157
                 ],
+                // OCR splits the two-line English label "Production Assist" into separate boxes.
                 "expected": [
-                    "生产助力"
+                    "生产助力",
+                    "(?i)Production\\s*Assist",
+                    "(?i)^Assist$"
                 ]
             }
         }
