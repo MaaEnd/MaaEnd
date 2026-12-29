@@ -22,6 +22,7 @@ InputBackend OpenLinuxInputBackend(MaaController* ctrl, std::string controller_t
 {
     LogInfo << "MapNavigator input backend selected." << VAR(controller_type) << " backend=linux";
     InputBackend backend = desktop::MakeDesktopInputBackend(BackendKind::Linux, ctrl, std::move(controller_type), key_codes);
+    desktop::ApplyDesktopViewScale(&backend);
     desktop::EnableDesktopBackgroundInput(&backend);
     return backend;
 }
