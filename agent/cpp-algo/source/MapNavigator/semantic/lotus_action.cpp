@@ -149,8 +149,8 @@ Result abandon_crossing(Navigator* nav, const char* reason)
     HoldPosition(nav->motion_controller);
     LotusHopState& state = nav->runtime_state.semantic.lotus;
     const std::vector<navmesh::LotusPad>& pads = state.ride.pads;
-    // 上不了岸时封禁岸前最后一片
-    const uint32_t pad_uid = pads[std::min(state.pad + 1, pads.size() - 2)].uid;
+    // 上不了岸时封禁岸前最后一片, 中间没有荷叶就封禁落点
+    const uint32_t pad_uid = pads[std::min(state.pad + 1, std::max<size_t>(1, pads.size() - 2))].uid;
     LogWarn << "Lotus crossing abandoned; handing off to replan." << VAR(pad_uid) << VAR(reason) << VAR_AS(pad, state.pad)
             << VAR_AS(looks, state.looks) << VAR_AS(misses, state.misses);
     state = {};
