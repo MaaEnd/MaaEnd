@@ -60,6 +60,12 @@
             153
         ]
     },
+    "WarEchoMechanismPopupClose": {
+        "desc": "识别「关卡说明」右上角的通用关闭按钮，关闭后回到 WarEchoStageStart 继续判断",
+        "all_of": [
+            "CloseButtonType1"
+        ]
+    },
     "WarEchoNextBoss1": {
         "target": [
             250,
@@ -125,6 +131,14 @@
             10,
             172,
             37
+        ]
+    },
+    "WarEchoTouchObjective": {
+        "roi": [
+            50,
+            200,
+            240,
+            100
         ]
     }
 }
