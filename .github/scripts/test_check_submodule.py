@@ -46,9 +46,9 @@ class SubmoduleTest(unittest.TestCase):
         git("update-ref", "refs/heads/main", cls.c)
         git("update-ref", "refs/heads/stable", cls.side)
 
-    def snapshot(self, sha, branch="main", *, other=None):
-        config = f'[submodule "test.models"]\npath = model files\nurl = {URL}\n'
-        links = f"160000 commit {sha}\tmodel files\n"
+    def snapshot(self, sha, branch="main", *, other=None, url=URL):
+        config = f'[submodule "test.models"]\npath = model files\nurl = {url}\n'
+        links = f"160000 commit {sha}\tmodel files\n" if sha else ""
         if branch:
             config += f"branch = {branch}\n"
         if other:
@@ -69,6 +69,36 @@ class SubmoduleTest(unittest.TestCase):
 
     def test_title_required(self):
         self.assertFalse(self.validate(self.snapshot(self.a), self.snapshot(self.b), "chore: update"))
+
+    def test_delete_last_submodule_requires_config_cleanup(self):
+        base = self.snapshot(self.a)
+        self.assertTrue(self.validate(base, git("mktree")))
+        self.assertFalse(self.validate(base, self.snapshot(None)))
+
+    def test_url_error_reports_target_without_querying_upstream(self):
+        base = self.snapshot(self.a)
+        for branch, target in [("stable", "stable"), (None, "上游默认分支")]:
+            head = self.snapshot(self.b, branch, url="https://github.com/example/fork")
+            with (
+                self.subTest(branch=branch),
+                patch.object(checker, "report") as report,
+                patch.object(checker, "default_branch") as resolve,
+            ):
+                self.assertFalse(checker.check(base, head, "chore: 更新子模块"))
+                resolve.assert_not_called()
+                for detail in ("model files", target, self.a[:12], self.b[:12], "URL"):
+                    self.assertIn(detail, report.call_args.args[0])
+
+    def test_missing_config_reports_unknown_branch(self):
+        head = git("mktree", data=f"160000 commit {self.b}\tmodel files\n")
+        with patch.object(checker, "report") as report:
+            self.assertFalse(checker.check(self.snapshot(self.a), head, "chore: 更新子模块"))
+            self.assertIn("未配置", report.call_args.args[0])
+            self.assertIn("缺少对应的 .gitmodules 配置", report.call_args.args[0])
+
+    def test_dot_branch_requires_explicit_name(self):
+        with self.assertRaisesRegex(ValueError, r"不支持 branch = \."):
+            checker.check_pointer(self.a, self.b, {"url": URL, "branch": "main"}, {"url": URL, "branch": "."})
 
     def test_historical_forward_update(self):
         self.assertTrue(self.validate(self.snapshot(self.a), self.snapshot(self.b), "chore: bump Submodule"))

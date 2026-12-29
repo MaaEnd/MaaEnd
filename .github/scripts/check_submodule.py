@@ -23,6 +23,10 @@ def gitlinks(ref: str) -> dict[str, str]:
 
 
 def modules(ref: str) -> dict[str, dict[str, str]]:
+    # 删除最后一个子模块时，.gitmodules 可能已一并删除，也可能仍有残留配置。
+    if not git("ls-tree", ref, "--", ".gitmodules"):
+        return {}
+
     # 子模块名称不一定是路径。用 Git 自己的解析器处理引号、空格和包含点号的名称。
     sections = {}
     for entry in git("config", "--null", "--blob", f"{ref}:.gitmodules", "--list").split("\0"):
@@ -60,6 +64,8 @@ def check_pointer(old: str | None, new: str, before: dict[str, str], after: dict
 
     # 首次把默认分支显式写入配置不算切换分支，仍需检查是否回退。
     branch = after.get("branch") or default_branch(url)
+    if branch == ".":
+        raise ValueError("暂不支持 branch = .，请在 .gitmodules 中明确指定上游分支名")
     previous = branch
     if old and before.get("branch") != after.get("branch"):
         previous = before.get("branch") or default_branch(url)
@@ -109,9 +115,10 @@ def check(base: str, head: str, title: str | None) -> bool:
         report("PR 标题或推送的提交标题须包含 submodule 或 子模块", error=True)
         return False
 
-    before, after = modules(base) if old else {}, modules(head) if new else {}
+    before, after = modules(base), modules(head)
     passed = True
     for path in changed:
+        config = after.get(path, {})
         label = f"`{path}`：{old.get(path, '-')[:12]} → {new.get(path, '-')[:12]}"
         try:
             if path not in new:
@@ -119,10 +126,12 @@ def check(base: str, head: str, title: str | None) -> bool:
                     raise ValueError("删除子模块时请同步删除 .gitmodules 中的配置")
                 report(f"{label}，已删除子模块")
                 continue
-            result = check_pointer(old.get(path), new[path], before.get(path, {}), after.get(path, {}))
+            result = check_pointer(old.get(path), new[path], before.get(path, {}), config)
             report(f"{label}，{result}")
         except (ValueError, subprocess.CalledProcessError) as exc:
-            report(f"{label}，{exc}", error=True)
+            # 配置校验可能早于分支解析失败，不为生成错误提示额外查询上游。
+            target = config.get("branch") or ("上游默认分支" if config else "未配置")
+            report(f"{label}，目标分支：{target}，{exc}", error=True)
             passed = False
     return passed
 
