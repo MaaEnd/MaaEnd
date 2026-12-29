@@ -449,7 +449,7 @@
         }
     },
     "__ScenePrivateLoginPristineMonthlyPassConfirm": {
-        "desc": "领取焕新月卡，无法跳过必须领取",
+        "desc": "领取焕新月卡或周年庆典月卡，无法跳过必须领取",
         "max_hit": 1, // 3d移动不好判断什么时候结束，因此只点一次防止影响到下一层弹窗
         "recognition": {
             "type": "OCR",
@@ -462,6 +462,7 @@
                 ],
                 "expected": [
                     "焕新月卡赠礼",
+                    "周年庆典月卡",
                     "煥新月卡贈禮",
                     "Pristine Monthly Pass Tribute",
                     "月パス特典",
