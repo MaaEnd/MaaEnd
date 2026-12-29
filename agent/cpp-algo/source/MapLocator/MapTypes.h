@@ -29,8 +29,7 @@ struct MapLocatorConfig
     int yolo_threads = 1;
 };
 
-// 调用方对「人大概在哪」的先验，例如滑索落点、传送落点。只在全局搜索时多开一个以它为中心的
-// 小窗参与比分，位置仍由匹配分数决定；坐标是 zone_id 那张图自己的像素。
+// 调用方对人物位置的先验，全局搜索时在它附近多搜一个小窗参与比分；坐标是 zone_id 那张图的像素。
 struct SearchHint
 {
     std::string zone_id;
@@ -50,11 +49,7 @@ struct LocateOptions
     // 仅供 C++ 调用方控制；这些区域与 expected_zone_id 同样接受。
     std::vector<std::string> accepted_zone_ids;
     std::vector<SearchHint> search_hints;
-    // 镜头方位角先验（北为 0 度）；只在预期方向存在真实双峰候选时消歧。
-    // 仅供 C++ 调用方控制，不暴露为 Recognition 参数：它必须是一次观测，取值只能是「上一次成功识别到的
-    // 镜头方位角」。由 MapNavigator 在镜头朝向导航、Navigate 相位、且自那次观测以来没有任何转向指令时
-    // 填入（见 NavigationStateMachine::CaptureCurrentPosition 的朝向纪元判据），不能用目标角度或未落地的
-    // 转向量推算——那是指令，不是观测。
+    // 镜头方位角先验（北为 0 度），只能填上次识别到、且此后没有转向指令的值；不暴露为 Recognition 参数。
     std::optional<double> camera_heading_prior;
     // 仅供 C++ 调用方控制；镜头朝向导航可关闭，不暴露为 Recognition 参数。
     bool reject_occluded_frames = true;
@@ -73,14 +68,13 @@ struct LocateOptions
 enum class LocateStatus
 {
     Success,
-    TrackingLost,   // 追踪丢失，且全局搜失败
-    ScreenBlocked,  // 画面被UI大面积遮挡
-    YoloFailed = 4, // YOLO未识别出合法地图
+    TrackingLost,   // 本帧没有可交付的位置
+    ScreenBlocked,  // 小地图上认不出角色箭头，视为被遮挡
+    YoloFailed = 4, // YOLO 没认出区域，或认出的区域不符合期望
     NotInitialized
 };
 
-// 摄像机朝向识别结果：rot ∈ [0,360)，confidence ∈ [0,1]。与角色箭头朝向
-// （MapPosition.angle）识别目标无关，独立输出，不参与定位内部逻辑。
+// 镜头朝向，rot ∈ [0,360)，confidence ∈ [0,1]；与角色箭头朝向 MapPosition.angle 相互独立。
 struct CameraOrientation
 {
     double rot = 0.0;
@@ -191,14 +185,13 @@ constexpr double kSeamFallbackMinPeakScore = 0.0;
 constexpr int kOcclusionRejectTimeoutMs = 5000;
 
 constexpr double kStableReleaseDist = 0.40;
-// tracking 接受结果的分数下限；低于此值无论 psr/delta 如何均判为 ambiguous，走 hold 路径
+// 标准匹配的跟踪分数下限，低于它时不论 psr/delta 都不采信本帧
 constexpr double kTrackingHardScoreFloor = 0.47;
 constexpr double kVelocityDeadband = 0.25;
 // tracking 路径的 outlier 拒绝参数：坐标跳变超过此距离且分数低于 tracking_outlier_min 时 hold 上一帧
 constexpr double kTrackingOutlierDistance = 25.0;
 
-// 小地图与底图的像素尺度比，是底图导出时定死的资产属性。tier 图按游戏原生尺度导出，
-// base 图里只有 ValleyIV 被放大过 16/15。量法：拿 tier 图去 parent base 上匹配求峰。
+// 小地图 1 像素对应的底图像素数；只有 ValleyIV 的 base 图是原生尺度的 15/16。
 inline double ZoneTemplateScale(const std::string& zoneId)
 {
     return zoneId == "ValleyIV_Base" ? 15.0 / 16.0 : 1.0;
@@ -261,7 +254,7 @@ struct MatchConfig
 
 struct ImageProcessingConfig
 {
-    int icon_diff_threshold; // 黄/蓝图标与地图色差判定
+    int icon_diff_threshold; // 黄色图标判定：min(R, G) 高出 B 的下限
     int center_mask_radius;  // 玩家箭头遮蔽半径
     int border_margin;
     int white_dilate;

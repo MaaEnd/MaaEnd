@@ -16,13 +16,7 @@ struct OrientationStrips
     cv::Mat reference; // CV_8UC4, 参考条带 BGR（白底合成）+ alpha
 };
 
-// 按定位结果 (x, y, scale) 把小地图 ROI 与 zone 底图展开成极坐标条带：
-// 行 = 半径（内径 12 px 到外径 54 px 均分 42 行），列 = 方位角（北为 0、顺时针 1 度/列，360 列）。
-// 观测条带在小地图内双线性采样、越界取边缘；参考条带按资产坐标采样、越界取 0，
-// BGR 在资产透明处向白底过渡、alpha 保留原值。
-// minimap: CV_8UC3 BGR 观测 ROI (720p 基准下 118x120)。
-// asset:   CV_8UC4 BGRA zone 底图，尺寸动态。
-// 输入不符合契约时返回 false。
+// 条带的行是半径，列是方位角（北为 0，顺时针每列 1 度）；参考条带 alpha 为 0 表示该处没有底图。
 bool BuildOrientationStrips(const cv::Mat& minimap, const cv::Mat& asset, float x, float y, float scale, OrientationStrips& out);
 
 } // namespace maplocator

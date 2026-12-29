@@ -60,7 +60,7 @@ cv::Mat extract_path_heatmap_feature(const cv::Mat& src)
         }
     }
 
-    // 适度高斯模糊，为 NCC 优化器提供平滑的梯度下降盆地
+    // 适度高斯模糊，让匹配分在峰值附近平滑变化
     cv::GaussianBlur(feature, feature, cv::Size(5, 5), 0);
     return feature;
 }
@@ -104,8 +104,7 @@ struct RefinedPeak
     double score = -1.0;
 };
 
-// 在整点峰周围连续求极大。目标函数与 TM_CCOEFF_NORMED 同式（整点处两者逐位相同），
-// 区别是底图按亚像素位置重采样，因此不受相关面格点的限制
+// 目标函数须与 TM_CCOEFF_NORMED 同式：精修分会替换整点峰分，再与相关面上的次峰分相减
 std::optional<RefinedPeak> refine_peak_continuous(
     const cv::Mat& searchImage,
     const cv::Mat& templ,
@@ -217,9 +216,7 @@ MatchFeature standard_extract_template_feature(const MatchStrategy& strategy, co
         cv::Mat templGray;
         cv::cvtColor(feat.templ_raw, templGray, cv::COLOR_BGR2GRAY);
 
-        // 均值外推填补：由于原图周围是被抠空的透明区，在 NCC 基于均值的滑动互相关中，
-        // 实体与虚无的黑边界线会产生极其强烈的“虚假强梯度”，导致系统倾向于匹配这种假边缘而非内部细节。
-        // 提取有效遮罩均值往外灌注，彻底消融边缘轮廓造成的误诱导。
+        // 透明区先填成有效区的均值，避免黑边在局部对比度归一时形成假边缘。
         cv::Scalar meanVScalar = cv::mean(templGray, mask);
         double meanV = meanVScalar[0];
         cv::Mat inv;
@@ -319,7 +316,6 @@ TrackingValidation standard_validate_tracking(
     // 突变防御：若帧间换算速度超过限制，则认为是发生了传送或视角剧变，需打断追踪状态强制重搜
     v.is_teleported = currentSpeed > strategy.tracking.max_normal_speed;
 
-    // 分数硬下限：低于 kTrackingHardScoreFloor 时无论 psr/delta 如何均判为 ambiguous，走 hold 路径
     const bool belowHardFloor = trackResult.score < kTrackingHardScoreFloor;
     bool lowScore = trackResult.score < 0.71;
     bool ambiguous = belowHardFloor || (lowScore && (trackResult.psr < 6.0 || trackResult.delta < 0.02));
@@ -365,7 +361,6 @@ TrackingValidation heatmap_validate_tracking(
     }
     v.is_teleported = currentSpeed > strategy.tracking.max_normal_speed;
 
-    // 追踪态高分豁免
     bool accept = (trackResult.score >= 0.85) || (trackResult.score >= 0.70 && trackResult.delta >= 0.25 && trackResult.psr >= 2.0)
                   || (trackResult.score >= 0.42 && trackResult.delta >= 0.04 && trackResult.psr >= 3.8)
                   || (trackResult.score >= 0.40 && trackResult.delta >= 0.05 && trackResult.psr >= 3.8);
@@ -475,7 +470,7 @@ std::optional<MatchResultRaw> CoreMatchPrepared(
     cv::Mat peakBackup = peakBackupCache(cv::Rect(0, 0, peakRect.width, peakRect.height));
     result(peakRect).copyTo(peakBackup);
 
-    // 找次极大值：在最高分周围开辟“黑洞”区域屏蔽主峰，随后寻找全局次高分，用于计算 PSR 与 delta，判断周遭是否存在相似纹理导致匹配歧义
+    // 屏蔽主峰邻域后取次高分，供 delta 和交付分使用
     result(peakRect).setTo(-2.0f);
     double secondVal;
     cv::Point secondLoc;
@@ -490,8 +485,7 @@ std::optional<MatchResultRaw> CoreMatchPrepared(
     sideMaskCache(peakRect).setTo(static_cast<uchar>(0));
     cv::Scalar mean, stddev;
     cv::meanStdDev(result, mean, stddev, sideMaskCache);
-    // PSR (Peak to Sidelobe Ratio) 峰值旁瓣比：衡量最高分是否唯一。
-    // 若匹配区域纹理单一或是重复铺装路面，旁瓣(周围区域)得分也会很高，导致 PSR 骤降，借此拒绝高分歧义解
+    // PSR（峰值旁瓣比）偏低说明别处也有相似纹理，匹配有歧义
     double psr = (maxVal - mean[0]) / (stddev[0] + 1e-6);
 
     MatchResultRaw out;
