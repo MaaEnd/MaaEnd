@@ -446,7 +446,7 @@ std::optional<MatchResultRaw> CoreMatchPrepared(
         }
     }
     catch (cv::Exception& e) {
-        LogError << "[CoreMatch] OpenCV Error: " << std::string(e.what());
+        LogError << "Template match: OpenCV error" << VAR(e.what());
         return std::nullopt;
     }
 

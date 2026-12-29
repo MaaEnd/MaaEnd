@@ -237,7 +237,7 @@ std::optional<CameraOrientation> infer_orientation(
             }
         }
         const double gapFraction = static_cast<double>(gapPixels) / static_cast<double>(stripPixels);
-        LogInfo << "CameraOrientation ref:" << VAR(zoneId) << VAR(x) << VAR(y) << VAR(scale) << VAR(gapFraction);
+        LogDebug << "CameraOrientation ref:" << VAR(zoneId) << VAR(x) << VAR(y) << VAR(scale) << VAR(gapFraction);
 
         // 分类器输入固定为 7 通道参考配对 [obs.BGR, ref.BGR, ref.A]。
         model->ref_input_scratch.create(kOrientationStripHeight, kOrientationStripWidth, CV_MAKETYPE(CV_8U, 7));
