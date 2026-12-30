@@ -1,6 +1,6 @@
 {
     "__AutoEcoFarmFilterScrollDown": {
         "action": "Swipe",
-        "end_hold": 250
+        "duration": 550
     }
 }
