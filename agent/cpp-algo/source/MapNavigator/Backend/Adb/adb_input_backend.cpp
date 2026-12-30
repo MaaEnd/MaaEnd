@@ -34,9 +34,6 @@ bool wait_for_controller_action(const InputBackend& backend, MaaCtrlId ctrl_id, 
 bool touch_down_target_sync(const InputBackend& backend, const AdbTapTarget& target)
 {
     const cv::Point point(std::clamp(target.point.x, 0, kWorkWidth - 1), std::clamp(target.point.y, 0, kWorkHeight - 1));
-    // 点击只需要按下再抬起。不能先发 touch_move 把触点挪过来: 对还没按下的触点发 move, 有的控制器
-    // 直接判定为非法参数 (如 ModAVD 扩展库返回 MODAVD_E_INVALID), 整次点击就在按下之前中止了。
-    // 坐标由 touch_down 自己带, 摇杆和镜头驱动也是先按下再移动。
     const MaaCtrlId down_id = MaaControllerPostTouchDown(backend.ctrl, target.contact_id, point.x, point.y, 0);
     if (!wait_for_controller_action(backend, down_id, "touch_down")) {
         return false;
