@@ -1,0 +1,34 @@
+{
+    "UmbralMonumentUnsupported": {
+        "roi": [
+            635,
+            76,
+            320,
+            52
+        ]
+    },
+    "UmbralMonumentDetailIn": {
+        "roi": [
+            721,
+            628,
+            86,
+            36
+        ]
+    },
+    "UmbralMonumentFightStart": {
+        "roi": [
+            0,
+            200,
+            400,
+            120
+        ]
+    },
+    "UmbralMonumentTouchObjective": {
+        "roi": [
+            50,
+            200,
+            240,
+            100
+        ]
+    }
+}
