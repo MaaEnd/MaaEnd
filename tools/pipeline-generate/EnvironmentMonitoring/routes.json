@@ -385,12 +385,12 @@
             {
                 "action": "NAVMESH",
                 "target": [
-                    1394.93,
-                    2346.99
+                    1363.15,
+                    2369.9
                 ]
             }
         ],
-        "Heading": 165
+        "Heading": 57.6
     },
     {
         "MissionId": "m1m61",
