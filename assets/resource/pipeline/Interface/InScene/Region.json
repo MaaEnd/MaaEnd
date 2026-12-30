@@ -506,6 +506,8 @@
             "探索等级",
             "探索等級",
             "Exploration Level",
+            // 英文分两行显示，OCR 会拆成 "Exploration" 和 "Level"
+            "(?i)^Exploration$",
             "探索レベル",
             "탐색 레벨"
         ],
