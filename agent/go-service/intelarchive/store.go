@@ -328,7 +328,8 @@ func (idx *catalogIndex) matchOCR(ocr, fileCategory string) (ids []string, full 
 	}
 	ids, matchedName := uniquePrefixIDs(idx.NameToIDs, ocr)
 	ids = idx.filterUnlockIDs(ids, fileCategory)
-	if len(ids) == 0 {
+	// A shared title cannot identify which archive page was unlocked.
+	if len(ids) != 1 {
 		return nil, ""
 	}
 	if matchedName == "" {

@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"os"
 	"testing"
+
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/jsonclean"
 )
 
 func TestCatalogMatchesEnglishTitles(t *testing.T) {
@@ -14,7 +16,7 @@ func TestCatalogMatchesEnglishTitles(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := json.Unmarshal(raw, dst); err != nil {
+		if err := json.Unmarshal(jsonclean.Clean(raw), dst); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -33,13 +35,15 @@ func TestCatalogMatchesEnglishTitles(t *testing.T) {
 		} else if len(it.Pages) == 1 {
 			want = it.Pages[0].ID
 		}
-		found := false
 		ids, _ := idx.matchOCR(name, it.FileCategory)
-		for _, got := range ids {
-			found = found || got == want
+		if id == "digital_map01_90" || id == "digital_map01_98" {
+			if name != "Yvonne's Message" || len(ids) != 0 {
+				t.Errorf("ambiguous title %q matched %v, want no IDs", name, ids)
+			}
+			ids, _ = idx.matchOCR(it.Names["zh_cn"], it.FileCategory)
 		}
-		if !found {
-			t.Errorf("%q matched %v, want %s", name, ids, want)
+		if len(ids) != 1 || ids[0] != want {
+			t.Errorf("%s matched %v, want only %s", id, ids, want)
 		}
 	}
 	if ids, _ := idx.matchOCR(items.Items["research_landbreakerMurder"].Names["zh_cn"], ""); len(ids) != 1 {
