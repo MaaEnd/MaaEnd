@@ -1,8 +1,4 @@
 {
-    "ProtocolSpaceOperationalManualScrollList": {
-        "action": "Swipe",
-        "duration": 520
-    },
     // 覆盖三位数理智上限的末位，避开右侧加号。
     "CommonSanityText": {
         "recognition": {
