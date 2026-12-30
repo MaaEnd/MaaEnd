@@ -507,7 +507,8 @@
             "探索等級",
             "Exploration Level",
             "探索レベル",
-            "탐색 레벨"
+            "탐색 레벨",
+            "(?i)^Authority\\s*Leve$"
         ],
         "pre_delay": 0,
         "post_delay": 0,
