@@ -34,11 +34,6 @@ bool wait_for_controller_action(const InputBackend& backend, MaaCtrlId ctrl_id, 
 bool touch_down_target_sync(const InputBackend& backend, const AdbTapTarget& target)
 {
     const cv::Point point(std::clamp(target.point.x, 0, kWorkWidth - 1), std::clamp(target.point.y, 0, kWorkHeight - 1));
-    const MaaCtrlId move_id = MaaControllerPostTouchMove(backend.ctrl, target.contact_id, point.x, point.y, 0);
-    if (!wait_for_controller_action(backend, move_id, "touch_move")) {
-        return false;
-    }
-
     const MaaCtrlId down_id = MaaControllerPostTouchDown(backend.ctrl, target.contact_id, point.x, point.y, 0);
     if (!wait_for_controller_action(backend, down_id, "touch_down")) {
         return false;
