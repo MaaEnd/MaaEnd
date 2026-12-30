@@ -197,30 +197,54 @@
         "rate_limit": 0,
         "next": [
             "OutpostTradingStopOnSupportStockBillLimitExceeded",
+            "OutpostTradingTradeResultAddItemData"
+        ]
+    },
+    "OutpostTradingTradeResultAddItemData": {
+        "desc": "结算界面静止后由 IMS A3 累加本次交易获得的调度券，再关闭结算页",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingCheckTradeResultHeader",
+            "CloseRewardsButton"
+        ],
+        "pre_wait_freezes": {
+            "time": 300,
+            "target": [
+                528,
+                299,
+                222,
+                131
+            ],
+            "threshold": 0.97,
+            "timeout": 1500
+        },
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "AddItemData",
+        // 结算页只会出现调度券：限定 Isolate:DomainGold（武陵/谷地两个模板），
+        // 不用默认 rewards 候选（Isolate:* + ValuableDepot:*，402 个模板）拖慢识别。
+        "custom_action_param": {
+            "item_filters": [
+                "Isolate:DomainGold"
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
             "OutpostTradingCloseTradeResult"
         ]
     },
     "OutpostTradingCloseTradeResult": {
         "desc": "交易后确认",
+        // 标题在结算动画中就会出现，等底部确认按钮出现后再点击。
         "recognition": "And",
         "all_of": [
-            "OutpostTradingCheckTradeResultHeader"
+            "OutpostTradingCheckTradeResultHeader",
+            "CloseRewardsButton"
         ],
+        "box_index": 1,
         "pre_delay": 0,
-        "action": "Custom",
-        "custom_action": "RepeatUntilNotFoundAction",
-        "custom_action_param": {
-            "action": "Click",
-            "wait_node": "OutpostTradingCheckTradeResultHeader",
-            "repeat_count": 10,
-            "interval_ms": 200
-        },
-        "target": [
-            35,
-            611,
-            58,
-            57
-        ],
+        "action": "Click",
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -273,6 +297,40 @@
         "rate_limit": 0,
         "next": [
             "OutpostTradingStopOnSupportStockBillLimitExceeded",
+            "OutpostTradingTradeResultAddItemDataWithReserve"
+        ]
+    },
+    "OutpostTradingTradeResultAddItemDataWithReserve": {
+        "desc": "结算界面静止后由 IMS A3 累加本次交易获得的调度券，再关闭结算页（按保留数量售卖）",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingCheckTradeResultHeader",
+            "CloseRewardsButton"
+        ],
+        "pre_wait_freezes": {
+            "time": 300,
+            "target": [
+                528,
+                299,
+                222,
+                131
+            ],
+            "threshold": 0.97,
+            "timeout": 1500
+        },
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "AddItemData",
+        // 结算页只会出现调度券：限定 Isolate:DomainGold（武陵/谷地两个模板），
+        // 不用默认 rewards 候选（Isolate:* + ValuableDepot:*，402 个模板）拖慢识别。
+        "custom_action_param": {
+            "item_filters": [
+                "Isolate:DomainGold"
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
             "OutpostTradingCloseTradeResultWithReserve"
         ]
     },
@@ -280,23 +338,12 @@
         "desc": "交易后确认，继续应用当前物品的保留规则",
         "recognition": "And",
         "all_of": [
-            "OutpostTradingCheckTradeResultHeader"
+            "OutpostTradingCheckTradeResultHeader",
+            "CloseRewardsButton"
         ],
+        "box_index": 1,
         "pre_delay": 0,
-        "action": "Custom",
-        "custom_action": "RepeatUntilNotFoundAction",
-        "custom_action_param": {
-            "action": "Click",
-            "wait_node": "OutpostTradingCheckTradeResultHeader",
-            "repeat_count": 10,
-            "interval_ms": 200
-        },
-        "target": [
-            35,
-            611,
-            58,
-            57
-        ],
+        "action": "Click",
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
