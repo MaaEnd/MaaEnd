@@ -114,8 +114,7 @@
                 ],
                 "expected": [
                     "理智不足",
-                    "Insufficient Sanity",
-                    "(?i)Insufficient"
+                    "(?i)Insufficient\\s*Sanity"
                 ]
             }
         },
