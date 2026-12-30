@@ -500,7 +500,8 @@
         "expected": [
             "权限等阶",
             "權限等階",
-            "Authority Level",
+            // 完整文本 "Authority Level"，OCR 常漏掉末尾的 l
+            "(?i)Authority\\s*Level?",
             "行動レベル",
             "권한 등급",
             "探索等级",
