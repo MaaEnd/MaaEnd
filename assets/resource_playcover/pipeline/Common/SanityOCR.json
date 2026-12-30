@@ -1,0 +1,39 @@
+{
+    // 覆盖三位数理智上限的末位，避开右侧加号。
+    "CommonSanityText": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    {
+                        "sub_name": "mind_icon",
+                        "recognition": "TemplateMatch",
+                        "roi": [
+                            -350,
+                            0,
+                            350,
+                            60
+                        ],
+                        "template": [
+                            "SceneManager/MapMind.png"
+                        ]
+                    },
+                    {
+                        "recognition": "OCR",
+                        "roi": "mind_icon",
+                        "roi_offset": [
+                            30,
+                            -5,
+                            80,
+                            10
+                        ],
+                        "expected": [
+                            "\\d+"
+                        ]
+                    }
+                ],
+                "box_index": 1
+            }
+        }
+    }
+}
