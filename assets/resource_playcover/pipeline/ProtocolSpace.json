@@ -1,8 +1,6 @@
 {
-    // PlayCover 拖动松手后列表仍可能滑动，等条目文字稳定后再查找。
+    // PlayCover 拖动松手后列表仍可能滑动，等条目图标稳定后再查找。
     "ProtocolSpaceOperationalManualScrollList": {
-        "desc": "在列表内避开前往按钮滑动，最多 18 次，进入行动手册时清零",
-        "max_hit": 18,
         "action": "Swipe",
         "begin": [
             855,
@@ -23,7 +21,7 @@
                 390
             ]
         },
-        "post_delay": 350
+        "post_delay": 0
     },
     // 覆盖三位数理智上限的末位，避开右侧加号。
     "CommonSanityText": {
@@ -50,7 +48,7 @@
                         "roi_offset": [
                             30,
                             -5,
-                            85,
+                            80,
                             10
                         ],
                         "expected": [
