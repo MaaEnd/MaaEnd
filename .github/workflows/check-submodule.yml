@@ -35,7 +35,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+      # 预合并提交的第一父提交是实际的目标分支基线，避免把目标分支自身的更新算进 PR。
+      BASE_SHA: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
       GIT_TERMINAL_PROMPT: "0"
     steps:
       - uses: actions/checkout@v6
