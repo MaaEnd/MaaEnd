@@ -6,6 +6,7 @@
         ]
     },
     "__AutoEcoFarmResetFilterCounts": {
+        "desc": "按设施重置筛选滑动、补滑和取消标记的次数",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "ClearHitCount",
@@ -28,7 +29,7 @@
             "__AutoEcoFarmFilterSelectFarming",
             "__AutoEcoFarmFilterNoProgress",
             "__AutoEcoFarmFilterScrollDown",
-            "FailedNode"
+            "__AutoEcoFarmFilterScrollExhausted"
         ]
     },
     "__AutoEcoFarmFilterNoProgress": {
@@ -39,13 +40,14 @@
         ]
     },
     "__AutoEcoFarmFilterRetry": {
+        "desc": "列表首次未变化时允许补滑一次",
         "max_hit": 1,
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
             "__AutoEcoFarmFilterScrollDown",
-            "FailedNode"
+            "__AutoEcoFarmFilterScrollExhausted"
         ]
     },
     // 列表进展由原有的 ListCompleteRecognition 判断，次数上限仅防止画面持续变化时无限滑动。
@@ -73,6 +75,15 @@
         },
         "post_delay": 0
     },
+    "__AutoEcoFarmFilterScrollExhausted": {
+        "desc": "滑动次数耗尽且筛选侧栏仍可见时报告失败，避免单帧漏识别直接终止",
+        "recognition": "And",
+        "all_of": ["__AutoEcoFarmFilterClearAll"],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": ["FailedNode"]
+    },
     // 标记面板会压暗地图，先处理遮挡，再检查 InMapAny。拖图期间也可能打开面板。
     "__AutoEcoFarmFilterClose": {
         "next": [
@@ -88,6 +99,7 @@
     },
     // 仅有简中实机样本。须同时识别创建面板的三处文本，点击取消。
     "__AutoEcoFarmCancelMarker": {
+        "desc": "确认创建标记面板后点击取消",
         "max_hit": 2,
         "recognition": "And",
         "all_of": [
@@ -164,6 +176,7 @@
         ]
     },
     "__AutoEcoFarmDismissFilter": {
+        "desc": "确认筛选侧栏展开后点击标题右侧的地图空白处",
         "recognition": "And",
         "all_of": [
             "__AutoEcoFarmFilterClose",
