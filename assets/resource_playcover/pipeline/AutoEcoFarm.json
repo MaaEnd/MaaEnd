@@ -1,0 +1,132 @@
+{
+    // PlayCover 偶尔未响应滑动，单次画面不变无法判定已到底。每处设施独立限制滑动和取消次数。
+    "__AutoEcoFarmFilterStart": {
+        "action": "Custom",
+        "custom_action": "ClearHitCount",
+        "custom_action_param": {
+            "nodes": [
+                "__AutoEcoFarmFilterScrollDown",
+                "__AutoEcoFarmCancelMarker"
+            ]
+        }
+    },
+    "__AutoEcoFarmFilterScan": {
+        "desc": "先查找农牧图标，滑动次数耗尽仍未找到则报告失败",
+        "next": [
+            "__AutoEcoFarmFilterSelectFarming",
+            "__AutoEcoFarmFilterScrollDown",
+            "FailedNode"
+        ]
+    },
+    "__AutoEcoFarmFilterScrollDown": {
+        "max_hit": 6,
+        "action": "Swipe",
+        "begin": [
+            165,
+            540
+        ],
+        "end": [
+            165,
+            140
+        ],
+        "end_hold": 250,
+        "duration": 550,
+        "post_wait_freezes": {
+            "time": 350,
+            "target": [
+                42,
+                75,
+                376,
+                507
+            ]
+        },
+        "post_delay": 350
+    },
+    "__AutoEcoFarmFilterClosed": {
+        "next": [
+            "[JumpBack]__AutoEcoFarmCancelMarker",
+            "[Anchor]__AutoEcoFarmFindFacilityAnchor"
+        ]
+    },
+    // 地图拖动可能打开新标记面板。仅点取消，返回原设施的定位流程。
+    "__AutoEcoFarmCancelMarker": {
+        "max_hit": 2,
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [
+                    903,
+                    618,
+                    113,
+                    65
+                ],
+                "expected": [
+                    "^取消$"
+                ],
+                "threshold": 0.9
+            },
+            {
+                "recognition": "OCR",
+                "roi": [
+                    854,
+                    554,
+                    241,
+                    50
+                ],
+                "expected": [
+                    "^自定义标记点上限$"
+                ],
+                "threshold": 0.9
+            },
+            {
+                "recognition": "OCR",
+                "roi": [
+                    1079,
+                    618,
+                    110,
+                    64
+                ],
+                "expected": [
+                    "^创建$"
+                ],
+                "threshold": 0.9
+            }
+        ],
+        "box_index": 0,
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 600,
+        "rate_limit": 0
+    },
+    "AutoEcoFarmRecoverToMap": {
+        "next": [
+            "__AutoEcoFarmRecoverRewardPage",
+            "__AutoEcoFarmRecoverClosePanel",
+            "[JumpBack]__AutoEcoFarmCancelMarker",
+            "__AutoEcoFarmDismissFilter",
+            "__AutoEcoFarmFacilityClosed"
+        ]
+    },
+    // 筛选未完成时，确认侧栏仍展开再点击地图空白处。
+    "__AutoEcoFarmDismissFilter": {
+        "recognition": "And",
+        "all_of": [
+            "__AutoEcoFarmFilterClose",
+            "__AutoEcoFarmFilterClearAll"
+        ],
+        "pre_delay": 0,
+        "action": "Click",
+        "target": [
+            551,
+            90,
+            21,
+            21
+        ],
+        "post_delay": 600,
+        "rate_limit": 0,
+        "next": [
+            "__AutoEcoFarmFacilityClosed"
+        ]
+    }
+}
