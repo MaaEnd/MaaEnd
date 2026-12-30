@@ -1,5 +1,6 @@
 import argparse
 import contextlib
+import hashlib
 import http.client
 import json
 import os
@@ -10,11 +11,16 @@ import sys
 import tempfile
 import time
 import traceback
-import urllib.error
-import urllib.request
+import zipfile
+import zlib
+from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
-from urllib.parse import quote, urlencode, urlparse
+from typing import Any
+from urllib.parse import quote, urlencode, urljoin
+
+import requests
+import urllib3.exceptions
 
 from . import dep_3rdparty
 from .cli_support import Console, init_localization
@@ -163,8 +169,108 @@ ARCH_VARIANT_HINTS: dict[str, tuple[str, ...]] = {
     "aarch64": ("aarch64", "arm64"),
 }
 TIMEOUT: int = 30
+HTTP_MAX_ATTEMPTS: int = 3
+DOWNLOAD_MAX_ATTEMPTS: int = 4
+DOWNLOAD_CHUNK_SIZE: int = 65536
+RELEASE_PER_PAGE: int = 10
+RELEASE_MAX_PAGES: int = 3
+RETRYABLE_STATUS_CODES: frozenset[int] = frozenset({500, 502, 503, 504})
+_TRANSIENT_REQUEST_EXCEPTIONS: tuple[type[BaseException], ...] = (
+    requests.exceptions.ChunkedEncodingError,
+    requests.exceptions.ConnectionError,
+    requests.exceptions.Timeout,
+    requests.exceptions.ContentDecodingError,
+    urllib3.exceptions.ProtocolError,
+    urllib3.exceptions.ReadTimeoutError,
+    urllib3.exceptions.DecodeError,
+    http.client.IncompleteRead,
+)
+_ARCHIVE_CORRUPT_EXCEPTIONS: tuple[type[BaseException], ...] = (
+    shutil.ReadError,
+    zipfile.BadZipFile,
+    EOFError,
+    zlib.error,
+)
 CACHE_DIR: Path = PROJECT_BASE / ".cache"
 VERSION_FILE_NAME: str = "version.json"
+
+_http_session: requests.Session | None = None
+
+
+def _get_http_session() -> requests.Session:
+    """返回复用的 requests.Session（keep-alive + gzip + 自动系统代理）。"""
+    global _http_session
+    if _http_session is None:
+        session = requests.Session()
+        session.headers.update({"User-Agent": "MaaEnd-setup"})
+        _http_session = session
+    return _http_session
+
+
+def _request_with_retry(
+    url: str,
+    *,
+    headers: dict[str, str] | None = None,
+    params: dict[str, str | int] | None = None,
+    allow_redirects: bool = True,
+    timeout: int = TIMEOUT,
+    max_attempts: int = HTTP_MAX_ATTEMPTS,
+    backoff_base: float = 1.0,
+    session: requests.Session | None = None,
+) -> requests.Response:
+    """使用 requests.Session 发起 GET 请求，仅对瞬时网络错误与 5xx 做指数退避重试。"""
+    client = session or _get_http_session()
+    attempts = max(1, max_attempts)
+    for attempt in range(1, attempts + 1):
+        try:
+            resp = client.get(
+                url,
+                headers=headers,
+                params=params,
+                allow_redirects=allow_redirects,
+                timeout=timeout,
+            )
+        except _TRANSIENT_REQUEST_EXCEPTIONS as exc:
+            if attempt >= attempts:
+                raise
+            delay = backoff_base * (2 ** (attempt - 1))
+            print(
+                Console.warn(
+                    t(
+                        "wrn_http_retry_error",
+                        attempt=attempt,
+                        max_attempts=attempts,
+                        error=exc,
+                        delay=f"{delay:.1f}",
+                    )
+                )
+            )
+            if delay > 0:
+                time.sleep(delay)
+            continue
+
+        if resp.status_code in RETRYABLE_STATUS_CODES and attempt < attempts:
+            status = resp.status_code
+            resp.close()
+            delay = backoff_base * (2 ** (attempt - 1))
+            print(
+                Console.warn(
+                    t(
+                        "wrn_http_retry_status",
+                        status=status,
+                        attempt=attempt,
+                        max_attempts=attempts,
+                        delay=f"{delay:.1f}",
+                    )
+                )
+            )
+            if delay > 0:
+                time.sleep(delay)
+            continue
+
+        return resp
+
+    raise RuntimeError("unreachable retry loop exit")
 
 
 @cache
@@ -294,57 +400,114 @@ def run_build_script() -> bool:
     return run_command([sys.executable, "-m", "tools.setup.build_and_install"])
 
 
-def get_latest_release_url(
-    repo: str, keywords: list[str], prerelease: bool = True
-) -> tuple[str | None, str | None, str | None]:
+@dataclass(frozen=True)
+class ReleaseAsset:
+    url: str
+    name: str
+    tag_name: str | None
+    size: int | None = None
+    sha256: str | None = None
+
+
+def get_latest_release_asset(
+    repo: str,
+    keywords: list[str],
+    prerelease: bool = True,
+    *,
+    per_page: int = RELEASE_PER_PAGE,
+    max_pages: int = RELEASE_MAX_PAGES,
+) -> ReleaseAsset | None:
     """
-    获取指定 GitHub 仓库 Release 中首个符合是否预发布要求，且匹配所有关键字的资源下载链接和文件名。
+    获取指定 GitHub 仓库 Release 中首个符合是否预发布要求，且匹配所有关键字的资源元数据。
 
     https://docs.github.com/en/rest/releases/releases?apiVersion=2022-11-28#list-releases
     """
     api_url = f"https://api.github.com/repos/{repo}/releases"
     token = get_github_token()
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
 
     try:
         print(Console.info(t("inf_get_latest_release", repo=repo)))
 
-        req = urllib.request.Request(api_url)
-        if token:
-            req.add_header("Authorization", f"Bearer {token}")
-        req.add_header("Accept", "application/vnd.github+json")
-        req.add_header("User-Agent", "MaaEnd-setup")
-        req.add_header("X-GitHub-Api-Version", "2022-11-28")
+        for page in range(1, max(1, max_pages) + 1):
+            resp = _request_with_retry(
+                api_url,
+                headers=headers,
+                params={"per_page": per_page, "page": page},
+            )
+            try:
+                resp.raise_for_status()
+                tags = resp.json()
+            finally:
+                resp.close()
 
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as res:
-            tags = json.loads(res.read().decode())
             assert isinstance(tags, list)
             if not tags:
-                raise ValueError("No releases found (GitHub API)")
+                if page == 1:
+                    raise ValueError("No releases found (GitHub API)")
+                break
 
-        for tag in tags:
-            assert isinstance(tag, dict)
-            if (
-                (not prerelease
-                and tag.get("prerelease", False))
-                or tag.get("draft", False)
-            ):
-                continue
-            assets = tag.get("assets", [])
-            assert isinstance(assets, list)
+            for tag in tags:
+                assert isinstance(tag, dict)
+                if (not prerelease and tag.get("prerelease", False)) or tag.get("draft", False):
+                    continue
+                assets = tag.get("assets", [])
+                assert isinstance(assets, list)
 
-            for asset in assets:
-                assert isinstance(asset, dict)
-                name = asset["name"].lower()
-                if all(k.lower() in name for k in keywords):
-                    print(Console.ok(t("inf_matched_asset", name=asset["name"])))
-                    tag_name = tag.get("tag_name") or tag.get("name")
-                    return asset["browser_download_url"], asset["name"], tag_name
+                for asset in assets:
+                    assert isinstance(asset, dict)
+                    name = asset["name"].lower()
+                    if all(k.lower() in name for k in keywords):
+                        print(Console.ok(t("inf_matched_asset", name=asset["name"])))
+                        tag_name = tag.get("tag_name") or tag.get("name")
+                        raw_size = asset.get("size")
+                        size = raw_size if isinstance(raw_size, int) and raw_size > 0 else None
+                        sha256 = parse_artifact_digest(asset.get("digest"))
+                        return ReleaseAsset(
+                            url=asset["browser_download_url"],
+                            name=asset["name"],
+                            tag_name=tag_name,
+                            size=size,
+                            sha256=sha256,
+                        )
+
+            if len(tags) < per_page:
+                break
 
         raise ValueError("No matching asset found in the latest release (GitHub API)")
+    except requests.HTTPError as e:
+        status_code = e.response.status_code if e.response is not None else 0
+        reason = e.response.reason if e.response is not None else str(e)
+        print(Console.err(t("err_get_release_http_error", code=status_code, reason=reason)))
+    except _TRANSIENT_REQUEST_EXCEPTIONS as e:
+        print(
+            Console.err(
+                t(
+                    "err_get_release_network_retry_hint",
+                    error_type=type(e).__name__,
+                    error=e,
+                )
+            )
+        )
     except Exception as e:
         print(Console.err(t("err_get_release_failed", error_type=type(e).__name__, error=e)))
 
-    return None, None, None
+    return None
+
+
+def get_latest_release_url(
+    repo: str, keywords: list[str], prerelease: bool = True
+) -> tuple[str | None, str | None, str | None]:
+    """兼容旧签名的包装函数，返回 (url, name, tag_name)。"""
+    asset = get_latest_release_asset(repo, keywords, prerelease=prerelease)
+    if asset is None:
+        return None, None, None
+    return asset.url, asset.name, asset.tag_name
 
 
 def read_versions_file(path: Path) -> dict[str, str]:
@@ -560,11 +723,78 @@ def clean_cache() -> None:
         print(Console.warn(t("wrn_cache_clean_failed", path=CACHE_DIR, error=e)))
 
 
+def _parse_positive_int(value: str | None) -> int:
+    if not value:
+        return 0
+    try:
+        parsed = int(value.strip())
+    except (ValueError, TypeError):
+        return 0
+    return parsed if parsed > 0 else 0
+
+
+def _parse_content_range(header_value: str) -> tuple[int | None, int | None, int | None]:
+    """解析 Content-Range 头，返回 (start, end, total)。
+
+    支持:
+      - bytes start-end/total
+      - bytes start-end/*
+      - bytes */total
+    """
+    value = header_value.strip()
+    if not value.lower().startswith("bytes "):
+        return None, None, None
+    spec = value[6:].strip()
+    if "/" not in spec:
+        return None, None, None
+    range_part, total_part = spec.split("/", 1)
+    range_part = range_part.strip()
+    total_part = total_part.strip()
+
+    total: int | None = None
+    if total_part != "*":
+        try:
+            parsed_total = int(total_part)
+            total = parsed_total if parsed_total >= 0 else None
+        except ValueError:
+            total = None
+
+    if range_part == "*":
+        return None, None, total
+    if "-" not in range_part:
+        return None, None, total
+    start_str, end_str = range_part.split("-", 1)
+    try:
+        start = int(start_str.strip())
+        end = int(end_str.strip())
+    except ValueError:
+        return None, None, total
+    if start < 0 or end < start:
+        return None, None, total
+    return start, end, total
+
+
+def _compute_file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        while True:
+            chunk = f.read(DOWNLOAD_CHUNK_SIZE)
+            if not chunk:
+                break
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def download_file(
     url: str,
     dest_path: Path,
     resume: bool = False,
     extra_headers: dict[str, str] | None = None,
+    *,
+    expected_size: int | None = None,
+    expected_sha256: str | None = None,
+    max_attempts: int = DOWNLOAD_MAX_ATTEMPTS,
+    backoff_base: float = 1.0,
 ) -> bool:
     """下载文件到指定路径。extra_headers 仅在初始请求携带，不跟随重定向。"""
 
@@ -600,119 +830,393 @@ def download_file(
         s = sec % 60
         return f"{h:02d}:{m:02d}:{s:02d}"
 
+    def _verify_sha256(path: Path) -> bool:
+        if expected_sha256 is None:
+            return True
+        actual_sha256 = _compute_file_sha256(path)
+        if actual_sha256 == expected_sha256.lower():
+            return True
+        print(
+            Console.warn(
+                t(
+                    "wrn_download_checksum_mismatch",
+                    expected=expected_sha256[:16],
+                    actual=actual_sha256[:16],
+                )
+            )
+        )
+        return False
+
+    def _open_stream(
+        request_url: str,
+        req_headers: dict[str, str],
+        client: requests.Session,
+    ) -> requests.Response:
+        if extra_headers:
+            initial_headers = {**req_headers, **extra_headers}
+            first_resp = client.get(
+                request_url,
+                headers=initial_headers,
+                stream=True,
+                allow_redirects=False,
+                timeout=TIMEOUT,
+            )
+            if 300 <= first_resp.status_code < 400 and first_resp.headers.get("Location"):
+                next_url = urljoin(request_url, first_resp.headers["Location"])
+                first_resp.close()
+                return client.get(
+                    next_url,
+                    headers=req_headers,
+                    stream=True,
+                    allow_redirects=True,
+                    timeout=TIMEOUT,
+                )
+            return first_resp
+        return client.get(
+            request_url,
+            headers=req_headers,
+            stream=True,
+            allow_redirects=True,
+            timeout=TIMEOUT,
+        )
+
+    def _retry_delay(attempt_num: int) -> float:
+        return backoff_base * (2 ** (attempt_num - 1))
+
     try:
+        dest_path.parent.mkdir(parents=True, exist_ok=True)
         print(Console.info(t("inf_start_download", url=url)))
 
         url_meta = Path(str(dest_path) + ".url")
-
-        if (
-            resume
-            and dest_path.exists()
-            and dest_path.stat().st_size > 0
-            and url_meta.exists()
-        ):
-            try:
-                cached_url = url_meta.read_text(encoding="utf-8").strip()
-            except OSError:
-                cached_url = ""
-            if cached_url and cached_url != url:
-                print(Console.warn(t("wrn_cache_url_mismatch")))
-                cleanup_cache_file(dest_path)
-                if dest_path.exists():
-                    resume = False
-
-        existing_size = 0
         if resume and dest_path.exists():
-            existing_size = dest_path.stat().st_size
-            if existing_size > 0:
-                print(Console.info(t("inf_resume_detected", size=to_file_size(existing_size))))
+            if url_meta.exists():
+                try:
+                    cached_url = url_meta.read_text(encoding="utf-8").strip()
+                except OSError:
+                    cached_url = ""
+                if cached_url and cached_url != url:
+                    print(Console.warn(t("wrn_cache_url_mismatch")))
+                    cleanup_cache_file(dest_path)
 
-        req = urllib.request.Request(url)
-        req.add_header("User-Agent", "MaaEnd-setup")
-        if extra_headers:
-            for k, v in extra_headers.items():
-                req.add_header(k, v)
-        if existing_size > 0:
-            req.add_header("Range", f"bytes={existing_size}-")
-
-        print(Console.info(t("inf_connecting")), end="", flush=True)
-        try:
-            res = urllib.request.urlopen(req, timeout=TIMEOUT)
-        except urllib.error.HTTPError as he:
-            if he.code == 416 and existing_size > 0:
-                # 416 means cached file is already complete — no need to re-download
-                print()
-                print(Console.ok(t("inf_cache_file_complete", path=dest_path)))
-                return True
-            raise
-
-        with res:
-            status_code = res.getcode()
-            if status_code == 206:
-                content_range = res.headers.get("Content-Range", "")
-                size_total = 0
-                if "/" in content_range:
-                    total_str = content_range.rsplit("/", 1)[-1].strip()
-                    if total_str != "*":
-                        try:
-                            size_total = int(total_str)
-                        except (ValueError, TypeError):
-                            size_total = 0
-                file_mode = "ab"
-                size_received = existing_size
-                print(Console.info(
-                    t("inf_resuming_download",
-                      downloaded=to_file_size(existing_size),
-                      total=to_file_size(size_total))
-                ))
-            else:
-                size_total = int(res.headers.get("Content-Length", 0) or 0)
-                file_mode = "wb"
-                size_received = 0
-                if existing_size > 0:
-                    print(Console.warn(t("wrn_resume_not_supported")))
-
-            session_received = 0
-            cached_progress_str = ""
-            start_ts = time.time()
-
-            with open(dest_path, file_mode) as out_file:
-                while True:
-                    chunk = res.read(8192)
-                    if not chunk:
-                        break
-                    out_file.write(chunk)
-                    size_received += len(chunk)
-                    session_received += len(chunk)
-
-                    elapsed = max(1e-6, time.time() - start_ts)
-                    speed = session_received / elapsed
-                    eta = None
-                    if size_total > 0 and speed > 0:
-                        eta = (size_total - size_received) / speed
-
-                    progress_str = (
-                        f"{to_file_size(size_received)}/{to_file_size(size_total)} "
-                        f"({to_percentage(size_received, size_total)}) | "
-                        f"{to_speed(speed)} | ETA {seconds_to_hms(eta)}"
-                    )
-
-                    if progress_str != cached_progress_str:
-                        print(
-                            f"\r{Console.info(t('inf_downloading', progress=progress_str))}",
-                            end="",
-                            flush=True,
+            if dest_path.exists():
+                pre_size = dest_path.stat().st_size
+                if expected_size is not None and pre_size > expected_size:
+                    print(
+                        Console.warn(
+                            t(
+                                "wrn_cache_size_mismatch",
+                                actual=pre_size,
+                                expected=expected_size,
+                            )
                         )
-                        cached_progress_str = progress_str
-        print()
-        print(Console.ok(t("inf_download_complete", path=dest_path)))
-        with contextlib.suppress(OSError):
-            url_meta.write_text(url, encoding="utf-8")
-        return True
-    except urllib.error.HTTPError as e:
-        print(Console.err(t("err_network_error_with_code", reason=e.reason, code=e.code)))
-    except urllib.error.URLError as e:
-        print(Console.err(t("err_network_error", reason=e.reason)))
+                    )
+                    cleanup_cache_file(dest_path)
+                elif expected_size is not None and pre_size == expected_size and expected_sha256 is not None:
+                    if _verify_sha256(dest_path):
+                        with contextlib.suppress(OSError):
+                            url_meta.write_text(url, encoding="utf-8")
+                        print(Console.ok(t("inf_cache_file_complete", path=dest_path)))
+                        return True
+                    cleanup_cache_file(dest_path)
+
+        client = _get_http_session()
+        attempts = max(1, max_attempts)
+        attempt = 0
+        fresh_recovery_used = False
+
+        while attempt < attempts:
+            existing_size = 0
+            if resume and dest_path.exists():
+                existing_size = dest_path.stat().st_size
+                if existing_size > 0 and attempt == 0:
+                    print(Console.info(t("inf_resume_detected", size=to_file_size(existing_size))))
+
+            req_headers: dict[str, str] = {"Accept-Encoding": "identity"}
+            if existing_size > 0:
+                req_headers["Range"] = f"bytes={existing_size}-"
+
+            print(Console.info(t("inf_connecting")), end="", flush=True)
+            try:
+                res = _open_stream(url, req_headers, client)
+            except _TRANSIENT_REQUEST_EXCEPTIONS as exc:
+                print()
+                attempt += 1
+                if not resume:
+                    cleanup_cache_file(dest_path)
+                if attempt >= attempts:
+                    raise
+                delay = _retry_delay(attempt)
+                print(
+                    Console.warn(
+                        t(
+                            "wrn_download_retry",
+                            attempt=attempt,
+                            max_attempts=attempts,
+                            error=exc,
+                            delay=f"{delay:.1f}",
+                        )
+                    )
+                )
+                if delay > 0:
+                    time.sleep(delay)
+                continue
+
+            print()
+            try:
+                with res:
+                    status_code = res.status_code
+
+                    if status_code == 416 and existing_size > 0:
+                        _, _, complete_len = _parse_content_range(res.headers.get("Content-Range", ""))
+                        size_ok = (complete_len is None or complete_len == existing_size) and (
+                            expected_size is None or existing_size == expected_size
+                        )
+                        if size_ok and _verify_sha256(dest_path):
+                            with contextlib.suppress(OSError):
+                                url_meta.write_text(url, encoding="utf-8")
+                            print(Console.ok(t("inf_cache_file_complete", path=dest_path)))
+                            return True
+                        if not size_ok:
+                            print(
+                                Console.warn(
+                                    t(
+                                        "wrn_cache_size_mismatch",
+                                        actual=existing_size,
+                                        expected=complete_len if complete_len is not None else expected_size,
+                                    )
+                                )
+                            )
+                        cleanup_cache_file(dest_path)
+                        if not fresh_recovery_used:
+                            fresh_recovery_used = True
+                            continue
+                        attempt += 1
+                        if attempt >= attempts:
+                            return False
+                        delay = _retry_delay(attempt)
+                        if delay > 0:
+                            time.sleep(delay)
+                        continue
+
+                    if status_code in RETRYABLE_STATUS_CODES:
+                        attempt += 1
+                        if attempt >= attempts:
+                            res.raise_for_status()
+                        delay = _retry_delay(attempt)
+                        print(
+                            Console.warn(
+                                t(
+                                    "wrn_http_retry_status",
+                                    status=status_code,
+                                    attempt=attempt,
+                                    max_attempts=attempts,
+                                    delay=f"{delay:.1f}",
+                                )
+                            )
+                        )
+                        if delay > 0:
+                            time.sleep(delay)
+                        continue
+
+                    res.raise_for_status()
+
+                    content_length = _parse_positive_int(res.headers.get("Content-Length"))
+                    if status_code == 206:
+                        range_start, range_end, range_total = _parse_content_range(
+                            res.headers.get("Content-Range", "")
+                        )
+                        if range_start is not None and range_start != existing_size:
+                            print(
+                                Console.warn(
+                                    t(
+                                        "wrn_resume_range_mismatch",
+                                        expected=existing_size,
+                                        actual=range_start,
+                                    )
+                                )
+                            )
+                            cleanup_cache_file(dest_path)
+                            if not fresh_recovery_used:
+                                fresh_recovery_used = True
+                                continue
+                            attempt += 1
+                            if attempt >= attempts:
+                                return False
+                            delay = _retry_delay(attempt)
+                            if delay > 0:
+                                time.sleep(delay)
+                            continue
+                        file_mode = "ab"
+                        size_received = existing_size
+                        size_total = (
+                            range_total
+                            or expected_size
+                            or ((existing_size + content_length) if content_length > 0 else 0)
+                        )
+                        expected_session_bytes = content_length or (
+                            (range_end - range_start + 1)
+                            if (range_start is not None and range_end is not None)
+                            else 0
+                        )
+                        print(
+                            Console.info(
+                                t(
+                                    "inf_resuming_download",
+                                    downloaded=to_file_size(existing_size),
+                                    total=to_file_size(size_total),
+                                )
+                            )
+                        )
+                    else:
+                        file_mode = "wb"
+                        size_received = 0
+                        size_total = content_length or expected_size or 0
+                        expected_session_bytes = content_length
+                        if existing_size > 0:
+                            print(Console.warn(t("wrn_resume_not_supported")))
+
+                    # 写入前先记录来源 URL，确保中途断流后下次续传能核对来源一致性。
+                    with contextlib.suppress(OSError):
+                        url_meta.write_text(url, encoding="utf-8")
+
+                    session_received = 0
+                    cached_progress_str = ""
+                    start_ts = time.time()
+
+                    with open(dest_path, file_mode) as out_file:
+                        while True:
+                            # read1() 保证断流前已到达 socket 的字节也能先返回落盘，同时在 EOF 截断时仍抛出 ProtocolError/IncompleteRead。
+                            chunk = res.raw.read1(DOWNLOAD_CHUNK_SIZE, decode_content=True)
+                            if not chunk:
+                                break
+                            out_file.write(chunk)
+                            size_received += len(chunk)
+                            session_received += len(chunk)
+
+                            elapsed = max(1e-6, time.time() - start_ts)
+                            speed = session_received / elapsed
+                            eta = None
+                            if size_total > 0 and speed > 0:
+                                eta = (size_total - size_received) / speed
+
+                            progress_str = (
+                                f"{to_file_size(size_received)}/{to_file_size(size_total)} "
+                                f"({to_percentage(size_received, size_total)}) | "
+                                f"{to_speed(speed)} | ETA {seconds_to_hms(eta)}"
+                            )
+
+                            if progress_str != cached_progress_str:
+                                print(
+                                    f"\r{Console.info(t('inf_downloading', progress=progress_str))}",
+                                    end="",
+                                    flush=True,
+                                )
+                                cached_progress_str = progress_str
+
+                    print()
+                    content_encoding = res.headers.get("Content-Encoding", "").strip().lower()
+                    is_identity_encoding = content_encoding in ("", "identity")
+                    actual_size = dest_path.stat().st_size if dest_path.exists() else 0
+                    target_total = size_total or expected_size or 0
+
+                    session_incomplete = (
+                        is_identity_encoding
+                        and expected_session_bytes > 0
+                        and session_received != expected_session_bytes
+                    )
+                    total_incomplete = size_total > 0 and (
+                        size_received != size_total or actual_size != size_total
+                    )
+                    expected_incomplete = expected_size is not None and actual_size != expected_size
+
+                    if session_incomplete or total_incomplete or expected_incomplete:
+                        print(
+                            Console.warn(
+                                t(
+                                    "wrn_download_incomplete",
+                                    received=actual_size,
+                                    expected=target_total,
+                                )
+                            )
+                        )
+                        attempt += 1
+                        can_resume_prefix = resume and target_total > 0 and 0 < actual_size < target_total
+                        if not can_resume_prefix:
+                            cleanup_cache_file(dest_path)
+                        if attempt >= attempts:
+                            print(
+                                Console.err(
+                                    t(
+                                        "err_download_incomplete",
+                                        received=actual_size,
+                                        expected=target_total,
+                                    )
+                                )
+                            )
+                            return False
+                        delay = _retry_delay(attempt)
+                        print(
+                            Console.warn(
+                                t(
+                                    "wrn_download_retry",
+                                    attempt=attempt,
+                                    max_attempts=attempts,
+                                    error=f"incomplete ({actual_size}/{target_total})",
+                                    delay=f"{delay:.1f}",
+                                )
+                            )
+                        )
+                        if delay > 0:
+                            time.sleep(delay)
+                        continue
+
+                    if not _verify_sha256(dest_path):
+                        cleanup_cache_file(dest_path)
+                        if existing_size > 0 and not fresh_recovery_used:
+                            fresh_recovery_used = True
+                            continue
+                        attempt += 1
+                        if attempt >= attempts:
+                            return False
+                        delay = _retry_delay(attempt)
+                        if delay > 0:
+                            time.sleep(delay)
+                        continue
+
+                    print(Console.ok(t("inf_download_complete", path=dest_path)))
+                    with contextlib.suppress(OSError):
+                        url_meta.write_text(url, encoding="utf-8")
+                    return True
+            except _TRANSIENT_REQUEST_EXCEPTIONS as exc:
+                print()
+                attempt += 1
+                if not resume:
+                    cleanup_cache_file(dest_path)
+                if attempt >= attempts:
+                    raise
+                delay = _retry_delay(attempt)
+                print(
+                    Console.warn(
+                        t(
+                            "wrn_download_retry",
+                            attempt=attempt,
+                            max_attempts=attempts,
+                            error=exc,
+                            delay=f"{delay:.1f}",
+                        )
+                    )
+                )
+                if delay > 0:
+                    time.sleep(delay)
+                continue
+
+        return False
+    except requests.HTTPError as e:
+        code = e.response.status_code if e.response is not None else 0
+        reason = e.response.reason if e.response is not None else str(e)
+        print(Console.err(t("err_network_error_with_code", reason=reason, code=code)))
+    except requests.RequestException as e:
+        print(Console.err(t("err_download_failed", error_type=type(e).__name__, error=e)))
     except Exception as e:
         print(Console.err(t("err_download_failed", error_type=type(e).__name__, error=e)))
     return False
@@ -736,12 +1240,11 @@ def install_maafw(
         print(Console.ok(t("inf_maafw_installed_skip")))
         return True, local_version, False
 
-    url, filename, remote_version = get_latest_release_url(
-        MFW_REPO, ["maa", OS_KEYWORD, ARCH_KEYWORD]
-    )
-    if not url or not filename:
+    asset = get_latest_release_asset(MFW_REPO, ["maa", OS_KEYWORD, ARCH_KEYWORD])
+    if asset is None:
         print(Console.err(t("err_maafw_url_not_found")))
         return False, local_version, False
+    url, filename, remote_version = asset.url, asset.name, asset.tag_name
 
     if (
         update_mode
@@ -758,39 +1261,31 @@ def install_maafw(
 
     cache_dir = ensure_cache_dir()
     download_path = cache_dir / filename
-    if not download_file(url, download_path, resume=True):
+    if not download_file(
+        url,
+        download_path,
+        resume=True,
+        expected_size=asset.size,
+        expected_sha256=asset.sha256,
+    ):
         return False, local_version, False
 
     with tempfile.TemporaryDirectory() as tmp_dir:
         tmp_path = Path(tmp_dir)
-
-        maafw_dest_is_link = is_directory_link(maafw_dest)
-
-        if maafw_dest_is_link:
-            print(Console.ok(t("inf_link_already_exists", path=maafw_dest)))
-        elif maafw_dest.exists():
-            if maafw_dest.is_dir():
-                def _delete_maafw_dest():
-                    print(Console.info(t("inf_delete_old_dir", path=maafw_dest)))
-                    remove_directory_or_link(maafw_dest)
-                try:
-                    if not _retry_on_permission(_delete_maafw_dest, error_key="err_cannot_delete_maafw", path=maafw_dest):
-                        return False, local_version, False
-                except Exception as e:
-                    print(Console.err(t("err_unknown_error_delete", error=e)))
-                    return False, local_version, False
-            else:
-                maafw_dest.unlink(missing_ok=True)
 
         print(Console.info(t("inf_extract_maafw")))
         try:
             extract_root = tmp_path / "extracted"
             extract_root.mkdir(parents=True, exist_ok=True)
 
-            # 使用 shutil.unpack_archive 自动识别格式进行解压
-            shutil.unpack_archive(str(download_path), extract_root)
+            # 先解压并校验包含 bin 目录，再替换现有 deps/ 与 install/maafw，避免坏包破坏本地环境。
+            try:
+                shutil.unpack_archive(str(download_path), extract_root)
+            except _ARCHIVE_CORRUPT_EXCEPTIONS as e:
+                cleanup_cache_file(download_path)
+                print(Console.err(t("err_maafw_install_failed", error=e)))
+                return False, local_version, False
 
-            # 找到包含 bin 目录的 SDK 根目录
             sdk_root = None
             for root, dirs, _ in os.walk(extract_root):
                 if "bin" in dirs:
@@ -800,6 +1295,23 @@ def install_maafw(
             if not sdk_root:
                 print(Console.err(t("err_bin_not_found")))
                 return False, local_version, False
+
+            maafw_dest_is_link = is_directory_link(maafw_dest)
+            if maafw_dest_is_link:
+                print(Console.ok(t("inf_link_already_exists", path=maafw_dest)))
+            elif maafw_dest.exists():
+                if maafw_dest.is_dir():
+                    def _delete_maafw_dest():
+                        print(Console.info(t("inf_delete_old_dir", path=maafw_dest)))
+                        remove_directory_or_link(maafw_dest)
+                    try:
+                        if not _retry_on_permission(_delete_maafw_dest, error_key="err_cannot_delete_maafw", path=maafw_dest):
+                            return False, local_version, False
+                    except Exception as e:
+                        print(Console.err(t("err_unknown_error_delete", error=e)))
+                        return False, local_version, False
+                else:
+                    maafw_dest.unlink(missing_ok=True)
 
             # 先将完整 SDK 复制到项目根目录 deps/
             print(Console.info(t("inf_copying_sdk", dest=maafw_deps)))
@@ -849,12 +1361,11 @@ def install_mxu(
         print(Console.ok(t("inf_mxu_installed_skip")))
         return True, local_version, False
 
-    url, filename, remote_version = get_latest_release_url(
-        MXU_REPO, ["mxu", OS_KEYWORD, ARCH_KEYWORD]
-    )
-    if not url or not filename:
+    asset = get_latest_release_asset(MXU_REPO, ["mxu", OS_KEYWORD, ARCH_KEYWORD])
+    if asset is None:
         print(Console.err(t("err_mxu_url_not_found")))
         return False, local_version, False
+    url, filename, remote_version = asset.url, asset.name, asset.tag_name
 
     if (
         update_mode
@@ -868,36 +1379,57 @@ def install_mxu(
 
     cache_dir = ensure_cache_dir()
     download_path = cache_dir / filename
-    if not download_file(url, download_path, resume=True):
+    if not download_file(
+        url,
+        download_path,
+        resume=True,
+        expected_size=asset.size,
+        expected_sha256=asset.sha256,
+    ):
         return False, local_version, False
 
     with tempfile.TemporaryDirectory() as tmp_dir:
         tmp_path = Path(tmp_dir)
-
-        if mxu_path.exists() or mxu_path.is_symlink():
-            def _delete_mxu():
-                print(Console.info(t("inf_delete_old_file", path=mxu_path)))
-                mxu_path.unlink()
-            try:
-                if not _retry_on_permission(_delete_mxu, error_key="err_cannot_delete_mxu", name=MXU_DIST_NAME):
-                    return False, local_version, False
-            except Exception as e:
-                print(Console.err(t("err_unknown_error_delete_file", error=e)))
-                return False, local_version, False
 
         print(Console.info(t("inf_extract_install_mxu")))
         try:
             extract_root = tmp_path / "extracted"
             extract_root.mkdir(parents=True, exist_ok=True)
 
-            # 使用 shutil.unpack_archive 自动识别格式进行解压
-            shutil.unpack_archive(str(download_path), extract_root)
+            # 先解压并确认目标文件存在，再删除旧的 mxu 可执行文件，避免损坏压缩包删空本地安装。
+            try:
+                shutil.unpack_archive(str(download_path), extract_root)
+            except _ARCHIVE_CORRUPT_EXCEPTIONS as e:
+                cleanup_cache_file(download_path)
+                print(Console.err(t("err_mxu_install_failed", error=e)))
+                return False, local_version, False
 
-            real_install_root.mkdir(parents=True, exist_ok=True)
             target_files = [MXU_DIST_NAME]
             if OS_KEYWORD == "win":
                 target_files.append("mxu.pdb")
+            target_file_set = {f.lower() for f in target_files}
 
+            has_mxu_entry = any(
+                (OS_KEYWORD == "macos" and item.name.lower() == "mxu.app")
+                or item.name.lower() == MXU_DIST_NAME.lower()
+                for item in extract_root.iterdir()
+            )
+            if not has_mxu_entry:
+                print(Console.err(t("err_mxu_not_found", name=MXU_DIST_NAME)))
+                return False, local_version, False
+
+            if mxu_path.exists() or mxu_path.is_symlink():
+                def _delete_mxu():
+                    print(Console.info(t("inf_delete_old_file", path=mxu_path)))
+                    mxu_path.unlink()
+                try:
+                    if not _retry_on_permission(_delete_mxu, error_key="err_cannot_delete_mxu", name=MXU_DIST_NAME):
+                        return False, local_version, False
+                except Exception as e:
+                    print(Console.err(t("err_unknown_error_delete_file", error=e)))
+                    return False, local_version, False
+
+            real_install_root.mkdir(parents=True, exist_ok=True)
             copied = False
             for item in extract_root.iterdir():
                 if OS_KEYWORD == "macos" and item.name.lower() == "mxu.app":
@@ -907,7 +1439,7 @@ def install_mxu(
                     mxu_path.symlink_to(Path(item.name) / "Contents" / "MacOS" / MXU_DIST_NAME)
                     copied = mxu_path.is_file()
                     print(Console.ok(t("inf_updated_file", name=item.name)))
-                elif item.name.lower() in [f.lower() for f in target_files]:
+                elif item.name.lower() in target_file_set:
                     dest = real_install_root / item.name
                     shutil.copy2(item, dest)
                     print(Console.ok(t("inf_updated_file", name=item.name)))
@@ -1056,14 +1588,14 @@ def _is_git_sha(version: str | None) -> bool:
     return 7 <= len(v) <= 40 and all(c in "0123456789abcdef" for c in v)
 
 
-def _github_api_get(url: str, auth_headers: dict[str, str]) -> dict:
+def _github_api_get(url: str, auth_headers: dict[str, str]) -> Any:
     """Make an authenticated GET request to the GitHub API and return parsed JSON."""
-    req = urllib.request.Request(url)
-    req.add_header("User-Agent", "MaaEnd-setup")
-    for k, v in auth_headers.items():
-        req.add_header(k, v)
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as res:
-        return json.loads(res.read())
+    resp = _request_with_retry(url, headers=auth_headers)
+    try:
+        resp.raise_for_status()
+        return resp.json()
+    finally:
+        resp.close()
 
 
 def parse_artifact_digest(value: object) -> str | None:
@@ -1152,14 +1684,15 @@ def _find_ci_artifact_in_runs(
         )
         try:
             artifacts_data = _github_api_get(artifacts_url, auth_headers)
-        except urllib.error.HTTPError as e:
-            if e.code in (403, 429):
-                print(Console.warn(t("wrn_ci_artifact_rate_limited", code=e.code)))
+        except requests.HTTPError as e:
+            status_code = e.response.status_code if e.response is not None else 0
+            if status_code in (403, 429):
+                print(Console.warn(t("wrn_ci_artifact_rate_limited", code=status_code)))
                 break
             print(Console.warn(t("wrn_ci_artifact_list_artifacts_failed", error=e)))
             continue
-        except urllib.error.URLError as e:
-            print(Console.warn(t("wrn_ci_artifact_network_error", error=e.reason)))
+        except requests.RequestException as e:
+            print(Console.warn(t("wrn_ci_artifact_network_error", error=e)))
             continue
         except Exception as e:
             print(Console.warn(t("wrn_ci_artifact_list_artifacts_failed", error=e)))
@@ -1187,14 +1720,15 @@ def _fetch_workflow_runs(
     """Fetch ``workflow_runs`` from *runs_url*, or None if the request failed."""
     try:
         data = _github_api_get(runs_url, auth_headers)
-    except urllib.error.HTTPError as e:
-        if e.code in (403, 429):
-            print(Console.warn(t("wrn_ci_artifact_rate_limited", code=e.code)))
+    except requests.HTTPError as e:
+        status_code = e.response.status_code if e.response is not None else 0
+        if status_code in (403, 429):
+            print(Console.warn(t("wrn_ci_artifact_rate_limited", code=status_code)))
         else:
             print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
         return None
-    except urllib.error.URLError as e:
-        print(Console.warn(t("wrn_ci_artifact_network_error", error=e.reason)))
+    except requests.RequestException as e:
+        print(Console.warn(t("wrn_ci_artifact_network_error", error=e)))
         return None
     except Exception as e:
         print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
@@ -1365,17 +1899,18 @@ def _find_ci_artifact(
         )
         try:
             run_data = _github_api_get(run_url, auth_headers)
-        except urllib.error.HTTPError as e:
-            if e.code in (403, 429):
-                print(Console.warn(t("wrn_ci_artifact_rate_limited", code=e.code)))
-            elif e.code == 404:
+        except requests.HTTPError as e:
+            status_code = e.response.status_code if e.response is not None else 0
+            if status_code in (403, 429):
+                print(Console.warn(t("wrn_ci_artifact_rate_limited", code=status_code)))
+            elif status_code == 404:
                 print(Console.warn(t("wrn_ci_artifact_run_not_successful",
                                      run_id=run_id, status="404", conclusion="not found")))
             else:
                 print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
             return None, None, None
-        except urllib.error.URLError as e:
-            print(Console.warn(t("wrn_ci_artifact_network_error", error=e.reason)))
+        except requests.RequestException as e:
+            print(Console.warn(t("wrn_ci_artifact_network_error", error=e)))
             return None, None, None
         except Exception as e:
             print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
@@ -1395,14 +1930,15 @@ def _find_ci_artifact(
         )
         try:
             artifacts_data = _github_api_get(artifacts_url, auth_headers)
-        except urllib.error.HTTPError as e:
-            if e.code in (403, 429):
-                print(Console.warn(t("wrn_ci_artifact_rate_limited", code=e.code)))
+        except requests.HTTPError as e:
+            status_code = e.response.status_code if e.response is not None else 0
+            if status_code in (403, 429):
+                print(Console.warn(t("wrn_ci_artifact_rate_limited", code=status_code)))
             else:
                 print(Console.warn(t("wrn_ci_artifact_list_artifacts_failed", error=e)))
             return None, None, None
-        except urllib.error.URLError as e:
-            print(Console.warn(t("wrn_ci_artifact_network_error", error=e.reason)))
+        except requests.RequestException as e:
+            print(Console.warn(t("wrn_ci_artifact_network_error", error=e)))
             return None, None, None
         except Exception as e:
             print(Console.warn(t("wrn_ci_artifact_list_artifacts_failed", error=e)))
@@ -1428,16 +1964,17 @@ def _find_ci_artifact(
         pr_url = f"https://api.github.com/repos/{MAAEND_REPO}/pulls/{pr_number}"
         try:
             pr_data = _github_api_get(pr_url, auth_headers)
-        except urllib.error.HTTPError as e:
-            if e.code == 404:
+        except requests.HTTPError as e:
+            status_code = e.response.status_code if e.response is not None else 0
+            if status_code == 404:
                 print(Console.warn(t("inf_ci_artifact_pr_not_found", pr=pr_number)))
-            elif e.code in (403, 429):
-                print(Console.warn(t("wrn_ci_artifact_rate_limited", code=e.code)))
+            elif status_code in (403, 429):
+                print(Console.warn(t("wrn_ci_artifact_rate_limited", code=status_code)))
             else:
                 print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
             return None, None, None
-        except urllib.error.URLError as e:
-            print(Console.warn(t("wrn_ci_artifact_network_error", error=e.reason)))
+        except requests.RequestException as e:
+            print(Console.warn(t("wrn_ci_artifact_network_error", error=e)))
             return None, None, None
         except Exception as e:
             print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
@@ -1458,15 +1995,16 @@ def _find_ci_artifact(
             )
             try:
                 data = _github_api_get(runs_url, auth_headers)
-            except urllib.error.HTTPError as e:
-                if e.code in (403, 429):
-                    print(Console.warn(t("wrn_ci_artifact_rate_limited", code=e.code)))
+            except requests.HTTPError as e:
+                status_code = e.response.status_code if e.response is not None else 0
+                if status_code in (403, 429):
+                    print(Console.warn(t("wrn_ci_artifact_rate_limited", code=status_code)))
                     return None, None, None
                 else:
                     print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
                     return None, None, None
-            except urllib.error.URLError as e:
-                print(Console.warn(t("wrn_ci_artifact_network_error", error=e.reason)))
+            except requests.RequestException as e:
+                print(Console.warn(t("wrn_ci_artifact_network_error", error=e)))
                 return None, None, None
             except Exception as e:
                 print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
@@ -1603,34 +2141,36 @@ def _download_ci_artifact(
 ) -> bool:
     """把 GitHub artifact 下载到 *dest_path*，返回是否下载成功。
 
-    GitHub 的 artifact 接口会 302 跳到 Azure Blob 存储，而 urllib 的默认处理器
-    在跨域重定向时会丢掉 Authorization 头（导致 401）。这里先用 http.client
-    （不自动跟随重定向）取到跳转地址，再从自带 SAS 签名、无需鉴权的存储地址下载。
+    GitHub 的 artifact 接口会 302 跳到 Azure Blob 存储，跨域重定向不应携带
+    Authorization 头（否则可能 401）。先禁用自动重定向取到 Location，再由
+    download_file 从自带 SAS 签名的存储地址下载（支持 keep-alive、代理与重试）。
     """
     storage_url: str | None = None
     try:
-        parsed = urlparse(download_url)
-        conn = http.client.HTTPSConnection(parsed.hostname, timeout=TIMEOUT)
+        api_resp = _request_with_retry(
+            download_url,
+            headers=auth_headers,
+            allow_redirects=False,
+        )
         try:
-            path = parsed.path
-            if parsed.query:
-                path += "?" + parsed.query
-            request_headers = {"User-Agent": "MaaEnd-setup"}
-            request_headers.update(auth_headers)
-            conn.request("GET", path, headers=request_headers)
-            with conn.getresponse() as api_resp:
-                if 300 <= api_resp.status < 400:
-                    storage_url = api_resp.getheader("Location")
-                else:
-                    body = api_resp.read(512).decode("utf-8", errors="replace")
-                    print(Console.warn(
-                        t("wrn_ci_artifact_unexpected_status",
-                          status=api_resp.status,
-                          reason=api_resp.reason,
-                          body=body)
-                    ))
+            if 300 <= api_resp.status_code < 400:
+                location = api_resp.headers.get("Location")
+                if location:
+                    storage_url = urljoin(download_url, location)
+            else:
+                body = api_resp.text[:512]
+                print(
+                    Console.warn(
+                        t(
+                            "wrn_ci_artifact_unexpected_status",
+                            status=api_resp.status_code,
+                            reason=api_resp.reason,
+                            body=body,
+                        )
+                    )
+                )
         finally:
-            conn.close()
+            api_resp.close()
     except Exception:
         # 具体原因由调用方按“下载失败”统一提示，这里不重复打印。
         return False
@@ -1746,12 +2286,11 @@ def install_cpp_algo(
             print(Console.info(t("inf_fallback_to_release")))
 
     # ~~~ Release fallback (original logic) ~~~
-    url, filename, remote_version = get_latest_release_url(
-        MAAEND_REPO, ["maaend", OS_KEYWORD, ARCH_KEYWORD]
-    )
-    if not url or not filename:
+    asset = get_latest_release_asset(MAAEND_REPO, ["maaend", OS_KEYWORD, ARCH_KEYWORD])
+    if asset is None:
         print(Console.err(t("err_cpp_algo_url_not_found")))
         return False, local_version, False
+    url, filename, remote_version = asset.url, asset.name, asset.tag_name
 
     if (
         update_mode
@@ -1767,7 +2306,13 @@ def install_cpp_algo(
 
     cache_dir = ensure_cache_dir()
     download_path = cache_dir / filename
-    if not download_file(url, download_path, resume=True):
+    if not download_file(
+        url,
+        download_path,
+        resume=True,
+        expected_size=asset.size,
+        expected_sha256=asset.sha256,
+    ):
         return False, local_version, False
 
     with tempfile.TemporaryDirectory() as tmp_dir:
@@ -1829,7 +2374,12 @@ def install_cpp_algo(
                 if _is_supported_archive(download_path):
                     extract_root = tmp_path / "extracted"
                     extract_root.mkdir(parents=True, exist_ok=True)
-                    shutil.unpack_archive(str(download_path), extract_root)
+                    try:
+                        shutil.unpack_archive(str(download_path), extract_root)
+                    except _ARCHIVE_CORRUPT_EXCEPTIONS as e:
+                        cleanup_cache_file(download_path)
+                        print(Console.err(t("err_cpp_algo_install_failed", error=f"{type(e).__name__}: {e}")))
+                        return False, local_version, False
                     cpp_algo_src = find_cpp_algo_binary(extract_root)
                 elif download_path.is_file():
                     cpp_algo_src = download_path

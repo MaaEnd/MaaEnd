@@ -14,6 +14,8 @@
     "inf_webview2_extracting": "[INF] 解压 WebView2 SDK 到 {dest}",
     "inf_webview2_install_complete": "[INF] WebView2 SDK 准备完成: {path}",
     "err_download_failed": "[ERR] 下载失败: {url}\n  错误: {error}",
+    "err_download_incomplete": "[ERR] 下载不完整: {url}\n  已接收 {received} 字节，预期 {expected} 字节",
+    "wrn_download_retry": "[WRN] 下载中断 ({attempt}/{max_attempts}): {error}，{delay}s 后重试...",
     "err_webview2_cleanup_failed": "[ERR] 清理旧的 WebView2 SDK 目录失败: {error}",
     "err_webview2_extract_failed": "[ERR] WebView2 SDK 解压失败: {error}",
     "err_webview2_invalid": "[ERR] WebView2 SDK 解压完成但缺少必需文件: {path}",
