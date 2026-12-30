@@ -14,8 +14,7 @@
             "ProtocolSpaceOperationalManualSwitchProtocolSpaceTab"
         ]
     },
-    "ProtocolSpaceOperationalManualSwitchProtocolSpaceTab": {
-        "desc": "在行动手册界面，切换到协议空间对应标签页",
+    "ProtocolSpaceOperationalManualOperatorTab": {
         "recognition": "OCR",
         "roi": [
             60,
@@ -26,7 +25,74 @@
         "expected": [
             "员养成",
             "員養成",
-            "Operator Progression"
+            "(?i)Operator\\s*Progression"
+        ]
+    },
+    // English OCR can split "Operator Progression". Require the second line below the first.
+    "ProtocolSpaceOperationalManualSplitOperatorTab": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "operator_line",
+                "recognition": "OCR",
+                "roi": [
+                    60,
+                    190,
+                    350,
+                    430
+                ],
+                "expected": [
+                    "(?i)^Operator$"
+                ]
+            },
+            {
+                "recognition": "OCR",
+                "roi": "operator_line",
+                "roi_offset": [
+                    -30,
+                    12,
+                    60,
+                    18
+                ],
+                "expected": [
+                    "(?i)^Progression$"
+                ]
+            }
+        ],
+        "box_index": 0
+    },
+    "ProtocolSpaceOperationalManualWeaponTab": {
+        "recognition": "OCR",
+        "roi": [
+            60,
+            190,
+            350,
+            430
+        ],
+        "expected": [
+            "武器养成",
+            "Weapon Progression"
+        ]
+    },
+    "ProtocolSpaceOperationalManualCrisisTab": {
+        "recognition": "OCR",
+        "roi": [
+            60,
+            190,
+            350,
+            430
+        ],
+        "expected": [
+            "危境预演",
+            "Crisis Drills"
+        ]
+    },
+    "ProtocolSpaceOperationalManualSwitchProtocolSpaceTab": {
+        "desc": "在行动手册界面，切换到协议空间对应标签页",
+        "recognition": "Or",
+        "any_of": [
+            "ProtocolSpaceOperationalManualOperatorTab",
+            "ProtocolSpaceOperationalManualSplitOperatorTab"
         ],
         "pre_wait_freezes": 200,
         "action": "Click",

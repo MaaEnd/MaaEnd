@@ -160,9 +160,9 @@
                 "custom_action_param": {
                     "patch": {
                         "ProtocolSpaceOperationalManualSwitchProtocolSpaceTab": {
-                            "expected": [
-                                "员养成",
-                                "Operator Progression"
+                            "any_of": [
+                                "ProtocolSpaceOperationalManualOperatorTab",
+                                "ProtocolSpaceOperationalManualSplitOperatorTab"
                             ],
                             "anchor": {
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceEnableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceNormalEnable",
@@ -266,9 +266,9 @@
                 "custom_action_param": {
                     "patch": {
                         "ProtocolSpaceOperationalManualSwitchProtocolSpaceTab": {
-                            "expected": [
-                                "员养成",
-                                "Operator Progression"
+                            "any_of": [
+                                "ProtocolSpaceOperationalManualOperatorTab",
+                                "ProtocolSpaceOperationalManualSplitOperatorTab"
                             ],
                             "anchor": {
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceEnableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceNormalEnable",
@@ -372,10 +372,7 @@
                 "custom_action_param": {
                     "patch": {
                         "ProtocolSpaceOperationalManualSwitchProtocolSpaceTab": {
-                            "expected": [
-                                "危境预演",
-                                "Crisis Drills"
-                            ],
+                            "any_of": ["ProtocolSpaceOperationalManualCrisisTab"],
                             "anchor": {
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceEnableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceDeepDiveEnable",
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceDisableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceDeepDiveDisable"
@@ -466,10 +463,7 @@
                 "custom_action_param": {
                     "patch": {
                         "ProtocolSpaceOperationalManualSwitchProtocolSpaceTab": {
-                            "expected": [
-                                "危境预演",
-                                "Crisis Drills"
-                            ],
+                            "any_of": ["ProtocolSpaceOperationalManualCrisisTab"],
                             "anchor": {
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceEnableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceDeepDiveEnable",
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceDisableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceDeepDiveDisable"
@@ -560,10 +554,7 @@
                 "custom_action_param": {
                     "patch": {
                         "ProtocolSpaceOperationalManualSwitchProtocolSpaceTab": {
-                            "expected": [
-                                "危境预演",
-                                "Crisis Drills"
-                            ],
+                            "any_of": ["ProtocolSpaceOperationalManualCrisisTab"],
                             "anchor": {
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceEnableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceDeepDiveEnable",
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceDisableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceDeepDiveDisable"
@@ -654,10 +645,7 @@
                 "custom_action_param": {
                     "patch": {
                         "ProtocolSpaceOperationalManualSwitchProtocolSpaceTab": {
-                            "expected": [
-                                "危境预演",
-                                "Crisis Drills"
-                            ],
+                            "any_of": ["ProtocolSpaceOperationalManualCrisisTab"],
                             "anchor": {
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceEnableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceDeepDiveEnable",
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceDisableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceDeepDiveDisable"
@@ -748,10 +736,7 @@
                 "custom_action_param": {
                     "patch": {
                         "ProtocolSpaceOperationalManualSwitchProtocolSpaceTab": {
-                            "expected": [
-                                "危境预演",
-                                "Crisis Drills"
-                            ],
+                            "any_of": ["ProtocolSpaceOperationalManualCrisisTab"],
                             "anchor": {
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceEnableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceDeepDiveEnable",
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceDisableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceDeepDiveDisable"
@@ -842,10 +827,7 @@
                 "custom_action_param": {
                     "patch": {
                         "ProtocolSpaceOperationalManualSwitchProtocolSpaceTab": {
-                            "expected": [
-                                "危境预演",
-                                "Crisis Drills"
-                            ],
+                            "any_of": ["ProtocolSpaceOperationalManualCrisisTab"],
                             "anchor": {
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceEnableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceDeepDiveEnable",
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceDisableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceDeepDiveDisable"
@@ -936,9 +918,9 @@
                 "custom_action_param": {
                     "patch": {
                         "ProtocolSpaceOperationalManualSwitchProtocolSpaceTab": {
-                            "expected": [
-                                "员养成",
-                                "Operator Progression"
+                            "any_of": [
+                                "ProtocolSpaceOperationalManualOperatorTab",
+                                "ProtocolSpaceOperationalManualSplitOperatorTab"
                             ],
                             "anchor": {
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceEnableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceNormalEnable",
@@ -1042,9 +1024,9 @@
                 "custom_action_param": {
                     "patch": {
                         "ProtocolSpaceOperationalManualSwitchProtocolSpaceTab": {
-                            "expected": [
-                                "员养成",
-                                "Operator Progression"
+                            "any_of": [
+                                "ProtocolSpaceOperationalManualOperatorTab",
+                                "ProtocolSpaceOperationalManualSplitOperatorTab"
                             ],
                             "anchor": {
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceEnableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceNormalEnable",
@@ -1148,9 +1130,9 @@
                 "custom_action_param": {
                     "patch": {
                         "ProtocolSpaceOperationalManualSwitchProtocolSpaceTab": {
-                            "expected": [
-                                "员养成",
-                                "Operator Progression"
+                            "any_of": [
+                                "ProtocolSpaceOperationalManualOperatorTab",
+                                "ProtocolSpaceOperationalManualSplitOperatorTab"
                             ],
                             "anchor": {
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceEnableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceNormalEnable",
@@ -1246,10 +1228,7 @@
                 "custom_action_param": {
                     "patch": {
                         "ProtocolSpaceOperationalManualSwitchProtocolSpaceTab": {
-                            "expected": [
-                                "武器养成",
-                                "Weapon Progression"
-                            ],
+                            "any_of": ["ProtocolSpaceOperationalManualWeaponTab"],
                             "anchor": {
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceEnableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceNormalEnable",
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceDisableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceNormalDisable"
@@ -1355,10 +1334,7 @@
                 "custom_action_param": {
                     "patch": {
                         "ProtocolSpaceOperationalManualSwitchProtocolSpaceTab": {
-                            "expected": [
-                                "武器养成",
-                                "Weapon Progression"
-                            ],
+                            "any_of": ["ProtocolSpaceOperationalManualWeaponTab"],
                             "anchor": {
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceEnableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceNormalEnable",
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceDisableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceNormalDisable"
@@ -1799,9 +1775,9 @@
                 "custom_action_param": {
                     "patch": {
                         "ProtocolSpaceOperationalManualSwitchProtocolSpaceTab": {
-                            "expected": [
-                                "员养成",
-                                "Operator Progression"
+                            "any_of": [
+                                "ProtocolSpaceOperationalManualOperatorTab",
+                                "ProtocolSpaceOperationalManualSplitOperatorTab"
                             ],
                             "anchor": {
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceEnableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceNormalEnable",
@@ -1927,9 +1903,9 @@
                 "custom_action_param": {
                     "patch": {
                         "ProtocolSpaceOperationalManualSwitchProtocolSpaceTab": {
-                            "expected": [
-                                "员养成",
-                                "Operator Progression"
+                            "any_of": [
+                                "ProtocolSpaceOperationalManualOperatorTab",
+                                "ProtocolSpaceOperationalManualSplitOperatorTab"
                             ],
                             "anchor": {
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceEnableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceNormalEnable",
@@ -2055,10 +2031,7 @@
                 "custom_action_param": {
                     "patch": {
                         "ProtocolSpaceOperationalManualSwitchProtocolSpaceTab": {
-                            "expected": [
-                                "武器养成",
-                                "Weapon Progression"
-                            ],
+                            "any_of": ["ProtocolSpaceOperationalManualWeaponTab"],
                             "anchor": {
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceEnableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceNormalEnable",
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceDisableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceNormalDisable"

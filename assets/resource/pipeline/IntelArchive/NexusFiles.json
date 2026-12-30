@@ -29,7 +29,8 @@
             100
         ],
         "expected": [
-            "中枢档案"
+            "中枢档案",
+            "(?i)Nexus\\s*Files"
         ],
         "action": "Click",
         "post_wait_freezes": {
@@ -86,7 +87,8 @@
             320
         ],
         "expected": [
-            "调查报告"
+            "调查报告",
+            "(?i)Reports"
         ],
         "action": "Click",
         "post_wait_freezes": 100,

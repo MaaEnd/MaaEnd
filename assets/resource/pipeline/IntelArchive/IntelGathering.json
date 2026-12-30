@@ -56,7 +56,8 @@
             100
         ],
         "expected": [
-            "事件调查"
+            "事件调查",
+            "(?i)Incident\\s*Investigation"
         ],
         "pre_wait_freezes": 100,
         "pre_delay": 0,
