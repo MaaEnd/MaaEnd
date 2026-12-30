@@ -48,7 +48,8 @@
                     "培养舱",
                     "培養艙",
                     "(?i)Growth\\s*Chamber",
-                    "培養室"
+                    "培養室",
+                    "(?i)Products\\s*claimed"
                 ]
             }
         },
@@ -147,7 +148,8 @@
                     "会客室",
                     "會客室",
                     "(?i)Reception\\s*Room",
-                    "応接室"
+                    "応接室",
+                    "(?i)Clue\\(?s\\)?\\s*Added"
                 ]
             }
         },
