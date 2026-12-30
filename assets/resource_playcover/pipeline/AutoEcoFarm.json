@@ -1,23 +1,54 @@
 {
-    // PlayCover 偶尔未响应滑动，单次画面不变无法判定已到底。每处设施独立限制滑动和取消次数。
+    // 保留上游对列表快照的初始化，另按设施重置次数。
     "__AutoEcoFarmFilterStart": {
+        "next": [
+            "__AutoEcoFarmResetFilterCounts"
+        ]
+    },
+    "__AutoEcoFarmResetFilterCounts": {
+        "pre_delay": 0,
         "action": "Custom",
         "custom_action": "ClearHitCount",
         "custom_action_param": {
             "nodes": [
                 "__AutoEcoFarmFilterScrollDown",
+                "__AutoEcoFarmFilterRetry",
                 "__AutoEcoFarmCancelMarker"
             ]
-        }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__AutoEcoFarmFilterClearAll",
+            "__AutoEcoFarmFilterOpen"
+        ]
     },
     "__AutoEcoFarmFilterScan": {
-        "desc": "先查找农牧图标，滑动次数耗尽仍未找到则报告失败",
         "next": [
             "__AutoEcoFarmFilterSelectFarming",
+            "__AutoEcoFarmFilterNoProgress",
             "__AutoEcoFarmFilterScrollDown",
             "FailedNode"
         ]
     },
+    "__AutoEcoFarmFilterNoProgress": {
+        "desc": "滑动后画面未变时，每处设施仅允许一次补滑",
+        "next": [
+            "__AutoEcoFarmFilterRetry",
+            "FailedNode"
+        ]
+    },
+    "__AutoEcoFarmFilterRetry": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__AutoEcoFarmFilterScrollDown",
+            "FailedNode"
+        ]
+    },
+    // 列表进展由原有的 ListCompleteRecognition 判断，次数上限仅防止画面持续变化时无限滑动。
     "__AutoEcoFarmFilterScrollDown": {
         "max_hit": 6,
         "action": "Swipe",
@@ -40,7 +71,14 @@
                 507
             ]
         },
-        "post_delay": 350
+        "post_delay": 0
+    },
+    // 标记面板会压暗地图，先处理遮挡，再检查 InMapAny。拖图期间也可能打开面板。
+    "__AutoEcoFarmFilterClose": {
+        "next": [
+            "[JumpBack]__AutoEcoFarmCancelMarker",
+            "__AutoEcoFarmFilterClosed"
+        ]
     },
     "__AutoEcoFarmFilterClosed": {
         "next": [
@@ -48,7 +86,7 @@
             "[Anchor]__AutoEcoFarmFindFacilityAnchor"
         ]
     },
-    // 地图拖动可能打开新标记面板。仅点取消，返回原设施的定位流程。
+    // 仅有简中实机样本。须同时识别创建面板的三处文本，点击取消。
     "__AutoEcoFarmCancelMarker": {
         "max_hit": 2,
         "recognition": "And",
@@ -96,10 +134,27 @@
         "box_index": 0,
         "pre_delay": 0,
         "action": "Click",
-        "post_delay": 600,
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                854,
+                554,
+                335,
+                129
+            ]
+        },
+        "post_delay": 0,
         "rate_limit": 0
     },
+    // 恢复流程独立计数，避免定位阶段已耗尽取消次数。
     "AutoEcoFarmRecoverToMap": {
+        "action": "Custom",
+        "custom_action": "ClearHitCount",
+        "custom_action_param": {
+            "nodes": [
+                "__AutoEcoFarmCancelMarker"
+            ]
+        },
         "next": [
             "__AutoEcoFarmRecoverRewardPage",
             "__AutoEcoFarmRecoverClosePanel",
@@ -108,24 +163,34 @@
             "__AutoEcoFarmFacilityClosed"
         ]
     },
-    // 筛选未完成时，确认侧栏仍展开再点击地图空白处。
     "__AutoEcoFarmDismissFilter": {
         "recognition": "And",
         "all_of": [
             "__AutoEcoFarmFilterClose",
             "__AutoEcoFarmFilterClearAll"
         ],
+        "box_index": 0,
         "pre_delay": 0,
         "action": "Click",
-        "target": [
-            551,
-            90,
-            21,
-            21
+        "target_offset": [
+            500,
+            0,
+            0,
+            0
         ],
-        "post_delay": 600,
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                0,
+                0,
+                365,
+                690
+            ]
+        },
+        "post_delay": 0,
         "rate_limit": 0,
         "next": [
+            "[JumpBack]__AutoEcoFarmCancelMarker",
             "__AutoEcoFarmFacilityClosed"
         ]
     }
