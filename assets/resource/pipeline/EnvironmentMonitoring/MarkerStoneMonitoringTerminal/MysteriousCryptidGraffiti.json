@@ -394,13 +394,13 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1393,
-                        2340
+                        1365.51,
+                        2368.71
                     ]
                 },
                 {
                     "action": "HEADING",
-                    "angle": 165
+                    "angle": 57.6
                 }
             ]
         },
@@ -432,13 +432,13 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1393,
-                        2340
+                        1365.51,
+                        2368.71
                     ]
                 },
                 {
                     "action": "HEADING",
-                    "angle": 165
+                    "angle": 57.6
                 }
             ]
         },
