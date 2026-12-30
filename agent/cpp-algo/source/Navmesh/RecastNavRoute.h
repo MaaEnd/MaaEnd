@@ -43,6 +43,7 @@ struct RecastPlanResult
     std::vector<LifterRide> lifters;
     std::vector<JumpPadRide> jump_pads;
     std::vector<MoveJumpRide> move_jumps;
+    std::vector<LotusRide> lotuses;
 
     struct Debug
     {
@@ -150,6 +151,7 @@ struct RecastPlanRequest
     // 盖格方式同作者禁区, 但端点落在里面照常规划
     std::vector<BaseNavNoGoDisc> no_go_discs;
     bool move_jumps = false;
+    std::optional<std::vector<uint32_t>> lotus_off;
 };
 
 // rope_off / boat_off / lifter_off / jump_pad_off 空指针表示对应工具禁用

@@ -265,6 +265,8 @@ constexpr int32_t kMoveJumpMaxFailures = 2;
 constexpr double kMoveJumpStepUpHeadingErrorDeg = 30.0;
 constexpr int32_t kMoveJumpStepUpLandingSlackMs = 150; // 上台跳按滞空时长核对落地的余量
 
+constexpr int32_t kLotusMaxFailures = 3;
+
 // 只认进入落点这一圈算滑完, 按位移判会在起滑瞬间成立
 constexpr double kZiplineLandingBandWu = 6.0;
 // 离开坐升降梯停下的位置这么远后, 规划起点不再钉在那一层

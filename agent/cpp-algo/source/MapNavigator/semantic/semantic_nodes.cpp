@@ -21,6 +21,7 @@
 #include "find_action.h"
 #include "heading_turn.h"
 #include "jump_pad_action.h"
+#include "lotus_action.h"
 #include "semantic_helpers.h"
 #include "transit_wait.h"
 #include "trigger_action.h"
@@ -228,6 +229,8 @@ Result TickWaitPhase(Navigator* nav, NaviPhase phase)
         return TickFindTarget(nav);
     case NaviPhase::WaitJumpPad:
         return TickJumpPad(nav);
+    case NaviPhase::WaitLotus:
+        return TickLotus(nav);
     case NaviPhase::WaitRope:
         return TickRopeRide(nav);
     case NaviPhase::WaitBoat:

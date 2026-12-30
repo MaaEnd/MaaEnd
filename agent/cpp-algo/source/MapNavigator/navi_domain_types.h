@@ -9,6 +9,7 @@
 
 #include <meojson/json.hpp>
 
+#include "../Navmesh/NavmeshTypes.h"
 #include "navi_position.h"
 #include "zipline/zipline_types.h"
 
@@ -197,6 +198,8 @@ struct Waypoint
     uint32_t jump_pad_uid = 0;
     // 规划跳台的落脚点, 落地站稳即算完成
     bool jump_pad_landing = false;
+    std::optional<navmesh::LotusRide> lotus_ride;
+    bool lotus_landing = false;
     // 跑跳落脚点, 前一个点是助跑起点
     std::optional<MoveJumpInfo> move_jump;
     // 展开来源在作者 path 中的段首下标, 作者原点和运行时生成的点为 max

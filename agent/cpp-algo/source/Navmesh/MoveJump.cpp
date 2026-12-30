@@ -20,22 +20,6 @@ constexpr double kStepUpMaxGapM = 1.0;
 constexpr double kStepUpMinWidthM = 1.0;
 constexpr double kStepUpMaxLeadM = 0.6;
 
-std::optional<double> landing_time(const FieldsJumpKinematics& k, double rise)
-{
-    const double h = k.max_jump_height;
-    if (rise > h) {
-        return std::nullopt;
-    }
-    const double up = std::sqrt(2.0 * h / k.gravity);
-    const double top = h - 0.5 * k.apex_gravity * k.apex_time * k.apex_time;
-    if (rise > top) {
-        return up + std::sqrt(2.0 * (h - rise) / k.apex_gravity);
-    }
-    const double v = k.apex_gravity * k.apex_time;
-    const double fall = (-v + std::sqrt(v * v + 2.0 * k.falling_gravity * (top - rise))) / k.falling_gravity;
-    return up + k.apex_time + fall;
-}
-
 double air_distance(const FieldsJumpGait& g, double t)
 {
     const double slowing = std::clamp<double>((g.start_speed - g.air_max_speed) / g.air_deceleration, 0.0, t);
@@ -78,6 +62,22 @@ double gap_m(const FieldsJumpLinkRec& r, double px_per_m)
 
 } // namespace
 
+std::optional<double> JumpAirTime(const FieldsJumpKinematics& k, double rise)
+{
+    const double h = k.max_jump_height;
+    if (rise > h) {
+        return std::nullopt;
+    }
+    const double up = std::sqrt(2.0 * h / k.gravity);
+    const double top = h - 0.5 * k.apex_gravity * k.apex_time * k.apex_time;
+    if (rise > top) {
+        return up + std::sqrt(2.0 * (h - rise) / k.apex_gravity);
+    }
+    const double v = k.apex_gravity * k.apex_time;
+    const double fall = (-v + std::sqrt(v * v + 2.0 * k.falling_gravity * (top - rise))) / k.falling_gravity;
+    return up + k.apex_time + fall;
+}
+
 bool IsStepUpJump(const FieldsJumpLinkRec& r, double px_per_m)
 {
     return r.rise_m > kAutoClimbM && gap_m(r, px_per_m) <= kStepUpMaxGapM;
@@ -88,7 +88,7 @@ std::optional<MoveJumpTakeoff> PlanMoveJumpTakeoff(const FieldsJumpKinematics& k
     if (r.width_m < kMinJumpWidthM) {
         return std::nullopt;
     }
-    const std::optional<double> t = landing_time(k, r.rise_m);
+    const std::optional<double> t = JumpAirTime(k, r.rise_m);
     if (!t) {
         return std::nullopt;
     }
@@ -123,7 +123,7 @@ std::optional<MoveJumpTakeoff>
     if (r.width_m < kStepUpMinWidthM) {
         return std::nullopt;
     }
-    const std::optional<double> t = landing_time(k, r.rise_m);
+    const std::optional<double> t = JumpAirTime(k, r.rise_m);
     if (!t) {
         return std::nullopt;
     }

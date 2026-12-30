@@ -314,7 +314,7 @@ PromptDistance NearestPromptDistance(const Navigator& nav)
     for (size_t index = nav.session->current_node_idx; index < path.size(); ++index) {
         const Waypoint& waypoint = path[index];
         const bool is_zipline = waypoint.zipline_hop.has_value();
-        if (!waypoint.has_position || (waypoint.action != ActionType::DIG && !is_zipline)
+        if (!waypoint.has_position || (waypoint.action != ActionType::DIG && !is_zipline && !waypoint.lotus_ride)
             || (is_zipline && IsZiplineMounted(nav.runtime_state))) {
             continue;
         }

@@ -100,6 +100,35 @@ struct MoveJumpRide
     double landing_height = 0.0;
 };
 
+// 单位是米和秒
+struct LotusMotion
+{
+    double start_speed = 0.0;
+    double air_max_speed = 0.0;
+    double air_deceleration = 0.0;
+    double coast_deceleration = 0.0;
+    double px_per_m = 0.0;
+};
+
+// air_s 是从前一片跳到这片的滞空时长
+struct LotusPad
+{
+    uint32_t uid = 0;
+    WorldPoint center;
+    double radius_m = 0.0;
+    double air_s = 0.0;
+    bool sinks = false;
+};
+
+// index 是落脚点在 points 里的下标, 起跳点是它前一个点, pads 首尾是两岸的起落圈
+struct LotusRide
+{
+    size_t index = 0;
+    std::vector<LotusPad> pads;
+    LotusMotion motion;
+    double landing_height = 0.0;
+};
+
 struct WorldPath
 {
     uint16_t zone_id = 0;
@@ -118,6 +147,7 @@ struct WorldPath
     std::vector<LifterRide> lifters;
     std::vector<JumpPadRide> jump_pads;
     std::vector<MoveJumpRide> move_jumps;
+    std::vector<LotusRide> lotuses;
 };
 
 }

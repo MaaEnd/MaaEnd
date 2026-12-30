@@ -742,6 +742,7 @@ struct PreviewSegments
     json::array lifter_segments;
     json::array jump_pad_segments;
     json::array move_jump_segments;
+    json::array lotus_segments;
 };
 
 json::value optional_to_json(const std::optional<double>& value)
@@ -760,6 +761,7 @@ PreviewSegments collect_preview_segments(const std::vector<mapnavigator::Waypoin
     json::array lifter_segments;
     json::array jump_pad_segments;
     json::array move_jump_segments;
+    json::array lotus_segments;
     append_distinct(&all_points, start);
     append_distinct(&current_walk, start);
 
@@ -861,6 +863,32 @@ PreviewSegments collect_preview_segments(const std::vector<mapnavigator::Waypoin
             ++index;
             continue;
         }
+        if (waypoint.lotus_ride && index + 1 < expanded.size()) {
+            flush_walk(&current_walk, &walk_segments);
+            const mapnavigator::Waypoint& landing = expanded[index + 1];
+            json::array pads;
+            for (const navmesh::LotusPad& pad : waypoint.lotus_ride->pads) {
+                append_distinct(&all_points, pad.center);
+                pads.emplace_back(
+                    json::object {
+                        { "uid", pad.uid },
+                        { "center", json::array { pad.center.x, pad.center.y } },
+                        { "radius_m", pad.radius_m },
+                        { "sinks", pad.sinks },
+                    });
+            }
+            lotus_segments.emplace_back(
+                json::object {
+                    { "from", json::array { point.x, point.y } },
+                    { "to", json::array { landing.x, landing.y } },
+                    { "to_height", waypoint.lotus_ride->landing_height },
+                    { "pads", std::move(pads) },
+                });
+            append_distinct(&all_points, { .x = landing.x, .y = landing.y });
+            append_distinct(&current_walk, { .x = landing.x, .y = landing.y });
+            ++index;
+            continue;
+        }
 
         if (!waypoint.zipline_hop) {
             continue;
@@ -899,6 +927,7 @@ PreviewSegments collect_preview_segments(const std::vector<mapnavigator::Waypoin
         .lifter_segments = std::move(lifter_segments),
         .jump_pad_segments = std::move(jump_pad_segments),
         .move_jump_segments = std::move(move_jump_segments),
+        .lotus_segments = std::move(lotus_segments),
     };
 }
 
@@ -951,6 +980,7 @@ json::object build_route_preview(const QueryParam& query)
         { "lifter_segments", std::move(segments.lifter_segments) },
         { "jump_pad_segments", std::move(segments.jump_pad_segments) },
         { "move_jump_segments", std::move(segments.move_jump_segments) },
+        { "lotus_segments", std::move(segments.lotus_segments) },
         { "diagnostics", std::move(diagnostic_items) },
         { "expanded_waypoints", expanded.size() },
         { "zipline",

@@ -1113,6 +1113,7 @@ export class Overlay {
    *     lifters ridden upwards
    *   @param {Array<{from:number[],to:number[]}>} [astar.jumpPadSegments] jump pads launched from pad to landing
    *   @param {Array<{from:number[],to:number[]}>} [astar.moveJumpSegments] running jumps from takeoff to landing
+   *   @param {Array<{from:number[],to:number[]}>} [astar.lotusHops] hops from shore to lotus pad to shore
    * @returns {void}
    */
   _drawAstarPreview(camera, astar) {
@@ -1123,12 +1124,14 @@ export class Overlay {
     const boatSegments = astar.boatSegments || [];
     const lifterSegments = astar.lifterSegments || [];
     const jumpPadSegments = astar.jumpPadSegments || [];
+    const lotusHops = astar.lotusHops || [];
     const usesRuntimeSegments =
       walkSegments.length > 0 ||
       ziplineSegments.length > 0 ||
       boatSegments.length > 0 ||
       lifterSegments.length > 0 ||
-      jumpPadSegments.length > 0;
+      jumpPadSegments.length > 0 ||
+      lotusHops.length > 0;
 
     if (astar.showPlannedPath !== false && previewPoints.length >= 2) {
       ctx.save();
@@ -1169,6 +1172,8 @@ export class Overlay {
     this._drawJumpArcs(camera, jumpPadSegments, "#f472b6");
 
     this._drawJumpArcs(camera, astar.moveJumpSegments || [], "#84cc16");
+
+    this._drawJumpArcs(camera, lotusHops, "#14b8a6");
 
     this._drawBlindWalks(camera, astar.blindWalks || []);
 

@@ -239,6 +239,7 @@ NaviParam make_replan_param(const Navigator* nav, const std::vector<Waypoint>& a
     replan_param.boat_off.insert(replan_param.boat_off.end(), nav->boat_off.begin(), nav->boat_off.end());
     replan_param.lifter_off.insert(replan_param.lifter_off.end(), nav->lifter_off.begin(), nav->lifter_off.end());
     replan_param.jump_pad_off.insert(replan_param.jump_pad_off.end(), nav->jump_pad_off.begin(), nav->jump_pad_off.end());
+    replan_param.lotus_off.insert(replan_param.lotus_off.end(), nav->lotus_off.begin(), nav->lotus_off.end());
     if (replan_param.move_jump_enabled && nav->move_jump_failures >= kMoveJumpMaxFailures) {
         replan_param.move_jump_enabled = false;
         LogWarn << "Authored route replan disables running jumps: too many failed jumps this run." << VAR(nav->move_jump_failures);
@@ -317,7 +318,7 @@ bool try_replan_remaining_authored_route(Navigator* nav, const char* reason)
 bool reexpand_ride_route(Navigator* nav, const char* reason)
 {
     if (!RouteAheadHasBoatRide(*nav->session) && !RouteAheadHasLifterRide(*nav->session) && !RouteAheadHasPlannedJumpPad(*nav->session)
-        && !RouteAheadHasMoveJump(*nav->session)) {
+        && !RouteAheadHasLotusRide(*nav->session) && !RouteAheadHasMoveJump(*nav->session) && !nav->lotus_crossed) {
         return false;
     }
     if (!try_replan_remaining_authored_route(nav, reason)) {
@@ -597,6 +598,54 @@ bool AbandonJumpPad(Navigator* nav, uint32_t pad_uid)
     }
     semantic_nodes::SelectPhaseOrFinishRoute(nav, "jump_pad_unavailable");
     return true;
+}
+
+bool AbandonLotus(Navigator* nav, uint32_t pad_uid)
+{
+    if (nav->lotus_failures > 0) {
+        nav->lotus_off.push_back(pad_uid);
+    }
+    nav->lotus_failures += 1;
+    MarkRecovered(nav);
+    LogWarn << "Lotus pad unavailable; re-expanding the remaining route." << VAR(pad_uid) << VAR(nav->position->x) << VAR(nav->position->y)
+            << VAR(nav->lotus_failures) << VAR(nav->lotus_off.size());
+    if (nav->lotus_failures >= kLotusMaxFailures) {
+        return FailNavigation(nav, "lotus_unavailable", "Lotus pads could not be crossed after repeated tries.", 0.0, 0.0, 0);
+    }
+    if (!try_replan_remaining_authored_route(nav, "lotus_unavailable")) {
+        return FailNavigation(
+            nav,
+            "lotus_unavailable",
+            "Lotus pads could not be crossed and the remaining route could not be re-expanded.",
+            0.0,
+            0.0,
+            0);
+    }
+    semantic_nodes::SelectPhaseOrFinishRoute(nav, "lotus_unavailable");
+    return true;
+}
+
+bool RejoinAfterRiverFall(Navigator* nav)
+{
+    if (!nav->lotus_crossed) {
+        return ResumeAfterEscape(nav, "river_fall_recovered");
+    }
+    LogWarn << "Fell into the water after a lotus crossing; re-expanding the remaining route." << VAR(nav->position->x)
+            << VAR(nav->position->y) << VAR(nav->lotus_failures);
+    const bool replanned = try_replan_remaining_authored_route(nav, "river_fall_after_lotus");
+    if (replanned && RouteAheadHasLotusRide(*nav->session)) {
+        nav->lotus_failures += 1;
+    }
+    if (!replanned || nav->lotus_failures >= kLotusMaxFailures) {
+        return FailNavigation(
+            nav,
+            "river_fall_after_lotus",
+            "Fell into the water after a lotus crossing and the remaining route could not be resumed from here.",
+            0.0,
+            0.0,
+            0);
+    }
+    return ResumeAfterEscape(nav, "river_fall_after_lotus");
 }
 
 bool AbandonMoveJump(Navigator* nav, const char* reason)

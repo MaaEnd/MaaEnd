@@ -80,6 +80,21 @@ struct JumpPadState
     bool launched = false;
 };
 
+struct LotusHopState
+{
+    navmesh::LotusRide ride;
+    std::vector<navmesh::WorldPoint> shore_corners;
+    size_t pad = 0;
+    bool footing_known = false;
+    std::optional<double> view_lag_s;
+    TimePoint landed_at {};
+    TimePoint next_look_at {};
+    double turning_deg = 0.0;
+    TimePoint turn_sent_at {};
+    int looks = 0;
+    int misses = 0;
+};
+
 struct MoveJumpState
 {
     std::optional<MoveJumpInfo> fired;
@@ -206,6 +221,7 @@ struct LifterRideState
 struct SemanticState
 {
     JumpPadState jump_pad;
+    LotusHopState lotus;
     TransferWaitState transfer;
     PortalTransitState portal;
     RopeRideState rope;

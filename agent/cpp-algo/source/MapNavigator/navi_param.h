@@ -50,7 +50,9 @@ struct NaviParam
     bool jump_pad_enabled = true;
     // 本次导航中不可用的跳台实体 uid, 后续规划不再选
     std::vector<uint32_t> jump_pad_off;
+    // 跑跳和跳荷叶共用这个开关
     bool move_jump_enabled = true;
+    std::vector<uint32_t> lotus_off;
 };
 
 } // namespace mapnavigator

@@ -25,6 +25,7 @@
 #include "../sensing/position_provider.h"
 #include "../zipline/zipline_action.h"
 #include "internal.h"
+#include "replan.h"
 #include "river_fall_recovery.h"
 
 #include "../../utils.h"
@@ -425,7 +426,7 @@ TickStep RunRiverFallRecovery(Navigator* nav, const NavigateTick& tick)
             *nav->position,
             tick.fix.current_heading)
         == RiverFallStep::Cleared) {
-        return EndTickWith(ResumeAfterEscape(nav, "river_fall_recovered"));
+        return EndTickWith(RejoinAfterRiverFall(nav));
     }
     return TickStep::EndTick;
 }

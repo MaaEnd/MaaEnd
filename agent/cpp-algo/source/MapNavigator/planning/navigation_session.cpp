@@ -156,6 +156,8 @@ const char* navi_phase_name(NaviPhase phase)
         return "WaitFind";
     case NaviPhase::WaitJumpPad:
         return "WaitJumpPad";
+    case NaviPhase::WaitLotus:
+        return "WaitLotus";
     case NaviPhase::WaitRope:
         return "WaitRope";
     case NaviPhase::WaitBoat:
@@ -327,6 +329,15 @@ bool RouteAheadHasPlannedJumpPad(const Session& session)
         session.current_path.begin() + static_cast<std::ptrdiff_t>(begin),
         session.current_path.end(),
         [](const Waypoint& waypoint) { return waypoint.jump_pad_uid != 0; });
+}
+
+bool RouteAheadHasLotusRide(const Session& session)
+{
+    const size_t begin = std::min(session.current_node_idx, session.current_path.size());
+    return std::any_of(
+        session.current_path.begin() + static_cast<std::ptrdiff_t>(begin),
+        session.current_path.end(),
+        [](const Waypoint& waypoint) { return waypoint.lotus_ride.has_value(); });
 }
 
 bool RouteAheadHasMoveJump(const Session& session)
