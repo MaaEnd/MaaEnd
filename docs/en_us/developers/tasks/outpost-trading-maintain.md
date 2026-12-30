@@ -1,7 +1,7 @@
 # Developer Manual - OutpostTrading
 
 `OutpostTrading` automatically sells products at the regions/outposts selected by the user. The task follows "Pipeline owns flow, Go owns algorithms": Pipeline (`assets/resource/pipeline/OutpostTrading*.json`) handles screen recognition and clicking; the Go service (`agent/go-service/outposttrading/`) owns selection strategy, reserve rules, operator planning, and caching.  
-This document was updated on December 9, 2026.
+This document was updated on December 30, 2026.
 
 ## At a Glance
 
@@ -47,7 +47,7 @@ OutpostTradingSellLoop (unlimited rounds; stock bills checked first each round)
        ├─ SelectPriorityItem → SelectNewGoodConfirm → CommitPriorityItem
        │    → OutpostTradingBeforeFirstTrade: re-check stock bills → "select goods" prompt → retry switching once → mark zero stock as out of stock
        │      → ApplyReserve applies the reserve rule → BetterSliding → trade
-       │      → after the trade, OutpostTradingCloseTradeResult → OutpostTradingBeforeNextTrade re-checks remaining stock:
+       │      → after the trade, OutpostTradingTradeResultAddItemData (IMS A3 adds the stock bills shown on the settlement screen) → OutpostTradingCloseTradeResult → OutpostTradingBeforeNextTrade re-checks remaining stock:
        │        0–999 → OutpostTradingLowStockAfterTrade → MarkOutOfStock; otherwise ApplyReserve → BetterSliding
        └─ PriorityItemsExhausted → CloseGoodsAfterExhausted → SellEnd
 ```

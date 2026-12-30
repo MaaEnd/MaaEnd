@@ -197,6 +197,34 @@
         "rate_limit": 0,
         "next": [
             "OutpostTradingStopOnSupportStockBillLimitExceeded",
+            "OutpostTradingTradeResultAddItemData"
+        ]
+    },
+    "OutpostTradingTradeResultAddItemData": {
+        "desc": "结算界面静止后由 IMS A3 累加本次交易获得的调度券，再关闭结算页",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingCheckTradeResultHeader",
+            "CloseRewardsButton"
+        ],
+        "pre_wait_freezes": {
+            "time": 300,
+            "target": [
+                528,
+                299,
+                222,
+                131
+            ],
+            "threshold": 0.97,
+            "timeout": 1500
+        },
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "AddItemData",
+        "custom_action_param": {},
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
             "OutpostTradingCloseTradeResult"
         ]
     },
@@ -210,14 +238,7 @@
         ],
         "box_index": 1,
         "pre_delay": 0,
-        "action": "Custom",
-        "custom_action": "RepeatUntilNotFoundAction",
-        "custom_action_param": {
-            "action": "Click",
-            "wait_node": "OutpostTradingCheckTradeResultHeader",
-            "repeat_count": 10,
-            "interval_ms": 200
-        },
+        "action": "Click",
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -270,6 +291,34 @@
         "rate_limit": 0,
         "next": [
             "OutpostTradingStopOnSupportStockBillLimitExceeded",
+            "OutpostTradingTradeResultAddItemDataWithReserve"
+        ]
+    },
+    "OutpostTradingTradeResultAddItemDataWithReserve": {
+        "desc": "结算界面静止后由 IMS A3 累加本次交易获得的调度券，再关闭结算页（按保留数量售卖）",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingCheckTradeResultHeader",
+            "CloseRewardsButton"
+        ],
+        "pre_wait_freezes": {
+            "time": 300,
+            "target": [
+                528,
+                299,
+                222,
+                131
+            ],
+            "threshold": 0.97,
+            "timeout": 1500
+        },
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "AddItemData",
+        "custom_action_param": {},
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
             "OutpostTradingCloseTradeResultWithReserve"
         ]
     },
@@ -282,14 +331,7 @@
         ],
         "box_index": 1,
         "pre_delay": 0,
-        "action": "Custom",
-        "custom_action": "RepeatUntilNotFoundAction",
-        "custom_action_param": {
-            "action": "Click",
-            "wait_node": "OutpostTradingCheckTradeResultHeader",
-            "repeat_count": 10,
-            "interval_ms": 200
-        },
+        "action": "Click",
         "post_delay": 0,
         "rate_limit": 0,
         "next": [

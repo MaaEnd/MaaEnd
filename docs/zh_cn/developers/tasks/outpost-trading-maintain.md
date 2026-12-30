@@ -1,7 +1,7 @@
 # 开发手册 - OutpostTrading 据点交易
 
 `OutpostTrading` 按用户配置的地区/据点自动完成据点交易。任务遵循「Pipeline 管流程，Go 管算法」：Pipeline（`assets/resource/pipeline/OutpostTrading*.json`）负责界面识别与点击；Go Service（`agent/go-service/outposttrading/`）负责选品策略、保留规则、干员规划与缓存。  
-该文档更新于 2026 年 12 月 9 日。
+该文档更新于 2026 年 12 月 30 日。
 
 ## 要点速览
 
@@ -47,7 +47,7 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
        ├─ SelectPriorityItem → SelectNewGoodConfirm → CommitPriorityItem
        │    → OutpostTradingBeforeFirstTrade：再查调度券 → 提示需选货则重换一次 → 库存为 0 则记缺货
        │      → ApplyReserve 应用保留规则 → BetterSliding → 交易
-       │      → 成交后 OutpostTradingCloseTradeResult → OutpostTradingBeforeNextTrade 复查剩余库存：
+       │      → 成交后 OutpostTradingTradeResultAddItemData（IMS A3 累加结算页的调度券）→ OutpostTradingCloseTradeResult → OutpostTradingBeforeNextTrade 复查剩余库存：
        │        0～999 则 OutpostTradingLowStockAfterTrade → MarkOutOfStock 记缺货，
        │        否则继续 ApplyReserve → BetterSliding 卖同一货品
        └─ PriorityItemsExhausted → CloseGoodsAfterExhausted → SellEnd
