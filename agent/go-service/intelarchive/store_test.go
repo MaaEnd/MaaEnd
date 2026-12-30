@@ -3,6 +3,7 @@ package intelarchive
 import (
 	"encoding/json"
 	"os"
+	"slices"
 	"testing"
 
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/jsonclean"
@@ -37,8 +38,11 @@ func TestCatalogMatchesEnglishTitles(t *testing.T) {
 		}
 		ids, _ := idx.matchOCR(name, it.FileCategory)
 		if id == "digital_map01_90" || id == "digital_map01_98" {
-			if name != "Yvonne's Message" || len(ids) != 0 {
-				t.Errorf("ambiguous title %q matched %v, want no IDs", name, ids)
+			// Both pages share the English title but have distinct Chinese titles.
+			wantIDs := []string{"nar_digital_map01_90_1", "nar_digital_map01_98_1"}
+			slices.Sort(ids)
+			if name != "Yvonne's Message" || !slices.Equal(ids, wantIDs) {
+				t.Errorf("shared title %q matched %v, want %v", name, ids, wantIDs)
 			}
 			ids, _ = idx.matchOCR(it.Names["zh_cn"], it.FileCategory)
 		}
