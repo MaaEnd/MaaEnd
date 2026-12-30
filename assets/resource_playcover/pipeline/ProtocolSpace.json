@@ -1,0 +1,65 @@
+{
+    // PlayCover 拖动松手后列表仍可能滑动，等条目文字稳定后再查找。
+    "ProtocolSpaceOperationalManualScrollList": {
+        "desc": "在列表内避开前往按钮滑动，最多 18 次，进入行动手册时清零",
+        "max_hit": 18,
+        "action": "Swipe",
+        "begin": [
+            855,
+            574
+        ],
+        "end": [
+            855,
+            209
+        ],
+        "end_hold": 280,
+        "duration": 520,
+        "post_wait_freezes": {
+            "time": 350,
+            "target": [
+                395,
+                210,
+                210,
+                390
+            ]
+        },
+        "post_delay": 350
+    },
+    // 覆盖三位数理智上限的末位，避开右侧加号。
+    "CommonSanityText": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    {
+                        "sub_name": "mind_icon",
+                        "recognition": "TemplateMatch",
+                        "roi": [
+                            -350,
+                            0,
+                            350,
+                            60
+                        ],
+                        "template": [
+                            "SceneManager/MapMind.png"
+                        ]
+                    },
+                    {
+                        "recognition": "OCR",
+                        "roi": "mind_icon",
+                        "roi_offset": [
+                            30,
+                            -5,
+                            85,
+                            10
+                        ],
+                        "expected": [
+                            "\\d+"
+                        ]
+                    }
+                ],
+                "box_index": 1
+            }
+        }
+    }
+}
