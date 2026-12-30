@@ -155,6 +155,68 @@
             "label": "$option.OperatorGrowthOperator.label",
             "cases": [
                 {
+                    "name": "Namtch",
+                    "label": "$iconRecognition.character.name.chr_0042_namtch",
+                    "pipeline_override": {
+                        "OperatorGrowthTargetAvatar": {
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0042_namtch"
+                                        ]
+                                    }
+                                }
+                            }
+                        },
+                        "OperatorGrowthTargetName": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "南契",
+                                        "南契",
+                                        "(?i)Namtch",
+                                        "ナンチー",
+                                        "남치"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Warfarin",
+                    "label": "$iconRecognition.character.name.chr_0041_warfarin",
+                    "pipeline_override": {
+                        "OperatorGrowthTargetAvatar": {
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "grid_type": "character_sidebar",
+                                        "char_ids": [
+                                            "chr_0041_warfarin"
+                                        ]
+                                    }
+                                }
+                            }
+                        },
+                        "OperatorGrowthTargetName": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "华法琳",
+                                        "華法琳",
+                                        "(?i)Warfarin",
+                                        "ワルファリン",
+                                        "와파린"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                {
                     "name": "Endministrator",
                     "label": "$iconRecognition.character.name.chr_0002_endminm",
                     "pipeline_override": {

@@ -175,7 +175,7 @@ jobs:
             **Version Information:**
             - Version: ${{ steps.version.outputs.version }}
 
-  # 图标、EssenceFilter 数据与两个任务必须在同一个作业里跑：任务生成要用这一批刚下载、刚合成的图标，
+  # 图标、EssenceFilter 数据与依赖它们的任务必须在同一个作业里跑：任务生成要用这一批刚下载、刚合成的图标，
   # 拆成两个作业的话，另一个作业只能从默认分支检出，拿不到还没合并的图标（2026-11-21 就是这样失败的）。
   # 依赖图标的步骤也各自留了一道检查，上游还没发布某张图时只跳过那一步，不让整份 PR 失败。
   sync-icon-recognition:
@@ -255,6 +255,10 @@ jobs:
         if: steps.tactical-icons.outputs.missing == '0'
         run: pnpm generate:StashBackpack
 
+      # OperatorGrowth 的可选干员来自刚同步的 recognition_characters.json，与 StashBackpack 独立生成。
+      - name: Generate OperatorGrowth task
+        run: pnpm generate:OperatorGrowth
+
       # AutoEssence 的武器选项会把图标写成 resource/image/UI/Item/<武器id>.png，并在生成时检查文件在不在；
       # 上游还没发布某张图时只跳过任务生成：EssenceFilter 的数据照常更新、PR 照常提，等图标合进来下次补上。
       - name: Check weapon UI icons
@@ -317,9 +321,9 @@ jobs:
           body: |
             ## Summary
 
-            This PR synchronized the latest zmdmap icon resources and EssenceFilter compact data in one run, and regenerated everything that depends on this batch's icons: the IconRecognition catalog and item images, the AutoEssence task options, and the StashBackpack task.
+            This PR synchronized the latest zmdmap icon resources and EssenceFilter compact data in one run, and regenerated the IconRecognition catalog and dependent task options for OperatorGrowth, AutoEssence, and StashBackpack.
 
-            They are generated together on purpose: both tasks reference `assets/resource/image/UI/Item`, which is produced by the icon step, so building them from a separate job (a fresh checkout of the default branch) would miss icons still in review.
+            AutoEssence and StashBackpack are generated here because they reference `assets/resource/image/UI/Item`, which is produced by the icon step. OperatorGrowth also runs here to use the updated character recognition catalog. A separate job would check out the default branch and miss these unmerged resources.
 
             Please review the changes before merging it.
 
@@ -331,6 +335,7 @@ jobs:
             - `assets/resource/image/IconRecognition/`
             - `assets/resource/image/UI/Item/`
             - `assets/resource/image/UI/Character/`
+            - `assets/tasks/OperatorGrowth.json` and its generated character options
             - `assets/tasks/AutoEssence/` and `assets/resource/pipeline/AutoEssence/`
             - `assets/tasks/StashBackpack.json` and `assets/resource/pipeline/StashBackpack/`
             - `assets/locales/interface/` and `assets/interface.json` names and entries
