@@ -683,7 +683,8 @@
                         "ProtocolSpaceOperationalManualSwitchProtocolSpaceTab": {
                             "expected": [
                                 "员养成",
-                                "Operator Progression"
+                                "(?i)Operator\\s*Progression",
+                                "(?i)^Operator$"
                             ],
                             "anchor": {
                                 "ProtocolSpaceOperationalManualFindProtocolSpaceEnableAnchor": "ProtocolSpaceOperationalManualFindProtocolSpaceNormalEnable",
