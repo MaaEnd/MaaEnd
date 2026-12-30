@@ -1,27 +1,7 @@
 {
-    // PlayCover 拖动松手后列表仍可能滑动，等条目图标稳定后再查找。
     "ProtocolSpaceOperationalManualScrollList": {
         "action": "Swipe",
-        "begin": [
-            855,
-            574
-        ],
-        "end": [
-            855,
-            209
-        ],
-        "end_hold": 280,
-        "duration": 520,
-        "post_wait_freezes": {
-            "time": 350,
-            "target": [
-                395,
-                210,
-                210,
-                390
-            ]
-        },
-        "post_delay": 0
+        "duration": 520
     },
     // 覆盖三位数理智上限的末位，避开右侧加号。
     "CommonSanityText": {
