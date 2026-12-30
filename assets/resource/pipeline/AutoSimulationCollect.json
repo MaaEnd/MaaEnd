@@ -90,6 +90,7 @@
         ],
         "expected": [
             "筛选匹配",
+            "(?i)^Filter$",
             "篩選",
             "(?i)Sort",
             "ソート",
@@ -145,7 +146,8 @@
             70
         ],
         "expected": [
-            "未完成"
+            "未完成",
+            "(?i)^Incomplete$"
         ],
         "action": "Click",
         "post_wait_freezes": 200,
@@ -183,6 +185,7 @@
             "确定",
             "確定",
             "(?i)Confirm",
+            "(?i)^Save$",
             "保存"
         ],
         "action": {
@@ -208,6 +211,7 @@
         ],
         "expected": [
             "筛选匹配",
+            "(?i)^Filter$",
             "篩選",
             "(?i)Sort",
             "ソート",
@@ -237,7 +241,8 @@
             200
         ], // 覆盖右下角操作区域
         "expected": [
-            "保存"
+            "保存",
+            "(?i)^Save$"
         ],
         "action": {
             "type": "Click"
@@ -327,6 +332,7 @@
         ],
         "expected": [
             "确认",
+            "(?i)^Confirm$",
             "確定"
         ],
         "action": "Click",
