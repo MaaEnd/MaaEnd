@@ -5,21 +5,6 @@
 namespace worldmap
 {
 
-cv::Mat ToGray(const cv::Mat& src)
-{
-    if (src.channels() == 4) {
-        cv::Mat gray;
-        cv::cvtColor(src, gray, cv::COLOR_BGRA2GRAY);
-        return gray;
-    }
-    if (src.channels() == 3) {
-        cv::Mat gray;
-        cv::cvtColor(src, gray, cv::COLOR_BGR2GRAY);
-        return gray;
-    }
-    return src.clone();
-}
-
 cv::Mat SaturationOf(const cv::Mat& src)
 {
     cv::Mat bgr = src;

@@ -28,19 +28,20 @@ constexpr double kDimmedArrowMinPeak = 100.0;
 // 界面白色掩码会剔除值为 255 的像素，提亮后封顶在它之下
 constexpr double kRestoredCeiling = 254.0;
 
+cv::Mat minimap_disc_mask(const cv::Size& size, const ImageProcessingConfig& cfg)
+{
+    const int radius = std::max(0, std::min(size.width, size.height) / 2 - cfg.border_margin);
+    cv::Mat mask = cv::Mat::zeros(size, CV_8UC1);
+    cv::circle(mask, cv::Point(size.width / 2, size.height / 2), radius, cv::Scalar(255), -1);
+    return mask;
+}
+
 } // namespace
 
-cv::Mat GenerateMinimapMask(const cv::Mat& minimap, const ImageProcessingConfig& cfg, bool withUiMask, bool withCenterMask)
+cv::Mat GenerateMinimapMask(const cv::Mat& minimap, const ImageProcessingConfig& cfg)
 {
     int w = minimap.cols, h = minimap.rows;
-    int centerX = w / 2, centerY = h / 2;
-    int radius = std::min(w, h) / 2 - cfg.border_margin;
-    if (radius < 0) {
-        radius = 0;
-    }
-
-    cv::Mat baseMask = cv::Mat::zeros(h, w, CV_8UC1);
-    cv::circle(baseMask, cv::Point(centerX, centerY), radius, cv::Scalar(255), -1);
+    cv::Mat baseMask = minimap_disc_mask(minimap.size(), cfg);
 
     cv::Mat workImg = minimap;
     cv::Mat tempBGR;
@@ -49,55 +50,48 @@ cv::Mat GenerateMinimapMask(const cv::Mat& minimap, const ImageProcessingConfig&
         workImg = tempBGR;
     }
 
-    if (withUiMask) {
-        cv::Mat whiteMask = cv::Mat::zeros(h, w, CV_8UC1);
-        cv::Mat colorIconMask = cv::Mat::zeros(h, w, CV_8UC1);
+    cv::Mat whiteMask = cv::Mat::zeros(h, w, CV_8UC1);
+    cv::Mat colorIconMask = cv::Mat::zeros(h, w, CV_8UC1);
 
-        cv::inRange(workImg, cv::Scalar::all(255), cv::Scalar::all(255), whiteMask);
+    cv::inRange(workImg, cv::Scalar::all(255), cv::Scalar::all(255), whiteMask);
 
-        for (int y = 0; y < h; y++) {
-            uchar* colorRow = colorIconMask.ptr<uchar>(y);
-            const uchar* baseRow = baseMask.ptr<uchar>(y);
-            const cv::Vec3b* imgRow = workImg.ptr<cv::Vec3b>(y);
+    for (int y = 0; y < h; y++) {
+        uchar* colorRow = colorIconMask.ptr<uchar>(y);
+        const uchar* baseRow = baseMask.ptr<uchar>(y);
+        const cv::Vec3b* imgRow = workImg.ptr<cv::Vec3b>(y);
 
-            for (int x = 0; x < w; x++) {
-                if (baseRow[x] == 0) {
-                    continue;
-                }
+        for (int x = 0; x < w; x++) {
+            if (baseRow[x] == 0) {
+                continue;
+            }
 
-                int b = imgRow[x][0], g = imgRow[x][1], r = imgRow[x][2];
-                // 提取干扰色块：基于特定游戏 UI 色彩分布进行消除，暖色系(高 R/G)及冷色系特异区域(高 B)
-                if ((r > 100 && g > 100 && std::min(r, g) - b > cfg.icon_diff_threshold) || (b > 140 && b > r + 50)) {
-                    colorRow[x] = 255;
-                }
+            int b = imgRow[x][0], g = imgRow[x][1], r = imgRow[x][2];
+            // 提取干扰色块：基于特定游戏 UI 色彩分布进行消除，暖色系(高 R/G)及冷色系特异区域(高 B)
+            if ((r > 100 && g > 100 && std::min(r, g) - b > cfg.icon_diff_threshold) || (b > 140 && b > r + 50)) {
+                colorRow[x] = 255;
             }
         }
-
-        int cD = std::max(1, cfg.color_dilate);
-        // 颜色掩膜膨胀：小地图 UI 往往伴随半透明发光或抗锯齿像素，直接提取容易留有彩色残边（形成强烈的虚假梯度），膨胀能确保干扰被完全剔除
-        cv::dilate(colorIconMask, colorIconMask, cv::getStructuringElement(cv::MORPH_ELLIPSE, cv::Size(cD, cD)));
-        baseMask.setTo(0, colorIconMask);
-
-        int wD = std::max(1, cfg.white_dilate);
-        // 白色掩膜膨胀：进一步覆盖白色 UI 周围残余的黑边或阴影
-        cv::dilate(whiteMask, whiteMask, cv::getStructuringElement(cv::MORPH_ELLIPSE, cv::Size(wD, wD)));
-        baseMask.setTo(0, whiteMask);
     }
 
-    if (withCenterMask) {
-        cv::circle(baseMask, cv::Point(centerX, centerY), cfg.center_mask_radius, cv::Scalar(0), -1);
-    }
+    int cD = std::max(1, cfg.color_dilate);
+    // 颜色掩膜膨胀：小地图 UI 往往伴随半透明发光或抗锯齿像素，直接提取容易留有彩色残边（形成强烈的虚假梯度），膨胀能确保干扰被完全剔除
+    cv::dilate(colorIconMask, colorIconMask, cv::getStructuringElement(cv::MORPH_ELLIPSE, cv::Size(cD, cD)));
+    baseMask.setTo(0, colorIconMask);
+
+    int wD = std::max(1, cfg.white_dilate);
+    // 白色掩膜膨胀：进一步覆盖白色 UI 周围残余的黑边或阴影
+    cv::dilate(whiteMask, whiteMask, cv::getStructuringElement(cv::MORPH_ELLIPSE, cv::Size(wD, wD)));
+    baseMask.setTo(0, whiteMask);
+
+    cv::circle(baseMask, cv::Point(w / 2, h / 2), cfg.center_mask_radius, cv::Scalar(0), -1);
 
     return baseMask;
 }
 
 cv::Mat MinimapRingMask(const cv::Size& size, const ImageProcessingConfig& cfg)
 {
-    const cv::Point center(size.width / 2, size.height / 2);
-    const int radius = std::max(0, std::min(size.width, size.height) / 2 - cfg.border_margin);
-    cv::Mat mask = cv::Mat::zeros(size, CV_8UC1);
-    cv::circle(mask, center, radius, cv::Scalar(255), -1);
-    cv::circle(mask, center, cfg.center_mask_radius, cv::Scalar(0), -1);
+    cv::Mat mask = minimap_disc_mask(size, cfg);
+    cv::circle(mask, cv::Point(size.width / 2, size.height / 2), cfg.center_mask_radius, cv::Scalar(0), -1);
     return mask;
 }
 
