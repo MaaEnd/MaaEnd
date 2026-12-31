@@ -3,24 +3,55 @@
         "desc": "[培养舱·入口] 在控制中枢点击培养舱区域进入培养舱",
         "max_hit": 1,
         "recognition": {
-            "type": "OCR",
+            "type": "And",
             "param": {
-                // 英文标签分两行且字小，范围过大时 OCR 会漏检，只框培养舱标签附近
-                "roi": [
-                    760,
-                    200,
-                    170,
-                    90
+                "all_of": [
+                    {
+                        "sub_name": "growth_icon",
+                        "recognition": "ColorMatch",
+                        "roi": [
+                            647,
+                            102,
+                            438,
+                            313
+                        ],
+                        "method": 4,
+                        "lower": [
+                            125,
+                            190,
+                            0
+                        ],
+                        "upper": [
+                            202,
+                            255,
+                            95
+                        ],
+                        "connected": true,
+                        "count": 350
+                    },
+                    {
+                        "recognition": "OCR",
+                        // 以绿色舱室图标为基准，截取英文第二行 Chamber 或中文单行舱名。
+                        "roi": "growth_icon",
+                        "roi_offset": [
+                            42,
+                            15,
+                            45,
+                            -19
+                        ],
+                        "expected": [
+                            "生长",
+                            "生長",
+                            "(?i)Growth",
+                            "成長",
+                            "^培养舱",
+                            "^培養艙",
+                            "Chamber"
+                        ],
+                        "only_rec": true
+                    }
                 ],
-                "expected": [
-                    "生长",
-                    "生長",
-                    "(?i)Growth",
-                    "成長",
-                    "^培养舱",
-                    "^培養艙",
-                    "Chamber"
-                ]
+                "box_index": 0
             }
         },
         "pre_wait_freezes": {
@@ -551,8 +582,11 @@
             "type": "And",
             "param": {
                 "all_of": [
+                    // 用培养时间区分选择界面和总览，避免误认同名的 Extract Seed。
+                    "GrowthChamberInSelectTarget1",
                     "GrowthChamberExtractSeedText"
-                ]
+                ],
+                "box_index": 1
             }
         },
         "pre_delay": 0,
@@ -569,8 +603,10 @@
             "type": "And",
             "param": {
                 "all_of": [
+                    "GrowthChamberInSelectTarget1",
                     "GrowthChamberExtractSeedText"
-                ]
+                ],
+                "box_index": 1
             }
         },
         "pre_wait_freezes": {
