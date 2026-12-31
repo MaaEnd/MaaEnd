@@ -216,7 +216,9 @@ Action 节点用于执行自定义动作。常见写法如下：
 
 ### AutoAltClickAction
 
-`AutoAltClickAction` 实现位于 `agent/go-service/common/autoalt`，用于在指定位置执行 Alt + 点击操作。先按下 Alt 键，再点击目标位置，最后松开 Alt 键。
+`AutoAltClickAction` 实现位于 `agent/go-service/common/autoalt`，用于在指定位置执行 Alt + 点击操作。先按下 Alt 键，再执行 `__AutoAltClickHoverAction` 从画面中心悬停移到目标位置，然后点击，最后松开 Alt 键。
+
+ADB 和云端网页版资源把悬停节点覆盖为 `DoNothing`，因此只点击。
 
 - 参数：
     - `target_offset?: [int, int, int, int]`：可选。形如 `[dx, dy, dw, dh]`，叠加到 `box` 后再取中心点击，语义与内置 `Click` 动作的 `target_offset` 一致；省略时直接点击 `box` 中心。
