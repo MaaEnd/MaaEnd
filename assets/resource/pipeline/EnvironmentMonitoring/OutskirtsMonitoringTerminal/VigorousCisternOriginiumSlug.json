@@ -147,7 +147,7 @@
         "expected": [
             "拍摄充满活力的蓄水源石虫",
             "拍攝充滿活力的蓄水源石蟲",
-            "(?i)Photograph\\s*a\\s*Vigorous\\s*Cistern\\s*Originium\\s*Slug",
+            "(?i)Photograph\\s*(?:a\\s*)?Vigorous\\s*Cistern\\s*Originium\\s*Slug",
             "活発になっている貯水オリジムシの写真を撮る",
             "활기찬 저수 원석충 촬영하기"
         ],
