@@ -14,6 +14,7 @@
                 "expected": [
                     "^会客室$",
                     "^會客室$",
+                    "^応接室$",
                     "Reception"
                 ]
             }
@@ -373,7 +374,9 @@
                 "expected": [
                     "已达自有线索库容量上限",
                     "已達自有線索庫容量上限",
-                    "Local clue library is full"
+                    "Local clue library is full",
+                    // 日文客户端显示「捜索分の在庫上限に達しました」
+                    "在[庫库]上限に[達达]"
                 ],
                 "only_rec": true
             }
@@ -1184,6 +1187,7 @@
                 "expected": [
                     "^会客室$",
                     "^會客室$",
+                    "^応接室$",
                     "Reception"
                 ]
             }

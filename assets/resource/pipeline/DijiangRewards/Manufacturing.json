@@ -294,7 +294,9 @@
                 ],
                 "expected": [
                     "生产助力",
-                    "(?i)Production\\s*Assist"
+                    "(?i)Production\\s*Assist",
+                    // 日文客户端为「生産サポート」，「ポ」常被识别成「ボ」
+                    "生産サ[ポボ]ート"
                 ]
             }
         },
