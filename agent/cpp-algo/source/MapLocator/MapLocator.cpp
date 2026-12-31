@@ -179,25 +179,23 @@ struct GlobalSearchBatch
     std::exception_ptr exception;
 };
 
+constexpr double kUnitScaleTolerance = 0.001;
+
+cv::Mat scale_template(const cv::Mat& image, double scale, int interpolation)
+{
+    if (std::abs(scale - 1.0) > kUnitScaleTolerance) {
+        cv::Mat scaled;
+        cv::resize(image, scaled, cv::Size(), scale, scale, interpolation);
+        return scaled;
+    }
+    return image;
+}
+
 FineMatchResult match_global_search_batch(const GlobalSearchBatchInput& input)
 {
     FineMatchResult result;
-    cv::Mat scaledTemplate;
-    cv::Mat scaledWeightMask;
-    if (std::abs(input.template_scale - 1.0) > 0.001) {
-        cv::resize(input.template_feature.image, scaledTemplate, cv::Size(), input.template_scale, input.template_scale, cv::INTER_LINEAR);
-        cv::resize(
-            input.template_feature.mask,
-            scaledWeightMask,
-            cv::Size(),
-            input.template_scale,
-            input.template_scale,
-            cv::INTER_NEAREST);
-    }
-    else {
-        scaledTemplate = input.template_feature.image;
-        scaledWeightMask = input.template_feature.mask;
-    }
+    const cv::Mat scaledTemplate = scale_template(input.template_feature.image, input.template_scale, cv::INTER_LINEAR);
+    const cv::Mat scaledWeightMask = scale_template(input.template_feature.mask, input.template_scale, cv::INTER_NEAREST);
 
     // 掩膜外的全零边框对带掩膜的匹配没有贡献，裁掉后搜索窗可以少补一圈。
     const cv::Rect valid = scaledWeightMask.empty() ? cv::Rect {} : cv::boundingRect(scaledWeightMask);
@@ -276,15 +274,8 @@ TrackingMatch match_tracking_template(const MatchFeature& templateFeature, const
         return out;
     }
 
-    if (std::abs(templateScale - 1.0) > 0.001) {
-        cv::resize(templateFeature.image, out.scaledTemplate, cv::Size(), templateScale, templateScale, cv::INTER_LINEAR);
-        cv::resize(templateFeature.mask, out.scaledWeightMask, cv::Size(), templateScale, templateScale, cv::INTER_NEAREST);
-    }
-    else {
-        out.scaledTemplate = templateFeature.image;
-        out.scaledWeightMask = templateFeature.mask;
-    }
-
+    out.scaledTemplate = scale_template(templateFeature.image, templateScale, cv::INTER_LINEAR);
+    out.scaledWeightMask = scale_template(templateFeature.mask, templateScale, cv::INTER_NEAREST);
     out.match = CoreMatch(searchImage, out.scaledTemplate, out.scaledWeightMask, PeakRefineMode::Continuous);
     return out;
 }
@@ -507,6 +498,13 @@ MapPosition accept_position(MapLocator* locator, const MapPosition& raw, const L
     return options.precise_position ? raw : stable;
 }
 
+constexpr int kPathHeatmapMaxLostFrames = 10;
+
+int max_lost_frames_for(const std::string& zoneId, const LocateOptions& options)
+{
+    return IsPathHeatmapZone(zoneId) ? kPathHeatmapMaxLostFrames : options.max_lost_frames;
+}
+
 struct TrackingOutcome
 {
     std::optional<MapPosition> position;
@@ -523,7 +521,7 @@ TrackingOutcome track_frame(
     TimePoint now)
 {
     TrackingOutcome outcome;
-    int maxAllowedLost = IsPathHeatmapZone(locator->zone_id) ? 10 : options.max_lost_frames;
+    const int maxAllowedLost = max_lost_frames_for(locator->zone_id, options);
     if (locator->zone_id.empty() || !IsTracking(locator->track, maxAllowedLost)) {
         return outcome;
     }
@@ -584,13 +582,7 @@ TrackingOutcome track_frame(
     bool onlyAmbiguous = (!validation.is_screen_blocked && !validation.is_edge_snapped && !validation.is_teleported);
 
     if (!validation.is_valid && NeedsChamferCompensation(strategy)) {
-        cv::Mat bgrTempl;
-        if (std::abs(templateScale - 1.0) > 0.001) {
-            cv::resize(tmplFeat.templ_raw, bgrTempl, cv::Size(), templateScale, templateScale, cv::INTER_LINEAR);
-        }
-        else {
-            bgrTempl = tmplFeat.templ_raw;
-        }
+        const cv::Mat bgrTempl = scale_template(tmplFeat.templ_raw, templateScale, cv::INTER_LINEAR);
 
         cv::Mat templEdge;
         cv::Canny(common::ToGray(bgrTempl), templEdge, 100, 200);
@@ -979,6 +971,62 @@ void log_search_constraint(
     }
 }
 
+enum class SearchTargetStatus
+{
+    Ready,
+    MinimapAbsent,
+    ZoneUnknown,
+    UiOccluded,
+    ZoneMismatch,
+    RoiInvalid,
+};
+
+struct SearchTarget
+{
+    SearchTargetStatus status = SearchTargetStatus::Ready;
+    std::string zone_id;
+    std::string expected_zone_selector;
+    SearchConstraint constraint;
+};
+
+SearchTarget resolve_search_target(
+    const LocatorResources& resources,
+    const std::string& expectedZoneSelector,
+    const std::string& expectedZoneId,
+    const std::vector<std::string>& acceptedZoneIds,
+    const YoloCoarseResult& coarse)
+{
+    SearchTarget target;
+    if (coarse.valid && coarse.is_none) {
+        target.status = SearchTargetStatus::MinimapAbsent;
+        return target;
+    }
+
+    target.zone_id = expected_zone_for(expectedZoneId, acceptedZoneIds, coarse);
+    if (target.zone_id.empty() && coarse.valid) {
+        target.zone_id = coarse.zone_id;
+    }
+    if (target.zone_id.empty()) {
+        target.status = SearchTargetStatus::ZoneUnknown;
+        return target;
+    }
+    if (target.zone_id == "None") {
+        target.status = SearchTargetStatus::UiOccluded;
+        return target;
+    }
+
+    target.expected_zone_selector = expected_zone_for(expectedZoneSelector, acceptedZoneIds, coarse);
+    target.constraint = build_search_constraint(resources, target.expected_zone_selector, target.zone_id, coarse);
+    if (coarse.valid && !target.constraint.yolo_validated) {
+        target.status = SearchTargetStatus::ZoneMismatch;
+        return target;
+    }
+    if (coarse.valid && coarse.has_roi && !IsPathHeatmapZone(target.zone_id) && target.constraint.mode != GlobalSearchMode::RoiFine) {
+        target.status = SearchTargetStatus::RoiInvalid;
+    }
+    return target;
+}
+
 GlobalSearchCandidates start_global_search_candidates(
     LocatorResources* resources,
     FrameTemplateFeatures* templateFeatures,
@@ -1069,25 +1117,9 @@ YoloCoarseResult predict_frame_search_coarse(YoloModel* yolo, const FrameSearchI
 std::optional<GlobalSearchCandidates>
     start_frame_search_candidates(LocatorResources* resources, const FrameSearchInput& input, const YoloCoarseResult& coarse)
 {
-    if (coarse.valid && coarse.is_none) {
-        return std::nullopt;
-    }
-
-    std::string targetZoneId = expected_zone_for(input.expected_zone_id, input.accepted_zone_ids, coarse);
-    if (targetZoneId.empty() && coarse.valid) {
-        targetZoneId = coarse.zone_id;
-    }
-    if (targetZoneId.empty() || targetZoneId == "None") {
-        return std::nullopt;
-    }
-
-    const std::string expectedZoneSelector = expected_zone_for(input.expected_zone_selector, input.accepted_zone_ids, coarse);
-    const SearchConstraint constraint = build_search_constraint(*resources, expectedZoneSelector, targetZoneId, coarse);
-    if (coarse.valid && !constraint.yolo_validated) {
-        return std::nullopt;
-    }
-    const bool isPathHeatmapZone = IsPathHeatmapZone(targetZoneId);
-    if (coarse.valid && coarse.has_roi && !isPathHeatmapZone && constraint.mode != GlobalSearchMode::RoiFine) {
+    const SearchTarget target =
+        resolve_search_target(*resources, input.expected_zone_selector, input.expected_zone_id, input.accepted_zone_ids, coarse);
+    if (target.status != SearchTargetStatus::Ready) {
         return std::nullopt;
     }
 
@@ -1095,8 +1127,8 @@ std::optional<GlobalSearchCandidates>
         resources,
         input.template_features.get(),
         input.minimap,
-        targetZoneId,
-        constraint,
+        target.zone_id,
+        target.constraint,
         input.configs,
         input.frame_id,
         input.threads);
@@ -1282,7 +1314,7 @@ bool can_start_frame_search(const MapLocator& locator, const FrameContext& frame
 // 强制全局、跟踪已丢或不在期望区域时，全局搜索可以和跟踪尝试并行先起
 bool should_search_before_tracking(const MapLocator& locator, const FrameContext& frame)
 {
-    const int trackingLostLimit = IsPathHeatmapZone(locator.zone_id) ? 10 : frame.options.max_lost_frames;
+    const int trackingLostLimit = max_lost_frames_for(locator.zone_id, frame.options);
     const bool trackerUnavailable = locator.zone_id.empty() || !IsTracking(locator.track, trackingLostLimit);
     const bool expectedZoneMismatch = !zone_expected(frame.expected_zone_id, frame.accepted_zone_ids, locator.zone_id);
     return frame.options.force_global_search || trackerUnavailable || expectedZoneMismatch;
@@ -1533,40 +1565,31 @@ LocateResult accept_global_result(
 LocateResult locate_globally(MapLocator* locator, FrameContext* frame, const std::shared_future<double>& angle_future)
 {
     const YoloCoarseResult coarse = frame_coarse(locator, *frame);
-    if (coarse.valid && coarse.is_none) {
+    const SearchTarget target =
+        resolve_search_target(locator->resources, frame->expected_zone_selector, frame->expected_zone_id, frame->accepted_zone_ids, coarse);
+    switch (target.status) {
+    case SearchTargetStatus::Ready:
+        break;
+    case SearchTargetStatus::MinimapAbsent:
         return drop_tracking_for_absent_minimap(locator);
-    }
-
-    std::string targetZoneId = expected_zone_for(frame->expected_zone_id, frame->accepted_zone_ids, coarse);
-    if (targetZoneId.empty() && coarse.valid) {
-        targetZoneId = coarse.zone_id;
-    }
-
-    if (targetZoneId.empty()) {
+    case SearchTargetStatus::ZoneUnknown: {
         const std::string debugMessage =
             frame->expected_zone_id.empty() ? "YOLO inference failed or no result." : "Expected zone is empty and YOLO inference failed.";
         return LocateResult { .status = LocateStatus::YoloFailed, .debug_message = debugMessage };
     }
-
-    if (targetZoneId == "None") {
+    case SearchTargetStatus::UiOccluded:
         return hold_for_ui_occlusion(locator, frame->now);
-    }
-
-    const std::string expectedZoneSelector = expected_zone_for(frame->expected_zone_selector, frame->accepted_zone_ids, coarse);
-    const SearchConstraint constraint = build_search_constraint(locator->resources, expectedZoneSelector, targetZoneId, coarse);
-    log_search_constraint(constraint, expectedZoneSelector, targetZoneId, coarse);
-    if (coarse.valid && !constraint.yolo_validated) {
+    case SearchTargetStatus::ZoneMismatch:
         return LocateResult { .status = LocateStatus::YoloFailed,
                               .debug_message = "YOLO is confident but zone validation failed. Aborting before broad search." };
-    }
-    const bool isPathHeatmapZone = IsPathHeatmapZone(targetZoneId);
-    if (coarse.valid && coarse.has_roi && !isPathHeatmapZone && constraint.mode != GlobalSearchMode::RoiFine) {
+    case SearchTargetStatus::RoiInvalid:
         return LocateResult { .status = LocateStatus::YoloFailed,
                               .debug_message = "YOLO is confident but ROI constraint validation failed. Aborting to avoid broad search." };
     }
+    log_search_constraint(target.constraint, target.expected_zone_selector, target.zone_id, coarse);
 
-    int maxAllowedLost = IsPathHeatmapZone(targetZoneId) ? 10 : frame->options.max_lost_frames;
-    const GlobalSearchAttempt global = search_frame_globally(locator, frame, targetZoneId, constraint);
+    const int maxAllowedLost = max_lost_frames_for(target.zone_id, frame->options);
+    const GlobalSearchAttempt global = search_frame_globally(locator, frame, target.zone_id, target.constraint);
     std::optional<MapPosition> globalResult = global.result;
     if (!globalResult) {
         if (global.refined.score > kSeamFallbackMinPeakScore) {
