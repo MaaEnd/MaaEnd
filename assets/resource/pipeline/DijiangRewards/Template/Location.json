@@ -145,7 +145,8 @@
                 ],
                 "expected": [
                     "收集线索",
-                    "(?i)Collect\\s*Clue"
+                    "(?i)Collect\\s*Clue",
+                    "手がかり捜索"
                 ]
             }
         },
