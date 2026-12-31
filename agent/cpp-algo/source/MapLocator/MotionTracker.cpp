@@ -5,6 +5,27 @@
 namespace maplocator
 {
 
+namespace
+{
+
+constexpr double kMinVelocityDtSec = 0.016;
+
+cv::Point2d predicted_position(const MotionTrack& track, std::chrono::steady_clock::time_point now)
+{
+    if (!track.last_known_pos.has_value()) {
+        return { 0.0, 0.0 };
+    }
+    const MapPosition& last = *track.last_known_pos;
+    const std::chrono::duration<double> dt = now - track.last_time;
+    const double dtSec = dt.count();
+    if (dtSec > track.config.max_dt_for_prediction) {
+        return { last.x, last.y };
+    }
+    return { last.x + track.velocity_x * dtSec, last.y + track.velocity_y * dtSec };
+}
+
+} // namespace
+
 MotionTrack MakeMotionTrack(const TrackingConfig& config)
 {
     MotionTrack track;
@@ -25,7 +46,7 @@ void UpdateTrack(MotionTrack* track, const MapPosition& newPos, std::chrono::ste
         }
         // 仅在帧间隔合理且匹配分数达标时更新速度，保证速度估计的可靠性
         else if (
-            dtSec > 0.016 && dtSec < track->config.max_dt_for_prediction
+            dtSec > kMinVelocityDtSec && dtSec < track->config.max_dt_for_prediction
             && newPos.score >= ZoneScoreLines(newPos.zone_id).velocity_update_min) {
             double rawVx = dx / dtSec;
             double rawVy = dy / dtSec;
@@ -68,32 +89,6 @@ bool IsTracking(const MotionTrack& track, int maxAllowedLost)
     return track.last_known_pos.has_value() && track.lost_count <= maxAllowedLost;
 }
 
-double PredictedX(const MotionTrack& track, std::chrono::steady_clock::time_point now)
-{
-    if (!track.last_known_pos.has_value()) {
-        return 0;
-    }
-    std::chrono::duration<double> dt = now - track.last_time;
-    double dtSec = dt.count();
-    if (dtSec > track.config.max_dt_for_prediction) {
-        return track.last_known_pos->x;
-    }
-    return track.last_known_pos->x + track.velocity_x * dtSec;
-}
-
-double PredictedY(const MotionTrack& track, std::chrono::steady_clock::time_point now)
-{
-    if (!track.last_known_pos.has_value()) {
-        return 0;
-    }
-    std::chrono::duration<double> dt = now - track.last_time;
-    double dtSec = dt.count();
-    if (dtSec > track.config.max_dt_for_prediction) {
-        return track.last_known_pos->y;
-    }
-    return track.last_known_pos->y + track.velocity_y * dtSec;
-}
-
 cv::Rect PredictNextSearchRect(
     const MotionTrack& track,
     double trackScale,
@@ -101,10 +96,9 @@ cv::Rect PredictNextSearchRect(
     int templRows,
     std::chrono::steady_clock::time_point now)
 {
-    double predX = PredictedX(track, now);
-    double predY = PredictedY(track, now);
+    const cv::Point2d predicted = predicted_position(track, now);
     int pad = static_cast<int>(kMobileSearchRadius + std::max(templCols, templRows) * trackScale / 2.0);
-    return cv::Rect((int)predX - pad, (int)predY - pad, pad * 2, pad * 2);
+    return cv::Rect(static_cast<int>(predicted.x) - pad, static_cast<int>(predicted.y) - pad, pad * 2, pad * 2);
 }
 
 } // namespace maplocator

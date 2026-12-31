@@ -28,11 +28,6 @@ struct MatchResultRaw
     double psr = 0.0;
 };
 
-struct PreparedSearchFeature
-{
-    cv::Mat image;
-};
-
 enum class TemplateFeatureKind
 {
     StandardBase,
@@ -107,9 +102,10 @@ enum class PeakRefineMode
 };
 
 double DeliveredScore(TemplateFeatureKind kind, const MatchResultRaw& window, const MatchResultRaw& refined);
-PreparedSearchFeature PrepareSearchFeature(const cv::Mat& searchImgRaw);
-std::optional<MatchResultRaw> CoreMatchPrepared(
-    const PreparedSearchFeature& searchFeature,
+
+// searchImage 须是单通道图，且与模板经过同样的预处理：只对一侧做低通会让匹配分偏向那一侧
+std::optional<MatchResultRaw> CoreMatch(
+    const cv::Mat& searchImage,
     const cv::Mat& templRaw,
     const cv::Mat& weightMask,
     PeakRefineMode refineMode = PeakRefineMode::Parabola);

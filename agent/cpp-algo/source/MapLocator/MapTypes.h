@@ -40,12 +40,14 @@ struct SearchHint
     MEO_JSONIZATION(zone_id, x, y, radius)
 };
 
+constexpr int kMaxLostTrackingCount = 3;
+
 struct LocateOptions
 {
-    double loc_threshold = 0.55;      // 全局结果的校验线, 都没过线时照样交付最高峰
-    bool force_global_search = false; // 是否强制放弃当前追踪，进行全局全图搜
-    int max_lost_frames = 3;          // 允许丢失追踪的帧数
-    std::string expected_zone_id;     // 非空时仅接受该区域的定位结果
+    double loc_threshold = 0.55;                 // 全局结果的校验线, 都没过线时照样交付最高峰
+    bool force_global_search = false;            // 是否强制放弃当前追踪，进行全局全图搜
+    int max_lost_frames = kMaxLostTrackingCount; // 允许丢失追踪的帧数
+    std::string expected_zone_id;                // 非空时仅接受该区域的定位结果
     // 仅供 C++ 调用方控制；这些区域与 expected_zone_id 同样接受。
     std::vector<std::string> accepted_zone_ids;
     std::vector<SearchHint> search_hints;
@@ -170,7 +172,6 @@ inline bool TryExtractMinimap(const cv::Mat& image, bool use_adb_minimap_roi, cv
     return !out_minimap->empty();
 }
 
-constexpr int kMaxLostTrackingCount = 3;
 constexpr double kMobileSearchRadius = 50.0;
 
 // global 跨帧跳变保护 + 冷启动 burn-in

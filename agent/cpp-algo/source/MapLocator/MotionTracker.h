@@ -36,7 +36,5 @@ cv::Rect PredictNextSearchRect(
     int templCols,
     int templRows,
     std::chrono::steady_clock::time_point now);
-double PredictedX(const MotionTrack& track, std::chrono::steady_clock::time_point now);
-double PredictedY(const MotionTrack& track, std::chrono::steady_clock::time_point now);
 
 } // namespace maplocator

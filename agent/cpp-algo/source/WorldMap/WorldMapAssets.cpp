@@ -13,6 +13,7 @@
 #include <meojson/json.hpp>
 
 #include "../Common/JsoncFile.h"
+#include "../Common/gray_image.h"
 #include "MapNavigator/control/controller_type_utils.h"
 #include "MapNavigator/planning/navmesh_cache.h"
 #include "Navmesh/BaseNavReader.h"
@@ -131,7 +132,7 @@ cv::Point2d body_hotspot(const cv::Mat& mask, const cv::Size& size)
 
 cv::Mat base_gray(const cv::Mat& image)
 {
-    cv::Mat gray = ToGray(image);
+    cv::Mat gray = common::ToGray(image);
     if (image.channels() == 4) {
         cv::Mat alpha;
         cv::extractChannel(image, alpha, 3);
@@ -200,7 +201,7 @@ TierPatch make_tier_patch(const std::string& name, const cv::Mat& image, const n
         static_cast<int>(std::lround(image.cols * sx)),
         static_cast<int>(std::lround(image.rows * sy)));
 
-    cv::Mat gray = ToGray(image);
+    cv::Mat gray = common::ToGray(image);
     cv::Mat opaque(gray.size(), CV_8UC1, cv::Scalar(255));
     if (image.channels() == 4) {
         std::vector<cv::Mat> planes;
@@ -398,7 +399,7 @@ const IconTemplate* LoadIconTemplate(WorldMapAssets* assets, const std::string& 
         return nullptr;
     }
 
-    slot.gray = ToGray(image);
+    slot.gray = common::ToGray(image);
     slot.saturation = SaturationOf(image);
     if (image.channels() == 4) {
         // alpha 就是掩膜：图标外那圈光晕在实拍里透着地形，让它参与相关只会压低分

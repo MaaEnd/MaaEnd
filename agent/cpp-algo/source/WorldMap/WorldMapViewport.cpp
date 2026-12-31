@@ -7,6 +7,7 @@
 
 #include <MaaUtils/Logger.h>
 
+#include "../Common/gray_image.h"
 #include "MapLocator/MapAlgorithm.h"
 #include "MapLocator/MatchStrategy.h"
 #include "WorldMapImage.h"
@@ -44,8 +45,7 @@ std::optional<ScanHit> scan_viewport_scales(
         return std::nullopt;
     }
 
-    maplocator::PreparedSearchFeature prepared = maplocator::PrepareSearchFeature(haystack);
-    prepared.image = maplocator::LocalContrastNormalize(prepared.image);
+    const cv::Mat search = maplocator::LocalContrastNormalize(haystack);
 
     std::optional<ScanHit> best;
     for (double scale : scales) {
@@ -56,7 +56,7 @@ std::optional<ScanHit> scan_viewport_scales(
         }
 
         const cv::Mat scaled = maplocator::LocalContrastNormalize(ResizeTo(needle, size));
-        const auto hit = maplocator::CoreMatchPrepared(prepared, scaled, cv::Mat(size, CV_8UC1, cv::Scalar(255)), refine_mode);
+        const auto hit = maplocator::CoreMatch(search, scaled, cv::Mat(size, CV_8UC1, cv::Scalar(255)), refine_mode);
         if (!hit) {
             continue;
         }
@@ -83,7 +83,7 @@ std::optional<ScreenRoi> crop_screen_roi(const cv::Mat& screen, const ViewportCo
         return std::nullopt;
     }
     const int down = std::max(1, cfg.coarse_downscale);
-    ScreenRoi roi { .rect = rect, .full = ToGray(screen)(rect) };
+    ScreenRoi roi { .rect = rect, .full = common::ToGray(screen)(rect) };
     cv::resize(roi.full, roi.small, cv::Size(roi.full.cols / down, roi.full.rows / down), 0.0, 0.0, cv::INTER_AREA);
     return roi;
 }

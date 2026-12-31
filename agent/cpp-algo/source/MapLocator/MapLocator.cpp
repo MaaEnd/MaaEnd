@@ -19,6 +19,7 @@
 #include <boost/regex.hpp>
 #include <meojson/json.hpp>
 
+#include "../Common/gray_image.h"
 #include "CameraOrientationPredictor.h"
 #include "MapAlgorithm.h"
 #include "MapLocator.h"
@@ -161,8 +162,7 @@ enum class SearchThreads
 struct GlobalSearchBatchInput
 {
     MatchFeature template_feature;
-    PreparedSearchFeature search_feature;
-    cv::Size search_size;
+    cv::Mat search_image;
     double template_scale = 1.0;
     PeakRefineMode refine_mode = PeakRefineMode::Parabola;
 };
@@ -207,11 +207,7 @@ FineMatchResult match_global_search_batch(const GlobalSearchBatchInput& input)
     const cv::Mat croppedTemplate = scaledTemplate(valid);
     const cv::Mat croppedWeightMask = scaledWeightMask(valid);
 
-    if (croppedTemplate.cols > input.search_size.width || croppedTemplate.rows > input.search_size.height) {
-        return result;
-    }
-
-    const auto match = CoreMatchPrepared(input.search_feature, croppedTemplate, croppedWeightMask, input.refine_mode);
+    const auto match = CoreMatch(input.search_image, croppedTemplate, croppedWeightMask, input.refine_mode);
     if (!match) {
         return result;
     }
@@ -273,11 +269,7 @@ struct TrackingMatch
     cv::Mat scaledWeightMask;
 };
 
-TrackingMatch match_tracking_template(
-    const MatchFeature& templateFeature,
-    const PreparedSearchFeature& searchFeature,
-    const cv::Size& searchSize,
-    double templateScale)
+TrackingMatch match_tracking_template(const MatchFeature& templateFeature, const cv::Mat& searchImage, double templateScale)
 {
     TrackingMatch out;
     if (templateScale <= 0.0) {
@@ -293,11 +285,7 @@ TrackingMatch match_tracking_template(
         out.scaledWeightMask = templateFeature.mask;
     }
 
-    if (out.scaledTemplate.cols > searchSize.width || out.scaledTemplate.rows > searchSize.height) {
-        return out;
-    }
-
-    out.match = CoreMatchPrepared(searchFeature, out.scaledTemplate, out.scaledWeightMask, PeakRefineMode::Continuous);
+    out.match = CoreMatch(searchImage, out.scaledTemplate, out.scaledWeightMask, PeakRefineMode::Continuous);
     return out;
 }
 
@@ -568,9 +556,8 @@ TrackingOutcome track_frame(
     }
 
     auto searchFeature = ExtractSearchFeature(strategy, searchRoiWithPad);
-    const PreparedSearchFeature preparedSearch = PrepareSearchFeature(searchFeature.image);
 
-    TrackingMatch tracking = match_tracking_template(tmplFeat, preparedSearch, searchFeature.image.size(), templateScale);
+    TrackingMatch tracking = match_tracking_template(tmplFeat, searchFeature.image, templateScale);
     std::optional<MatchResultRaw> trackResult = tracking.match;
     cv::Mat scaledTempl = std::move(tracking.scaledTemplate);
     cv::Mat scaledWeightMask = std::move(tracking.scaledWeightMask);
@@ -597,25 +584,16 @@ TrackingOutcome track_frame(
     bool onlyAmbiguous = (!validation.is_screen_blocked && !validation.is_edge_snapped && !validation.is_teleported);
 
     if (!validation.is_valid && NeedsChamferCompensation(strategy)) {
-        cv::Mat templGray, bgrTempl;
+        cv::Mat bgrTempl;
         if (std::abs(templateScale - 1.0) > 0.001) {
             cv::resize(tmplFeat.templ_raw, bgrTempl, cv::Size(), templateScale, templateScale, cv::INTER_LINEAR);
         }
         else {
             bgrTempl = tmplFeat.templ_raw;
         }
-        if (bgrTempl.channels() == 3) {
-            cv::cvtColor(bgrTempl, templGray, cv::COLOR_BGR2GRAY);
-        }
-        else if (bgrTempl.channels() == 4) {
-            cv::cvtColor(bgrTempl, templGray, cv::COLOR_BGRA2GRAY);
-        }
-        else {
-            templGray = bgrTempl.clone();
-        }
 
         cv::Mat templEdge;
-        cv::Canny(templGray, templEdge, 100, 200);
+        cv::Canny(common::ToGray(bgrTempl), templEdge, 100, 200);
         cv::bitwise_and(templEdge, scaledWeightMask, templEdge);
 
         cv::Rect matchedRect(
@@ -625,19 +603,8 @@ TrackingOutcome track_frame(
             bgrTempl.rows);
         matchedRect &= cv::Rect(0, 0, searchRoiWithPad.cols, searchRoiWithPad.rows);
 
-        cv::Mat patchGray;
-        if (searchRoiWithPad.channels() == 3) {
-            cv::cvtColor(searchRoiWithPad(matchedRect), patchGray, cv::COLOR_BGR2GRAY);
-        }
-        else if (searchRoiWithPad.channels() == 4) {
-            cv::cvtColor(searchRoiWithPad(matchedRect), patchGray, cv::COLOR_BGRA2GRAY);
-        }
-        else {
-            patchGray = searchRoiWithPad(matchedRect).clone();
-        }
-
         cv::Mat patchEdge;
-        cv::Canny(patchGray, patchEdge, 100, 200);
+        cv::Canny(common::ToGray(searchRoiWithPad(matchedRect)), patchEdge, 100, 200);
 
         cv::Mat distTrans;
         cv::Mat patchEdgeInv;
@@ -752,8 +719,7 @@ GlobalSearchComputation start_refine_search(LocatorResources* resources, const G
         &*resources->executor,
         GlobalSearchBatchInput {
             .template_feature = tmplFeat,
-            .search_feature = PrepareSearchFeature(searchFeature.image),
-            .search_size = searchFeature.image.size(),
+            .search_image = searchFeature.image,
             .template_scale = ZoneTemplateScale(coarse.target_zone_id),
             .refine_mode = PeakRefineMode::Continuous,
         },
@@ -870,8 +836,7 @@ GlobalSearchComputation start_global_search(
         &*resources->executor,
         GlobalSearchBatchInput {
             .template_feature = tmplFeat,
-            .search_feature = PrepareSearchFeature(searchFeature.image),
-            .search_size = searchFeature.image.size(),
+            .search_image = searchFeature.image,
             .template_scale = ZoneTemplateScale(targetZoneId),
             .refine_mode = PeakRefineMode::Parabola,
         },
