@@ -82,6 +82,7 @@ const textTable = JSON.parse(
 );
 const i18nCn = readJson(resolve(endfieldDataRoot, "TableCfg/I18nTextTable_CN.json"));
 const i18nTc = readJson(resolve(endfieldDataRoot, "TableCfg/I18nTextTable_TC.json"));
+const i18nEn = readJson(resolve(endfieldDataRoot, "TableCfg/I18nTextTable_EN.json"));
 
 function localizedText(key) {
     const node = key ? textTable[key] : undefined;
@@ -90,6 +91,7 @@ function localizedText(key) {
         key: key ?? "",
         zh_cn: id ? (i18nCn[id] ?? "") : "",
         zh_tw: id ? (i18nTc[id] ?? "") : "",
+        en_us: id ? (i18nEn[id] ?? "") : "",
     };
 }
 
@@ -100,6 +102,7 @@ function objectiveText(key) {
         key: text.key,
         zh_cn: plain(text.zh_cn),
         zh_tw: plain(text.zh_tw),
+        en_us: plain(text.en_us),
     };
 }
 
