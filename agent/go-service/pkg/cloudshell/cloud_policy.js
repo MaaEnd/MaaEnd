@@ -191,7 +191,7 @@
                         setMovement(event, mx, my);
                         return;
                     }
-                    setMovement(event, 0, 0);
+                    if (!event.buttons) setMovement(event, 0, 0);
                     return;
                 }
                 const entry = findExpected(event, type === "mousedown");
@@ -212,21 +212,6 @@
                         if (event.cancelable) event.preventDefault();
                     }
                     return;
-                }
-
-                // 登记的位移只给同一次派发产生的指针与鼠标事件，它们的 timeStamp 相同
-                if (kMoveTypes.has(type) && (entry.dx || entry.dy)) {
-                    entry.dispatchTimeStamp ??= event.timeStamp;
-                    if (entry.dispatchTimeStamp === event.timeStamp) {
-                        const scale = sdkMovementScale();
-                        setMovement(event, entry.dx / scale.x, entry.dy / scale.y);
-                        return;
-                    }
-                }
-
-                // SDK 丢弃位移为 0 的移动，控制器点击前的定位移动就不会带动镜头；拖动保留位移
-                if (kMoveTypes.has(type) && !event.buttons) {
-                    setMovement(event, 0, 0);
                 }
             },
             {capture: true, passive: false},
