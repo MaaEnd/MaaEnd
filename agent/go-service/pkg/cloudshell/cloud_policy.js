@@ -15,6 +15,13 @@
         return type === "webgl2" ? null : getContext.call(this, type, ...args);
     };
 
+    // 官网按指针类型选择串流模式，键盘等无指针启动时则检测触屏能力。
+    // 只让主页面按无触屏的键鼠设备启动，保留 iframe 的原始输入信息。
+    if (window === window.top) {
+        Object.defineProperty(PointerEvent.prototype, "pointerType", {configurable: true, get: () => "mouse"});
+        Object.defineProperty(navigator, "maxTouchPoints", {configurable: true, get: () => 0});
+    }
+
     const kExpectTtlMs = 1000;
     const expected = [];
     let foreground = true;
@@ -121,6 +128,39 @@
             x: video.videoWidth / Math.round(screen.width * ratio),
             y: video.videoHeight / Math.round(screen.height * ratio),
         };
+    }
+
+    // 云游戏 SDK 会在鼠标事件里校验键盘修饰位；原生 Libei 的鼠标事件不带键盘修饰位，
+    // SDK 会把已按下的 Alt 当成卡键自动抬起，导致 Alt 光标模式下点击失效。
+    const heldModifiers = {alt: false, ctrl: false, shift: false, meta: false};
+    function modifierName(event) {
+        switch (event.key) {
+            case "Alt": return "alt";
+            case "Control": return "ctrl";
+            case "Shift": return "shift";
+            case "Meta": return "meta";
+            default: return null;
+        }
+    }
+    function setHeldModifier(event, value) {
+        const name = modifierName(event);
+        if (name) heldModifiers[name] = value;
+    }
+    window.addEventListener("keydown", (event) => setHeldModifier(event, true), true);
+    window.addEventListener("keyup", (event) => setHeldModifier(event, false), true);
+    window.addEventListener("blur", () => {
+        heldModifiers.alt = heldModifiers.ctrl = heldModifiers.shift = heldModifiers.meta = false;
+    }, true);
+    function applyModifiers(event) {
+        const props = {};
+        if (heldModifiers.alt && !event.altKey) props.altKey = {value: true};
+        if (heldModifiers.ctrl && !event.ctrlKey) props.ctrlKey = {value: true};
+        if (heldModifiers.shift && !event.shiftKey) props.shiftKey = {value: true};
+        if (heldModifiers.meta && !event.metaKey) props.metaKey = {value: true};
+        if (Object.keys(props).length) Object.defineProperties(event, props);
+    }
+    for (const type of ["mousedown", "mouseup", "mousemove", "pointermove", "pointerrawupdate", "wheel", "mousewheel"]) {
+        window.addEventListener(type, applyModifiers, {capture: true, passive: false});
     }
 
     // 点击始终放行：在后台窗口上点击属于用户的主动操作。SDK 在游戏元素上同时监听了鼠标与指针事件

@@ -46,6 +46,8 @@ type shellBridge struct {
 	stateMu     sync.Mutex
 	gameContext string
 	policyReady bool
+	topContext  string
+	topReady    bool
 	videoFound  bool
 	dirty       bool
 
@@ -283,12 +285,15 @@ func (b *shellBridge) handleEvent(msg bidiMessage) {
 		b.stateMu.Lock()
 		b.dirty = true
 		b.policyReady = false
+		b.topReady = false
 		b.stateMu.Unlock()
 	case "browsingContext.contextDestroyed":
 		b.stateMu.Lock()
 		b.dirty = true
 		b.policyReady = false
+		b.topReady = false
 		b.gameContext = ""
+		b.topContext = ""
 		b.stateMu.Unlock()
 	}
 }
@@ -435,6 +440,26 @@ func (b *shellBridge) refreshGameContext() (string, error) {
 		return "", err
 	}
 
+	rootContext := tree.Contexts[0].Context
+	guard := "if(!window.__maaShellInstalled){" + pagePolicy + "\n;window.__maaShellInstalled=true;}"
+
+	// 顶层页面在点「开始游戏」前就会按 PointerEvent.pointerType / maxTouchPoints
+	// 选择串流模式，所以必须先把策略装到顶层上下文，不能等游戏视频出现。
+	b.stateMu.Lock()
+	topInstall := rootContext != b.topContext || !b.topReady
+	b.stateMu.Unlock()
+	if topInstall {
+		if _, err := b.eval(rootContext, guard); err == nil {
+			b.stateMu.Lock()
+			b.topContext = rootContext
+			b.topReady = true
+			b.stateMu.Unlock()
+			log.Info().Str("context", rootContext).Msg("cloud shell: page policy installed (top)")
+		} else {
+			log.Warn().Err(err).Msg("cloud shell: install page policy on top failed")
+		}
+	}
+
 	var contexts []string
 	var walk func([]bidiContext)
 	walk = func(nodes []bidiContext) {
@@ -444,9 +469,6 @@ func (b *shellBridge) refreshGameContext() (string, error) {
 		}
 	}
 	walk(tree.Contexts)
-	if len(contexts) == 0 {
-		return "", errors.New("no browsing context")
-	}
 
 	chosen := ""
 	videoFound := false
@@ -461,8 +483,6 @@ func (b *shellBridge) refreshGameContext() (string, error) {
 	if chosen == "" {
 		return "", errors.New("game video not found")
 	}
-
-	guard := "if(!window.__maaShellInstalled){" + pagePolicy + "\n;window.__maaShellInstalled=true;}"
 	b.stateMu.Lock()
 	install := chosen != b.gameContext || !b.policyReady
 	b.stateMu.Unlock()
