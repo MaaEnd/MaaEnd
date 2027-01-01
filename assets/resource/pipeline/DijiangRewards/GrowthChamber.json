@@ -35,9 +35,9 @@
                         "roi": "growth_icon",
                         "roi_offset": [
                             42,
-                            15,
+                            14,
                             45,
-                            -19
+                            -18
                         ],
                         "expected": [
                             "生长",
@@ -46,6 +46,7 @@
                             "成長",
                             "^培养舱",
                             "^培養艙",
+                            "^培養室",
                             "Chamber"
                         ],
                         "only_rec": true

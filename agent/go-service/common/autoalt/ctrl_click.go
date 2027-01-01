@@ -27,6 +27,7 @@ func (a *AutoCtrlClickAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 		ctx,
 		"AutoCtrlClickAction",
 		autoCtrlClickKeyDownNode,
+		"",
 		autoCtrlClickMouseNode,
 		autoCtrlClickKeyUpNode,
 		arg.Box,

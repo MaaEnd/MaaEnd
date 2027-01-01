@@ -47,7 +47,7 @@
         ],
         "expected": [
             "日常·表象研究",
-            "(?i)Daily:\\s*Æthillu\\s*Studies",
+            "(?i)Daily:\\s*(?:Æ|AE)thillu\\s*Studies",
             "日常・イーサルー研究",
             "일상\\s*·\\s*잔영\\s*연구"
         ]

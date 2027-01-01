@@ -7,6 +7,7 @@
 
 #include <MaaUtils/Logger.h>
 
+#include "../Common/gray_image.h"
 #include "MapLocator/MatchStrategy.h"
 #include "WorldMapImage.h"
 
@@ -25,8 +26,6 @@ std::optional<ScanHit>
         return std::nullopt;
     }
 
-    const maplocator::PreparedSearchFeature prepared = maplocator::PrepareSearchFeature(haystack);
-
     std::optional<ScanHit> best;
     for (double scale : scales) {
         const cv::Size size = ScaledSize(needle, scale);
@@ -39,7 +38,7 @@ std::optional<ScanHit>
             // 掩膜是二值的，只能用最近邻插值
             cv::resize(needle_mask, mask, size, 0.0, 0.0, cv::INTER_NEAREST);
         }
-        const auto hit = maplocator::CoreMatchPrepared(prepared, ResizeTo(needle, size), mask, maplocator::PeakRefineMode::Continuous);
+        const auto hit = maplocator::CoreMatch(haystack, ResizeTo(needle, size), mask, maplocator::PeakRefineMode::Continuous);
         if (hit) {
             KeepBest(&best, *hit, scale, size);
         }
@@ -242,7 +241,7 @@ std::optional<SpotHit>
 
     std::lock_guard guard(assets->mutex);
     const IconSearch search {
-        .gray = ToGray(screen),
+        .gray = common::ToGray(screen),
         .expected = expected,
         .viewport_scale = viewport_scale,
         .ladder =

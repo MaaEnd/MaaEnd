@@ -561,6 +561,7 @@ func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 		comboFull := screenAnalyzer.GetCharacterComboFull()
 		// comboEmpty := screenAnalyzer.GetCharacterComboEmpty()
 		if screenAnalyzer.GetCharacterLevel() &&
+			!screenAnalyzer.GetEnemyBossHealth() &&
 			!screenAnalyzer.GetEnemyTarget() &&
 			!screenAnalyzer.GetEnemyFacingLeft() &&
 			!screenAnalyzer.GetEnemyFacingRight() &&

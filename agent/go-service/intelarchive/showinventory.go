@@ -32,7 +32,10 @@ func (a *ResetSessionAction) Run(_ *maa.Context, _ *maa.CustomActionArg) bool {
 func (a *ShowInventoryAction) Run(ctx *maa.Context, _ *maa.CustomActionArg) bool {
 	collected := sessionUnlockedIDs()
 	if len(collected) == 0 {
+		// 空结果会把整份目录标为未收集，覆盖地图集已有的收集进度。
 		log.Warn().Str("component", component).Msg("session unlocked list is empty")
+		maafocus.Print(ctx, i18n.T("intelarchive.empty_scan"))
+		return false
 	}
 
 	idx, err := loadCatalogIndex()

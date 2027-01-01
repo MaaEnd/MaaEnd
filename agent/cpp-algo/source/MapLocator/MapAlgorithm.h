@@ -6,7 +6,7 @@
 namespace maplocator
 {
 
-cv::Mat GenerateMinimapMask(const cv::Mat& minimap, const ImageProcessingConfig& cfg, bool withUiMask = true, bool withCenterMask = true);
+cv::Mat GenerateMinimapMask(const cv::Mat& minimap, const ImageProcessingConfig& cfg);
 
 cv::Mat MinimapRingMask(const cv::Size& size, const ImageProcessingConfig& cfg);
 

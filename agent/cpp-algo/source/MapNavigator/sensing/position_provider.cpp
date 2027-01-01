@@ -3,6 +3,7 @@
 
 #include <MaaUtils/Logger.h>
 
+#include "../../Common/gray_image.h"
 #include "../../utils.h"
 #include "../control/controller_info_utils.h"
 #include "../control/controller_type_utils.h"
@@ -26,18 +27,7 @@ bool is_black_screen(const cv::Mat& image)
         return false;
     }
 
-    cv::Mat gray;
-    switch (image.channels()) {
-    case 4:
-        cv::cvtColor(image, gray, cv::COLOR_BGRA2GRAY);
-        break;
-    case 3:
-        cv::cvtColor(image, gray, cv::COLOR_BGR2GRAY);
-        break;
-    default:
-        gray = image;
-        break;
-    }
+    const cv::Mat gray = common::ToGray(image);
 
     cv::Scalar mean_luma;
     cv::Scalar stddev_luma;

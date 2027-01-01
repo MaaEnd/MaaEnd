@@ -11,6 +11,13 @@
         "action": "DoNothing",
         "post_delay": 0
     },
+    "__AutoAltClickHoverAction": {
+        "desc": "触控直接点击，不悬停移动",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0
+    },
     "__AutoAltClickMouseClickAction": {
         "desc": "鼠标点击",
         "pre_delay": 0,

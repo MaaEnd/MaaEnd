@@ -5,6 +5,7 @@
 
 #include <MaaUtils/Logger.h>
 
+#include "../Common/gray_image.h"
 #include "MapAlgorithm.h"
 #include "MatchStrategy.h"
 
@@ -256,9 +257,7 @@ MatchFeature heatmap_extract_template_feature(const MatchStrategy& strategy, con
 MatchFeature standard_extract_search_feature(const cv::Mat& mapRoi)
 {
     MatchFeature feat;
-    cv::Mat gray;
-    cv::cvtColor(mapRoi, gray, mapRoi.channels() == 4 ? cv::COLOR_BGRA2GRAY : cv::COLOR_BGR2GRAY);
-    feat.image = LocalContrastNormalize(gray);
+    feat.image = LocalContrastNormalize(common::ToGray(mapRoi));
     return feat;
 }
 
@@ -377,44 +376,14 @@ TrackingValidation heatmap_validate_tracking(
 
 } // namespace
 
-PreparedSearchFeature PrepareSearchFeature(const cv::Mat& searchImgRaw)
+std::optional<MatchResultRaw>
+    CoreMatch(const cv::Mat& searchImage, const cv::Mat& templRaw, const cv::Mat& weightMask, PeakRefineMode refineMode)
 {
-    // 搜索图与模板必须经过同样的处理：任何只作用在一侧的低通都会让匹配分偏向被低通的那一侧
-    PreparedSearchFeature prepared;
-    if (searchImgRaw.channels() == 4) {
-        cv::cvtColor(searchImgRaw, prepared.image, cv::COLOR_BGRA2GRAY);
-    }
-    else if (searchImgRaw.channels() == 3) {
-        cv::cvtColor(searchImgRaw, prepared.image, cv::COLOR_BGR2GRAY);
-    }
-    else {
-        prepared.image = searchImgRaw.clone();
-    }
-
-    return prepared;
-}
-
-std::optional<MatchResultRaw> CoreMatchPrepared(
-    const PreparedSearchFeature& searchFeature,
-    const cv::Mat& templRaw,
-    const cv::Mat& weightMask,
-    PeakRefineMode refineMode)
-{
-    if (searchFeature.image.rows < templRaw.rows || searchFeature.image.cols < templRaw.cols) {
+    if (searchImage.rows < templRaw.rows || searchImage.cols < templRaw.cols) {
         return std::nullopt;
     }
 
-    cv::Mat templ;
-    if (templRaw.channels() == 4) {
-        cv::cvtColor(templRaw, templ, cv::COLOR_BGRA2GRAY);
-    }
-    else if (templRaw.channels() == 3) {
-        cv::cvtColor(templRaw, templ, cv::COLOR_BGR2GRAY);
-    }
-    else {
-        templ = templRaw.clone();
-    }
-
+    const cv::Mat templ = common::ToGray(templRaw);
     cv::Mat result;
     try {
         const int weighted = cv::countNonZero(weightMask);
@@ -424,10 +393,10 @@ std::optional<MatchResultRaw> CoreMatchPrepared(
 
         // 带掩膜的实现在平坦窗口上会冒假峰，全 255 的掩膜改走等价的无掩膜实现
         if (weighted == static_cast<int>(weightMask.total())) {
-            cv::matchTemplate(searchFeature.image, templ, result, cv::TM_CCOEFF_NORMED);
+            cv::matchTemplate(searchImage, templ, result, cv::TM_CCOEFF_NORMED);
         }
         else {
-            cv::matchTemplate(searchFeature.image, templ, result, cv::TM_CCOEFF_NORMED, weightMask);
+            cv::matchTemplate(searchImage, templ, result, cv::TM_CCOEFF_NORMED, weightMask);
         }
 
         cv::patchNaNs(result, -1.0);
@@ -453,7 +422,7 @@ std::optional<MatchResultRaw> CoreMatchPrepared(
     double peakScore = maxVal;
 
     if (refineMode == PeakRefineMode::Continuous) {
-        if (const auto refined = refine_peak_continuous(searchFeature.image, templ, weightMask, maxLoc, refinedLoc)) {
+        if (const auto refined = refine_peak_continuous(searchImage, templ, weightMask, maxLoc, refinedLoc)) {
             refinedLoc = refined->loc;
             peakScore = refined->score;
         }

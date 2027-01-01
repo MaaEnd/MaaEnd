@@ -9,6 +9,7 @@
 
 #include <MaaUtils/Logger.h>
 
+#include "../../Common/gray_image.h"
 #include "../navi_config.h"
 
 namespace mapnavigator
@@ -27,24 +28,6 @@ cv::Rect scaled_roi(const cv::Size& frame_size, const cv::Rect& base_roi)
         static_cast<int>(std::lround(base_roi.width * sx)),
         static_cast<int>(std::lround(base_roi.height * sy)));
     return roi & cv::Rect(0, 0, frame_size.width, frame_size.height);
-}
-
-// 本文件不能引入 utils.h 带来的框架头文件, 所以自带一份
-cv::Mat to_gray(const cv::Mat& roi)
-{
-    cv::Mat gray;
-    switch (roi.channels()) {
-    case 4:
-        cv::cvtColor(roi, gray, cv::COLOR_BGRA2GRAY);
-        break;
-    case 3:
-        cv::cvtColor(roi, gray, cv::COLOR_BGR2GRAY);
-        break;
-    default:
-        gray = roi;
-        break;
-    }
-    return gray;
 }
 
 // 模板与 ROI 同为基础尺度, gray 须已是灰度图
@@ -80,7 +63,7 @@ bool match_normalized(const cv::Mat& crop, const cv::Size& base_size, const std:
     else {
         cv::resize(crop, normalized, base_size, 0, 0, cv::INTER_AREA);
     }
-    const cv::Mat gray = to_gray(normalized);
+    const cv::Mat gray = common::ToGray(normalized);
     for (const ScanIcon& icon : icons) {
         if (matches_template(gray, icon.templ, icon.mask, icon.threshold, tag)) {
             return true;

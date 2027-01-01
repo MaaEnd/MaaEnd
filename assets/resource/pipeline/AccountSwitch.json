@@ -246,7 +246,7 @@
         "custom_action": "AttachToExpectedRegexAction",
         "custom_action_param": {
             "targets": [
-                "__AccountSwitchOCRSelectAccount",
+                "__AccountSwitchAccountText",
                 "__AccountSwitchVerifySelected"
             ],
             "substring": true
@@ -277,18 +277,14 @@
         ]
     },
     "__AccountSwitchOCRSelectAccount": {
-        "desc": "OCR识别目标账号并点击",
-        // 截图为整个下拉列表窗口，尺寸随账号数量变化，不设 roi
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "expected": [
-                    ".*[*\\d]\\s*\\d{4}\\s*(?:最近)?.*",
-                    ".*\\d{4}\\s*(?:最近)?.*",
-                    "\\d{4}"
-                ]
-            }
-        },
+        "desc": "识别目标账号并点击",
+        "recognition": "And",
+        "all_of": [
+            "__AccountSwitchAccountStar",
+            "__AccountSwitchAccountTextArea",
+            "__AccountSwitchAccountText"
+        ],
+        "box_index": 2,
         "action": "Click",
         "next": [
             "__AccountSwitchRestoreGameWindow"
@@ -296,6 +292,53 @@
         "on_error": [
             "__AccountSwitchRestoreGameWindowOnError"
         ]
+    },
+    "__AccountSwitchAccountStar": {
+        "desc": "定位各账号中的星号",
+        // 截图为整个下拉列表窗口，尺寸随账号数量变化，不设 roi
+        "recognition": "OCR",
+        "expected": [
+            "\\*"
+        ]
+    },
+    "__AccountSwitchAccountTextArea": {
+        "desc": "按深色文字框出完整账号",
+        // 账号较少时截图被放大数倍，账号会被 OCR 检测切成多段，改用颜色定位
+        "recognition": "ColorMatch",
+        "roi": "__AccountSwitchAccountStar",
+        // 截图宽度随账号数量变化，左右超出画面，由框架裁到整行
+        "roi_offset": [
+            -5000,
+            -10,
+            10000,
+            70
+        ],
+        "lower": [
+            0,
+            0,
+            0
+        ],
+        "upper": [
+            100,
+            100,
+            100
+        ],
+        "count": 50
+    },
+    "__AccountSwitchAccountText": {
+        "desc": "识别完整账号",
+        "recognition": "OCR",
+        "roi": "__AccountSwitchAccountTextArea",
+        "roi_offset": [
+            -4,
+            -4,
+            8,
+            8
+        ],
+        "expected": [
+            "\\d{4}"
+        ],
+        "only_rec": true
     },
     "__AccountSwitchRestoreGameWindow": {
         "desc": "选中账号后绑回游戏窗口",

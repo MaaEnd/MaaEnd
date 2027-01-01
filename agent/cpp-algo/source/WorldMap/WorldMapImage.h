@@ -21,8 +21,6 @@ struct ScanHit
     cv::Size size { 0, 0 };
 };
 
-cv::Mat ToGray(const cv::Mat& src);
-
 // HSV 的 S 通道。地图底色也能很艳，所以只在模板圈定的那些像素上取
 cv::Mat SaturationOf(const cv::Mat& src);
 
