@@ -22,19 +22,24 @@
     "__AccountSwitchRestoreGameWindowOnError": {
         "action": "DoNothing"
     },
-    "__AccountSwitchOCRSelectAccount": {
-        "recognition": {
-            "param": {
-                "roi": "__AccountSwitchClickDropdown",
-                // 高度超出画面，由框架裁到画面底边
-                "roi_offset": [
-                    -30,
-                    30,
-                    150,
-                    720
-                ]
-            }
-        }
+    "__AccountSwitchAccountStar": {
+        "roi": "__AccountSwitchClickDropdown",
+        // 高度超出画面，由框架裁到画面底边
+        "roi_offset": [
+            -30,
+            30,
+            150,
+            720
+        ]
+    },
+    // ADB 截图为整个游戏画面，缩小范围避免框到背景和相邻账号
+    "__AccountSwitchAccountTextArea": {
+        "roi_offset": [
+            -60,
+            -10,
+            120,
+            30
+        ]
     },
     // ADB 没有滚轮，从下拉列表展开确认的位置向上拖动账号列表
     "__AccountSwitchScrollAccountList": {
