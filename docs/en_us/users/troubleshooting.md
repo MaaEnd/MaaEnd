@@ -35,6 +35,13 @@ When submitting a Bug Report, you **must** provide the following information:
 4. If the files are too large to upload, you can upload them to the QQ Group File (1140532839) and note the specific file name in the issue.
 5. Remember to turn this off after feedback; otherwise, your hard drive will blow up (for real 😉).
 
+### 🐧 UI Freezes or Video Fails to Play When Switching Skins on Arch Linux
+
+If you encounter either problem when switching to the “Blue Fat Fish” skin, check the optional dependencies of `webkit2gtk-4.1`. Restart MaaEnd after installing the plugins and try again.
+
+- **The UI freezes**: Check that `gst-plugins-good` is installed. It provides `autoaudiosink`.
+- **The UI responds but the video does not play**: Try installing `gst-libav` for additional video decoders.
+
 ### 💥 Program Crashes (Unexpected Exit)
 
 If the program disappears directly or pops up an error box, please try to provide the Crash Dump files:
