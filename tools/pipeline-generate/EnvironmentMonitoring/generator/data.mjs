@@ -7,8 +7,24 @@ function escapeRegex(str) {
     return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+// 任务详情与监测终端的英文文案不同。只对这两个完整目标兼容两种写法。
+const ENGLISH_OBJECTIVE_PATTERNS = new Map([
+    [
+        "Photograph a Vigorous Cistern Originium Slug",
+        String.raw`(?i)Photograph\s*(?:a\s*)?Vigorous\s*Cistern\s*Originium\s*Slug`,
+    ],
+    [
+        "Photograph an Inflated and Glowing Bugspitting Lankybeast",
+        String.raw`(?i)Photograph\s*an\s*Inflated\s*and\s*Glowing\s*(?:Bugspitting\s*)?Lankybeast`,
+    ],
+]);
+
 // 英文展开成忽略大小写的宽松正则：词间空白匹配 \s*，连字符两侧也允许有空白。
 function toFlexibleEnglishRegex(text) {
+    const override = ENGLISH_OBJECTIVE_PATTERNS.get(text.trim());
+    if (override) {
+        return override;
+    }
     const escaped = escapeRegex(text.trim());
     return `(?i)${escaped.replace(/\s+/g, "\\s*").replace(/-/g, "\\s*-\\s*")}`;
 }
