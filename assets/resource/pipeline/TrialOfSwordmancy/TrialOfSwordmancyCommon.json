@@ -115,6 +115,13 @@
             617,
             216,
             42
+        ],
+        // 日文「(残り0回)」中的 0 会被识别成 o
+        "replace": [
+            [
+                "[oO]",
+                "0"
+            ]
         ]
     },
     "TrialOfSwordmancyDoubleRewardButton": {

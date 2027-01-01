@@ -13,6 +13,7 @@
                 "expected": [
                     "制造舱",
                     "製造艙",
+                    "製造室",
                     "MFG ?CABIN"
                 ]
             }
@@ -144,7 +145,8 @@
                 ],
                 "expected": [
                     "收集线索",
-                    "(?i)Collect\\s*Clue"
+                    "(?i)Collect\\s*Clue",
+                    "手がかり捜索"
                 ]
             }
         },
