@@ -244,6 +244,20 @@
             "IndoorCropsOpenTrackedMissionMap"
         ]
     },
+    "IndoorCropsInMissionMap": {
+        "desc": "已进入室内作物任务地图，准备返回大世界",
+        "recognition": "And",
+        "all_of": [
+            "QuickTeleportButton",
+            "InIndoorCropsMission"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GoToIndoorCrops"
+        ]
+    },
     "IndoorCropsOpenTrackedMissionMap": {
         "desc": "室内作物任务已在追踪中，点击定位按钮进入任务地图",
         "recognition": "And",

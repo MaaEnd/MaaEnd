@@ -84,7 +84,7 @@ pnpm exec maa-pipeline-generate --config terminals-config.json
 
 > `FightAfterMove` 仅用于完整寻路路线，直接填写独立的 MapNavigator `path` 数组。字段存在时，首次 `NavPath` 结束后执行一次 `[JumpBack]AutoFight`，再沿 `FightAfterMove` 归位；不要把战斗后的回撤点并入首次前往路线。传送后直拍无需战斗，不得配置该字段。
 
-> 传送入口由 `QuickTeleport` 决定：默认通过 `EnterMap` 调用配置的 Pipeline 节点，不限制节点名称；该节点需能作为 SubTask 完整执行后正常返回。启用快捷传送后，“开始追踪”会直接等待任务地图，“已追踪”会先点击“停止追踪”旁的定位图标打开任务地图，随后依次点击“前往传送”和“传送”，此时 `EnterMap` 可省略。
+> 传送入口由 `QuickTeleport` 决定：默认通过 `EnterMap` 调用配置的 Pipeline 节点，不限制节点名称；该节点需能作为 SubTask 完整执行后正常返回。点击“开始追踪”后游戏会切到任务地图，默认传送路线也会先等待地图出现「前往传送」按钮，再调用 `SceneAnyEnterWorld`，不会在过渡期间立刻跳转。启用快捷传送后，“开始追踪”会直接等待任务地图，“已追踪”会先点击“停止追踪”旁的定位图标打开任务地图，随后依次点击“前往传送”和“传送”，此时 `EnterMap` 可省略。
 
 > 重新生成 EnvironmentMonitoring 时，生成器会自动同步 `MissionId` / `Name` / `Id` 并按 `MissionId` 排序。手动新增条目时必须填写 `MissionId`；如果环境监测数据中存在新任务但 `routes.json` 没有对应条目，生成器会自动追加仅含 `MissionId` / `Name` / `Id` 的未适配占位条目，方便维护者看到待补路线。
 

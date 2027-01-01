@@ -22,6 +22,7 @@
             "hits": [
                 "InFeranmutHeartMission",
                 "FeranmutHeartTrackOrGoTo",
+                "FeranmutHeartInMissionMap",
                 "FeranmutHeartInQuickTeleportMap",
                 "FeranmutHeartQuickTeleportSelect"
             ]

@@ -227,7 +227,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GoToCloudrestEcoSite"
+            "CloudrestEcoSiteInMissionMap"
         ]
     },
     "AlreadyTrackedCloudrestEcoSite": {
@@ -235,6 +235,20 @@
         "recognition": "And",
         "all_of": [
             "CheckAlreadyTrackingText",
+            "InCloudrestEcoSiteMission"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GoToCloudrestEcoSite"
+        ]
+    },
+    "CloudrestEcoSiteInMissionMap": {
+        "desc": "已进入栖云生态点任务地图，准备返回大世界",
+        "recognition": "And",
+        "all_of": [
+            "QuickTeleportButton",
             "InCloudrestEcoSiteMission"
         ],
         "pre_delay": 0,

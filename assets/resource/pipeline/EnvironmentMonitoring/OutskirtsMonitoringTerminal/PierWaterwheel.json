@@ -244,6 +244,20 @@
             "PierWaterwheelOpenTrackedMissionMap"
         ]
     },
+    "PierWaterwheelInMissionMap": {
+        "desc": "已进入码头水车任务地图，准备返回大世界",
+        "recognition": "And",
+        "all_of": [
+            "QuickTeleportButton",
+            "InPierWaterwheelMission"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GoToPierWaterwheel"
+        ]
+    },
     "PierWaterwheelOpenTrackedMissionMap": {
         "desc": "码头水车任务已在追踪中，点击定位按钮进入任务地图",
         "recognition": "And",
