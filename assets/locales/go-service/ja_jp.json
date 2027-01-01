@@ -175,6 +175,7 @@
     "ims.item_current": "現在 %s：%d",
     "ims.sync_item_found": "%s を認識：%d",
     "ims.sync_item_summary.title": "認識したアイテム：",
+    "intelarchive.empty_scan": "収集済みのアーカイブを検出できませんでした。マップの収集状況を維持するため、インポートをスキップしました。",
     "intelarchive.item_not_found": "情報アーカイブで一致するアイテムなし：%s",
     "intelarchive.item_unlocked": "%s を解除しました",
     "intelarchive.report_opened": "ブラウザで Open Endfieldmap を開きました",

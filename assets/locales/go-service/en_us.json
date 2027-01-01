@@ -175,6 +175,7 @@
     "ims.item_current": "Current %s: %d",
     "ims.sync_item_found": "Found %s: %d",
     "ims.sync_item_summary.title": "Found items:",
+    "intelarchive.empty_scan": "No collected archives detected. Import skipped to preserve your progress in Open Endfieldmap.",
     "intelarchive.item_not_found": "Intel Archive item not found: %s",
     "intelarchive.item_unlocked": "%s unlocked",
     "intelarchive.report_opened": "Opened Open Endfieldmap in your browser",

@@ -175,6 +175,7 @@
     "ims.item_current": "目前 %s：%d",
     "ims.sync_item_found": "識別到 %s：%d",
     "ims.sync_item_summary.title": "識別到以下物品：",
+    "intelarchive.empty_scan": "未辨識到已收集的檔案。為保留地圖集中的進度，已略過匯入。",
     "intelarchive.item_not_found": "未匹配到檔案：%s",
     "intelarchive.item_unlocked": "%s 已解鎖",
     "intelarchive.report_opened": "已在瀏覽器開啟 Open Endfieldmap",

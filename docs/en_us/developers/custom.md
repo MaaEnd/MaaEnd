@@ -216,7 +216,9 @@ The `PostStop` implementation is located in `agent/go-service/common/poststop`. 
 
 ### AutoAltClickAction
 
-The `AutoAltClickAction` implementation is located in `agent/go-service/common/autoalt`. It performs an Alt + Click operation at a specified position. It first presses the Alt key, clicks the target position, and then releases the Alt key.
+The `AutoAltClickAction` implementation is located in `agent/go-service/common/autoalt`. It performs an Alt + Click operation at a specified position. It first presses the Alt key, runs `__AutoAltClickHoverAction` to hover from the screen center to the target position, clicks, and then releases the Alt key.
+
+The ADB and cloud web resources override the hover node with `DoNothing`, so only the click runs.
 
 - Parameters:
     - `target_offset?: [int, int, int, int]`: Optional. Format like `[dx, dy, dw, dh]`, overlaid onto `box` before clicking the center; semantics are consistent with the `target_offset` of the built-in `Click` action. If omitted, it directly clicks the center of `box`.

@@ -9,6 +9,7 @@ import (
 
 const (
 	autoAltClickKeyDownNode = "__AutoAltClickAltKeyDownAction"
+	autoAltClickHoverNode   = "__AutoAltClickHoverAction"
 	autoAltClickMouseNode   = "__AutoAltClickMouseClickAction"
 	autoAltClickKeyUpNode   = "__AutoAltClickAltKeyUpAction"
 )
@@ -20,6 +21,8 @@ type autoAltClickParam struct {
 	TargetOffset []int `json:"target_offset,omitempty"`
 }
 
+// AutoAltClickAction holds Alt, hovers from the screen center to the target, then clicks.
+// Platforms without usable hover override the hover node to DoNothing.
 type AutoAltClickAction struct{}
 
 // Compile-time interface check
@@ -55,6 +58,7 @@ func (a *AutoAltClickAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) boo
 		ctx,
 		"AutoAltClickAction",
 		autoAltClickKeyDownNode,
+		autoAltClickHoverNode,
 		autoAltClickMouseNode,
 		autoAltClickKeyUpNode,
 		box,

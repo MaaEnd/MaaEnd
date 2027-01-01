@@ -81,6 +81,9 @@ type catalogIndex struct {
 	AllUnlockIDs   []string
 }
 
+// ocrLangs lists the client languages whose titles are indexed for OCR matching.
+var ocrLangs = []string{i18n.LangZhCN, i18n.LangZhTW, i18n.LangEnUS}
+
 // sessionUnlocked holds unlock IDs for the current task run (in-memory only).
 var sessionUnlocked []string
 
@@ -209,9 +212,8 @@ func buildCatalogIndex(cat *catalogFile, items *itemsFile) (*catalogIndex, error
 		}
 		idx.ItemPageCount[id] = len(it.Pages)
 		idx.UnlockCategory[id] = it.FileCategory
-		indexNamed(idx, idx.NameToItems, zhCN, id)
-		if zhTW := strings.TrimSpace(it.Names[i18n.LangZhTW]); zhTW != "" {
-			indexNamed(idx, idx.NameToItems, zhTW, id)
+		for _, lang := range ocrLangs {
+			indexNamed(idx, idx.NameToItems, it.Names[lang], id)
 		}
 		if len(it.Pages) == 0 {
 			idx.AllUnlockIDs = append(idx.AllUnlockIDs, id)
@@ -230,12 +232,9 @@ func buildCatalogIndex(cat *catalogFile, items *itemsFile) (*catalogIndex, error
 			idx.PageToItem[page.ID] = id
 			idx.UnlockCategory[page.ID] = it.FileCategory
 			idx.AllUnlockIDs = append(idx.AllUnlockIDs, page.ID)
-			indexItemName(idx, pageCN, page.ID)
-			if pageTW := strings.TrimSpace(page.Names[i18n.LangZhTW]); pageTW != "" {
-				indexItemName(idx, pageTW, page.ID)
-			}
+			indexItemNames(idx, page.Names, page.ID)
 		}
-		indexItemTitles(idx, it, zhCN)
+		indexItemTitles(idx, it)
 	}
 
 	return idx, nil
@@ -250,24 +249,19 @@ func itemIDLess(a, b string) bool {
 	return a < b
 }
 
-func indexItemTitles(idx *catalogIndex, it item, zhCN string) {
+func indexItemTitles(idx *catalogIndex, it item) {
 	switch len(it.Pages) {
 	case 0:
-		indexItemName(idx, zhCN, it.ID)
-		if zhTW := strings.TrimSpace(it.Names[i18n.LangZhTW]); zhTW != "" {
-			indexItemName(idx, zhTW, it.ID)
-		}
+		indexItemNames(idx, it.Names, it.ID)
 	case 1:
-		pageID := it.Pages[0].ID
-		indexItemName(idx, zhCN, pageID)
-		if zhTW := strings.TrimSpace(it.Names[i18n.LangZhTW]); zhTW != "" {
-			indexItemName(idx, zhTW, pageID)
-		}
+		indexItemNames(idx, it.Names, it.Pages[0].ID)
 	}
 }
 
-func indexItemName(idx *catalogIndex, name, id string) {
-	indexNamed(idx, idx.NameToIDs, name, id)
+func indexItemNames(idx *catalogIndex, names map[string]string, id string) {
+	for _, lang := range ocrLangs {
+		indexNamed(idx, idx.NameToIDs, names[lang], id)
+	}
 }
 
 func indexNamed(idx *catalogIndex, dst map[string][]string, name, id string) {
@@ -287,7 +281,8 @@ func indexNamed(idx *catalogIndex, dst map[string][]string, name, id string) {
 	}
 }
 
-// normalizeTitle folds OCR punctuation so half-width parens and dash lookalikes match the catalog.
+// normalizeTitle folds OCR punctuation so half-width parens, quotes and dash lookalikes match the catalog.
+// Spaces and letter case are dropped because OCR reads them inconsistently in English titles.
 func normalizeTitle(s string) string {
 	s = strings.TrimSpace(s)
 	if s == "" {
@@ -304,7 +299,13 @@ func normalizeTitle(s string) string {
 		"－", "-",
 		"梦魔", "梦魇",
 		"日时新枝", "旧时新枝",
+		"“", "\"",
+		"”", "\"",
+		"‘", "'",
+		"’", "'",
+		" ", "",
 	).Replace(s)
+	s = strings.ToLower(s)
 	for strings.Contains(s, "--") {
 		s = strings.ReplaceAll(s, "--", "-")
 	}
