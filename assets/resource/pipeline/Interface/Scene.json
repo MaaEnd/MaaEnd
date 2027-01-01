@@ -7,10 +7,16 @@
         "rate_limit": 0,
         "next": [
             "__ScenePrivateCloseADBExit",
+            "__ScenePrivateAnyEnterWorldSuccess",
+            // OCR 识别已知界面快速返回，批量识别说明见 __ScenePrivateMenuCommonExit
             "__ScenePrivateMenuListLoadingEnterWorld",
             "__ScenePrivateMenuListEnterWorld",
+            "[JumpBack]__ScenePrivateMenuRegionalDevelopmentView2EnterMenuRegionalDevelopment",
+            "[JumpBack]__ScenePrivateMenuMissionExit",
+            "[JumpBack]__ScenePrivateMenuFriendsExit",
+            "[JumpBack]__ScenePrivateMenuCommonExit",
             "__ScenePrivateTrialOfSwordmancyEnterWorld",
-            "__ScenePrivateAnyEnterWorldSuccess",
+            // 处理一些边界情况
             "[JumpBack]__ScenePrivateCloudWebLogin",
             "[JumpBack]__ScenePrivateLogin",
             "[JumpBack]SceneNoticeRewardsUpgrade",

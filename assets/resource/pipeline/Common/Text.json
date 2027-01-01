@@ -221,5 +221,47 @@
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0
+    },
+    "CheckValuablesText": {
+        "desc": "检查贵重品库界面左上角的文字",
+        "recognition": "OCR",
+        "roi": [
+            0,
+            0,
+            200,
+            60
+        ],
+        "expected": [
+            "贵重品库",
+            "Valuables",
+            "VALUABLES",
+            "STASH",
+            "貴重品倉庫",
+            "귀중품 창고",
+            "貴重品庫"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "CheckEmailText": {
+        "desc": "检查邮箱界面左上角的文字",
+        "recognition": "OCR",
+        "roi": [
+            0,
+            0,
+            240,
+            100
+        ],
+        "expected": [
+            "邮箱",
+            "信箱",
+            "(?i)Mail",
+            "メールボックス",
+            "메일함"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
     }
 }
