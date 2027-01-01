@@ -68,12 +68,10 @@
                 }
             ],
             "pipeline_override": {
-                "__AccountSwitchOCRSelectAccount": {
+                "__AccountSwitchAccountText": {
                     "recognition": {
                         "param": {
                             "expected": [
-                                ".*[*\\d]\\s*{LastFourDigits}\\s*(?:最近)?.*",
-                                ".*{LastFourDigits}\\s*(?:最近)?.*",
                                 "{LastFourDigits}"
                             ]
                         }
@@ -107,7 +105,7 @@
                 }
             ],
             "pipeline_override": {
-                "__AccountSwitchOCRSelectAccount": {
+                "__AccountSwitchAccountText": {
                     "attach": {
                         "email": "{Email}"
                     }
