@@ -15,7 +15,7 @@
                 "expected": [
                     "暂未解锁",
                     "尚未解鎖",
-                    "Not Yet Unlocked",
+                    "(?i)Not\\s*Yet\\s*Unlocked",
                     "未解放",
                     "미해제"
                 ]
@@ -43,7 +43,7 @@
                 "expected": [
                     "暂未解锁",
                     "尚未解鎖",
-                    "Not Yet Unlocked",
+                    "(?i)Not\\s*Yet\\s*Unlocked",
                     "未解放",
                     "미해제"
                 ]
@@ -71,7 +71,7 @@
                 "expected": [
                     "暂未解锁",
                     "尚未解鎖",
-                    "Not Yet Unlocked",
+                    "(?i)Not\\s*Yet\\s*Unlocked",
                     "未解放",
                     "미해제"
                 ]
@@ -99,7 +99,7 @@
                 "expected": [
                     "暂未解锁",
                     "尚未解鎖",
-                    "Not Yet Unlocked",
+                    "(?i)Not\\s*Yet\\s*Unlocked",
                     "未解放",
                     "미해제"
                 ]
@@ -127,7 +127,7 @@
                 "expected": [
                     "暂未解锁",
                     "尚未解鎖",
-                    "Not Yet Unlocked",
+                    "(?i)Not\\s*Yet\\s*Unlocked",
                     "未解放",
                     "미해제"
                 ]

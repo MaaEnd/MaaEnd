@@ -177,6 +177,13 @@
                     550,
                     202
                 ],
+                // 英文提示最长的一条约 600px 宽，左右各放宽 60px
+                "roi_offset": [
+                    -60,
+                    0,
+                    120,
+                    0
+                ],
                 // 重连失败弹窗完整原文（共 4 种）：
                 // 与服务器重连失败，无法连接服务器 / 尝试次数过多 / 间隔时间过久 / 服务器要求重新登录
                 // 與伺服器重連失敗，無法連接伺服器 / 嘗試次數過多 / 間隔時間過久 / 伺服器要求重新登入
@@ -189,7 +196,11 @@
                     "与服务器重连失败",
                     "與伺服器重連失敗",
                     "登录认证已失效",
-                    "登入認證已失效"
+                    "登入認證已失效",
+                    "(?i)Logged\\s*out\\s*due\\s*to\\s*inactivity",
+                    "(?i)Data\\s*update\\s*imminent",
+                    "(?i)Failed\\s*to\\s*reconnect\\s*with\\s*server",
+                    "(?i)Login\\s*has\\s*expired"
                 ]
             },
             "YellowConfirmButtonType1"
