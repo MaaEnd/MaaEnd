@@ -936,8 +936,7 @@
                     "option": [
                         "SelectToGrowItems",
                         "AutoExtractSeed",
-                        "SortBy",
-                        "SortOrder"
+                        "PreferLowestStock"
                     ]
                 }
             ],
@@ -1326,6 +1325,87 @@
                 }
             ],
             "default_case": "Yes"
+        },
+        "PreferLowestStock": {
+            "type": "switch",
+            "label": "$option.PreferLowestStock.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        // 每次进入选材页时重置排序和翻页计数。
+                        "GrowthChamberGrowViewIn": {
+                            "action": "Custom",
+                            "custom_action": "ClearHitCount",
+                            "custom_action_param": {
+                                "nodes": [
+                                    "GrowthChamberSortBy",
+                                    "GrowthChamberSortBySwipe",
+                                    "GrowthChamberSortOrder",
+                                    "GrowthChamberTargetNotFound"
+                                ]
+                            },
+                            "next": [
+                                "[JumpBack]GrowthChamberInitSelectTarget",
+                                "[JumpBack]GrowthChamberSortBy",
+                                "[JumpBack]GrowthChamberSortOrder",
+                                "GrowthChamberStockOrderReady",
+                                "GrowthChamberReturn"
+                            ]
+                        },
+                        "GrowthChamberSortBy": {
+                            "enabled": true
+                        },
+                        "GrowthChamberSortOrder": {
+                            "enabled": true
+                        },
+                        "GrowthChamberGrowListEnd": {
+                            "next": [
+                                "GrowthChamberStopSelection"
+                            ]
+                        },
+                        "GrowthChamberCheckPlantNotEmpty": {
+                            // 数量框可能带入相邻基核列，如「拥有203O」「拥有92C」「Owned 10 0/1」。
+                            "replace": [
+                                [
+                                    "[OC]$|\\s+\\d+\\s*/.*$",
+                                    ""
+                                ]
+                            ]
+                        },
+                        "GrowthChamberGrow": {
+                            "anchor": "GrowthChamberSelectionPhase"
+                        },
+                        "GrowthChamberGrowConfirm": {
+                            "anchor": "GrowthChamberSelectionPhase",
+                            "next": [
+                                "GrowthChamberReturn",
+                                "GrowthChamberGrowViewIn"
+                            ]
+                        },
+                        "GrowthChamberNoMaterials": {
+                            "anchor": "GrowthChamberSelectionPhase"
+                        },
+                        "GrowthChamberSeedExtractClose": {
+                            "anchor": "GrowthChamberSelectionPhase"
+                        },
+                        "GrowthChamberGrowExit": {
+                            "anchor": "GrowthChamberSelectionPhase"
+                        },
+                        "GrowthChamberReturnGrowView": {
+                            "anchor": "GrowthChamberSelectionPhase"
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "option": [
+                        "SortBy",
+                        "SortOrder"
+                    ]
+                }
+            ],
+            "default_case": "No"
         },
         "SortBy": {
             "type": "select",

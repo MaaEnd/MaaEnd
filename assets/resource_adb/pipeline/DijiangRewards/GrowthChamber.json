@@ -71,6 +71,28 @@
             }
         }
     },
+    "GrowthChamberFindLowestStock": {
+        "attach": {
+            // 本体框左移 85px、增宽 29px，基准框最多 56px，右边缘刚好止于材料名左侧。
+            "plant_max_base_width": 56
+        }
+    },
+    "GrowthChamberSortedByStock": {
+        "roi": [
+            112,
+            584,
+            207,
+            85
+        ]
+    },
+    "GrowthChamberSortedAscending": {
+        "roi": [
+            343,
+            547,
+            151,
+            110
+        ]
+    },
     "GrowthChamberScrollEnd": {
         "roi": [
             470,

@@ -369,6 +369,103 @@
         "post_delay": 0,
         "rate_limit": 0
     },
+    "GrowthChamberSortedByStock": {
+        "recognition": "OCR",
+        "roi": [
+            86,
+            537,
+            169,
+            86
+        ],
+        "expected": [
+            "拥有数量",
+            "持有數量",
+            "(?i)Amount\\s*owned",
+            "総在庫"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GrowthChamberSortedAscending": {
+        "recognition": "OCR",
+        "roi": [
+            276,
+            517,
+            71,
+            66
+        ],
+        "expected": [
+            "升序",
+            "(?i)ASC",
+            "昇順"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "GrowthChamberStockOrderReady": {
+        "desc": "[培养舱·低库存] 确认拥有数量升序后才允许选材或翻页",
+        "recognition": "And",
+        "all_of": [
+            "GrowthChamberSortedByStock",
+            "GrowthChamberSortedAscending"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GrowthChamberFindLowestStock",
+            "GrowthChamberGrowListEnd",
+            "[JumpBack]GrowthChamberTargetNotFound",
+            "GrowthChamberReturn"
+        ]
+    },
+    "GrowthChamberFindLowestStock": {
+        "desc": "[培养舱·低库存] 按列表顺序逐行检查白名单材料的基核和本体",
+        "recognition": "Custom",
+        "custom_recognition": "GrowthChamberLowestStockRecognition",
+        "pre_delay": 0,
+        "action": "Click",
+        "target_method": "Center",
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GrowthChamberGrowConfirm",
+            "GrowthChamberSeedExtract",
+            "GrowthChamberGrowExit",
+            "GrowthChamberReturn",
+            "GrowthChamberGrowListEnd"
+        ]
+    },
+    "GrowthChamberStopSelection": {
+        "desc": "[培养舱·低库存] 已到列表末尾且没有可选目标，避免回到详情页后重复进入",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "PipelineOverride",
+        "custom_action_param": {
+            "patch": {
+                "GrowthChamberGrow": {
+                    "enabled": false
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "GrowthChamberReturn"
+        ]
+    },
     "GrowthChamberFindTargetBySeed": {
         "desc": "[培养舱·培养] 点击有基核的培养对象",
         "recognition": {

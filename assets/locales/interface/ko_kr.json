@@ -1995,6 +1995,7 @@
     "option.OperatorProgression.SkillUp.label": "스킬 업그레이드",
     "option.OperatorProgression.TCreds.label": "코인 수집 (탈로시안 화폐)",
     "option.OperatorProgression.label": "오퍼레이터 육성",
+    "option.PreferLowestStock.label": "보유 수량이 가장 적은 재료 우선 재배",
     "option.ProductionAssistControl.ProductionAssistControlNexus.label": "총괄 제어 넥서스 지원",
     "option.ProductionAssistControl.ProductionAssistGrowthChamber.label": "배양실 지원",
     "option.ProductionAssistControl.ProductionAssistMFGCabin.label": "제조 캐빈 지원",
