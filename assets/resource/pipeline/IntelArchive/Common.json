@@ -50,7 +50,8 @@
         ],
         // 下一篇
         "expected": [
-            "下"
+            "下",
+            "(?i)^Next"
         ],
         "action": "Click",
         "post_delay": 600, // 等待切换完成

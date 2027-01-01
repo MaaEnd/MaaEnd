@@ -180,6 +180,7 @@
             "查看位置",
             "位置確認",
             "Check Location",
+            "(?i)View\\s*Location",
             "위치 보기"
         ],
         "order_by": "Vertical"

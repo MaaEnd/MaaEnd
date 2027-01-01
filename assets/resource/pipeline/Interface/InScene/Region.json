@@ -804,6 +804,7 @@
             "環境監測終端",
             "(?i)Monitoring\\s*Terminal",
             "環境観測端末",
+            "(?i)ENV\\s*Monitoring",
             "환경 관측 단말기"
         ]
     },

@@ -57,7 +57,7 @@
         "expected": [
             "好友价格",
             "好友價格",
-            "(?i)Friend.?s\\s*Price",
+            "(?i)Friend.?s.?\\s*Price",
             "フレンド価格",
             "친구의 가격"
         ],

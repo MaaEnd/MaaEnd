@@ -247,6 +247,7 @@
                     "进行刻写",
                     "刻寫",
                     "Engrave Now",
+                    "(?i)Perform\\s*Engraving",
                     "刻印券を使用",
                     "각인하기"
                 ]

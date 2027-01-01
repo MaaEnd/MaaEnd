@@ -317,7 +317,8 @@
                     36
                 ],
                 "expected": [
-                    ".*(特许寻访凭证|特許尋訪憑證).*"
+                    ".*(特许寻访凭证|特許尋訪憑證).*",
+                    "(?i)Chartered\\s*HH.*Permit"
                 ],
                 "only_rec": true
             }
@@ -446,7 +447,8 @@
                     36
                 ],
                 "expected": [
-                    ".*(寻访情报书|尋訪情報書).*"
+                    ".*(寻访情报书|尋訪情報書).*",
+                    "(?i)Headhunting\\s*Dossier"
                 ],
                 "only_rec": true
             }

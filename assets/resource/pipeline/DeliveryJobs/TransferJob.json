@@ -49,6 +49,7 @@
             "(?i)Transfer\\s*Delivery\\s*Job",
             "外部委託",
             "(?i)Transfer\\s*Job",
+            "(?i)Delivery\\s*Job\\s*Transfer",
             "운송 의뢰 위탁"
         ],
         "pre_delay": 0,
