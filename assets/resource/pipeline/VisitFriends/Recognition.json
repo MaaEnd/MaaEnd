@@ -292,5 +292,35 @@
             "\\d"
         ],
         "only_rec": true
+    },
+    "VisitFriendsBtwSellOwnedOne": {
+        "desc": "整行识别物品图下方的拥有数量，避免将多位数中的 1 当成单件",
+        "recognition": "OCR",
+        "roi": [
+            234,
+            403,
+            175,
+            21
+        ],
+        "expected": [
+            "^拥有\\s*1$",
+            "^持有\\s*1$",
+            "(?i)^Owned\\s*1$",
+            "^総在庫\\s*1$"
+        ],
+        "only_rec": true
+    },
+    "VisitFriendsBtwSellQuantityOne": {
+        "recognition": "OCR",
+        "roi": [
+            370,
+            510,
+            78,
+            35
+        ],
+        "expected": [
+            "^1$"
+        ],
+        "only_rec": true
     }
 }
