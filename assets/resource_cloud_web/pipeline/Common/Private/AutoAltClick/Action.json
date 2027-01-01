@@ -1,4 +1,11 @@
 {
+    "__AutoAltClickHoverAction": {
+        "desc": "云端无按键悬停移动会被丢弃，只保留点击前的等待",
+        "pre_delay": 400,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0
+    },
     "__AutoSwipeClickHoverAction": {
         "desc": "云端无按键悬停移动会被丢弃，改为先点击目标落点以将云端光标带到目标位置",
         "pre_delay": 0,
