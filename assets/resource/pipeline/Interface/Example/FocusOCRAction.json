@@ -8,7 +8,7 @@
                 "custom_action": "FocusOCRAction",
                 "custom_action_param": {
                     "node": "FocusOCRActionSampleText",
-                    "focus": "当前理智 %s"
+                    "focus": "$focusocr.sanity"
                 }
             }
         },

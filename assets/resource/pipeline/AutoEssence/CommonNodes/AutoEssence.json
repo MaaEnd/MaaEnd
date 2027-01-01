@@ -333,7 +333,7 @@
                 "custom_action": "FocusOCRAction",
                 "custom_action_param": {
                     "node": "CommonSanityText",
-                    "focus": "当前理智 %s"
+                    "focus": "$focusocr.sanity"
                 }
             }
         },

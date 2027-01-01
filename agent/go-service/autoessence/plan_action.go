@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/essencefilter"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/essencefilter/matchapi"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/i18n"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/maafocus"
@@ -61,6 +62,14 @@ func regionLabel(locationKey, fallback string) string {
 	return label
 }
 
+// locationLabel 取刷取点的界面名称：简中沿用数据里的全名，其他语言没有全名，用地区名。
+func locationLabel(locationKey, name string) string {
+	if i18n.Lang() == i18n.LangZhCN {
+		return name
+	}
+	return regionLabel(locationKey, name)
+}
+
 // TargetPlanAction is A1 for Target mode: compute missing weapons, pick best farm plan, override pipeline.
 type TargetPlanAction struct{}
 
@@ -85,14 +94,14 @@ func (a *TargetPlanAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool 
 	selected := selectedWeaponIDs(node.Attach)
 	if len(selected) == 0 {
 		log.Error().Str("component", componentPlan).Msg("no weapons selected in attach")
-		maafocus.Print(ctx, "🎯目标模式：未勾选任何武器，结束任务")
+		maafocus.Print(ctx, i18n.T("essencefilter.target.no_selection"))
 		return overrideNextFinish(ctx, arg.CurrentTaskName)
 	}
 
 	missing := stock.MissingWeapons(selected)
 	if len(missing) == 0 {
 		log.Info().Str("component", componentPlan).Int("selected", len(selected)).Msg("all targets satisfied")
-		maafocus.Print(ctx, "🎯目标模式：勾选武器的基质均已满足，结束任务")
+		maafocus.Print(ctx, i18n.T("essencefilter.target.complete"))
 		return overrideNextFinish(ctx, arg.CurrentTaskName)
 	}
 
@@ -114,7 +123,7 @@ func (a *TargetPlanAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool 
 	}
 	if plan == nil {
 		log.Error().Str("component", componentPlan).Strs("missing", missing).Msg("no feasible farm plan")
-		maafocus.Print(ctx, "🎯目标模式：找不到可覆盖缺口武器的刷取方案，结束任务")
+		maafocus.Print(ctx, i18n.T("essencefilter.target.no_plan"))
 		return overrideNextFinish(ctx, arg.CurrentTaskName)
 	}
 
@@ -168,21 +177,27 @@ func (a *TargetPlanAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool 
 	for _, weapon := range plan.Needs {
 		needed[weapon.InternalID] = true
 	}
+	display := essencefilter.DisplayNamesFor(engine)
+	attributes := plan.Slot1Names
+	for i, id := range plan.Slot1IDs {
+		attributes[i] = display.Skill(1, id, attributes[i])
+	}
+	fixed := display.Skill(plan.FixedSlot, plan.FixedID, plan.FixedName)
 	var lines []string
-	for _, group := range stock.TargetProgress(engine.Weapons(), selected) {
+	for _, group := range stock.TargetProgress(display.Weapons(engine.Weapons()), selected) {
 		if slices.ContainsFunc(group.WeaponIDs, func(id string) bool { return needed[id] }) {
 			lines = append(lines, group.Text())
 		}
 	}
 	lines = append(lines,
-		i18n.T("essencefilter.progress.location", plan.LocationName),
+		i18n.T("essencefilter.progress.location", locationLabel(plan.LocationKey, plan.LocationName)),
 		i18n.T("essencefilter.progress.remaining", len(missing)),
 	)
 	maafocus.Print(ctx, i18n.RenderHTML("essencefilter.progress", map[string]any{
 		"Title": i18n.T("essencefilter.progress.title"),
 		"Lines": lines,
 		"Details": i18n.T("essencefilter.progress.engrave",
-			strings.Join(plan.Slot1Names[:], "／"), fixedSlotLabel(plan.FixedSlot), plan.FixedName),
+			strings.Join(attributes[:], "／"), fixedSlotLabel(plan.FixedSlot), fixed),
 	}))
 	if changed {
 		maafocus.Print(ctx, i18n.T(
@@ -208,9 +223,9 @@ func (a *TargetPlanAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool 
 func fixedSlotLabel(slot int) string {
 	switch slot {
 	case 2:
-		return "附加"
+		return i18n.T("essencefilter.slot_fixed_label_2")
 	case 3:
-		return "技能"
+		return i18n.T("essencefilter.slot_fixed_label_3")
 	default:
 		return fmt.Sprintf("slot%d", slot)
 	}

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/i18n"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/maafocus"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/recogtarget"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
@@ -70,12 +71,23 @@ func (a *Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 		log.Error().Str("component", componentName).Msg("ocr text empty")
 		return false
 	}
-	focus := text
-	if f := strings.TrimSpace(p.Focus); f != "" {
-		focus = fmt.Sprintf(f, text)
-	}
-	maafocus.Print(ctx, focus)
+	maafocus.Print(ctx, formatFocus(p.Focus, text))
 	return true
+}
+
+func formatFocus(format, text string) string {
+	format = strings.TrimSpace(format)
+	if format == "" {
+		return text
+	}
+	if strings.HasPrefix(format, "$focusocr.") {
+		key := strings.TrimPrefix(format, "$")
+		format = i18n.T(key)
+		if format == key {
+			return text
+		}
+	}
+	return fmt.Sprintf(format, text)
 }
 
 func firstOCRText(hits []*maa.RecognitionResult) string {

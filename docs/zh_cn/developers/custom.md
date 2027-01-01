@@ -91,7 +91,7 @@ Action 节点用于执行自定义动作。常见写法如下：
 参数：
 
 - `node: string`：必填。Pipeline 识别节点名（OCR，或 `And` 且 `box_index` 指向 OCR）。
-- `focus: string`：可选。`maafocus` 文案，`%s` 为 OCR 文本，例如 `当前理智 %s`。省略则输出原文。
+- `focus: string`：可选。`maafocus` 文案，`%s` 为 OCR 文本，以 `$focusocr.` 开头时从 `assets/locales/go-service` 取对应语言的文案，例如 `$focusocr.sanity`。省略则输出原文。
 
 示例文件：[`FocusOCRAction.json`](../../../assets/resource/pipeline/Interface/Example/FocusOCRAction.json)
 
@@ -103,7 +103,7 @@ Action 节点用于执行自定义动作。常见写法如下：
             "custom_action": "FocusOCRAction",
             "custom_action_param": {
                 "node": "CommonSanityText",
-                "focus": "当前理智 %s"
+                "focus": "$focusocr.sanity"
             }
         }
     }

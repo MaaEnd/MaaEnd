@@ -2492,6 +2492,7 @@
     "task.AutoEssence.focus.scan_inventory": "📦 目標モード：現在のアカウントの基質在庫を確認中",
     "task.AutoEssence.focus.scroll_interactions": "🖐️ インタラクション一覧をスクロールします",
     "task.AutoEssence.focus.stop_low_sanity": "😴 **理智不足のため、タスクを終了します**\n周回を続ける場合は、理智を補充してください～",
+    "task.AutoEssence.focus.target_finished": "🎉**目標モード：基質の目標を達成したか、タスクが終了しました**",
     "task.AutoEssence.focus.teleport_to_nearest_anchor": "✈️ 最寄りのアンカーへテレポートする準備をしています",
     "task.AutoEssence.label": "🎱基質周回",
     "task.AutoEssence.option.AutoEssenceStashBackpackSubTask.label": "タスク前後にバックパックを収納",
