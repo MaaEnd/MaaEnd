@@ -303,6 +303,7 @@ func normalizeTitle(s string) string {
 		"―", "-",
 		"－", "-",
 		"梦魔", "梦魇",
+		"日时新枝", "旧时新枝",
 	).Replace(s)
 	for strings.Contains(s, "--") {
 		s = strings.ReplaceAll(s, "--", "-")
