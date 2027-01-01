@@ -41,7 +41,7 @@ If you run into any issues, feel free to open an [ISSUE](https://github.com/MaaE
 ## ✨ Features
 
 - 🎁 **One-click preset scenes**: Full Daily Routine, Quick Daily, Real-time Assist, and Standalone Tasks are all bundled as ready-to-use presets, so common setups are only one-click away. ✨
-- 🎮 **Real-time early-game assistant**: The helper keeps watching the screen and fills in key actions on demand, so you can stay focused on exploration and progression. ✨
+- 🎮 **Semi-auto early-game assistant**: The helper keeps watching the screen and fills in key actions on demand, so you can stay focused on exploration and progression. ✨
     - **Auto story**: Skip dialogue, choose branches intelligently, and speed through story scenes when needed.
     - **Interaction handling**: Auto click tutorial guides, flip manuals, tap to continue, and close archive/voice panels without the usual frantic clicking.
     - **Combat assistance**: Auto basic attacks, dodges, skills, ultimates, combo skills, and target lock to keep fights smooth.
