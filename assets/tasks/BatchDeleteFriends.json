@@ -30,7 +30,8 @@
                         "BatchDeleteFriendsInactive": {
                             "expected": [
                                 // 文案：在线 / X小时X分钟前在线 / X天X小时前在线；≥1 天
-                                "[1-9]\\d*天.*前在线"
+                                "[1-9]\\d*天.*前在线",
+                                "(?i)Online\\s*[1-9]\\d*\\s*d.*ago"
                             ]
                         }
                     }
@@ -42,7 +43,8 @@
                         "BatchDeleteFriendsInactive": {
                             "expected": [
                                 // ≥3 天：匹配「N天…前在线」且 N≥3
-                                "(?:[3-9]|[1-9]\\d+)天.*前在线"
+                                "(?:[3-9]|[1-9]\\d+)天.*前在线",
+                                "(?i)Online\\s*(?:[3-9]|[1-9]\\d+)\\s*d.*ago"
                             ]
                         }
                     }
@@ -54,7 +56,8 @@
                         "BatchDeleteFriendsInactive": {
                             "expected": [
                                 // ≥7 天
-                                "(?:[7-9]|[1-9]\\d+)天.*前在线"
+                                "(?:[7-9]|[1-9]\\d+)天.*前在线",
+                                "(?i)Online\\s*(?:[7-9]|[1-9]\\d+)\\s*d.*ago"
                             ]
                         }
                     }
@@ -66,7 +69,8 @@
                         "BatchDeleteFriendsInactive": {
                             "expected": [
                                 // ≥14 天
-                                "(?:1[4-9]|[2-9]\\d+)天.*前在线"
+                                "(?:1[4-9]|[2-9]\\d+)天.*前在线",
+                                "(?i)Online\\s*(?:1[4-9]|[2-9]\\d|\\d{3,})\\s*d.*ago"
                             ]
                         }
                     }
@@ -78,7 +82,8 @@
                         "BatchDeleteFriendsInactive": {
                             "expected": [
                                 // ≥30 天
-                                "(?:[3-9]\\d|\\d{3,})天.*前在线"
+                                "(?:[3-9]\\d|\\d{3,})天.*前在线",
+                                "(?i)Online\\s*(?:[3-9]\\d|\\d{3,})\\s*d.*ago"
                             ]
                         }
                     }
@@ -90,7 +95,8 @@
                         "BatchDeleteFriendsInactive": {
                             "expected": [
                                 // ≥60 天
-                                "(?:[6-9]\\d|\\d{3,})天.*前在线"
+                                "(?:[6-9]\\d|\\d{3,})天.*前在线",
+                                "(?i)Online\\s*(?:[6-9]\\d|\\d{3,})\\s*d.*ago"
                             ]
                         }
                     }

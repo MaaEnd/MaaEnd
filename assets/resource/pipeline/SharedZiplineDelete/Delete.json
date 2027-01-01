@@ -259,7 +259,8 @@
                 "expected": [
                     "滑索架",
                     "长距滑索架",
-                    "長距滑索架"
+                    "長距滑索架",
+                    "(?i)Zipline\\s*(?:Pylon|Tower)"
                 ]
             },
             {
@@ -313,7 +314,8 @@
         ],
         "expected": [
             "删除",
-            "刪除"
+            "刪除",
+            "(?i)^Delete$"
         ],
         "action": "Click",
         "anchor": {
@@ -339,7 +341,8 @@
         ],
         "expected": [
             "删除",
-            "刪除"
+            "刪除",
+            "(?i)^Delete$"
         ],
         "inverse": true,
         "pre_wait_freezes": 100,
