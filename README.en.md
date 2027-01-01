@@ -58,14 +58,14 @@ If you run into any issues, feel free to open an [ISSUE](https://github.com/MaaE
 - ⚔️ **Protocol Space**: Automatically spends sanity on Protocol Space runs with selectable reward routes, and can use limited-time potions when sanity runs out, making stamina cleanup much easier.
 - 🌱 **Operator Growth**: Automatically farms Protocol Space materials based on the selected operator's shortages in Progression Overview, checking requirements again after each battle's rewards are claimed.
 - 🗿 **Umbral Monument**: Automatically challenges uncleared normal stages of Umbral Monument, with selectable monument and team, plus configurable retries on failure.
-- 🥀 **War Echo**: Automatically challenges uncleared Normal and Hard difficulties of War Echo, skipping cleared ones, with configurable retries on failure.
+- 🥀 **Echoes of War**: Automatically challenges uncleared Normal and Hard difficulties of Echoes of War, skipping cleared ones, with configurable retries on failure.
 - 💾 **Extract Sanity**: Automatically extracts Sanity Essence, a blessing for Monthly Pass hoarders!
 - 🌾 **Eco Farm**: Handles harvesting, planting, and watering, and can also tidy up your bag before and after the run.
 - 🧺 **Auto resource gathering**: Follows outdoor gathering routes automatically to collect as many field resources as possible.
 - 📋 **Auto Mission**: Automatically advances the currently tracked mission and skips cutscenes along the way.
-- 🦉 **Resource Recycle Station**: Automatically collects materials from owl recycle stations in Wuling and Valley IV.
+- 🦉 **Recycling Station**: Automatically collects materials from owl Recycling Stations in Wuling and Valley IV.
 - 🧭 **Batch Detector**: Batch-use Compass / Detector in a chosen region to speed up treasure hunting.
-- 🎈 **Aerial Salvage**: Automatically deploys balloons and keeps them balanced so the mini-game can run hands-free.
+- 🎈 **Aero-Salvage**: Automatically deploys balloons and keeps them balanced so the mini-game can run hands-free.
 - 🚡 **Zipline import**: Import the current account's zipline coordinates from the official map for auto navigation (import once, stays valid long-term).
 - ✂️ **Delete shared ziplines**: Clears shared ziplines sub-area by sub-area in Valley IV and/or Wuling.
 - 🔄 **Switch Team**: One-click party switching in the open world, handy for exploration and farming routes.
@@ -86,7 +86,7 @@ If you run into any issues, feel free to open an [ISSUE](https://github.com/MaaE
 - 👥 **Batch friend requests**: Send friend requests in bulk, either to specific UIDs or to strangers, without entering them one by one.
 - 🗑️ **Batch delete friends**: Clean long-inactive friends by last-login time, while skipping friends with remarks.
 - 💬 **Baker message cleanup**: Clears Baker conversation messages automatically so those chat prompts do not pile up.
-- 📁 **Intel Archives**: Scans owned archive entries, records them, and can import the result into Open Endfieldmap to check what's missing.
+- 📁 **Intel Archive**: Scans owned archive entries, records them, and can import the result into Open Endfieldmap to check what's missing.
 - 🧮 **Pull count calculator**: Reads headhunt resources and warehouse vouchers to estimate pulls for the current / next pool.
 - 🔑 **Auto account switch**: Log out and switch to a specified account automatically (phone on CN, email on Global).
 - 📅 **Daily automation**: Daily rewards, Simulation Space rewards, encyclopedia red dots, production manual rewards, and more can all be cleaned up in one sweep. ✅

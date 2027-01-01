@@ -9,7 +9,7 @@
     },
     "en_us": {
         "reached": "${Name} quota met",
-        "stock_bill_insufficient": "Insufficient dispatch vouchers, skipping ${Name}"
+        "stock_bill_insufficient": "Insufficient Stock Bills, skipping ${Name}"
     },
     "ja_jp": {
         "reached": "${Name} 数量達成",
