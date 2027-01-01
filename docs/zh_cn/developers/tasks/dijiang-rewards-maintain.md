@@ -2,7 +2,7 @@
 
 本文说明 `DijiangRewards` 的文件分布与执行流程。  
 设计核心是「总控中枢分发 + 子阶段回跳」：各子阶段彼此独立，选项只改阶段入口或分支，不动主流程骨架。  
-该文档更新于 2026 年 12 月 15 日。
+该文档更新于 2027 年 1 月 1 日。
 
 ## 文件路径
 
@@ -118,9 +118,15 @@
 | 是 | 接受「有基核」或「有本体可提取」的目标；缺基核时走提取分支 |
 | 否 | 筛选收紧为必须有基核；误入提取入口则退回列表继续找（兼作连续种植后误返回的 fallback） |
 
+#### `PreferLowestStock`（优先种植库存最少的材料）
+
+默认关闭，沿用先查所有基核、再查本体的顺序。开启后，`GrowthChamberStockOrderReady` 确认游戏内已按拥有数量升序排列。`GrowthChamberLowestStockRecognition` 从上到下遍历当前画面中命中白名单的材料，每行先查基核，允许提取时再查本体。点击、翻页、提取和确认仍由 Pipeline 处理。
+
+`GrowthChamberSelectionPhase` 标记返回列表的原因。`GrowthChamberFindLowestStock.attach.tried` 记录本轮尝试过的材料名。提取成功后只查同一材料的基核，原料不足时跳过该材料，新一轮培养重新选择。
+
 #### `SortBy` / `SortOrder`
 
-仅适用于「指定材料」模式，只影响候选列表顺序，不改变勾选的材料范围。
+仅在「指定材料」下关闭「优先种植库存最少的材料」时显示，只影响列表顺序，不改变勾选范围。
 
 维护培养舱问题时先确认：当前 `SelectToGrow` 模式、`SelectToGrowItems` 勾选范围、运行时白名单、排序设置，以及 `AutoExtractSeed` 是否改变了可接受目标范围。
 
@@ -163,8 +169,10 @@ DijiangRewards
         └── Any（界面显示「指定材料」）
             ├── SelectToGrowItems  # 18 种材料多选，默认全选
             ├── AutoExtractSeed
-            ├── SortBy
-            └── SortOrder
+            └── PreferLowestStock
+                └── No
+                    ├── SortBy
+                    └── SortOrder
 ```
 
 ## 新增培养材料时需改的路径
@@ -187,7 +195,7 @@ DijiangRewards
 | 培养点错材料 | `SelectToGrowItems` 勾选范围、各 case 的五语言 `attach`、`GrowthChamberInitSelectTarget` 生成的精确白名单 |
 | 所有材料都不命中 | 是否未勾选材料而生成 `a^`；目标别名是否完整；初始化动作是否成功执行 |
 | 有本体却不提取 | `AutoExtractSeed` 与 `GrowthChamberFindTargetByPlant` 任务选项禁用 |
-| 排序不符合预期 | `SortBy` / `SortOrder`；两者仅在「指定材料」模式生效 |
+| 排序不符合预期 | `PreferLowestStock` 开启时固定为拥有数量升序，关闭时检查 `SortBy` / `SortOrder` |
 | 其他 OCR 识别漂移 | `Template/` 下三文件的多语言 `expected` |
 
 维护时分三层：主流程层（去哪一舱）→ 阶段业务层（舱内做什么）→ 界面配置层（选项改哪些分支）。

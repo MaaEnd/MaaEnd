@@ -1995,6 +1995,7 @@
     "option.OperatorProgression.SkillUp.label": "Skill Upgrade",
     "option.OperatorProgression.TCreds.label": "Coin Collection (T-Creds)",
     "option.OperatorProgression.label": "Operator Progression",
+    "option.PreferLowestStock.label": "Prioritize Materials with the Lowest Stock",
     "option.ProductionAssistControl.ProductionAssistControlNexus.label": "Assist Control Nexus",
     "option.ProductionAssistControl.ProductionAssistGrowthChamber.label": "Assist Growth Chamber",
     "option.ProductionAssistControl.ProductionAssistMFGCabin.label": "Assist MFG Cabin",

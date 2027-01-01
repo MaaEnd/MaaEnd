@@ -24,6 +24,7 @@
                 "EveryNthHit",
                 "ExpendableRecognition",
                 "ExpressionRecognition",
+                "GrowthChamberLowestStockRecognition",
                 "IconRecognition",
                 "CharacterRecognition",
                 "InnkeepingMenuRecognition",

@@ -1995,6 +1995,7 @@
     "option.OperatorProgression.SkillUp.label": "スキルアップ",
     "option.OperatorProgression.TCreds.label": "コイン収集（折金券）",
     "option.OperatorProgression.label": "オペレーター育成",
+    "option.PreferLowestStock.label": "所持数が最も少ない素材を優先して栽培",
     "option.ProductionAssistControl.ProductionAssistControlNexus.label": "総合制御中枢を支援",
     "option.ProductionAssistControl.ProductionAssistGrowthChamber.label": "培養艙を支援",
     "option.ProductionAssistControl.ProductionAssistMFGCabin.label": "製造艙を支援",
