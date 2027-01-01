@@ -97,7 +97,7 @@ function localizedText(key) {
 
 function objectiveText(key) {
     const text = localizedText(key);
-    const plain = (value) => String(value ?? "").replace(/<@[^>]*>/g, "").replace(/<\/>/g, "");
+    const plain = (value) => String(value ?? "").replace(/<(?:@|image=)[^>]*>/g, "").replace(/<\/>/g, "");
     return {
         key: text.key,
         zh_cn: plain(text.zh_cn),

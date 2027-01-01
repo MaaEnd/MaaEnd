@@ -6,6 +6,7 @@ import (
 	"os"
 	"regexp"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -28,6 +29,11 @@ func loadTestMissions(t *testing.T) map[string]missionData {
 	return missions
 }
 
+// OCR 可能漏掉空格，两种写法都要能匹配。
+func withAndWithoutSpaces(text string) []string {
+	return []string{text, strings.ReplaceAll(text, " ", "")}
+}
+
 // 中文能唯一匹配的任务标题，英文也要匹配到同一个任务。
 func TestEnglishTitlesFindTheSameMission(t *testing.T) {
 	missions := loadTestMissions(t)
@@ -41,8 +47,10 @@ func TestEnglishTitlesFindTheSameMission(t *testing.T) {
 		if !ok {
 			continue
 		}
-		if got, _ := lookupByPrefix(m.MissionName.EnUS, titles); got != want {
-			t.Errorf("%q matched %q, want %q", m.MissionName.EnUS, got, want)
+		for _, title := range withAndWithoutSpaces(m.MissionName.EnUS) {
+			if got, _ := lookupByPrefix(title, titles); got != want {
+				t.Errorf("%q matched %q, want %q", title, got, want)
+			}
 		}
 		found++
 	}
@@ -64,15 +72,25 @@ func TestEnglishObjectivesFindThemselves(t *testing.T) {
 					if entry.DescIndex >= 0 {
 						english = objective.MultipleDescription[entry.DescIndex].EnUS
 					}
-					got, _ := lookupObjective(english, quests)
 					want := objectiveIDsOf([]objectiveEntry{entry})[0]
-					if ids := objectiveIDsOf(got); !slices.Contains(ids, want) {
-						t.Errorf("%s: %q found %v, want %s", id, english, ids, want)
+					// 空文本会匹配全部步骤，所以先确认有英文；标签不会显示在画面上
+					if english == "" || strings.Contains(english, "<") {
+						t.Errorf("%s: bad English text %q for %s", id, english, want)
+						continue
+					}
+					for _, text := range withAndWithoutSpaces(english) {
+						got, _ := lookupObjective(text, quests)
+						if ids := objectiveIDsOf(got); !slices.Contains(ids, want) {
+							t.Errorf("%s: %q found %v, want %s", id, text, ids, want)
+						}
 					}
 					total++
 				}
 			}
 		}
+	}
+	if total == 0 {
+		t.Fatal("no objectives checked")
 	}
 	t.Logf("%d objectives", total)
 }
