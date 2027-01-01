@@ -16,7 +16,7 @@
     "controller.MacOS-Background.label": "macOS Background Window (Beta)",
     "controller.MacOS-Front.description": "Uses ScreenCaptureKit for capture and GlobalEvent for input. Screen Recording and Accessibility permissions are required. Tasks that depend on automatic navigation or relative camera movement are not currently supported.",
     "controller.MacOS-Front.label": "macOS Foreground Window (Beta)",
-    "controller.Win32-Front.description": "Best stability. Requires the game window to remain in the foreground and unobstructed; will fully grab the mouse.",
+    "controller.Win32-Front.description": "Most stable. The game must stay in front and unobstructed. It captures the mouse. If this persists when idle, press Esc and collapse Live Screenshot.",
     "controller.Win32-Front.label": "PC-Foreground",
     "controller.Win32-Window-Background.description": "Due to game updates, it can no longer be adapted. The background controller has been deprecated and will be removed in a future version.",
     "controller.Win32-Window-Background.label": "PC-Background (Deprecated - incompatible with new version)",
