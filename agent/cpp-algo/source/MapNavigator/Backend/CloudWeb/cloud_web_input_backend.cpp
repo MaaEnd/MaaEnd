@@ -1,7 +1,9 @@
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <cstdlib>
 #include <optional>
+#include <ranges>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -24,11 +26,13 @@ namespace mapnavigator::backend::cloudweb
 namespace
 {
 
-constexpr std::string_view kCloudWebControllerName = "CloudWeb";
+constexpr std::array<std::string_view, 2> kCloudWebControllerNames = { "CloudWeb", "CloudWeb-Linux" };
+#ifdef _WIN32
 // 外壳把 4 号接触点（侧键 2）未按下时的移动当作视角相对移动，位移为落点减客户区中心
 constexpr int32_t kViewDeltaContactId = 4;
 constexpr int32_t kViewDeltaCenterX = kWorkWidth / 2;
 constexpr int32_t kViewDeltaCenterY = kWorkHeight / 2;
+#endif
 // 页面按屏幕与串流比例放大单步位移，放大 3 倍后仍在 SDK 的 ±127 截断内
 constexpr int32_t kViewDeltaMaxStep = 42;
 // 客户区 1280 宽时的实测值
@@ -82,7 +86,9 @@ bool IsCloudWebController()
     if (!controller.from_json(*parsed)) {
         return false;
     }
-    return controller.name == kCloudWebControllerName;
+    return std::ranges::any_of(kCloudWebControllerNames, [&controller](std::string_view name) {
+        return controller.name == name;
+    });
 }
 
 InputBackend OpenCloudWebInputBackend(MaaController* ctrl, std::string controller_type, const desktop::DesktopKeyCodes& key_codes)
@@ -125,9 +131,13 @@ bool SendCloudWebViewDeltaSync(const InputBackend& backend, int dx, int dy)
     while (remaining_x != 0 || remaining_y != 0) {
         const int step_x = std::clamp(remaining_x, -kViewDeltaMaxStep, kViewDeltaMaxStep);
         const int step_y = std::clamp(remaining_y, -kViewDeltaMaxStep, kViewDeltaMaxStep);
+#ifdef _WIN32
         const MaaCtrlId ctrl_id =
             MaaControllerPostTouchMove(backend.ctrl, kViewDeltaContactId, kViewDeltaCenterX + step_x, kViewDeltaCenterY + step_y, 0);
-        if (MaaControllerWait(backend.ctrl, ctrl_id) != MaaStatus_Succeeded) {
+#else
+        const MaaCtrlId ctrl_id = MaaControllerPostRelativeMove(backend.ctrl, step_x, step_y);
+#endif
+        if (ctrl_id == MaaInvalidId || MaaControllerWait(backend.ctrl, ctrl_id) != MaaStatus_Succeeded) {
             return false;
         }
         remaining_x -= step_x;
