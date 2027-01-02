@@ -368,6 +368,8 @@
         "template": "ProtocolSpace/SpaceResart.png",
         "green_mask": true,
         "next": [
+            "ProtocolSpaceReward",
+            "ProtocolSpaceRewardConfirmDialog",
             "ProtocolSpaceTouchExitTouch",
             "ProtocolSpaceOperationFailed",
             "[JumpBack]AutoFight",
