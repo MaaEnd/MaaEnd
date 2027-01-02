@@ -28,12 +28,12 @@ InputBackend OpenInputBackend(MaaContext* context)
     }
 
     const backend::desktop::DesktopKeyCodes key_codes = backend::desktop::ReadDesktopKeyCodes(context);
-    if (IsLinuxControllerType(controller_type)) {
-        return backend::Linux::OpenLinuxInputBackend(ctrl, std::move(controller_type), key_codes);
-    }
-
     if (backend::cloudweb::IsCloudWebController()) {
         return backend::cloudweb::OpenCloudWebInputBackend(ctrl, std::move(controller_type), key_codes);
+    }
+
+    if (IsLinuxControllerType(controller_type)) {
+        return backend::Linux::OpenLinuxInputBackend(ctrl, std::move(controller_type), key_codes);
     }
 
     return backend::desktop::OpenDesktopInputBackend(ctrl, std::move(controller_type), key_codes);

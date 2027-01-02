@@ -5,6 +5,8 @@ import (
 	"runtime"
 	"runtime/debug"
 
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/cloudshell"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/cloudshell/supervisor"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/fsutil"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/i18n"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/parentwatch"
@@ -46,6 +48,8 @@ func main() {
 
 	initLocalTimezone()
 
+	cloudshell.MarkSelectedController()
+
 	defer func() {
 		if r := recover(); r != nil {
 			buf := make([]byte, 64<<10)
@@ -79,6 +83,14 @@ func main() {
 	log.Info().
 		Str("version", Version).
 		Msg("MaaEnd Agent Service")
+
+	if len(os.Args) >= 2 && os.Args[1] == "--cloudshell" {
+		code := supervisor.Run(os.Args[2:])
+		if err := logFile.Sync(); err != nil {
+			log.Error().Err(err).Msg("Failed to sync log file")
+		}
+		os.Exit(code)
+	}
 
 	// 父进程一旦退出立刻结束自己，避免 MXU/MFAA 崩溃后 go-service 残留。
 	parentwatch.Start()

@@ -88,5 +88,6 @@
     "vcvars_not_found": "vcvarsall.bat not found: {path}",
     "vcvars_run_failed": "vcvarsall.bat failed: {error}",
     "msvc_env_loaded": "MSVC dev environment loaded ({count} env vars)",
-    "msvc_env_fail_fallback": "Failed to init MSVC environment; falling back to Visual Studio generator"
+    "msvc_env_fail_fallback": "Failed to init MSVC environment; falling back to Visual Studio generator",
+    "cloudweb_plugin_failed": "Failed to build the CloudWeb plugin"
 }
