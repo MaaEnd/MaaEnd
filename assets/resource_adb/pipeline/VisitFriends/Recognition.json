@@ -76,5 +76,21 @@
             10,
             0
         ]
+    },
+    "VisitFriendsBtwSellOwnedOne": {
+        "roi": [
+            132,
+            414,
+            219,
+            26
+        ]
+    },
+    "VisitFriendsBtwSellQuantityOne": {
+        "roi": [
+            305,
+            550,
+            91,
+            35
+        ]
     }
 }

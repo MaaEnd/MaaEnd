@@ -39,11 +39,45 @@
         }
     },
     "VisitFriendsBtwSellItemQuantity": {
-        "roi": [
-            305,
-            550,
-            91,
-            35
-        ]
+        // 按黄色数字的实际宽度裁剪，避免整块区域检测时将单独的 1 误读为 7。
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "quantity",
+                "recognition": "ColorMatch",
+                "roi": [
+                    305,
+                    550,
+                    91,
+                    35
+                ],
+                "method": 40,
+                "lower": [
+                    20,
+                    120,
+                    160
+                ],
+                "upper": [
+                    40,
+                    255,
+                    255
+                ],
+                "count": 20
+            },
+            {
+                "recognition": "OCR",
+                "roi": "quantity",
+                "roi_offset": [
+                    -4,
+                    -4,
+                    8,
+                    8
+                ],
+                "expected": [
+                    "^\\d+$"
+                ]
+            }
+        ],
+        "box_index": 1
     }
 }
