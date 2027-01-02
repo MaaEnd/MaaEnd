@@ -40,7 +40,7 @@ const (
 //   - scratch_ keys are virtual items: they live in the in-memory virtual layer,
 //     are never persisted and never hydrated, and participate in the same
 //     arithmetic and expressions as inventory items.
-//   - catalog keys are inventory items: the id must exist in the IconRecognition
+//   - catalog keys are inventory items: the id must exist in the IconRecognition:Item
 //     catalog, and the value is written to the inventory layer and persisted with
 //     the same rules as A1 (updated_at is preserved, readiness is unchanged).
 //

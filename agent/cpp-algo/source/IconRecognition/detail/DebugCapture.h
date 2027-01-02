@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <filesystem>
 
-#include "../IconRecognitionTypes.h"
+#include "../item/ItemRecognitionTypes.h"
 
 namespace iconrecognition::detail
 {

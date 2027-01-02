@@ -15,8 +15,8 @@
 #include <meojson/json.hpp>
 
 #include "../../utils.h"
-#include "IconRecognitionRecognition.h"
-#include "IconRecognizer.h"
+#include "ItemRecognition.h"
+#include "item/ItemRecognizer.h"
 #include "detail/Attach.h"
 #include "detail/RecognitionDiagnostics.h"
 
@@ -118,11 +118,11 @@ json::object RunFailure(const MaaImageBuffer* image, const char* param, MaaRect&
     MAA_LOG_NS::Logger::get_instance().set_stdout_level(MAA_LOG_NS::level::off);
     OnScopeLeave([]() { MAA_LOG_NS::Logger::get_instance().set_stdout_level(MAA_LOG_NS::level::error); });
     StringBuffer detail;
-    const MaaBool matched = iconrecognition::IconRecognitionRun(
+    const MaaBool matched = iconrecognition::ItemRecognitionRun(
         nullptr,
         0,
-        "IconRecognitionTest",
-        "IconRecognition",
+        "ItemRecognitionTest",
+        "IconRecognition:Item",
         param,
         image,
         roi,
@@ -148,7 +148,7 @@ void TestAttachOverridesSupportedArrays()
              std::pair { "item_recheck_filters", json::array { "Normal:Ore", "Normal:Product" } },
          }) {
         const json::object parameters { { parameter, json::array { entries.at(0) } } };
-        const std::string prefix = std::string("IconRecognition.") + parameter + ".";
+        const std::string prefix = std::string("IconRecognition:Item.") + parameter + ".";
         const json::object data {
             { "attach",
               json::object {
@@ -177,9 +177,9 @@ void TestAttachPreservesDefaultArrays()
              json::object {
                  { "attach",
                    json::object {
-                       { "IconRecognition.item_ids.item_copper_ore", false },
-                       { "IconRecognition.item_ids.item_iron_ore", false },
-                       { "IconRecognition.item_filters.Normal:Ore", false },
+                       { "IconRecognition:Item.item_ids.item_copper_ore", false },
+                       { "IconRecognition:Item.item_ids.item_iron_ore", false },
+                       { "IconRecognition:Item.item_filters.Normal:Ore", false },
                    } },
              },
          }) {
@@ -198,7 +198,7 @@ void TestAttachDoesNotModifyUnrelatedData()
     const json::object data {
         { "attach",
           json::object {
-              { "IconRecognition.item_ids.item_iron_ore", true },
+              { "IconRecognition:Item.item_ids.item_iron_ore", true },
               { "OtherRecognition.item_ids.item_copper_ore", "not a boolean" },
           } },
     };
@@ -219,11 +219,11 @@ void TestMalformedAttachIsRejected()
     const json::object parameters { { "item_ids", json::array { "item_copper_ore" } } };
     for (const auto& [attach, expected_message] : {
              std::pair { json::value(json::array {}), "must be an object" },
-             std::pair { json::value(json::object { { "IconRecognition.item_ids", true } }), "IconRecognition.<parameter>.<entry>" },
-             std::pair { json::value(json::object { { "IconRecognition..item_iron_ore", true } }), "IconRecognition.<parameter>.<entry>" },
-             std::pair { json::value(json::object { { "IconRecognition.item_ids.", true } }), "IconRecognition.<parameter>.<entry>" },
-             std::pair { json::value(json::object { { "IconRecognition.threshold.0.8", true } }), "does not support parameter" },
-             std::pair { json::value(json::object { { "IconRecognition.item_ids.item_iron_ore", 1 } }), "must be booleans" },
+             std::pair { json::value(json::object { { "IconRecognition:Item.item_ids", true } }), "IconRecognition:Item.<parameter>.<entry>" },
+             std::pair { json::value(json::object { { "IconRecognition:Item..item_iron_ore", true } }), "IconRecognition:Item.<parameter>.<entry>" },
+             std::pair { json::value(json::object { { "IconRecognition:Item.item_ids.", true } }), "IconRecognition:Item.<parameter>.<entry>" },
+             std::pair { json::value(json::object { { "IconRecognition:Item.threshold.0.8", true } }), "does not support parameter" },
+             std::pair { json::value(json::object { { "IconRecognition:Item.item_ids.item_iron_ore", 1 } }), "must be booleans" },
          }) {
         const json::object data { { "attach", attach } };
         bool rejected = false;
@@ -252,10 +252,10 @@ void TestCharacterAttach()
     const json::object data {
         { "attach",
           json::object {
-              { "CharacterRecognition.char_ids.chr_0004_pelica", true },
-              { "CharacterRecognition.char_ids.chr_0005_chen", true },
-              { "CharacterRecognition.char_ids.chr_0003_endminf", false },
-              { "IconRecognition.item_ids.item_iron_ore", true },
+              { "IconRecognition:Character.char_ids.chr_0004_pelica", true },
+              { "IconRecognition:Character.char_ids.chr_0005_chen", true },
+              { "IconRecognition:Character.char_ids.chr_0003_endminf", false },
+              { "IconRecognition:Item.item_ids.item_iron_ore", true },
           } },
     };
     auto expected = parameters;
@@ -278,7 +278,7 @@ void TestCharacterAttach()
     // 公共 attach 格式已由物品测试覆盖，只校验干员特有的参数限制。
     bool rejected = false;
     try {
-        ApplyAttach({}, { { "attach", json::object { { "CharacterRecognition.item_ids.item_iron_ore", true } } } }, AttachKind::Character);
+        ApplyAttach({}, { { "attach", json::object { { "IconRecognition:Character.item_ids.item_iron_ore", true } } } }, AttachKind::Character);
     }
     catch (const std::invalid_argument& error) {
         rejected = true;
@@ -431,11 +431,11 @@ void TestSuccessfulTransferRecognitionUsesPrimaryCellBox()
          }) {
         MaaRect out_box { 101, 202, 303, 404 };
         StringBuffer detail;
-        const MaaBool matched = iconrecognition::IconRecognitionRun(
+        const MaaBool matched = iconrecognition::ItemRecognitionRun(
             nullptr,
             0,
-            "IconRecognitionTest",
-            "IconRecognition",
+            "ItemRecognitionTest",
+            "IconRecognition:Item",
             param,
             image.get(),
             &roi,
@@ -486,11 +486,11 @@ void TestSuccessfulSingleRoiRecognitionHonorsRecheckFilters()
     const MaaRect roi { 1177, 450, 54, 54 };
     MaaRect out_box { 101, 202, 303, 404 };
     StringBuffer detail;
-    const MaaBool matched = iconrecognition::IconRecognitionRun(
+    const MaaBool matched = iconrecognition::ItemRecognitionRun(
         nullptr,
         0,
-        "IconRecognitionTest",
-        "IconRecognition",
+        "ItemRecognitionTest",
+        "IconRecognition:Item",
         R"({"grid_type":"single_roi","item_ids":["item_proc_battery_3"],"item_recheck_filters":["Normal:Product"]})",
         image.get(),
         &roi,
@@ -538,7 +538,7 @@ void TestGridDiagnosticsSerializeSelectionEvidence()
 
 void TestRecognizerPreloadsEveryRequestedTemplateSize()
 {
-    iconrecognition::IconRecognizer recognizer(MAA_NS::path(ICON_RECOGNITION_TEST_RUNTIME) / "data" / "IconRecognition");
+    iconrecognition::ItemRecognizer recognizer(MAA_NS::path(ICON_RECOGNITION_TEST_RUNTIME) / "data" / "IconRecognition");
     Require(recognizer.initialize(), "preload recognizer must initialize");
 
     iconrecognition::RecognitionRequest transfer;
@@ -575,7 +575,7 @@ int main()
         TestSuccessfulSingleRoiRecognitionHonorsRecheckFilters();
         TestGridDiagnosticsSerializeSelectionEvidence();
         TestRecognizerPreloadsEveryRequestedTemplateSize();
-        std::cout << "IconRecognition custom recognition tests passed\n";
+        std::cout << "IconRecognition:Item custom recognition tests passed\n";
         return 0;
     }
     catch (const std::exception& error) {

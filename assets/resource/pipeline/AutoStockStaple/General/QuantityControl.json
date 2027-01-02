@@ -4912,7 +4912,7 @@
             "param": {
                 "custom_action": "AddItemData",
                 "custom_action_param": {
-                    // 稳定物资 44 件按 IconRecognition catalog 逐件核对，全部落在这三个分类：
+                    // 稳定物资 44 件按 IconRecognition:Item catalog 逐件核对，全部落在这三个分类：
                     // - Normal:Usable 16 件：食物与增益（星融果冻、附术铁瓶、正本补元汤剂等）
                     // - ValuableDepot:CommercialItem 27 件：刻写券 x2、礼物 x20、罗盘/探物器/探针 x5
                     // - ValuableDepot:SpecialItem 1 件：武陵精锻助剂

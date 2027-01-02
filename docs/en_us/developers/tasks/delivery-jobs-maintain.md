@@ -278,7 +278,7 @@ flowchart TD
     Next -->|No configured slot works| Err["DeliveryJobsConfiguredFillItemsInsufficient\nStops on the packing screen with an error"]
 ```
 
-- Each slot configures its item independently; the value is a stable item ID, and the display names reuse `iconRecognition.name.*`. By default, priority 1 is Sandleaf Powder and priorities 2 to 4 are "Not specified".
+- Each slot configures its item independently; the value is a stable item ID, and the display names reuse `iconRecognition.item.name.*`. By default, priority 1 is Sandleaf Powder and priorities 2 to 4 are "Not specified".
 - Every priority slot uses the same per-region item list, which the generator computes as the intersection of `fillable_items` over the depot nodes of the region; `DeliveryJobsSelectItemToFill*` has its own set of ROIs under ADB (`resource_adb/pipeline/DeliveryJobs/PriorityItems.json`).
 - When none of the configured items can fill the box, `DeliveryJobsConfiguredFillItemsInsufficient` reports an error and stops on the packing screen instead of silently continuing.
 - When the option is disabled, the flow goes through `DeliveryJobsCargoFillToMax`, which uses the game's default Fill to Max.

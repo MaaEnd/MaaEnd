@@ -30,7 +30,7 @@ Before generating gift configuration, confirm that `assets/data/IconRecognition/
 
 Run `pnpm generate:GiftOperator` to read operators from `tools/zmdmap/data/sell_product.json`, excluding the male and female Endministrators. The generator checks each new ID against the shared character catalog before writing and stops with a resource sync message if it is missing. It adds missing configuration and preserves existing options, nodes, and translations. Restore any missing baseline file from Git first.
 
-`CharacterRecognition` identifies avatars by `char_ids`. The gift flow uses the `dijiang_selection` grid. The generator writes the operator ID to `custom_recognition_param`, so gifting needs no separate PC or ADB avatar templates.
+`IconRecognition:Character` identifies avatars by `char_ids`. The gift flow uses the `dijiang_selection` grid. The generator writes the operator ID to `custom_recognition_param`, so gifting needs no separate PC or ADB avatar templates.
 
 `<Name>` follows the existing option name. New names are derived from the upstream English name.
 
@@ -70,7 +70,7 @@ Corresponds to the "Only Receive Gifts" option being disabled. Configurable gift
 2. Navigate to the Operator Contact Panel and open the contact interface.
 3. Select operators (must pass [Selection State Verification](#selection-state-verification) after clicking; implementation in `GiftOperatorContact.json`):
     - **Any**: Switch to trust ascending order, select three consecutive operators (including those at max trust); verify sequence number 1 → 2 → 3 for each click, confirm the call only after all three are selected.
-    - **Specific Operator**: Match the target operator in the list using `CharacterRecognition`, then verify the selection state before calling.
+    - **Specific Operator**: Match the target operator in the list using `IconRecognition:Character`, then verify the selection state before calling.
 4. Confirm the call; if the operator is not in position, fall back to [stepping in preset directions](#after-calling-operator-what-to-do-if-dialogue-button-not-found) (implementation in `GiftOperatorNavigation.json`).
 5. Wait for the operator to appear, enter dialogue.
 6. Handle dialogue based on priority:
@@ -128,7 +128,7 @@ Receive mode cannot rely on OCR of operator names to directly click the list. In
    In the contact list area, use `Gift.png` template matching to find the gift icon (`green_mask`). After a hit, click 40 px to the right of it to select that operator row.
 
 2. **Step 2: Confirm Which Operator**  
-   Use the gift icon hit position as an anchor, and in the adjacent area, match the operator using `CharacterRecognition` and `char_ids`.
+   Use the gift icon hit position as an anchor, and in the adjacent area, match the operator using `IconRecognition:Character` and `char_ids`.
    After a successful match, temporarily change the operator name OCR whitelist used in subsequent dialogue stages to this operator's multilingual name.  
    This step is written in `Operator/Operator.json`, one entry per operator; must be maintained synchronously when adding new operators.
 
@@ -141,7 +141,7 @@ Receive mode cannot rely on OCR of operator names to directly click the list. In
    After the operator arrives, simultaneously recognize the "dialogue icon" and "operator name OCR"; interaction is initiated only if both hit.  
    This way, even if a gift row is clicked in the list, another check prevents "calling the wrong person" before dialogue.
 
-On ADB, both the specific-operator node `GiftOperatorSelectSpecifiedOp` and the gift-receiving node `GiftOperatorSelectGiftOp` search the list within `[520, 130, 690, 390]`, covering the first row and both edges. Avatars are identified by `CharacterRecognition`.
+On ADB, both the specific-operator node `GiftOperatorSelectSpecifiedOp` and the gift-receiving node `GiftOperatorSelectGiftOp` search the list within `[520, 130, 690, 390]`, covering the first row and both edges. Avatars are identified by `IconRecognition:Character`.
 
 If the target operator is not found on the current screen, the list scrolls up to 4 times, returning to contact-screen recognition and another search after each swipe. If still not found, it falls into "no selectable operator", which can serve as a round-end condition when "Accept all gifts" is enabled.
 
@@ -173,4 +173,4 @@ Two other similar retries handle click offsets caused by the operator walking ov
 ### Differences in Default Mode Operator Selection (Compared to Receive)
 
 The "Any" route doesn't rely on avatars, but instead: switches to trust ascending order → from top to bottom, finds **unselected** rows, and clicks three consecutively.  
-The "Specific Operator" route is similar to receive mode's second step, directly matching in the list using `CharacterRecognition`, but without needing to first find the gift icon.
+The "Specific Operator" route is similar to receive mode's second step, directly matching in the list using `IconRecognition:Character`, but without needing to first find the gift icon.

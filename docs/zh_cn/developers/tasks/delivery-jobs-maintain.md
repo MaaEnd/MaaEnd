@@ -278,7 +278,7 @@ flowchart TD
     Next -->|所有已配置槽位都不行| Err["DeliveryJobsConfiguredFillItemsInsufficient\n停在装箱界面并报错"]
 ```
 
-- 每个槽位独立配置物品，取值是稳定 item ID，显示名复用 `iconRecognition.name.*`；默认优先级 1 为砂叶粉末，优先级 2 至 4 为「不指定」。
+- 每个槽位独立配置物品，取值是稳定 item ID，显示名复用 `iconRecognition.item.name.*`；默认优先级 1 为砂叶粉末，优先级 2 至 4 为「不指定」。
 - 每个优先级槽位使用同一份地区物品列表，由生成器按地区各仓储节点 `fillable_items` 的交集算出；`DeliveryJobsSelectItemToFill*` 在 ADB 下有一套独立 roi（`resource_adb/pipeline/DeliveryJobs/PriorityItems.json`）。
 - 所有已配置物品都装不满时 `DeliveryJobsConfiguredFillItemsInsufficient` 报错并停在装箱界面，不静默继续。
 - 未启用该选项时走 `DeliveryJobsCargoFillToMax`，使用游戏默认的填充至满。

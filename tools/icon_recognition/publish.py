@@ -215,7 +215,7 @@ def publish(paths: PublishPaths) -> tuple[int, dict[str, int]]:
         "CN",
     )
     for item_id, record in catalog.items():
-        record["name"] = zh_cn_values[f"iconRecognition.name.{item_id}"]
+        record["name"] = zh_cn_values[f"iconRecognition.item.name.{item_id}"]
     changed_icon_ids = sync_published_images(
         paths.image_root,
         paths.asset_image_root,
@@ -291,7 +291,7 @@ def publish_fixed_items(paths: PublishPaths) -> int:
         update_interface_locale(locale_path, values, remove_stale=False)
 
     for item_id, record in fixed_catalog.items():
-        record["name"] = zh_cn_values[f"iconRecognition.name.{item_id}"]
+        record["name"] = zh_cn_values[f"iconRecognition.item.name.{item_id}"]
     catalog = load_json_object(paths.catalog_output)
     catalog.update(fixed_catalog)
     write_catalog(OrderedDict(sorted(catalog.items())), paths.catalog_output)

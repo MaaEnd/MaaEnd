@@ -1,8 +1,8 @@
 {
     "CreditShoppingPriority3Item": {
-        "desc": "优先购买3物品。item_ids 由任务勾选经 attach 覆盖（IconRecognition.item_ids.<item_id>）。不做同款去重，避免同款占多格时丢掉折扣更深的那格",
+        "desc": "优先购买3物品。item_ids 由任务勾选经 attach 覆盖（IconRecognition:Item.item_ids.<item_id>）。不做同款去重，避免同款占多格时丢掉折扣更深的那格",
         "recognition": "Custom",
-        "custom_recognition": "IconRecognition",
+        "custom_recognition": "IconRecognition:Item",
         "custom_recognition_param": {
             "grid_type": "credit_trade",
             "item_ids": [

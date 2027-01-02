@@ -23,9 +23,8 @@
 | [`resource`](#resource资源文件定位与读取) | 按相对路径找安装根目录下的文件 | 商品目录、据点数据等 JSON 配置 |
 | [`fsutil`](#fsutil路径基准与原子写文件) | 安装根与用户数据两个路径基准；临时文件 + rename，避免半截写入 | 日志 / debug / 持久化缓存 |
 | [`levenshtein`](#levenshtein编辑距离) | rune 级编辑距离 | OCR / 名称模糊匹配 |
-| [`iconrecognition`](#iconrecognition--iconqty) | IconRecognition 参数与 detail 的公共结构 | IMS（经 `iconqty`）、据点交易商品识别 |
-| [`iconqty`](#iconrecognition--iconqty) | 扫格 + 格内数量 OCR | IMS A2 / A3 |
-| [`characterrecognition`](#characterrecognition) | CharacterRecognition 参数与 detail 的公共结构 | 干员头像识别 |
+| [`iconrecognition`](#iconrecognition) | 物品与干员识别的公共参数和结果类型 | IMS（经 `iconqty`）、据点交易、干员识别 |
+| [`iconqty`](#iconqty) | 扫格 + 格内数量 OCR | IMS A2 / A3 |
 | [`gamesetting`](#gamesetting游戏设置注册表) | 读写游戏设置注册表、判定区服、定位启动器安装目录（仅 Windows） | `LaunchGamePC`、`CloseGamePC`、分辨率 / HDR 检查 |
 | [`openurl`](#openurl用默认程序打开链接) | 用系统默认程序打开网页或自定义协议链接，不依赖 PATH | `IntelArchiveShowInventoryAction`、`LaunchGamePC` |
 | [`parentwatch`](#parentwatch父进程监视) | 父进程退出则结束自身，避免孤儿 Agent | 仅 `main` 启动期 |
@@ -293,20 +292,17 @@ resource := fsutil.InstallPath("resource")
 
 `Distance(a, b string) int`，按 **rune** 比较，适合中日韩 OCR 噪声下的名称近似匹配。阈值由业务自行决定。
 
-### `iconrecognition` / `iconqty`
+### `iconrecognition`
 
-| 包 | 职责 |
-| ----------------- | ------------------------------------------------------------ |
-| `iconrecognition` | `Params` / `Detail` / `Match` / `GridType` 等公共结构，**禁止业务包再声明一份** |
-| `iconqty` | 在格子上跑 IconRecognition，再按 `cell_box` OCR 数量（IMS 默认 ROI / 过滤器） |
+路径：`pkg/iconrecognition/`
 
-详细协议与 Pipeline 用法见 [IconRecognition](./components/icon-recognition.md)、[IMS](./components/ims.md)。
+物品和干员共用一个 Go 包，按照识别类型区分参数和结果，例如 `ItemParams`、`CharacterParams`、`ItemMatch` 和 `CharacterMatch`。分别使用 `NewItemParams` / `NewCharacterParams` 构造参数，使用 `NewItemRecognitionDetail` / `NewCharacterRecognitionDetail` 读取框架结果。新增识别类型时在同包按类型拆分文件；业务包不要重复声明协议类型。
 
-### `characterrecognition`
+调用示例见 [物品识别](./components/item-recognition.md#go-service-调用) 和 [干员识别](./components/character-recognition.md#go-service-调用)。
 
-路径：`pkg/characterrecognition/`
+### `iconqty`
 
-提供 `CharacterRecognition` 的 `Params`、`GridType`、`Match`、`Detail` 和结果解析接口。通过 `NewParams` 构造参数，使用 `NewRecognitionDetail` 封装框架识别结果。详细调用方式见 [CharacterRecognition](./components/character-recognition.md#go-service-调用)。
+通过 `iconrecognition` 在格子上运行 `IconRecognition:Item`，再按 `cell_box` 做数量 OCR。IMS 的默认 ROI 和过滤器留在 `iconqty`，不属于识别协议。详见 [IMS](./components/ims.md)。
 
 ### `openurl`：用默认程序打开链接
 
@@ -352,6 +348,6 @@ resource := fsutil.InstallPath("resource")
 - [Custom 动作与识别](./custom.md)（`ExpressionRecognition`、`FocusOCRAction` 等）
 - [编码规范 · Go Service](./coding-standards.md#go-service-规范)
 - [组件指南](./components-guide.md)
-- [IconRecognition](./components/icon-recognition.md)
-- [CharacterRecognition](./components/character-recognition.md)
+- [IconRecognition:Item](./components/item-recognition.md)
+- [IconRecognition:Character](./components/character-recognition.md)
 - [IMS](./components/ims.md)

@@ -19,10 +19,10 @@ CreditShopping/
 │   ├── AutoGetCredits.json# Automatic credit replenishment (jump to base when unaffordable)
 │   └── ClaimCredit.json   # Claim pending credits (includes IMS A3 add)
 ├── Item/                  # Shelf item recognition (recognition chain)
-│   ├── Priority1Items.json# Item you want to buy 1: IconRecognition item_ids
-│   ├── Priority2Items.json# Item you want to buy 2: IconRecognition item_ids
-│   ├── Priority3Items.json# Item you want to buy 3: IconRecognition item_ids
-│   ├── AnyItems.json      # Any purchasable item: full-catalog IconRecognition
+│   ├── Priority1Items.json# Item you want to buy 1: IconRecognition:Item item_ids
+│   ├── Priority2Items.json# Item you want to buy 2: IconRecognition:Item item_ids
+│   ├── Priority3Items.json# Item you want to buy 3: IconRecognition:Item item_ids
+│   ├── AnyItems.json      # Any purchasable item: full-catalog IconRecognition:Item
 │   └── ShelfChecks.json   # Affordable / discount / unaffordable conditions (for the notice)
 ├── GoToShop.json           # Navigate to shop and switch to credit exchange tab
 └── Reflash.json            # Refresh button / cost / used up / unable to refresh
@@ -59,8 +59,8 @@ Implemented in `Credit/ClaimCredit.json`. After entering the credit exchange, fi
 
 ### Item Selection
 
-1. The user selects items in the three tier checkboxes; each case's `pipeline_override` writes one `attach` entry (`IconRecognition.item_ids.<item_id>: true`) onto that tier's `CreditShoppingPriority{N}Item` node.
-2. `IconRecognition` reads the **calling node's** `attach` at recognition time and replaces `IconRecognition.item_ids.*` with that tier's `item_ids` array. Selection therefore takes effect immediately; no CustomAction or startup `OverridePipeline` is needed.
+1. The user selects items in the three tier checkboxes; each case's `pipeline_override` writes one `attach` entry (`IconRecognition:Item.item_ids.<item_id>: true`) onto that tier's `CreditShoppingPriority{N}Item` node.
+2. `IconRecognition:Item` reads the **calling node's** `attach` at recognition time and replaces `IconRecognition:Item.item_ids.*` with that tier's `item_ids` array. Selection therefore takes effect immediately; no CustomAction or startup `OverridePipeline` is needed.
 3. `attach` is a dict merge, so keys from multiple cases accumulate. A tier with nothing selected is not overridden and keeps the Pipeline default `item_ids` (`Priority1` defaults to `item_gold`).
 4. `<item_id>` must match a top-level key of `assets/data/IconRecognition/recognition_items.json`; a typo makes that tier's recognition fail on every attempt with an `unknown item_id` error in the log, but the task itself keeps running, so the tier simply never buys anything.
 5. All three checkboxes set `min_count: 1`, so the UI requires at least one selected item per tier; the array order of `item_ids` follows the `attach` merge order and does not affect recognition (the nodes use `order_by: natural`, i.e. shelf position).
@@ -69,12 +69,12 @@ Implemented in `Credit/ClaimCredit.json`. After entering the credit exchange, fi
 
 Implemented in `Item/` plus `Item/ShelfChecks.json`; recognition has two layers:
 
-1. **Items**: `IconRecognition` (`grid_type: credit_trade`) recognizes the card row inside `roi` and returns `cell_box` / `row` / `column` / `item_id` per cell. `CreditShoppingPriority{N}Item` only matches that tier's `item_ids`; `CreditShoppingShelfAnyItem` matches the full catalog. Both use `index: 0`, i.e. the first hit in natural shelf order.
+1. **Items**: `IconRecognition:Item` (`grid_type: credit_trade`) recognizes the card row inside `roi` and returns `cell_box` / `row` / `column` / `item_id` per cell. `CreditShoppingPriority{N}Item` only matches that tier's `item_ids`; `CreditShoppingShelfAnyItem` matches the full catalog. Both use `index: 0`, i.e. the first hit in natural shelf order.
 2. **Checks**: `ShelfChecks.json` offsets from the item box to derive
     - affordable `*CanAfford` / unaffordable `*CanNotAfford` (price text color)
     - discount `*Discount` (OCR of the badge)
 
-Sold-out cards (dimmed card + "Sold Out") are not matched by IconRecognition, so the Pipeline no longer checks sold-out state separately.
+Sold-out cards (dimmed card + "Sold Out") are not matched by IconRecognition:Item, so the Pipeline no longer checks sold-out state separately.
 
 `CreditShoppingBuyPriority{N}` is an And chain: item → affordable → discount → reserve gate. The click takes the discount node's box (`box_index: 2`) and offsets it with `target_offset: [-45, 58, 0, 0]` into the item icon area, so **the discount node's box must stay inside the item cell** — the "Any" case, which switches to an always-true color match, has to set `roi` in the same override (see [Discount Options](#discount-options)). **If a preceding layer misses, the whole chain fails**; troubleshoot in order item → affordable → discount.
 
@@ -142,7 +142,7 @@ Both routes share one gate node and the same "How many credits to keep after ref
 
 ## Paths to Modify When Adding New Items
 
-1. `assets/tasks/CreditShopping.json` — Add a case in the corresponding tier's checkbox; `icon` points to `resource/image/UI/Item/<item_id>.png`, and `pipeline_override` writes one `attach` entry (`IconRecognition.item_ids.<item_id>: true`) onto that tier's `CreditShoppingPriority<N>Item`
+1. `assets/tasks/CreditShopping.json` — Add a case in the corresponding tier's checkbox; `icon` points to `resource/image/UI/Item/<item_id>.png`, and `pipeline_override` writes one `attach` entry (`IconRecognition:Item.item_ids.<item_id>: true`) onto that tier's `CreditShoppingPriority<N>Item`
 2. `assets/locales/interface/*.json` — `option.CreditShoppingItems.cases.*.label`
 
 `<item_id>` in `attach` must match both the `icon` file name and a top-level key of `assets/data/IconRecognition/recognition_items.json`. Once selected, the item becomes purchasable; reward announcements and quantity adds are handled by IMS A3 (`ClaimCredit.json`). No per-item popup OCR is needed.
@@ -152,7 +152,7 @@ After adding a case, remember to check whether `default_case` also needs to incl
 
 | Phenomenon | Priority Check |
 | ---------------------------------------- | -------------------------------------------------------------------------------- |
-| Target item not recognized | The tier item node's `attach` (`IconRecognition.item_ids.*`) and the `IconRecognition` ROI |
+| Target item not recognized | The tier item node's `attach` (`IconRecognition:Item.item_ids.*`) and the `IconRecognition:Item` ROI |
 | Affordable but not purchasing | The tier's reserve threshold / unconditional purchase switch |
 | Unaffordable but not replenishing credit | The tier's AutoGetCredits switch; the unaffordable side's discount and price color thresholds |
 | Abnormal refresh behavior | `CreditShoppingForce`; `CreditShoppingRefreshBalanceGate` (including "How many credits to keep after refreshing") |

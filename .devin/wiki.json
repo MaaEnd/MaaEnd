@@ -106,7 +106,7 @@
         },
         {
             "title": "IconRecognition 物品图标识别系统",
-            "purpose": "文档化 cpp-algo 的 IconRecognition 模块（agent/cpp-algo/source/IconRecognition/）：物品图标定位、分类与数量识别，支持多平台 controller profile（Win32 / ADB 等）。该模块是 EssenceFilter、CreditShopping、OutpostTrading 等任务的基础识别能力。引用 docs/zh_cn/developers/components/icon-recognition.md。"
+            "purpose": "文档化 cpp-algo 的 IconRecognition 模块（agent/cpp-algo/source/IconRecognition/）：物品图标定位、分类与数量识别，支持多平台 controller profile（Win32 / ADB 等）。该模块是 EssenceFilter、CreditShopping、OutpostTrading 等任务的基础识别能力。引用 docs/zh_cn/developers/components/item-recognition.md。"
         },
         {
             "title": "RecoGrid / EssenceGrid 网格识别引擎",
@@ -123,7 +123,7 @@
         },
         {
             "title": "信用点购物",
-            "purpose": "文档化 CreditShopping 模块：Pipeline 层目录（物品勾选经 IconRecognition 的 attach 生效，无 Go 子包）。引用 docs/zh_cn/developers/tasks/credit-shopping-maintain.md。",
+            "purpose": "文档化 CreditShopping 模块：Pipeline 层目录（物品勾选经 IconRecognition:Item 的 attach 生效，无 Go 子包）。引用 docs/zh_cn/developers/tasks/credit-shopping-maintain.md。",
             "parent": "任务功能模块总览"
         },
         {

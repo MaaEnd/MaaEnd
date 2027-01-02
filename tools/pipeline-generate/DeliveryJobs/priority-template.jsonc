@@ -33,7 +33,7 @@
         "desc": "选择${RegionName}第 ${Priority} 优先级装箱货物",
         "enabled": "${Enabled}",
         "recognition": "Custom",
-        "custom_recognition": "IconRecognition",
+        "custom_recognition": "IconRecognition:Item",
         "custom_recognition_param": {
             "grid_type": "shipment",
             "item_ids": [

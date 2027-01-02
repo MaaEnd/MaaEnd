@@ -7,14 +7,20 @@
 #include <tuple>
 #include <vector>
 
+#include "Common/RegularLattice.h"
 #include "ForegroundTexture.h"
-#include "RegularLattice.h"
 #include "TrustedRarity.h"
 
 namespace iconrecognition::detail
 {
 namespace
 {
+
+using common::FitRegularAxis;
+using common::LatticeObservation;
+using common::NormalizeObservations;
+using common::ProjectRegularAxis;
+using common::RegularAxisFit;
 
 // 可信色带轴拟合的 pitch 搜索步长（像素）；调小提高精度但增加搜索次数，调大则相反。
 constexpr double kTrustedAxisPitchStep = 0.25;

@@ -33,7 +33,7 @@
         "desc": "选择四号谷地第 1 优先级装箱货物",
         "enabled": true,
         "recognition": "Custom",
-        "custom_recognition": "IconRecognition",
+        "custom_recognition": "IconRecognition:Item",
         "custom_recognition_param": {
             "grid_type": "shipment",
             "item_ids": [
@@ -111,7 +111,7 @@
         "desc": "选择四号谷地第 2 优先级装箱货物",
         "enabled": false,
         "recognition": "Custom",
-        "custom_recognition": "IconRecognition",
+        "custom_recognition": "IconRecognition:Item",
         "custom_recognition_param": {
             "grid_type": "shipment",
             "item_ids": [
@@ -188,7 +188,7 @@
         "desc": "选择四号谷地第 3 优先级装箱货物",
         "enabled": false,
         "recognition": "Custom",
-        "custom_recognition": "IconRecognition",
+        "custom_recognition": "IconRecognition:Item",
         "custom_recognition_param": {
             "grid_type": "shipment",
             "item_ids": [
@@ -264,7 +264,7 @@
         "desc": "选择四号谷地第 4 优先级装箱货物",
         "enabled": false,
         "recognition": "Custom",
-        "custom_recognition": "IconRecognition",
+        "custom_recognition": "IconRecognition:Item",
         "custom_recognition_param": {
             "grid_type": "shipment",
             "item_ids": [
@@ -339,7 +339,7 @@
         "desc": "选择武陵第 1 优先级装箱货物",
         "enabled": true,
         "recognition": "Custom",
-        "custom_recognition": "IconRecognition",
+        "custom_recognition": "IconRecognition:Item",
         "custom_recognition_param": {
             "grid_type": "shipment",
             "item_ids": [
@@ -417,7 +417,7 @@
         "desc": "选择武陵第 2 优先级装箱货物",
         "enabled": false,
         "recognition": "Custom",
-        "custom_recognition": "IconRecognition",
+        "custom_recognition": "IconRecognition:Item",
         "custom_recognition_param": {
             "grid_type": "shipment",
             "item_ids": [
@@ -494,7 +494,7 @@
         "desc": "选择武陵第 3 优先级装箱货物",
         "enabled": false,
         "recognition": "Custom",
-        "custom_recognition": "IconRecognition",
+        "custom_recognition": "IconRecognition:Item",
         "custom_recognition_param": {
             "grid_type": "shipment",
             "item_ids": [
@@ -570,7 +570,7 @@
         "desc": "选择武陵第 4 优先级装箱货物",
         "enabled": false,
         "recognition": "Custom",
-        "custom_recognition": "IconRecognition",
+        "custom_recognition": "IconRecognition:Item",
         "custom_recognition_param": {
             "grid_type": "shipment",
             "item_ids": [

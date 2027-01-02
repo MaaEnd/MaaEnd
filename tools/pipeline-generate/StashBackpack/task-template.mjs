@@ -59,7 +59,7 @@ function buildItemOption(slot, itemIds, defaultItemId) {
         cases: itemIds.map((itemId) => {
             return {
                 name: itemId,
-                label: `$iconRecognition.name.${itemId}`,
+                label: `$iconRecognition.item.name.${itemId}`,
                 pipeline_override: buildItemRecognitionOverrides(
                     [
                         `UseConsumableFindItemSlot${slot}`,
@@ -139,7 +139,7 @@ function buildTacticalItemOption(tacticalItemIds) {
         cases: tacticalItemIds.map((itemId) => {
             return {
                 name: itemId,
-                label: `$iconRecognition.name.${itemId}`,
+                label: `$iconRecognition.item.name.${itemId}`,
                 pipeline_override: buildItemRecognitionOverrides(
                     [
                         "UseConsumableTacticalFindBackpackItem",

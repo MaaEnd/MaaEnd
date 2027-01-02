@@ -40,7 +40,7 @@ uv run zmdmap fetch --nav path/to/navmesh        # 指定 nav 数据目录
 uv run zmdmap fetch --only collect_points        # 只下载/投影其中几份
 ```
 
-`fetch` 还会把不需要投影的那几份（EssenceFilter 用的 `energy_point_gems.json`、`weapons.json`，IconRecognition 用的 `item_mini_table.json`）直接下载到 `tools/zmdmap/data/`。
+`fetch` 还会把不需要投影的那几份（EssenceFilter 用的 `energy_point_gems.json`、`weapons.json`，IconRecognition:Item 用的 `item_mini_table.json`）直接下载到 `tools/zmdmap/data/`。
 
 完整生成某个任务时使用对应的 pnpm 命令。这些命令各自只取自己用得到的那几份数据（`fetch:zmdmap --only <数据集>`），再执行当前任务自己的生成链路，所以不必先整包下载：
 

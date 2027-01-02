@@ -226,7 +226,7 @@ jobs:
       - name: Sync character portraits, catalog, names and UI icons
         run: uv run tools/icon_recognition/character.py --workers 16
 
-      # 下面两个任务都要用刚下载、刚合成的图标：StashBackpack 按 IconRecognition 的目录给战术物品排序，
+      # 下面两个任务都要用刚下载、刚合成的图标：StashBackpack 按 ItemRecognition 的目录给战术物品排序，
       # AutoEssence 直接引用 UI/Item 下的武器贴图。放在图标之后，用的就是这一批的图标。
       - uses: pnpm/action-setup@v6
 
@@ -321,7 +321,7 @@ jobs:
           body: |
             ## Summary
 
-            This PR synchronized the latest zmdmap icon resources and EssenceFilter compact data in one run, and regenerated the IconRecognition catalog and dependent task options for OperatorGrowth, AutoEssence, and StashBackpack.
+            This PR synchronized the latest zmdmap icon resources and EssenceFilter compact data in one run, and regenerated the ItemRecognition catalog and dependent task options for OperatorGrowth, AutoEssence, and StashBackpack.
 
             AutoEssence and StashBackpack are generated here because they reference `assets/resource/image/UI/Item`, which is produced by the icon step. OperatorGrowth also runs here to use the updated character recognition catalog. A separate job would check out the default branch and miss these unmerged resources.
 

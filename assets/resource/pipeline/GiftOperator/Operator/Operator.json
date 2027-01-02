@@ -4,7 +4,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -47,7 +47,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -90,7 +90,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -133,7 +133,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -176,7 +176,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -219,7 +219,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -262,7 +262,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -305,7 +305,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -348,7 +348,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -391,7 +391,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -434,7 +434,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -477,7 +477,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -520,7 +520,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -563,7 +563,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -606,7 +606,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -649,7 +649,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -692,7 +692,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -735,7 +735,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -778,7 +778,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -821,7 +821,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -864,7 +864,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -907,7 +907,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -950,7 +950,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -993,7 +993,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -1036,7 +1036,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -1079,7 +1079,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -1122,7 +1122,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -1165,7 +1165,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -1208,7 +1208,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -1251,7 +1251,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -1294,7 +1294,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -1337,7 +1337,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -1380,7 +1380,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -1423,7 +1423,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [
@@ -1466,7 +1466,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection",
                     "char_ids": [

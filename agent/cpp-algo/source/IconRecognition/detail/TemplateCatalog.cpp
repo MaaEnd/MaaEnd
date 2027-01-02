@@ -120,7 +120,7 @@ bool TemplateCatalog::InitializeUnlocked()
         records_.push_back(
             TemplateRecord {
                 .item_id = item_id,
-                .name_key = "iconRecognition.name." + item_id,
+                .name_key = "iconRecognition.item.name." + item_id,
                 .category = get_string("category"),
                 .storage_kind = get_string("storageKind"),
                 .category_type = get_string("categoryType"),

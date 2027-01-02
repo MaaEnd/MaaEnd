@@ -1,12 +1,14 @@
-# IconRecognition
+# IconRecognition:Item
 
-`IconRecognition` is a C++ Custom Recognition for locating and classifying item icons inside a known game screen and ROI. It does not navigate screens, click items, or control task flow. For character portraits, see [CharacterRecognition](./character-recognition.md), which uses the same module.
+`IconRecognition:Item` is a C++ Custom Recognition for locating and classifying item icons inside a known game screen and ROI. It does not navigate screens, click items, or control task flow. For character portraits, see [IconRecognition:Character](./character-recognition.md), which uses the same module.
 
 Provide a Maa ROI in 1280x720 coordinates as `[x,y,width,height]`. Before capturing or recognizing a frame, move the cursor somewhere that does not cover the item grid, such as the top-left corner, and wait for the target region to settle.
 
+When migrating from an older version, change `custom_recognition` from `IconRecognition` to `IconRecognition:Item` and replace the `IconRecognition.` prefix in recognition `attach` keys with `IconRecognition:Item.`. For item name localization keys, use `iconRecognition.item.name.`. There is no legacy registration alias; resource directories and item IDs are unchanged.
+
 ## Pipeline
 
-Use the `Custom` recognition type with the fixed registration name `IconRecognition`. Put the native `roi` in `recognition.param.roi` and component fields in `recognition.param.custom_recognition_param`; do not put `roi` inside the component object.
+Use the `Custom` recognition type with the fixed registration name `IconRecognition:Item`. Put the native `roi` in `recognition.param.roi` and component fields in `recognition.param.custom_recognition_param`; do not put `roi` inside the component object.
 
 ### Find an item by ID
 
@@ -18,7 +20,7 @@ Use the `Custom` recognition type with the fixed registration name `IconRecognit
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "IconRecognition",
+                "custom_recognition": "IconRecognition:Item",
                 "custom_recognition_param": {
                     "grid_type": "transfer",
                     "item_ids": ["item_copper_ore"],
@@ -51,7 +53,7 @@ Omit `item_ids`. The component locates the selected screen's item grid inside th
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "IconRecognition",
+                "custom_recognition": "IconRecognition:Item",
                 "custom_recognition_param": {
                     "grid_type": "transfer",
                     "item_filters": ["Normal:*"]
@@ -81,7 +83,7 @@ Omit `item_ids`. The component locates the selected screen's item grid inside th
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "IconRecognition",
+                "custom_recognition": "IconRecognition:Item",
                 "custom_recognition_param": {
                     "grid_type": "single_roi",
                     "item_filters": [
@@ -112,13 +114,13 @@ Pipeline, Go Service, and the C++ API use the same recognition semantics. Only t
 | ---------------- | -------------------------- | ----------------------------------------------- | --------------------------------------------------------------------- |
 | Native ROI | `recognition.param.roi` | `CustomRecognitionParam.ROI` | `RecognitionRequest.roi` |
 | Component fields | `custom_recognition_param` | `CustomRecognitionParam.CustomRecognitionParam` | `RecognitionRequest`; candidate fields are under `request.candidates` |
-| Registration | `IconRecognition` | `IconRecognition` | Construct `IconRecognizer` directly; no registration name is used |
+| Registration | `IconRecognition:Item` | `IconRecognition:Item` | Construct `ItemRecognizer` directly; no registration name is used |
 
 The native ROI uses 1280x720 `[x,y,width,height]` coordinates. Width and height must be positive, and the rectangle must be fully inside the image. `single_roi` additionally requires equal width and height.
 
 ### Supported controllers
 
-`IconRecognition` currently reuses these two 1280x720 controller profiles:
+`IconRecognition:Item` currently reuses these two 1280x720 controller profiles:
 
 | Runtime `type` | Capture requirement | Grid profile |
 | --- | --- | --- |
@@ -249,7 +251,7 @@ Fields in `matches[]` (also the `detail` of each Custom result):
 | Field | Type | Description |
 | -------------------------------- | ------- | ----------------------------------------------------------- |
 | `item_id` | string | Top-level catalog item ID |
-| `name` | string | Locale key, such as `iconRecognition.name.item_copper_ore` |
+| `name` | string | Locale key, such as `iconRecognition.item.name.item_copper_ore` |
 | `category` | string | Chinese category label from the catalog |
 | `storage_kind` / `category_type` | string | Classification fields for later filtering or business rules |
 | `rarity` | integer | Catalog rarity |
@@ -351,11 +353,11 @@ All five cases return `MAA_FALSE`, but they do not mean the same thing. `invalid
 
 ## Collect array options through attach
 
-Multiple CheckBoxes can use attach to configure IconRecognition array parameters together. Each case writes `IconRecognition.<parameter>.<array entry>: true` in the target node's attach. Selected entries replace the corresponding array; selecting nothing keeps the node's original configuration.
+Multiple CheckBoxes can use attach to configure IconRecognition:Item array parameters together. Each case writes `IconRecognition:Item.<parameter>.<array entry>: true` in the target node's attach. Selected entries replace the corresponding array; selecting nothing keeps the node's original configuration.
 
 Supported arrays are item_ids, item_filters, additional_item_filters, excluded_item_ids, and item_recheck_filters. Use ordinary pipeline_override for non-array parameters.
 
-> When using attach in And/Or, define IconRecognition as a standalone node and reference it by node name.
+> When using attach in And/Or, define IconRecognition:Item as a standalone node and reference it by node name.
 
 <details>
 <summary>Full example: select backpack ores with two checkboxes</summary>
@@ -386,7 +388,7 @@ Supported arrays are item_ids, item_filters, additional_item_filters, excluded_i
                     "pipeline_override": {
                         "ScanBackpackOre": {
                             "attach": {
-                                "IconRecognition.item_ids.item_copper_ore": true
+                                "IconRecognition:Item.item_ids.item_copper_ore": true
                             }
                         }
                     }
@@ -397,7 +399,7 @@ Supported arrays are item_ids, item_filters, additional_item_filters, excluded_i
                     "pipeline_override": {
                         "ScanBackpackOre": {
                             "attach": {
-                                "IconRecognition.item_ids.item_iron_ore": true
+                                "IconRecognition:Item.item_ids.item_iron_ore": true
                             }
                         }
                     }
@@ -416,7 +418,7 @@ Supported arrays are item_ids, item_filters, additional_item_filters, excluded_i
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "IconRecognition",
+                "custom_recognition": "IconRecognition:Item",
                 "custom_recognition_param": {
                     "grid_type": "transfer",
                     "item_filters": [
@@ -442,9 +444,9 @@ Selecting either or both items restricts recognition to the selected ores. With 
 
 ## Go Service
 
-Go services call the `IconRecognition` registration through `ctx.RunRecognitionDirect`. Set the native ROI through `CustomRecognitionParam.ROI` and keep component-specific fields in `CustomRecognitionParam.CustomRecognitionParam`:
+Go services call the `IconRecognition:Item` registration through `ctx.RunRecognitionDirect`. Set the native ROI through `CustomRecognitionParam.ROI` and keep component-specific fields in `CustomRecognitionParam.CustomRecognitionParam`:
 
-MaaEnd Go Service callers should reuse `agent/go-service/pkg/iconrecognition` instead of declaring IconRecognition parameter or detail structs in each business package. `Params` represents `custom_recognition_param`; `Detail` and `Match` represent the component detail, and `Match.CellBox` is the cell rectangle for follow-up actions:
+MaaEnd Go Service callers should reuse `agent/go-service/pkg/iconrecognition` instead of declaring IconRecognition:Item parameter or detail structs in each business package. `ItemParams` represents `custom_recognition_param`; `ItemDetail` and `ItemMatch` represent the component detail, and `ItemMatch.CellBox` is the cell rectangle for follow-up actions:
 
 ```go
 import "github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/iconrecognition"
@@ -453,15 +455,15 @@ detail, err := ctx.RunRecognitionDirect(
     maa.RecognitionTypeCustom,
     &maa.CustomRecognitionParam{
         ROI:                maa.NewTargetRect(maa.Rect{154, 202, 983, 291}),
-        CustomRecognition: iconrecognition.CustomRecognitionName,
-        CustomRecognitionParam: iconrecognition.NewParams(
-            iconrecognition.WithGridType(iconrecognition.GridTypeTransfer),
+        CustomRecognition: iconrecognition.ItemRecognitionName,
+        CustomRecognitionParam: iconrecognition.NewItemParams(
+            iconrecognition.WithItemGridType(iconrecognition.ItemGridTypeTransfer),
             iconrecognition.WithItemIDs("item_copper_ore"),
-            iconrecognition.WithItemFilters(iconrecognition.StorageFilter().Normal.Ore),
-            iconrecognition.WithAdditionalItemFilters(iconrecognition.StorageFilter().Normal.Product),
-            iconrecognition.WithExcludedItemIDs("item_carbon_mtl"),
-            iconrecognition.WithRecognizeRegionUnavailable(true),
-            iconrecognition.WithDeduplicate(true),
+            iconrecognition.WithItemFilters(iconrecognition.ItemStorageFilter().Normal.Ore),
+            iconrecognition.WithItemAdditionalFilters(iconrecognition.ItemStorageFilter().Normal.Product),
+            iconrecognition.WithItemExcludedIDs("item_carbon_mtl"),
+            iconrecognition.WithItemRecognizeRegionUnavailable(true),
+            iconrecognition.WithItemDeduplicate(true),
         ),
     },
     img,
@@ -470,7 +472,7 @@ detail, err := ctx.RunRecognitionDirect(
 if err != nil {
     return
 }
-parsed, err := iconrecognition.NewRecognitionDetail(detail)
+parsed, err := iconrecognition.NewItemRecognitionDetail(detail)
 if err != nil {
     return
 }
@@ -488,10 +490,10 @@ for _, match := range matches {
 
 ## C++ API
 
-C++ callers can construct `IconRecognizer` directly without going through the Maa Custom Recognition registration. Point `data_root` at `assets/data/IconRecognition` and place request fields in `RecognitionRequest`. `initialize()` reads and validates the catalog in the data directory. If the catalog is missing or invalid, it throws an exception. C++ callers should catch the exception or propagate it to a higher-level handler.
+C++ callers can construct `ItemRecognizer` directly without going through the Maa Custom Recognition registration. Point `data_root` at `assets/data/IconRecognition` and place request fields in `RecognitionRequest`. `initialize()` reads and validates the catalog in the data directory. If the catalog is missing or invalid, it throws an exception. C++ callers should catch the exception or propagate it to a higher-level handler.
 
 ```cpp
-iconrecognition::IconRecognizer recognizer("assets/data/IconRecognition");
+iconrecognition::ItemRecognizer recognizer("assets/data/IconRecognition");
 try {
     if (!recognizer.initialize()) {
         return;

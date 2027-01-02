@@ -91,8 +91,8 @@ Consult as needed. Only required when using the corresponding component.
 | [WorldMap](./components/world-map.md) | World map coordinate recognition, confirms the icon at a base map coordinate and hands back its screen position |
 | [IMS (Item Management System)](./components/ims.md) | Cultivation-item cache: A2 sync / A1 delta / A3 add / A4 set, R1 quantity gate / R2 readiness gate |
 | [CaptureUid](./components/capture-uid.md) | Generic UID acquisition and caching; outputs a hash (default), masked, or raw UID per `output_type` |
-| [IconRecognition](./components/icon-recognition.md) | C++ Custom Recognition that locates and classifies item icons inside a known screen and ROI |
-| [CharacterRecognition](./components/character-recognition.md) | C++ Custom Recognition that locates and classifies character portraits on known screens; ROI is optional and defaults to full screen |
+| [IconRecognition:Item](./components/item-recognition.md) | C++ Custom Recognition that locates and classifies item icons inside a known screen and ROI |
+| [IconRecognition:Character](./components/character-recognition.md) | C++ Custom Recognition that locates and classifies character portraits on known screens; ROI is optional and defaults to full screen |
 
 ### Task Maintenance Documents (`tasks/`)
 

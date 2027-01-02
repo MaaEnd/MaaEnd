@@ -1,13 +1,13 @@
 # 网格配置维护
 
-本文档说明网格定位配置如何组织和验证，只面向 `IconRecognition` 实现维护者。调用者需要的 `grid_type`、参考 ROI 和参数写法统一见[开发者使用指南](/docs/zh_cn/developers/components/icon-recognition.md)。
+本文档说明网格定位配置如何组织和验证，只面向 `IconRecognition:Item` 实现维护者。调用者需要的 `grid_type`、参考 ROI 和参数写法统一见[开发者使用指南](/docs/zh_cn/developers/components/item-recognition.md)。
 
 ## 事实来源
 
 网格相关信息按用途维护，避免形成多个事实来源：
 
 - 调用者可见的界面类型和参考 ROI：中英文开发者使用指南；
-- C++ 枚举和字符串映射：`IconRecognitionTypes.h`；
+- C++ 枚举和字符串映射：`item/ItemRecognitionTypes.h`；
 - 通用与双侧网格 profile：`detail/GridProfiles.h` 和 `detail/GridProfiles.cpp`；
 - 检测、候选选择和回退逻辑：`detail/GridDetector.cpp` 及其拆分组件；
 - 标定常量的含义、调参影响和依据：对应 `constexpr` 或 profile 字段旁的注释；
@@ -27,7 +27,7 @@
 
 两种 profile 都只提供定位策略所需的先验，不是公开协议。调用方不能根据这些字段自行计算 ROI 或格子坐标。
 
-`GridDetector` 复用 Win32 标准 profile 与 ADB 240 dpi 放大 profile，调用方不能指定比例。Custom 入口按运行时 `type` 将 `Win32`、`Linux`、`MacOS` 暂映射到标准 profile，将 `Adb`、`PlayCover`、`native_android` 暂映射到 ADB profile；CloudADB 的运行时 `type` 是 `Adb`。除 Win32/Adb 外，这些映射暂没有独立截图数据验证，后续可按实际画面调整；其他情况从 ROI 图像推断。双侧网格、据点交易和贵重品库按当前密度换算几何参数，直接在原图定位。其他网格将 ADB 画面临时归一化到标准逻辑密度，返回前再将检测结果映射为原图坐标。临时归一化图不会进入图标匹配阶段。profile 判断只读取调用方 ROI，不向外扩展；证据不足时直接失败。公开参数与失败行为见[开发者使用指南](/docs/zh_cn/developers/components/icon-recognition.md)。
+`GridDetector` 复用 Win32 标准 profile 与 ADB 240 dpi 放大 profile，调用方不能指定比例。Custom 入口按运行时 `type` 将 `Win32`、`Linux`、`MacOS` 暂映射到标准 profile，将 `Adb`、`PlayCover`、`native_android` 暂映射到 ADB profile；CloudADB 的运行时 `type` 是 `Adb`。除 Win32/Adb 外，这些映射暂没有独立截图数据验证，后续可按实际画面调整；其他情况从 ROI 图像推断。双侧网格、据点交易和贵重品库按当前密度换算几何参数，直接在原图定位。其他网格将 ADB 画面临时归一化到标准逻辑密度，返回前再将检测结果映射为原图坐标。临时归一化图不会进入图标匹配阶段。profile 判断只读取调用方 ROI，不向外扩展；证据不足时直接失败。公开参数与失败行为见[开发者使用指南](/docs/zh_cn/developers/components/item-recognition.md)。
 
 `Transfer` 和 `PortStorager` 通过 `TransferPanelRegionsFor()` 将调用方 ROI 与左右面板的可信内容区分别求交。色条定位、格框连续性、可见率和前景判空共用这个窗口。各界面、控制器和面板分别标定边界。对比同一排图标滚动前后的边缘对比度，浅渐隐中仍保留清晰轮廓的部分可以计入可见高度，不能直接把渐隐起点当作遮挡边界。
 
@@ -37,14 +37,14 @@
 
 | 内部类型 | 定位策略 | 主要维护位置 |
 | ------------------------ | ---------------------------------------------------- | ------------------------------------------------------------ |
-| `GridType::Trade` | 按商品图标白卡定位，排除灰色空占位 | `GridProfiles.cpp`、`GridDetector.cpp`、`IconRecognizer.cpp` |
+| `GridType::Trade` | 按商品图标白卡定位，排除灰色空占位 | `GridProfiles.cpp`、`GridDetector.cpp`、`item/ItemRecognizer.cpp` |
 | `GridType::Transfer` | 左右分别结合连续格框与稀有度颜色条拟合规则网格 | `GridProfiles.cpp`、`GridAnchors.cpp`、`GridDetector.cpp` |
 | `GridType::PortStorager` | 复用双侧规则网格，但使用独立区域和边界策略 | `GridProfiles.cpp`、`GridAnchors.cpp`、`GridDetector.cpp` |
 | `GridType::Valuables` | 按暗底上的白卡定位，匹配阶段处理头像遮挡 | `GridProfiles.cpp`、`GridDetector.cpp`、`MaskPolicy.cpp` |
 | `GridType::Shipment` | 常规格框结构定位，匹配阶段检查并遮罩数量条 | `GridProfiles.cpp`、`GridDetector.cpp`、`MaskPolicy.cpp` |
-| `GridType::CreditTrade` | 使用信用交易卡片布局与专用区域偏移 | `GridProfiles.cpp`、`GridDetector.cpp`、`IconRecognizer.cpp` |
+| `GridType::CreditTrade` | 使用信用交易卡片布局与专用区域偏移 | `GridProfiles.cpp`、`GridDetector.cpp`、`item/ItemRecognizer.cpp` |
 | `GridType::Rewards` | 居中面板内按白卡定位，满行后向左换行，长列表按滚动窗口校验；密度难分时比较底条支持数 | `GridProfiles.cpp`、`GridDetector.cpp`、`TrustedRarity.cpp` |
-| `GridType::SingleRoi` | 不执行网格检测，直接构造临时格子 | `IconRecognizer.cpp` |
+| `GridType::SingleRoi` | 不执行网格检测，直接构造临时格子 | `item/ItemRecognizer.cpp` |
 
 ## 双侧网格的约束
 

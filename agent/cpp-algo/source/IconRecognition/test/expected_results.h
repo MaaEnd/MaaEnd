@@ -7,7 +7,7 @@
 #include <string>
 #include <string_view>
 
-#include "../IconRecognitionTypes.h"
+#include "../item/ItemRecognitionTypes.h"
 
 namespace iconrecognition::test
 {

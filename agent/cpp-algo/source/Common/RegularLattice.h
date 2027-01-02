@@ -4,7 +4,7 @@
 #include <utility>
 #include <vector>
 
-namespace iconrecognition::detail
+namespace common
 {
 
 // 全局规则轴允许的最大单点残差（像素）；调大提高畸变容忍度，调小可更早拒绝错位晶格。
@@ -45,4 +45,4 @@ std::optional<RegularAxisFit> FitRegularAxis(
     double observed_pitch_tolerance = 0.0);
 std::vector<int> ProjectRegularAxis(const RegularAxisFit& fit);
 
-} // namespace iconrecognition::detail
+} // namespace common

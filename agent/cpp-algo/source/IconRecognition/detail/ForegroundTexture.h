@@ -2,7 +2,7 @@
 
 #include <optional>
 
-#include "../IconRecognitionTypes.h"
+#include "../item/ItemRecognitionTypes.h"
 
 namespace iconrecognition::detail
 {

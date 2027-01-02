@@ -287,7 +287,7 @@ func readTableItem(ctx *maa.Context, img image.Image, table, side int) string {
 	if err != nil || !detail.Hit {
 		return ""
 	}
-	parsed, err := iconrecognition.NewRecognitionDetail(detail)
+	parsed, err := iconrecognition.NewItemRecognitionDetail(detail)
 	if err != nil {
 		return ""
 	}

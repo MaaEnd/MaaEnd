@@ -7,14 +7,14 @@
 #include <MaaUtils/Logger.h>
 #include <meojson/json.hpp>
 
-#include "../../Common/paths.h"
-#include "../../utils.h"
-#include "../IconRecognitionRecognition.h"
-#include "../IconRecognitionTypes.h"
-#include "../detail/Attach.h"
-#include "../detail/DiagnosticCapture.h"
-#include "../detail/GridProfiles.h"
-#include "CharacterRecognizer.h"
+#include "../Common/paths.h"
+#include "../utils.h"
+#include "ItemRecognition.h"
+#include "item/ItemRecognitionTypes.h"
+#include "detail/Attach.h"
+#include "detail/DiagnosticCapture.h"
+#include "detail/GridProfiles.h"
+#include "character/CharacterRecognizer.h"
 
 #ifndef MAA_TRUE
 #define MAA_TRUE 1

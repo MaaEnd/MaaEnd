@@ -67,14 +67,16 @@ Tasker.Task.Starting.*CreditShoppingMain
 
 ### 2. 读取本次勾选与开关
 
-先在 `mxu-web-YYYY-MM-DD.log` 里找同一个任务的 `pipelineOverride`，其中的勾选写成 `CreditShoppingPriority{N}Item.attach` 的 `IconRecognition.item_ids.<item_id>: true`：
+先在 `mxu-web-YYYY-MM-DD.log` 里找同一个任务的 `pipelineOverride`，其中的勾选写成 `CreditShoppingPriority{N}Item.attach` 的 `IconRecognition:Item.item_ids.<item_id>: true`：
 
 ```json
-"CreditShoppingPriority1Item": {"attach": {"IconRecognition.item_ids.item_gold": true}},
-"CreditShoppingPriority2Item": {"attach": {"IconRecognition.item_ids.item_diamond": true}}
+"CreditShoppingPriority1Item": {"attach": {"IconRecognition:Item.item_ids.item_gold": true}},
+"CreditShoppingPriority2Item": {"attach": {"IconRecognition:Item.item_ids.item_diamond": true}}
 ```
 
 据此知道哪些 `CreditShoppingPriority{N}Item` 会真正参与识别；某档没有 attach 时沿用 Pipeline 默认 `item_ids`。
+
+若分析的是改名前的历史日志，Attach 前缀是 `IconRecognition.item_ids.`；新版日志使用 `IconRecognition:Item.item_ids.`。
 
 同一个 `pipelineOverride` 里还要关注开关：
 
