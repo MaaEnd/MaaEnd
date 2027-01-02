@@ -13,6 +13,8 @@
             "查看任务",
             "查看任務",
             "(?i)Check\\s*Mission",
+            "(?i)View\\s*Mission",
+            "(?i)Check\\s*Job",
             "任務確認",
             "임무 확인"
         ],

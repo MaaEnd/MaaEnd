@@ -181,6 +181,7 @@
             "恢復理智",
             "(?i)Sanity\\s*Recovery",
             "理性回復",
+            "(?i)Restore\\s*Sanity",
             "이성 회복"
         ]
     },

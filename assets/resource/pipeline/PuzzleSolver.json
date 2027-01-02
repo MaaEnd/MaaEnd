@@ -158,7 +158,8 @@
             "按下任意處繼續",
             "Click anywhere",
             "Tap anywhere",
-            "anywhere to continue"
+            "anywhere to continue",
+            "(?i)(?:Click|Tap)\\s*to\\s*continue"
         ],
         "action": "Click",
         "next": [

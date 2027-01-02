@@ -417,7 +417,10 @@
                 "expected": [
                     "当前未添加好友",
                     "目前尚未新增好友",
+                    "当前无好友解锁帝江号出售弹性需求物资",
+                    "目前無好友解鎖帝江號出售彈性需求物資",
                     "(?i)No\\s*friends\\s*added\\s*yet",
+                    "(?i)No\\s*friends\\s*have\\s*unlocked\\s*the\\s*sales\\s*of\\s*elastic",
                     "追加済みのフレンドはいません",
                     "현재 추가한 친구가 없습니다"
                 ]
