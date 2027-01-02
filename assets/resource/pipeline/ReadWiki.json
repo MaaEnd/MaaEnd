@@ -237,7 +237,8 @@
                     255
                 ],
                 "connected": true,
-                "count": 30
+                "count": 30,
+                "order_by": "Vertical"
             }
         },
         "action": {
@@ -321,7 +322,8 @@
                     255
                 ],
                 "connected": true,
-                "count": 30
+                "count": 30,
+                "order_by": "Vertical"
             }
         ],
         "box_index": 1 // 点击目标取子1（红点）的框，不是子0（暗带）
@@ -337,7 +339,8 @@
                     182,
                     585
                 ],
-                "template": "ReadWiki/WikiNewBadge.png"
+                "template": "ReadWiki/WikiNewBadge.png",
+                "order_by": "Vertical"
             }
         }
     },
@@ -358,7 +361,7 @@
                     150,
                     200
                 ],
-                "end_hold": 200
+                "end_hold": 400
             }
         },
         "next": [
