@@ -61,7 +61,15 @@ var fallbackInteractTexts = []string{
 	"拿取文件",
 	"抚摸",
 	"撫摸",
-	`(?i)^(View|Repair|Investigate|Open|Gather|Touch|Push\s*Open|Take\s*the\s*Document|Unfurl\s*Scroll)`,
+	`(?i)^View`,
+	`(?i)^Repair`,
+	`(?i)^Investigate`,
+	`(?i)^Open`,
+	`(?i)^Gather`,
+	`(?i)^Touch`,
+	`(?i)^Push\s*Open`,
+	`(?i)^Take\s*the\s*Document`,
+	`(?i)^Unfurl\s*Scroll`,
 }
 
 // npcProxyNavigateNodes 是 NPC 追踪依次寻路的节点，前一个点没找到人才进下一个。
