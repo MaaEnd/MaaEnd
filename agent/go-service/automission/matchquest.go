@@ -2,6 +2,7 @@ package automission
 
 import (
 	"encoding/json"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -20,7 +21,8 @@ const (
 )
 
 // MatchQuestRecognition 分别运行标题与说明两个 And，
-// 标题按前缀匹配任务，说明只在该任务的步骤名称里按前缀匹配当前子步骤。
+// 标题按前缀匹配任务，说明只在该任务的步骤名称里按前缀匹配当前子步骤；
+// 同名任务有多个时，用说明反过来确定是哪一个。
 type MatchQuestRecognition struct{}
 
 var _ maa.CustomRecognitionRunner = &MatchQuestRecognition{}
@@ -63,44 +65,35 @@ func (r *MatchQuestRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognition
 		return nil, false
 	}
 
-	// 在标题索引中查找匹配的任务，返回唯一符合条件的任务ID
-	missionID, ok := lookupByPrefix(title, idx.titles)
+	// 在标题索引中查找匹配的任务，同名任务会返回多个
+	missionIDs := lookupByPrefix(title, idx.titles)
 
 	// 本次运行做的是开头那个大任务，标题换了说明它已经做完，结束任务。
-	// 换上来的任务可能查不到或同名多个，所以查不到时也比一下标题文字。
-	if currentMission.taskID == arg.TaskID {
-		changed := missionID != currentMission.missionID
-		if !ok {
-			changed = comparableText(title) != comparableText(currentMission.title)
-		}
-		if changed {
-			log.Info().
-				Str("component", componentName).
-				Str("finished_mission_id", currentMission.missionID).
-				Str("mission_id", missionID).
-				Str("title", title).
-				Msg("mission changed, previous mission finished")
-			maafocus.Print(ctx, i18n.T("automission.mission_finished", currentMission.title))
-			return nil, false
-		}
+	if currentMission.taskID == arg.TaskID && missionChanged(missionIDs, title) {
+		log.Info().
+			Str("component", componentName).
+			Str("finished_mission_id", currentMission.missionID).
+			Strs("mission_ids", missionIDs).
+			Str("title", title).
+			Msg("mission changed, previous mission finished")
+		maafocus.Print(ctx, i18n.T("automission.mission_finished", currentMission.title))
+		return nil, false
 	}
 
-	if !ok {
+	if len(missionIDs) == 0 {
 		maafocus.Print(ctx, i18n.T("automission.unknown_mission", title))
 		return nil, false
 	}
 
-	if currentMission.taskID != arg.TaskID {
-		currentMission.taskID = arg.TaskID
-		currentMission.missionID = missionID
-		currentMission.title = title
+	if len(missionIDs) == 1 {
+		rememberMission(arg.TaskID, missionIDs[0], title)
 	}
 
-	// 主线任务异常情况较多，暂不支持
-	if importance, known := idx.importance[missionID]; known && importance == 0 {
+	// 主线任务异常情况较多，暂不支持；同名任务全是主线时不用再区分是哪一个
+	if allCritical(missionIDs, idx.importance) {
 		log.Info().
 			Str("component", componentName).
-			Str("mission_id", missionID).
+			Strs("mission_ids", missionIDs).
 			Str("title", title).
 			Msg("critical mission is not supported")
 		maafocus.Print(ctx, i18n.T("automission.unsupported_critical"))
@@ -114,7 +107,7 @@ func (r *MatchQuestRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognition
 			Err(err).
 			Str("component", componentName).
 			Str("node", nodeDescription).
-			Str("mission_id", missionID).
+			Strs("mission_ids", missionIDs).
 			Msg("description not recognized")
 		return nil, false
 	}
@@ -125,17 +118,49 @@ func (r *MatchQuestRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognition
 		log.Debug().
 			Str("component", componentName).
 			Str("node", nodeDescription).
-			Str("mission_id", missionID).
+			Strs("mission_ids", missionIDs).
 			Msg("description recognized but no OCR text")
 		return nil, false
 	}
 
 	maafocus.Print(ctx, i18n.T("automission.current", title, description))
 
-	// 在当前任务中所有子步骤中尝试找text
-	hits, ok := lookupObjective(description, idx.quests[missionID])
-	if !ok {
+	// 在每个候选任务的子步骤中尝试找text，同名任务由此确定是哪一个
+	matches := matchMissions(description, missionIDs, idx.quests)
+	if currentMission.taskID == arg.TaskID {
+		matches = preferMission(matches, currentMission.missionID)
+	}
+	if len(matches) == 0 {
+		log.Info().
+			Str("component", componentName).
+			Strs("mission_ids", missionIDs).
+			Str("title", title).
+			Str("description", description).
+			Msg("description matched no mission")
 		maafocus.Print(ctx, i18n.T("automission.unsupported_description", description))
+		return nil, false
+	}
+	if len(matches) > 1 {
+		log.Warn().
+			Str("component", componentName).
+			Strs("mission_ids", missionIDsOf(matches)).
+			Str("title", title).
+			Str("description", description).
+			Msg("mission ambiguous by title and description")
+		maafocus.Print(ctx, i18n.T("automission.unknown_mission", title))
+		return nil, false
+	}
+	missionID, hits := matches[0].missionID, matches[0].hits
+	rememberMission(arg.TaskID, missionID, title)
+
+	// 同名任务里既有主线也有支线时，到这里才知道是不是主线
+	if allCritical([]string{missionID}, idx.importance) {
+		log.Info().
+			Str("component", componentName).
+			Str("mission_id", missionID).
+			Str("title", title).
+			Msg("critical mission is not supported")
+		maafocus.Print(ctx, i18n.T("automission.unsupported_critical"))
 		return nil, false
 	}
 
@@ -200,8 +225,8 @@ func (r *MatchQuestRecognition) Run(ctx *maa.Context, arg *maa.CustomRecognition
 	}, true
 }
 
-// 在所有entries任务标题中尝试找text
-func lookupByPrefix(text string, entries []textEntry) (string, bool) {
+// 在所有entries任务标题中尝试找text，返回命中的全部任务ID，没找到时为空
+func lookupByPrefix(text string, entries []textEntry) []string {
 
 	// 匹配出所有任务名前缀相同的任务
 	text = strings.TrimSpace(text)
@@ -225,8 +250,9 @@ func lookupByPrefix(text string, entries []textEntry) (string, bool) {
 		}
 	}
 
-	// 整句用完仍剩多个时，与 OCR 全文完全一致的优先。
-	// 例如 OCR 读到「童心速绘」，会剩下「童心速绘」a1m3 和「童心速绘寻旅」a1m7，这里取 a1m3。
+	// 整句用完仍剩多个时，只保留与 OCR 全文完全一致的。
+	// 例如 OCR 读到「童心速绘」，会剩下「童心速绘」a1m3 和「童心速绘寻旅」a1m7，这里取 a1m3；
+	// 读到「意外来袭」，e7m1 和 e7m1d5 都完全一致，两个都留下。
 	if len(candidates) > 1 {
 		var exact []textEntry
 		for _, e := range candidates {
@@ -237,40 +263,106 @@ func lookupByPrefix(text string, entries []textEntry) (string, bool) {
 				}
 			}
 		}
-		if len(exact) == 1 {
+		if len(exact) > 0 {
 			candidates = exact
 		}
 	}
 
-	switch len(candidates) {
-	case 0:
-		// 没找到
+	if len(candidates) == 0 {
 		log.Warn().
 			Str("component", componentName).
 			Str("text", text).
 			Msg("title lookup missed")
-		return "", false
-	case 1:
-		// 找到一个，符合预期
-		log.Info().
-			Str("component", componentName).
-			Str("text", text).
-			Str("mission_id", candidates[0].missionID).
-			Msg("title lookup matched")
-		return candidates[0].missionID, true
-	default:
-		// 找到多个，不支持
-		missionIDs := make([]string, len(candidates))
-		for i, entry := range candidates {
-			missionIDs[i] = entry.missionID
-		}
-		log.Warn().
-			Str("component", componentName).
-			Str("text", text).
-			Strs("mission_ids", missionIDs).
-			Msg("title lookup ambiguous")
-		return "", false
+		return nil
 	}
+
+	missionIDs := make([]string, len(candidates))
+	for i, entry := range candidates {
+		missionIDs[i] = entry.missionID
+	}
+	// 索引由 map 遍历建成，排序后日志和候选顺序才稳定
+	sort.Strings(missionIDs)
+	log.Info().
+		Str("component", componentName).
+		Str("text", text).
+		Strs("mission_ids", missionIDs).
+		Msg("title lookup matched")
+	return missionIDs
+}
+
+// missionChanged 判断标题对应的任务是否已经不是 currentMission。
+// 换上来的任务可能查不到或同名多个，这两种情况再比一下标题文字。
+func missionChanged(missionIDs []string, title string) bool {
+	if slices.Contains(missionIDs, currentMission.missionID) {
+		return false
+	}
+	if len(missionIDs) == 1 {
+		return true
+	}
+	return comparableText(title) != comparableText(currentMission.title)
+}
+
+// allCritical 判断候选任务是否全是主线；重要度未知的不算主线。
+func allCritical(missionIDs []string, importance map[string]int) bool {
+	for _, id := range missionIDs {
+		if v, known := importance[id]; !known || v != 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// missionMatch 是步骤名称命中的一个任务，hits 为命中的子步骤。
+type missionMatch struct {
+	missionID string
+	hits      []objectiveEntry
+}
+
+// matchMissions 在每个候选任务的步骤名称里找 description，返回命中的任务。
+// lookupObjective 剩一条就停，步骤少的任务可能只对上第一个字；
+// 已知是哪个任务时这能容忍 OCR 误读，区分同名任务时则要求整句对上，避免认错任务。
+func matchMissions(description string, missionIDs []string, quests map[string]*missionQuests) []missionMatch {
+	var matches []missionMatch
+	for _, id := range missionIDs {
+		hits, ok := lookupObjective(description, quests[id])
+		if !ok || (len(missionIDs) > 1 && !hasFullPrefix(hits, description)) {
+			continue
+		}
+		matches = append(matches, missionMatch{missionID: id, hits: hits})
+	}
+	return matches
+}
+
+// hasFullPrefix 判断命中的子步骤里是否有步骤名称以 text 整句开头。
+func hasFullPrefix(hits []objectiveEntry, text string) bool {
+	for _, hit := range hits {
+		for _, variant := range hit.variants {
+			if strings.HasPrefix(comparableText(variant), comparableText(text)) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// preferMission 在命中的任务包含 missionID 时只保留它，否则原样返回。
+// 同名任务常有相同的步骤名称，已经确定在做哪个任务后不再重新判断。
+func preferMission(matches []missionMatch, missionID string) []missionMatch {
+	for _, match := range matches {
+		if match.missionID == missionID {
+			return []missionMatch{match}
+		}
+	}
+	return matches
+}
+
+// missionIDsOf 返回命中任务的 ID，用于打日志。
+func missionIDsOf(matches []missionMatch) []string {
+	ids := make([]string, len(matches))
+	for i, match := range matches {
+		ids[i] = match.missionID
+	}
+	return ids
 }
 
 // 在当前任务中所有子步骤中尝试找text
@@ -393,6 +485,16 @@ var currentMission struct {
 	taskID    int64
 	missionID string
 	title     string
+}
+
+// rememberMission 记下本次任务运行正在做的大任务；已经是同一个任务时不改动。
+func rememberMission(taskID int64, missionID, title string) {
+	if currentMission.taskID == taskID && currentMission.missionID == missionID {
+		return
+	}
+	currentMission.taskID = taskID
+	currentMission.missionID = missionID
+	currentMission.title = title
 }
 
 // trackRotation 记录当前步骤已经试到第几个候选子步骤。
