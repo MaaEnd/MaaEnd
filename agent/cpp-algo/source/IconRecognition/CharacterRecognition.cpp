@@ -149,7 +149,7 @@ MaaBool MAA_CALL CharacterRecognitionRun(
         const auto result = recognizer.recognize(frame, request);
         if (result.performance) {
             const auto performance = result.performance->to_json();
-            LogInfo << "CharacterRecognition performance" << VAR(performance);
+            LogInfo << kCustomRecognitionName << "performance" << VAR(performance);
         }
         if (!result.error_code.empty()) {
             auto detail = iconrecognition::ResultDetail(request.roi, false);

@@ -15,8 +15,8 @@
 
 详细文档：
 
-- [物品识别开发者指南：调用、参数、ROI 与返回值](/docs/zh_cn/developers/components/item-recognition.md)
-- [干员识别开发者指南：调用、参数、ROI 与返回值](/docs/zh_cn/developers/components/character-recognition.md)
+- [物品识别开发者指南：调用、参数、ROI 与返回值](../../../../docs/zh_cn/developers/components/item-recognition.md)
+- [干员识别开发者指南：调用、参数、ROI 与返回值](../../../../docs/zh_cn/developers/components/character-recognition.md)
 - [内部架构与维护边界](docs/architecture.md)
 - [识别算法](docs/algorithm.md)
 - [网格配置维护](docs/grid-profiles.md)

@@ -9,7 +9,7 @@
 3. 在每个格子中匹配候选物品图标；
 4. 过滤不可靠结果，排序、去重并返回。
 
-`single_roi` 会跳过前两步，直接把调用方给出的正方形 ROI 当作一个格子，不参与 controller profile 判断或图像归一化。调用参数、参考 ROI 和返回值属于外部契约，统一见[开发者使用指南](/docs/zh_cn/developers/components/item-recognition.md)。
+`single_roi` 会跳过前两步，直接把调用方给出的正方形 ROI 当作一个格子，不参与 controller profile 判断或图像归一化。调用参数、参考 ROI 和返回值属于外部契约，统一见[开发者使用指南](../../../../../docs/zh_cn/developers/components/item-recognition.md)。
 
 ## 术语表
 

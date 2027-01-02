@@ -1,7 +1,7 @@
 # Development Manual - DeliveryJobs
 
 `DeliveryJobs` (task name "Delivery Jobs") traverses all depot nodes according to the regions and depot nodes configured by the user, packing cargo for delivery jobs, accepting the jobs, and transferring them; optionally it hands the cargo to [AutoDelivery](../components/auto-delivery.md) for fully automatic delivery.  
-This document was updated on December 12, 2026.
+This document was updated on January 2, 2027.
 
 Three structural conventions of this task:
 
@@ -269,7 +269,7 @@ flowchart TD
     Entry -->|"Not enabled for this region"| Max["DeliveryJobsCargoFillToMax\nUses the game's default Fill to Max"]
     Start --> Reset["DeliveryJobsResetItemListLoop\nFirst scrolls the list to the top"]
     Reset --> Loop["DeliveryJobsSelectPriorityItemLoop\nSearches for the item via [Anchor]CurrentPriorityItem"]
-    Loop -->|Found| Item["DeliveryJobsSelectItemToFill{Region}Priority{n}\nIconRecognition (grid_type=shipment)"]
+    Loop -->|Found| Item["DeliveryJobsSelectItemToFill{Region}Priority{n}\nIconRecognition:Item (grid_type=shipment)"]
     Item --> Fill["DeliveryJobsFillCorrespondingGoods\nClicks the far right of the progress bar to fill to max"]
     Loop -->|"Still not found after swiping up screen by screen to the bottom of the list"| Bottom["DeliveryJobsItemListAtBottom"]
     Fill -->|Full not recognized| Recheck["DeliveryJobsRecheckCargoFilledAfterSettle"] -->|Still not full| Next{"[Anchor]DeliveryJobsNextPriority"}

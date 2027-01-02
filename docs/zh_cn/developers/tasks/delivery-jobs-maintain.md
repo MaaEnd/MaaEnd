@@ -1,7 +1,7 @@
 # 开发手册 - DeliveryJobs 转交委托
 
 `DeliveryJobs`（任务名「转交委托」）按用户配置的地区与仓储节点遍历全部仓储节点，完成送货委托的装箱、接取与转交，可选把货物交给 [AutoDelivery](../components/auto-delivery.md) 全自动送掉。  
-该文档更新于 2026 年 12 月 12 日。
+该文档更新于 2027 年 1 月 2 日。
 
 本任务的三条结构性约定：
 
@@ -269,7 +269,7 @@ flowchart TD
     Entry -->|"该地区未启用"| Max["DeliveryJobsCargoFillToMax\n用游戏默认的填充至满"]
     Start --> Reset["DeliveryJobsResetItemListLoop\n先把列表滚到顶部"]
     Reset --> Loop["DeliveryJobsSelectPriorityItemLoop\n用 [Anchor]CurrentPriorityItem 查找该物品"]
-    Loop -->|找到| Item["DeliveryJobsSelectItemToFill{Region}Priority{n}\nIconRecognition（grid_type=shipment）"]
+    Loop -->|找到| Item["DeliveryJobsSelectItemToFill{Region}Priority{n}\nIconRecognition:Item（grid_type=shipment）"]
     Item --> Fill["DeliveryJobsFillCorrespondingGoods\n单击进度条最右侧填到最大"]
     Loop -->|"逐屏向上滑到列表底部仍未找到"| Bottom["DeliveryJobsItemListAtBottom"]
     Fill -->|未认出装满| Recheck["DeliveryJobsRecheckCargoFilledAfterSettle"] -->|仍未装满| Next{"[Anchor]DeliveryJobsNextPriority"}
