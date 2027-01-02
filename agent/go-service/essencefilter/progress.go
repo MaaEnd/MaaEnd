@@ -93,9 +93,8 @@ func (r *rewardInventory) reportRows(selected []string) []rewardReportRow {
 
 func rewardReport(st *RunState, before *inventorySnapshot) string {
 	weapons := st.MatchEngine.Weapons()
-	displayWeapons := DisplayNamesFor(st.MatchEngine).Weapons(weapons)
 	names := make(map[string]string, len(weapons))
-	for _, weapon := range displayWeapons {
+	for _, weapon := range weapons {
 		names[weapon.InternalID] = weapon.ChineseName
 	}
 	selected := st.PipelineOpts.LockLimitWeaponIDs
@@ -120,7 +119,7 @@ func rewardReport(st *RunState, before *inventorySnapshot) string {
 		priorStock := stockFromGroups(before.groups(weapons))
 		after := st.Loot.appendTo(before)
 		newStock := stockFromGroups(after.groups(weapons))
-		for _, group := range newStock.TargetProgress(displayWeapons, selected) {
+		for _, group := range newStock.TargetProgress(weapons, selected) {
 			if slices.ContainsFunc(group.WeaponIDs, func(id string) bool { return observedWeapons[id] }) {
 				lines = append(lines, group.Text())
 			}

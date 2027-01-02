@@ -91,7 +91,7 @@ The `FocusOCRAction` implementation is located in `agent/go-service/common/focus
 Parameters:
 
 - `node: string`: Required. Pipeline recognition node name (OCR, or an `And` whose `box_index` points at OCR).
-- `focus: string`: Optional. `maafocus` message. `%s` is the OCR text. A value starting with `$focusocr.` is looked up in `assets/locales/go-service`, e.g. `$focusocr.sanity`. If omitted, the raw text is printed.
+- `focus: string`: Optional. `maafocus` message. `%s` is the OCR text, e.g. `当前理智 %s` (Current sanity %s). If omitted, the raw text is printed.
 
 Example file: [`FocusOCRAction.json`](../../../assets/resource/pipeline/Interface/Example/FocusOCRAction.json)
 
@@ -103,7 +103,7 @@ Example file: [`FocusOCRAction.json`](../../../assets/resource/pipeline/Interfac
             "custom_action": "FocusOCRAction",
             "custom_action_param": {
                 "node": "CommonSanityText",
-                "focus": "$focusocr.sanity"
+                "focus": "当前理智 %s"
             }
         }
     }

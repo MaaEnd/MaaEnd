@@ -55,7 +55,7 @@
         "custom_action": "FocusOCRAction",
         "custom_action_param": {
             "node": "BatchDeleteFriendsPropertyFriendName",
-            "focus": "$focusocr.delete_friend"
+            "focus": "删除好友 %s"
         },
         "post_delay": 0,
         "rate_limit": 0,

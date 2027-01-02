@@ -13,7 +13,7 @@
                 "custom_action": "FocusOCRAction",
                 "custom_action_param": {
                     "node": "CommonSanityText",
-                    "focus": "$focusocr.sanity"
+                    "focus": "当前理智 %s"
                 }
             }
         },
@@ -517,7 +517,7 @@
                 "custom_action": "FocusOCRAction",
                 "custom_action_param": {
                     "node": "CommonSanityText",
-                    "focus": "$focusocr.sanity"
+                    "focus": "当前理智 %s"
                 }
             }
         },
@@ -549,7 +549,7 @@
                 "custom_action": "FocusOCRAction",
                 "custom_action_param": {
                     "node": "CommonSanityText",
-                    "focus": "$focusocr.sanity"
+                    "focus": "当前理智 %s"
                 }
             }
         },

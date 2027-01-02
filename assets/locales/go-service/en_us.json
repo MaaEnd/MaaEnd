@@ -171,8 +171,6 @@
     "essencefilter.target.no_selection": "🎯 Target mode stopped. No weapons selected.",
     "expressionrecognition.focus_matched": "%s matched",
     "expressionrecognition.focus_unmatched": "%s not matched",
-    "focusocr.delete_friend": "Removing friend %s",
-    "focusocr.sanity": "Current Sanity: %s",
     "ims.add_item_found": "Gained %s ×%d",
     "ims.add_item_summary.title": "Gained items:",
     "ims.expression_ok": "expression matched: %s",

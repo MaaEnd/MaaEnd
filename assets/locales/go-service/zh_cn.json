@@ -171,8 +171,6 @@
     "essencefilter.target.no_selection": "🎯目标模式：未勾选任何武器，结束任务",
     "expressionrecognition.focus_matched": "%s 匹配",
     "expressionrecognition.focus_unmatched": "%s 不匹配",
-    "focusocr.delete_friend": "删除好友 %s",
-    "focusocr.sanity": "当前理智 %s",
     "ims.add_item_found": "获得 %s ×%d",
     "ims.add_item_summary.title": "获得以下物品：",
     "ims.expression_ok": "表达式成立：%s",

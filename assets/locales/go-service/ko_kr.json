@@ -171,8 +171,6 @@
     "essencefilter.target.no_selection": "🎯 선택한 무기가 없어 목표 모드를 종료합니다.",
     "expressionrecognition.focus_matched": "%s 일치",
     "expressionrecognition.focus_unmatched": "%s 불일치",
-    "focusocr.delete_friend": "친구 %s 삭제 중",
-    "focusocr.sanity": "현재 이성: %s",
     "ims.add_item_found": "%s 획득 ×%d",
     "ims.add_item_summary.title": "획득한 아이템:",
     "ims.expression_ok": "식 성립: %s",

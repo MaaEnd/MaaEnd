@@ -171,8 +171,6 @@
     "essencefilter.target.no_selection": "🎯 武器が選択されていないため、目標モードを終了します。",
     "expressionrecognition.focus_matched": "%s 一致",
     "expressionrecognition.focus_unmatched": "%s 不一致",
-    "focusocr.delete_friend": "フレンド %s を削除中",
-    "focusocr.sanity": "現在の理性：%s",
     "ims.add_item_found": "%s を獲得 ×%d",
     "ims.add_item_summary.title": "獲得したアイテム：",
     "ims.expression_ok": "式が成立：%s",

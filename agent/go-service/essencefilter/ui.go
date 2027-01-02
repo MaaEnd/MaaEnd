@@ -78,7 +78,6 @@ func logMatchSummary(ctx *maa.Context, st *RunState) {
 		LogMXUSimpleHTML(ctx, i18n.T("essencefilter.no_locked"))
 		return
 	}
-	display := DisplayNamesFor(st.MatchEngine)
 	summary := st.MatchedCombinationSummary
 	type viewItem struct {
 		Key string
@@ -93,17 +92,12 @@ func logMatchSummary(ctx *maa.Context, st *RunState) {
 	rows := make([]lootSummaryRow, 0, len(items))
 	for _, item := range items {
 		weapons := make([]weaponColorView, 0, len(item.Weapons))
-		for _, w := range display.Weapons(item.Weapons) {
+		for _, w := range item.Weapons {
 			weapons = append(weapons, weaponColorView{Name: w.ChineseName, Color: getColorForRarity(w.Rarity)})
 		}
 		skillSource := item.OCRSkills
 		if len(skillSource) == 0 {
-			skillSource = append([]string(nil), item.SkillsChinese...)
-			for i, id := range item.SkillIDs {
-				if i < len(skillSource) {
-					skillSource[i] = display.Skill(i+1, id, skillSource[i])
-				}
-			}
+			skillSource = item.SkillsChinese
 		}
 		rows = append(rows, lootSummaryRow{Weapons: weapons, Skills: skillSource, Count: item.Count})
 	}
@@ -223,7 +217,6 @@ func logCalculatorResult(ctx *maa.Context, st *RunState) {
 		return
 	}
 
-	display := DisplayNamesFor(st.MatchEngine)
 	slot1Pool := st.MatchEngine.SkillPools().Slot1
 	slot2Pool := st.MatchEngine.SkillPools().Slot2
 	slot3Pool := st.MatchEngine.SkillPools().Slot3
@@ -260,21 +253,18 @@ func logCalculatorResult(ctx *maa.Context, st *RunState) {
 		for i := 0; i < n1-2; i++ {
 			for j := i + 1; j < n1-1; j++ {
 				for k := j + 1; k < n1; k++ {
-					s1Names := [3]string{}
-					for n, skill := range []matchapi.SkillPool{slot1Pool[i], slot1Pool[j], slot1Pool[k]} {
-						s1Names[n] = display.Skill(1, skill.ID, skill.Chinese)
-					}
+					s1Names := [3]string{slot1Pool[i].Chinese, slot1Pool[j].Chinese, slot1Pool[k].Chinese}
 					s1IDs := [3]int{slot1Pool[i].ID, slot1Pool[j].ID, slot1Pool[k].ID}
 					for _, s2 := range availSlot2 {
 						matched, needs := lookupWeapons(idx2, s1IDs, s2.ID, feasible)
 						if len(needs) > 0 {
-							plans = append(plans, calcPlan{slot1Names: s1Names, fixedSlot: 2, fixedName: display.Skill(2, s2.ID, s2.Chinese), needs: needs, matched: matched})
+							plans = append(plans, calcPlan{slot1Names: s1Names, fixedSlot: 2, fixedName: s2.Chinese, needs: needs, matched: matched})
 						}
 					}
 					for _, s3 := range availSlot3 {
 						matched, needs := lookupWeapons(idx3, s1IDs, s3.ID, feasible)
 						if len(needs) > 0 {
-							plans = append(plans, calcPlan{slot1Names: s1Names, fixedSlot: 3, fixedName: display.Skill(3, s3.ID, s3.Chinese), needs: needs, matched: matched})
+							plans = append(plans, calcPlan{slot1Names: s1Names, fixedSlot: 3, fixedName: s3.Chinese, needs: needs, matched: matched})
 						}
 					}
 				}
@@ -335,11 +325,9 @@ func logCalculatorResult(ctx *maa.Context, st *RunState) {
 		}
 		cards := make([]string, show)
 		for idx, p := range plans[:show] {
-			p.needs = display.Weapons(p.needs)
-			p.matched = display.Weapons(p.matched)
 			cards[idx] = planCardHTML("#c8960c", idx+1, p, fixedSlotLabel)
 		}
-		sections = append(sections, planSectionView{Name: LocationLabel(loc), Color: "#c8960c", Cards: cards})
+		sections = append(sections, planSectionView{Name: loc.Name, Color: "#c8960c", Cards: cards})
 	}
 
 	if len(sections) == 0 {
@@ -351,7 +339,7 @@ func logCalculatorResult(ctx *maa.Context, st *RunState) {
 	}
 	planHTML := i18n.RenderHTML("essencefilter.plan_recommend", map[string]any{
 		"UngraduatedCount":   len(ungraduated),
-		"UngraduatedWeapons": weaponsToViews(display.Weapons(ungraduatedWeapons)),
+		"UngraduatedWeapons": weaponsToViews(ungraduatedWeapons),
 		"Sections":           sections,
 	})
 	LogMXUHTML(ctx, planHTML)

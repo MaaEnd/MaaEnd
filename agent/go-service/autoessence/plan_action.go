@@ -5,7 +5,6 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MaaXYZ/MaaEnd/agent/go-service/essencefilter"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/essencefilter/matchapi"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/i18n"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/maafocus"
@@ -60,14 +59,6 @@ func regionLabel(locationKey, fallback string) string {
 		return fallback
 	}
 	return label
-}
-
-// locationLabel 取刷取点的界面名称：简中沿用数据里的全名，其他语言没有全名，用地区名。
-func locationLabel(locationKey, name string) string {
-	if i18n.Lang() == i18n.LangZhCN {
-		return name
-	}
-	return regionLabel(locationKey, name)
 }
 
 // TargetPlanAction is A1 for Target mode: compute missing weapons, pick best farm plan, override pipeline.
@@ -177,27 +168,21 @@ func (a *TargetPlanAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool 
 	for _, weapon := range plan.Needs {
 		needed[weapon.InternalID] = true
 	}
-	display := essencefilter.DisplayNamesFor(engine)
-	attributes := plan.Slot1Names
-	for i, id := range plan.Slot1IDs {
-		attributes[i] = display.Skill(1, id, attributes[i])
-	}
-	fixed := display.Skill(plan.FixedSlot, plan.FixedID, plan.FixedName)
 	var lines []string
-	for _, group := range stock.TargetProgress(display.Weapons(engine.Weapons()), selected) {
+	for _, group := range stock.TargetProgress(engine.Weapons(), selected) {
 		if slices.ContainsFunc(group.WeaponIDs, func(id string) bool { return needed[id] }) {
 			lines = append(lines, group.Text())
 		}
 	}
 	lines = append(lines,
-		i18n.T("essencefilter.progress.location", locationLabel(plan.LocationKey, plan.LocationName)),
+		i18n.T("essencefilter.progress.location", plan.LocationName),
 		i18n.T("essencefilter.progress.remaining", len(missing)),
 	)
 	maafocus.Print(ctx, i18n.RenderHTML("essencefilter.progress", map[string]any{
 		"Title": i18n.T("essencefilter.progress.title"),
 		"Lines": lines,
 		"Details": i18n.T("essencefilter.progress.engrave",
-			strings.Join(attributes[:], "／"), fixedSlotLabel(plan.FixedSlot), fixed),
+			strings.Join(plan.Slot1Names[:], "／"), fixedSlotLabel(plan.FixedSlot), plan.FixedName),
 	}))
 	if changed {
 		maafocus.Print(ctx, i18n.T(
