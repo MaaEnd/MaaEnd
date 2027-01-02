@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-#include "../IconRecognitionTypes.h"
+#include "../item/ItemRecognitionTypes.h"
 
 namespace iconrecognition::test
 {

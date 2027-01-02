@@ -111,11 +111,50 @@
                             "金石稻",
                             "灰麦",
                             "协议纹石",
+                            "(?i)^Glowbug$",
+                            "(?i)^Scorchbug$",
+                            "(?i)^Citrome$",
+                            "(?i)^Reed\\s*Rye$",
+                            "(?i)^Jincao$",
+                            "(?i)^Tartpepper$",
+                            "(?i)^Firebuckle$",
+                            "(?i)^Sandleaf$",
+                            "(?i)^Umbraline$",
+                            "(?i)^Yazhen$",
+                            "(?i)^Buckflower$",
+                            "(?i)^Fluffed\\s*Jincao$",
+                            "(?i)^Aketine$",
+                            "(?i)^Thorny\\s*Yazhen$",
+                            "(?i)^Loquacious\\s*Shroom$",
+                            "(?i)^Wood$",
+                            "(?i)^Farmer.?s\\s*Crate$",
+                            "(?i)^Rancher.?s\\s*Crate$",
+                            "(?i)^Drinks\\s*Crate$",
+                            "(?i)^Ruby\\s*Bolete$",
+                            "(?i)^Blighted\\s*Jadeleaf$",
+                            "(?i)^Vitrodendra$",
+                            "(?i)^False\\s*Aggela$",
+                            "(?i)^Pink\\s*Bolete$",
+                            "(?i)^Kalkodendra$",
+                            "(?i)^Bloodcap$",
+                            "(?i)^Red\\s*Bolete$",
+                            "(?i)^Chrysodendra$",
+                            "(?i)^Cosmagaric$",
+                            "(?i)^Crimson\\s*Spearleaf$",
+                            "(?i)^Talos\\s*Cap$",
+                            "(?i)^Redjade\\s*Ginseng$",
+                            "(?i)^Amber\\s*Rice$",
+                            "(?i)^Protocolith$",
                             "^采集$", //采集白色的调查点
+                            "(?i)^Gather$",
                             "^打开$", //打开宝箱或装备模板箱
+                            "(?i)^Open$",
                             "^收集$", //收集塔晶
+                            "(?i)^Collect$",
                             "^激活$", //激活协议采录桩
-                            "^触碰$" //触碰宝箱钥匙
+                            "(?i)^Activate$",
+                            "^触碰$", //触碰宝箱钥匙
+                            "(?i)^Touch$"
                             // "^解锁$" //解锁滑索，由于解锁后可能立刻触发使用故不启用
                             // "^查看$", //查看情报，由于存在非一次性情报故不启用
                         ]

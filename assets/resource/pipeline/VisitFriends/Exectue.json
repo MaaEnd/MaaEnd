@@ -1015,7 +1015,22 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
+            "VisitFriendsBtwSellSingleItem",
             "VisitFriendsBtwSellItemSliding"
+        ]
+    },
+    "VisitFriendsBtwSellSingleItem": {
+        "desc": "顺便出售：仅拥有 1 件时没有滑条，确认出售数量为 1 后直接结算",
+        "recognition": "And",
+        "all_of": [
+            "VisitFriendsBtwSellOwnedOne",
+            "VisitFriendsBtwSellQuantityOne"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "VisitFriendsBtwSellItemQuantity"
         ]
     },
     "VisitFriendsBtwSellItemSliding": {
@@ -1056,7 +1071,7 @@
         }
     },
     "VisitFriendsBtwSellItemQuantity": {
-        "desc": "顺便出售：读取滑条最终数量，按实际数量扣减差值",
+        "desc": "顺便出售：读取最终出售数量，按实际数量扣减差值",
         "recognition": "OCR",
         "roi": [
             370,

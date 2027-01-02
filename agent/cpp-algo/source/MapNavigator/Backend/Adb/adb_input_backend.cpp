@@ -112,6 +112,7 @@ SteeringTransportProfile AdbSteeringProfile()
         .min_send_interval_ms = 0,
         .min_emit_delta_deg = 1.5,
         .max_batch_delta_deg = 90.0,
+        .max_zipline_aim_delta_deg = 90.0,
         .action_quiet_period_ms = kAdbTouchTurnProfile.action_quiet_period_ms,
         .drops_turn_sends = true,
     };

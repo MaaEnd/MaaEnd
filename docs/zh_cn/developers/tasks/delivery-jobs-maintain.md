@@ -1,7 +1,7 @@
 # 开发手册 - DeliveryJobs 转交委托
 
 `DeliveryJobs`（任务名「转交委托」）按用户配置的地区与仓储节点遍历全部仓储节点，完成送货委托的装箱、接取与转交，可选把货物交给 [AutoDelivery](../components/auto-delivery.md) 全自动送掉。  
-该文档更新于 2026 年 12 月 12 日。
+该文档更新于 2027 年 1 月 2 日。
 
 本任务的三条结构性约定：
 
@@ -269,7 +269,7 @@ flowchart TD
     Entry -->|"该地区未启用"| Max["DeliveryJobsCargoFillToMax\n用游戏默认的填充至满"]
     Start --> Reset["DeliveryJobsResetItemListLoop\n先把列表滚到顶部"]
     Reset --> Loop["DeliveryJobsSelectPriorityItemLoop\n用 [Anchor]CurrentPriorityItem 查找该物品"]
-    Loop -->|找到| Item["DeliveryJobsSelectItemToFill{Region}Priority{n}\nIconRecognition（grid_type=shipment）"]
+    Loop -->|找到| Item["DeliveryJobsSelectItemToFill{Region}Priority{n}\nIconRecognition:Item（grid_type=shipment）"]
     Item --> Fill["DeliveryJobsFillCorrespondingGoods\n单击进度条最右侧填到最大"]
     Loop -->|"逐屏向上滑到列表底部仍未找到"| Bottom["DeliveryJobsItemListAtBottom"]
     Fill -->|未认出装满| Recheck["DeliveryJobsRecheckCargoFilledAfterSettle"] -->|仍未装满| Next{"[Anchor]DeliveryJobsNextPriority"}
@@ -278,7 +278,7 @@ flowchart TD
     Next -->|所有已配置槽位都不行| Err["DeliveryJobsConfiguredFillItemsInsufficient\n停在装箱界面并报错"]
 ```
 
-- 每个槽位独立配置物品，取值是稳定 item ID，显示名复用 `iconRecognition.name.*`；默认优先级 1 为砂叶粉末，优先级 2 至 4 为「不指定」。
+- 每个槽位独立配置物品，取值是稳定 item ID，显示名复用 `iconRecognition.item.name.*`；默认优先级 1 为砂叶粉末，优先级 2 至 4 为「不指定」。
 - 每个优先级槽位使用同一份地区物品列表，由生成器按地区各仓储节点 `fillable_items` 的交集算出；`DeliveryJobsSelectItemToFill*` 在 ADB 下有一套独立 roi（`resource_adb/pipeline/DeliveryJobs/PriorityItems.json`）。
 - 所有已配置物品都装不满时 `DeliveryJobsConfiguredFillItemsInsufficient` 报错并停在装箱界面，不静默继续。
 - 未启用该选项时走 `DeliveryJobsCargoFillToMax`，使用游戏默认的填充至满。

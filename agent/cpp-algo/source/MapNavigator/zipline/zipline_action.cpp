@@ -157,7 +157,7 @@ bool ZiplineIoResetPitchToMaximum(ZiplineIo* io)
 
 std::optional<double> ZiplineIoTurnYaw(ZiplineIo* io, double delta_deg)
 {
-    const double cap = SteeringProfileOf(*io->nav->input_backend).max_batch_delta_deg;
+    const double cap = SteeringProfileOf(*io->nav->input_backend).max_zipline_aim_delta_deg;
     const double step = std::clamp(delta_deg, -cap, cap);
     if (!semantic_nodes::TurnToHeadingOnce(io->nav, step)) {
         return std::nullopt;

@@ -171,15 +171,15 @@ func readIcon(observed observations, name string) (string, error) {
 	if result == nil {
 		return "", fmt.Errorf("missing icon observation %s", name)
 	}
-	parsed, err := iconrecognition.NewRecognitionDetail(result)
+	parsed, err := iconrecognition.NewItemRecognitionDetail(result)
 	if err != nil {
 		return "", err
 	}
 	matches, matchErr := parsed.All().Matches()
-	var detailErr *iconrecognition.DetailError
+	var detailErr *iconrecognition.ItemDetailError
 	errors.As(matchErr, &detailErr)
 	// no_match 表示识别正常完成但没有候选达到阈值，调用方按「当前界面没有该图标」处理。
-	if detailErr != nil && detailErr.Code == iconrecognition.ErrorCodeNoMatch {
+	if detailErr != nil && detailErr.Code == iconrecognition.ItemErrorCodeNoMatch {
 		return "", nil
 	}
 	if matchErr != nil {

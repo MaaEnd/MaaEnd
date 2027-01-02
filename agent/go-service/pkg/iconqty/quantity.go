@@ -12,7 +12,7 @@ import (
 )
 
 // quantityBandHeightAtBaseScale is the quantity text band height at
-// IconRecognition grid_scale 1.0. Larger controller profiles (ADB is 1.25)
+// IconRecognition:Item grid_scale 1.0. Larger controller profiles (ADB is 1.25)
 // are recovered from the actual cell_box, not from a second constant.
 const quantityBandHeightAtBaseScale = 18
 
@@ -24,7 +24,7 @@ var (
 	QuantityROIOffsetADB   = [4]int{0, 98, 0, -98}
 )
 
-// QuantityHit is one IconRecognition match with OCR'd stack quantity.
+// QuantityHit is one IconRecognition:Item match with OCR'd stack quantity.
 type QuantityHit struct {
 	ItemID string
 	Qty    int
@@ -57,8 +57,8 @@ func ApplyROIOffset(box maa.Rect, off [4]int) (maa.Rect, bool) {
 }
 
 // QuantityROIFromCellBox returns the quantity text band at the bottom of a
-// grid-specific IconRecognition cell. The actual cell height carries the
-// controller scale because IconRecognition maps cells back to source pixels.
+// grid-specific IconRecognition:Item cell. The actual cell height carries the
+// controller scale because IconRecognition:Item maps cells back to source pixels.
 func QuantityROIFromCellBox(gridType string, cell maa.Rect) (maa.Rect, error) {
 	if cell[2] <= 0 || cell[3] <= 0 {
 		return maa.Rect{}, fmt.Errorf("invalid cell_box %v", cell)
@@ -83,7 +83,7 @@ func QuantityROIFromCellBox(gridType string, cell maa.Rect) (maa.Rect, error) {
 	}, nil
 }
 
-// RecognizeQuantities runs one IconRecognition pass, then OCRs quantity from
+// RecognizeQuantities runs one IconRecognition:Item pass, then OCRs quantity from
 // each match cell_box. Returns one hit per match (no ID aggregation) so
 // callers can add multiple stacks (A3) or overwrite by ID (A2).
 //
@@ -115,7 +115,7 @@ func RecognizeQuantities(ctx *maa.Context, ctrl *maa.Controller, img image.Image
 			continue
 		}
 		if m.CellBox[2] <= 0 || m.CellBox[3] <= 0 {
-			return nil, fmt.Errorf("IconRecognition match missing cell_box for %s", itemID)
+			return nil, fmt.Errorf("IconRecognition:Item match missing cell_box for %s", itemID)
 		}
 		// grid_type is already validated, so a failure here is a degenerate
 		// cell: skip it instead of losing every other item on the page.
@@ -194,15 +194,15 @@ func RecognizeQuantityInROI(ctx *maa.Context, img image.Image, roi maa.Rect) (in
 	return qty, true, nil
 }
 
-// ItemDisplayName resolves a localized display name from IconRecognition i18n
-// (iconRecognition.name.<id> in interface locales). Missing names fall back to the
+// ItemDisplayName resolves a localized display name from IconRecognition:Item i18n
+// (iconRecognition.item.name.<id> in interface locales). Missing names fall back to the
 // original item ID.
 func ItemDisplayName(itemID string) string {
 	original := strings.TrimSpace(itemID)
 	if original == "" {
 		return itemID
 	}
-	key := "iconRecognition.name." + original
+	key := "iconRecognition.item.name." + original
 	name := i18n.T(key)
 	if name != key && strings.TrimSpace(name) != "" {
 		return name

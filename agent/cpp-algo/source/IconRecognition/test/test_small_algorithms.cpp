@@ -1,6 +1,5 @@
 #ifdef ICON_RECOGNITION_TEST_MAIN
 
-#include "../IconRecognizer.h"
 #include "../character/PortraitCatalog.h"
 #include "../detail/CandidateSelector.h"
 #include "../detail/EdgeOcclusion.h"
@@ -12,10 +11,11 @@
 #include "../detail/IconMatcher.h"
 #include "../detail/MaskPolicy.h"
 #include "../detail/RarityCandidates.h"
-#include "../detail/RegularLattice.h"
 #include "../detail/SubpixelMatcher.h"
 #include "../detail/TemplateCatalog.h"
 #include "../detail/TemplateTypes.h"
+#include "../item/ItemRecognizer.h"
+#include "Common/RegularLattice.h"
 
 #include <algorithm>
 #include <array>
@@ -63,7 +63,7 @@ iconrecognition::detail::PreparedTemplate CandidateTemplate(
     if (icon_id.empty()) {
         icon_id = item_id;
     }
-    const std::string name_key = "iconRecognition.name." + item_id;
+    const std::string name_key = "iconRecognition.item.name." + item_id;
     return iconrecognition::detail::PreparedTemplate {
         .record =
             iconrecognition::detail::TemplateRecord {
@@ -157,7 +157,9 @@ void TestCandidateSelectionDeduplicatesCompositeIconIdentity()
         "candidate selection must deduplicate by iconId and fluidIconId after filtering");
     Check(selected.front().record.aliases.size() == 1, "shared composite icon must retain one alias");
     Check(selected.front().record.aliases.front().item_id == "alias", "shared composite icon alias id mismatch");
-    Check(selected.front().record.aliases.front().name_key == "iconRecognition.name.alias", "shared composite icon alias name mismatch");
+    Check(
+        selected.front().record.aliases.front().name_key == "iconRecognition.item.name.alias",
+        "shared composite icon alias name mismatch");
 
     const auto recheck = iconrecognition::detail::SelectCandidateTemplates(all, candidates, { "Normal:*" }, false);
     Check(recheck.size() == 2, "recheck candidate selection must use the same icon identity deduplication");
@@ -185,9 +187,9 @@ void TestCandidateSelectionExactIdRetainsFilteredAliases()
     const auto& requested_aliases = requested.front().record.aliases;
     Check(
         requested_aliases.size() == 2 && requested_aliases.front().item_id == "base_alias"
-            && requested_aliases.front().name_key == "iconRecognition.name.base_alias"
+            && requested_aliases.front().name_key == "iconRecognition.item.name.base_alias"
             && requested_aliases.back().item_id == "additional_alias"
-            && requested_aliases.back().name_key == "iconRecognition.name.additional_alias",
+            && requested_aliases.back().name_key == "iconRecognition.item.name.additional_alias",
         "exact item aliases must come from item_filters and additional_item_filters after exclusions");
 
     candidates.item_ids = { "base_alias" };
@@ -552,14 +554,14 @@ void TestRarityCandidatePassesAreDisjointAndComplete()
 
 void TestRegularLatticeUsesOneGlobalFloatingPitch()
 {
-    const std::vector<iconrecognition::detail::LatticeObservation> observations {
+    const std::vector<common::LatticeObservation> observations {
         { 12.0, 1.0, true }, { 81.0, 1.0, true }, { 150.0, 1.0, true }, { 220.0, 1.0, true }, { 289.0, 1.0, true },
     };
-    const auto fit = iconrecognition::detail::FitRegularAxis(observations, 8, { 68.0, 70.0 }, 69.0);
+    const auto fit = common::FitRegularAxis(observations, 8, { 68.0, 70.0 }, 69.0);
     Check(fit.has_value(), "regular observations must produce a global axis");
     Check(fit->pitch >= 68.0 && fit->pitch <= 70.0, "fitted pitch must stay inside the formal prior");
     Check(fit->endpoint_drift <= 1.0, "selected pitch must keep endpoint drift bounded");
-    const auto starts = iconrecognition::detail::ProjectRegularAxis(*fit);
+    const auto starts = common::ProjectRegularAxis(*fit);
     for (std::size_t index = 0; index < starts.size(); ++index) {
         Check(
             starts[index] == cvRound(fit->origin + static_cast<double>(index + fit->minimum_index) * fit->pitch),
@@ -569,38 +571,34 @@ void TestRegularLatticeUsesOneGlobalFloatingPitch()
 
 void TestRegularLatticeUsesObservedPitchTolerance()
 {
-    const std::vector<iconrecognition::detail::LatticeObservation> pair { { 71.0, 100.0, true }, { 139.0, 293.0, true } };
+    const std::vector<common::LatticeObservation> pair { { 71.0, 100.0, true }, { 139.0, 293.0, true } };
     Check(
-        iconrecognition::detail::FitRegularAxis(pair, 5, { 69.0, 69.0 }, 69.0, 1.0).has_value(),
+        common::FitRegularAxis(pair, 5, { 69.0, 69.0 }, 69.0, 1.0).has_value(),
         "unequal weights must not exclude the exact lower bound of a two-point measurement");
-    const std::vector<iconrecognition::detail::LatticeObservation> quantized {
+    const std::vector<common::LatticeObservation> quantized {
         { 618.0, 1.0, true }, { 687.0, 1.0, true }, { 755.0, 1.0, true }, { 824.0, 1.0, true }, { 893.0, 1.0, true },
     };
     Check(
-        !iconrecognition::detail::FitRegularAxis(quantized, 5, { 69.0, 69.0 }, 69.0),
+        !common::FitRegularAxis(quantized, 5, { 69.0, 69.0 }, 69.0),
         "fixed pitch must reject quantized observations when no tolerance is supplied");
-    const auto fit = iconrecognition::detail::FitRegularAxis(quantized, 5, { 69.0, 69.0 }, 69.0, 1.0);
+    const auto fit = common::FitRegularAxis(quantized, 5, { 69.0, 69.0 }, 69.0, 1.0);
     Check(fit.has_value(), "fixed pitch must accept one-pixel quantization with observed tolerance");
     Check(std::abs(fit->pitch - 69.0) <= 1e-9, "observed tolerance must not change the formal output pitch");
-    Check(
-        iconrecognition::detail::ProjectRegularAxis(*fit) == std::vector<int> { 617, 686, 755, 824, 893 },
-        "fixed pitch projection must remain regular");
+    Check(common::ProjectRegularAxis(*fit) == std::vector<int> { 617, 686, 755, 824, 893 }, "fixed pitch projection must remain regular");
 }
 
 void TestRegularLatticeRejectsAccumulatingResiduals()
 {
-    const std::vector<iconrecognition::detail::LatticeObservation> drifting {
+    const std::vector<common::LatticeObservation> drifting {
         { 10.0, 1.0, true }, { 78.0, 1.0, true }, { 147.0, 1.0, true }, { 218.0, 1.0, true }, { 291.0, 1.0, true },
     };
-    Check(
-        !iconrecognition::detail::FitRegularAxis(drifting, 8, { 68.0, 70.0 }, 69.0),
-        "a sequence requiring increasing per-cell pitch must be rejected");
+    Check(!common::FitRegularAxis(drifting, 8, { 68.0, 70.0 }, 69.0), "a sequence requiring increasing per-cell pitch must be rejected");
 
-    const auto sparse = iconrecognition::detail::FitRegularAxis({ { 31.0, 1.0, true } }, 8, { 68.0, 70.0 }, 69.0);
+    const auto sparse = common::FitRegularAxis({ { 31.0, 1.0, true } }, 8, { 68.0, 70.0 }, 69.0);
     Check(sparse && sparse->low_geometry_confidence, "one observation may retain only its direct cell");
-    Check(iconrecognition::detail::ProjectRegularAxis(*sparse) == std::vector<int> { 31 }, "one observation must not expand a remote grid");
+    Check(common::ProjectRegularAxis(*sparse) == std::vector<int> { 31 }, "one observation must not expand a remote grid");
 
-    const auto ends = iconrecognition::detail::FitRegularAxis({ { 31.0, 1.0, true }, { 238.0, 1.0, true } }, 4, { 68.0, 70.0 }, 69.0);
+    const auto ends = common::FitRegularAxis({ { 31.0, 1.0, true }, { 238.0, 1.0, true } }, 4, { 68.0, 70.0 }, 69.0);
     Check(ends && ends->direct_indices == std::vector<int> { 0, 3 }, "unobserved positions are not direct evidence");
 }
 

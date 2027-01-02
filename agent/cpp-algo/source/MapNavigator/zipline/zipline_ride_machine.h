@@ -21,7 +21,7 @@ MountVerdict ZiplineIoCheckMounted(ZiplineIo* io);
 void ZiplineIoResetTracking(ZiplineIo* io);
 // 每个动作同步发出、发完即回, 到没到位靠后续观测
 bool ZiplineIoResetPitchToMaximum(ZiplineIo* io);
-// 只发一个后端批次, 返回实际发出的度数, 发不出去返回空
+// 单次转角有上限, 返回实际发出的度数, 发不出去返回空
 std::optional<double> ZiplineIoTurnYaw(ZiplineIo* io, double delta_deg);
 bool ZiplineIoLowerPitchTo(ZiplineIo* io, double elevation_deg);
 // 识别不到交互提示时不发按键, 返回是否识别到

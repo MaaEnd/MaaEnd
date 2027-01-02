@@ -150,7 +150,7 @@ for (const [
             recognition: {
                 type: "Custom",
                 param: {
-                    custom_recognition: "CharacterRecognition",
+                    custom_recognition: "IconRecognition:Character",
                     custom_recognition_param,
                     roi: "GiftOperatorSelectGiftOp",
                     roi_offset: [
@@ -215,7 +215,7 @@ for (const [
             recognition: {
                 type: "Custom",
                 param: {
-                    custom_recognition: "CharacterRecognition",
+                    custom_recognition: "IconRecognition:Character",
                     custom_recognition_param,
                 },
             },

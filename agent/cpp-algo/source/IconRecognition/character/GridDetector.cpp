@@ -12,8 +12,8 @@
 #include "../detail/GridAnchors.h"
 #include "../detail/GridDetector.h"
 #include "../detail/GridGeometry.h"
-#include "../detail/RegularLattice.h"
 #include "../detail/TrustedRarity.h"
+#include "Common/RegularLattice.h"
 
 namespace characterrecognition::detail
 {
@@ -21,8 +21,8 @@ namespace
 {
 
 namespace item = iconrecognition::detail;
-using iconrecognition::detail::LatticeObservation;
-using iconrecognition::detail::ProjectRegularAxis;
+using common::LatticeObservation;
+using common::ProjectRegularAxis;
 
 // 实拍中相邻色带、卡框端点约有 1～2px 取整误差。
 constexpr int kPitchMargin = 2;
@@ -35,14 +35,14 @@ struct CardObservation
     double weight;
 };
 
-std::optional<item::RegularAxisFit> fit_axis(const std::vector<CardObservation>& observations, bool horizontal, int length, double pitch)
+std::optional<common::RegularAxisFit> fit_axis(const std::vector<CardObservation>& observations, bool horizontal, int length, double pitch)
 {
     std::vector<LatticeObservation> points;
     for (const auto& observation : observations) {
         points.push_back({ double(horizontal ? observation.origin.x : observation.origin.y), observation.weight, true });
     }
     return item::BestTrustedAxis(
-        item::NormalizeObservations(points, kAnchorTolerance),
+        common::NormalizeObservations(points, kAnchorTolerance),
         cvCeil(length / pitch) + 1,
         { pitch - kPitchMargin, pitch + kPitchMargin },
         pitch,
@@ -50,7 +50,7 @@ std::optional<item::RegularAxisFit> fit_axis(const std::vector<CardObservation>&
         0.);
 }
 
-bool on_axis(int position, const item::RegularAxisFit& fit)
+bool on_axis(int position, const common::RegularAxisFit& fit)
 {
     const double index = std::round((position - fit.origin) / fit.pitch);
     return std::abs(position - (fit.origin + index * fit.pitch)) <= kAnchorTolerance;

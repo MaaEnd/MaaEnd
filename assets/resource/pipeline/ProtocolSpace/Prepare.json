@@ -189,7 +189,7 @@
         "expected": [
             "解锁",
             "解鎖",
-            "unlock"
+            "(?i)Unlock"
         ],
         "focus": {
             "Node.Recognition.Succeeded": "$task.ProtocolSpace.focus.not_unlocked"

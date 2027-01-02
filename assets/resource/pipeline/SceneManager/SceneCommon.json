@@ -172,9 +172,9 @@
             {
                 "recognition": "OCR",
                 "roi": [
-                    350,
+                    290,
                     250,
-                    550,
+                    670,
                     202
                 ],
                 // 重连失败弹窗完整原文（共 4 种）：
@@ -189,7 +189,11 @@
                     "与服务器重连失败",
                     "與伺服器重連失敗",
                     "登录认证已失效",
-                    "登入認證已失效"
+                    "登入認證已失效",
+                    "(?i)Logged\\s*out\\s*due\\s*to\\s*inactivity",
+                    "(?i)Data\\s*update\\s*imminent",
+                    "(?i)Failed\\s*to\\s*reconnect\\s*with\\s*server",
+                    "(?i)Login\\s*has\\s*expired"
                 ]
             },
             "YellowConfirmButtonType1"

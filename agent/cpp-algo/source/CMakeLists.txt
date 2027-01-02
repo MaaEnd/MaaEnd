@@ -1,5 +1,10 @@
+# 规则轴拟合只处理数值观测，调用者不必链接物品或干员识别核心。
+set(regular_lattice_src "${CMAKE_CURRENT_SOURCE_DIR}/Common/RegularLattice.cpp")
+add_library(regular-lattice STATIC ${regular_lattice_src})
+target_include_directories(regular-lattice PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
 set(icon_recognition_core_src
-    IconRecognition/IconRecognizer.cpp
+    IconRecognition/item/ItemRecognizer.cpp
     IconRecognition/character/CharacterRecognizer.cpp
     IconRecognition/character/GridDetector.cpp
     IconRecognition/character/GridProfiles.cpp
@@ -21,7 +26,6 @@ set(icon_recognition_core_src
     IconRecognition/detail/RarityCandidates.cpp
     IconRecognition/detail/RarityClassifier.cpp
     IconRecognition/detail/RecognitionDiagnostics.cpp
-    IconRecognition/detail/RegularLattice.cpp
     IconRecognition/detail/SubpixelMatcher.cpp
     IconRecognition/detail/TemplateCatalog.cpp
     IconRecognition/detail/TemplateTypes.cpp
@@ -34,7 +38,7 @@ add_library(icon-recognition-core STATIC ${icon_recognition_core_src})
 target_include_directories(icon-recognition-core
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${MAA_PRIVATE_INC} ${MAA_PUBLIC_INC})
 target_link_libraries(icon-recognition-core
-    PUBLIC MaaUtils ${OpenCV_LIBS})
+    PUBLIC regular-lattice MaaUtils ${OpenCV_LIBS})
 add_dependencies(icon-recognition-core MaaUtils)
 
 set(recogrid_src
@@ -61,7 +65,7 @@ target_link_libraries(grid-tracker PUBLIC recogrid)
 
 file(GLOB_RECURSE cpp_algo_src CONFIGURE_DEPENDS *.h *.hpp *.cpp)
 list(FILTER cpp_algo_src EXCLUDE REGEX "/IconRecognition/test/")
-list(REMOVE_ITEM cpp_algo_src ${icon_recognition_core_src} ${recogrid_src} ${grid_tracker_src})
+list(REMOVE_ITEM cpp_algo_src ${regular_lattice_src} ${icon_recognition_core_src} ${recogrid_src} ${grid_tracker_src})
 
 add_executable(cpp-algo ${cpp_algo_src} ${cpp_algo_header})
 

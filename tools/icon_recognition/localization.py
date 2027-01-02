@@ -23,7 +23,7 @@ LOCALE_MAP = {
     "ja_jp": ("JP", "ja-JP"),
     "ko_kr": ("KR", "ko-KR"),
 }
-ICON_NAME_PREFIX = "iconRecognition.name."
+ICON_NAME_PREFIX = "iconRecognition.item.name."
 CHARACTER_NAME_PREFIX = "iconRecognition.character.name."
 
 

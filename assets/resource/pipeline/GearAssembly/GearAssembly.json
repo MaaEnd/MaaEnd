@@ -251,11 +251,19 @@
                     439,
                     82
                 ],
+                // 英文提示更长：Storage slots used up. Destroy or discard some items and try again.
+                "roi_offset": [
+                    -110,
+                    0,
+                    220,
+                    0
+                ],
                 "expected": [
                     "空间已满",
                     "空間已滿",
                     "可销毁或丢弃部分",
-                    "可銷毀或丟棄部分"
+                    "可銷毀或丟棄部分",
+                    "(?i)Storage\\s*slots\\s*used\\s*up"
                 ]
             }
         },

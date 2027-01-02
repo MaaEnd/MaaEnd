@@ -4,7 +4,7 @@
 #include <string_view>
 #include <vector>
 
-#include "../IconRecognitionTypes.h"
+#include "../item/ItemRecognitionTypes.h"
 #include "TemplateTypes.h"
 
 namespace iconrecognition::detail

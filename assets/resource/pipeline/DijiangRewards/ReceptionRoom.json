@@ -547,7 +547,8 @@
                 "expected": [
                     "已填入",
                     "(?i)Pegged",
-                    "配置中"
+                    "配置中",
+                    "(?i)^Added$"
                 ],
                 "only_rec": true
             }
@@ -2097,6 +2098,7 @@
                     "快速赠予重复线索",
                     "快速贈予重複線索",
                     "Give Away All Duplicates",
+                    "(?i)Gift\\s*Away\\s*Duplicates",
                     "重複分を一括譲渡",
                     "중복 단서 빠른 증정"
                 ]
@@ -2371,7 +2373,8 @@
                 "expected": [
                     "已填入",
                     "(?i)Pegged",
-                    "配置中"
+                    "配置中",
+                    "(?i)^Added$"
                 ],
                 "order_by": "Vertical"
             }

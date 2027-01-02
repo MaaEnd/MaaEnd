@@ -518,7 +518,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "IconRecognition",
+                "custom_recognition": "IconRecognition:Item",
                 "custom_recognition_param": {
                     "grid_type": "transfer"
                 },
@@ -548,7 +548,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "IconRecognition",
+                "custom_recognition": "IconRecognition:Item",
                 "custom_recognition_param": {
                     "grid_type": "transfer"
                 },
@@ -983,7 +983,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "IconRecognition",
+                "custom_recognition": "IconRecognition:Item",
                 "custom_recognition_param": {
                     "grid_type": "transfer"
                 },
@@ -1013,7 +1013,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "IconRecognition",
+                "custom_recognition": "IconRecognition:Item",
                 "custom_recognition_param": {
                     "grid_type": "transfer"
                 },
@@ -1700,7 +1700,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "IconRecognition",
+                "custom_recognition": "IconRecognition:Item",
                 "custom_recognition_param": {
                     "grid_type": "transfer"
                 },

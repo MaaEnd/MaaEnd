@@ -54,7 +54,7 @@ configure_icon_recognition_test(icon-recognition-small-tests)
 add_executable(
     icon-recognition-custom-tests
     test_custom_recognition.cpp
-    ../IconRecognitionRecognition.cpp
+    ../ItemRecognition.cpp
     ../detail/Attach.cpp
     ../detail/DiagnosticCapture.cpp
 )

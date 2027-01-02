@@ -1,6 +1,6 @@
 # ItemTransfer 库存转移
 
-当前 ItemTransfer Pipeline 使用 C++ `IconRecognition` 查找物品并执行可选的单格分类反查。页面滚动、仓库切换和转移动作仍由 Pipeline 控制。
+当前 ItemTransfer Pipeline 使用 C++ `IconRecognition:Item` 查找物品并执行可选的单格分类反查。页面滚动、仓库切换和转移动作仍由 Pipeline 控制。
 
 ## Go 组件
 
@@ -11,7 +11,7 @@
 
 ## 候选反查流程
 
-ItemTransfer 的 IconRecognition 节点接收 Task 覆盖注入的唯一 `item_id` 和 `item_recheck_filters`：
+ItemTransfer 的 IconRecognition:Item 节点接收 Task 覆盖注入的唯一 `item_id` 和 `item_recheck_filters`：
 
 ```json
 {
@@ -28,7 +28,7 @@ ItemTransfer 的 IconRecognition 节点接收 Task 覆盖注入的唯一 `item_i
 
 一次当前页识别按以下顺序执行：
 
-1. 使用 `grid_type=transfer` 和目标 `item_id` 调用 `IconRecognition`，取得当前页全部候选格；
+1. 使用 `grid_type=transfer` 和目标 `item_id` 调用 `IconRecognition:Item`，取得当前页全部候选格；
 2. 对每个候选格使用其 `cell_box` 作为 ROI；
 3. 使用 `grid_type=single_roi` 和 `item_recheck_filters` 重新识别该格，不传 `item_ids`；
 4. 反查得到的 `item_id` 与目标一致时返回该格，由 Pipeline 执行 Ctrl+Click；
@@ -39,7 +39,7 @@ ItemTransfer 的 IconRecognition 节点接收 Task 覆盖注入的唯一 `item_i
 
 ## Task 参数生成
 
-库存转移物品选项由 `tools/icon_recognition/item_transfer/generate.py` 从 IconRecognition catalog 生成。生成器负责把以下数据写入正向和返程 Task 覆盖：
+库存转移物品选项由 `tools/icon_recognition/item_transfer/generate.py` 从 IconRecognition:Item catalog 生成。生成器负责把以下数据写入正向和返程 Task 覆盖：
 
 - `item_ids`：目标物品 ID；
 - `item_recheck_filters`：由 catalog 的 `storageKind` 和 `categoryType` 组成，用于 C++ 单格反查；
@@ -55,7 +55,7 @@ ItemTransfer 的 IconRecognition 节点接收 Task 覆盖注入的唯一 `item_i
 | `ItemTransferFindForwardItemInBag` | 背包 | 去程物品 |
 | `ItemTransferFindReturnItemInBag` | 背包 | 返程物品 |
 
-四个节点保留各自原有 ROI、锚点和点击目标，统一使用 `IconRecognition` 并由参数启用单格反查。识别未命中时继续使用 `ItemTransferRepoSearchCurrentPage` 或 `ItemTransferBagSearchCurrentPage` 的既有滚动逻辑。
+四个节点保留各自原有 ROI、锚点和点击目标，统一使用 `IconRecognition:Item` 并由参数启用单格反查。识别未命中时继续使用 `ItemTransferRepoSearchCurrentPage` 或 `ItemTransferBagSearchCurrentPage` 的既有滚动逻辑。
 
 ## 文件结构
 

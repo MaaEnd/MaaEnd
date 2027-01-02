@@ -1,1 +1,1 @@
-"""ItemTransfer configuration generator for IconRecognition data."""
+"""ItemTransfer configuration generator for ItemRecognition data."""

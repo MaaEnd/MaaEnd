@@ -12,9 +12,9 @@
 #include <MaaUtils/NoWarningCV.hpp>
 
 #include "../Common/paths.h"
-#include "../IconRecognition/IconRecognizer.h"
 #include "../IconRecognition/detail/GridDetector.h"
 #include "../IconRecognition/detail/RarityClassifier.h"
+#include "../IconRecognition/item/ItemRecognizer.h"
 #include "../utils.h"
 
 namespace essencereward
@@ -47,7 +47,7 @@ struct Resources
 {
     cv::Mat gold_ = MAA_NS::imread(common::InstallPath("resource/image/EssenceFilter/EssenceGeneral.png"));
     cv::Mat purple_ = MAA_NS::imread(common::InstallPath("resource/image/EssenceFilter/EssenceRewardHighPurity.png"));
-    iconrecognition::IconRecognizer ordinary_ { common::InstallPath("data/IconRecognition") };
+    iconrecognition::ItemRecognizer ordinary_ { common::InstallPath("data/IconRecognition") };
     bool ready_ = !gold_.empty() && !purple_.empty() && ordinary_.initialize();
 };
 } // namespace

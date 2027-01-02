@@ -46,7 +46,7 @@ uv run --no-default-groups zmdmap generate --only delivery_jobs --no-sync --vers
 
 `sync-locales.mjs` 与 `prepare.mjs` 都先导入 `model.mjs` 校验数据。任一仓储节点的 `max_base_quote` 缺失或不是正安全整数时会指出该字段并报错，在本次 locale 写入和产物目录清理之前停止；应先补齐对应游戏版本的 zmdmap 报价数据，再重跑生成。
 
-`sync-locales.mjs` 在生成前运行：地区、仓储节点及物品的五语言名称分别来自 `delivery_jobs.json`，物品是否生成则由 `recognition_items.json` 决定。它只补齐缺失或空白的 `global.region.*` / `iconRecognition.name.*` / `task.DeliveryJobs.WhatToFill*`，已有的人工消歧文案会保留；同时按 `^task\.DeliveryJobs\.WhatToFill[A-Za-z0-9]+Priority\d+$` 清理数据源里已不存在的装箱优先级键。同步结束后会再校验一遍全部键，仍缺失即报错。
+`sync-locales.mjs` 在生成前运行：地区、仓储节点及物品的五语言名称分别来自 `delivery_jobs.json`，物品是否生成则由 `recognition_items.json` 决定。它只补齐缺失或空白的 `global.region.*` / `iconRecognition.item.name.*` / `task.DeliveryJobs.WhatToFill*`，已有的人工消歧文案会保留；同时按 `^task\.DeliveryJobs\.WhatToFill[A-Za-z0-9]+Priority\d+$` 清理数据源里已不存在的装箱优先级键。同步结束后会再校验一遍全部键，仍缺失即报错。
 
 `prepare.mjs` 在模型校验通过后、生成前删除 `assets/resource/pipeline/DeliveryJobs/` 下的 `Depot/` 与 `Region/` 两个目录，模板里删掉的仓储节点或地区不会留下孤儿文件；其余产物由生成器整体覆盖写入。
 
@@ -157,11 +157,11 @@ DeliveryJobsOngoingDeliveryFallback                    switch  覆盖 DeliveryJo
    AutoDelivery 数据 CI 必须同时生成对应游戏仓储 ID 的坐标与终点，否则配置动作会安全失败。
    基础报价随 zmdmap 数据按允许的等级与装箱组合自动计算，无需登记新的手写默认阈值；新节点缺少有效报价时会在生成前报错。
 2. 新地区上线时，在 `assets/resource/pipeline/Interface/SceneRegionalDevelopment.json` 中补充对应的场景节点；
-   `global.region.*` 与 `iconRecognition.name.*` 缺失翻译由 `sync-locales.mjs` 根据数据源自动补齐。
+   `global.region.*` 与 `iconRecognition.item.name.*` 缺失翻译由 `sync-locales.mjs` 根据数据源自动补齐。
 3. 装箱物品选项无需手工登记：精简数据依据 `FactoryItemTable.deliverItemTypeList` 与
    `transferDomainIds` 判断物品可运入的地区，生成器再取地区各仓储节点 `fillable_items` 的交集，过滤出
-   `assets/data/IconRecognition/recognition_items.json` 已收录的物品，由 IconRecognition（`grid_type=shipment`）识别；
-   物品显示名称复用 `iconRecognition.name.*` 多语言 key，配置值使用稳定 item ID；每个优先级槽位使用同一份地区物品列表。
+   `assets/data/IconRecognition/recognition_items.json` 已收录的物品，由 IconRecognition:Item（`grid_type=shipment`）识别；
+   物品显示名称复用 `iconRecognition.item.name.*` 多语言 key，配置值使用稳定 item ID；每个优先级槽位使用同一份地区物品列表。
 4. 运行 `pnpm generate:DeliveryJobs`，并检查 `git diff` 只包含预期的生成产物；`pnpm check` / `pnpm test`
    按需执行，改动未包含 `tests/**` 时交给 PR 的 CI 校验即可。
 

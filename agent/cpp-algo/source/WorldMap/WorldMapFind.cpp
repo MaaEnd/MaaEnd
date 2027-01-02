@@ -76,7 +76,7 @@ struct HudBlock
     double bottom;
 };
 
-constexpr std::array<HudBlock, 8> kHudBlocks { {
+constexpr std::array<HudBlock, 9> kHudBlocks { {
     { 0.0, 0.0, 0.0, 0.0, 217.0, 121.0 },     // 标题与事务提醒
     { 0.0, 0.0, 0.0, 121.0, 420.0, 244.0 },   // 任务追踪
     { 0.0, 1.0, 0.0, -495.0, 276.0, -93.0 },  // 楼层列表
@@ -85,6 +85,7 @@ constexpr std::array<HudBlock, 8> kHudBlocks { {
     { 1.0, 1.0, -301.0, -104.0, 0.0, -33.0 }, // 地区总览
     { 1.0, 0.0, -301.0, 0.0, 0.0, 140.0 },    // 右上角按钮
     { 1.0, 0.5, -81.0, -162.0, 0.0, 122.0 },  // 缩放条
+    { 0.5, 0.0, -800.0, 0.0, 800.0, 100.0 },  // 顶部，目标在这里时追踪图标会被游戏压到下方
 } };
 
 constexpr double kDesktopHudScale = 0.8;

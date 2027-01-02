@@ -23,15 +23,15 @@ var _ maa.CustomActionRunner = &AddItemData{}
 // addItemDataParam is custom_action_param for AddItemData (A3).
 //
 // Same recognition path as SyncItemData (A2) via pkg/iconqty: one
-// IconRecognition pass (grid_type defaults to rewards, deduplicate=false),
+// IconRecognition:Item pass (grid_type defaults to rewards, deduplicate=false),
 // then OCR quantity from each match cell_box.
 type addItemDataParam struct {
 	GridType    string   `json:"grid_type"`
 	ROI         []int    `json:"roi"`
 	ItemFilters []string `json:"item_filters"`
-	// ItemIDs are IconRecognition catalog IDs. When set together with
+	// ItemIDs are IconRecognition:Item catalog IDs. When set together with
 	// item_filters, A3 uses the union of expanded filters and these IDs
-	// (IconRecognition itself intersects the two; IMS expands first).
+	// (IconRecognition:Item itself intersects the two; IMS expands first).
 	ItemIDs []string `json:"item_ids"`
 }
 
@@ -43,10 +43,10 @@ type addItemDataParam struct {
 // success so Pipeline can continue (e.g. closing the rewards UI). No IMS
 // init Focus is printed in either case.
 //
-// Finding no reward cards (IconRecognition no_match / grid_detection_failed)
+// Finding no reward cards (IconRecognition:Item no_match / grid_detection_failed)
 // is also success. A missing or invalid recognition_items.json is logged and
 // treated as no hits whether it fails while resolving item_ids or inside
-// IconRecognition, so the close-rewards next node still runs. Illegal
+// IconRecognition:Item, so the close-rewards next node still runs. Illegal
 // parameters (bad JSON, empty or duplicate entries, unknown item_id) still
 // fail the action. Corrupt IMS.json is reset by ensureHydrated. Any remaining
 // hydrate error is treated like an uninitialized cache: recognize and Focus,
@@ -249,9 +249,9 @@ func parseAddItemDataParam(raw string) (addItemDataParam, error) {
 	return params, nil
 }
 
-// resolveAddItemDataCandidates builds IconRecognition params for A3.
+// resolveAddItemDataCandidates builds IconRecognition:Item params for A3.
 //
-//   - Neither filters nor IDs: leave both empty so IconRecognition uses grid defaults.
+//   - Neither filters nor IDs: leave both empty so IconRecognition:Item uses grid defaults.
 //   - Only filters: pass filters through (IR defaults replaced by the non-empty list).
 //   - Only IDs: pass IDs plus covering filters derived from the catalog.
 //   - Both: union of expanded filters and IDs, then pass explicit item_ids with
@@ -319,7 +319,7 @@ func coveringFiltersForItemIDs(itemIDs []string) ([]string, error) {
 	for _, id := range itemIDs {
 		meta, ok := catalog[id]
 		if !ok {
-			return nil, fmt.Errorf("unknown IconRecognition item_id %q", id)
+			return nil, fmt.Errorf("unknown IconRecognition:Item item_id %q", id)
 		}
 		filter := meta.StorageKind + ":" + meta.CategoryType
 		if _, dup := seen[filter]; dup {

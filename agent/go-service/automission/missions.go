@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"compress/gzip"
 	"encoding/json"
+	"regexp"
+	"slices"
 	"strings"
 	"sync"
 
@@ -19,6 +21,7 @@ const missionsPath = "data/AutoMission/missions.json.gz"
 type missionText struct {
 	ZhCN string `json:"zh_cn"`
 	ZhTW string `json:"zh_tw"`
+	EnUS string `json:"en_us"`
 }
 
 type trackData struct {
@@ -292,12 +295,12 @@ func objectiveEntries(questID string, objective objectiveData) []objectiveEntry 
 	return entries
 }
 
-// npcNameVariants 合并 NPC 本名和运行时改名的简繁写法，去重后返回。
+// npcNameVariants 合并 NPC 本名和运行时改名的各语言写法，去重后作为 OCR 正则返回。
 func npcNameVariants(track trackData) []string {
 	return textVariants(append([]missionText{track.NpcName}, track.NpcNameOverrides...))
 }
 
-// interactTextVariants 合并实体全部交互选项的简繁写法，去重后返回。
+// interactTextVariants 合并实体全部交互选项的各语言写法，去重后作为 OCR 正则返回。
 func interactTextVariants(track trackData) []string {
 	return textVariants(track.InteractTexts)
 }
@@ -307,6 +310,8 @@ func textVariants(texts []missionText) []string {
 	seen := make(map[string]struct{})
 	for _, text := range texts {
 		for _, v := range variantsOf(text) {
+			// 英文名里有「???」这类正则元字符，不转义会让整个节点的正则失效；OCR 可能漏掉英文空格
+			v = strings.ReplaceAll(regexp.QuoteMeta(v), " ", `\s*`)
 			if _, ok := seen[v]; ok {
 				continue
 			}
@@ -318,18 +323,14 @@ func textVariants(texts []missionText) []string {
 }
 
 func variantsOf(t missionText) []string {
-	cn := strings.TrimSpace(t.ZhCN)
-	tw := strings.TrimSpace(t.ZhTW)
-	switch {
-	case cn == "" && tw == "":
-		return nil
-	case cn == "" || cn == tw:
-		return []string{tw}
-	case tw == "":
-		return []string{cn}
-	default:
-		return []string{cn, tw}
+	var variants []string
+	for _, v := range []string{t.ZhCN, t.ZhTW, t.EnUS} {
+		v = strings.TrimSpace(v)
+		if v != "" && !slices.Contains(variants, v) {
+			variants = append(variants, v)
+		}
 	}
+	return variants
 }
 
 // readMissions 读取 gzip 压缩的任务数据并解析。

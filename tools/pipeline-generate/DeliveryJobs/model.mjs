@@ -10,7 +10,7 @@ const INTERFACE_LOCALES = [
 
 const deliveryJobsData = readJsonc(new URL("../../zmdmap/data/delivery_jobs.json", import.meta.url));
 const deliveryDestinationsData = readJsonc(new URL("../../zmdmap/data/delivery_destinations.json", import.meta.url));
-const iconRecognitionItems = readJsonc(
+const itemRecognitionItems = readJsonc(
     new URL("../../../assets/data/IconRecognition/recognition_items.json", import.meta.url),
 );
 // 装箱物品选项的默认物品（砂叶粉末），各地区均需可装箱
@@ -79,7 +79,7 @@ function validateData() {
     if (!Array.isArray(deliveryDestinationsData.destinations)) {
         throw new Error("[DeliveryJobs] delivery_destinations.json destinations 不是数组");
     }
-    assertRecord(iconRecognitionItems, "IconRecognition recognition_items.json");
+    assertRecord(itemRecognitionItems, "IconRecognition recognition_items.json");
 }
 
 validateData();
@@ -95,8 +95,8 @@ function buildMaaEndId(names, label) {
 
 // 按分类分组、再按中文名排序，保证不同环境下生成结果一致
 function compareFillItemIds(a, b) {
-    const catalogA = assertRecord(iconRecognitionItems[a], `IconRecognition 物品目录 ${a}`);
-    const catalogB = assertRecord(iconRecognitionItems[b], `IconRecognition 物品目录 ${b}`);
+    const catalogA = assertRecord(itemRecognitionItems[a], `IconRecognition:Item 物品目录 ${a}`);
+    const catalogB = assertRecord(itemRecognitionItems[b], `IconRecognition:Item 物品目录 ${b}`);
     const categoryA = `${catalogA.storageKind}:${catalogA.categoryType}`;
     const categoryB = `${catalogB.storageKind}:${catalogB.categoryType}`;
     if (categoryA !== categoryB) {
@@ -120,25 +120,25 @@ function getFillItemName(gameID) {
 }
 
 // 地区的可装箱物品取各仓储节点 fillable_items 的交集；
-// IconRecognition 物品目录未收录的物品不提供选项
+// IconRecognition:Item 物品目录未收录的物品不提供选项
 function listRegionFillItemIds(regionId, depots) {
     const depotItemSets = depots.map((depot) => new Set(depot.fillable_items));
     const commonIds = [...depotItemSets[0]].filter((id) => depotItemSets.every((set) => set.has(id)));
-    const unsupportedIds = commonIds.filter((id) => !iconRecognitionItems[id]);
+    const unsupportedIds = commonIds.filter((id) => !itemRecognitionItems[id]);
     if (unsupportedIds.length > 0) {
-        console.warn(`[DeliveryJobs] 地区 ${regionId} 跳过 IconRecognition 未收录物品：${unsupportedIds.join(", ")}`);
+        console.warn(`[DeliveryJobs] 地区 ${regionId} 跳过 IconRecognition:Item 未收录物品：${unsupportedIds.join(", ")}`);
     }
-    return commonIds.filter((id) => iconRecognitionItems[id]).sort(compareFillItemIds);
+    return commonIds.filter((id) => itemRecognitionItems[id]).sort(compareFillItemIds);
 }
 
 function buildFillItem(gameID) {
     const item = assertRecord(deliveryJobsData.items[gameID], `delivery_jobs.json 物品 ${gameID}`);
     validateLocalizedNames(item.names, `物品 ${gameID}`);
-    const catalogEntry = assertRecord(iconRecognitionItems[gameID], `IconRecognition 物品目录 ${gameID}`);
+    const catalogEntry = assertRecord(itemRecognitionItems[gameID], `IconRecognition:Item 物品目录 ${gameID}`);
     return {
         Id: gameID,
         Names: item.names,
-        Label: `$iconRecognition.name.${gameID}`,
+        Label: `$iconRecognition.item.name.${gameID}`,
         ItemId: gameID,
         RecheckFilter: `${catalogEntry.storageKind}:${catalogEntry.categoryType}`,
     };
@@ -286,7 +286,7 @@ export const deliveryJobLocaleEntries = {
                 .map((item) => [
                     item.Id,
                     {
-                        key: `iconRecognition.name.${item.Id}`,
+                        key: `iconRecognition.item.name.${item.Id}`,
                         names: item.Names,
                     },
                 ]),

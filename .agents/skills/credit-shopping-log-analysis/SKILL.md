@@ -1,6 +1,6 @@
 ---
 name: credit-shopping-log-analysis
-description: 分析 MaaEnd `CreditShoppingMain` 的日志。用于还原信用购物任务中实际购买了什么商品、每件商品的折扣力度、是否触发过刷新（或刷新次数已用尽）、稳健刷新是否触发、以及信用点的消耗状况。货架证据来自 IconRecognition 的 `CreditShoppingPriority{1,2,3}Item` / `CreditShoppingShelfAnyItem`（detail 含 `cell_box` / `row` / `column` / `item_id`）；折扣 OCR 为 `CreditShoppingPriority*Discount`（买不起链为 `*DiscountCannotAfford`）；买得起判定为 `*CanAfford` / `*CanNotAfford`。适用于用户询问信用点交易、信用购物买了什么、折扣情况、刷新配置、`CreditShoppingMain` 任务行为等场景。
+description: 分析 MaaEnd `CreditShoppingMain` 的日志。用于还原信用购物任务中实际购买了什么商品、每件商品的折扣力度、是否触发过刷新（或刷新次数已用尽）、稳健刷新是否触发、以及信用点的消耗状况。货架证据来自 `IconRecognition:Item` 的 `CreditShoppingPriority{1,2,3}Item` / `CreditShoppingShelfAnyItem`（detail 含 `cell_box` / `row` / `column` / `item_id`）；折扣 OCR 为 `CreditShoppingPriority*Discount`（买不起链为 `*DiscountCannotAfford`）；买得起判定为 `*CanAfford` / `*CanNotAfford`。适用于用户询问信用点交易、信用购物买了什么、折扣情况、刷新配置、`CreditShoppingMain` 任务行为等场景。
 ---
 
 # CreditShoppingMain 日志分析
@@ -13,7 +13,7 @@ description: 分析 MaaEnd `CreditShoppingMain` 的日志。用于还原信用�
 
 | 用途 | 日志中搜索的节点名 |
 | ---- | -------------------------- |
-| 优先购买 N 的物品识别（IconRecognition） | `CreditShoppingPriority1Item` / `CreditShoppingPriority2Item` / `CreditShoppingPriority3Item` |
+| 优先购买 N 的物品识别（`IconRecognition:Item`） | `CreditShoppingPriority1Item` / `CreditShoppingPriority2Item` / `CreditShoppingPriority3Item` |
 | 任意购买物品识别（全 catalog） | `CreditShoppingShelfAnyItem` |
 | 买得起 / 买不起（ColorMatch） | `CreditShoppingPriority{1,2,3}CanAfford` / `...CanNotAfford`、`CreditShoppingShelfAnyCanAfford` |
 | 折扣 OCR（买得起链） | `CreditShoppingPriority1Discount` / `2Discount` / `3Discount` |
@@ -41,7 +41,7 @@ description: 分析 MaaEnd `CreditShoppingMain` 的日志。用于还原信用�
 
 1. `maafw.log`（最新会话）
 2. `maafw.bak.*.log`（若任务发生在之前的会话）
-3. **`CreditShoppingShelfAnyItem` / `CreditShoppingPriority{N}Item`**：IconRecognition 的 Custom 结果。每个 `all_results_` 元素带 `cell_box`（格子框）、`row` / `column`（行列）、`item_id`（catalog id）、`score`，是还原货架的唯一权威来源。
+3. **`CreditShoppingShelfAnyItem` / `CreditShoppingPriority{N}Item`**：`IconRecognition:Item` 的 Custom 结果。每个 `all_results_` 元素带 `cell_box`（格子框）、`row` / `column`（行列）、`item_id`（catalog id）、`score`，是还原货架的唯一权威来源。
 4. **`*Discount`**：折扣角标 OCR，`all_results_` 里是 `{"box":[x,y,w,h],"score":..,"text":"-50%"}`。
 5. **`*CanAfford` / `*CanNotAfford`**：ColorMatch，`count` 与 `box` 可用来解释「为什么这一格没被买」。
 6. `go-service.log`：`ExpressionRecognition`（信用点数值 / 保留阈值）；勾选不在 Go 里处理。
@@ -67,14 +67,16 @@ Tasker.Task.Starting.*CreditShoppingMain
 
 ### 2. 读取本次勾选与开关
 
-先在 `mxu-web-YYYY-MM-DD.log` 里找同一个任务的 `pipelineOverride`，其中的勾选写成 `CreditShoppingPriority{N}Item.attach` 的 `IconRecognition.item_ids.<item_id>: true`：
+先在 `mxu-web-YYYY-MM-DD.log` 里找同一个任务的 `pipelineOverride`，其中的勾选写成 `CreditShoppingPriority{N}Item.attach` 的 `IconRecognition:Item.item_ids.<item_id>: true`：
 
 ```json
-"CreditShoppingPriority1Item": {"attach": {"IconRecognition.item_ids.item_gold": true}},
-"CreditShoppingPriority2Item": {"attach": {"IconRecognition.item_ids.item_diamond": true}}
+"CreditShoppingPriority1Item": {"attach": {"IconRecognition:Item.item_ids.item_gold": true}},
+"CreditShoppingPriority2Item": {"attach": {"IconRecognition:Item.item_ids.item_diamond": true}}
 ```
 
 据此知道哪些 `CreditShoppingPriority{N}Item` 会真正参与识别；某档没有 attach 时沿用 Pipeline 默认 `item_ids`。
+
+若分析的是改名前的历史日志，Attach 前缀是 `IconRecognition.item_ids.`；新版日志使用 `IconRecognition:Item.item_ids.`。
 
 同一个 `pipelineOverride` 里还要关注开关：
 
@@ -89,7 +91,7 @@ Tasker.Task.Starting.*CreditShoppingMain
 - `CreditShoppingPrudentRefresh: enabled: false` → 稳健刷新被**主动禁用**，不是条件不满足
 - `RefreshItem: enabled: false` → 刷新商品功能关闭，不会消耗信用点刷新
 
-### 3. 还原货架（以 IconRecognition 的格子为准）
+### 3. 还原货架（以 `IconRecognition:Item` 的格子为准）
 
 同一 `task_id` 下，每次进入识别会有一条 Custom 结果：
 
@@ -232,7 +234,7 @@ ExpressionRecognition.*CreditShoppingReserveCreditOCRInternal
 
 ### 第 N 次刷新后（`RefreshItem` Action.Succeeded 之后）
 
-（同上格式；数值来自同一帧的 IconRecognition 结果）
+（同上格式；数值来自同一帧的 `IconRecognition:Item` 结果）
 
 ## 刷新状态
 
@@ -254,7 +256,7 @@ ExpressionRecognition.*CreditShoppingReserveCreditOCRInternal
 - 稳健刷新未触发时，必须区分「被禁用（enabled: false）」与「条件不满足」。
 - `CreditShoppingRefreshCountReached` Succeeded **不等于**执行了一次商品刷新。
 - 只有 `Recognition.Starting` 出现在 `CreditShoppingPrudentRefresh` 节点时，才能确认稳健刷新真正进入识别。
-- **货架只能来自同一帧的 IconRecognition 结果**（`cell_box` / `row` / `column` / `item_id`）；不得跨帧拼接，也不得用已删除的记录节点或快照 JSON。
+- **货架只能来自同一帧的 `IconRecognition:Item` 结果**（`cell_box` / `row` / `column` / `item_id`）；不得跨帧拼接，也不得用已删除的记录节点或快照 JSON。
 - 普通扫描没有全 catalog 结果时，只描述实际出现的 `CreditShoppingPriority{N}Item` 命中，缺格写「未识别」，禁止猜测。
 - **折扣**须来自 `CreditShoppingPriority{N}Discount`（或 `*DiscountCannotAfford`）；不得猜测。
 - 判断"没有购买"之前，必须确认目标 `task_id` 内无 `CreditShoppingBuyConfirm` Action.Succeeded + 奖励界面关闭的组合。

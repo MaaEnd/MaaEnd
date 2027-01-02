@@ -7,14 +7,14 @@
 #include <MaaUtils/Logger.h>
 #include <meojson/json.hpp>
 
-#include "../../Common/paths.h"
-#include "../../utils.h"
-#include "../IconRecognitionRecognition.h"
-#include "../IconRecognitionTypes.h"
-#include "../detail/Attach.h"
-#include "../detail/DiagnosticCapture.h"
-#include "../detail/GridProfiles.h"
-#include "CharacterRecognizer.h"
+#include "../Common/paths.h"
+#include "../utils.h"
+#include "ItemRecognition.h"
+#include "character/CharacterRecognizer.h"
+#include "detail/Attach.h"
+#include "detail/DiagnosticCapture.h"
+#include "detail/GridProfiles.h"
+#include "item/ItemRecognitionTypes.h"
 
 #ifndef MAA_TRUE
 #define MAA_TRUE 1
@@ -149,7 +149,7 @@ MaaBool MAA_CALL CharacterRecognitionRun(
         const auto result = recognizer.recognize(frame, request);
         if (result.performance) {
             const auto performance = result.performance->to_json();
-            LogInfo << "CharacterRecognition performance" << VAR(performance);
+            LogInfo << kCustomRecognitionName << "performance" << VAR(performance);
         }
         if (!result.error_code.empty()) {
             auto detail = iconrecognition::ResultDetail(request.roi, false);

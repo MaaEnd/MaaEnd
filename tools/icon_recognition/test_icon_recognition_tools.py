@@ -251,8 +251,8 @@ class IconRecognitionToolsTest(unittest.TestCase):
                     json.dumps(
                         {
                             "unrelated": "keep",
-                            "iconRecognition.name.item_kept": "Keep",
-                            "iconRecognition.name.item_diamond": "Old",
+                            "iconRecognition.item.name.item_kept": "Keep",
+                            "iconRecognition.item.name.item_diamond": "Old",
                         }
                     ),
                     encoding="utf-8",
@@ -276,9 +276,9 @@ class IconRecognitionToolsTest(unittest.TestCase):
             self.assertTrue((paths.asset_image_root / "6" / "item_diamond.png").is_file())
             locale = json.loads((paths.locale_root / "en_us.json").read_text(encoding="utf-8"))
             self.assertEqual(locale["unrelated"], "keep")
-            self.assertEqual(locale["iconRecognition.name.item_kept"], "Keep")
+            self.assertEqual(locale["iconRecognition.item.name.item_kept"], "Keep")
             self.assertEqual(
-                locale["iconRecognition.name.item_diamond"],
+                locale["iconRecognition.item.name.item_diamond"],
                 FIXED_ITEMS["item_diamond"]["names"]["EN"],
             )
 
@@ -710,7 +710,7 @@ class IconRecognitionToolsTest(unittest.TestCase):
                 locale_path.write_text(
                     json.dumps(
                         {
-                            "iconRecognition.name.item_port_soil_grass_fast_1": "stale"
+                            "iconRecognition.item.name.item_port_soil_grass_fast_1": "stale"
                         }
                     ),
                     encoding="utf-8",
@@ -730,9 +730,9 @@ class IconRecognitionToolsTest(unittest.TestCase):
             self.assertFalse(removed_destination.exists())
         self.assertEqual(catalog["item_test"]["name"], names["CN"])
         self.assertNotIn("item_port_soil_grass_fast_1", catalog)
-        self.assertEqual(en_us["iconRecognition.name.item_test"], names["EN"])
+        self.assertEqual(en_us["iconRecognition.item.name.item_test"], names["EN"])
         self.assertNotIn(
-            "iconRecognition.name.item_port_soil_grass_fast_1",
+            "iconRecognition.item.name.item_port_soil_grass_fast_1",
             en_us,
         )
 
@@ -880,7 +880,7 @@ class IconRecognitionToolsTest(unittest.TestCase):
                 for language, _ in LOCALE_MAP.values():
                     self.assertEqual(
                         build_locale_values(catalog, source, language),
-                        {f"iconRecognition.name.{item_id}": names[language]},
+                        {f"iconRecognition.item.name.{item_id}": names[language]},
                     )
 
     def test_prepare_item_map_rejects_unknown_categories(self) -> None:
@@ -1042,7 +1042,7 @@ class IconRecognitionToolsTest(unittest.TestCase):
     def test_localization_uses_uppercase_weapon_name_keys(self) -> None:
         catalog = {"weapon": {"name": "中文"}}
         source = {"weapon": {"names": {"CN": "中", "TC": "繁", "EN": "English", "JP": "日本", "KR": "한국"}}}
-        self.assertEqual(build_locale_values(catalog, source, "EN")["iconRecognition.name.weapon"], "English")
+        self.assertEqual(build_locale_values(catalog, source, "EN")["iconRecognition.item.name.weapon"], "English")
 
         weapons = prepare_weapon_map(
             {
@@ -1071,7 +1071,7 @@ class IconRecognitionToolsTest(unittest.TestCase):
         catalog = {"item": {"name": "中文", "fluidIconId": ""}}
         source = {"item": {"name": "中文", "names": {"CN": "中文", "EN": "English"}}}
         values = build_locale_values(catalog, source, "EN")
-        self.assertEqual(values["iconRecognition.name.item"], "English")
+        self.assertEqual(values["iconRecognition.item.name.item"], "English")
 
     def test_localization_names_the_composite_container_and_content(self) -> None:
         catalog = {
@@ -1095,7 +1095,7 @@ class IconRecognitionToolsTest(unittest.TestCase):
         }
         values = build_locale_values(catalog, source, "EN")
         self.assertEqual(
-            values["iconRecognition.name.container"],
+            values["iconRecognition.item.name.container"],
             "Container(Content)",
         )
 
@@ -1106,21 +1106,21 @@ class IconRecognitionToolsTest(unittest.TestCase):
                 json.dumps(
                     {
                         "unrelated": "keep",
-                        "iconRecognition.name.stale": "remove",
+                        "iconRecognition.item.name.stale": "remove",
                     }
                 ),
                 encoding="utf-8",
             )
             update_interface_locale(
                 path,
-                {"iconRecognition.name.current": "Current"},
+                {"iconRecognition.item.name.current": "Current"},
             )
             result = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(
             result,
             {
                 "unrelated": "keep",
-                "iconRecognition.name.current": "Current",
+                "iconRecognition.item.name.current": "Current",
             },
         )
 
@@ -1131,7 +1131,7 @@ class IconRecognitionToolsTest(unittest.TestCase):
                 """{
     // 语言文件允许保留业务说明注释。
     "unrelated": "keep",
-    "iconRecognition.name.stale": "remove",
+    "iconRecognition.item.name.stale": "remove",
 }
 """,
                 encoding="utf-8",
@@ -1139,7 +1139,7 @@ class IconRecognitionToolsTest(unittest.TestCase):
 
             update_interface_locale(
                 path,
-                {"iconRecognition.name.current": "Current"},
+                {"iconRecognition.item.name.current": "Current"},
             )
 
             result = json.loads(path.read_text(encoding="utf-8"))
@@ -1147,7 +1147,7 @@ class IconRecognitionToolsTest(unittest.TestCase):
             result,
             {
                 "unrelated": "keep",
-                "iconRecognition.name.current": "Current",
+                "iconRecognition.item.name.current": "Current",
             },
         )
 
@@ -1156,14 +1156,14 @@ class IconRecognitionToolsTest(unittest.TestCase):
             path = Path(directory) / "locale.json"
             original = """{
     // 语义未变化时保留注释和原始格式。
-    "iconRecognition.name.current": "Current",
+    "iconRecognition.item.name.current": "Current",
 }
 """
             path.write_text(original, encoding="utf-8")
 
             update_interface_locale(
                 path,
-                {"iconRecognition.name.current": "Current"},
+                {"iconRecognition.item.name.current": "Current"},
             )
 
             result = path.read_text(encoding="utf-8")
@@ -1207,9 +1207,9 @@ class IconRecognitionToolsTest(unittest.TestCase):
                 json.dumps(
                     {
                         "before": "Before",
-                        "iconRecognition.name.item_b": "Old B",
+                        "iconRecognition.item.name.item_b": "Old B",
                         "middle": "Middle",
-                        "iconRecognition.name.item_a": "Old A",
+                        "iconRecognition.item.name.item_a": "Old A",
                         "after": "After",
                     }
                 ),
@@ -1219,9 +1219,9 @@ class IconRecognitionToolsTest(unittest.TestCase):
             update_interface_locale(
                 path,
                 {
-                    "iconRecognition.name.item_c": "Item C",
-                    "iconRecognition.name.item_a": "Item A",
-                    "iconRecognition.name.item_b": "Item B",
+                    "iconRecognition.item.name.item_c": "Item C",
+                    "iconRecognition.item.name.item_a": "Item A",
+                    "iconRecognition.item.name.item_b": "Item B",
                 },
             )
 
@@ -1230,15 +1230,15 @@ class IconRecognitionToolsTest(unittest.TestCase):
             list(result),
             [
                 "before",
-                "iconRecognition.name.item_b",
-                "iconRecognition.name.item_a",
-                "iconRecognition.name.item_c",
+                "iconRecognition.item.name.item_b",
+                "iconRecognition.item.name.item_a",
+                "iconRecognition.item.name.item_c",
                 "middle",
                 "after",
             ],
         )
         self.assertEqual(
-            [result[key] for key in result if key.startswith("iconRecognition.name.")],
+            [result[key] for key in result if key.startswith("iconRecognition.item.name.")],
             ["Item B", "Item A", "Item C"],
         )
 

@@ -57,7 +57,8 @@
         "expected": [
             "会话消息",
             "對話消息",
-            "對話訊息"
+            "對話訊息",
+            "(?i)Baker\\s*/?\\s*Messages"
         ],
         "next": [
             "BakerOpenFilter", // 只会执行一次, 后续走打开确认流程可以少一步
@@ -76,7 +77,8 @@
         ],
         "expected": [
             "事务通讯",
-            "事務通訊"
+            "事務通訊",
+            "(?i)Baker\\s*/?\\s*Tasks"
         ],
         "next": [
             "BakerOpenFilter2", // 只会执行一次, 后续走打开确认流程可以少一步
@@ -98,7 +100,8 @@
             "当前无",
             "當前無",
             "无该类型会话",
-            "無該類型對話"
+            "無該類型對話",
+            "(?i)No\\s*such\\s*SNS\\s*exists"
         ],
         "next": [
             "BakerSwitchTask",
@@ -125,6 +128,7 @@
             "全部显示",
             "全部顯示",
             "(?i)Show\\s*All",
+            "(?i)Filter\\s*Active",
             "すべて",
             "篩選生效中",
             "筛选生效中"
@@ -147,7 +151,8 @@
         ],
         "expected": [
             "筛选生效中",
-            "篩選生效中"
+            "篩選生效中",
+            "(?i)Filter\\s*Active"
         ],
         "action": "Click",
         "post_wait_freezes": 1,
@@ -586,6 +591,7 @@
             "全部显示",
             "全部顯示",
             "(?i)Show\\s*All",
+            "(?i)Filter\\s*Active",
             "すべて",
             "篩選生效中",
             "筛选生效中"
@@ -706,7 +712,8 @@
         ],
         "expected": [
             "筛选生效中",
-            "篩選生效中"
+            "篩選生效中",
+            "(?i)Filter\\s*Active"
         ],
         "action": "Click",
         "post_wait_freezes": 1,

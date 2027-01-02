@@ -68,6 +68,7 @@ jobs:
               - 'agent/cpp-algo/MaaUtils'
               - 'agent/cpp-algo/source/CMakeLists.txt'
               - 'agent/cpp-algo/source/IconRecognition/**'
+              - 'agent/cpp-algo/source/Common/RegularLattice.*'
               - 'assets/data/IconRecognition/**'
               - 'assets/resource/image/IconRecognition/**'
               - 'tests/MaaEndTestset'

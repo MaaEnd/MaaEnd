@@ -1,4 +1,4 @@
-#include "../IconRecognitionTypes.h"
+#include "../item/ItemRecognitionTypes.h"
 
 #include <algorithm>
 #include <stdexcept>
@@ -33,7 +33,7 @@ void TestRectJsonRoundTripAndInvalidValues()
     check_invalid(json::value(json::object { { "x", 1 } }));
 }
 
-int RunIconRecognitionTypesTest()
+int RunItemRecognitionTypesTest()
 {
     TestRectJsonRoundTripAndInvalidValues();
     RecognitionRequest request;
@@ -68,7 +68,7 @@ int RunIconRecognitionTypesTest()
         .item =
             ItemInfo {
                 .item_id = "item_b",
-                .name = "iconRecognition.name.item_b",
+                .name = "iconRecognition.item.name.item_b",
                 .category = "产物",
                 .storage_kind = "Normal",
                 .category_type = "Product",
@@ -76,7 +76,7 @@ int RunIconRecognitionTypesTest()
                 .aliases = {
                     ItemInfo::Alias {
                         .item_id = "item_b_alias",
-                        .name = "iconRecognition.name.item_b_alias",
+                        .name = "iconRecognition.item.name.item_b_alias",
                     },
                 },
             },
@@ -112,7 +112,7 @@ int RunIconRecognitionTypesTest()
     Check(match.contains("aliases") && match.at("aliases").is_array(), "serialized aliases must use an array");
     const auto& alias = match.at("aliases").as_array().at(0).as_object();
     Check(alias.at("item_id").as_string() == "item_b_alias", "serialized alias item_id mismatch");
-    Check(alias.at("name").as_string() == "iconRecognition.name.item_b_alias", "serialized alias name mismatch");
+    Check(alias.at("name").as_string() == "iconRecognition.item.name.item_b_alias", "serialized alias name mismatch");
     Check(!match.contains("region_unavailable"), "normal serialized match must omit region_unavailable");
     Check(!match.contains("disabled"), "serialized match must not expose the ambiguous disabled field");
     Check(match.contains("row"), "serialized match must contain row");
@@ -164,6 +164,6 @@ int RunIconRecognitionTypesTest()
 #ifdef ICON_RECOGNITION_TEST_MAIN
 int main()
 {
-    return iconrecognition::test::RunIconRecognitionTypesTest();
+    return iconrecognition::test::RunItemRecognitionTypesTest();
 }
 #endif

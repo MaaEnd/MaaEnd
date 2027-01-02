@@ -54,24 +54,24 @@ Effects:
 
 Do not skip the entry because “the cache should still be fine”, and do not reimplement scanning inside the task. Always go through the reserved entries so data stays fresh without every task re-entering the same UI.
 
-### Parameters (IconRecognition IDs)
+### Parameters (IconRecognition:Item IDs)
 
-Cache keys and recognition IDs all use [`IconRecognition`](./icon-recognition.md) catalog top-level keys (for example `item_char_break_stage_1_2`). IMS does **not** keep a cache item allowlist: every scanned item is cached; `report_item_ids` can filter the UI summary separately.
+Cache keys and recognition IDs all use [`IconRecognition:Item`](./item-recognition.md) catalog top-level keys (for example `item_char_break_stage_1_2`). IMS does **not** keep a cache item allowlist: every scanned item is cached; `report_item_ids` can filter the UI summary separately.
 
 | Field | Meaning |
 | --- | --- |
-| `grid_type` | Grid screen. Progression/valuables tabs use `valuables`; required for IconRecognition scan |
-| `roi` | Optional; omit to use the IconRecognition reference ROI (Valuables Vault Win32 `[24,76,950,570]` / ADB `[100,85,790,540]`); `transfer` has no default and must pass it explicitly |
-| `item_filters` | Narrows IconRecognition **candidate templates** only (e.g. `ValuableDepot:SpecialItem` on the Progression tab); does not filter which IDs IMS keeps |
+| `grid_type` | Grid screen. Progression/valuables tabs use `valuables`; required for IconRecognition:Item scan |
+| `roi` | Optional; omit to use the IconRecognition:Item reference ROI (Valuables Vault Win32 `[24,76,950,570]` / ADB `[100,85,790,540]`); `transfer` has no default and must pass it explicitly |
+| `item_filters` | Narrows IconRecognition:Item **candidate templates** only (e.g. `ValuableDepot:SpecialItem` on the Progression tab); does not filter which IDs IMS keeps |
 | `items` | **Anchored quantity nodes** (still required for region rebuild): cache ID → Pipeline recognition node. The node may be pure OCR, or And with `box_index` selecting the OCR digit result (top-bar currencies, shop digits, etc.) |
-| `deduplicate` | IconRecognition dedupe; A2 defaults to `true` |
+| `deduplicate` | IconRecognition:Item dedupe; A2 defaults to `true` |
 | `merge_mode` | Write mode; defaults to `replace`. `sum` merges a second absolute inventory region into the first-region baseline; it is not a reward delta |
 | `page_dedup` | Distinguishes the first page from continuation pages together with `merge_mode`; see below |
 | `transaction_mode` | Optional TaskID-scoped staging: `begin` starts and scans, `continue` scans into the same stage, and `commit` skips recognition and publishes the completed stage. Omit for immediate persistence |
 | `notify_ui` | Whether to announce hits; defaults to `true`. After each scan, emit one icon HTML summary; scan stages summarize per page, while `commit` summarizes final deduplicated quantities for items hit by the transaction |
 | `report_item_ids` | Optional item IDs to include in the report; omit or pass an empty list to announce all hits. Filters only this call's UI summary, preserving recognition, inventory cache, and persistence; transaction `commit` uses that call's list |
 
-Provide `grid_type` (IconRecognition scan) and/or `items`. Shop-only OCR entries may pass only `items` (e.g. `item_originium_recharge` / `item_diamond`). Keys in `items` always join the `merge_mode: replace` + `page_dedup=false` region rebuild (miss removes the ID).
+Provide `grid_type` (IconRecognition:Item scan) and/or `items`. Shop-only OCR entries may pass only `items` (e.g. `item_originium_recharge` / `item_diamond`). Keys in `items` always join the `merge_mode: replace` + `page_dedup=false` region rebuild (miss removes the ID).
 
 Example (Progression tab):
 
@@ -103,7 +103,7 @@ Icons are downscaled to 16×16 and encoded as PNG data URLs by the Go side befor
 
 | `merge_mode` | `page_dedup` | Mode | Behavior |
 | --- | --- | --- | --- |
-| `replace` (default) | `false` (default) | **Region rebuild** | Clear this region’s candidates, then write hits: (1) IDs expanded from `item_filters` (or grid defaults) via IconRecognition `recognition_items.json`; (2) every key in `items` (anchored OCR / And+`box_index`). Misses are removed. Cached IDs from **other regions** are kept. |
+| `replace` (default) | `false` (default) | **Region rebuild** | Clear this region’s candidates, then write hits: (1) IDs expanded from `item_filters` (or grid defaults) via IconRecognition:Item `recognition_items.json`; (2) every key in `items` (anchored OCR / And+`box_index`). Misses are removed. Cached IDs from **other regions** are kept. |
 | `replace` | `true` | **Overwrite** | Start from existing cache; **overwrite quantities** for IDs hit this round; **keep old values** for IDs not seen. |
 | `sum` | `false` | **Start sum** | Capture an immutable baseline for the current task and candidate region; keep the baseline and write `baseline + current-page absolute quantity`. |
 | `sum` | `true` | **Continue sum** | Must run in the same Pipeline task as Start sum; recompute from the same baseline, making overlapping pages idempotent. |
@@ -161,7 +161,7 @@ Result is clamped to `>= 0`. An item ID writes back to memory and updates `items
 
 ## A3: `AddItemData`
 
-A3 uses the same path as A2 on the **rewards** UI (default `grid_type: rewards`, `deduplicate: false` so every on-screen stack is kept): one IconRecognition pass, OCR quantity from each `cell_box`, then apply **positive deltas**.
+A3 uses the same path as A2 on the **rewards** UI (default `grid_type: rewards`, `deduplicate: false` so every on-screen stack is kept): one IconRecognition:Item pass, OCR quantity from each `cell_box`, then apply **positive deltas**.
 
 | Param | Meaning |
 | --- | --- |
@@ -184,7 +184,7 @@ A3 uses the same path as A2 on the **rewards** UI (default `grid_type: rewards`,
 
 A3 **does not require** an existing IMS cache.
 
-If A2 has never succeeded (`hasData=false`), A3 still recognizes the rewards but **does not write the cache**, and still returns success so closing the rewards and later steps are not blocked. An empty rewards grid (IconRecognition `no_match` / `grid_detection_failed`) and a failed disk hydrate are also considered a success. An IconRecognition `exception`, and a missing `recognition_items.json` while resolving candidates with `item_ids`, are logged and treated as an empty grid, so the close-rewards click still runs. Illegal parameters (unparseable JSON, empty or duplicate entries, unknown `item_id`) still fail the action. Hits print one HTML summary after recognition (quantities of same-ID stacks are merged first; template `ims.add_item_summary`, with icons), without IMS header/footer lines such as “not initialized / not writing the cache”.
+If A2 has never succeeded (`hasData=false`), A3 still recognizes the rewards but **does not write the cache**, and still returns success so closing the rewards and later steps are not blocked. An empty rewards grid (IconRecognition:Item `no_match` / `grid_detection_failed`) and a failed disk hydrate are also considered a success. An IconRecognition:Item `exception`, and a missing `recognition_items.json` while resolving candidates with `item_ids`, are logged and treated as an empty grid, so the close-rewards click still runs. Illegal parameters (unparseable JSON, empty or duplicate entries, unknown `item_id`) still fail the action. Hits print one HTML summary after recognition (quantities of same-ID stacks are merged first; template `ims.add_item_summary`, with icons), without IMS header/footer lines such as “not initialized / not writing the cache”.
 
 With a cache it also prints one summary; no Pipeline Starting/Succeeded Focus is stacked on top.
 
@@ -198,7 +198,7 @@ With a cache it also prints one summary; no Pipeline Starting/Succeeded Focus is
 
 ## A4: `SetItemQuantity`
 
-Writes one **absolute** quantity into the cache instead of adding/subtracting. The key decides the layer: a `scratch_` prefix is a virtual item (memory only), any other key is a real item from the IconRecognition catalog (persisted like A1). Its main use is carrying a number known only at runtime (typically a freshly OCR'd count) into IMS so R1 can compare it later, for example "how much this checklist entry still needs".
+Writes one **absolute** quantity into the cache instead of adding/subtracting. The key decides the layer: a `scratch_` prefix is a virtual item (memory only), any other key is a real item from the IconRecognition:Item catalog (persisted like A1). Its main use is carrying a number known only at runtime (typically a freshly OCR'd count) into IMS so R1 can compare it later, for example "how much this checklist entry still needs".
 
 | Param | Meaning |
 | --- | --- |
@@ -270,7 +270,7 @@ Keys starting with `scratch_` are **virtual items**: A1 / A4 write them into a s
 
 Checks whether cached item quantities meet a conditional expression; it can also run in announce-only mode.
 
-Same syntax as the generic recognition [`ExpressionRecognition`](../custom.md#expressionrecognition), but placeholders read **IMS cache keys** (IconRecognition item IDs or `scratch_` virtual keys), not on-screen OCR nodes.
+Same syntax as the generic recognition [`ExpressionRecognition`](../custom.md#expressionrecognition), but placeholders read **IMS cache keys** (IconRecognition:Item item IDs or `scratch_` virtual keys), not on-screen OCR nodes.
 
 | Field | Notes |
 | --- | --- |
@@ -398,12 +398,12 @@ When you need “ready and quantity satisfied”:
 | Path | Notes |
 | --- | --- |
 | `agent/go-service/ims/` | Custom components and cache |
-| `agent/go-service/pkg/iconqty/` | Shared A2/A3: IconRecognition scan + `cell_box` quantity OCR |
-| `assets/data/IconRecognition/recognition_items.json` | IconRecognition item catalog; A2 region rebuild expands `item_filters` |
+| `agent/go-service/pkg/iconqty/` | Shared A2/A3: IconRecognition:Item scan + `cell_box` quantity OCR |
+| `assets/data/IconRecognition/recognition_items.json` | IconRecognition:Item item catalog; A2 region rebuild expands `item_filters` |
 | `assets/resource/pipeline/IMS/` | Pipeline (one file per interface) |
 | `assets/resource/pipeline/IMS/item/` | Anchored OCR nodes (e.g. `item_gold` / `item_diamond` / `ORIGEOMETRY.json`) |
 | `tools/schema/components/ims.schema.json` | Parameter JSON Schema |
-| [`IconRecognition`](./icon-recognition.md) | Icon matching and localized names `iconRecognition.name.*` |
+| [`IconRecognition:Item`](./item-recognition.md) | Icon matching and localized names `iconRecognition.item.name.*` |
 
 | Pipeline file | Contents |
 | --- | --- |

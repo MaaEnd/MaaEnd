@@ -12,6 +12,7 @@
 #include <tuple>
 #include <vector>
 
+#include "Common/RegularLattice.h"
 #include "GridAnchors.h"
 #include "GridFeatures.h"
 #include "GridGeometry.h"
@@ -22,6 +23,13 @@ namespace iconrecognition::detail
 {
 namespace
 {
+
+using common::FitRegularAxis;
+using common::kMaximumRegularAxisResidual;
+using common::LatticeObservation;
+using common::NormalizeObservations;
+using common::ProjectRegularAxis;
+using common::RegularAxisFit;
 
 // 从信用交易卡片左边缘到 128px 图标 cell 的横向偏移；数值增大时 cell 向右移动。
 constexpr int kCreditTradeCellOffsetX = 10;

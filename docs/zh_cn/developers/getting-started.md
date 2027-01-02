@@ -418,7 +418,7 @@ Pipeline 跑通后，补齐配套：
 | 物品 | `resource/image/UI/Item/<item_id>.png` | `assets/data/IconRecognition/recognition_items.json` |
 | 角色 | `resource/image/UI/Character/<char_id>.png` | `assets/data/IconRecognition/recognition_characters.json` |
 
-`label` 可以用 `$iconRecognition.name.<item_id>` 引用物品的五语名称，用 `$iconRecognition.character.name.<char_id>` 引用角色的五语名称。例如，显示佩丽卡的名称和头像：
+`label` 可以用 `$iconRecognition.item.name.<item_id>` 引用物品的五语名称，用 `$iconRecognition.character.name.<char_id>` 引用角色的五语名称。例如，显示佩丽卡的名称和头像：
 
 ```json
 {

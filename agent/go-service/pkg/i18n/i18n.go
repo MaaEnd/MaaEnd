@@ -80,7 +80,7 @@ func Init() {
 
 	resolved := resolveLocaleDir()
 	loadedMessages := loadMessages(resolved, lang)
-	// Merge interface locales so agent code can resolve iconRecognition.name.*
+	// Merge interface locales so agent code can resolve iconRecognition.item.name.*
 	// (and other shared UI keys) without duplicating them under go-service/.
 	if ifaceDir := siblingLocaleDir(resolved, "interface"); ifaceDir != "" {
 		for key, value := range loadMessages(ifaceDir, lang) {

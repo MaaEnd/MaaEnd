@@ -6,7 +6,7 @@
 
 #include <MaaUtils/NoWarningCV.hpp>
 
-#include "IconRecognitionTypes.h"
+#include "ItemRecognitionTypes.h"
 
 namespace iconrecognition
 {
@@ -18,16 +18,16 @@ const std::vector<std::string>& DefaultItemFilters(GridType type);
 
 } // namespace detail
 
-class IconRecognizer
+class ItemRecognizer
 {
 public:
-    explicit IconRecognizer(std::filesystem::path data_root);
-    ~IconRecognizer();
+    explicit ItemRecognizer(std::filesystem::path data_root);
+    ~ItemRecognizer();
 
-    IconRecognizer(const IconRecognizer&) = delete;
-    IconRecognizer& operator=(const IconRecognizer&) = delete;
-    IconRecognizer(IconRecognizer&&) noexcept;
-    IconRecognizer& operator=(IconRecognizer&&) noexcept;
+    ItemRecognizer(const ItemRecognizer&) = delete;
+    ItemRecognizer& operator=(const ItemRecognizer&) = delete;
+    ItemRecognizer(ItemRecognizer&&) noexcept;
+    ItemRecognizer& operator=(ItemRecognizer&&) noexcept;
 
     bool initialize();
     bool preload(const std::vector<RecognitionRequest>& requests);

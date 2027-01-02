@@ -254,7 +254,7 @@
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "character_sidebar",
                     "char_ids": [

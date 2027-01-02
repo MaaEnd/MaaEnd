@@ -2,7 +2,7 @@
 
 本文说明 `CreditShopping` 的文件分布与执行流程。  
 购买条件不是几个独立开关，而是从 `Item/` 串到 `Flow/` 的整条筛选链，维护时需按链路理解。  
-该文档更新于 2026 年 12 月 24 日。
+该文档更新于 2027 年 1 月 2 日。
 
 ## 文件路径
 
@@ -19,10 +19,10 @@ CreditShopping/
 │   ├── AutoGetCredits.json# 自动补信用（买不起时跳基建）
 │   └── ClaimCredit.json   # 领取待收取信用（含 IMS A3 累加）
 ├── Item/                  # 货架商品识别（识别链）
-│   ├── Priority1Items.json# 你想买的物品1：IconRecognition item_ids
-│   ├── Priority2Items.json# 你想买的物品2：IconRecognition item_ids
-│   ├── Priority3Items.json# 你想买的物品3：IconRecognition item_ids
-│   ├── AnyItems.json      # 任意可买物品：全 catalog IconRecognition
+│   ├── Priority1Items.json# 你想买的物品1：IconRecognition:Item item_ids
+│   ├── Priority2Items.json# 你想买的物品2：IconRecognition:Item item_ids
+│   ├── Priority3Items.json# 你想买的物品3：IconRecognition:Item item_ids
+│   ├── AnyItems.json      # 任意可买物品：全 catalog IconRecognition:Item
 │   └── ShelfChecks.json   # 买得起 / 折扣 / 买不起条件组合（买不起提示用）
 ├── GoToShop.json           # 导航到商店并切到信用交易所页签
 └── Reflash.json            # 刷新按钮 / 花费 / 次数用尽 / 无法刷新
@@ -59,8 +59,8 @@ CreditShopping/
 
 ### 物品勾选
 
-1. 用户在三档 checkbox 里勾选商品，每个 case 的 `pipeline_override` 往对应档位的 `CreditShoppingPriority{N}Item` 节点写一条 `attach`（`IconRecognition.item_ids.<item_id>: true`）。
-2. `IconRecognition` 在识别时读取**调用节点**的 `attach`，把 `IconRecognition.item_ids.*` 覆盖为该档的 `item_ids` 数组，因此勾选即生效，不需要额外的 CustomAction 或启动时 `OverridePipeline`。
+1. 用户在三档 checkbox 里勾选商品，每个 case 的 `pipeline_override` 往对应档位的 `CreditShoppingPriority{N}Item` 节点写一条 `attach`（`IconRecognition:Item.item_ids.<item_id>: true`）。
+2. `IconRecognition:Item` 在识别时读取**调用节点**的 `attach`，把 `IconRecognition:Item.item_ids.*` 覆盖为该档的 `item_ids` 数组，因此勾选即生效，不需要额外的 CustomAction 或启动时 `OverridePipeline`。
 3. `attach` 是字典合并（dict merge），多个 case 的键会累积；某档一个都没勾时不会覆盖该档节点，节点保留 Pipeline 默认 `item_ids`（`Priority1` 默认 `item_gold`）。
 4. `<item_id>` 必须与 `assets/data/IconRecognition/recognition_items.json` 的顶层键一致；写错时该档每次识别都会失败并在日志里报 `unknown item_id`，但任务本身不会中止，表现为该档一直买不到东西。
 5. 三档都设了 `min_count: 1`，界面上每档至少要勾 1 件；`item_ids` 的数组顺序取决于 `attach` 的合并顺序，不影响识别（节点用 `order_by: natural`，按货架位置排序）。
@@ -69,12 +69,12 @@ CreditShopping/
 
 实现位于 `Item/` 与 `Item/ShelfChecks.json`，识别分两层：
 
-1. **物品**：`IconRecognition`（`grid_type: credit_trade`）在 `roi` 内识别整排卡片，返回每格的 `cell_box` / `row` / `column` / `item_id`。`CreditShoppingPriority{N}Item` 只认该档 `item_ids`，`CreditShoppingShelfAnyItem` 认全 catalog，两者都取 `index: 0`（货架自然顺序的第一个命中）。
+1. **物品**：`IconRecognition:Item`（`grid_type: credit_trade`）在 `roi` 内识别整排卡片，返回每格的 `cell_box` / `row` / `column` / `item_id`。`CreditShoppingPriority{N}Item` 只认该档 `item_ids`，`CreditShoppingShelfAnyItem` 认全 catalog，两者都取 `index: 0`（货架自然顺序的第一个命中）。
 2. **判定**：`ShelfChecks.json` 以物品框为基准偏移，依次给出
     - 买得起 `*CanAfford` / 买不起 `*CanNotAfford`（价格文字颜色）
     - 折扣 `*Discount`（OCR 角标）
 
-售罄卡（卡片变暗 + 「售罄」）不会被 IconRecognition 命中，所以 Pipeline 不再单独判断未售罄。
+售罄卡（卡片变暗 + 「售罄」）不会被 IconRecognition:Item 命中，所以 Pipeline 不再单独判断未售罄。
 
 `CreditShoppingBuyPriority{N}` 是 And 链：物品 → 买得起 → 折扣 → 保留阈值门控。点击取折扣节点的识别框（`box_index: 2`），再按 `target_offset: [-45, 58, 0, 0]` 偏移到物品图标区，所以**折扣节点的识别框必须落在物品格上**——「任意」档换成恒真的颜色匹配时，必须把 `roi` 一起写进覆写（见[折扣选项](#折扣选项)）。**前层未命中则整条链失效**，排查时按 物品 → 买得起 → 折扣 顺序看。
 
@@ -142,7 +142,7 @@ ADB 的物品识别区域在 `assets/resource_adb/pipeline/CreditShopping/IconRe
 
 ## 新增商品时需改的路径
 
-1. `assets/tasks/CreditShopping.json` — 在对应档位 checkbox 增加 case，`icon` 指向 `resource/image/UI/Item/<item_id>.png`，`pipeline_override` 往该档 `CreditShoppingPriority<N>Item` 写一条 `attach`（`IconRecognition.item_ids.<item_id>: true`）
+1. `assets/tasks/CreditShopping.json` — 在对应档位 checkbox 增加 case，`icon` 指向 `resource/image/UI/Item/<item_id>.png`，`pipeline_override` 往该档 `CreditShoppingPriority<N>Item` 写一条 `attach`（`IconRecognition:Item.item_ids.<item_id>: true`）
 2. `assets/locales/interface/*.json` — `option.CreditShoppingItems.cases.*.label`
 
 `attach` 里的 `<item_id>` 必须与 `icon` 文件名、`assets/data/IconRecognition/recognition_items.json` 的顶层键三者一致；该档勾选后即可购买，奖励播报与数量累加由 IMS A3（`ClaimCredit.json`）负责，不必再为弹窗单独加商品 OCR。
@@ -152,7 +152,7 @@ ADB 的物品识别区域在 `assets/resource_adb/pipeline/CreditShopping/IconRe
 
 | 现象 | 优先查 |
 | ---------------- | --------------------------------------------------------------- |
-| 识别不到目标商品 | 该档物品节点的 `attach`（`IconRecognition.item_ids.*`）与 `IconRecognition` ROI |
+| 识别不到目标商品 | 该档物品节点的 `attach`（`IconRecognition:Item.item_ids.*`）与 `IconRecognition:Item` ROI |
 | 买得起却不买 | 该档保留阈值 / 无条件购买开关 |
 | 买不起不补信用 | 该档 AutoGetCredits 开关；买不起侧折扣与价格颜色阈值 |
 | 刷新行为异常 | `CreditShoppingForce`；`CreditShoppingRefreshBalanceGate`（含「刷新后至少留多少」） |

@@ -11,6 +11,8 @@
 #include <MaaFramework/Utility/MaaBuffer.h>
 
 #include "../../utils.h"
+#include "../CharacterRecognition.h"
+#include "../ItemRecognition.h"
 
 namespace iconrecognition::detail
 {
@@ -25,7 +27,7 @@ constexpr std::array kArrayParameters { "item_ids",
 
 constexpr std::string_view recognition_name(AttachKind kind)
 {
-    return kind == AttachKind::Character ? "CharacterRecognition" : "IconRecognition";
+    return kind == AttachKind::Character ? characterrecognition::kCustomRecognitionName : iconrecognition::kCustomRecognitionName;
 }
 
 bool supports_parameter(AttachKind kind, std::string_view parameter)

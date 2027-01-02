@@ -4,7 +4,7 @@
 
 #include <MaaUtils/NoWarningCV.hpp>
 
-#include "../IconRecognitionTypes.h"
+#include "../item/ItemRecognitionTypes.h"
 #include "MatchPolicy.h"
 #include "SubpixelMatcher.h"
 #include "TemplateTypes.h"

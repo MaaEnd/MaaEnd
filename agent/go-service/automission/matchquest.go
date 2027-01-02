@@ -418,12 +418,12 @@ func nextTrackIndex(taskID int64, key string, count int) (int, bool) {
 	return index, true
 }
 
-// comparableText 去掉整段文本中的每一处中点类分隔符，供前缀比较使用。
+// comparableText 去掉整段文本中的每一处中点类分隔符和空白，供前缀比较使用。OCR 可能漏掉英文空格。
 // OCR 常把「·」认成其它点号，或直接漏掉。
 func comparableText(s string) string {
 	return strings.Map(func(r rune) rune {
 		switch r {
-		case '·', '・', '･', '•', '.', '．':
+		case '·', '・', '･', '•', '.', '．', ' ', '\u00a0':
 			return -1
 		default:
 			return r

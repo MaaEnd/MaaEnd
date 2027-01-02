@@ -24,8 +24,8 @@
                 "EveryNthHit",
                 "ExpendableRecognition",
                 "ExpressionRecognition",
-                "IconRecognition",
-                "CharacterRecognition",
+                "IconRecognition:Item",
+                "IconRecognition:Character",
                 "InnkeepingMenuRecognition",
                 "InnkeepingOrderRecognition",
                 "IntelArchiveScanDetailRecognition",
@@ -248,7 +248,7 @@
                 "required": ["custom_recognition"],
                 "properties": {
                     "custom_recognition": {
-                        "const": "CharacterRecognition"
+                        "const": "IconRecognition:Character"
                     }
                 }
             },
@@ -321,7 +321,7 @@
                 "required": ["custom_recognition"],
                 "properties": {
                     "custom_recognition": {
-                        "const": "IconRecognition"
+                        "const": "IconRecognition:Item"
                     }
                 }
             },
@@ -350,7 +350,7 @@
                                     "single_roi"
                                 ],
                                 "title": "Grid Type",
-                                "description": "Icon grid layout used by IconRecognition."
+                                "description": "Icon grid layout used by IconRecognition:Item."
                             },
                             "item_ids": {
                                 "type": "array",
@@ -445,7 +445,7 @@
                                 "type": "boolean",
                                 "default": false,
                                 "title": "Debug",
-                                "description": "Collect IconRecognition diagnostics and debug captures."
+                                "description": "Collect IconRecognition:Item diagnostics and debug captures."
                             }
                         }
                     }

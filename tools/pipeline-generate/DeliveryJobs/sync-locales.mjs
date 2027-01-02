@@ -120,7 +120,7 @@ export function syncDeliveryJobsLocaleCatalogs() {
             priorityResult.messages,
             deliveryJobLocaleEntries.items,
             fileLocale,
-            "iconRecognition.name.",
+            "iconRecognition.item.name.",
         );
         validateLocaleCatalog(itemResult.messages, fileLocale);
 

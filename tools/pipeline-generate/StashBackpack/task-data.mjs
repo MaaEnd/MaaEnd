@@ -61,7 +61,7 @@ function loadTacticalItemIds() {
     const catalog = JSON.parse(readFileSync(catalogPath, "utf8"));
     const missing = ids.filter((itemId) => !catalog[itemId]);
     if (missing.length > 0) {
-        throw new Error(`[StashBackpack] 以下战术物品缺少 IconRecognition 数据：${missing.join(", ")}`);
+        throw new Error(`[StashBackpack] 以下战术物品缺少 IconRecognition:Item 数据：${missing.join(", ")}`);
     }
     if (ids.length === 0) {
         throw new Error(`[StashBackpack] ${sourcePath} 中没有 TacticalItem`);
@@ -226,7 +226,7 @@ export const stashBackpackLocaleMessages = Object.fromEntries(
                 messages[`option.UseConsumableRegion.cases.${region.id}.label`] = texts.regionNames[region.id];
             }
             for (const itemId of itemIds) {
-                messages[`iconRecognition.name.${itemId}`] = items[itemId]?.names?.[texts.suffix];
+                messages[`iconRecognition.item.name.${itemId}`] = items[itemId]?.names?.[texts.suffix];
             }
             return [
                 locale,

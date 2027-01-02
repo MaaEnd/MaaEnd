@@ -13,28 +13,27 @@ import (
 
 const componentName = "WindowOcclusion"
 
-// 黑名单进程名不区分大小写，按软件的窗口形态放进对应名单。
-
 // hitBlacklist 按命中测试判定：适合带全屏透明画布的叠加层，只有真正拦截点击时才算遮挡。
-var hitBlacklist = []string{
-	"wuwatappo.exe",           // 鸣潮桌宠
-	"LenovoAppStore.exe",      // 联想应用商店
-	"avpui.exe",               // 卡巴斯基
-	"BaiduNetdiskUnite.exe",   // 百度网盘
-	"TX Mascot.exe",           // 华硕天选姬
-	"QMBootTimeOptimizer.exe", // 腾讯电脑管家开机优化
-	"WiseTurbo.exe",           // Wise Care 365
-	"explorer.exe",            // Windows 任务栏、资源管理器窗口
-}
+// 暂时停用，改为任意进程拦截点击都算遮挡。
+// var hitBlacklist = []string{
+// 	"wuwatappo.exe",           // 鸣潮桌宠
+// 	"LenovoAppStore.exe",      // 联想应用商店
+// 	"avpui.exe",               // 卡巴斯基
+// 	"BaiduNetdiskUnite.exe",   // 百度网盘
+// 	"TX Mascot.exe",           // 华硕天选姬
+// 	"QMBootTimeOptimizer.exe", // 腾讯电脑管家开机优化
+// 	"WiseTurbo.exe",           // Wise Care 365
+// 	"explorer.exe",            // Windows 任务栏、资源管理器窗口
+// }
 
-// overlapBlacklist 按窗口矩形重叠判定：适合窗口大小即内容大小、锁定后可穿透点击的窗口。
+// overlapBlacklist 按窗口矩形重叠判定，进程名不区分大小写：适合窗口大小即内容大小、锁定后可穿透点击的窗口。
 var overlapBlacklist = []string{
 	"QQMusic.exe",    // QQ 音乐桌面歌词
 	"cloudmusic.exe", // 网易云音乐桌面歌词
 }
 
 // WindowOcclusionRecognition 分别用命中测试和窗口矩形重叠查找遮挡游戏的其他进程窗口，
-// 所属进程名写入日志；任一路命中对应黑名单时命中，并弹窗提示命中的进程名。
+// 所属进程名写入日志；有窗口拦截点击，或重叠窗口在黑名单内时命中，并弹窗提示命中的进程名。
 type WindowOcclusionRecognition struct{}
 
 var _ maa.CustomRecognitionRunner = (*WindowOcclusionRecognition)(nil)
@@ -67,9 +66,9 @@ func (r *WindowOcclusionRecognition) Run(ctx *maa.Context, _ *maa.CustomRecognit
 
 	var hits []string
 	for p := range points {
-		if inList(hitBlacklist, p) {
-			hits = append(hits, p)
-		}
+		// if inList(hitBlacklist, p) {
+		hits = append(hits, p)
+		// }
 	}
 	for _, p := range overlapping {
 		if inList(overlapBlacklist, p) {

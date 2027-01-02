@@ -1,4 +1,4 @@
-"""从 IconRecognition catalog 生成库存转移任务选项。"""
+"""从 ItemRecognition catalog 生成库存转移任务选项。"""
 
 import json
 from copy import deepcopy
@@ -97,7 +97,7 @@ def _item_id_override(item_id: str, item_filter: str) -> dict:
 def build_transfer_cases(catalog: dict, zh_cn: dict, nodes: TransferNodes) -> list[dict]:
     cases = []
     for item in select_transfer_items(catalog):
-        locale_key = f"iconRecognition.name.{item['id']}"
+        locale_key = f"iconRecognition.item.name.{item['id']}"
         name = zh_cn.get(locale_key)
         if not isinstance(name, str) or not name:
             raise ValueError(f"missing zh_cn locale: {locale_key}")

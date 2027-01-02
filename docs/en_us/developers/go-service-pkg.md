@@ -23,9 +23,8 @@ Roughly sorted by how often they are reused day to day:
 | [`resource`](#resource-locating-and-reading-resource-files) | Find files under the install root by relative path | JSON configs such as the goods catalog and outpost data |
 | [`fsutil`](#fsutil-path-bases-and-atomic-file-writes) | The install-root and user-data path bases; temporary file + rename to avoid half-written files | Logs / debug / persistent caches |
 | [`levenshtein`](#levenshtein-edit-distance) | Rune-level edit distance | OCR / fuzzy name matching |
-| [`iconrecognition`](#iconrecognition--iconqty) | Shared structures for IconRecognition parameters and detail | IMS (via `iconqty`), Outpost Trading goods recognition |
-| [`iconqty`](#iconrecognition--iconqty) | Grid scanning + in-cell quantity OCR | IMS A2 / A3 |
-| [`characterrecognition`](#characterrecognition) | Shared structures for CharacterRecognition parameters and detail | Character portrait recognition |
+| [`iconrecognition`](#iconrecognition) | Shared parameters and result types for item and character recognition | IMS (via `iconqty`), outpost trading, character recognition |
+| [`iconqty`](#iconqty) | Grid scanning and in-cell quantity OCR | IMS A2 / A3 |
 | [`gamesetting`](#gamesetting-game-settings-registry) | Read and write the game settings registry, detect the server region, and locate the launcher install directory (Windows only) | `LaunchGamePC`, `CloseGamePC`, resolution / HDR checks |
 | [`openurl`](#openurl-open-links-with-the-default-handler) | Open web or custom-protocol links with the system default handler, without relying on PATH | `IntelArchiveShowInventoryAction`, `LaunchGamePC` |
 | [`parentwatch`](#parentwatch-parent-process-monitoring) | Exit when the parent process exits, to avoid an orphaned Agent | Only at `main` startup |
@@ -293,20 +292,17 @@ Path: `pkg/levenshtein/`
 
 `Distance(a, b string) int` compares by **rune**, which suits approximate name matching under CJK OCR noise. The threshold is up to the business code.
 
-### `iconrecognition` / `iconqty`
+### `iconrecognition`
 
-| Package | Responsibility |
-| --- | --- |
-| `iconrecognition` | Shared structures such as `Params` / `Detail` / `Match` / `GridType`; **business packages must not declare their own copies** |
-| `iconqty` | Runs IconRecognition on the grid cells, then OCRs the quantity by `cell_box` (IMS default ROI / filters) |
+Path: `pkg/iconrecognition/`
 
-For the detailed protocol and Pipeline usage, see [IconRecognition](./components/icon-recognition.md) and [IMS](./components/ims.md).
+Item and character recognition share one Go package, with distinct parameter and result types such as `ItemParams`, `CharacterParams`, `ItemMatch`, and `CharacterMatch`. Use `NewItemParams` / `NewCharacterParams` to construct parameters and `NewItemRecognitionDetail` / `NewCharacterRecognitionDetail` to read framework results. Keep new recognition types in separate files within the same package; do not redeclare protocol types in business packages.
 
-### `characterrecognition`
+See the [item recognition](./components/item-recognition.md#go-service) and [character recognition](./components/character-recognition.md#go-service) calling examples.
 
-Path: `pkg/characterrecognition/`
+### `iconqty`
 
-Provides `Params`, `GridType`, `Match`, `Detail`, and result parsing for `CharacterRecognition`. Construct parameters with `NewParams` and wrap framework recognition results with `NewRecognitionDetail`. See [CharacterRecognition](./components/character-recognition.md#go-service) for the calling example.
+Runs `IconRecognition:Item` on the grid through `iconrecognition`, then reads quantity by OCR in each `cell_box`. IMS defaults such as ROI and filters stay in `iconqty`, outside the recognition protocol. See [IMS](./components/ims.md).
 
 ### `openurl`: Open links with the default handler
 
@@ -352,6 +348,6 @@ Path: `pkg/processutil/`
 - [Custom Actions and Recognition](./custom.md) (`ExpressionRecognition`, `FocusOCRAction`, etc.)
 - [Coding Standards · Go Service](./coding-standards.md#go-service-standards)
 - [Component Guide](./components-guide.md)
-- [IconRecognition](./components/icon-recognition.md)
-- [CharacterRecognition](./components/character-recognition.md)
+- [IconRecognition:Item](./components/item-recognition.md)
+- [IconRecognition:Character](./components/character-recognition.md)
 - [IMS](./components/ims.md)

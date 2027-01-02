@@ -1,7 +1,7 @@
 # Development Manual - DeliveryJobs
 
 `DeliveryJobs` (task name "Delivery Jobs") traverses all depot nodes according to the regions and depot nodes configured by the user, packing cargo for delivery jobs, accepting the jobs, and transferring them; optionally it hands the cargo to [AutoDelivery](../components/auto-delivery.md) for fully automatic delivery.  
-This document was updated on December 12, 2026.
+This document was updated on January 2, 2027.
 
 Three structural conventions of this task:
 
@@ -269,7 +269,7 @@ flowchart TD
     Entry -->|"Not enabled for this region"| Max["DeliveryJobsCargoFillToMax\nUses the game's default Fill to Max"]
     Start --> Reset["DeliveryJobsResetItemListLoop\nFirst scrolls the list to the top"]
     Reset --> Loop["DeliveryJobsSelectPriorityItemLoop\nSearches for the item via [Anchor]CurrentPriorityItem"]
-    Loop -->|Found| Item["DeliveryJobsSelectItemToFill{Region}Priority{n}\nIconRecognition (grid_type=shipment)"]
+    Loop -->|Found| Item["DeliveryJobsSelectItemToFill{Region}Priority{n}\nIconRecognition:Item (grid_type=shipment)"]
     Item --> Fill["DeliveryJobsFillCorrespondingGoods\nClicks the far right of the progress bar to fill to max"]
     Loop -->|"Still not found after swiping up screen by screen to the bottom of the list"| Bottom["DeliveryJobsItemListAtBottom"]
     Fill -->|Full not recognized| Recheck["DeliveryJobsRecheckCargoFilledAfterSettle"] -->|Still not full| Next{"[Anchor]DeliveryJobsNextPriority"}
@@ -278,7 +278,7 @@ flowchart TD
     Next -->|No configured slot works| Err["DeliveryJobsConfiguredFillItemsInsufficient\nStops on the packing screen with an error"]
 ```
 
-- Each slot configures its item independently; the value is a stable item ID, and the display names reuse `iconRecognition.name.*`. By default, priority 1 is Sandleaf Powder and priorities 2 to 4 are "Not specified".
+- Each slot configures its item independently; the value is a stable item ID, and the display names reuse `iconRecognition.item.name.*`. By default, priority 1 is Sandleaf Powder and priorities 2 to 4 are "Not specified".
 - Every priority slot uses the same per-region item list, which the generator computes as the intersection of `fillable_items` over the depot nodes of the region; `DeliveryJobsSelectItemToFill*` has its own set of ROIs under ADB (`resource_adb/pipeline/DeliveryJobs/PriorityItems.json`).
 - When none of the configured items can fill the box, `DeliveryJobsConfiguredFillItemsInsufficient` reports an error and stops on the packing screen instead of silently continuing.
 - When the option is disabled, the flow goes through `DeliveryJobsCargoFillToMax`, which uses the game's default Fill to Max.
