@@ -6,12 +6,12 @@
         "AddItemDataParam": {
             "type": "object",
             "title": "AddItemData Param",
-            "description": "Parameters for AddItemData action (A3). Same as SyncItemData recognition: one IconRecognition pass on the rewards grid (grid_type defaults to rewards, deduplicate=false), OCR quantity from each cell_box, then add positive deltas into the IMS cache. After recognition, prints one HTML Focus summary with icons (ims.add_item_summary; same item_id stacks are merged). No multi-pass / green-mask rescan. Does not change readiness / last_sync. Best practice: use under CloseRewardsButton recognition, then next to click-close; custom_action_param may be {}.",
+            "description": "Parameters for AddItemData action (A3). Same as SyncItemData recognition: one IconRecognition:Item pass on the rewards grid (grid_type defaults to rewards, deduplicate=false), OCR quantity from each cell_box, then add positive deltas into the IMS cache. After recognition, prints one HTML Focus summary with icons (ims.add_item_summary; same item_id stacks are merged). No multi-pass / green-mask rescan. Does not change readiness / last_sync. Best practice: use under CloseRewardsButton recognition, then next to click-close; custom_action_param may be {}.",
             "additionalProperties": false,
             "properties": {
                 "grid_type": {
                     "title": "Grid Type",
-                    "description": "IconRecognition grid_type. Omit to default to rewards.",
+                    "description": "IconRecognition:Item grid_type. Omit to default to rewards.",
                     "type": "string",
                     "enum": [
                         "rewards",
@@ -26,7 +26,7 @@
                 },
                 "roi": {
                     "title": "ROI",
-                    "description": "Optional 1280x720 ROI [x,y,w,h]. Omit to use the IconRecognition reference ROI for grid_type.",
+                    "description": "Optional 1280x720 ROI [x,y,w,h]. Omit to use the IconRecognition:Item reference ROI for grid_type.",
                     "type": "array",
                     "minItems": 4,
                     "maxItems": 4,
@@ -36,7 +36,7 @@
                 },
                 "item_filters": {
                     "title": "Item Filters",
-                    "description": "IconRecognition item_filters for the candidate set. Omit/empty to use rewards defaults (Isolate:* + ValuableDepot:*). When combined with item_ids, AddItemData unions expanded filters with item_ids before recognition.",
+                    "description": "IconRecognition:Item item_filters for the candidate set. Omit/empty to use rewards defaults (Isolate:* + ValuableDepot:*). When combined with item_ids, AddItemData unions expanded filters with item_ids before recognition.",
                     "type": "array",
                     "items": {
                         "type": "string",
@@ -46,7 +46,7 @@
                 },
                 "item_ids": {
                     "title": "Item IDs",
-                    "description": "Extra IconRecognition catalog IDs to include. With item_filters, AddItemData uses the union (not IconRecognition intersection). Alone, IDs are recognized with covering category filters.",
+                    "description": "Extra IconRecognition:Item catalog IDs to include. With item_filters, AddItemData uses the union (not IconRecognition:Item intersection). Alone, IDs are recognized with covering category filters.",
                     "type": "array",
                     "items": {
                         "type": "string",
@@ -79,7 +79,7 @@
         "ItemQuantitySatisfiedParam": {
             "type": "object",
             "title": "ItemQuantitySatisfied Param",
-            "description": "Parameters for ItemQuantitySatisfied recognition (R1). Default mode evaluates a boolean expression over cached IconRecognition item IDs via {ITEM_ID} placeholders (same operators as ExpressionRecognition). report_only mode accepts exactly one {ITEM_ID}, announces current quantity, and always hits. Does not check readiness; combine with ItemDataReady via And when needed. Missing item counts as 0. UI Focus announce is off by default unless report_only is true.",
+            "description": "Parameters for ItemQuantitySatisfied recognition (R1). Default mode evaluates a boolean expression over cached IconRecognition:Item item IDs via {ITEM_ID} placeholders (same operators as ExpressionRecognition). report_only mode accepts exactly one {ITEM_ID}, announces current quantity, and always hits. Does not check readiness; combine with ItemDataReady via And when needed. Missing item counts as 0. UI Focus announce is off by default unless report_only is true.",
             "additionalProperties": false,
             "required": [
                 "expression"
@@ -87,7 +87,7 @@
             "properties": {
                 "expression": {
                     "title": "Expression",
-                    "description": "Boolean expression over cached item quantities. Use {ITEM_ID} placeholders with IconRecognition IDs (missing item = 0). Supports + - * / % < <= > >= == != && || ! and parentheses. Result must be boolean. When report_only is true, expression must contain exactly one {ITEM_ID}.",
+                    "description": "Boolean expression over cached item quantities. Use {ITEM_ID} placeholders with IconRecognition:Item IDs (missing item = 0). Supports + - * / % < <= > >= == != && || ! and parentheses. Result must be boolean. When report_only is true, expression must contain exactly one {ITEM_ID}.",
                     "type": "string",
                     "minLength": 1
                 },
@@ -117,7 +117,7 @@
             "properties": {
                 "item": {
                     "title": "Item",
-                    "description": "IconRecognition item ID (same keys as IMS.json cache), or a scratch_ prefixed virtual key. Virtual keys are memory only and are never persisted; A1 does not validate the id against the catalog.",
+                    "description": "IconRecognition:Item item ID (same keys as IMS.json cache), or a scratch_ prefixed virtual key. Virtual keys are memory only and are never persisted; A1 does not validate the id against the catalog.",
                     "type": "string",
                     "minLength": 1
                 },
@@ -139,7 +139,7 @@
             "properties": {
                 "item": {
                     "title": "Item",
-                    "description": "scratch_ prefixed virtual key, or an IconRecognition catalog id for a real inventory item. Virtual keys are memory only; inventory ids are checked against data/IconRecognition/recognition_items.json and the action fails on an unknown id.",
+                    "description": "scratch_ prefixed virtual key, or an IconRecognition:Item catalog id for a real inventory item. Virtual keys are memory only; inventory ids are checked against data/IconRecognition/recognition_items.json and the action fails on an unknown id.",
                     "type": "string",
                     "minLength": 1
                 },
@@ -161,17 +161,17 @@
         "SyncItemDataParam": {
             "type": "object",
             "title": "SyncItemData Param",
-            "description": "A2 screen sync. Prefer IconRecognition via grid_type + item_filters (full-grid scan of everything on screen); quantity OCR from each cell_box. Optional items map covers OCR-only nodes (top-bar currencies). Provide grid_type and/or items except for transaction_mode=commit. Non-transactional results are written immediately; begin/continue stage pages and commit writes the completed snapshot to debug/record/IMS.json with updated_at.",
+            "description": "A2 screen sync. Prefer IconRecognition:Item via grid_type + item_filters (full-grid scan of everything on screen); quantity OCR from each cell_box. Optional items map covers OCR-only nodes (top-bar currencies). Provide grid_type and/or items except for transaction_mode=commit. Non-transactional results are written immediately; begin/continue stage pages and commit writes the completed snapshot to debug/record/IMS.json with updated_at.",
             "additionalProperties": false,
             "properties": {
                 "grid_type": {
                     "title": "Grid Type",
-                    "description": "Required for IconRecognition scan. Use valuables for 贵重品库.",
+                    "description": "Required for IconRecognition:Item scan. Use valuables for 贵重品库.",
                     "type": "string"
                 },
                 "roi": {
                     "title": "ROI",
-                    "description": "Optional 1280x720 ROI [x,y,w,h] for IconRecognition. Omit to use the reference ROI for grid_type.",
+                    "description": "Optional 1280x720 ROI [x,y,w,h] for IconRecognition:Item. Omit to use the reference ROI for grid_type.",
                     "type": "array",
                     "minItems": 4,
                     "maxItems": 4,
@@ -181,7 +181,7 @@
                 },
                 "item_filters": {
                     "title": "Item Filters",
-                    "description": "IconRecognition item_filters for the candidate set (e.g. ValuableDepot:SpecialItem). Narrows IR templates only; IMS caches every match returned.",
+                    "description": "IconRecognition:Item item_filters for the candidate set (e.g. ValuableDepot:SpecialItem). Narrows IR templates only; IMS caches every match returned.",
                     "type": "array",
                     "items": {
                         "type": "string",
@@ -191,7 +191,7 @@
                 },
                 "items": {
                     "title": "OCR / And+box_index Items",
-                    "description": "Map of cache item ID -> pipeline recognition node for quantities outside IconRecognition (top-bar currencies, shop digits, etc.). The node may be pure OCR, or And with box_index pointing at the OCR digit result. Keys always participate in page_dedup=false region rebuild (miss removes the ID).",
+                    "description": "Map of cache item ID -> pipeline recognition node for quantities outside IconRecognition:Item (top-bar currencies, shop digits, etc.). The node may be pure OCR, or And with box_index pointing at the OCR digit result. Keys always participate in page_dedup=false region rebuild (miss removes the ID).",
                     "type": "object",
                     "additionalProperties": {
                         "type": "string",
@@ -204,7 +204,7 @@
                 },
                 "deduplicate": {
                     "title": "Deduplicate",
-                    "description": "IconRecognition deduplicate flag. Default true for A2 (one stack per item_id).",
+                    "description": "IconRecognition:Item deduplicate flag. Default true for A2 (one stack per item_id).",
                     "type": "boolean",
                     "default": true
                 },

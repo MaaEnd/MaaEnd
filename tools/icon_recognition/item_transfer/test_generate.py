@@ -170,7 +170,7 @@ class ItemTransferGeneratorTest(unittest.TestCase):
             "item_c": make_item("Nurturance", 90, 1),
         }
         zh_cn = {
-            f"iconRecognition.name.{item_id}": item_id
+            f"iconRecognition.item.name.{item_id}": item_id
             for item_id in items
         }
 
@@ -188,14 +188,14 @@ class ItemTransferGeneratorTest(unittest.TestCase):
             "item_product": make_item("Product", -60, 1),
         }
         zh_cn = {
-            "iconRecognition.name.item_product": "测试产物",
+            "iconRecognition.item.name.item_product": "测试产物",
         }
 
         forward = build_transfer_cases(catalog, zh_cn, FORWARD_NODES)[0]
         backward = build_transfer_cases(catalog, zh_cn, RETURN_NODES)[0]
 
         self.assertEqual(forward["name"], "测试产物")
-        self.assertEqual(forward["label"], "$iconRecognition.name.item_product")
+        self.assertEqual(forward["label"], "$iconRecognition.item.name.item_product")
         self.assertNotIn("icon", forward)
         self.assertEqual(
             forward["pipeline_override"],
@@ -224,7 +224,7 @@ class ItemTransferGeneratorTest(unittest.TestCase):
             "item_copper_ore": make_item("Ore", -80, 1),
         }
         zh_cn = {
-            "iconRecognition.name.item_copper_ore": "赤铜矿",
+            "iconRecognition.item.name.item_copper_ore": "赤铜矿",
         }
 
         forward = build_transfer_cases(catalog, zh_cn, FORWARD_NODES)[0]
@@ -246,7 +246,7 @@ class ItemTransferGeneratorTest(unittest.TestCase):
 
         with self.assertRaisesRegex(
             ValueError,
-            r"missing zh_cn locale: iconRecognition\.name\.item_product",
+            r"missing zh_cn locale: iconRecognition\.item\.name\.item_product",
         ):
             build_transfer_cases(catalog, {}, FORWARD_NODES)
 
@@ -307,7 +307,7 @@ class ItemTransferGeneratorTest(unittest.TestCase):
             )
             locale_path.write_text(
                 "// locale JSONC\n"
-                + json.dumps({"iconRecognition.name.item_product": "测试产物"}, ensure_ascii=False),
+                + json.dumps({"iconRecognition.item.name.item_product": "测试产物"}, ensure_ascii=False),
                 encoding="utf-8",
             )
             task_path.write_text(

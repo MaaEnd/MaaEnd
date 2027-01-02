@@ -1,4 +1,4 @@
-#include "IconRecognizer.h"
+#include "ItemRecognizer.h"
 
 #include <algorithm>
 #include <chrono>
@@ -13,19 +13,19 @@
 
 #include <MaaUtils/Logger.h>
 
-#include "detail/CandidatePrefilter.h"
-#include "detail/CandidateSelector.h"
-#include "detail/EdgeOcclusion.h"
-#include "detail/ForegroundTexture.h"
-#include "detail/GridDetector.h"
-#include "detail/GridProfiles.h"
-#include "detail/IconMatcher.h"
-#include "detail/MaskPolicy.h"
-#include "detail/RarityCandidates.h"
-#include "detail/RarityClassifier.h"
-#include "detail/RecognitionDiagnostics.h"
-#include "detail/TemplateCatalog.h"
-#include "detail/TemplateTypes.h"
+#include "../detail/CandidatePrefilter.h"
+#include "../detail/CandidateSelector.h"
+#include "../detail/EdgeOcclusion.h"
+#include "../detail/ForegroundTexture.h"
+#include "../detail/GridDetector.h"
+#include "../detail/GridProfiles.h"
+#include "../detail/IconMatcher.h"
+#include "../detail/MaskPolicy.h"
+#include "../detail/RarityCandidates.h"
+#include "../detail/RarityClassifier.h"
+#include "../detail/RecognitionDiagnostics.h"
+#include "../detail/TemplateCatalog.h"
+#include "../detail/TemplateTypes.h"
 
 namespace iconrecognition
 {
@@ -580,7 +580,7 @@ const std::vector<std::string>& detail::DefaultItemFilters(GridType type)
     return DefaultItemFiltersImpl(type);
 }
 
-class IconRecognizer::Impl
+class ItemRecognizer::Impl
 {
 public:
     explicit Impl(std::filesystem::path data_root)
@@ -647,7 +647,7 @@ public:
             return true;
         }
         catch (const std::exception& error) {
-            LogError << "IconRecognizer template preload failed" << VAR(error.what());
+            LogError << "ItemRecognizer template preload failed" << VAR(error.what());
             return false;
         }
     }
@@ -662,11 +662,11 @@ public:
             return recognize_original(image, request);
         }
         catch (const std::invalid_argument& error) {
-            LogError << "IconRecognizer recognition rejected invalid input" << VAR(error.what());
+            LogError << "ItemRecognizer recognition rejected invalid input" << VAR(error.what());
             return Error(request.roi, request.grid_type, "invalid_argument", error.what());
         }
         catch (const std::exception& error) {
-            LogError << "IconRecognizer recognition failed" << VAR(error.what());
+            LogError << "ItemRecognizer recognition failed" << VAR(error.what());
             return Error(request.roi, request.grid_type, "exception", error.what());
         }
     }
@@ -1023,11 +1023,11 @@ public:
             return result;
         }
         catch (const std::invalid_argument& error) {
-            LogError << "IconRecognizer recognition rejected invalid input" << VAR(error.what());
+            LogError << "ItemRecognizer recognition rejected invalid input" << VAR(error.what());
             return Error(request.roi, request.grid_type, "invalid_argument", error.what());
         }
         catch (const std::exception& error) {
-            LogError << "IconRecognizer recognition failed" << VAR(error.what());
+            LogError << "ItemRecognizer recognition failed" << VAR(error.what());
             return Error(request.roi, request.grid_type, "exception", error.what());
         }
     }
@@ -1037,26 +1037,26 @@ public:
     mutable detail::TemplateCatalog catalog_;
 };
 
-IconRecognizer::IconRecognizer(std::filesystem::path data_root)
+ItemRecognizer::ItemRecognizer(std::filesystem::path data_root)
     : impl_(std::make_unique<Impl>(std::move(data_root)))
 {
 }
 
-IconRecognizer::~IconRecognizer() = default;
-IconRecognizer::IconRecognizer(IconRecognizer&&) noexcept = default;
-IconRecognizer& IconRecognizer::operator=(IconRecognizer&&) noexcept = default;
+ItemRecognizer::~ItemRecognizer() = default;
+ItemRecognizer::ItemRecognizer(ItemRecognizer&&) noexcept = default;
+ItemRecognizer& ItemRecognizer::operator=(ItemRecognizer&&) noexcept = default;
 
-bool IconRecognizer::initialize()
+bool ItemRecognizer::initialize()
 {
     return impl_->initialize();
 }
 
-bool IconRecognizer::preload(const std::vector<RecognitionRequest>& requests)
+bool ItemRecognizer::preload(const std::vector<RecognitionRequest>& requests)
 {
     return impl_->preload(requests);
 }
 
-RecognitionResult IconRecognizer::recognize(const cv::Mat& image, const RecognitionRequest& request) const
+RecognitionResult ItemRecognizer::recognize(const cv::Mat& image, const RecognitionRequest& request) const
 {
     return impl_->recognize(image, request);
 }

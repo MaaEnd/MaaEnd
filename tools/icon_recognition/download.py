@@ -1,4 +1,4 @@
-"""整理 IconRecognition 的物品、武器数据并下载图标资源。
+"""整理 ItemRecognition 的物品、武器数据并下载图标资源。
 
 物品表与武器表都来自 zmdmap（``tools/zmdmap/data/``，由 ``uv run zmdmap fetch`` 下载或
 ``uv run zmdmap generate`` 本地生成）：条目自带多语言名字，所以不再下载 ``lang_*.json`` 那几份
@@ -780,7 +780,7 @@ def run(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="下载并整理 IconRecognition 离线资源"
+        description="下载并整理 ItemRecognition 离线资源"
     )
     parser.add_argument(
         "--cache-root",

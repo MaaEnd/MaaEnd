@@ -19,7 +19,7 @@
 #include <MaaUtils/NoWarningCV.hpp>
 #include <meojson/json.hpp>
 
-#include "../IconRecognizer.h"
+#include "../item/ItemRecognizer.h"
 #include "../detail/RecognitionDiagnostics.h"
 #include "../detail/TemplateCatalog.h"
 #include "Common/JsoncFile.h"
@@ -90,7 +90,7 @@ public:
         const auto locale = LoadAuditNames(data_root);
         for (const auto& [item_id, value] : catalog) {
             const auto& object = value.as_object();
-            const std::string name_key = "iconRecognition.name." + item_id;
+            const std::string name_key = "iconRecognition.item.name." + item_id;
             const auto display_name = AuditName(locale, name_key, item_id);
             items_.emplace(
                 item_id,
@@ -231,7 +231,7 @@ cv::Mat DrawResult(const cv::Mat& source, const iconrecognition::RecognitionResu
 }
 
 iconrecognition::RecognitionResult RunCase(
-    iconrecognition::IconRecognizer& recognizer,
+    iconrecognition::ItemRecognizer& recognizer,
     const cv::Mat& image,
     const iconrecognition::test::ManualRunnerCase& test_case,
     bool debug,
@@ -373,7 +373,7 @@ int main(int argc, char** argv)
         iconrecognition::test::CreateAuditDirectories(run_root);
 
         const auto initialize_started = RunnerClock::now();
-        iconrecognition::IconRecognizer recognizer(ICON_RECOGNITION_TEST_DATA_ROOT);
+        iconrecognition::ItemRecognizer recognizer(ICON_RECOGNITION_TEST_DATA_ROOT);
         if (!recognizer.initialize()) {
             throw std::runtime_error("recognizer initialization failed");
         }

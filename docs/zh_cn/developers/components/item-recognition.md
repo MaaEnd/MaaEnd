@@ -1,16 +1,18 @@
-# IconRecognition 物品图标识别
+# IconRecognition:Item 物品图标识别
 
-`IconRecognition` 是 C++ Custom Recognition，用于在已知游戏界面和 ROI 内识别物品图标。它只负责定位和分类，不负责进入界面、点击物品或控制流程。干员头像识别使用同模块的 `CharacterRecognition`，见[干员头像识别](./character-recognition.md)。
+`IconRecognition:Item` 是 C++ Custom Recognition，用于在已知游戏界面和 ROI 内识别物品图标。它只负责定位和分类，不负责进入界面、点击物品或控制流程。干员头像识别使用同模块的 `IconRecognition:Character`，见[干员头像识别](./character-recognition.md)。
 
 调用方提供 1280x720 基准下的 Maa ROI `[x,y,width,height]`。截图或识别前，建议先将鼠标移动到不会遮挡物品网格的位置（例如左上角），再等待目标区域画面稳定。
 
+从旧版迁移时，将 `custom_recognition` 的 `IconRecognition` 改为 `IconRecognition:Item`，并将识别相关 `attach` 键的 `IconRecognition.` 前缀改成 `IconRecognition:Item.`。如果引用了物品名文案，改用 `iconRecognition.item.name.`。不提供旧注册别名；资源目录和物品 ID 不变。
+
 ## Pipeline 调用
 
-Pipeline 使用 `Custom` 识别，注册名固定为 `IconRecognition`。原生 `roi` 写在 `recognition.param.roi`，组件参数写在 `recognition.param.custom_recognition_param`；不要把 `roi` 放进组件参数。
+Pipeline 使用 `Custom` 识别，注册名固定为 `IconRecognition:Item`。原生 `roi` 写在 `recognition.param.roi`，组件参数写在 `recognition.param.custom_recognition_param`；不要把 `roi` 放进组件参数。
 
 ### 按物品 ID 查找位置
 
-`item_ids` 使用 [`assets/data/IconRecognition/recognition_items.json`](/assets/data/IconRecognition/recognition_items.json) 的顶层 key：
+`item_ids` 使用 [`assets/data/IconRecognition/recognition_items.json`](../../../../assets/data/IconRecognition/recognition_items.json) 的顶层 key：
 
 ```json
 {
@@ -18,7 +20,7 @@ Pipeline 使用 `Custom` 识别，注册名固定为 `IconRecognition`。原生 
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "IconRecognition",
+                "custom_recognition": "IconRecognition:Item",
                 "custom_recognition_param": {
                     "grid_type": "transfer",
                     "item_ids": ["item_copper_ore"],
@@ -51,7 +53,7 @@ Pipeline 使用 `Custom` 识别，注册名固定为 `IconRecognition`。原生 
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "IconRecognition",
+                "custom_recognition": "IconRecognition:Item",
                 "custom_recognition_param": {
                     "grid_type": "transfer",
                     "item_filters": ["Normal:*"]
@@ -81,7 +83,7 @@ Pipeline 使用 `Custom` 识别，注册名固定为 `IconRecognition`。原生 
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "IconRecognition",
+                "custom_recognition": "IconRecognition:Item",
                 "custom_recognition_param": {
                     "grid_type": "single_roi",
                     "item_filters": [
@@ -112,13 +114,13 @@ Pipeline、Go Service 和 C++ API 使用同一套识别语义，只是字段承�
 | -------- | -------------------------- | ----------------------------------------------- | ------------------------------------------------------- |
 | 原生 ROI | `recognition.param.roi` | `CustomRecognitionParam.ROI` | `RecognitionRequest.roi` |
 | 组件参数 | `custom_recognition_param` | `CustomRecognitionParam.CustomRecognitionParam` | `RecognitionRequest`；候选字段位于 `request.candidates` |
-| 注册名 | `IconRecognition` | `IconRecognition` | 直接构造 `IconRecognizer`，无需注册名 |
+| 注册名 | `IconRecognition:Item` | `IconRecognition:Item` | 直接构造 `ItemRecognizer`，无需注册名 |
 
 原生 ROI 采用 1280x720 基准下的 `[x,y,width,height]` 语义，宽高必须为正且区域必须完全位于图片内。`single_roi` 还要求宽高相等。
 
 ### 支持的控制器
 
-`IconRecognition` 当前复用以下两套 1280x720 控制器 profile：
+`IconRecognition:Item` 当前复用以下两套 1280x720 控制器 profile：
 
 | 运行时 `type` | 画面要求 | 网格 profile |
 | --- | --- | --- |
@@ -152,7 +154,7 @@ Custom 入口会从 `MaaContext` 读取运行时 `type` 并选择对应 profile�
 - **共享图标与代表项**：筛选后按 `(iconId, fluidIconId)` 去重，同一图标身份只参与一次评分。alias 范围只取 `(item_filters 或界面默认值) ∪ additional_item_filters`，再排除 `excluded_item_ids`，不会从完整 catalog 补充。未精准请求时，代表项按 catalog 的 `sortId1`、`sortId2`、`item_id` 降序选择；缺少成对 sort 字段的物品排在后面。精准请求同组中的某个 ID 时，该 ID 优先作为代表：请求 `a` 返回 `a` 并把 `b` 放入 `aliases`，请求 `b` 则返回 `b` 并把 `a` 放入 `aliases`，前提是两者都在上述 alias 范围内且未被排除。若一次请求包含同组多个 ID，按 catalog 顺序选择代表。
 - **`item_recheck_filters`**：使用 `item_ids` 查找指定物品时，范围外但外观相似的物品可能被误识别为目标物品。`item_recheck_filters` 只复核来自原始 `item_ids` 的命中，不复核 `additional_item_filters` 追加的物品。相比不传 `item_ids`、仅使用 `item_filters` 识别整个网格，这种方式只复核已命中的格子，通常更快。建议同时设置 `deduplicate: true`，避免重复复核同一物品。
 
-当前地区不可用物品的模板合成、mask 与后备匹配流程见[识别算法](/agent/cpp-algo/source/IconRecognition/docs/algorithm.md#候选选择与图标匹配)。
+当前地区不可用物品的模板合成、mask 与后备匹配流程见[识别算法](../../../../agent/cpp-algo/source/IconRecognition/docs/algorithm.md#候选选择与图标匹配)。
 
 ### grid_type、默认候选和参考 ROI
 
@@ -173,7 +175,7 @@ Custom 入口会从 `MaaContext` 读取运行时 `type` 并选择对应 profile�
 
 ### 物品 ID
 
-物品 ID 是 [`recognition_items.json`](/assets/data/IconRecognition/recognition_items.json) 的顶层 key，例如：
+物品 ID 是 [`recognition_items.json`](../../../../assets/data/IconRecognition/recognition_items.json) 的顶层 key，例如：
 
 ```json
 {
@@ -249,7 +251,7 @@ C++ 直接调用与调试输出使用 `RecognitionResult`：
 | 字段 | 类型 | 说明 |
 | -------------------------------- | ------- | ----------------------------------------------------- |
 | `item_id` | string | catalog 顶层物品 ID |
-| `name` | string | 多语言 key，如 `iconRecognition.name.item_copper_ore` |
+| `name` | string | 多语言 key，如 `iconRecognition.item.name.item_copper_ore` |
 | `category` | string | catalog 中文分类标签 |
 | `storage_kind` / `category_type` | string | 可用于后续过滤和业务判断的分类字段 |
 | `rarity` | integer | catalog 稀有度 |
@@ -351,7 +353,7 @@ Custom 成功时返回标准多结果格式，需要使用支持 MaaFramework PR
 
 ## 通过 attach 汇总数组选项
 
-多个 CheckBox 可以通过 attach 共同配置物品识别的数组参数。各 case 在目标节点的 attach 中写入 `IconRecognition.<参数名>.<数组元素>: true`。识别时使用选中的配置覆盖对应数组；未选择时沿用节点原有配置。
+多个 CheckBox 可以通过 attach 共同配置物品识别的数组参数。各 case 在目标节点的 attach 中写入 `IconRecognition:Item.<参数名>.<数组元素>: true`。识别时使用选中的配置覆盖对应数组；未选择时沿用节点原有配置。
 
 支持 item_ids、item_filters、additional_item_filters、excluded_item_ids、item_recheck_filters。非数组参数使用普通 pipeline_override。
 
@@ -386,7 +388,7 @@ Custom 成功时返回标准多结果格式，需要使用支持 MaaFramework PR
                     "pipeline_override": {
                         "ScanBackpackOre": {
                             "attach": {
-                                "IconRecognition.item_ids.item_copper_ore": true
+                                "IconRecognition:Item.item_ids.item_copper_ore": true
                             }
                         }
                     }
@@ -397,7 +399,7 @@ Custom 成功时返回标准多结果格式，需要使用支持 MaaFramework PR
                     "pipeline_override": {
                         "ScanBackpackOre": {
                             "attach": {
-                                "IconRecognition.item_ids.item_iron_ore": true
+                                "IconRecognition:Item.item_ids.item_iron_ore": true
                             }
                         }
                     }
@@ -416,7 +418,7 @@ Custom 成功时返回标准多结果格式，需要使用支持 MaaFramework PR
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "IconRecognition",
+                "custom_recognition": "IconRecognition:Item",
                 "custom_recognition_param": {
                     "grid_type": "transfer",
                     "item_filters": [
@@ -442,9 +444,9 @@ Custom 成功时返回标准多结果格式，需要使用支持 MaaFramework PR
 
 ## Go Service 调用
 
-Go Service 通过 `ctx.RunRecognitionDirect` 调用注册名 `IconRecognition`。原生 ROI 设置在 `CustomRecognitionParam.ROI`，其余字段放入 `CustomRecognitionParam.CustomRecognitionParam`：
+Go Service 通过 `ctx.RunRecognitionDirect` 调用注册名 `IconRecognition:Item`。原生 ROI 设置在 `CustomRecognitionParam.ROI`，其余字段放入 `CustomRecognitionParam.CustomRecognitionParam`：
 
-MaaEnd Go Service 调用方应直接复用 `agent/go-service/pkg/iconrecognition`，不要在业务包中重复声明 IconRecognition 的参数或 detail JSON 结构。`Params` 对应 `custom_recognition_param`，`Detail`/`Match` 对应组件 detail，`Match.CellBox` 是可用于后续操作的格子坐标：
+MaaEnd Go Service 调用方应直接复用 `agent/go-service/pkg/iconrecognition`，不要在业务包中重复声明 IconRecognition:Item 的参数或 detail JSON 结构。`ItemParams` 对应 `custom_recognition_param`，`ItemDetail`/`ItemMatch` 对应组件 detail，`ItemMatch.CellBox` 是可用于后续操作的格子坐标：
 
 ```go
 import "github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/iconrecognition"
@@ -453,15 +455,15 @@ detail, err := ctx.RunRecognitionDirect(
     maa.RecognitionTypeCustom,
     &maa.CustomRecognitionParam{
         ROI:                maa.NewTargetRect(maa.Rect{154, 202, 983, 291}),
-        CustomRecognition: iconrecognition.CustomRecognitionName,
-        CustomRecognitionParam: iconrecognition.NewParams(
-            iconrecognition.WithGridType(iconrecognition.GridTypeTransfer),
+        CustomRecognition: iconrecognition.ItemRecognitionName,
+        CustomRecognitionParam: iconrecognition.NewItemParams(
+            iconrecognition.WithItemGridType(iconrecognition.ItemGridTypeTransfer),
             iconrecognition.WithItemIDs("item_copper_ore"),
-            iconrecognition.WithItemFilters(iconrecognition.StorageFilter().Normal.Ore),
-            iconrecognition.WithAdditionalItemFilters(iconrecognition.StorageFilter().Normal.Product),
-            iconrecognition.WithExcludedItemIDs("item_carbon_mtl"),
-            iconrecognition.WithRecognizeRegionUnavailable(true),
-            iconrecognition.WithDeduplicate(true),
+            iconrecognition.WithItemFilters(iconrecognition.ItemStorageFilter().Normal.Ore),
+            iconrecognition.WithItemAdditionalFilters(iconrecognition.ItemStorageFilter().Normal.Product),
+            iconrecognition.WithItemExcludedIDs("item_carbon_mtl"),
+            iconrecognition.WithItemRecognizeRegionUnavailable(true),
+            iconrecognition.WithItemDeduplicate(true),
         ),
     },
     img,
@@ -470,7 +472,7 @@ detail, err := ctx.RunRecognitionDirect(
 if err != nil {
     return
 }
-parsed, err := iconrecognition.NewRecognitionDetail(detail)
+parsed, err := iconrecognition.NewItemRecognitionDetail(detail)
 if err != nil {
     return
 }
@@ -484,14 +486,14 @@ for _, match := range matches {
 }
 ```
 
-`All()`、`Filter()`、`Best()` 分别读取框架的全部、筛选后和选中结果；`Base()` 返回原始框架结果。只有调用 `Matches()` 时才解析物品详情，不兼容旧的整体 `matches` 详情。失败详情以 `*iconrecognition.DetailError` 返回，可通过 `errors.As` 读取稳定错误码。
+`NewItemRecognitionDetail` 只包装框架结果，不解析物品详情。`All()`、`Filter()`、`Best()` 分别读取框架的全部、筛选后和选中结果；没有选中结果时，`Best()` 返回 `nil`。`Base()` 返回原始框架结果。调用 `Matches()` 才会解析物品详情，不兼容旧的整体 `matches` 详情。识别失败时，框架把诊断保留在 `all[0].detail`，而 `Best()` 返回 `nil`。要读取失败详情，请调用 `parsed.All().Matches()`；`parsed.Best().Matches()` 此时只会返回空结果和 `nil` 错误。若失败详情包含结构化错误，`Matches()` 会返回 `*iconrecognition.ItemDetailError`，可用 `errors.As` 取出该错误并读取稳定的 `Code`。
 
 ## C++ API 调用
 
-C++ 可直接构造 `IconRecognizer`，不经过 Maa Custom Recognition 注册。`data_root` 指向 `assets/data/IconRecognition`，请求参数集中在 `RecognitionRequest`。`initialize()` 读取并校验数据目录中的资源表。资源表缺失或格式无效时会抛出异常，C++ 调用方应捕获异常或让其传播到上层处理。
+C++ 可直接构造 `ItemRecognizer`，不经过 Maa Custom Recognition 注册。`data_root` 指向 `assets/data/IconRecognition`，请求参数集中在 `RecognitionRequest`。`initialize()` 读取并校验数据目录中的资源表。资源表缺失或格式无效时会抛出异常，C++ 调用方应捕获异常或让其传播到上层处理。
 
 ```cpp
-iconrecognition::IconRecognizer recognizer("assets/data/IconRecognition");
+iconrecognition::ItemRecognizer recognizer("assets/data/IconRecognition");
 try {
     if (!recognizer.initialize()) {
         return;
@@ -547,8 +549,8 @@ Custom 入口自动保存疑似漏物品的无损 PNG，无需开启 `debug`，�
 
 ## 测试与内部实现
 
-- [测试截图、运行命令和人工审核图](/agent/cpp-algo/source/IconRecognition/docs/testing.md)
-- [内部架构与维护边界](/agent/cpp-algo/source/IconRecognition/docs/architecture.md)
-- [识别算法](/agent/cpp-algo/source/IconRecognition/docs/algorithm.md)
-- [网格配置维护](/agent/cpp-algo/source/IconRecognition/docs/grid-profiles.md)
-- [资源下载与发布](/tools/icon_recognition/README.md)
+- [测试截图、运行命令和人工审核图](../../../../agent/cpp-algo/source/IconRecognition/docs/testing.md)
+- [内部架构与维护边界](../../../../agent/cpp-algo/source/IconRecognition/docs/architecture.md)
+- [识别算法](../../../../agent/cpp-algo/source/IconRecognition/docs/algorithm.md)
+- [网格配置维护](../../../../agent/cpp-algo/source/IconRecognition/docs/grid-profiles.md)
+- [资源下载与发布](../../../../tools/icon_recognition/README.md)

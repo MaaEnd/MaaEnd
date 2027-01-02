@@ -54,24 +54,24 @@ A2 负责「看一眼当前界面，把物品数量记下来」。业务侧**不
 
 不要因为「感觉缓存应该还在」而跳过入口调用；也不要在任务里另写一套扫库。统一走预留入口，才能既防数据过旧，又避免每个任务都重复进同一界面。
 
-### 参数（IconRecognition ID）
+### 参数（IconRecognition:Item ID）
 
-缓存键与识别 ID 统一使用 [`IconRecognition`](./icon-recognition.md) catalog 顶层 key（如 `item_char_break_stage_1_2`）。IMS **不**维护缓存物品白名单：屏上扫到什么就缓存什么；UI 汇总可通过 `report_item_ids` 单独选择播报物品。
+缓存键与识别 ID 统一使用 [`IconRecognition:Item`](./item-recognition.md) catalog 顶层 key（如 `item_char_break_stage_1_2`）。IMS **不**维护缓存物品白名单：屏上扫到什么就缓存什么；UI 汇总可通过 `report_item_ids` 单独选择播报物品。
 
 | 字段 | 说明 |
 | --- | --- |
-| `grid_type` | 网格界面。培养/珍品页用 `valuables`；走 IconRecognition 扫库时必填 |
-| `roi` | 可选；省略则用 IconRecognition 参考 ROI（贵重品库 Win32 `[24,76,950,570]` / ADB `[100,85,790,540]`）；`transfer` 没有默认值，必须显式传入 |
-| `item_filters` | 缩小 IconRecognition **候选模板**（如培养页 `ValuableDepot:SpecialItem`）；不限制「只缓存哪些 ID」 |
+| `grid_type` | 网格界面。培养/珍品页用 `valuables`；走 IconRecognition:Item 扫库时必填 |
+| `roi` | 可选；省略则用 IconRecognition:Item 参考 ROI（贵重品库 Win32 `[24,76,950,570]` / ADB `[100,85,790,540]`）；`transfer` 没有默认值，必须显式传入 |
+| `item_filters` | 缩小 IconRecognition:Item **候选模板**（如培养页 `ValuableDepot:SpecialItem`）；不限制「只缓存哪些 ID」 |
 | `items` | **定点数量节点**（地区重建仍需保留）：缓存 ID → Pipeline 识别节点。节点可以是纯 OCR，或 And 且 `box_index` 指向 OCR 数字结果（顶栏货币、采购中心等） |
-| `deduplicate` | IconRecognition 去重；A2 默认 `true` |
+| `deduplicate` | IconRecognition:Item 去重；A2 默认 `true` |
 | `merge_mode` | 写入模式；默认 `replace`。`sum` 用于把第二个绝对库存区域合并到首个区域基准，不是奖励增量 |
 | `page_dedup` | 配合 `merge_mode` 区分首页面与后续页面，见下表 |
 | `transaction_mode` | 可选的 TaskID 级暂存：`begin` 开始并扫描、`continue` 继续扫描、`commit` 不识别画面而只提交完整 staging；省略时保持扫描后立即落盘 |
 | `notify_ui` | 是否播报命中物品；默认 `true`。扫描结束后输出一条带图标的 HTML 汇总；事务扫描阶段按页汇总，`commit` 则汇总本事务实际命中物品的最终去重数量 |
 | `report_item_ids` | 可选的播报物品 ID 列表；省略或空列表保持全部播报。仅过滤本次调用的 UI 汇总，不影响识别、库存缓存或落盘；事务 `commit` 使用该次调用的列表 |
 
-提供 `grid_type`（IconRecognition 扫库）与 `items` 至少其一。采购中心等可只传 `items`（如 `item_originium_recharge` / `item_diamond`）。`items` 里的键在 `merge_mode: replace` 且 `page_dedup=false` 时一律参与地区重建（未命中则从缓存删除）。
+提供 `grid_type`（IconRecognition:Item 扫库）与 `items` 至少其一。采购中心等可只传 `items`（如 `item_originium_recharge` / `item_diamond`）。`items` 里的键在 `merge_mode: replace` 且 `page_dedup=false` 时一律参与地区重建（未命中则从缓存删除）。
 
 示例（培养素材页）：
 
@@ -103,7 +103,7 @@ A2 负责「看一眼当前界面，把物品数量记下来」。业务侧**不
 
 | `merge_mode` | `page_dedup` | 模式 | 行为 |
 | --- | --- | --- | --- |
-| `replace`（默认） | `false`（默认） | **地区重建** | 清空本地区候选后再写入命中：① `item_filters`（或 grid 默认）在 IconRecognition `recognition_items.json` 展开的 ID；② 本轮 `items` 的全部键（定点 OCR / And+`box_index`）。未命中则删除；**其他地区**已缓存的 ID 保留。 |
+| `replace`（默认） | `false`（默认） | **地区重建** | 清空本地区候选后再写入命中：① `item_filters`（或 grid 默认）在 IconRecognition:Item `recognition_items.json` 展开的 ID；② 本轮 `items` 的全部键（定点 OCR / And+`box_index`）。未命中则删除；**其他地区**已缓存的 ID 保留。 |
 | `replace` | `true` | **覆写** | 在已有缓存上，按本轮命中的 ID **覆盖数量**；没扫到的 ID **保留旧值**。 |
 | `sum` | `false` | **开始求和** | 保存当前任务、本次候选区域的不可变基准；不清除基准，按「基准 + 当前页识别绝对值」写入。 |
 | `sum` | `true` | **继续求和** | 必须与开始求和处于同一个 Pipeline 任务；继续按相同基准计算并覆写，因此重叠页面是幂等的。 |
@@ -161,7 +161,7 @@ A2 负责「看一眼当前界面，把物品数量记下来」。业务侧**不
 
 ## A3：`AddItemData`
 
-A3 在**奖励播报界面**用与 A2 相同的路径：一次 IconRecognition（默认 `grid_type: rewards`，`deduplicate: false` 保留同屏多堆）解析命中，再对每个 `cell_box` OCR 数量，作为**正增量**写入缓存。
+A3 在**奖励播报界面**用与 A2 相同的路径：一次 IconRecognition:Item（默认 `grid_type: rewards`，`deduplicate: false` 保留同屏多堆）解析命中，再对每个 `cell_box` OCR 数量，作为**正增量**写入缓存。
 
 | 参数 | 说明 |
 | --- | --- |
@@ -184,7 +184,7 @@ A3 在**奖励播报界面**用与 A2 相同的路径：一次 IconRecognition�
 
 A3 **不要求 IMS 缓存已经存在**。
 
-若从未成功做过 A2（`hasData=false`），A3 仍会识别奖励，但**不写入缓存**，且动作仍返回成功，避免卡住关奖励等后续流程。空奖励（IconRecognition `no_match` / `grid_detection_failed`）以及磁盘 hydrate 失败同样视为成功。IconRecognition `exception`，以及带 `item_ids` 时在候选项解析阶段读不到 `recognition_items.json`，都会记录错误并按空奖励继续，随后仍走到关闭奖励的点击。参数非法（JSON 无法解析、空值、重复、未知 `item_id`）仍然失败。命中物品时在识别结束后输出一条 HTML 汇总（同 ID 多堆数量先合并，模板 `ims.add_item_summary`，含图标），不提示「未初始化 / 不写入缓存」等 IMS 头尾信息。
+若从未成功做过 A2（`hasData=false`），A3 仍会识别奖励，但**不写入缓存**，且动作仍返回成功，避免卡住关奖励等后续流程。空奖励（IconRecognition:Item `no_match` / `grid_detection_failed`）以及磁盘 hydrate 失败同样视为成功。IconRecognition:Item `exception`，以及带 `item_ids` 时在候选项解析阶段读不到 `recognition_items.json`，都会记录错误并按空奖励继续，随后仍走到关闭奖励的点击。参数非法（JSON 无法解析、空值、重复、未知 `item_id`）仍然失败。命中物品时在识别结束后输出一条 HTML 汇总（同 ID 多堆数量先合并，模板 `ims.add_item_summary`，含图标），不提示「未初始化 / 不写入缓存」等 IMS 头尾信息。
 
 有缓存时同样输出一条汇总；不叠 Pipeline Starting/Succeeded focus。
 
@@ -198,7 +198,7 @@ A3 **不要求 IMS 缓存已经存在**。
 
 ## A4：`SetItemQuantity`
 
-把一个**绝对值**写进缓存，不做加减。写进哪一层由键名决定：`scratch_` 前缀是虚拟物品（只存内存），其它键是 IconRecognition catalog 里的真实物品（与 A1 一样落盘）。它主要用来把运行期才知道的数字（尤其是现场 OCR 出来的数量）带进 IMS，供后续 R1 比较，例如「清单上这项现在还差多少」。
+把一个**绝对值**写进缓存，不做加减。写进哪一层由键名决定：`scratch_` 前缀是虚拟物品（只存内存），其它键是 IconRecognition:Item catalog 里的真实物品（与 A1 一样落盘）。它主要用来把运行期才知道的数字（尤其是现场 OCR 出来的数量）带进 IMS，供后续 R1 比较，例如「清单上这项现在还差多少」。
 
 | 参数 | 说明 |
 | --- | --- |
@@ -270,7 +270,7 @@ A3 **不要求 IMS 缓存已经存在**。
 
 判断缓存里的物品数量是否满足条件表达式；也可进入只播报模式。
 
-与通用识别器 [`ExpressionRecognition`](../custom.md#expressionrecognition) 语法相同，但占位符读取的是 **IMS 缓存中的物品键**（IconRecognition 物品 ID 或 `scratch_` 虚拟键），而不是画面 OCR 节点。
+与通用识别器 [`ExpressionRecognition`](../custom.md#expressionrecognition) 语法相同，但占位符读取的是 **IMS 缓存中的物品键**（IconRecognition:Item 物品 ID 或 `scratch_` 虚拟键），而不是画面 OCR 节点。
 
 | 参数 | 说明 |
 | --- | --- |
@@ -398,12 +398,12 @@ A2 落盘时会写下 `updated_at`。R2 用「现在 − 同步时间」是否�
 | 路径 | 说明 |
 | --- | --- |
 | `agent/go-service/ims/` | Custom 组件与缓存 |
-| `agent/go-service/pkg/iconqty/` | A2/A3 共用：IconRecognition 扫格 + `cell_box` 数量 OCR |
-| `assets/data/IconRecognition/recognition_items.json` | IconRecognition 物品 catalog；A2 地区重建按 `item_filters` 展开 |
+| `agent/go-service/pkg/iconqty/` | A2/A3 共用：IconRecognition:Item 扫格 + `cell_box` 数量 OCR |
+| `assets/data/IconRecognition/recognition_items.json` | IconRecognition:Item 物品 catalog；A2 地区重建按 `item_filters` 展开 |
 | `assets/resource/pipeline/IMS/` | Pipeline（按接口分文件） |
 | `assets/resource/pipeline/IMS/item/` | 定点 OCR 节点（如 `item_gold` / `item_diamond` / `ORIGEOMETRY.json`） |
 | `tools/schema/components/ims.schema.json` | 参数 JSON Schema |
-| [`IconRecognition`](./icon-recognition.md) | 图标识别与多语言名 `iconRecognition.name.*` |
+| [`IconRecognition:Item`](./item-recognition.md) | 图标识别与多语言名 `iconRecognition.item.name.*` |
 
 | Pipeline 文件 | 内容 |
 | --- | --- |

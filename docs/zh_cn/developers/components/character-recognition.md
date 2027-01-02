@@ -1,12 +1,14 @@
-# CharacterRecognition 干员头像识别
+# IconRecognition:Character 干员头像识别
 
-`CharacterRecognition` 是 C++ Custom Recognition，用于在已知游戏界面识别干员头像。它只负责定位和分类，不负责进入界面、点击干员或控制流程。物品图标识别见 [IconRecognition](./icon-recognition.md)，两者共用同一套控制器 profile、阈值语义、多结果协议和诊断采图机制。
+`IconRecognition:Character` 是 C++ Custom Recognition，用于在已知游戏界面识别干员头像。它只负责定位和分类，不负责进入界面、点击干员或控制流程。物品图标识别见 [IconRecognition:Item](./item-recognition.md)，两者共用同一套控制器 profile、阈值语义、多结果协议和诊断采图机制。
 
 `roi` 可选，省略时使用全屏，一般不需要传入特定 ROI。组件将 ROI 与当前 `grid_type`、控制器对应的预设搜索范围取交集，在该区域定位网格，在原图上匹配头像。指定局部 ROI 时应保留格点定位所需的卡片边缘及稀有度色条；返回格框按游戏内容区和截图范围计算，可能超出调用方指定的 ROI。截图或识别前，建议先将鼠标移动到不会遮挡头像网格的位置（例如左上角），再等待目标区域画面稳定。
 
+从旧版迁移时，将 `custom_recognition` 的 `CharacterRecognition` 改为 `IconRecognition:Character`，并同步识别相关的 `attach` 前缀。不提供旧注册别名；干员 ID、翻译键和资源路径不变。
+
 ## Pipeline 调用
 
-Pipeline 使用 `Custom` 识别，注册名固定为 `CharacterRecognition`。原生 `roi` 写在 `recognition.param.roi`，可省略；组件参数写在 `recognition.param.custom_recognition_param`，不要把 `roi` 放进组件参数。
+Pipeline 使用 `Custom` 识别，注册名固定为 `IconRecognition:Character`。原生 `roi` 写在 `recognition.param.roi`，可省略；组件参数写在 `recognition.param.custom_recognition_param`，不要把 `roi` 放进组件参数。
 
 ### 查找指定干员
 
@@ -18,7 +20,7 @@ Pipeline 使用 `Custom` 识别，注册名固定为 `CharacterRecognition`。�
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "character_sidebar",
                     "char_ids": [
@@ -42,7 +44,7 @@ Pipeline 使用 `Custom` 识别，注册名固定为 `CharacterRecognition`。�
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection"
                 }
@@ -65,13 +67,13 @@ Pipeline、Go Service 和 C++ API 使用同一套识别语义，只是字段承�
 | --- | --- | --- | --- |
 | 原生 ROI | `recognition.param.roi` | `CustomRecognitionParam.ROI` | `Request.roi` |
 | 组件参数 | `custom_recognition_param` | `CustomRecognitionParam.CustomRecognitionParam` | `Request` |
-| 注册名 | `CharacterRecognition` | `CharacterRecognition` | 直接构造 `CharacterRecognizer`，无需注册名 |
+| 注册名 | `IconRecognition:Character` | `IconRecognition:Character` | 直接构造 `CharacterRecognizer`，无需注册名 |
 
 原生 ROI 采用 1280x720 基准下的 `[x,y,width,height]` 语义，三个入口均可省略，省略或留空时使用全屏。C++ 直调时，默认构造的 `cv::Rect{}` 和显式传入的 `cv::Rect(0, 0, 0, 0)` 均表示全屏。其他矩形的宽高必须为正且区域必须完全位于图片内，否则返回 `invalid_argument`。组件不会猜测、移动或扩大请求 ROI。
 
 ### 支持的控制器
 
-干员识别与物品识别共用两套 1280x720 控制器 profile，运行时 `type` 的兼容映射见[物品识别文档](./icon-recognition.md#支持的控制器)。区别在于干员识别不做图像证据回退：Custom 入口的运行时 `type` 不在兼容映射内时直接返回 `unsupported_controller`。C++ 直调没有上下文，通过 `Request.platform` 显式指定 `Platform::Win32` 或 `Platform::Adb`，默认 Win32。
+干员识别与物品识别共用两套 1280x720 控制器 profile，运行时 `type` 的兼容映射见[物品识别文档](./item-recognition.md#支持的控制器)。区别在于干员识别不做图像证据回退：Custom 入口的运行时 `type` 不在兼容映射内时直接返回 `unsupported_controller`。C++ 直调没有上下文，通过 `Request.platform` 显式指定 `Platform::Win32` 或 `Platform::Adb`，默认 Win32。
 
 ### custom_recognition_param
 
@@ -85,7 +87,7 @@ Pipeline、Go Service 和 C++ API 使用同一套识别语义，只是字段承�
 | `reverse` | boolean | 否 | `false` | 反转 `order_by` 确定的最终结果顺序，不影响识别 |
 | `debug` | boolean | 否 | `false` | 采集各阶段耗时与网格诊断，见 [Debug 输出](#debug-输出) |
 
-阈值必须满足 `0 <= subpixel_threshold < threshold <= 1`，细化与门控语义与物品识别一致，见[物品识别参数说明](./icon-recognition.md#custom_recognition_param)。干员识别没有 `item_filters`、`deduplicate` 等物品专用参数；候选只由 `char_ids` 限制，且只影响定位后参与匹配的模板，不改变网格定位。
+阈值必须满足 `0 <= subpixel_threshold < threshold <= 1`，细化与门控语义与物品识别一致，见[物品识别参数说明](./item-recognition.md#custom_recognition_param)。干员识别没有 `item_filters`、`deduplicate` 等物品专用参数；候选只由 `char_ids` 限制，且只影响定位后参与匹配的模板，不改变网格定位。
 
 ### grid_type 与头像目录
 
@@ -139,7 +141,7 @@ C++ 直接调用返回 `Result`：`matches` 为命中数组，失败或未命中
 
 结果默认按 `score` 降序排列；同分时依次比较 `cell_box.y`、`cell_box.x` 和 `char_id`。`natural` 按行列顺序返回，`reverse: true` 反转最终结果。干员识别不去重，同一干员的多个位置全部保留。
 
-Custom 成功时返回与物品识别相同的标准多结果格式（协议见[物品识别文档](./icon-recognition.md#返回值与-pipeline-命中框)），需要使用支持 MaaFramework PR #1535 协议的运行库：
+Custom 成功时返回与物品识别相同的标准多结果格式（协议见[物品识别文档](./item-recognition.md#返回值与-pipeline-命中框)），需要使用支持 MaaFramework PR #1535 协议的运行库：
 
 ```jsonc
 {
@@ -231,7 +233,7 @@ Custom 成功时返回与物品识别相同的标准多结果格式（协议见[
 
 ## 通过 attach 汇总数组选项
 
-多个 CheckBox 可以通过 attach 共同配置 `char_ids`。各 case 在目标节点的 attach 中写入 `CharacterRecognition.char_ids.<干员 ID>: true`。至少有一个选中项时，所有值为 `true` 的 ID 整体覆盖原 `char_ids`；没有选中项时沿用节点原有配置。attach 值必须是布尔值，其他干员识别参数不支持通过 attach 覆盖。机制与物品识别相同，见[物品识别 attach 说明](./icon-recognition.md#通过-attach-汇总数组选项)。
+多个 CheckBox 可以通过 attach 共同配置 `char_ids`。各 case 在目标节点的 attach 中写入 `IconRecognition:Character.char_ids.<干员 ID>: true`。至少有一个选中项时，所有值为 `true` 的 ID 整体覆盖原 `char_ids`；没有选中项时沿用节点原有配置。attach 值必须是布尔值，其他干员识别参数不支持通过 attach 覆盖。机制与物品识别相同，见[物品识别 attach 说明](./item-recognition.md#通过-attach-汇总数组选项)。
 
 > 在 And/Or 中使用 attach 时，将干员识别定义为独立节点，并按节点名引用。
 
@@ -264,7 +266,7 @@ Custom 成功时返回与物品识别相同的标准多结果格式（协议见[
                     "pipeline_override": {
                         "FindSelectedOperators": {
                             "attach": {
-                                "CharacterRecognition.char_ids.chr_0004_pelica": true
+                                "IconRecognition:Character.char_ids.chr_0004_pelica": true
                             }
                         }
                     }
@@ -275,7 +277,7 @@ Custom 成功时返回与物品识别相同的标准多结果格式（协议见[
                     "pipeline_override": {
                         "FindSelectedOperators": {
                             "attach": {
-                                "CharacterRecognition.char_ids.chr_0005_chen": true
+                                "IconRecognition:Character.char_ids.chr_0005_chen": true
                             }
                         }
                     }
@@ -294,7 +296,7 @@ Custom 成功时返回与物品识别相同的标准多结果格式（协议见[
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "character_sidebar"
                 }
@@ -311,18 +313,18 @@ Custom 成功时返回与物品识别相同的标准多结果格式（协议见[
 
 ## Go Service 调用
 
-Go Service 调用方应直接复用 `agent/go-service/pkg/characterrecognition`，不要在业务包中重复声明 CharacterRecognition 的参数或 detail JSON 结构。与物品识别相同，使用 functional options 构造 `Params`，通过 `ctx.RunRecognitionDirect` 调用注册名 `CharacterRecognition`。省略原生 ROI 时使用全屏，也可以通过 `CustomRecognitionParam.ROI` 指定范围：
+Go Service 调用方应直接复用 `agent/go-service/pkg/iconrecognition`，不要在业务包中重复声明 IconRecognition:Character 的参数或 detail JSON 结构。与物品识别相同，使用 functional options 构造 `CharacterParams`，通过 `ctx.RunRecognitionDirect` 调用注册名 `IconRecognition:Character`。省略原生 ROI 时使用全屏，也可以通过 `CustomRecognitionParam.ROI` 指定范围：
 
 ```go
-import "github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/characterrecognition"
+import "github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/iconrecognition"
 
 detail, err := ctx.RunRecognitionDirect(
     maa.RecognitionTypeCustom,
     &maa.CustomRecognitionParam{
-        CustomRecognition: characterrecognition.CustomRecognitionName,
-        CustomRecognitionParam: characterrecognition.NewParams(
-            characterrecognition.WithGridType(characterrecognition.GridTypeCharacterSidebar),
-            characterrecognition.WithCharIDs("chr_0004_pelica"),
+        CustomRecognition: iconrecognition.CharacterRecognitionName,
+        CustomRecognitionParam: iconrecognition.NewCharacterParams(
+            iconrecognition.WithCharacterGridType(iconrecognition.CharacterGridTypeSidebar),
+            iconrecognition.WithCharacterIDs("chr_0004_pelica"),
         ),
     },
     img,
@@ -330,7 +332,7 @@ detail, err := ctx.RunRecognitionDirect(
 if err != nil {
     return
 }
-parsed, err := characterrecognition.NewRecognitionDetail(detail)
+parsed, err := iconrecognition.NewCharacterRecognitionDetail(detail)
 if err != nil {
     return
 }
@@ -344,7 +346,7 @@ for _, match := range matches {
 }
 ```
 
-`All()`、`Filter()`、`Best()` 和 `Base()` 的语义与物品识别一致。只有调用 `Matches()` 时才解析干员详情：干员 ID、属性、分数、行列号和 `cell_box`，其中 `WeaponType` 为 `nil` 表示角色表没有武器类型。失败详情以 `*characterrecognition.DetailError` 返回，可通过 `errors.As` 读取稳定错误码。
+`All()`、`Filter()`、`Best()` 和 `Base()` 的语义与物品识别一致。只有调用 `Matches()` 时才解析干员详情：干员 ID、属性、分数、行列号和 `cell_box`，其中 `WeaponType` 为 `nil` 表示角色表没有武器类型。失败详情以 `*iconrecognition.CharacterDetailError` 返回，可通过 `errors.As` 读取稳定错误码。
 
 ## C++ API 调用
 
@@ -379,11 +381,11 @@ const characterrecognition::Result result = recognizer.recognize(image, request)
 
 ## Debug 输出
 
-`debug=true` 时采集各阶段耗时和网格诊断（候选行、锚点、搜索范围、格子与内容区）。性能诊断写入日志（`CharacterRecognition performance`），网格诊断保留在 C++ `Result` 中供离线测试输出使用；公开 detail 不包含这些内部字段。与物品识别不同，干员识别不写 `debug/vision` 文件。
+`debug=true` 时采集各阶段耗时和网格诊断（候选行、锚点、搜索范围、格子与内容区）。性能诊断写入日志（`IconRecognition:Character performance`），网格诊断保留在 C++ `Result` 中供离线测试输出使用；公开 detail 不包含这些内部字段。与物品识别不同，干员识别不写 `debug/vision` 文件。
 
 ## 自动诊断采图
 
-`grid_detection_failed` 和 `no_match` 时，Custom 入口复用物品识别的自动诊断采图和页面去重，无需开启 `debug`，不改变识别结果；不会应用物品专用的纹理或色带规则。采图位置、文件名、同步保存和清理方式见[物品识别文档](./icon-recognition.md#自动诊断采图)。
+`grid_detection_failed` 和 `no_match` 时，Custom 入口复用物品识别的自动诊断采图和页面去重，无需开启 `debug`，不改变识别结果；不会应用物品专用的纹理或色带规则。采图位置、文件名、同步保存和清理方式见[物品识别文档](./item-recognition.md#自动诊断采图)。
 
 ## 测试与内部实现
 
@@ -391,5 +393,5 @@ const characterrecognition::Result result = recognizer.recognize(image, request)
 
 - [测试截图、运行命令和人工审核图](../../../../agent/cpp-algo/source/IconRecognition/docs/testing.md)
 - [内部架构与维护边界](../../../../agent/cpp-algo/source/IconRecognition/docs/architecture.md)
-- [物品图标识别](./icon-recognition.md)
+- [物品图标识别](./item-recognition.md)
 - [资源下载与发布](../../../../tools/icon_recognition/README.md)

@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "../IconRecognitionTypes.h"
+#include "../item/ItemRecognitionTypes.h"
 #include "MatchPolicy.h"
 
 namespace iconrecognition::detail

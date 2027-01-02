@@ -4,7 +4,7 @@
 
 #include <MaaUtils/NoWarningCV.hpp>
 
-#include "../IconRecognitionTypes.h"
+#include "../item/ItemRecognitionTypes.h"
 
 namespace iconrecognition::detail
 {

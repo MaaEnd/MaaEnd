@@ -1,7 +1,7 @@
 # 开发手册 - 赠送干员礼物维护文档
 
 本文说明 `GiftOperator` 的文件分布与两条执行路线。  
-该文档更新于 2026 年 12 月 20 日。
+该文档更新于 2027 年 1 月 2 日。
 
 ## 文件路径
 
@@ -30,7 +30,7 @@
 
 运行 `pnpm generate:GiftOperator`，从 `tools/zmdmap/data/sell_product.json` 的 `operators` 读取干员数据，排除男女管理员。生成器会在写入前校验新增 ID 是否存在于共享角色目录，缺失时中止并提示同步资源。生成器只补齐缺失配置，保留已有选项、节点和五语文案。若整份基线文件丢失，先从 Git 恢复。
 
-头像由 `CharacterRecognition` 按 `char_ids` 识别。送礼流程使用 `dijiang_selection` 网格，生成器将干员 ID 写入 `custom_recognition_param`，无需为送礼单独生成 PC 或 ADB 头像模板。
+头像由 `IconRecognition:Character` 按 `char_ids` 识别。送礼流程使用 `dijiang_selection` 网格，生成器将干员 ID 写入 `custom_recognition_param`，无需为送礼单独生成 PC 或 ADB 头像模板。
 
 下表中的 `<Name>` 沿用现有选项名，新选项名由上游英文名派生。
 
@@ -70,7 +70,7 @@
 2. 寻路至干员联络台并打开联络界面。
 3. 选人（点击后须经[选中态校验](#选中态校验)确认，实现见 `GiftOperatorContact.json`）：
     - **任意**：切换为信赖度升序，连选三名干员（含满信赖）；每点一人校验序号 1 → 2 → 3，三人齐备后才确认呼唤。
-    - **指定干员**：在列表中通过 `CharacterRecognition` 匹配目标干员，命中后同样校验选中态再呼唤。
+    - **指定干员**：在列表中通过 `IconRecognition:Character` 匹配目标干员，命中后同样校验选中态再呼唤。
 4. 确认呼唤；若干员未到位，按[预设朝向逐步挪动兜底](#召唤干员后找不到对话按钮怎么办)（实现见 `GiftOperatorNavigation.json`）。
 5. 等待干员出现，进入对话。
 6. 对话中按优先级处理：
@@ -128,7 +128,7 @@
    在联络列表区域用 `Gift.png` 模板匹配礼物图标（`green_mask`）。命中后向右偏移 40 px 点击，选中该行干员。
 
 2. **第二步：确认是哪位干员**  
-   以礼物图标命中位置为锚点，在相邻区域通过 `CharacterRecognition` 和 `char_ids` 匹配该干员。
+   以礼物图标命中位置为锚点，在相邻区域通过 `IconRecognition:Character` 和 `char_ids` 匹配该干员。
    匹配成功后，临时把后续对话阶段使用的干员名称 OCR 白名单改成这名干员的多语言名字。  
    这一步写在 `Operator/Operator.json`，每名干员各一条；新增干员时必须同步维护。
 
@@ -141,7 +141,7 @@
    干员到场后，同时识别「对话图标」和「干员名称 OCR」，两者都命中才发起交互。  
    这样即使列表里点中了礼物行，也能在对话前再挡一次「叫错人」的情况。
 
-ADB 的指定干员节点 `GiftOperatorSelectSpecifiedOp` 与收礼节点 `GiftOperatorSelectGiftOp` 均使用 `[520, 130, 690, 390]` 搜索列表，覆盖首排与左右边缘；头像由 `CharacterRecognition` 识别。
+ADB 的指定干员节点 `GiftOperatorSelectSpecifiedOp` 与收礼节点 `GiftOperatorSelectGiftOp` 均使用 `[520, 130, 690, 390]` 搜索列表，覆盖首排与左右边缘；头像由 `IconRecognition:Character` 识别。
 
 当前屏找不到目标干员时，列表最多滑动 4 次，每次滑动返回联络界面识别后再次查找；仍找不到则落入「无可选干员」，在开启「接受全部礼物」时可作为整轮结束条件。
 
@@ -173,4 +173,4 @@ ADB 的指定干员节点 `GiftOperatorSelectSpecifiedOp` 与收礼节点 `GiftO
 ### 默认模式选人的差异（对比收礼）
 
 「任意」路线不靠头像，而是：切信赖度升序 → 从上到下找**未被选中**的行，连点三名。  
-「指定干员」路线与收礼第二步类似，直接在列表里使用 `CharacterRecognition` 匹配，但不需要先找礼物图标。
+「指定干员」路线与收礼第二步类似，直接在列表里使用 `IconRecognition:Character` 匹配，但不需要先找礼物图标。

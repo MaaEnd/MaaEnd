@@ -418,7 +418,7 @@ Image paths are relative to the `assets/` directory, so do not include the `asse
 | Item | `resource/image/UI/Item/<item_id>.png` | `assets/data/IconRecognition/recognition_items.json` |
 | Character | `resource/image/UI/Character/<char_id>.png` | `assets/data/IconRecognition/recognition_characters.json` |
 
-In `label`, use `$iconRecognition.name.<item_id>` for items and `$iconRecognition.character.name.<char_id>` for characters to display their names in any of the five supported languages. For example, to show Perlica’s name and portrait:
+In `label`, use `$iconRecognition.item.name.<item_id>` for items and `$iconRecognition.character.name.<char_id>` for characters to display their names in any of the five supported languages. For example, to show Perlica’s name and portrait:
 
 ```json
 {

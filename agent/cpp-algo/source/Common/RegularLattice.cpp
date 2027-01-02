@@ -7,7 +7,7 @@
 #include <set>
 #include <tuple>
 
-namespace iconrecognition::detail
+namespace common
 {
 namespace
 {
@@ -232,4 +232,4 @@ std::vector<int> ProjectRegularAxis(const RegularAxisFit& fit)
     return starts;
 }
 
-} // namespace iconrecognition::detail
+} // namespace common

@@ -9,7 +9,7 @@
 #include <MaaUtils/ImageIo.h>
 #include <MaaUtils/Platform.h>
 
-#include "IconRecognitionTypes.h"
+#include "item/ItemRecognitionTypes.h"
 #include "audit_labels.h"
 #include "audit_output.h"
 #include "character/CharacterRecognizer.h"

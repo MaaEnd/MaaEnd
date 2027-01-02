@@ -31,7 +31,7 @@ var _ maa.CustomActionRunner = &SyncItemData{}
 
 // syncItemDataParam is custom_action_param for SyncItemData (A2).
 //
-// IconRecognition path (贵重品库等网格界面):
+// IconRecognition:Item path (贵重品库等网格界面):
 //   - grid_type + optional item_filters / roi via pkg/iconqty;
 //   - every returned match quantity is OCR'd from cell_box.
 //
@@ -42,7 +42,7 @@ var _ maa.CustomActionRunner = &SyncItemData{}
 //
 // At least one of grid_type (icon scan) / items must be set, except for a
 // transaction_mode=commit call that only publishes existing staging.
-// page_dedup=false region rebuild = IconRecognition catalog IDs from item_filters
+// page_dedup=false region rebuild = IconRecognition:Item catalog IDs from item_filters
 // (when grid_type is set) UNION keys of items.
 // merge_mode=sum captures an immutable baseline on page_dedup=false, then
 // writes baseline + recognized absolute quantity on every page. This makes a
@@ -156,7 +156,7 @@ func (a *SyncItemData) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 				Str("component", componentSyncItemData).
 				Str("grid_type", params.GridType).
 				Strs("item_filters", params.ItemFilters).
-				Msg("failed to resolve region rebuild IDs from IconRecognition catalog")
+				Msg("failed to resolve region rebuild IDs from IconRecognition:Item catalog")
 			return false
 		}
 	}
@@ -207,7 +207,7 @@ func (a *SyncItemData) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
 				Str("component", componentSyncItemData).
 				Str("item_id", h.ItemID).
 				Str("item_name", displayName).
-				Str("source", "IconRecognition").
+				Str("source", "IconRecognition:Item").
 				Int("recognized_quantity", h.Qty).
 				Int("quantity", quantity).
 				Int("previous", prev).

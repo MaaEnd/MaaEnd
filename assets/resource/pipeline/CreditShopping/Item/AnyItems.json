@@ -1,8 +1,8 @@
 {
     "CreditShoppingShelfAnyItem": {
-        "desc": "任意可买物品。IconRecognition 全 catalog，按货架自然顺序取首格（index 0）。不做同款去重，避免同款占多格时丢掉更便宜的那格",
+        "desc": "任意可买物品。IconRecognition:Item 全 catalog，按货架自然顺序取首格（index 0）。不做同款去重，避免同款占多格时丢掉更便宜的那格",
         "recognition": "Custom",
-        "custom_recognition": "IconRecognition",
+        "custom_recognition": "IconRecognition:Item",
         "custom_recognition_param": {
             "grid_type": "credit_trade",
             "item_ids": [

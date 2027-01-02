@@ -5,16 +5,16 @@
 #include <utility>
 #include <vector>
 
+#include "Common/RegularLattice.h"
 #include "GridProfiles.h"
-#include "RegularLattice.h"
 
 namespace iconrecognition::detail
 {
 
 struct TrustedRarityGridFit
 {
-    RegularAxisFit x_axis;
-    RegularAxisFit y_axis;
+    common::RegularAxisFit x_axis;
+    common::RegularAxisFit y_axis;
     // 色条推回的格子起点。拟合、冲突裁决和逐格验证共用同一坐标，保留半像素直到查图。
     std::vector<cv::Point2d> anchors;
     std::array<int, 6> rarity_counts {};
@@ -22,8 +22,8 @@ struct TrustedRarityGridFit
 };
 
 // 先按相位筛选互相一致的色带，再以直接观测数、色带可信度和拟合质量选择轴。
-std::optional<RegularAxisFit> BestTrustedAxis(
-    const std::vector<LatticeObservation>& observations,
+std::optional<common::RegularAxisFit> BestTrustedAxis(
+    const std::vector<common::LatticeObservation>& observations,
     int maximum_count,
     std::pair<double, double> pitch_range,
     double preferred_pitch,

@@ -1,12 +1,14 @@
-# CharacterRecognition
+# IconRecognition:Character
 
-`CharacterRecognition` is a C++ Custom Recognition for locating and classifying character portraits on known game screens. It does not navigate screens, click characters, or control task flow. For item icons, see [IconRecognition](./icon-recognition.md); both share the same controller profiles, threshold semantics, multi-result protocol, and diagnostic capture mechanism.
+`IconRecognition:Character` is a C++ Custom Recognition for locating and classifying character portraits on known game screens. It does not navigate screens, click characters, or control task flow. For item icons, see [IconRecognition:Item](./item-recognition.md); both share the same controller profiles, threshold semantics, multi-result protocol, and diagnostic capture mechanism.
 
 `roi` is optional and defaults to the full screen; callers normally do not pass a specific ROI. Grid detection uses the intersection of the ROI and the search region defined for the selected grid type and controller, and portrait matching uses the original screenshot. When supplying a local ROI, include the card edges and rarity strips needed for grid detection. Returned cell boxes are bounded by the game content region and screenshot and may extend outside the supplied ROI. Before capturing or recognizing a frame, move the cursor somewhere that does not cover the portrait grid, such as the top-left corner, and wait for the target region to settle.
 
+When migrating from an older version, replace the `CharacterRecognition` registration and its `attach` prefix with `IconRecognition:Character`. There is no legacy alias; character IDs, localization keys, and resource paths are unchanged.
+
 ## Pipeline
 
-Use the `Custom` recognition type with the fixed registration name `CharacterRecognition`. Put the native `roi` in `recognition.param.roi`; it may be omitted. Put component fields in `recognition.param.custom_recognition_param`; do not put `roi` inside the component object.
+Use the `Custom` recognition type with the fixed registration name `IconRecognition:Character`. Put the native `roi` in `recognition.param.roi`; it may be omitted. Put component fields in `recognition.param.custom_recognition_param`; do not put `roi` inside the component object.
 
 ### Find a character by ID
 
@@ -18,7 +20,7 @@ Use the `Custom` recognition type with the fixed registration name `CharacterRec
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "character_sidebar",
                     "char_ids": [
@@ -42,7 +44,7 @@ Omit `char_ids`. The component locates the selected screen's portrait grid insid
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "dijiang_selection"
                 }
@@ -65,13 +67,13 @@ Pipeline, Go Service, and the C++ API use the same recognition semantics. Only t
 | --- | --- | --- | --- |
 | Native ROI | `recognition.param.roi` | `CustomRecognitionParam.ROI` | `Request.roi` |
 | Component fields | `custom_recognition_param` | `CustomRecognitionParam.CustomRecognitionParam` | `Request` |
-| Registration | `CharacterRecognition` | `CharacterRecognition` | Construct `CharacterRecognizer` directly; no registration name is used |
+| Registration | `IconRecognition:Character` | `IconRecognition:Character` | Construct `CharacterRecognizer` directly; no registration name is used |
 
 The native ROI uses 1280x720 `[x,y,width,height]` coordinates. All three entry points may omit it; an omitted or empty ROI uses the full screen. For direct C++ calls, both a default-constructed `cv::Rect{}` and an explicit `cv::Rect(0, 0, 0, 0)` select the full screen. Other rectangles must have positive width and height and lie fully inside the image, otherwise the result is `invalid_argument`. The component does not infer, move, or expand the request ROI.
 
 ### Supported controllers
 
-Character recognition shares the two 1280x720 controller profiles with item recognition; see the [item recognition guide](./icon-recognition.md#supported-controllers) for the runtime `type` compatibility mapping. The difference is that character recognition has no image-evidence fallback: when the Custom entry's runtime `type` is outside the compatibility mapping, it returns `unsupported_controller` directly. Direct C++ calls have no context; set `Request.platform` explicitly to `Platform::Win32` or `Platform::Adb`. The default is Win32.
+Character recognition shares the two 1280x720 controller profiles with item recognition; see the [item recognition guide](./item-recognition.md#supported-controllers) for the runtime `type` compatibility mapping. The difference is that character recognition has no image-evidence fallback: when the Custom entry's runtime `type` is outside the compatibility mapping, it returns `unsupported_controller` directly. Direct C++ calls have no context; set `Request.platform` explicitly to `Platform::Win32` or `Platform::Adb`. The default is Win32.
 
 ### custom_recognition_param
 
@@ -85,7 +87,7 @@ Character recognition shares the two 1280x720 controller profiles with item reco
 | `reverse` | boolean | No | `false` | Reverses the final result order without changing recognition |
 | `debug` | boolean | No | `false` | Collects stage timings and grid diagnostics; see [Debug output](#debug-output) |
 
-Thresholds must satisfy `0 <= subpixel_threshold < threshold <= 1`. Refinement and gating semantics match item recognition; see the [item parameter reference](./icon-recognition.md#custom_recognition_param). Character recognition has no item-only fields such as `item_filters` or `deduplicate`; candidates are restricted only by `char_ids`, which affects the templates scored after grid detection and never changes grid localization.
+Thresholds must satisfy `0 <= subpixel_threshold < threshold <= 1`. Refinement and gating semantics match item recognition; see the [item parameter reference](./item-recognition.md#custom_recognition_param). Character recognition has no item-only fields such as `item_filters` or `deduplicate`; candidates are restricted only by `char_ids`, which affects the templates scored after grid detection and never changes grid localization.
 
 ### grid_type and portrait directories
 
@@ -139,7 +141,7 @@ Direct C++ calls return `Result`: `matches` holds the accepted hits; on a miss o
 
 By default, results are sorted by descending `score`, then by `cell_box.y`, `cell_box.x`, and `char_id`. `natural` uses row and column order, and `reverse: true` reverses the final list. Character recognition does not deduplicate; every position of the same character is kept.
 
-A Custom multi-result call returns the same standard payload as item recognition (see the [item guide](./icon-recognition.md#results-and-the-pipeline-hit-box) for the protocol) and requires a MaaFramework build supporting MaaFramework PR #1535:
+A Custom multi-result call returns the same standard payload as item recognition (see the [item guide](./item-recognition.md#results-and-the-pipeline-hit-box) for the protocol) and requires a MaaFramework build supporting MaaFramework PR #1535:
 
 ```jsonc
 {
@@ -231,7 +233,7 @@ Master control hub: mood recovery:
 
 ## Collect array options through attach
 
-Multiple CheckBoxes can use attach to configure `char_ids` together. Each case writes `CharacterRecognition.char_ids.<character ID>: true` in the target node's attach. If at least one entry is selected, all IDs with a `true` value replace the original `char_ids` array. With no selected entries, the original node configuration is retained. Attach values must be booleans, and other character recognition parameters cannot be overridden through attach. The mechanism matches item recognition; see the [item attach guide](./icon-recognition.md#collect-array-options-through-attach).
+Multiple CheckBoxes can use attach to configure `char_ids` together. Each case writes `IconRecognition:Character.char_ids.<character ID>: true` in the target node's attach. If at least one entry is selected, all IDs with a `true` value replace the original `char_ids` array. With no selected entries, the original node configuration is retained. Attach values must be booleans, and other character recognition parameters cannot be overridden through attach. The mechanism matches item recognition; see the [item attach guide](./item-recognition.md#collect-array-options-through-attach).
 
 > When using attach in And/Or, define character recognition as a standalone node and reference it by node name.
 
@@ -264,7 +266,7 @@ Multiple CheckBoxes can use attach to configure `char_ids` together. Each case w
                     "pipeline_override": {
                         "FindSelectedOperators": {
                             "attach": {
-                                "CharacterRecognition.char_ids.chr_0004_pelica": true
+                                "IconRecognition:Character.char_ids.chr_0004_pelica": true
                             }
                         }
                     }
@@ -275,7 +277,7 @@ Multiple CheckBoxes can use attach to configure `char_ids` together. Each case w
                     "pipeline_override": {
                         "FindSelectedOperators": {
                             "attach": {
-                                "CharacterRecognition.char_ids.chr_0005_chen": true
+                                "IconRecognition:Character.char_ids.chr_0005_chen": true
                             }
                         }
                     }
@@ -294,7 +296,7 @@ Multiple CheckBoxes can use attach to configure `char_ids` together. Each case w
         "recognition": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "CharacterRecognition",
+                "custom_recognition": "IconRecognition:Character",
                 "custom_recognition_param": {
                     "grid_type": "character_sidebar"
                 }
@@ -311,18 +313,18 @@ Selecting either or both characters restricts recognition to the selected charac
 
 ## Go Service
 
-MaaEnd Go Service callers should reuse `agent/go-service/pkg/characterrecognition` instead of declaring CharacterRecognition parameter or detail structs in each business package. As with item recognition, construct `Params` with functional options and call the `CharacterRecognition` registration through `ctx.RunRecognitionDirect`. Omitting the native ROI uses the full screen; set `CustomRecognitionParam.ROI` to restrict the region:
+MaaEnd Go Service callers should reuse `agent/go-service/pkg/iconrecognition` instead of declaring IconRecognition:Character parameter or detail structs in each business package. As with item recognition, construct `CharacterParams` with functional options and call the `IconRecognition:Character` registration through `ctx.RunRecognitionDirect`. Omitting the native ROI uses the full screen; set `CustomRecognitionParam.ROI` to restrict the region:
 
 ```go
-import "github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/characterrecognition"
+import "github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/iconrecognition"
 
 detail, err := ctx.RunRecognitionDirect(
     maa.RecognitionTypeCustom,
     &maa.CustomRecognitionParam{
-        CustomRecognition: characterrecognition.CustomRecognitionName,
-        CustomRecognitionParam: characterrecognition.NewParams(
-            characterrecognition.WithGridType(characterrecognition.GridTypeCharacterSidebar),
-            characterrecognition.WithCharIDs("chr_0004_pelica"),
+        CustomRecognition: iconrecognition.CharacterRecognitionName,
+        CustomRecognitionParam: iconrecognition.NewCharacterParams(
+            iconrecognition.WithCharacterGridType(iconrecognition.CharacterGridTypeSidebar),
+            iconrecognition.WithCharacterIDs("chr_0004_pelica"),
         ),
     },
     img,
@@ -330,7 +332,7 @@ detail, err := ctx.RunRecognitionDirect(
 if err != nil {
     return
 }
-parsed, err := characterrecognition.NewRecognitionDetail(detail)
+parsed, err := iconrecognition.NewCharacterRecognitionDetail(detail)
 if err != nil {
     return
 }
@@ -344,7 +346,7 @@ for _, match := range matches {
 }
 ```
 
-`All()`, `Filter()`, `Best()`, and `Base()` have the same semantics as item recognition. Only `Matches()` decodes character details: character IDs, attributes, scores, row and column indices, and `cell_box`. A `nil` `WeaponType` indicates that the character catalog has no weapon type. Failed details return `*characterrecognition.DetailError`; read the stable error code with `errors.As`.
+`All()`, `Filter()`, `Best()`, and `Base()` have the same semantics as item recognition. Only `Matches()` decodes character details: character IDs, attributes, scores, row and column indices, and `cell_box`. A `nil` `WeaponType` indicates that the character catalog has no weapon type. Failed details return `*iconrecognition.CharacterDetailError`; read the stable error code with `errors.As`.
 
 ## C++ API
 
@@ -379,11 +381,11 @@ const characterrecognition::Result result = recognizer.recognize(image, request)
 
 ## Debug output
 
-With `debug=true`, the component collects stage timings and grid diagnostics (candidate rows, anchors, the search region, cells, and the content region). Performance diagnostics are written to the log (`CharacterRecognition performance`); grid diagnostics stay in the C++ `Result` for offline test output. Public details omit these internal fields. Unlike item recognition, character recognition does not write `debug/vision` files.
+With `debug=true`, the component collects stage timings and grid diagnostics (candidate rows, anchors, the search region, cells, and the content region). Performance diagnostics are written to the log (`IconRecognition:Character performance`); grid diagnostics stay in the C++ `Result` for offline test output. Public details omit these internal fields. Unlike item recognition, character recognition does not write `debug/vision` files.
 
 ## Automatic diagnostic capture
 
-On `grid_detection_failed` and `no_match`, the Custom entry reuses item recognition's automatic diagnostic capture and page deduplication without requiring `debug` or changing recognition results. Item-specific texture and rarity strip rules do not apply. Capture location, filenames, synchronous saving, and cleanup are described in the [item guide](./icon-recognition.md#automatic-diagnostic-capture).
+On `grid_detection_failed` and `no_match`, the Custom entry reuses item recognition's automatic diagnostic capture and page deduplication without requiring `debug` or changing recognition results. Item-specific texture and rarity strip rules do not apply. Capture location, filenames, synchronous saving, and cleanup are described in the [item guide](./item-recognition.md#automatic-diagnostic-capture).
 
 ## Tests and internals
 
@@ -391,5 +393,5 @@ In PowerShell 7 (`pwsh`), run `./agent/cpp-algo/source/IconRecognition/test/run-
 
 - [Test screenshots, run commands, and manual review images](../../../../agent/cpp-algo/source/IconRecognition/docs/testing.md)
 - [Internal architecture and maintenance boundaries](../../../../agent/cpp-algo/source/IconRecognition/docs/architecture.md)
-- [Item icon recognition](./icon-recognition.md)
+- [Item icon recognition](./item-recognition.md)
 - [Resource download and publishing](../../../../tools/icon_recognition/README.md)

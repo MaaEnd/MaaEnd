@@ -1,16 +1,13 @@
 #pragma once
 
-#include <string>
-
 #include <MaaFramework/MaaAPI.h>
 
-namespace iconrecognition
+namespace characterrecognition
 {
 
-// 物品和角色共用控制器信息读取；各自决定支持的平台和布局。
-std::string ControllerTypeFromContext(MaaContext* context);
+inline constexpr char kCustomRecognitionName[] = "IconRecognition:Character";
 
-MaaBool MAA_CALL IconRecognitionRun(
+MaaBool MAA_CALL CharacterRecognitionRun(
     MaaContext* context,
     MaaTaskId task_id,
     const char* node_name,
@@ -22,4 +19,4 @@ MaaBool MAA_CALL IconRecognitionRun(
     MaaRect* out_box,
     MaaStringBuffer* out_detail);
 
-} // namespace iconrecognition
+} // namespace characterrecognition

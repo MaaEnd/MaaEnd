@@ -81,7 +81,7 @@ def merge_expected_results(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="合并 IconRecognition expected.csv")
+    parser = argparse.ArgumentParser(description="合并 ItemRecognition expected.csv")
     parser.add_argument("--base", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

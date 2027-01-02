@@ -52,7 +52,7 @@ func (r *CurrentGoodsRecognition) Run(ctx *maa.Context, arg *maa.CustomRecogniti
 		return nil, false
 	}
 
-	// 候选只保留当前据点的可售物品，缩小 IconRecognition 的模板匹配范围。
+	// 候选只保留当前据点的可售物品，缩小 IconRecognition:Item 的模板匹配范围。
 	groupsByLocation, err := loadItemPriorityGroupsFunc()
 	if err != nil {
 		log.Error().Err(err).Str("component", currentGoodsRecognitionName).Msg("failed to load item priorities")
@@ -73,9 +73,9 @@ func (r *CurrentGoodsRecognition) Run(ctx *maa.Context, arg *maa.CustomRecogniti
 		maa.RecognitionTypeCustom,
 		&maa.CustomRecognitionParam{
 			ROI:               maa.NewTargetRect(maa.Rect{param.ROI[0], param.ROI[1], param.ROI[2], param.ROI[3]}),
-			CustomRecognition: iconrecognition.CustomRecognitionName,
-			CustomRecognitionParam: iconrecognition.NewParams(
-				iconrecognition.WithGridType(iconrecognition.GridTypeSingleROI),
+			CustomRecognition: iconrecognition.ItemRecognitionName,
+			CustomRecognitionParam: iconrecognition.NewItemParams(
+				iconrecognition.WithItemGridType(iconrecognition.ItemGridTypeSingleROI),
 				iconrecognition.WithItemIDs(itemIDs...),
 			),
 		},
@@ -88,7 +88,7 @@ func (r *CurrentGoodsRecognition) Run(ctx *maa.Context, arg *maa.CustomRecogniti
 			Msg("current goods icon recognition failed")
 		return nil, false
 	}
-	parsed, err := iconrecognition.NewRecognitionDetail(detail)
+	parsed, err := iconrecognition.NewItemRecognitionDetail(detail)
 	if err != nil {
 		log.Warn().Err(err).
 			Str("component", currentGoodsRecognitionName).
@@ -97,7 +97,7 @@ func (r *CurrentGoodsRecognition) Run(ctx *maa.Context, arg *maa.CustomRecogniti
 		return nil, false
 	}
 	matches, matchErr := parsed.All().Matches()
-	var detailErr *iconrecognition.DetailError
+	var detailErr *iconrecognition.ItemDetailError
 	errors.As(matchErr, &detailErr)
 	// no_match 表示识别正常完成但没有候选达到阈值，交由 Pipeline 回落到换货流程。
 	if isCurrentGoodsNoMatch(detailErr) {
@@ -142,8 +142,8 @@ func (r *CurrentGoodsRecognition) Run(ctx *maa.Context, arg *maa.CustomRecogniti
 	return &maa.CustomRecognitionResult{Box: match.CellBox, Detail: string(detailJSON)}, true
 }
 
-func isCurrentGoodsNoMatch(detailErr *iconrecognition.DetailError) bool {
-	return detailErr != nil && detailErr.Code == iconrecognition.ErrorCodeNoMatch
+func isCurrentGoodsNoMatch(detailErr *iconrecognition.ItemDetailError) bool {
+	return detailErr != nil && detailErr.Code == iconrecognition.ItemErrorCodeNoMatch
 }
 
 func parseCurrentGoodsRecognitionParam(raw string, ctx *maa.Context) (*currentGoodsRecognitionParam, error) {
@@ -159,7 +159,7 @@ func parseCurrentGoodsRecognitionParam(raw string, ctx *maa.Context) (*currentGo
 	if len(param.ROI) != 4 {
 		return nil, fmt.Errorf("roi length is %d, expected 4", len(param.ROI))
 	}
-	// IconRecognition 的 single_roi 要求正方形 ROI。
+	// IconRecognition:Item 的 single_roi 要求正方形 ROI。
 	if param.ROI[2] <= 0 || param.ROI[2] != param.ROI[3] {
 		return nil, fmt.Errorf("roi must be a positive square, got %v", param.ROI)
 	}

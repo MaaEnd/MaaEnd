@@ -1,4 +1,4 @@
-#include "IconRecognitionRecognition.h"
+#include "ItemRecognition.h"
 
 #include <cstdint>
 #include <cstring>
@@ -12,7 +12,7 @@
 
 #include "../Common/paths.h"
 #include "../utils.h"
-#include "IconRecognizer.h"
+#include "item/ItemRecognizer.h"
 #include "detail/Attach.h"
 #include "detail/DebugCapture.h"
 #include "detail/DiagnosticCapture.h"
@@ -88,12 +88,12 @@ std::string ReadString(const json::object& object, const char* key, std::string 
     return object.at(key).as_string();
 }
 
-IconRecognizer& GetRecognizer()
+ItemRecognizer& GetRecognizer()
 {
     static std::once_flag flag;
-    static std::unique_ptr<IconRecognizer> recognizer;
+    static std::unique_ptr<ItemRecognizer> recognizer;
     std::call_once(flag, [] {
-        recognizer = std::make_unique<IconRecognizer>(common::InstallPath("data/IconRecognition"));
+        recognizer = std::make_unique<ItemRecognizer>(common::InstallPath("data/IconRecognition"));
         recognizer->initialize();
     });
     return *recognizer;
@@ -203,7 +203,7 @@ void SaveDiagnosticCaptureBestEffort(
 
 } // namespace
 
-MaaBool MAA_CALL IconRecognitionRun(
+MaaBool MAA_CALL ItemRecognitionRun(
     MaaContext* context,
     [[maybe_unused]] MaaTaskId task_id,
     const char* node_name,

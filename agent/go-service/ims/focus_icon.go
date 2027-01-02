@@ -63,7 +63,7 @@ func itemIconSrc(itemID string) string {
 }
 
 // itemIconResourcePath resolves the install-root-relative icon path from the
-// IconRecognition catalog. Returns "" when the item has no catalog icon.
+// IconRecognition:Item catalog. Returns "" when the item has no catalog icon.
 func itemIconResourcePath(itemID string) string {
 	catalog, err := loadRecognitionItems()
 	if err != nil {

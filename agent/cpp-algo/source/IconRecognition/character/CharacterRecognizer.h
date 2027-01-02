@@ -10,7 +10,7 @@
 #include <MaaUtils/NoWarningCV.hpp>
 #include <meojson/json.hpp>
 
-#include "../IconRecognitionTypes.h"
+#include "../item/ItemRecognitionTypes.h"
 #include "../detail/PerformanceDiagnostics.h"
 
 namespace characterrecognition

@@ -75,7 +75,7 @@ python tools/icon_recognition/publish.py --fixed-only
 
 ## 背包存取与补给任务
 
-运行 `pnpm generate:StashBackpack` 时，任务模板会从 zmdmap 的 `item_mini_table.json` 按 `storageKind == "Normal"`、`categoryType == "Usable"`、`type == "TacticalItem"` 生成战术物品选项，并校验物品已加入 IconRecognition catalog。四个消耗品选项继续由现有的消耗品数据生成。
+运行 `pnpm generate:StashBackpack` 时，任务模板会从 zmdmap 的 `item_mini_table.json` 按 `storageKind == "Normal"`、`categoryType == "Usable"`、`type == "TacticalItem"` 生成战术物品选项，并校验物品已加入 IconRecognition:Item catalog。四个消耗品选项继续由现有的消耗品数据生成。
 
 ## 发布数据结构
 
@@ -92,7 +92,7 @@ python tools/icon_recognition/publish.py --fixed-only
 | `fluidIconId` | 复合图标的内容物图标；普通图标为空 |
 | `regionRestricted` | 可选 boolean；仅上游明确为 true 时导出，表示物品可能因地区限制显示为禁用态 |
 
-运行时多语言 key 为 `iconRecognition.name.<item_id>`。发布脚本会删除 locale 中已不在 catalog 的旧 key，并要求各语言 key 数与 catalog 完全一致。
+运行时多语言 key 为 `iconRecognition.item.name.<item_id>`。发布脚本会删除 locale 中已不在 catalog 的旧 key，并要求各语言 key 数与 catalog 完全一致。
 
 固定物品的 `iconId`、多语言名字、rarity、`storageKind` 和 `categoryType` 均以 `fixed_items.json` 为唯一事实来源。这些物品都使用“独立资源”分类，并发布到各自的 `Isolate:<categoryType>` 候选集。
 
