@@ -1096,8 +1096,7 @@
             "[JumpBack]ReceptionRoomStartExchange",
             "ReceptionRoomWaitExchangeKeepAliveDue",
             "ReceptionRoomWaitExchangeCountdownNotice",
-            "ReceptionRoomWaitExchangeUntilReady",
-            "ReceptionRoomExit"
+            "ReceptionRoomWaitExchangeUntilReady"
         ]
     },
     "ReceptionRoomWaitExchangeKeepAliveDue": {
@@ -1220,6 +1219,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
+            "ReceptionRoomClueExchangeWait",
             "ReceptionRoomWaitExchangeKeepAliveReentered"
         ]
     },
@@ -1229,9 +1229,21 @@
             "type": "And",
             "param": {
                 "all_of": [
-                    "InReceptionRoom"
+                    "InReceptionRoom",
+                    "FacilityDetails",
+                    "ExchangeTextTips"
                 ]
             }
+        },
+        "pre_wait_freezes": {
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
         },
         "pre_delay": 0,
         "post_delay": 0,
@@ -1239,8 +1251,7 @@
         "next": [
             "ReceptionRoomClueExchangeWait",
             "[JumpBack]ReceptionRoomStartExchange",
-            "ReceptionRoomWaitExchangeUntilReady",
-            "ReceptionRoomExit"
+            "ReceptionRoomWaitExchangeUntilReady"
         ]
     },
     "ReceptionRoomReceiveClues": {
