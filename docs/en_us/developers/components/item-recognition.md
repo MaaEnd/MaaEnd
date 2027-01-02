@@ -486,7 +486,7 @@ for _, match := range matches {
 }
 ```
 
-`NewItemRecognitionDetail` wraps the framework result without decoding item details. `All()`, `Filter()`, and `Best()` return the full, filtered, and selected results, respectively. `Best()` returns `nil` if there is no selected result. `Base()` returns the original framework result. Call `Matches()` to decode item details; the old aggregate `matches` payload is not supported. If a recognition detail contains a structured error, `Matches()` returns a `*iconrecognition.ItemDetailError`. Use `errors.As` to extract it and read its stable `Code`.
+`NewItemRecognitionDetail` wraps the framework result without decoding item details. `All()`, `Filter()`, and `Best()` return the full, filtered, and selected results, respectively. `Best()` returns `nil` if there is no selected result. `Base()` returns the original framework result. Call `Matches()` to decode item details; the old aggregate `matches` payload is not supported. When recognition fails, the framework stores diagnostics in `all[0].detail`, while `Best()` returns `nil`. Use `parsed.All().Matches()` to read the failure detail; `parsed.Best().Matches()` returns an empty result with no error in this case. If the failure detail contains a structured error, `Matches()` returns a `*iconrecognition.ItemDetailError`. Use `errors.As` to extract it and read its stable `Code`.
 
 ## C++ API
 

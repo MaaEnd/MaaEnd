@@ -486,7 +486,7 @@ for _, match := range matches {
 }
 ```
 
-`NewItemRecognitionDetail` 只包装框架结果，不解析物品详情。`All()`、`Filter()`、`Best()` 分别读取框架的全部、筛选后和选中结果；没有选中结果时，`Best()` 返回 `nil`。`Base()` 返回原始框架结果。调用 `Matches()` 才会解析物品详情，不兼容旧的整体 `matches` 详情。如果识别详情包含结构化错误，`Matches()` 会返回 `*iconrecognition.ItemDetailError`，可用 `errors.As` 取出该错误并读取稳定的 `Code`。
+`NewItemRecognitionDetail` 只包装框架结果，不解析物品详情。`All()`、`Filter()`、`Best()` 分别读取框架的全部、筛选后和选中结果；没有选中结果时，`Best()` 返回 `nil`。`Base()` 返回原始框架结果。调用 `Matches()` 才会解析物品详情，不兼容旧的整体 `matches` 详情。识别失败时，框架把诊断保留在 `all[0].detail`，而 `Best()` 返回 `nil`。要读取失败详情，请调用 `parsed.All().Matches()`；`parsed.Best().Matches()` 此时只会返回空结果和 `nil` 错误。若失败详情包含结构化错误，`Matches()` 会返回 `*iconrecognition.ItemDetailError`，可用 `errors.As` 取出该错误并读取稳定的 `Code`。
 
 ## C++ API 调用
 
