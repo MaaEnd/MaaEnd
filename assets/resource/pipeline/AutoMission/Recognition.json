@@ -150,7 +150,9 @@
             "解锁",
             "解鎖",
             "修复",
-            "修復"
+            "修復",
+            "(?i)^Unlock",
+            "(?i)^Repair"
         ]
     },
     "AutoMissionEntityTrigger": {

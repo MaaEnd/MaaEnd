@@ -40,7 +40,7 @@ const (
 	entityScanNode     = "AutoMissionEntityActionScan"
 )
 
-// fallbackInteractTexts 是坐标点没写 NPC 名字、实体没写交互文字时兜底识别的交互文字（简繁）。
+// fallbackInteractTexts 是坐标点没写 NPC 名字、实体没写交互文字时兜底识别的交互文字（简繁英）。
 // 坐标点的完成条件常在服务器判断，数据里看不出要交互什么，但交互物一般就在追踪点旁边；
 // 实体的选项也可能挂在与它重合的另一个交互物上，如「抚摸"蟠兽"」。
 // 只收点错也没副作用的文字；使用、提交物品、进入之类可能消耗道具或切换玩法的不收。
@@ -61,6 +61,15 @@ var fallbackInteractTexts = []string{
 	"拿取文件",
 	"抚摸",
 	"撫摸",
+	`(?i)^View`,
+	`(?i)^Repair`,
+	`(?i)^Investigate`,
+	`(?i)^Open`,
+	`(?i)^Gather`,
+	`(?i)^Touch`,
+	`(?i)^Push\s*Open`,
+	`(?i)^Take\s*the\s*Document`,
+	`(?i)^Unfurl\s*Scroll`,
 }
 
 // npcProxyNavigateNodes 是 NPC 追踪依次寻路的节点，前一个点没找到人才进下一个。
