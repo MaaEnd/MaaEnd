@@ -31,6 +31,34 @@
         "box_index": 1,
         "action": "Click",
         "next": [
+            "WarEchoDifficultyGuideClose",
+            "WarEchoSelectCruel"
+        ]
+    },
+    "WarEchoDifficultyGuideClose": {
+        "desc": "关闭首次进入战争回响详情页时的难度说明引导弹窗",
+        "recognition": "OCR",
+        "roi": [
+            320,
+            340,
+            280,
+            60
+        ],
+        "roi_offset": [
+            -80,
+            -20,
+            160,
+            40
+        ],
+        "expected": [
+            "点击任意处继续",
+            "按下任意處繼續"
+        ],
+        "pre_delay": 0,
+        "action": "Click",
+        "post_delay": 0,
+        "rate_limit": 100,
+        "next": [
             "WarEchoSelectCruel"
         ]
     },
@@ -69,7 +97,8 @@
         },
         "action": "Click",
         "next": [
-            "WarEchoCruelSelected"
+            "WarEchoCruelSelected",
+            "WarEchoDifficultyGuideClose"
         ]
     },
     "WarEchoLevelBrutal": {
