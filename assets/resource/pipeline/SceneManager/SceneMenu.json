@@ -1272,7 +1272,10 @@
                 "expected": [
                     "活动已开启",
                     "新内容已开放",
-                    "即将开启"
+                    "即将开启",
+                    "(?i)Event\\s*has\\s*Started",
+                    "(?i)New\\s*Content\\s*Available",
+                    "(?i)Starting\\s*Soon"
                 ]
             },
             "CloseButtonType1"
@@ -2857,7 +2860,8 @@
                 ],
                 "expected": [
                     "已解锁获得",
-                    "已解鎖獲得"
+                    "已解鎖獲得",
+                    "(?i)Gear\\s*Templates\\s*have\\s*been\\s*unlocked"
                 ]
             },
             "YellowConfirmButtonType1"

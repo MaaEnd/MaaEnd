@@ -367,7 +367,8 @@
                             179
                         ],
                         "expected": [
-                            "公告"
+                            "公告",
+                            "(?i)^News$"
                         ]
                     },
                     "desc": "识别是否在公告界面"
@@ -400,11 +401,11 @@
                 "expected": [
                     "月卡剩余天数",
                     "月卡剩餘天數",
-                    "(?i)Monthly\\s*Pass\\s*Day\\s*\\(\\s*s\\s*\\)\\s*Left",
+                    "(?i)Monthly\\s*Pass\\s*Days\\s*Left",
                     "月パス残り",
                     "今日月卡奖励",
                     "今日月卡獎勵",
-                    "(?i)Daily\\s*Monthly\\s*Pass\\s*Rewards"
+                    "(?i)Monthly\\s*Pass\\s*Daily\\s*Rewards"
                 ]
             }
         },
@@ -433,7 +434,8 @@
                     300
                 ],
                 "expected": [
-                    "点击领取奖励"
+                    "点击领取奖励",
+                    "(?i)Click\\s*to\\s*claim\\s*rewards"
                 ]
             }
         },
