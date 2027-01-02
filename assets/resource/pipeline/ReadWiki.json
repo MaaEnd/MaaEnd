@@ -48,52 +48,11 @@
             "WikiExitButton"
         ]
     },
-    "WikiThreatDetail": {
-        "desc": "威胁图鉴详情没有左侧选中行，需同时确认面包屑与右侧敌人能力标题。",
-        "recognition": "And",
-        "all_of": [
-            {
-                "recognition": "OCR",
-                "roi": [
-                    190,
-                    5,
-                    205,
-                    48
-                ],
-                "expected": [
-                    "威胁图鉴",
-                    "威脅圖鑑",
-                    "(?i)Threat\\s*Files"
-                ]
-            },
-            {
-                "recognition": "OCR",
-                "roi": [
-                    932,
-                    60,
-                    240,
-                    48
-                ],
-                "expected": [
-                    "敌人能力",
-                    "敵人能力",
-                    "^能力$",
-                    "(?i)Abilities"
-                ]
-            }
-        ]
-    },
     "WikiClickBackToHome": {
-        "desc": "确认选中行或威胁图鉴详情后点击返回。",
+        "desc": "仅当选中行暗带存在才点返回。",
         "recognition": "And",
         "all_of": [
-            {
-                "recognition": "Or",
-                "any_of": [
-                    "WikiRecognitionSelectedRow",
-                    "WikiThreatDetail"
-                ]
-            },
+            "WikiRecognitionSelectedRow",
             {
                 "recognition": "TemplateMatch",
                 "roi": [
@@ -375,11 +334,11 @@
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    219,
+                    206,
                     130,
-                    182,
+                    160,
                     585
-                ],
+                ], // 只框住左侧列表；右侧威胁图鉴的敌人卡片也有 NEW，点到会进入详情页
                 "template": "ReadWiki/WikiNewBadge.png",
                 "order_by": "Vertical"
             }
