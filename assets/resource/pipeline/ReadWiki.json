@@ -334,11 +334,11 @@
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    219,
+                    206,
                     130,
-                    182,
+                    160,
                     585
-                ],
+                ], // 只框住左侧列表；右侧威胁图鉴的敌人卡片也有 NEW，点到会进入详情页
                 "template": "ReadWiki/WikiNewBadge.png",
                 "order_by": "Vertical"
             }
