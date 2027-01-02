@@ -34,6 +34,7 @@ constexpr int32_t kViewDeltaMaxStep = 42;
 // 客户区 1280 宽时的实测值
 constexpr double kCloudWebTurnUnitsPerDegree = 4.0;
 constexpr double kCloudWebMaxBatchDeltaDeg = 10.5;
+constexpr double kCloudWebMaxZiplineAimDeltaDeg = 30.0;
 constexpr double kCloudWebMinEmitDeltaDeg = 1.0;
 // 每拍限发 1 批并保持最小发送间隔，避免连发在云端/WebView2 队列堆积
 constexpr int kCloudWebMaxBatchesPerTick = 1;
@@ -100,6 +101,7 @@ SteeringTransportProfile CloudWebSteeringProfile()
         .min_send_interval_ms = kCloudWebMinSendIntervalMs,
         .min_emit_delta_deg = kCloudWebMinEmitDeltaDeg,
         .max_batch_delta_deg = kCloudWebMaxBatchDeltaDeg,
+        .max_zipline_aim_delta_deg = kCloudWebMaxZiplineAimDeltaDeg,
         .max_batches_per_tick = kCloudWebMaxBatchesPerTick,
         .action_quiet_period_ms = 0,
         .sensitivity_min_quiet_ms = kCloudWebSensitivityMinQuietMs,

@@ -34,6 +34,7 @@ SteeringTransportProfile LinuxSteeringProfile()
         .min_send_interval_ms = 16,
         .min_emit_delta_deg = 2.0,
         .max_batch_delta_deg = 18.0,
+        .max_zipline_aim_delta_deg = 18.0,
         .action_quiet_period_ms = 0,
     };
 }
