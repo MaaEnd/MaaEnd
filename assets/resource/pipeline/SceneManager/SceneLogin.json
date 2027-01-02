@@ -401,8 +401,7 @@
                 "expected": [
                     "月卡剩余天数",
                     "月卡剩餘天數",
-                    "(?i)Monthly\\s*Pass\\s*Day\\s*\\(\\s*s\\s*\\)\\s*Left",
-                    "(?i)Monthly\\s*Pass\\s*Days\\s*Left",
+                    "(?i)Monthly\\s*Pass\\s*Day(?:s|\\s*\\(\\s*s\\s*\\))\\s*Left",
                     "月パス残り",
                     "今日月卡奖励",
                     "今日月卡獎勵",
