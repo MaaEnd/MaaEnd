@@ -2492,6 +2492,7 @@
     "task.AutoEssence.focus.scan_inventory": "📦 목표 모드에서 현재 계정의 기질 재고를 확인합니다",
     "task.AutoEssence.focus.scroll_interactions": "🖐️ 상호작용 목록을 스크롤합니다",
     "task.AutoEssence.focus.stop_low_sanity": "😴 **이성이 부족해 작업을 종료합니다**\n파밍을 계속하려면 이성을 충분히 회복해 주세요",
+    "task.AutoEssence.focus.target_finished": "🎉**목표 모드: 기질 목표를 달성했거나 작업이 종료되었습니다**",
     "task.AutoEssence.focus.teleport_to_nearest_anchor": "✈️ 가장 가까운 프로토콜 전송 지점으로 이동할 준비를 합니다",
     "task.AutoEssence.label": "🎱기질 파밍",
     "task.AutoEssence.option.AutoEssenceStashBackpackSubTask.label": "태스크 전후 배낭 보관",

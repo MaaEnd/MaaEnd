@@ -85,14 +85,14 @@ func (a *TargetPlanAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool 
 	selected := selectedWeaponIDs(node.Attach)
 	if len(selected) == 0 {
 		log.Error().Str("component", componentPlan).Msg("no weapons selected in attach")
-		maafocus.Print(ctx, "🎯目标模式：未勾选任何武器，结束任务")
+		maafocus.Print(ctx, i18n.T("essencefilter.target.no_selection"))
 		return overrideNextFinish(ctx, arg.CurrentTaskName)
 	}
 
 	missing := stock.MissingWeapons(selected)
 	if len(missing) == 0 {
 		log.Info().Str("component", componentPlan).Int("selected", len(selected)).Msg("all targets satisfied")
-		maafocus.Print(ctx, "🎯目标模式：勾选武器的基质均已满足，结束任务")
+		maafocus.Print(ctx, i18n.T("essencefilter.target.complete"))
 		return overrideNextFinish(ctx, arg.CurrentTaskName)
 	}
 
@@ -114,7 +114,7 @@ func (a *TargetPlanAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool 
 	}
 	if plan == nil {
 		log.Error().Str("component", componentPlan).Strs("missing", missing).Msg("no feasible farm plan")
-		maafocus.Print(ctx, "🎯目标模式：找不到可覆盖缺口武器的刷取方案，结束任务")
+		maafocus.Print(ctx, i18n.T("essencefilter.target.no_plan"))
 		return overrideNextFinish(ctx, arg.CurrentTaskName)
 	}
 
@@ -208,9 +208,9 @@ func (a *TargetPlanAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool 
 func fixedSlotLabel(slot int) string {
 	switch slot {
 	case 2:
-		return "附加"
+		return i18n.T("essencefilter.slot_fixed_label_2")
 	case 3:
-		return "技能"
+		return i18n.T("essencefilter.slot_fixed_label_3")
 	default:
 		return fmt.Sprintf("slot%d", slot)
 	}

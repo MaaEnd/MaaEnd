@@ -8,6 +8,7 @@ import (
 	"math"
 	"time"
 
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/i18n"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/maafocus"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/rs/zerolog/log"
@@ -56,7 +57,7 @@ func (a *WebEvent202605Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) b
 			maxShot = param.MaxShot
 		}
 	}
-	maafocus.Print(ctx, "正在估计环境参数...")
+	maafocus.Print(ctx, i18n.T("webevent.calibrating"))
 
 	// Estimate screen operations latency
 	for i := 0; i < latencySamples; i++ {
@@ -94,7 +95,7 @@ func (a *WebEvent202605Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) b
 		Str("component", "WebEvent202605").
 		Dur("avg_latency", avgLatency).
 		Msg("screen operations latency measured")
-	maafocus.Print(ctx, fmt.Sprintf("- 截图与响应延迟：%.2fms", avgLatencySeconds*1000))
+	maafocus.Print(ctx, i18n.T("webevent.latency", avgLatencySeconds*1000))
 
 	// Estimate object speed
 	speed, err := getSpeed(controller, time.Duration(speedObserveSec)*time.Second)
@@ -106,8 +107,8 @@ func (a *WebEvent202605Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) b
 		Str("component", "WebEvent202605").
 		Float64("max_speed", speed).
 		Msg("object speed estimated")
-	maafocus.Print(ctx, fmt.Sprintf("- 物体峰值速率：%.2f倍直径/s", speed))
-	maafocus.Print(ctx, "环境参数估计完毕，正式开始运行...")
+	maafocus.Print(ctx, i18n.T("webevent.speed", speed))
+	maafocus.Print(ctx, i18n.T("webevent.ready"))
 
 	// Main loop to predict and click
 	lastHitAt := time.Now()
@@ -165,7 +166,7 @@ func (a *WebEvent202605Action) Run(ctx *maa.Context, arg *maa.CustomActionArg) b
 				Str("component", "WebEvent202605").
 				Int("shots", shots).
 				Msg("successfully hit once")
-			maafocus.Print(ctx, fmt.Sprintf("- 进度：%d/%d", shots, maxShot))
+			maafocus.Print(ctx, i18n.T("webevent.progress", shots, maxShot))
 		}
 		time.Sleep(time.Duration(50) * time.Millisecond)
 	}

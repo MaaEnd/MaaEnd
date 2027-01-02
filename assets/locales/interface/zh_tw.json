@@ -2492,6 +2492,7 @@
     "task.AutoEssence.focus.scan_inventory": "📦目標模式：檢查目前帳號的基質庫存",
     "task.AutoEssence.focus.scroll_interactions": "🖐️滑動互動列表",
     "task.AutoEssence.focus.stop_low_sanity": "😴**理智不足，任務結束**\n如需繼續刷取，請補充足夠的理智~",
+    "task.AutoEssence.focus.target_finished": "🎉**目標模式：基質目標已滿足或任務結束**",
     "task.AutoEssence.focus.teleport_to_nearest_anchor": "✈️準備傳送至最近錨點",
     "task.AutoEssence.label": "🎱基質刷取",
     "task.AutoEssence.option.AutoEssenceStashBackpackSubTask.label": "任務前後存放背包",
