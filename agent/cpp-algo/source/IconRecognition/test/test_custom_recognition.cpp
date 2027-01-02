@@ -16,9 +16,9 @@
 
 #include "../../utils.h"
 #include "ItemRecognition.h"
-#include "item/ItemRecognizer.h"
 #include "detail/Attach.h"
 #include "detail/RecognitionDiagnostics.h"
+#include "item/ItemRecognizer.h"
 
 namespace
 {
@@ -219,9 +219,12 @@ void TestMalformedAttachIsRejected()
     const json::object parameters { { "item_ids", json::array { "item_copper_ore" } } };
     for (const auto& [attach, expected_message] : {
              std::pair { json::value(json::array {}), "must be an object" },
-             std::pair { json::value(json::object { { "IconRecognition:Item.item_ids", true } }), "IconRecognition:Item.<parameter>.<entry>" },
-             std::pair { json::value(json::object { { "IconRecognition:Item..item_iron_ore", true } }), "IconRecognition:Item.<parameter>.<entry>" },
-             std::pair { json::value(json::object { { "IconRecognition:Item.item_ids.", true } }), "IconRecognition:Item.<parameter>.<entry>" },
+             std::pair { json::value(json::object { { "IconRecognition:Item.item_ids", true } }),
+                         "IconRecognition:Item.<parameter>.<entry>" },
+             std::pair { json::value(json::object { { "IconRecognition:Item..item_iron_ore", true } }),
+                         "IconRecognition:Item.<parameter>.<entry>" },
+             std::pair { json::value(json::object { { "IconRecognition:Item.item_ids.", true } }),
+                         "IconRecognition:Item.<parameter>.<entry>" },
              std::pair { json::value(json::object { { "IconRecognition:Item.threshold.0.8", true } }), "does not support parameter" },
              std::pair { json::value(json::object { { "IconRecognition:Item.item_ids.item_iron_ore", 1 } }), "must be booleans" },
          }) {
@@ -278,7 +281,10 @@ void TestCharacterAttach()
     // 公共 attach 格式已由物品测试覆盖，只校验干员特有的参数限制。
     bool rejected = false;
     try {
-        ApplyAttach({}, { { "attach", json::object { { "IconRecognition:Character.item_ids.item_iron_ore", true } } } }, AttachKind::Character);
+        ApplyAttach(
+            {},
+            { { "attach", json::object { { "IconRecognition:Character.item_ids.item_iron_ore", true } } } },
+            AttachKind::Character);
     }
     catch (const std::invalid_argument& error) {
         rejected = true;

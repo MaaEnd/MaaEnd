@@ -10,11 +10,11 @@
 #include "../Common/paths.h"
 #include "../utils.h"
 #include "ItemRecognition.h"
-#include "item/ItemRecognitionTypes.h"
+#include "character/CharacterRecognizer.h"
 #include "detail/Attach.h"
 #include "detail/DiagnosticCapture.h"
 #include "detail/GridProfiles.h"
-#include "character/CharacterRecognizer.h"
+#include "item/ItemRecognitionTypes.h"
 
 #ifndef MAA_TRUE
 #define MAA_TRUE 1

@@ -19,9 +19,9 @@
 #include <MaaUtils/NoWarningCV.hpp>
 #include <meojson/json.hpp>
 
-#include "../item/ItemRecognizer.h"
 #include "../detail/RecognitionDiagnostics.h"
 #include "../detail/TemplateCatalog.h"
+#include "../item/ItemRecognizer.h"
 #include "Common/JsoncFile.h"
 #include "audit_labels.h"
 #include "audit_output.h"

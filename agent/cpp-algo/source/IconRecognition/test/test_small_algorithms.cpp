@@ -1,6 +1,5 @@
 #ifdef ICON_RECOGNITION_TEST_MAIN
 
-#include "../item/ItemRecognizer.h"
 #include "../character/PortraitCatalog.h"
 #include "../detail/CandidateSelector.h"
 #include "../detail/EdgeOcclusion.h"
@@ -12,10 +11,11 @@
 #include "../detail/IconMatcher.h"
 #include "../detail/MaskPolicy.h"
 #include "../detail/RarityCandidates.h"
-#include "Common/RegularLattice.h"
 #include "../detail/SubpixelMatcher.h"
 #include "../detail/TemplateCatalog.h"
 #include "../detail/TemplateTypes.h"
+#include "../item/ItemRecognizer.h"
+#include "Common/RegularLattice.h"
 
 #include <algorithm>
 #include <array>
@@ -157,7 +157,9 @@ void TestCandidateSelectionDeduplicatesCompositeIconIdentity()
         "candidate selection must deduplicate by iconId and fluidIconId after filtering");
     Check(selected.front().record.aliases.size() == 1, "shared composite icon must retain one alias");
     Check(selected.front().record.aliases.front().item_id == "alias", "shared composite icon alias id mismatch");
-    Check(selected.front().record.aliases.front().name_key == "iconRecognition.item.name.alias", "shared composite icon alias name mismatch");
+    Check(
+        selected.front().record.aliases.front().name_key == "iconRecognition.item.name.alias",
+        "shared composite icon alias name mismatch");
 
     const auto recheck = iconrecognition::detail::SelectCandidateTemplates(all, candidates, { "Normal:*" }, false);
     Check(recheck.size() == 2, "recheck candidate selection must use the same icon identity deduplication");
@@ -582,9 +584,7 @@ void TestRegularLatticeUsesObservedPitchTolerance()
     const auto fit = common::FitRegularAxis(quantized, 5, { 69.0, 69.0 }, 69.0, 1.0);
     Check(fit.has_value(), "fixed pitch must accept one-pixel quantization with observed tolerance");
     Check(std::abs(fit->pitch - 69.0) <= 1e-9, "observed tolerance must not change the formal output pitch");
-    Check(
-        common::ProjectRegularAxis(*fit) == std::vector<int> { 617, 686, 755, 824, 893 },
-        "fixed pitch projection must remain regular");
+    Check(common::ProjectRegularAxis(*fit) == std::vector<int> { 617, 686, 755, 824, 893 }, "fixed pitch projection must remain regular");
 }
 
 void TestRegularLatticeRejectsAccumulatingResiduals()
@@ -592,9 +592,7 @@ void TestRegularLatticeRejectsAccumulatingResiduals()
     const std::vector<common::LatticeObservation> drifting {
         { 10.0, 1.0, true }, { 78.0, 1.0, true }, { 147.0, 1.0, true }, { 218.0, 1.0, true }, { 291.0, 1.0, true },
     };
-    Check(
-        !common::FitRegularAxis(drifting, 8, { 68.0, 70.0 }, 69.0),
-        "a sequence requiring increasing per-cell pitch must be rejected");
+    Check(!common::FitRegularAxis(drifting, 8, { 68.0, 70.0 }, 69.0), "a sequence requiring increasing per-cell pitch must be rejected");
 
     const auto sparse = common::FitRegularAxis({ { 31.0, 1.0, true } }, 8, { 68.0, 70.0 }, 69.0);
     Check(sparse && sparse->low_geometry_confidence, "one observation may retain only its direct cell");

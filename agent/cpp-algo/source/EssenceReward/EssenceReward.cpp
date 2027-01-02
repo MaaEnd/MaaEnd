@@ -12,9 +12,9 @@
 #include <MaaUtils/NoWarningCV.hpp>
 
 #include "../Common/paths.h"
-#include "../IconRecognition/item/ItemRecognizer.h"
 #include "../IconRecognition/detail/GridDetector.h"
 #include "../IconRecognition/detail/RarityClassifier.h"
+#include "../IconRecognition/item/ItemRecognizer.h"
 #include "../utils.h"
 
 namespace essencereward

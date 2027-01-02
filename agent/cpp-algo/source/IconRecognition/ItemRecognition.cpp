@@ -12,11 +12,11 @@
 
 #include "../Common/paths.h"
 #include "../utils.h"
-#include "item/ItemRecognizer.h"
 #include "detail/Attach.h"
 #include "detail/DebugCapture.h"
 #include "detail/DiagnosticCapture.h"
 #include "detail/GridProfiles.h"
+#include "item/ItemRecognizer.h"
 
 #ifndef MAA_TRUE
 #define MAA_TRUE 1

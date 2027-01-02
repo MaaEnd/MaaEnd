@@ -12,8 +12,8 @@
 #include "../detail/GridAnchors.h"
 #include "../detail/GridDetector.h"
 #include "../detail/GridGeometry.h"
-#include "Common/RegularLattice.h"
 #include "../detail/TrustedRarity.h"
+#include "Common/RegularLattice.h"
 
 namespace characterrecognition::detail
 {
