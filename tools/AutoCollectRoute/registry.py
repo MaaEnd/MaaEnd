@@ -677,7 +677,6 @@ def stock_panel_shared_nodes() -> dict[str, Any]:
                     "roi": STOCK_PANEL_COUNT_ROI,
                     # ADB 实测「7/8」会读成「718」，仅对上限为 8 的完整读数兼容斜杠误识别为 1。
                     "expected": [r"^[0-6]/\d+$", r"^[0-6]18$"],
-                    "threshold": 0.9,
                 },
             },
         },
