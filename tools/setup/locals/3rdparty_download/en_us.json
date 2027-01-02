@@ -14,6 +14,8 @@
     "inf_webview2_extracting": "[INF] Extracting WebView2 SDK to {dest}",
     "inf_webview2_install_complete": "[INF] WebView2 SDK ready at: {path}",
     "err_download_failed": "[ERR] Download failed: {url}\n  Error: {error}",
+    "err_download_incomplete": "[ERR] Incomplete download: {url}\n  Received {received} bytes, expected {expected} bytes",
+    "wrn_download_retry": "[WRN] Download interrupted ({attempt}/{max_attempts}): {error}; retrying in {delay}s...",
     "err_webview2_cleanup_failed": "[ERR] Failed to clean up old WebView2 SDK directory: {error}",
     "err_webview2_extract_failed": "[ERR] WebView2 SDK extraction failed: {error}",
     "err_webview2_invalid": "[ERR] WebView2 SDK extracted but required file missing: {path}",
