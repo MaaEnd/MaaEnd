@@ -12,7 +12,7 @@ Pipeline 使用 `Custom` 识别，注册名固定为 `IconRecognition:Item`。�
 
 ### 按物品 ID 查找位置
 
-`item_ids` 使用 [`assets/data/IconRecognition/recognition_items.json`](/assets/data/IconRecognition/recognition_items.json) 的顶层 key：
+`item_ids` 使用 [`assets/data/IconRecognition/recognition_items.json`](../../../../assets/data/IconRecognition/recognition_items.json) 的顶层 key：
 
 ```json
 {
@@ -154,7 +154,7 @@ Custom 入口会从 `MaaContext` 读取运行时 `type` 并选择对应 profile�
 - **共享图标与代表项**：筛选后按 `(iconId, fluidIconId)` 去重，同一图标身份只参与一次评分。alias 范围只取 `(item_filters 或界面默认值) ∪ additional_item_filters`，再排除 `excluded_item_ids`，不会从完整 catalog 补充。未精准请求时，代表项按 catalog 的 `sortId1`、`sortId2`、`item_id` 降序选择；缺少成对 sort 字段的物品排在后面。精准请求同组中的某个 ID 时，该 ID 优先作为代表：请求 `a` 返回 `a` 并把 `b` 放入 `aliases`，请求 `b` 则返回 `b` 并把 `a` 放入 `aliases`，前提是两者都在上述 alias 范围内且未被排除。若一次请求包含同组多个 ID，按 catalog 顺序选择代表。
 - **`item_recheck_filters`**：使用 `item_ids` 查找指定物品时，范围外但外观相似的物品可能被误识别为目标物品。`item_recheck_filters` 只复核来自原始 `item_ids` 的命中，不复核 `additional_item_filters` 追加的物品。相比不传 `item_ids`、仅使用 `item_filters` 识别整个网格，这种方式只复核已命中的格子，通常更快。建议同时设置 `deduplicate: true`，避免重复复核同一物品。
 
-当前地区不可用物品的模板合成、mask 与后备匹配流程见[识别算法](/agent/cpp-algo/source/IconRecognition/docs/algorithm.md#候选选择与图标匹配)。
+当前地区不可用物品的模板合成、mask 与后备匹配流程见[识别算法](../../../../agent/cpp-algo/source/IconRecognition/docs/algorithm.md#候选选择与图标匹配)。
 
 ### grid_type、默认候选和参考 ROI
 
@@ -175,7 +175,7 @@ Custom 入口会从 `MaaContext` 读取运行时 `type` 并选择对应 profile�
 
 ### 物品 ID
 
-物品 ID 是 [`recognition_items.json`](/assets/data/IconRecognition/recognition_items.json) 的顶层 key，例如：
+物品 ID 是 [`recognition_items.json`](../../../../assets/data/IconRecognition/recognition_items.json) 的顶层 key，例如：
 
 ```json
 {
@@ -486,7 +486,7 @@ for _, match := range matches {
 }
 ```
 
-`All()`、`Filter()`、`Best()` 分别读取框架的全部、筛选后和选中结果；`Base()` 返回原始框架结果。只有调用 `Matches()` 时才解析物品详情，不兼容旧的整体 `matches` 详情。失败详情以 `*iconrecognition.ItemDetailError` 返回，可通过 `errors.As` 读取稳定错误码。
+`NewItemRecognitionDetail` 只包装框架结果，不解析物品详情。`All()`、`Filter()`、`Best()` 分别读取框架的全部、筛选后和选中结果；没有选中结果时，`Best()` 返回 `nil`。`Base()` 返回原始框架结果。调用 `Matches()` 才会解析物品详情，不兼容旧的整体 `matches` 详情。如果识别详情包含结构化错误，`Matches()` 会返回 `*iconrecognition.ItemDetailError`，可用 `errors.As` 取出该错误并读取稳定的 `Code`。
 
 ## C++ API 调用
 
@@ -549,8 +549,8 @@ Custom 入口自动保存疑似漏物品的无损 PNG，无需开启 `debug`，�
 
 ## 测试与内部实现
 
-- [测试截图、运行命令和人工审核图](/agent/cpp-algo/source/IconRecognition/docs/testing.md)
-- [内部架构与维护边界](/agent/cpp-algo/source/IconRecognition/docs/architecture.md)
-- [识别算法](/agent/cpp-algo/source/IconRecognition/docs/algorithm.md)
-- [网格配置维护](/agent/cpp-algo/source/IconRecognition/docs/grid-profiles.md)
-- [资源下载与发布](/tools/icon_recognition/README.md)
+- [测试截图、运行命令和人工审核图](../../../../agent/cpp-algo/source/IconRecognition/docs/testing.md)
+- [内部架构与维护边界](../../../../agent/cpp-algo/source/IconRecognition/docs/architecture.md)
+- [识别算法](../../../../agent/cpp-algo/source/IconRecognition/docs/algorithm.md)
+- [网格配置维护](../../../../agent/cpp-algo/source/IconRecognition/docs/grid-profiles.md)
+- [资源下载与发布](../../../../tools/icon_recognition/README.md)

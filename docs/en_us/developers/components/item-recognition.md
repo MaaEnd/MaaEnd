@@ -12,7 +12,7 @@ Use the `Custom` recognition type with the fixed registration name `IconRecognit
 
 ### Find an item by ID
 
-`item_ids` takes top-level keys from [`assets/data/IconRecognition/recognition_items.json`](/assets/data/IconRecognition/recognition_items.json):
+`item_ids` takes top-level keys from [`assets/data/IconRecognition/recognition_items.json`](../../../../assets/data/IconRecognition/recognition_items.json):
 
 ```json
 {
@@ -154,7 +154,7 @@ The component does not infer, move, or expand the request ROI from the selected 
 - **Shared icons and representatives**: After filtering, candidates are deduplicated by `(iconId, fluidIconId)`, so each visual identity is scored once. The alias scope is only `(item_filters or grid defaults) ∪ additional_item_filters`, followed by `excluded_item_ids`; aliases are never pulled from the complete catalog. Without an exact request, the representative follows descending catalog order by `sortId1`, `sortId2`, and `item_id`, with records lacking both sort fields placed last. When one ID in a shared-icon group is requested exactly, that ID takes priority as the representative: requesting `a` returns `a` with `b` in `aliases`, while requesting `b` returns `b` with `a` in `aliases`, provided both remain in the alias scope and are not excluded. If one request contains multiple IDs from the same group, catalog order chooses the representative.
 - **`item_recheck_filters`**: When `item_ids` is used to find specific items, visually similar items outside that set may be mistaken for a target item. `item_recheck_filters` rechecks only matches from the original `item_ids`; it does not recheck items appended by `additional_item_filters`. Compared with omitting `item_ids` and using only `item_filters` to recognize the entire grid, this approach rechecks only matched cells and is usually faster. Set `deduplicate: true` as well to avoid repeated rechecks of the same item.
 
-For template composition, masking, and fallback matching of items unavailable in the current region, see [Recognition algorithm](/agent/cpp-algo/source/IconRecognition/docs/algorithm.md#候选选择与图标匹配).
+For template composition, masking, and fallback matching of items unavailable in the current region, see [Recognition algorithm](../../../../agent/cpp-algo/source/IconRecognition/docs/algorithm.md#候选选择与图标匹配).
 
 ### grid_type, default candidates, and reference ROIs
 
@@ -175,7 +175,7 @@ Reference ROIs are absolute 1280x720 screen coordinates, not coordinates relativ
 
 ### Item IDs
 
-An item ID is a top-level key from [`recognition_items.json`](/assets/data/IconRecognition/recognition_items.json), for example:
+An item ID is a top-level key from [`recognition_items.json`](../../../../assets/data/IconRecognition/recognition_items.json), for example:
 
 ```json
 {
@@ -486,7 +486,7 @@ for _, match := range matches {
 }
 ```
 
-`NewItemRecognitionDetail` only wraps the framework result, without converting details. `All()`, `Filter()`, and `Best()` select the full, filtered, and selected result collections; `Best()` is empty on a miss. Call `Matches()` explicitly to decode items and handle errors. `Base()` returns the original framework result. The old aggregate `matches` payload is no longer supported.
+`NewItemRecognitionDetail` wraps the framework result without decoding item details. `All()`, `Filter()`, and `Best()` return the full, filtered, and selected results, respectively. `Best()` returns `nil` if there is no selected result. `Base()` returns the original framework result. Call `Matches()` to decode item details; the old aggregate `matches` payload is not supported. If a recognition detail contains a structured error, `Matches()` returns a `*iconrecognition.ItemDetailError`. Use `errors.As` to extract it and read its stable `Code`.
 
 ## C++ API
 
@@ -549,8 +549,8 @@ There is no limit on saved disk samples, and the capture module does not delete 
 
 ## Tests and internals
 
-- [Test screenshots, run commands, and manual review images](/agent/cpp-algo/source/IconRecognition/docs/testing.md)
-- [Internal architecture and maintenance boundaries](/agent/cpp-algo/source/IconRecognition/docs/architecture.md)
-- [Recognition algorithm](/agent/cpp-algo/source/IconRecognition/docs/algorithm.md)
-- [Grid configuration maintenance](/agent/cpp-algo/source/IconRecognition/docs/grid-profiles.md)
-- [Resource download and publishing](/tools/icon_recognition/README.md)
+- [Test screenshots, run commands, and manual review images](../../../../agent/cpp-algo/source/IconRecognition/docs/testing.md)
+- [Internal architecture and maintenance boundaries](../../../../agent/cpp-algo/source/IconRecognition/docs/architecture.md)
+- [Recognition algorithm](../../../../agent/cpp-algo/source/IconRecognition/docs/algorithm.md)
+- [Grid configuration maintenance](../../../../agent/cpp-algo/source/IconRecognition/docs/grid-profiles.md)
+- [Resource download and publishing](../../../../tools/icon_recognition/README.md)
